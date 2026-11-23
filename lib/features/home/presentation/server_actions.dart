@@ -74,7 +74,8 @@ Future<void> renameServer(
   report(await repository.renameServer(serverId, name));
 }
 
-Future<void> deleteProvider(
+/// Asks, then deletes; answers whether the provider went.
+Future<bool> deleteProvider(
   BuildContext context,
   WidgetRef ref,
   ConfigProvider provider,
@@ -82,8 +83,13 @@ Future<void> deleteProvider(
 ) async {
   final report = repositoryFailureReporter(context);
   final controller = ref.read(homeControllerProvider.notifier);
-  if (!await confirmDelete(context, name, provider: true)) return;
-  report(await controller.deleteProvider(provider.id));
+  if (!await confirmDelete(context, name, provider: true)) return false;
+  final result = await controller.deleteProvider(provider.id);
+  report(result);
+  return switch (result) {
+    Ok() => true,
+    Err() => false,
+  };
 }
 
 /// Asks, then deletes; answers whether the server went. With [undoable] a
@@ -120,11 +126,15 @@ Future<bool> deleteServer(
   }
 }
 
-Future<void> refreshProvider(
+/// Updates one subscription and answers whether its address could not be
+/// reached. [toastsFetchFailure] false leaves that toast to the caller, which
+/// says it in its own place.
+Future<bool> refreshProvider(
   BuildContext context,
   WidgetRef ref,
-  int providerId,
-) async {
+  int providerId, {
+  bool toastsFetchFailure = true,
+}) async {
   final controller = ref.read(homeControllerProvider.notifier);
   final translations = context.t;
   final toasts = GlitchToastMessenger.maybeOf(context);
@@ -132,7 +142,9 @@ Future<void> refreshProvider(
   final result = await controller.refreshSubscription(providerId);
 
   report(result);
-  if (result case Ok(:final value) when value.fetchFailed) {
+  if (result case Ok(
+    :final value,
+  ) when value.fetchFailed && toastsFetchFailure) {
     toasts?.show(
       type: GlitchToastType.error,
       message: translations.serverSelection.updateAllFailed(n: 1),
@@ -156,6 +168,10 @@ Future<void> refreshProvider(
       ].join(' · '),
     );
   }
+  return switch (result) {
+    Ok(:final value) => value.fetchFailed,
+    Err() => false,
+  };
 }
 
 /// The reset of the lists' head and the pull of the phone's lists. Only the
@@ -194,16 +210,16 @@ Future<void> measureEveryProviderPings(
 }
 
 /// F18's menu of a provider: Rename for the user's own group, Account and
-/// Support where the subscription gave a link, Details for a subscription, and
-/// Delete, always last.
+/// Support where [subscription] gave a link, Details for a subscription, and
+/// Delete, always last. An item whose callback is null is left out, and a
+/// caller with no browser passes no [subscription].
 List<GlitchMenuItem> providerMenu(
   BuildContext context, {
   required ConfigProvider provider,
   required SubscriptionWithProvider? subscription,
-  required String name,
-  required VoidCallback onRename,
-  required VoidCallback onDelete,
-  required VoidCallback onDetails,
+  VoidCallback? onRename,
+  VoidCallback? onDelete,
+  VoidCallback? onDetails,
 }) {
   final tokens = context.tokens;
   final translations = context.t;
@@ -211,7 +227,7 @@ List<GlitchMenuItem> providerMenu(
   final support = subscription?.supportUrl;
 
   return [
-    if (provider.kind == ProviderKind.manual)
+    if (provider.kind == ProviderKind.manual && onRename != null)
       GlitchMenuItem(
         icon: tokens.icons.rename,
         label: translations.home.rename,
@@ -229,13 +245,13 @@ List<GlitchMenuItem> providerMenu(
         label: translations.serverSelection.support,
         onSelected: () => openExternalUrl(support),
       ),
-    if (provider.kind == ProviderKind.subscription)
+    if (provider.kind == ProviderKind.subscription && onDetails != null)
       GlitchMenuItem(
         icon: tokens.icons.details,
         label: translations.serverSelection.details,
         onSelected: onDetails,
       ),
-    if (provider.deletable)
+    if (provider.deletable && onDelete != null)
       GlitchMenuItem(
         icon: tokens.icons.delete,
         label: translations.home.delete,

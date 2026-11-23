@@ -399,7 +399,6 @@ class _ProviderRow extends StatelessWidget {
       context,
       provider: provider,
       subscription: subscription,
-      name: name,
       onRename: onRename,
       onDelete: () => onDelete(name),
       onDetails: () => onDetails((id: provider.id, name: name)),

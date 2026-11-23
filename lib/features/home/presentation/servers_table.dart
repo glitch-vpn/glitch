@@ -716,8 +716,7 @@ class _GroupTable extends ConsumerWidget {
                       context,
                       provider: provider,
                       subscription: subscription,
-                      name: name,
-                      onRename: onStartRenameProvider ?? () {},
+                      onRename: onStartRenameProvider,
                       onDelete:
                           () => deleteProvider(context, ref, provider, name),
                       onDetails:

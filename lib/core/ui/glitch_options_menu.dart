@@ -414,11 +414,12 @@ class GlitchMenuController {
 
   bool get isAttached => _anchor != null;
 
-  /// Opens the panel with its right edge on the trigger's. [focusFirst] puts
-  /// the focus on its first item, as a key does: a remote's long OK opens it
-  /// with no key the anchor could read as the activation.
-  void open({bool focusFirst = false}) =>
-      _anchor?._open(endAligned: true, focusFirst: focusFirst);
+  /// Opens the panel with its right edge on the trigger's, or with its left
+  /// edge on it for [endAligned] false. [focusFirst] puts the focus on its
+  /// first item, as a key does: a remote's long OK opens it with no key the
+  /// anchor could read as the activation.
+  void open({bool focusFirst = false, bool endAligned = true}) =>
+      _anchor?._open(endAligned: endAligned, focusFirst: focusFirst);
 
   /// Closes the panel, as Esc does.
   Future<void> close() async => _anchor?._close();

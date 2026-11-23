@@ -36,13 +36,21 @@ enum GlitchRowTrail {
 /// aside for it: the rows own their focus and fill.
 class GlitchSettingsGroup extends StatelessWidget {
   const GlitchSettingsGroup({required this.children, this.ring, super.key})
-    : unclipped = false;
+    : unclipped = false,
+      fill = null;
 
-  const GlitchSettingsGroup.unclipped({required this.children, super.key})
-    : ring = null,
-      unclipped = true;
+  const GlitchSettingsGroup.unclipped({
+    required this.children,
+    this.fill,
+    super.key,
+  }) : ring = null,
+       unclipped = true;
 
   final List<Widget> children;
+
+  /// What the block stands on, `surface` when null; only an unclipped block
+  /// takes another.
+  final Color? fill;
 
   final bool unclipped;
 
@@ -58,7 +66,7 @@ class GlitchSettingsGroup extends StatelessWidget {
 
     if (unclipped) {
       return DecoratedBox(
-        decoration: _unclippedBlock(tokens, radius),
+        decoration: _unclippedBlock(tokens, radius, fill),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,8 +102,11 @@ class GlitchSettingsGroup extends StatelessWidget {
   }
 }
 
-BoxDecoration _unclippedBlock(GlitchTokens tokens, BorderRadius radius) =>
-    BoxDecoration(color: tokens.colors.surface, borderRadius: radius);
+BoxDecoration _unclippedBlock(
+  GlitchTokens tokens,
+  BorderRadius radius, [
+  Color? fill,
+]) => BoxDecoration(color: fill ?? tokens.colors.surface, borderRadius: radius);
 
 /// F19's block fill: `surface` under a transparent Material, clipped to
 /// [borderRadius].
