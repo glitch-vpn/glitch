@@ -72,6 +72,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0528](backlog/B-0528-one-way-out-for-a-file.md) `app-ui` `platform` A file leaves the app two ways, and the routing export leaves its copy in the cache
+- [B-0529](backlog/B-0529-one-redirect-walk-for-downloads.md) `data` `vpn` Subscription and geo downloads walk redirects with two copies of one policy
+- [B-0530](backlog/B-0530-one-usage-scale.md) `app-ui` K4's traffic bar is drawn three ways, and a nearly spent allowance reads calm in two
+- [B-0531](backlog/B-0531-one-held-server-order.md) `app-ui` A server list keeps its order under the user two ways, and the tablet would get neither
+- [B-0532](backlog/B-0532-one-home-status-word.md) `app-ui` Home's status line words the tunnel's phase in two places
+- [B-0533](backlog/B-0533-tv-golden-loop-in-harness.md) `app-ui` The TV's golden loop and focus checks are copied across test files
 - [B-0526](backlog/B-0526-linkrelay-refused-client-reset.md) `vpn` The link relay may close a refused client before it reads its reply
 - [B-0523](backlog/B-0523-plugin-ci-skips-kotlin-tests.md) `vpn` The plugin's CI never runs its Kotlin tests
 - [B-0516](backlog/B-0516-awg-reads-connected-carrying-nothing.md) `vpn` `app-ui` An awg session whose server never answers reads «Connected» for minutes
