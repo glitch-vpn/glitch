@@ -74,6 +74,7 @@ areas:
       - test/features/home/add_config_*_test.dart
       - test/features/home/config_file_picker_test.dart
       - lib/core/utils/platform_channels.dart
+      - lib/core/utils/isolated_name.dart
       - test/support/fake_qr_scanner.dart
       - test/support/scan_flow.dart
       - test/features/home/home_screen_test.dart
