@@ -52,3 +52,7 @@ every event still reaches the core's log bridge. A `-race -count=50 -cpu 1,2,4 -
 the mihomo tests ran clean, and CI on 8cf8a4e passed. It ships with the next core release.
 
 Still open: `emitLog` against its writer, and the tests that fail when repeated with `-count=N`.
+
+2026-11-23, the review of another agent's branches: shuffle seed `1795429913245535000` fails
+`TestTriggerIPResolve_AsksForIPv6OncePerExit` (`exit_ipv6_test.go:240`, «timed out waiting for the
+IPEvent») on main and on the branches — every test does not yet pass in any order.

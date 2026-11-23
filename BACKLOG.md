@@ -71,6 +71,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0526](backlog/B-0526-linkrelay-refused-client-reset.md) `vpn` The link relay may close a refused client before it reads its reply
 - [B-0523](backlog/B-0523-plugin-ci-skips-kotlin-tests.md) `vpn` The plugin's CI never runs its Kotlin tests
 - [B-0516](backlog/B-0516-awg-reads-connected-carrying-nothing.md) `vpn` `app-ui` An awg session whose server never answers reads «Connected» for minutes
 - [B-0515](backlog/B-0515-diagnostics-stopped-early-counts-zero.md) `app-ui` `copy` A diagnostics run stopped before any server finished reads «0 of 0 servers»
