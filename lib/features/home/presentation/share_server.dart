@@ -34,6 +34,18 @@ Future<void> showShareServer(BuildContext context, SavedServer server) =>
           ),
     );
 
+/// The link a server is shared as: the server's own link relabelled with its
+/// name, or the file whole for one added from a WireGuard or AmneziaWG file,
+/// which is stored as that file, lines and all, and has no name to carry.
+String sharedLinkOf(SavedServer server) =>
+    isRawWireguardConfig(server.rawLink)
+        ? server.rawLink
+        : relabelLink(
+          server.rawLink,
+          server.name,
+          countryCode: server.countryCode,
+        );
+
 /// K29: the QR code of a server of the user's own, centred, and under it one
 /// F19 block — the server by name and protocol, and its link in full with copy
 /// and the system's share sheet. The link holds the server's key: it is drawn
@@ -47,17 +59,8 @@ class ShareServerBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
-    // A server added from a WireGuard or AmneziaWG file is stored as that
-    // file, lines and all; it has no name to carry.
     final isConfig = isRawWireguardConfig(server.rawLink);
-    final link =
-        isConfig
-            ? server.rawLink
-            : relabelLink(
-              server.rawLink,
-              server.name,
-              countryCode: server.countryCode,
-            );
+    final link = sharedLinkOf(server);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

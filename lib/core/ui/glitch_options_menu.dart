@@ -367,6 +367,7 @@ class GlitchRowMenu extends StatelessWidget {
     required this.controller,
     required this.child,
     this.onOpenChanged,
+    this.safeInset = EdgeInsets.zero,
     super.key,
   });
 
@@ -375,10 +376,15 @@ class GlitchRowMenu extends StatelessWidget {
   final Widget child;
   final ValueChanged<bool>? onOpenChanged;
 
+  /// Room the panel keeps clear of the overlay's edges beside what the system
+  /// bars cover: the television's title-safe area.
+  final EdgeInsets safeInset;
+
   @override
   Widget build(BuildContext context) => GlitchMenuAnchor(
     controller: controller,
     onOpenChanged: onOpenChanged,
+    safeInset: safeInset,
     panelBuilder: _panelBuilder(items),
     triggerBuilder: (context, open, toggle) => child,
   );
@@ -408,8 +414,14 @@ class GlitchMenuController {
 
   bool get isAttached => _anchor != null;
 
-  /// Opens the panel with its right edge on the trigger's.
-  void open() => _anchor?._open(endAligned: true);
+  /// Opens the panel with its right edge on the trigger's. [focusFirst] puts
+  /// the focus on its first item, as a key does: a remote's long OK opens it
+  /// with no key the anchor could read as the activation.
+  void open({bool focusFirst = false}) =>
+      _anchor?._open(endAligned: true, focusFirst: focusFirst);
+
+  /// Closes the panel, as Esc does.
+  Future<void> close() async => _anchor?._close();
 }
 
 /// A trigger and the F18 panel it opens: placed 4 under the trigger, or above
@@ -423,6 +435,7 @@ class GlitchMenuAnchor extends StatefulWidget {
     this.controller,
     this.onOpenChanged,
     this.endAligned = false,
+    this.safeInset = EdgeInsets.zero,
     super.key,
   });
 
@@ -445,6 +458,10 @@ class GlitchMenuAnchor extends StatefulWidget {
 
   /// The panel's right edge on the trigger's, though it would fit from the left.
   final bool endAligned;
+
+  /// Room the panel keeps clear of the overlay's edges beside what the system
+  /// bars cover.
+  final EdgeInsets safeInset;
 
   @override
   State<GlitchMenuAnchor> createState() => _GlitchMenuAnchorState();
@@ -523,7 +540,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     action();
   }
 
-  void _open({bool endAligned = false}) {
+  void _open({bool endAligned = false, bool focusFirst = false}) {
     if (_portal.isShowing) return;
     final trigger = context.findRenderObject() as RenderBox?;
     final overlay =
@@ -532,9 +549,9 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
 
     _anchor =
         trigger.localToGlobal(Offset.zero, ancestor: overlay) & trigger.size;
-    _opensByKeyboard = _activationKeys.any(
-      HardwareKeyboard.instance.isLogicalKeyPressed,
-    );
+    _opensByKeyboard =
+        focusFirst ||
+        _activationKeys.any(HardwareKeyboard.instance.isLogicalKeyPressed);
     _endAligned = endAligned || widget.endAligned;
     _portal.show();
     if (TickerMode.valuesOf(context).enabled) {
@@ -575,7 +592,10 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
                       margin: GlitchMenuAnchor.screenMargin * scale,
                       gap: tokens.metrics.spacing2xs,
                       endAligned: _endAligned,
-                      safeArea: MediaQuery.viewPaddingOf(overlayContext),
+                      safeArea: _largest(
+                        MediaQuery.viewPaddingOf(overlayContext),
+                        widget.safeInset,
+                      ),
                     ),
                     child: _Reveal(
                       animation: _reveal,
@@ -598,6 +618,13 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     );
   }
 }
+
+EdgeInsets _largest(EdgeInsets a, EdgeInsets b) => EdgeInsets.fromLTRB(
+  math.max(a.left, b.left),
+  math.max(a.top, b.top),
+  math.max(a.right, b.right),
+  math.max(a.bottom, b.bottom),
+);
 
 /// The panel opens 4 under its anchor with their left edges flush. With no room
 /// below it opens upward, 4 above; where it would cross the container's right

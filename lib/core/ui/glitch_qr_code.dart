@@ -18,9 +18,10 @@ class GlitchQrCode extends StatelessWidget {
 
   final String data;
 
-  /// `QrValidator` answers valid for any length: the package builds the bit
-  /// buffer when the image is made, so the image is the only honest test.
-  static bool _fits(String data) {
+  /// Whether [data] is short enough for a code. `QrValidator` answers valid
+  /// for any length: the package builds the bit buffer when the image is made,
+  /// so the image is the only honest test.
+  static bool fits(String data) {
     try {
       QrImage(
         QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.L),
@@ -37,7 +38,7 @@ class GlitchQrCode extends StatelessWidget {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundCard);
-    if (!_fits(data)) return const SizedBox.shrink();
+    if (!fits(data)) return const SizedBox.shrink();
 
     return ExcludeSemantics(
       child: Container(

@@ -86,30 +86,37 @@ Future<void> deleteProvider(
   report(await controller.deleteProvider(provider.id));
 }
 
-/// A deleted server can be brought back from the toast for a few seconds.
-Future<void> deleteServer(
+/// Asks, then deletes; answers whether the server went. With [undoable] a
+/// deleted server can be brought back from the toast for a few seconds; the
+/// television, which has no toast to reach, passes false.
+Future<bool> deleteServer(
   BuildContext context,
   WidgetRef ref,
-  SavedServer server,
-) async {
+  SavedServer server, {
+  bool undoable = true,
+}) async {
   final controller = ref.read(homeControllerProvider.notifier);
   final translations = context.t;
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
   final name = serverDisplayName(server);
-  if (!await confirmDelete(context, name, provider: false)) return;
+  if (!await confirmDelete(context, name, provider: false)) return false;
 
   final result = await controller.deleteServer(server.id);
   switch (result) {
     case Err():
       report(result);
+      return false;
     case Ok(value: final deleted):
-      toasts?.show(
-        type: GlitchToastType.success,
-        message: translations.home.deleteServer.message,
-        actionLabel: translations.home.deleteServer.undo,
-        onAction: () async => report(await controller.restoreServer(deleted)),
-      );
+      if (undoable) {
+        toasts?.show(
+          type: GlitchToastType.success,
+          message: translations.home.deleteServer.message,
+          actionLabel: translations.home.deleteServer.undo,
+          onAction: () async => report(await controller.restoreServer(deleted)),
+        );
+      }
+      return true;
   }
 }
 
@@ -277,12 +284,13 @@ Future<void> measureGroupPings(
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
 /// server the user pasted, Rename, Share and Delete. A server of a provider
-/// passes none of the three.
+/// passes none of the three. A row that already carries the star and the ping
+/// button leaves the first two out by passing no callback for them.
 List<GlitchMenuItem> serverMenu(
   BuildContext context, {
-  required bool favourite,
-  required VoidCallback onToggleFavourite,
-  required VoidCallback onCheckPing,
+  bool favourite = false,
+  VoidCallback? onToggleFavourite,
+  VoidCallback? onCheckPing,
   VoidCallback? onRename,
   VoidCallback? onShare,
   VoidCallback? onDelete,
@@ -291,19 +299,22 @@ List<GlitchMenuItem> serverMenu(
   final translations = context.t;
 
   return [
-    GlitchMenuItem(
-      icon: favourite ? tokens.icons.favourite : tokens.icons.favouriteOutline,
-      label:
-          favourite
-              ? translations.serverSelection.serverMenu.removeFavourite
-              : translations.serverSelection.serverMenu.addFavourite,
-      onSelected: onToggleFavourite,
-    ),
-    GlitchMenuItem(
-      icon: tokens.icons.measurePing,
-      label: translations.serverSelection.serverMenu.checkPing,
-      onSelected: onCheckPing,
-    ),
+    if (onToggleFavourite != null)
+      GlitchMenuItem(
+        icon:
+            favourite ? tokens.icons.favourite : tokens.icons.favouriteOutline,
+        label:
+            favourite
+                ? translations.serverSelection.serverMenu.removeFavourite
+                : translations.serverSelection.serverMenu.addFavourite,
+        onSelected: onToggleFavourite,
+      ),
+    if (onCheckPing != null)
+      GlitchMenuItem(
+        icon: tokens.icons.measurePing,
+        label: translations.serverSelection.serverMenu.checkPing,
+        onSelected: onCheckPing,
+      ),
     if (onRename != null)
       GlitchMenuItem(
         icon: tokens.icons.rename,
