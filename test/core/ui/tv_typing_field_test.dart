@@ -19,7 +19,7 @@ void main() {
     WidgetTester tester, {
     bool enabled = true,
     bool keyboardHidden = false,
-    bool Function({required bool fromKey})? mayShowKeyboard,
+    bool Function({required bool fromKey})? onKeyboardRequest,
   }) async {
     seenAbove = [];
     forcedShows = 0;
@@ -40,7 +40,7 @@ void main() {
               child: TvTypingField(
                 enabled: enabled,
                 keyboardHidden: keyboardHidden,
-                mayShowKeyboard: mayShowKeyboard,
+                onKeyboardRequest: onKeyboardRequest,
                 child: TextField(focusNode: field),
               ),
             ),
@@ -122,27 +122,30 @@ void main() {
     }
   });
 
-  testWidgets('a gate that refuses leaves the keyboard down for a focus gain, '
-      'and OK asks it with fromKey', (tester) async {
-    final asked = <bool>[];
-    await pumpField(
-      tester,
-      mayShowKeyboard: ({required fromKey}) {
-        asked.add(fromKey);
-        return fromKey;
-      },
-    );
+  testWidgets(
+    'a request that is refused leaves the keyboard down for a focus gain, '
+    'and OK asks it as a key press',
+    (tester) async {
+      final asked = <bool>[];
+      await pumpField(
+        tester,
+        onKeyboardRequest: ({required fromKey}) {
+          asked.add(fromKey);
+          return fromKey;
+        },
+      );
 
-    field.requestFocus();
-    await tester.pump();
-    expect(forcedShows, 0);
+      field.requestFocus();
+      await tester.pump();
+      expect(forcedShows, 0);
 
-    await simulateKeyDownEvent(LogicalKeyboardKey.select);
-    await simulateKeyUpEvent(LogicalKeyboardKey.select);
+      await simulateKeyDownEvent(LogicalKeyboardKey.select);
+      await simulateKeyUpEvent(LogicalKeyboardKey.select);
 
-    expect(asked, [false, true]);
-    expect(forcedShows, 1);
-  });
+      expect(asked, [false, true]);
+      expect(forcedShows, 1);
+    },
+  );
 
   testWidgets('a field that is not typing is left alone', (tester) async {
     await pumpField(tester, enabled: false);

@@ -462,28 +462,28 @@ void main() {
         });
       });
 
-      testWidgets('an address that reads returns to the DNS server row', (
-        tester,
-      ) async {
-        await underAndroid(() async {
-          await openCustom(tester);
-          await typeOnKeyboard(tester, '1.1.1.1');
+      testWidgets(
+        'an address that reads is stored, chosen as Custom, and returns to the DNS '
+        'server row',
+        (tester) async {
+          await underAndroid(() async {
+            await openCustom(tester);
+            await typeOnKeyboard(tester, '1.1.1.1');
 
-          await pressKeyboardDone(tester);
-          await pumpFrames(tester, frames: 5);
+            await pressKeyboardDone(tester);
+            await pumpFrames(tester, frames: 5);
 
-          expect(focusedSpot(), _t.routing.dnsServer.title);
-          final container = ProviderScope.containerOf(
-            tester.element(find.byType(Navigator).first),
-          );
-          final preferences =
-              await container.read(settingsRepositoryProvider).read();
-          expect(preferences.standardDns, StandardDns.custom);
-          final groups =
-              await container.read(ruleRepositoryProvider).loadGroups();
-          expect(dnsResolvers(groups.first.group.dnsServers), ['1.1.1.1']);
-        });
-      });
+            expect(focusedSpot(), _t.routing.dnsServer.title);
+            final container = ProviderScope.containerOf(
+              tester.element(find.byType(Navigator).first),
+            );
+            expect((await _stored(tester)).standardDns, StandardDns.custom);
+            final groups =
+                await container.read(ruleRepositoryProvider).loadGroups();
+            expect(dnsResolvers(groups.first.group.dnsServers), ['1.1.1.1']);
+          });
+        },
+      );
 
       testWidgets('an empty field acts as Cancel and stays on Custom', (
         tester,

@@ -17,12 +17,12 @@ import 'tv_focus.dart';
 /// it was dismissed. The arrows and OK are answered "not handled": the keyboard
 /// has them, and a key it leaves (the end of a row) is the embedding's caret.
 /// While the keyboard is [keyboardHidden] the arrows are the app's own order
-/// again, and only OK asks for the keyboard.
+/// again.
 class TvTypingField extends ConsumerWidget {
   const TvTypingField({
     required this.child,
     this.enabled = true,
-    this.mayShowKeyboard,
+    this.onKeyboardRequest,
     this.keyboardHidden = false,
     super.key,
   });
@@ -30,14 +30,14 @@ class TvTypingField extends ConsumerWidget {
   final Widget child;
   final bool enabled;
 
-  /// Whether the app has put the keyboard away: the arrows leave the field.
+  /// Whether the keyboard is away: the arrows leave the field.
   final bool keyboardHidden;
 
-  /// Asked whenever the field would show the keyboard. [fromKey] is an OK the
+  /// Asked, and told, whenever the field would show the keyboard. [fromKey] is an OK the
   /// app received, which means the keyboard was dismissed; otherwise it is the
   /// field gaining the focus. Answering false leaves the keyboard down. It is
   /// told the keyboard is shown when it answers true.
-  final bool Function({required bool fromKey})? mayShowKeyboard;
+  final bool Function({required bool fromKey})? onKeyboardRequest;
 
   static final _arrows = {
     LogicalKeyboardKey.arrowUp: TraversalDirection.up,
@@ -66,7 +66,7 @@ class TvTypingField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void showKeyboard({required bool fromKey}) {
-      if (mayShowKeyboard?.call(fromKey: fromKey) == false) return;
+      if (onKeyboardRequest?.call(fromKey: fromKey) == false) return;
       unawaited(ref.read(keyboardForcerProvider)());
     }
 

@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../i18n/translations.g.dart';
@@ -15,6 +14,7 @@ import 'glitch_button.dart';
 import 'glitch_dialog_card.dart';
 import 'glitch_field.dart';
 import 'keyboard_forcer.dart';
+import 'tv_focus.dart';
 import 'tv_typing_field.dart';
 
 /// What a field did with the text the overlay handed it. An empty text is the
@@ -198,7 +198,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
 
   /// While the keyboard is down, focus on the field leaves it down, whether
   /// the host or the inset took it; OK brings it back.
-  bool _mayShowKeyboard({required bool fromKey}) {
+  bool _onKeyboardRequest({required bool fromKey}) {
     if (fromKey) _keyboardDismissed = false;
     if (!fromKey && (_keyboardDismissed || !_keyboardUp)) return false;
     _hostHoldsBack = true;
@@ -208,10 +208,8 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
 
   /// With the keyboard hidden ↓ from the field goes to Save, not to whichever
   /// button the field's centre happens to sit above.
-  KeyEventResult _stepDownToSave(FocusNode _, KeyEvent event) {
-    if (_keyboardUp ||
-        event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.arrowDown) {
+  KeyEventResult _stepDownToSave(KeyEvent event) {
+    if (_keyboardUp || tvDirectionOf(event) != TvDirection.down) {
       return KeyEventResult.ignored;
     }
     _save.requestFocus();
@@ -263,11 +261,9 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     final message = error ?? widget.message;
 
     final field = TvTypingField(
-      mayShowKeyboard: _mayShowKeyboard,
+      onKeyboardRequest: _onKeyboardRequest,
       keyboardHidden: !_keyboardUp,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
+      child: TvKeyRelay(
         onKeyEvent: _stepDownToSave,
         child: GlitchField.configEditor(
           controller: _controller,

@@ -169,7 +169,7 @@ components and the containers, and this file does not repeat them.
   takes the remote's arrows and OK, and the app's own D-pad order stands aside for the field (↑ ↓ ← → and OK are
   answered not handled), so a key the keyboard leaves, the end of a row, moves the caret through the embedding and
   no arrow leaves the field. While the overlay's keyboard is hidden, by the host's Back or the inset alike, the
-  field gaining the focus does not show it (`mayShowKeyboard`, the overlay's gate), the arrows are the app's again
+  field gaining the focus does not show it (`onKeyboardRequest`, the overlay's gate), the arrows are the app's again
   (↑ from the buttons reaches the field, ↓ from it goes to Save), and OK on the field brings the keyboard back. The
   field is F2's config editor, so a link longer than the panel scrolls inside it under the thin thumb, and its
   message line is reserved. A check address is a single-line field with the
