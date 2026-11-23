@@ -17,7 +17,7 @@ function RuleTypeRow({ selected = 'direct' }) {
 // 0 12, radius 8, no fill or ring at rest — hover surface2, pressed surface3: the app's icon, 32 (AppIcon),
 // the name in row-title over the exe or package in code-s muted-fg, the F3 checkbox. Rows stand 8 apart on
 // the phone and with no gap on the desktop. `conflict` names the opposite list that already holds the
-// app: the row grows by one body-s line in warning-fg, «In Through VPN, moves here»; checking it moves
+// app: the row grows by one body-s line in warning-fg, «Moves from Through VPN»; checking it moves
 // the app. `path` is a running process's (Windows): the whole path in place of the exe, on one line, cut
 // at its start so the exe and its folder stay in view. With neither `id` nor `path` the row is a name the
 // group holds that the open list has no row for — the name alone, one line (LIST_ROW).
@@ -281,7 +281,7 @@ XP.specs.K18 = () => (
           t: 'Строка приложения',
           items: [
             'Строка списка: 56 на телефоне через 8, 48 в дровере без зазора; padding 0 12, радиус 8; ни заливки, ни кольца в покое — hover surface2, pressed surface3. Иконка приложения 32 (AppIcon: своя иконка по кругу, без неё — заглушка с grid_view), имя row-title, exe или пакет code-s muted-fg, чекбокс F3 в слоте 32.',
-            'Сайт или приложение живёт в одном списке. Приложение из противоположного списка — строка растёт на одну строку body-s warning-fg «In Through VPN, moves here» (или «In Bypass VPN, moves here»); отметить его — перенести. В шаге Site то же предупреждение стоит в строке сообщения поля F2.',
+            'Сайт или приложение живёт в одном списке. Приложение из противоположного списка — строка растёт на одну строку body-s warning-fg «Moves from Through VPN» (или «Moves from Bypass VPN»); отметить его — перенести. В шаге Site то же предупреждение стоит в строке сообщения поля F2.',
           ],
         },
         {

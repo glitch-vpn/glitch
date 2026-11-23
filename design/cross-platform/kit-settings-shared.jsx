@@ -120,7 +120,7 @@ const OUTCOME_TAG = { proxy: 'Through VPN', direct: 'Bypass VPN', reject: 'Block
 
 // A site or an app lives in one routing list at a time: adding one the opposite list holds moves it, and
 // the picker and the field say so as a warning.
-const movesHere = (list) => `In ${OUTCOME_TAG[list]}, moves here`;
+const movesHere = (list) => `Moves from ${OUTCOME_TAG[list]}`;
 
 // The core's prefixes. A bare IP or CIDR is ip/cidr, a bare host a domain suffix.
 const RULE_PREFIXES = ['domain', 'full', 'keyword', 'regexp', 'geosite', 'geoip', 'process'];
