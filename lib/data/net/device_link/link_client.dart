@@ -278,6 +278,7 @@ _open<Connection extends LinkConnection>({
   }
   final wire = LinkWire(socket);
   LinkSession? session;
+  var abandoned = false;
   try {
     final peer = await _handshake(
       wire,
@@ -287,15 +288,18 @@ _open<Connection extends LinkConnection>({
       random ?? Random.secure(),
       queueDeadline,
       compute,
+      () => abandoned,
     ).within(queueDeadline + connectionDeadline);
     session = peer.session;
     wire.watchForPeerEnd();
     return Ok(build(wire, peer.session, peer.name, transferDeadline));
   } on LinkFailure catch (failure) {
+    abandoned = true;
     wire.destroy();
     session?.wipe();
     return Err(failure);
   } on Object {
+    abandoned = true;
     wire.destroy();
     session?.wipe();
     return const Err(LinkClosed());
@@ -316,6 +320,7 @@ Future<({LinkSession session, String name})> _handshake(
   Random random,
   Duration queueDeadline,
   LinkComputation compute,
+  bool Function() isAbandoned,
 ) async {
   final generator = await calculateGeneratorOffIsolate(
     compute,
@@ -372,6 +377,8 @@ Future<({LinkSession session, String name})> _handshake(
       session,
       LinkKeyPurpose.responderName,
     );
+    // The caller's deadline can land while the last worker runs.
+    if (isAbandoned()) throw const LinkClosed();
     return (session: session, name: name);
   } on Object {
     session.wipe();

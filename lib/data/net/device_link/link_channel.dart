@@ -9,6 +9,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 
 import 'cpace.dart';
 import 'link_direction.dart';
@@ -230,7 +231,14 @@ Uint8List channelIdentifierFor(LinkDirection direction) =>
 /// twice, so the nonce cannot repeat. The ciphers run through [LinkComputation]
 /// on a copy of the session key, which both holders of the copy wipe.
 final class LinkSession {
-  LinkSession._(this._intermediateSessionKey, this._transcript, this._compute);
+  LinkSession._(this._intermediateSessionKey, this._transcript, this._compute) {
+    openSessions++;
+  }
+
+  /// Sessions made and not yet wiped, for a test to see that none is left
+  /// behind by a connection nobody serves.
+  @visibleForTesting
+  static var openSessions = 0;
 
   final Uint8List _intermediateSessionKey;
   final Uint8List _transcript;
@@ -262,15 +270,16 @@ final class LinkSession {
 
   /// Overwrites the key this session holds, once nothing more is sent under it.
   void wipe() {
+    if (!_wiped) openSessions--;
     _wiped = true;
     _intermediateSessionKey.fillRange(0, _intermediateSessionKey.length, 0);
   }
 
   /// Runs [work] on a copy of the key of [purpose]'s label.
-  Future<Result> _withKey<Result, Input>(
+  Future<Computed> _withKey<Computed, Input>(
     LinkKeyPurpose purpose,
     Input input,
-    _KeyedWork<Result, Input> work,
+    _KeyedWork<Computed, Input> work,
   ) async {
     // A step abandoned at a deadline must not go on under a zeroed key.
     if (_wiped) throw const LinkClosed();
@@ -325,35 +334,23 @@ final class LinkSession {
   }
 }
 
-typedef _KeyedWork<Result, Input> =
-    FutureOr<Result> Function(
+typedef _KeyedWork<Computed, Input> =
+    FutureOr<Computed> Function(
       Uint8List key,
       Uint8List transcript,
       String label,
       Input input,
     );
 
-/// Static, so that nothing but its arguments reaches the worker.
-Future<Result> _runKeyed<Result, Input>(
+/// Top-level, so that nothing but its arguments reaches the worker.
+Future<Computed> _runKeyed<Computed, Input>(
   LinkComputation compute,
   Uint8List key,
   Uint8List transcript,
   String label,
   Input input,
-  _KeyedWork<Result, Input> work,
-) async {
-  try {
-    return await compute<Result>(() async {
-      try {
-        return await work(key, transcript, label, input);
-      } finally {
-        key.fillRange(0, key.length, 0);
-      }
-    });
-  } finally {
-    key.fillRange(0, key.length, 0);
-  }
-}
+  _KeyedWork<Computed, Input> work,
+) => runWithSecrets(compute, [key], () => work(key, transcript, label, input));
 
 final _cipher = Chacha20.poly1305Aead();
 final _derivation = Hkdf(hmac: Hmac.sha512(), outputLength: 32);
@@ -419,8 +416,7 @@ Future<Uint8List> _sealed(
   ]);
 }
 
-/// The frame's clear text, or null where it does not authenticate: an error
-/// object does not cross an isolate as itself.
+/// The frame's clear text, or null where it does not authenticate.
 Future<Uint8List?> _opened(
   Uint8List key,
   Uint8List transcript,

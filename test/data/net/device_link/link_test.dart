@@ -21,15 +21,13 @@ import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
 import 'package:glitch_vpn/data/net/device_link/link_name.dart';
 import 'package:glitch_vpn/data/sources/payload_limit.dart';
 
+import '../../../support/link_addresses.dart';
 import '../../../support/results.dart';
 
 final _loopback = InternetAddress.loopbackIPv4;
 
 const _tvName = 'Test lounge TV';
 const _phoneName = 'Test handset';
-
-/// The tests reach their listener on loopback, which production refuses.
-bool _anyAddress(InternetAddress address) => true;
 
 Uint8List _bytes(String text) => Uint8List.fromList(utf8.encode(text));
 
@@ -54,7 +52,7 @@ Future<LinkListener<LinkReceived>> _receiver({
     maximumPausedTime: maximumPausedTime,
     code: 'K7QM2X',
     random: Random(1),
-    addressRule: _anyAddress,
+    addressRule: anyLinkAddress,
   ),
 );
 
@@ -71,7 +69,7 @@ Future<LinkListener<LinkSent>> _sender(
     transferDeadline: transferDeadline,
     code: 'K7QM2X',
     random: Random(1),
-    addressRule: _anyAddress,
+    addressRule: anyLinkAddress,
   ),
 );
 
@@ -88,7 +86,7 @@ Future<Result<LinkSendConnection, LinkFailure>> _openToSend(
   queueDeadline: queueDeadline,
   connectionDeadline: connectionDeadline,
   random: Random(2),
-  addressRule: _anyAddress,
+  addressRule: anyLinkAddress,
 );
 
 Future<Result<LinkReceiveConnection, LinkFailure>> _openToReceive(
@@ -100,7 +98,7 @@ Future<Result<LinkReceiveConnection, LinkFailure>> _openToReceive(
   code: code ?? listener.code,
   ownName: _phoneName,
   random: Random(2),
-  addressRule: _anyAddress,
+  addressRule: anyLinkAddress,
 );
 
 Future<Result<void, LinkFailure>> _send(
@@ -666,7 +664,7 @@ void main() {
         code: 'K7QM2X',
         ownName: _phoneName,
         queueDeadline: const Duration(milliseconds: 300),
-        addressRule: _anyAddress,
+        addressRule: anyLinkAddress,
       );
       expect(failureOf(result), isA<LinkPeerNotReached>());
       await server.close();
@@ -791,7 +789,7 @@ void main() {
         port: port,
         code: 'K7QM2X',
         ownName: _phoneName,
-        addressRule: _anyAddress,
+        addressRule: anyLinkAddress,
       );
       expect(failureOf(result), isA<LinkCodeExpired>());
     });

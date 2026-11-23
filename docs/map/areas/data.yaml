@@ -106,6 +106,7 @@ areas:
     paths:
       - lib/data/net/device_link/**
       - test/data/net/device_link/**
+      - test/support/link_addresses.dart
     tests:
       - flutter test test/data/net/device_link
     checks: []

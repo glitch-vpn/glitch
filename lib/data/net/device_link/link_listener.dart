@@ -453,6 +453,7 @@ final class LinkListener<Outcome extends Object>
         session,
         LinkKeyPurpose.initiatorName,
       );
+      _requireServed(wire);
       return (session: session, name: name);
     } on Object {
       session?.wipe();

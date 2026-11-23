@@ -10,94 +10,89 @@ import 'cpace.dart';
 
 /// Runs a computation away from the UI isolate. The link's key exchange and
 /// its ciphers take seconds in a debug build on a weak device, so each runs
-/// through one of these; a test passes a runner that proves the caller does
-/// not wait on the computation's own isolate.
+/// through one of these; a test passes a runner that delays or counts them.
 typedef LinkComputation =
-    Future<Result> Function<Result>(FutureOr<Result> Function() computation);
+    Future<Computed> Function<Computed>(
+      FutureOr<Computed> Function() computation,
+    );
 
-Future<Result> runLinkComputation<Result>(
-  FutureOr<Result> Function() computation,
+Future<Computed> runLinkComputation<Computed>(
+  FutureOr<Computed> Function() computation,
 ) => Isolate.run(computation);
 
-// A computation's closure holds only the bytes it works on, never a socket or
-// an object that holds one. A secret crosses as bytes, is copied for the
-// worker, and the copy is wiped on both sides, whether the runner returns,
-// fails or throws at once.
+/// Runs [work] through [compute] and wipes [secrets], the copies [work] holds,
+/// on the worker and again on this side, whether [compute] returns, fails or
+/// throws at once. [work] holds only bytes, never a socket or an object that
+/// holds one.
+Future<Computed> runWithSecrets<Computed>(
+  LinkComputation compute,
+  List<Uint8List> secrets,
+  FutureOr<Computed> Function() work,
+) async {
+  void wipe() {
+    for (final secret in secrets) {
+      secret.fillRange(0, secret.length, 0);
+    }
+  }
 
-void _wipe(Uint8List bytes) => bytes.fillRange(0, bytes.length, 0);
+  try {
+    return await compute(() async {
+      try {
+        return await work();
+      } finally {
+        wipe();
+      }
+    });
+  } finally {
+    wipe();
+  }
+}
 
-/// `calculateGenerator` for [password], worked out on a worker.
 Future<Uint8List> calculateGeneratorOffIsolate(
   LinkComputation compute, {
   required List<int> password,
   required Uint8List channelIdentifier,
-}) async {
+}) {
   final passwordBytes = Uint8List.fromList(password);
-  try {
-    return await compute(() {
-      try {
-        return calculateGenerator(
-          passwordRelatedString: passwordBytes,
-          channelIdentifier: channelIdentifier,
-          sessionId: const [],
-        );
-      } finally {
-        _wipe(passwordBytes);
-      }
-    });
-  } finally {
-    _wipe(passwordBytes);
-  }
+  return runWithSecrets(
+    compute,
+    [passwordBytes],
+    () => calculateGenerator(
+      passwordRelatedString: passwordBytes,
+      channelIdentifier: channelIdentifier,
+      sessionId: const [],
+    ),
+  );
 }
 
-/// `publicShare` of [scalar] on a worker.
 Future<Uint8List> publicShareOffIsolate(
   LinkComputation compute, {
   required Uint8List scalar,
   required Uint8List generator,
-}) async {
+}) {
   final scalarBytes = Uint8List.fromList(scalar);
   final generatorBytes = Uint8List.fromList(generator);
-  try {
-    return await compute(() async {
-      try {
-        return await publicShare(
-          scalar: scalarBytes,
-          generator: generatorBytes,
-        );
-      } finally {
-        _wipe(scalarBytes);
-        _wipe(generatorBytes);
-      }
-    });
-  } finally {
-    _wipe(scalarBytes);
-    _wipe(generatorBytes);
-  }
+  return runWithSecrets(compute, [
+    scalarBytes,
+    generatorBytes,
+  ], () => publicShare(scalar: scalarBytes, generator: generatorBytes));
 }
 
-/// `intermediateSessionKey` on a worker.
 Future<Uint8List?> intermediateSessionKeyOffIsolate(
   LinkComputation compute, {
   required Uint8List ownScalar,
   required Uint8List peerShare,
   required Uint8List transcript,
-}) async {
+}) {
   final scalarBytes = Uint8List.fromList(ownScalar);
-  try {
-    return await compute(() async {
-      try {
-        return await intermediateSessionKey(
-          ownScalar: scalarBytes,
-          peerShare: peerShare,
-          sessionId: const [],
-          transcript: transcript,
-        );
-      } finally {
-        _wipe(scalarBytes);
-      }
-    });
-  } finally {
-    _wipe(scalarBytes);
-  }
+  return runWithSecrets(
+    compute,
+    [scalarBytes],
+    () => intermediateSessionKey(
+      ownScalar: scalarBytes,
+      peerShare: peerShare,
+      sessionId: const [],
+      transcript: transcript,
+    ),
+  );
 }

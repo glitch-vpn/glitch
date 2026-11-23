@@ -698,14 +698,16 @@ The link opens as soon as the code is read, names both ends, and only then moves
   session encrypts one message (`LinkKeyPurpose`), so a connection carries one transfer.
 - Every heavy step runs on a worker through `LinkComputation` (`link_isolate.dart`, `Isolate.run`): the
   generator, the share, the shared key, and each tag and frame of a session. A debug build on a TV stick
-  spent seconds on them, which froze its interface. A secret crosses as bytes, never as a string; the copy
-  made for the worker is wiped by the worker and by its caller, and a session is wiped on every exit of a handshake. A computation's closure holds bytes only,
-  never a socket. The sockets and the deadlines stay on the main isolate, and the runner is a seam
-  (`compute`), filled by a test that proves the main isolate stays free (`link_isolate_test.dart`).
+  spends seconds on them, so none runs on the UI isolate. A secret crosses as bytes, never as a string; the
+  copy made for the worker is wiped by the worker and by its caller (`runWithSecrets`), and a session is wiped
+  on every exit of a handshake, a deadline that lands while a worker runs included: each end checks after its
+  last worker that its caller still waits. A computation's closure holds bytes only, never a socket. The
+  sockets and the deadlines stay on the main isolate, and the runner is a seam (`compute`), filled by tests
+  that delay a step and count the sessions left open (`link_isolate_test.dart`).
 - Both ends prove the code with a tag over the transcript, the client first, so a listener answers a guess
-  with a status byte and nothing keyed. Every wrong guess that reaches the tag is counted; three
-  refused close the listener (`LinkAttemptsExhausted`); the count and the close are decided before the status
-  is written, with no await since the check that this connection is still the one served (a deadline can land while a worker runs, and then the guess counts for nothing and the session is wiped), and the status is never zero. A
+  with a status byte and nothing keyed. Every guess that gets an answer is counted; three refused close the
+  listener (`LinkAttemptsExhausted`); the count and the close are decided before the status is written, with
+  no await since the check that this connection is still the one served, and the status is never zero. A
   connection that drops or stalls before its tag costs nothing, since it learned nothing, and neither does a
   proven peer that leaves: a connection has a short time for its share (`linkShareDeadline`), then for its
   proof (`linkTagDeadline`), inside the handshake deadline (`linkConnectionDeadline`), and a client waits for
