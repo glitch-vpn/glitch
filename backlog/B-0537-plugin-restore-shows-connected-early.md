@@ -20,3 +20,10 @@ replay reports Connected only for an engine that is up).
 ## How to see it
 
 Reopen the app while a connect is still starting (a slow server), and read the status before it comes up.
+
+2026-11-23, on the phone (oss 719f118e, debug): not reproduced in one try. A debug restore takes about
+5 s and a connect 0.1–0.5 s, so the restored screen always arrived after Connected; seeing it needs a
+connect that stays in Connecting for seconds, or a release build's faster restore. The opposite showed
+once (xray): restoring the activity while connected (Back, then `am start`, same process) drew «Не
+подключено» with ПОДКЛЮЧИТЬ for 0.47 s, then «Подключено» with no timer for 0.29 s, then the timer —
+not the collecting state B-0373 decided on. Not compared with an older build.
