@@ -23,6 +23,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../core/ui/tv_more_below.dart';
+import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
@@ -83,6 +84,8 @@ class TvHome extends ConsumerStatefulWidget {
 
 /// The Auto tile's id on the shelf; a group's tile is its [GroupKey].
 const _autoTile = 'auto';
+
+const _remote = TvRemoteControls();
 
 /// What the page draws and the D-pad walks, worked out once per build.
 class _Model {
@@ -1333,8 +1336,8 @@ class _ListArea extends ConsumerWidget {
         padding: EdgeInsets.all(TvLayout.focusRoom * scale),
         child: LeftOutLine(
           servers: model.autoLeftOut,
+          remote: _remote,
           focusNode: hub.node(const TvSpot(TvZone.leftOut)),
-          ringed: hub.isCurrent(const TvSpot(TvZone.leftOut)),
           onKeyEvent:
               (event) => state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
         ),
@@ -1367,8 +1370,8 @@ class _ListArea extends ConsumerWidget {
             if (model.hasLeftOutUnderAuto)
               LeftOutLine(
                 servers: model.leftOut,
+                remote: _remote,
                 focusNode: hub.node(const TvSpot(TvZone.leftOut)),
-                ringed: hub.isCurrent(const TvSpot(TvZone.leftOut)),
                 onKeyEvent:
                     (event) =>
                         state._onKeyEvent(const TvSpot(TvZone.leftOut), event),

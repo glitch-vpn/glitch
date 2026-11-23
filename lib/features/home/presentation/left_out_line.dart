@@ -5,14 +5,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/server_display_name.dart';
-import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/tv_focus.dart';
+import '../../../core/ui/remote_controls.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -30,9 +29,9 @@ class LeftOutLine extends StatefulWidget {
   const LeftOutLine({
     required this.servers,
     this.placement = LeftOutPlacement.list,
+    this.remote,
     this.focusNode,
     this.onKeyEvent,
-    this.ringed = false,
     super.key,
   });
 
@@ -41,13 +40,12 @@ class LeftOutLine extends StatefulWidget {
   final List<SavedServer> servers;
   final LeftOutPlacement placement;
 
-  /// Where a remote's focus stands on the line: OK expands it, and any other
-  /// key goes to [onKeyEvent]. Left out, the line answers a tap alone.
+  /// Makes the line a stop for a remote: OK expands it, and every other key
+  /// goes to [onKeyEvent]. Left out, the line answers a tap alone. [focusNode]
+  /// is the node the caller keeps to move the D-pad here.
+  final RemoteControls? remote;
   final FocusNode? focusNode;
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
-
-  /// Whether the remote's focus is on the line, which lifts its fill and rings it.
-  final bool ringed;
 
   @override
   State<LeftOutLine> createState() => _LeftOutLineState();
@@ -75,26 +73,29 @@ class _LeftOutLineState extends State<LeftOutLine> {
       box: ChoiceRow.trailingSlot,
       color: colors.mutedFg,
     );
+    final label = context.t.serverSelection.auto.leftOut(
+      n: widget.servers.length,
+    );
+    void toggle() => setState(() => _expanded = !_expanded);
     final count = Expanded(
       child: Text(
-        context.t.serverSelection.auto.leftOut(n: widget.servers.length),
+        label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
       ),
     );
 
-    final node = widget.focusNode;
-    Widget line = Semantics(
+    Widget line(bool lifted) => Semantics(
       expanded: _expanded,
       child: GlitchSurface(
         calm:
             table
                 ? colors.bg
-                : widget.ringed
+                : lifted
                 ? colors.surface2
                 : colors.surface,
-        onTap: () => setState(() => _expanded = !_expanded),
+        onTap: toggle,
         decoration:
             (fill, _) => BoxDecoration(
               color: fill,
@@ -122,27 +123,23 @@ class _LeftOutLineState extends State<LeftOutLine> {
         ),
       ),
     );
-    if (node != null) {
-      line = TvFocusFrame(
-        node: node,
-        ringed: widget.ringed,
-        radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: (event) {
-          if (isTvSelect(event)) {
-            setState(() => _expanded = !_expanded);
-            return KeyEventResult.handled;
-          }
-          return widget.onKeyEvent?.call(event) ?? KeyEventResult.ignored;
-        },
-        child: line,
-      );
-    }
+    final remote = widget.remote;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        line,
+        if (remote == null)
+          line(false)
+        else
+          remote.stop(
+            label: label,
+            radius: null,
+            focusNode: widget.focusNode,
+            onSelect: toggle,
+            onKeyEvent: widget.onKeyEvent,
+            builder: line,
+          ),
         if (_expanded)
           for (final server in widget.servers)
             _LeftOutServer(server: server, placement: widget.placement),

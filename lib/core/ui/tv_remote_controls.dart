@@ -4,6 +4,8 @@
 
 import 'package:flutter/widgets.dart';
 
+import '../layout/tv_layout.dart';
+import '../theme/glitch_tokens.dart';
 import 'remote_controls.dart';
 import 'tv_settings_rows.dart';
 import 'tv_typing_overlay.dart';
@@ -16,20 +18,25 @@ class TvRemoteControls implements RemoteControls {
   @override
   Widget stop({
     required String label,
-    required double radius,
+    required double? radius,
     required Widget Function(bool focused) builder,
     VoidCallback? onSelect,
     bool? enabled,
     bool autofocus = false,
     FocusNode? focusNode,
-  }) => TvFocusBox(
-    label: label,
-    focusNode: focusNode,
-    radius: radius,
-    enabled: enabled ?? onSelect != null,
-    autofocus: autofocus,
-    onSelect: onSelect,
-    builder: (context, focused) => IgnorePointer(child: builder(focused)),
+    KeyEventResult Function(KeyEvent event)? onKeyEvent,
+  }) => Builder(
+    builder:
+        (context) => TvFocusBox(
+          label: label,
+          focusNode: focusNode,
+          radius: radius ?? TvLayout.rowRadius * context.tokens.metrics.scale,
+          enabled: enabled ?? onSelect != null,
+          autofocus: autofocus,
+          onSelect: onSelect,
+          onKeyEvent: onKeyEvent,
+          builder: (context, focused) => IgnorePointer(child: builder(focused)),
+        ),
   );
 
   @override

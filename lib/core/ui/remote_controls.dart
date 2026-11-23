@@ -17,15 +17,17 @@ abstract interface class RemoteControls {
   /// whether the remote is on it. A stop is [enabled] when told so, and
   /// otherwise when it has an [onSelect]; one enabled without [onSelect] is a
   /// stop OK does nothing on. [radius] is the control's own corner radius,
-  /// scaled.
+  /// scaled, or null for the remote's own row radius. [onKeyEvent] sees every key
+  /// before OK and answers whether it took it.
   Widget stop({
     required String label,
-    required double radius,
+    required double? radius,
     required Widget Function(bool focused) builder,
     VoidCallback? onSelect,
     bool? enabled,
     bool autofocus = false,
     FocusNode? focusNode,
+    KeyEventResult Function(KeyEvent event)? onKeyEvent,
   });
 
   /// Types a field's value on the remote: shows [initialText] under [label] and
