@@ -767,7 +767,7 @@ Areas: `docs/map/areas/data.yaml`.
   `lib/data/pending_removal_sweeper.dart`; `lib/data/live_session.dart` — the providers of the live
   session (`reportedStatusProvider`, `reportedStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
   `connectionPhaseProvider`), read by the home and the Info destination alike. `sessionMoveProvider` is
-  the one owner of a move in flight: the home's reconnect `begin`s and `end`s it, `_isLive` reads it, and
+  the one owner of a move in flight: the home's reconnect `begin`s and `end`s it, the home's liveness check reads it, and
   while it holds a `disconnecting` or `disconnected` report reads as `connecting`, so a server change never
   shows Not connected. A disconnect the user asks for `cancel`s it: the phase drops to the core's, and the
   reconnect starts no new session.

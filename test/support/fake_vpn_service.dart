@@ -39,9 +39,8 @@ class FakeVpnService extends VpnService {
   /// connected or error.
   bool reportsSteps = false;
 
-  /// While set, the next [disconnect] waits for it before it stops anything,
-  /// which holds a move between its start and its drop.
-  Completer<void>? holdNextDisconnect;
+  /// Holds every stop open until it completes.
+  Completer<void>? stopGate;
 
   /// What the core would report about the live pool. Null is what the real one
   /// answers before the first report of a session lands.
@@ -155,9 +154,7 @@ class FakeVpnService extends VpnService {
 
   @override
   Future<void> disconnect() async {
-    final held = holdNextDisconnect;
-    holdNextDisconnect = null;
-    await held?.future;
+    await stopGate?.future;
     disconnects++;
     if (reportsSteps) {
       await _step(VpnStatus.disconnecting);

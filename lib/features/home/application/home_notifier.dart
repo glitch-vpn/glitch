@@ -296,15 +296,23 @@ class HomeController extends _$HomeController {
     final current = state.selection;
     final moves =
         (current == null || !current.sameSessionAs(selection)) && _isLive();
-    final stored = await _select(selection);
-    if (stored case Ok()) await _stampProvider(selection);
-    if (!moves) return stored;
+    // The move exists from the pick on, before any await, so a disconnect the
+    // user asks for while the pick is still being stored cancels it.
+    final move = ref.read(sessionMoveProvider.notifier);
+    final cancelsAtStart = moves ? move.begin() : null;
+    try {
+      final stored = await _select(selection);
+      if (stored case Ok()) await _stampProvider(selection);
+      if (cancelsAtStart == null) return stored;
 
-    final moved = await _reconnect();
-    return switch (moved) {
-      Err() => moved,
-      Ok() => stored,
-    };
+      final moved = await _dropAndStart(cancelsAtStart);
+      return switch (moved) {
+        Err() => moved,
+        Ok() => stored,
+      };
+    } finally {
+      if (cancelsAtStart != null) move.end(cancelsAtStart);
+    }
   }
 
   /// A stamp the store refuses costs the picker its order, not the pick: the
@@ -321,7 +329,7 @@ class HomeController extends _$HomeController {
   /// otherwise take the silent path and leave the tunnel on the node the move
   /// it interrupted was carrying.
   bool _isLive() {
-    if (ref.read(sessionMoveProvider.notifier).moving) return true;
+    if (ref.read(sessionMovingProvider)) return true;
     final status = ref.read(vpnServiceProvider).status.status;
     return status == VpnStatus.connected || status == VpnStatus.connecting;
   }
@@ -337,16 +345,22 @@ class HomeController extends _$HomeController {
   /// it, so the new session is not started.
   Future<Result<void, ConnectFailure>> _reconnect() async {
     final move = ref.read(sessionMoveProvider.notifier);
-    final token = move.begin();
+    final cancelsAtStart = move.begin();
     try {
-      await ref.read(vpnServiceProvider).disconnect();
-      if (move.cancelled(token)) return const Ok(null);
-      final selection = state.selection;
-      if (selection == null) return const Err(NothingSelected());
-      return await _startTunnel(selection);
+      return await _dropAndStart(cancelsAtStart);
     } finally {
-      move.end(token);
+      move.end(cancelsAtStart);
     }
+  }
+
+  Future<Result<void, ConnectFailure>> _dropAndStart(int cancelsAtStart) async {
+    await ref.read(vpnServiceProvider).disconnect();
+    if (ref.read(sessionMoveProvider.notifier).cancelledSince(cancelsAtStart)) {
+      return const Ok(null);
+    }
+    final selection = state.selection;
+    if (selection == null) return const Err(NothingSelected());
+    return _startTunnel(selection);
   }
 
   /// Drops the running session and starts one on the current selection, for a

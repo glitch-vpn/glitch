@@ -151,35 +151,37 @@ class ExternalAddressesController extends _$ExternalAddressesController {
 /// for [cancel]s the moves, so none of them starts its session.
 @Riverpod(keepAlive: true)
 class SessionMove extends _$SessionMove {
-  int _epoch = 0;
+  int _userCancels = 0;
 
   @override
   int build() => 0;
 
-  bool get moving => state > 0;
-
-  /// The token the move hands back to [end] and [cancelled].
+  /// Returns the count of the user's cancels the move began under, which it
+  /// hands back to [cancelledSince] and [end].
   int begin() {
     state++;
-    return _epoch;
+    return _userCancels;
   }
 
-  bool cancelled(int token) => token != _epoch;
+  bool cancelledSince(int cancelsAtStart) => cancelsAtStart != _userCancels;
 
-  void end(int token) {
-    if (token == _epoch) state--;
+  void end(int cancelsAtStart) {
+    if (cancelsAtStart == _userCancels) state--;
   }
 
   void cancel() {
-    _epoch++;
+    _userCancels++;
     state = 0;
   }
 }
 
 @riverpod
+bool sessionMoving(Ref ref) => ref.watch(sessionMoveProvider) > 0;
+
+@riverpod
 ConnectionPhase connectionPhase(Ref ref) {
   final status = ref.watch(reportedStatusProvider)?.status;
-  final moving = ref.watch(sessionMoveProvider) > 0;
+  final moving = ref.watch(sessionMovingProvider);
   return switch (status) {
     VpnStatus.connected => ConnectionPhase.connected,
     VpnStatus.connecting => ConnectionPhase.connecting,

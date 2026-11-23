@@ -1411,7 +1411,7 @@ void main() {
       return servers;
     }
 
-    group('the connection phase through a pick', () {
+    group('the connection phase', () {
       final phases = <ConnectionPhase>[];
 
       setUp(() async {
@@ -1477,21 +1477,15 @@ void main() {
       test('stays down when the user disconnects during the move', () async {
         final servers = await connectedAndWatched();
         final started = vpn.connected;
-        final drop = Completer<void>();
-        vpn.holdNextDisconnect = drop;
+        final stop = Completer<void>();
+        vpn.stopGate = stop;
 
-        final moving = controller().selectServer(servers.last.id);
+        final pick = controller().selectServer(servers.last.id);
         await pumpEventQueue();
-        await controller().disconnect();
-        await pumpEventQueue();
-
-        expect(
-          container.read(connectionPhaseProvider),
-          ConnectionPhase.disconnected,
-        );
-
-        drop.complete();
-        await moving;
+        final disconnect = controller().disconnect();
+        stop.complete();
+        await disconnect;
+        await pick;
         await pumpEventQueue();
 
         expect(vpn.connected, same(started));
@@ -1500,6 +1494,25 @@ void main() {
           ConnectionPhase.disconnected,
         );
       });
+
+      test(
+        'stays down when the user disconnects right after the pick',
+        () async {
+          final servers = await connectedAndWatched();
+          final started = vpn.connected;
+
+          final pick = controller().selectServer(servers.last.id);
+          await controller().disconnect();
+          await pick;
+          await pumpEventQueue();
+
+          expect(vpn.connected, same(started));
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.disconnected,
+          );
+        },
+      );
     });
 
     test('moves the tunnel onto it', () async {

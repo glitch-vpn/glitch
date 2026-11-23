@@ -430,7 +430,7 @@ final class SessionMoveProvider extends $NotifierProvider<SessionMove, int> {
   }
 }
 
-String _$sessionMoveHash() => r'e5e81b62b95bfc22a572d7ae5ac30d8157d2d9f5';
+String _$sessionMoveHash() => r'0439bd9fd46aa9423510829018257c4306052183';
 
 /// How many moves of the tunnel onto another session are under way: the old
 /// session dropped and the new one not yet started. The core reports the drop
@@ -454,6 +454,46 @@ abstract class _$SessionMove extends $Notifier<int> {
     return element.handleCreate(ref, build);
   }
 }
+
+@ProviderFor(sessionMoving)
+final sessionMovingProvider = SessionMovingProvider._();
+
+final class SessionMovingProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  SessionMovingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionMovingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sessionMovingHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return sessionMoving(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$sessionMovingHash() => r'06204a4aeab443aa772044347cffd6fb34815ca0';
 
 @ProviderFor(connectionPhase)
 final connectionPhaseProvider = ConnectionPhaseProvider._();
@@ -495,4 +535,4 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'21385a3f3510e75a5679b02878238c04144df2e0';
+String _$connectionPhaseHash() => r'bfcc8fd3dcc01b20c1cfd8208b268d27e15910bd';
