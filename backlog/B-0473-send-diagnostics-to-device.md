@@ -526,3 +526,18 @@ through the runner). Further tests count sessions left unwiped after a deadline 
 - Cost: domain-dev (Sonnet), about 172k tokens, about 73 tool calls over four rounds, about 20 minutes;
   security-reviewer (Opus), about 162k, about 44 calls over three passes, about 19 minutes;
   style-reviewer, about 68k, 11 calls, 2 minutes.
+
+## Part 1b walked on the stick, 2026-11-23
+
+qa, oss 66eb632d, debug builds on the phone and the stick, both on home-wifi (a weak link: the phone's
+ping to the stick 260–420 ms).
+- **The freeze is gone.** Through every handshake, wrong code or right, the stick's countdown kept
+  ticking and Marionette's polls answered with no gap over about 1 s (polls 0.45–0.95 s apart). One gap
+  of 2.5 s came once as TV21 opened after a Send, not in the handshake, and did not repeat.
+- **Connect is no faster.** On the phone it still takes 6–7 s to «To <stick>», and a wrong code takes
+  8 s to its message. The handshake as a whole still takes that long; it no longer blocks the screen.
+  Not split between the debug build, the round trips and the worker; a release build not measured.
+- **Send.** Under a second to TV21, and Add stored it.
+- **A false «TV not reached», once in seven** (B-0543): the client opens the connection and only then
+  works out its share, while the listener drops a connection that sends nothing within 2 s.
+- Cost: qa (Opus, medium), about the same as the first walk.
