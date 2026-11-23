@@ -159,8 +159,8 @@ class _TvAddWaysState extends State<_TvAddWays> {
     pushTvScreen<void>(
       context,
       (_) => TvLinkScreen<LinkReceived>(
-        backLabel: context.t.addConfig.title,
-        title: context.t.addConfig.tvReceiveFromPhone,
+        backLabel: context.t.addConfig.titleShort,
+        title: context.t.addConfig.tvReceiveTitle,
         lines: [
           context.t.deviceLink.chooseSendToTv,
           context.t.deviceLink.sameNetwork,

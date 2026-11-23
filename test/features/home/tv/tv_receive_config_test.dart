@@ -59,7 +59,7 @@ void main() {
       final receiver = await _openTv19(tester);
 
       expect(receiver.opened, hasLength(1));
-      expect(find.text(_t.addConfig.tvReceiveFromPhone), findsOneWidget);
+      expect(find.text(_t.addConfig.tvReceiveTitle), findsOneWidget);
       expect(find.text(_t.deviceLink.scanWithCamera), findsOneWidget);
       expect(find.text(_t.deviceLink.chooseSendToTv), findsOneWidget);
       expect(find.text('192.168.1.24:41873'), findsOneWidget);
