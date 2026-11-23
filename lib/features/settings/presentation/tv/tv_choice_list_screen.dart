@@ -63,7 +63,6 @@ class _TvChoiceListScreenState<T> extends State<TvChoiceListScreen<T>> {
       backLabel: context.t.navigation.settings,
       title: widget.title,
       child: TvFocusRoom(
-        // The fade stands at the foot of the room's box, as the design's does.
         child: Stack(
           children: [
             SingleChildScrollView(

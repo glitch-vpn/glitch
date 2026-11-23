@@ -190,8 +190,6 @@ class _InterfaceSectionState extends ConsumerState<_InterfaceSection> {
   }
 }
 
-/// TLS fingerprint, which opens its own screen with the names. The connection
-/// mode and Proxy join it once the mode is a setting.
 class _ConnectionSection extends StatelessWidget {
   const _ConnectionSection({required this.preferences});
 

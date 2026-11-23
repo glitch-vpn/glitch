@@ -20,7 +20,8 @@ import '../support/tv_split_tunneling_host.dart';
 
 // Flow T's Settings as K35 draws it, at 960×540 in the four themes: the
 // sections in the lead, a section's rows in main, and the screens under
-// Settings (Language, the TLS fingerprint, the DNS server, the licences and a licence's text).
+// Settings (Language, the TLS fingerprint, the DNS server, the licences and a
+// licence's text).
 
 final _labels = AppLocale.en.buildSync();
 

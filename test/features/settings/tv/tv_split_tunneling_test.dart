@@ -4,11 +4,9 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart' show DecoratedBox, FocusManager;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -183,18 +181,7 @@ void main() {
     await downTo(tester, 'YouTube');
     await settleTv(tester);
 
-    final fade = tester.getRect(
-      find
-          .descendant(
-            of: find.byType(TvMoreBelow),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    expect(
-      FocusManager.instance.primaryFocus!.rect.bottom,
-      lessThanOrEqualTo(fade.top + 0.5),
-    );
+    expectFocusAboveFade(tester);
   });
 
   group('leaving', () {

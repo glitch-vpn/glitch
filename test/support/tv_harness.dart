@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
@@ -516,4 +517,20 @@ Future<void> chooseInMenu(WidgetTester tester, String label) async {
   }
   expect(menuItemInFocus(), label);
   await pressKeys(tester, [LogicalKeyboardKey.select]);
+}
+
+/// The element holding the D-pad ends above the fade a list goes on under.
+void expectFocusAboveFade(WidgetTester tester) {
+  final fade = tester.getRect(
+    find
+        .descendant(
+          of: find.byType(TvMoreBelow),
+          matching: find.byType(DecoratedBox),
+        )
+        .first,
+  );
+  expect(
+    FocusManager.instance.primaryFocus!.rect.bottom,
+    lessThanOrEqualTo(fade.top + 0.5),
+  );
 }

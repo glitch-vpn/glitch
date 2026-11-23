@@ -364,7 +364,7 @@ void main() {
       expect(focusedSpot(), 'firefox');
     });
 
-    testWidgets('OK on From the server opens on it when none is chosen', (
+    testWidgets('with none chosen the names open on From the server', (
       tester,
     ) async {
       await pumpTvSettings(tester);
@@ -394,18 +394,7 @@ void main() {
       await downTo(tester, names[names.length - 2]);
       await settleTv(tester);
 
-      final fade = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(TvMoreBelow),
-              matching: find.byType(DecoratedBox),
-            )
-            .first,
-      );
-      expect(
-        FocusManager.instance.primaryFocus!.rect.bottom,
-        lessThanOrEqualTo(fade.top + 0.5),
-      );
+      expectFocusAboveFade(tester);
     });
 
     testWidgets('Back leaves without writing', (tester) async {
