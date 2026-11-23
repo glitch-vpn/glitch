@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -19,9 +21,15 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
@@ -408,4 +416,119 @@ Future<void> pumpToRunMiddle(WidgetTester tester, String name) async {
   for (var frame = 0; frame < 400 && runShift(tester) < overflow / 2; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+/// Made-up servers of the user's own, ids 1 to 3 in this order.
+Future<void> seedOwnServers(
+  AppDatabase store,
+  List<(String name, String? country)> servers,
+) async {
+  for (final (index, (name, country)) in servers.indexed) {
+    await store
+        .into(store.servers)
+        .insert(
+          ServersCompanion.insert(
+            id: Value(index + 1),
+            providerId: 1,
+            rawLink: xrayCarriedLink('vless', name),
+            protocol: ServerProtocol.vless,
+            name: name,
+            host: '$name.example.com',
+            port: 443,
+            addedAt: DateTime.utc(2026),
+            countryCode: Value(country),
+            sortIndex: Value(index),
+          ),
+        );
+  }
+}
+
+Future<List<ProviderWithServers>> ownServerGroups(
+  AppDatabase store, {
+  bool withGlitch = true,
+}) async {
+  final own = await store.select(store.servers).get();
+
+  return [
+    if (withGlitch) tvGroups().first,
+    ProviderWithServers(provider: manualProvider, servers: own),
+  ];
+}
+
+class TvOwnServers {
+  TvOwnServers(this.store, this.groups);
+
+  final AppDatabase store;
+  final StreamController<List<ProviderWithServers>> groups;
+
+  Future<void> reload({bool withGlitch = true}) async =>
+      groups.add(await ownServerGroups(store, withGlitch: withGlitch));
+}
+
+Future<TvOwnServers> pumpTvOwnServers(
+  WidgetTester tester, {
+  List<(String, String?)> servers = const [
+    ('Home router', null),
+    ('Office', null),
+    ('Cabin', null),
+  ],
+  bool withGlitch = true,
+  ThemeVariant variant = ThemeVariant.dark,
+}) async {
+  final store = inMemoryStore();
+  await seedOwnServers(store, servers);
+  final groups = StreamController<List<ProviderWithServers>>();
+  addTearDown(groups.close);
+  groups.add(await ownServerGroups(store, withGlitch: withGlitch));
+  await pumpTvHome(
+    tester,
+    groupsStream: groups.stream,
+    selection: null,
+    variant: variant,
+    db: store,
+  );
+  return TvOwnServers(store, groups);
+}
+
+final ownTileSpot = TvSpot(TvZone.tile, const ProviderGroupKey(1)).toString();
+
+String ownRowSpot(int id) => TvSpot(TvZone.server, id).toString();
+
+/// The D-pad on the user's own tile, then down onto [id]'s row.
+Future<void> focusOwnRow(WidgetTester tester, int id) async {
+  await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+  for (var step = 0; step < 6 && focusedSpot() != ownTileSpot; step++) {
+    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+  }
+  expect(focusedSpot(), ownTileSpot);
+  await settleTv(tester);
+  await downTo(tester, ownRowSpot(id));
+}
+
+Future<void> holdOk(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 1));
+  await pumpFrames(tester, frames: 12);
+}
+
+Future<void> releaseOk(WidgetTester tester) async {
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+  await pumpFrames(tester, frames: 3);
+}
+
+HomeState homeStateOf(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(TvServerList)),
+).read(homeControllerProvider);
+
+String? menuItemInFocus() {
+  final focus = FocusManager.instance.primaryFocus?.context;
+  return focus?.findAncestorWidgetOfExactType<GlitchMenuRow>()?.label;
+}
+
+Future<void> chooseInMenu(WidgetTester tester, String label) async {
+  for (var step = 0; step < 4 && menuItemInFocus() != label; step++) {
+    await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+  }
+  expect(menuItemInFocus(), label);
+  await pressKeys(tester, [LogicalKeyboardKey.select]);
 }
