@@ -72,6 +72,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0544](backlog/B-0544-tv-settings-tests-walk-sections-by-arrows.md) `app-ui` `repo` TV settings tests reach a section by a fixed run of arrow presses
 - [B-0542](backlog/B-0542-send-to-tv-cut-reads-expired.md) `app-ui` `data` Send to TV reads «Code expired» when the link is only cut
 - [B-0541](backlog/B-0541-advanced-home-tab-order-test-slow.md) `app-ui` `repo` The advanced home's tab-order test takes about two minutes for two tests
 - [B-0539](backlog/B-0539-tv-golden-helpers-copied.md) `app-ui` `repo` Every TV golden file keeps its own copy of the same two helpers

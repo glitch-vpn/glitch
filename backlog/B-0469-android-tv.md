@@ -1524,3 +1524,26 @@ Done when:
 - `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
   passes; the style-reviewer run.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Slice 14 merged, 2026-11-24
+
+019a1447..f2ab51c6.
+- **The menu.** A long OK (or the Menu key) on a subscription's tile opens F18 under it, with Details and
+  Delete (`providerMenu` leaves out an item with no callback). The row and the tile open their menus
+  through one widget, `TvLongOkMenu`.
+- **Delete.** `confirmDelete(provider: true)` and `deleteProvider`; the ring lands as TV57 says.
+- **Details** is a screen under Home (`tv_subscription_details.dart`):
+  - the masked address and the server count in the lead;
+  - Update and Interval first, with the D-pad on Update even when the data arrives late;
+  - Routing profile and DNS as one reading stop each;
+  - TV16's warning under Updates after a failed update.
+- **The harness.** The television now pumps Android, as the stick runs it, so the goldens no longer draw
+  desktop scrollbars it never shows (TV20, TV32, TV37, TV38, TV64 redrawn). TV golden files preload
+  their flags.
+
+The phone's and desktop's provider menus were measured unchanged. The whole suite passed (6322).
+- Review: domain-reviewer (Opus, high), nothing blocking, a scrollbar only the harness drew, stale
+  comments.
+- Cost: fullstack (Sonnet), about 315k tokens, 120 tool calls, 25 minutes; fullstack (Sonnet, the fix
+  round in a fresh agent), about 170k, 86 calls, 14 minutes; domain-reviewer (Opus, high), about 177k,
+  93 calls, 11 minutes.
