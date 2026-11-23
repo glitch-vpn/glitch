@@ -376,6 +376,7 @@ Done when:
   - leaving the step closes the connection;
 - `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; the style-reviewer
   run; a security-reviewer before it merges (what leaves the device).
+Built: until the camera part (3a-ii) the phone opens the form directly, as AM25 and AM26 draw its fields; with no configs at all «To TV» lists nothing and Send stays disabled.
 Base: oss at the commit that adds this card (the brief names it).
 
 ## Part 2b-i merged, 2026-11-23
