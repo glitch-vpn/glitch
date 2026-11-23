@@ -11,6 +11,8 @@ import 'badges/protocol_line.dart';
 import 'country_flag.dart';
 import 'glitch_loader.dart';
 import 'glitch_options_menu.dart';
+import 'glitch_radio.dart';
+import 'remote_controls.dart';
 import 'glitch_surface.dart';
 import 'server_row_actions.dart';
 import 'glyph_slot.dart';
@@ -77,6 +79,63 @@ class ChoiceRow extends StatelessWidget {
           child: Row(spacing: metrics.spacingSm, children: children),
         ),
       ),
+    );
+  }
+}
+
+/// One choice of several as a two-line row: its radio alone marks the one
+/// picked. With a [remote] the row is a stop for it. Nothing inside the row
+/// reads for a screen reader: [name] and the pick stand for it.
+class RadioChoiceRow extends StatelessWidget {
+  const RadioChoiceRow({
+    required this.name,
+    required this.subtitle,
+    required this.picked,
+    required this.onPicked,
+    this.remote,
+    super.key,
+  });
+
+  final String name;
+  final Widget subtitle;
+  final bool picked;
+  final VoidCallback onPicked;
+  final RemoteControls? remote;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row({bool lifted = false}) => ChoiceRow(
+      lifted: lifted,
+      onTap: onPicked,
+      children: [
+        GlitchRadio(value: picked),
+        ChoiceTwoLines(title: name, subtitle: subtitle),
+      ],
+    );
+
+    if (remote case final remote?) {
+      // One node reads the name, the pick and the group, as on the phone: the
+      // target's own node takes the label, so the pick is merged into it.
+      return MergeSemantics(
+        child: Semantics(
+          inMutuallyExclusiveGroup: true,
+          checked: picked,
+          child: remote.stop(
+            label: name,
+            radius: context.tokens.metrics.roundCard,
+            autofocus: picked,
+            onSelect: onPicked,
+            builder: (focused) => row(lifted: focused),
+          ),
+        ),
+      );
+    }
+
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: picked,
+      label: name,
+      child: ExcludeSemantics(child: row()),
     );
   }
 }

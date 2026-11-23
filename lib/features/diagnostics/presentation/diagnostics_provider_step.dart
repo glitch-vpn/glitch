@@ -12,7 +12,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/remote_controls.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/subscription_tones.dart';
@@ -124,44 +123,15 @@ class _ProviderChoice extends StatelessWidget {
       now: now,
     );
 
-    Widget row({bool lifted = false}) => ChoiceRow(
-      lifted: lifted,
-      onTap: onPicked,
-      children: [
-        GlitchRadio(value: picked),
-        ChoiceTwoLines(
-          title: name,
-          subtitle: ChoiceCaption(
-            text: fact.text,
-            color: deadlineToneColor(tokens.colors, fact.tone),
-          ),
-        ),
-      ],
-    );
-
-    if (remote case final remote?) {
-      // One node reads the name, the pick and the group, as on the phone: the
-      // target's own node takes the label, so the pick is merged into it.
-      return MergeSemantics(
-        child: Semantics(
-          inMutuallyExclusiveGroup: true,
-          checked: picked,
-          child: remote.stop(
-            label: name,
-            radius: tokens.metrics.roundCard,
-            autofocus: picked,
-            onSelect: onPicked,
-            builder: (focused) => row(lifted: focused),
-          ),
-        ),
-      );
-    }
-
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: picked,
-      label: name,
-      child: ExcludeSemantics(child: row()),
+    return RadioChoiceRow(
+      name: name,
+      subtitle: ChoiceCaption(
+        text: fact.text,
+        color: deadlineToneColor(tokens.colors, fact.tone),
+      ),
+      picked: picked,
+      onPicked: onPicked,
+      remote: remote,
     );
   }
 }
