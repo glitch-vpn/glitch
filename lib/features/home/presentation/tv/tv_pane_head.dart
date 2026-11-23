@@ -232,11 +232,16 @@ class _HeadName extends StatelessWidget {
     }
     final textScaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final painter = TextPainter(
-          text: TextSpan(text: name, style: style),
+          text: TextSpan(
+            text: name,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          ),
+          locale: locale,
           textDirection: direction,
           textScaler: textScaler,
         )..layout(maxWidth: constraints.maxWidth);

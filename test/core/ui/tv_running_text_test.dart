@@ -5,12 +5,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_motion.dart';
 import 'package:glitch_vpn/core/ui/tv_running_text.dart';
 
 // K32's «Длинное имя»: the run's timeline, and which names hold a ticker.
 
 const _long = 'Office in Frankfurt behind the second router and its cable';
-const _style = TextStyle(fontSize: 16, fontFamily: 'Roboto');
+const _style = TextStyle(fontSize: 16, height: 1.25, fontFamily: 'Roboto');
 const _width = 160.0;
 
 Widget _names({
@@ -65,7 +66,7 @@ void main() {
             forward +
             const Duration(milliseconds: 1650),
       ),
-      closeTo(overflow / 2, 0.001),
+      closeTo(overflow * (1 - GlitchMotion.sharedCurve.transform(0.5)), 0.001),
     );
     expect(at(TvRunningTextTiming.cycle(overflow)), 0);
   });
@@ -88,23 +89,22 @@ void main() {
     final first = tester.widget<Text>(find.text(_long));
     expect(first.softWrap, false);
 
-    final painter = TextPainter(
-      text: const TextSpan(text: _long, style: _style),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final end = painter.width - _width;
-    painter.dispose();
+    final end = tester.getSize(find.text(_long)).width - _width;
     final slide = TvRunningTextTiming.slideForward(end);
 
     await tester.pump(TvRunningTextTiming.wait + slide);
     expect(_shift(tester), closeTo(end, 0.5));
 
-    await tester.pump(const Duration(milliseconds: 1400));
+    await tester.pump(const Duration(milliseconds: 1500));
     expect(_shift(tester), closeTo(end, 0.5), reason: 'paused at the end');
 
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(_shift(tester), lessThan(end));
-    expect(_shift(tester), greaterThan(0));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(
+      _shift(tester),
+      closeTo(end * (1 - GlitchMotion.sharedCurve.transform(0.5)), end * 0.1),
+      reason:
+          'half the time of the slide back is most of the way, which a linear return is not',
+    );
 
     await tester.pump(const Duration(milliseconds: 200));
     expect(_shift(tester), 0);

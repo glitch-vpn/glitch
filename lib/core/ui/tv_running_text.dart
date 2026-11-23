@@ -4,6 +4,13 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_motion.dart';
+import 'measure_line_width.dart';
+
+/// Pixels within which a width counts as fitting and an offset as at an end;
+/// `measureLineWidth` rounds up, so less than a pixel is not a cut.
+const double _edgeTolerance = 1;
+
 /// The numbers of K32's «Длинное имя» (`design/cross-platform/kit-tv.jsx`,
 /// `TvMarquee`): the only copy in the code.
 abstract final class TvRunningTextTiming {
@@ -16,7 +23,7 @@ abstract final class TvRunningTextTiming {
   /// The pause with the end showing.
   static const Duration pauseAtEnd = Duration(milliseconds: 1500);
 
-  /// The slide back.
+  /// The slide back, on the curve F14 to F17 share (K32: «на общей кривой»).
   static const Duration slideBack = Duration(milliseconds: 300);
 
   /// The width of the fade over a hidden side.
@@ -43,7 +50,11 @@ abstract final class TvRunningTextTiming {
       return overflow;
     }
     if (t < slideBack) {
-      return overflow * (1 - t.inMicroseconds / slideBack.inMicroseconds);
+      return overflow *
+          (1 -
+              GlitchMotion.sharedCurve.transform(
+                t.inMicroseconds / slideBack.inMicroseconds,
+              ));
     }
     return 0;
   }
@@ -52,6 +63,7 @@ abstract final class TvRunningTextTiming {
 /// A single-line text that, while [running], slides to show what its box cuts
 /// and back, as K32 draws it. Out of focus, with a name that fits, or with the
 /// system's animations off it is a plain ellipsized [Text] and holds no ticker.
+/// The run is left-to-right only, as are all six locales.
 class TvRunningText extends StatelessWidget {
   const TvRunningText(
     this.text, {
@@ -75,22 +87,14 @@ class TvRunningText extends StatelessWidget {
     if (!running || MediaQuery.disableAnimationsOf(context)) {
       return plain;
     }
-    final textScaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
+    final textWidth = measureLineWidth(context, text, style);
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: text, style: style),
-          maxLines: 1,
-          textDirection: direction,
-          textScaler: textScaler,
-        )..layout();
-        final textWidth = painter.width;
-        final height = painter.height;
-        painter.dispose();
         final overflow = textWidth - constraints.maxWidth;
-        if (!constraints.hasBoundedWidth || overflow <= 0.5) {
+        if (!constraints.hasBoundedWidth || overflow < _edgeTolerance) {
           return plain;
         }
 
@@ -100,7 +104,7 @@ class TvRunningText extends StatelessWidget {
           overflow: overflow,
           width: constraints.maxWidth,
           textWidth: textWidth,
-          height: height,
+          height: lineHeight,
         );
       },
     );
@@ -164,8 +168,8 @@ class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
           builder: (context, child) {
             final elapsed = _controller.duration! * _controller.value;
             final offset = TvRunningTextTiming.offsetAt(elapsed, overflow);
-            final hiddenAtStart = offset > 0.5;
-            final hiddenAtEnd = offset < overflow - 0.5;
+            final hiddenAtStart = offset > _edgeTolerance;
+            final hiddenAtEnd = offset < overflow - _edgeTolerance;
 
             return ShaderMask(
               blendMode: BlendMode.dstIn,
