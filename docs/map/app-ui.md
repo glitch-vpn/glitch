@@ -163,13 +163,18 @@ components and the containers, and this file does not repeat them.
   from the inset falling to zero. Either way it shows Cancel and Save with the focus on Save and tells the host the
   keyboard is handled, so the next Back is not taken for it. While a route covers the overlay the host is told the
   same, and a hide it reports is ignored until the overlay's route is current again. A second Back or Cancel closes
-  without writing, and OK on the field (`TvTypingField.onKeyboardShown`) brings the keyboard back. The field in the panel is a `TvTypingField`
-  (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced each time the field gains the
-  focus and when OK reaches the app while it holds it (`keyboardForcerProvider`, `lib/core/ui/keyboard_forcer.dart`), which is
-  the only way Android TV's keyboard takes the remote's arrows and OK, and the app's own D-pad order stands aside
-  for the field (↑ ↓ ← → and OK are answered not handled), so a key the keyboard leaves, the end of a row, moves the
-caret through the embedding and no arrow leaves the field. A check address is a single-line field with the
-  keyboard's Done, and a row the user just added opens the overlay at once. A row that the save drops (empty, or a
+  without writing. The field in the panel is a `TvTypingField` (`lib/core/ui/tv_typing_field.dart`): while the
+  keyboard is up it is shown forced each time the field gains the focus and when OK reaches the app while it holds
+  it (`keyboardForcerProvider`, `lib/core/ui/keyboard_forcer.dart`), which is the only way Android TV's keyboard
+  takes the remote's arrows and OK, and the app's own D-pad order stands aside for the field (↑ ↓ ← → and OK are
+  answered not handled), so a key the keyboard leaves, the end of a row, moves the caret through the embedding and
+  no arrow leaves the field. While the overlay's keyboard is hidden, by the host's Back or the inset alike, the
+  field gaining the focus does not show it (`mayShowKeyboard`, the overlay's gate), the arrows are the app's again
+  (↑ from the buttons reaches the field, ↓ from it goes to Save), and OK on the field brings the keyboard back. The
+  field is F2's config editor, so a link longer than the panel scrolls inside it under the thin thumb, and its
+  message line is reserved. A check address is a single-line field with the
+  keyboard's Done, and a row the user just added opens the overlay at once; a row that stays takes the focus back, even
+  one just added. A row that the save drops (empty, or a
   duplicate) passes the focus to the next row, or to the add button after the last, and one added and not kept goes
   again. Routing's DNS server screen (TV39) lists Custom last, with the address saved as its second line; OK on it
   types in the overlay with the formats line, a reading address is stored and chosen together and returns to the

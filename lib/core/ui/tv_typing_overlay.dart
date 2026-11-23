@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../i18n/translations.g.dart';
@@ -46,9 +47,9 @@ typedef TvTypingCommit = FutureOr<TvTypingOutcome> Function(String text);
 /// K34's typing overlay: the screen under a scrim, and over the system
 /// keyboard a panel with the field's [label] and a field typed through
 /// [TvTypingField]. The keyboard's Done and Save write through [commit]. Back
-/// is two steps: the first hides the keyboard (the system takes it, or the app
-/// does when it arrives), leaving Cancel and Save with the focus on Save; the
-/// second, or Cancel, closes without writing.
+/// is two steps: the first hides the keyboard (on the television the host takes
+/// that Back, elsewhere the inset falling shows it), leaving Cancel and Save
+/// with the focus on Save; the second, or Cancel, closes without writing.
 ///
 /// Answers whether [commit] wrote. The field keeps its own value and rules; the
 /// overlay owns only how it is typed, and its text starts as [initialText].
@@ -127,9 +128,6 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   /// The keyboard reported an inset and that inset has since fallen. Focus
   /// coming back must not ask for it again; an OK on the field does.
   bool _keyboardDismissed = false;
-  bool _fieldScrolls = false;
-  bool _latestFieldScrolls = false;
-  bool _syncScheduled = false;
   bool _sawKeyboard = false;
   bool _committing = false;
   String? _error;
@@ -176,12 +174,6 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
       return;
     }
     if (_keyboardDismissed && _keyboardUp) _showButtons();
-    if (_keyboardUp) _claimHost();
-  }
-
-  void _claimHost() {
-    if (_hostHoldsBack) return;
-    _askHostToTakeBack();
   }
 
   void _askHostToTakeBack() {
@@ -204,34 +196,26 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     });
   }
 
-  /// Focus after the inset has fallen leaves the keyboard down. OK brings it
-  /// back.
-  bool _keyboardShown(bool fromKey) {
+  /// While the keyboard is down, focus on the field leaves it down, whether
+  /// the host or the inset took it; OK brings it back.
+  bool _mayShowKeyboard({required bool fromKey}) {
     if (fromKey) _keyboardDismissed = false;
-    if (_keyboardDismissed) return false;
+    if (!fromKey && (_keyboardDismissed || !_keyboardUp)) return false;
     _hostHoldsBack = true;
     if (!_keyboardUp) setState(() => _keyboardUp = true);
     return true;
   }
 
-  /// The text field's scrollable inside the panel reports too, and its extent
-  /// moves with every line typed, so only the outermost one counts. Several
-  /// metrics arrive in one layout; the last is the one a rebuild reads.
-  bool _trackFieldScroll(ScrollMetricsNotification notification) {
-    if (notification.depth != 0) return false;
-    _latestFieldScrolls = notification.metrics.maxScrollExtent > 0;
-    if (_latestFieldScrolls != _fieldScrolls && !_syncScheduled) {
-      _syncScheduled = true;
-      // A metrics notification arrives during layout, where a rebuild is not
-      // allowed.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _syncScheduled = false;
-        if (mounted && _fieldScrolls != _latestFieldScrolls) {
-          setState(() => _fieldScrolls = _latestFieldScrolls);
-        }
-      });
+  /// With the keyboard hidden ↓ from the field goes to Save, not to whichever
+  /// button the field's centre happens to sit above.
+  KeyEventResult _stepDownToSave(FocusNode _, KeyEvent event) {
+    if (_keyboardUp ||
+        event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.arrowDown) {
+      return KeyEventResult.ignored;
     }
-    return false;
+    _save.requestFocus();
+    return KeyEventResult.handled;
   }
 
   Future<void> _commit() async {
@@ -279,23 +263,27 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     final message = error ?? widget.message;
 
     final field = TvTypingField(
-      onKeyboardShown: _keyboardShown,
-      child: GlitchField(
-        type: GlitchFieldType.config,
-        controller: _controller,
-        focusNode: _field,
-        autofocus: true,
-        placeholder: widget.placeholder,
-        tone: error == null ? GlitchFieldTone.none : GlitchFieldTone.error,
-        message: message,
-        messageLine: message != null,
-        singleValue: !widget.multiline,
-        keyboardType: widget.keyboardType,
-        textInputAction: TextInputAction.done,
-        onChanged: (_) {
-          if (_error != null) setState(() => _error = null);
-        },
-        onSubmitted: (_) => unawaited(_commit()),
+      mayShowKeyboard: _mayShowKeyboard,
+      keyboardHidden: !_keyboardUp,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _stepDownToSave,
+        child: GlitchField.configEditor(
+          controller: _controller,
+          focusNode: _field,
+          autofocus: true,
+          placeholder: widget.placeholder,
+          tone: error == null ? GlitchFieldTone.none : GlitchFieldTone.error,
+          message: message,
+          singleValue: !widget.multiline,
+          keyboardType: widget.keyboardType,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          onSubmitted: (_) => unawaited(_commit()),
+        ),
       ),
     );
 
@@ -341,7 +329,6 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
                 widget.wide
                     ? constraints.maxWidth - 2 * TvLayout.safeHorizontal
                     : TvLayout.typingWidth * scale;
-            final reach = TvLayout.focusRoom * scale;
 
             return Stack(
               children: [
@@ -369,24 +356,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
                                 color: tokens.colors.fg,
                               ),
                             ),
-                            Flexible(
-                              child: NotificationListener<
-                                ScrollMetricsNotification
-                              >(
-                                onNotification: _trackFieldScroll,
-                                child: ClipRect(
-                                  clipper: _RingRoom(
-                                    reach,
-                                    scrolls: _fieldScrolls,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    reverse: true,
-                                    clipBehavior: Clip.none,
-                                    child: field,
-                                  ),
-                                ),
-                              ),
-                            ),
+                            Flexible(child: field),
                             if (!_keyboardUp) buttons,
                           ],
                         ),
@@ -401,30 +371,4 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
       ),
     );
   }
-}
-
-/// The field's text is cut at the sides a ring's reach out, so the focus ring
-/// stands whole. Above and below it is cut a ring's reach out while the field
-/// fits, and at the edge of the view once it [scrolls], so the top line is cut
-/// through its glyphs, the sign that the field scrolls.
-class _RingRoom extends CustomClipper<Rect> {
-  const _RingRoom(this.reach, {required this.scrolls});
-
-  final double reach;
-  final bool scrolls;
-
-  @override
-  Rect getClip(Size size) {
-    final vertical = scrolls ? 0.0 : reach;
-    return Rect.fromLTRB(
-      -reach,
-      -vertical,
-      size.width + reach,
-      size.height + vertical,
-    );
-  }
-
-  @override
-  bool shouldReclip(_RingRoom oldClipper) =>
-      oldClipper.reach != reach || oldClipper.scrolls != scrolls;
 }

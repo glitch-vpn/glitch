@@ -16,42 +16,62 @@ import 'tv_focus.dart';
 /// each time the field gains the focus and when OK reaches the app, which means
 /// it was dismissed. The arrows and OK are answered "not handled": the keyboard
 /// has them, and a key it leaves (the end of a row) is the embedding's caret.
+/// While the keyboard is [keyboardHidden] the arrows are the app's own order
+/// again, and only OK asks for the keyboard.
 class TvTypingField extends ConsumerWidget {
   const TvTypingField({
     required this.child,
     this.enabled = true,
-    this.onKeyboardShown,
+    this.mayShowKeyboard,
+    this.keyboardHidden = false,
     super.key,
   });
 
   final Widget child;
   final bool enabled;
 
-  /// Called whenever the field asks for the keyboard. [fromKey] is an OK the
-  /// app received, which means the keyboard was dismissed; focus is the field
-  /// gaining it. Returning false leaves the keyboard down.
-  final bool Function(bool fromKey)? onKeyboardShown;
+  /// Whether the app has put the keyboard away: the arrows leave the field.
+  final bool keyboardHidden;
 
-  static final _shortcuts = <ShortcutActivator, Intent>{
-    for (final key in const [
-      LogicalKeyboardKey.arrowUp,
-      LogicalKeyboardKey.arrowDown,
-      LogicalKeyboardKey.arrowLeft,
-      LogicalKeyboardKey.arrowRight,
-      ...tvSelectKeys,
-    ])
+  /// Asked whenever the field would show the keyboard. [fromKey] is an OK the
+  /// app received, which means the keyboard was dismissed; otherwise it is the
+  /// field gaining the focus. Answering false leaves the keyboard down. It is
+  /// told the keyboard is shown when it answers true.
+  final bool Function({required bool fromKey})? mayShowKeyboard;
+
+  static final _arrows = {
+    LogicalKeyboardKey.arrowUp: TraversalDirection.up,
+    LogicalKeyboardKey.arrowDown: TraversalDirection.down,
+    LogicalKeyboardKey.arrowLeft: TraversalDirection.left,
+    LogicalKeyboardKey.arrowRight: TraversalDirection.right,
+  };
+
+  static final _typing = <ShortcutActivator, Intent>{
+    for (final key in [..._arrows.keys, ...tvSelectKeys])
+      SingleActivator(key): const DoNothingAndStopPropagationIntent(),
+  };
+
+  /// A text field's own directional action ignores an intent that does not say
+  /// otherwise, so the app's arrows would stop at the field.
+  static final _hidden = <ShortcutActivator, Intent>{
+    for (final MapEntry(:key, :value) in _arrows.entries)
+      SingleActivator(key): DirectionalFocusIntent(
+        value,
+        ignoreTextFields: false,
+      ),
+    for (final key in tvSelectKeys)
       SingleActivator(key): const DoNothingAndStopPropagationIntent(),
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void showKeyboard({required bool fromKey}) {
-      if (onKeyboardShown?.call(fromKey) == false) return;
+      if (mayShowKeyboard?.call(fromKey: fromKey) == false) return;
       unawaited(ref.read(keyboardForcerProvider)());
     }
 
     return Shortcuts(
-      shortcuts: enabled ? _shortcuts : const {},
+      shortcuts: enabled ? (keyboardHidden ? _hidden : _typing) : const {},
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,

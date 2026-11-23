@@ -235,6 +235,31 @@ void main() {
       });
     });
 
+    testWidgets('with the keyboard hidden the arrows walk between the field '
+        'and the buttons, and OK on the field brings the keyboard back', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        await pressBack(tester);
+        await settleTv(tester);
+        expect(focusedSpot(), save);
+
+        await pressKeys(tester, [_up]);
+        expect(focusedSpot(), isNot(save));
+        expect(focusedSpot(), isNot(cancel));
+        expect(find.text(save), findsOneWidget, reason: 'no keyboard forced');
+
+        await pressKeys(tester, [_down]);
+        expect(focusedSpot(), save);
+
+        await pressKeys(tester, [_up, _select]);
+        await settleTv(tester);
+        expect(find.text(save), findsNothing);
+      });
+    });
+
     testWidgets('Cancel closes without writing and lands on the row', (
       tester,
     ) async {

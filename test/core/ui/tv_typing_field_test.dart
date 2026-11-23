@@ -15,7 +15,12 @@ void main() {
   late int forcedShows;
   late FocusNode field;
 
-  Future<void> pumpField(WidgetTester tester, {bool enabled = true}) async {
+  Future<void> pumpField(
+    WidgetTester tester, {
+    bool enabled = true,
+    bool keyboardHidden = false,
+    bool Function({required bool fromKey})? mayShowKeyboard,
+  }) async {
     seenAbove = [];
     forcedShows = 0;
     field = FocusNode();
@@ -34,6 +39,8 @@ void main() {
             child: Material(
               child: TvTypingField(
                 enabled: enabled,
+                keyboardHidden: keyboardHidden,
+                mayShowKeyboard: mayShowKeyboard,
                 child: TextField(focusNode: field),
               ),
             ),
@@ -94,6 +101,47 @@ void main() {
     await simulateKeyUpEvent(LogicalKeyboardKey.select);
 
     expect(forcedShows, 2);
+  });
+
+  testWidgets('with the keyboard hidden the arrows reach the app and OK does '
+      'not', (tester) async {
+    await pumpField(tester, keyboardHidden: true);
+    field.requestFocus();
+    await tester.pump();
+
+    expect(await simulateKeyDownEvent(LogicalKeyboardKey.select), isFalse);
+    await simulateKeyUpEvent(LogicalKeyboardKey.select);
+    expect(seenAbove, isEmpty);
+
+    for (final key in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      expect(await simulateKeyDownEvent(key), isTrue);
+      await simulateKeyUpEvent(key);
+    }
+  });
+
+  testWidgets('a gate that refuses leaves the keyboard down for a focus gain, '
+      'and OK asks it with fromKey', (tester) async {
+    final asked = <bool>[];
+    await pumpField(
+      tester,
+      mayShowKeyboard: ({required fromKey}) {
+        asked.add(fromKey);
+        return fromKey;
+      },
+    );
+
+    field.requestFocus();
+    await tester.pump();
+    expect(forcedShows, 0);
+
+    await simulateKeyDownEvent(LogicalKeyboardKey.select);
+    await simulateKeyUpEvent(LogicalKeyboardKey.select);
+
+    expect(asked, [false, true]);
+    expect(forcedShows, 1);
   });
 
   testWidgets('a field that is not typing is left alone', (tester) async {

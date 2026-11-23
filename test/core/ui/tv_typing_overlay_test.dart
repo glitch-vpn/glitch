@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/layout/tv_layout.dart';
@@ -91,6 +92,46 @@ void main() {
 
     expect(find.text(_labels.common.cancel), findsOneWidget);
     expect(FocusManager.instance.primaryFocus?.debugLabel, _labels.common.save);
+  });
+
+  group('with the keyboard hidden by the host', () {
+    Future<void> hideKeyboard(WidgetTester tester) async {
+      await pumpOverlay(tester);
+      watcher.hostSaysHidden();
+      await pumpFrames(tester, frames: 2);
+    }
+
+    Future<void> focusField(WidgetTester tester) async {
+      tester
+          .widget<EditableText>(find.byType(EditableText))
+          .focusNode
+          .requestFocus();
+      await pumpFrames(tester, frames: 2);
+    }
+
+    testWidgets('the field gaining the focus leaves the keyboard down', (
+      tester,
+    ) async {
+      await hideKeyboard(tester);
+      final shows = keyboardShows;
+
+      await focusField(tester);
+
+      expect(keyboardShows, shows);
+      expect(find.text(_labels.common.save), findsOneWidget);
+    });
+
+    testWidgets('OK on the field brings the keyboard back', (tester) async {
+      await hideKeyboard(tester);
+      await focusField(tester);
+      final shows = keyboardShows;
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await pumpFrames(tester, frames: 2);
+
+      expect(keyboardShows, shows + 1);
+      expect(find.text(_labels.common.save), findsNothing);
+    });
   });
 
   testWidgets('the panel stands its gap above the keyboard', (tester) async {
@@ -201,101 +242,55 @@ void main() {
     expect(watcher.listening, 0);
   });
 
-  // A golden never injects the field's own scrollable, so it cannot see a cut
-  // taken from that instead of the panel.
-  testWidgets('a scrollable inside the field does not move the cut', (
-    tester,
-  ) async {
-    await pumpOverlay(tester);
-
-    final inner = tester.element(find.byType(EditableText));
-    ScrollMetricsNotification(
-      metrics: FixedScrollMetrics(
-        minScrollExtent: 0,
-        maxScrollExtent: 500,
-        pixels: 0,
-        viewportDimension: 100,
-        axisDirection: AxisDirection.right,
-        devicePixelRatio: 1,
-      ),
-      context: inner,
-    ).dispatch(inner);
-    await pumpFrames(tester, frames: 2);
-
-    final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
-    expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
-  });
-
-  // A golden never sends two metrics in one layout, so it cannot see an
-  // earlier one winning the cut.
-  testWidgets('the cut follows the last metrics of a layout', (tester) async {
-    await pumpOverlay(tester);
-
-    final clipElement = tester.element(find.byType(ClipRect).first);
-    void notify(double extent) {
-      ScrollMetricsNotification(
-        metrics: FixedScrollMetrics(
-          minScrollExtent: 0,
-          maxScrollExtent: extent,
-          pixels: 0,
-          viewportDimension: 100,
-          axisDirection: AxisDirection.down,
-          devicePixelRatio: 1,
-        ),
-        context: clipElement,
-      ).dispatch(clipElement);
-    }
-
-    notify(500);
-    notify(0);
-    await pumpFrames(tester, frames: 2);
-
-    final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
-    expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
-  });
-
   group('a link longer than the panel can hold', () {
     final longText = List.filled(60, 'vless://example.net:443?a=b').join('&');
 
-    testWidgets('grows upward to the safe area, then scrolls to its end', (
+    testWidgets(
+      'grows upward to the safe area, then scrolls inside the field',
+      (tester) async {
+        await pumpOverlay(tester, text: longText);
+
+        final panel = find.byType(GlitchDialogCard);
+        expect(
+          tester.getTopLeft(panel).dy,
+          moreOrLessEquals(TvLayout.safeVertical),
+        );
+        final scrollable = tester.state<ScrollableState>(
+          find.descendant(of: panel, matching: find.byType(Scrollable)).first,
+        );
+        expect(scrollable.position.maxScrollExtent, greaterThan(0));
+      },
+    );
+
+    testWidgets(
+      'leaves the ring whole: nothing clips the field but the panel',
+      (tester) async {
+        await pumpOverlay(tester, text: longText);
+
+        expect(
+          find.descendant(
+            of: find.byType(GlitchDialogCard),
+            matching: find.byType(ClipRect),
+          ),
+          findsNothing,
+        );
+      },
+    );
+  });
+
+  testWidgets('the panel holds the message line before a message comes', (
+    tester,
+  ) async {
+    await pumpOverlay(
       tester,
-    ) async {
-      await pumpOverlay(tester, text: longText);
+      commit: (_) => const TvTypingRefused('Not a thing'),
+    );
+    final before = tester.getSize(find.byType(GlitchDialogCard)).height;
 
-      final panel = find.byType(GlitchDialogCard);
-      expect(
-        tester.getTopLeft(panel).dy,
-        moreOrLessEquals(TvLayout.safeVertical),
-      );
-      final scrollable = tester.state<ScrollableState>(
-        find.byType(Scrollable).first,
-      );
-      expect(scrollable.position.maxScrollExtent, greaterThan(0));
-      expect(
-        scrollable.position.pixels,
-        0,
-        reason: 'a reversed view at rest shows its end, where the caret is',
-      );
-    });
+    await pressKeyboardDone(tester);
 
-    testWidgets('cuts the top line through its glyphs, with no room for the '
-        'ring above', (tester) async {
-      await pumpOverlay(tester, text: longText);
-
-      final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
-      final cut = clip.clipper!.getClip(const Size(100, 100));
-
-      expect(cut.top, 0);
-      expect(cut.bottom, 100);
-    });
-
-    testWidgets('keeps room for the ring while the field fits', (tester) async {
-      await pumpOverlay(tester);
-
-      final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
-
-      expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
-    });
+    expect(find.text('Not a thing'), findsOneWidget);
+    expect(tester.getSize(find.byType(GlitchDialogCard)).height, before);
   });
 
   group('what a field answers to the text', () {

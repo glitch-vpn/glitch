@@ -127,7 +127,8 @@ class GlitchField extends StatefulWidget {
   ///
   /// The field takes the height its parent allows, so a caller that wants the
   /// editor to give way to the rest of its container lays it out under a
-  /// `BudgetedColumn`.
+  /// `BudgetedColumn`. A [singleValue] editor holds no line break, so it wraps
+  /// without numbers and scrolls inside all the same.
   const GlitchField.configEditor({
     required this.controller,
     this.focusNode,
@@ -139,17 +140,17 @@ class GlitchField extends StatefulWidget {
     this.readOnly = false,
     this.minLines,
     this.autofocus = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.singleValue = false,
     this.onChanged,
+    this.onSubmitted,
     super.key,
   }) : type = GlitchFieldType.config,
        compact = false,
        actionsOutside = false,
-       keyboardType = null,
-       textInputAction = null,
-       singleValue = false,
        obscured = false,
        byteLimit = null,
-       onSubmitted = null,
        onCancelled = null,
        configEditor = true;
 
