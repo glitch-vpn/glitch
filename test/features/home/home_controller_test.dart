@@ -787,46 +787,99 @@ void main() {
       expect(await settings().readConnectedServerIds(), hasLength(2));
     });
 
-    test(
-      'returning the engine to Auto keeps the server selection on Auto',
-      () async {
-        final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
-        await controller().addConfigs(xrayCarriedLink('vless', 'ordinary'));
-        await controller().addConfigs(
-          File('test/fixtures/amnezia.conf').readAsStringSync(),
-        );
-        const autoSelection = SelectedAllProviders();
-        valueOf(await controller().selectAllProviders());
+    final autoChoices = <
+      (
+        String,
+        Future<void> Function(
+          HomeController controller,
+          ConfigRepository configs,
+          int providerId,
+        ),
+        ServerSelection Function(int providerId),
+        List<ServerProtocol>,
+      )
+    >[
+      (
+        'every provider',
+        (controller, configs, providerId) => controller.selectAllProviders(),
+        (providerId) => const SelectedAllProviders(),
+        [ServerProtocol.vless],
+      ),
+      (
+        'a provider',
+        (controller, configs, providerId) =>
+            controller.selectGroupAuto(ProviderGroupKey(providerId)),
+        (providerId) => SelectedBalancer.ofProvider(providerId),
+        // A provider's own pool is not narrowed to the engine.
+        [ServerProtocol.vless, ServerProtocol.amneziaWg],
+      ),
+      (
+        'Favourites',
+        (controller, configs, providerId) async {
+          for (final provider in await configs.loadProviders()) {
+            for (final server in provider.servers) {
+              await configs.toggleServerFavourite(server.id);
+            }
+          }
+          await controller.selectGroupAuto(GroupKey.favourites);
+        },
+        (providerId) => const SelectedBalancer(GroupKey.favourites),
+        [ServerProtocol.vless],
+      ),
+    ];
 
-        valueOf(await settings().setEngineMode(EngineMode.xray));
-        valueOf(await controller().connect());
-        expect(linked.connected!.map((server) => server.protocol), [
-          ServerProtocol.vless,
-        ]);
-        linked.emit(VpnStatus.connected);
-        final reportedServer = liveServer('ordinary');
-        linked.emitSelection(
-          reportedPool(servers: [reportedServer], selected: reportedServer),
-        );
-        await pumpEventQueue();
+    for (final (name, choose, selectionOf, underXray) in autoChoices) {
+      test(
+        'returning the engine to Auto keeps the Auto of $name selected',
+        () async {
+          final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
+          await controller().addConfigs(xrayCarriedLink('vless', 'ordinary'));
+          await controller().addConfigs(
+            File('test/fixtures/amnezia.conf').readAsStringSync(),
+          );
+          final configs = container.read(configRepositoryProvider);
+          final providerId = (await configs.loadProviders()).first.provider.id;
+          final autoSelection = selectionOf(providerId);
+          await choose(controller(), configs, providerId);
+          expect(
+            container.read(homeControllerProvider).selection,
+            autoSelection,
+          );
 
-        await controller().disconnect();
-        linked.emit(VpnStatus.disconnected);
-        await pumpEventQueue();
-        valueOf(await settings().setEngineMode(EngineMode.auto));
+          valueOf(await settings().setEngineMode(EngineMode.xray));
+          valueOf(await controller().connect());
+          expect(linked.connected!.map((server) => server.protocol), underXray);
+          linked.emit(VpnStatus.connected);
+          final reportedServer = liveServer('ordinary');
+          linked.emitSelection(
+            reportedPool(servers: [reportedServer], selected: reportedServer),
+          );
+          await pumpEventQueue();
 
-        expect(container.read(homeControllerProvider).selection, autoSelection);
-        expect(await settings().readSelection(), autoSelection);
-        valueOf(await controller().connect());
-        expect(linked.preferences?.engineMode, EngineMode.auto);
-        expect(
-          linked.connected!.map((server) => server.protocol),
-          unorderedEquals([ServerProtocol.vless, ServerProtocol.amneziaWg]),
-        );
-        expect(container.read(homeControllerProvider).selection, autoSelection);
-        expect(await settings().readSelection(), autoSelection);
-      },
-    );
+          await controller().disconnect();
+          linked.emit(VpnStatus.disconnected);
+          await pumpEventQueue();
+          valueOf(await settings().setEngineMode(EngineMode.auto));
+
+          expect(
+            container.read(homeControllerProvider).selection,
+            autoSelection,
+          );
+          expect(await settings().readSelection(), autoSelection);
+          valueOf(await controller().connect());
+          expect(linked.preferences?.engineMode, EngineMode.auto);
+          expect(
+            linked.connected!.map((server) => server.protocol),
+            unorderedEquals([ServerProtocol.vless, ServerProtocol.amneziaWg]),
+          );
+          expect(
+            container.read(homeControllerProvider).selection,
+            autoSelection,
+          );
+          expect(await settings().readSelection(), autoSelection);
+        },
+      );
+    }
 
     test('is stored and comes back after a restart', () async {
       await seed();

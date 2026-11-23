@@ -30,6 +30,9 @@ The walk's report.
 server, starts a fake Xray session with only the VLESS link, disconnects, and returns Engine to
 Auto. Home and the stored selection still hold Auto, and the next request contains both links.
 The engine setting writes only the engine mode, and Home narrows the pool for each session.
+The same sequence passes for a provider's Auto and for Favourites' Auto
+(`SelectedBalancer`): the selection and the next request's pool survive the round trip, and a
+provider's own pool is not narrowed to the pinned engine at all.
 The original phone observation remains unverified.
 
 ## Notes
