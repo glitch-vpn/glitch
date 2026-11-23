@@ -5,10 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/tv_running_text.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fixtures.dart';
 import '../../../support/pump_screen.dart';
@@ -80,6 +82,37 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(focusedSpot(), _at(TvZone.server, 33));
     expect(_isRunning(tester, name), isFalse);
+  });
+
+  testWidgets('an own name stops while its menu or dialog has the focus', (
+    tester,
+  ) async {
+    final t = AppLocale.en.translations;
+    await pumpTvOwnServers(
+      tester,
+      servers: const [('Home router', null), (_longServer, null)],
+    );
+    await focusOwnRow(tester, 2);
+    await tester.pump(const Duration(seconds: 2));
+    final name = _text((text) => text == _longServer);
+    expect(_isRunning(tester, name), isTrue);
+
+    await holdOk(tester);
+    await releaseOk(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(GlitchMenuPanel), findsOneWidget);
+    expect(_isRunning(tester, name), isFalse, reason: 'the menu has the focus');
+
+    await chooseInMenu(tester, t.home.delete);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(t.home.confirmDelete.serverTitle), findsOneWidget);
+    expect(_isRunning(tester, name), isFalse, reason: 'the dialog has it');
+
+    await pressKeys(tester, [LogicalKeyboardKey.select]);
+    await settleTv(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(focusedSpot(), TvSpot(TvZone.server, 2).toString());
+    expect(_isRunning(tester, name), isTrue, reason: 'the focus came back');
   });
 
   testWidgets('a long tile name runs while the D-pad is on the tile', (

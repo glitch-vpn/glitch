@@ -739,7 +739,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
     // The menu holds the focus on its own items, outside the hub.
     if (_openMenu != null) return;
     if (_landing case final landing? when _hub.isMounted(landing)) {
-      _landing = null;
+      // The row stops being lifted, so its name runs again.
+      setState(() => _landing = null);
       _go(landing);
       return;
     }

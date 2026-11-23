@@ -328,7 +328,7 @@ class _TvServerRowState extends State<TvServerRow> {
                     children: [
                       TvRunningText(
                         serverDisplayName(server),
-                        running: here,
+                        running: here && !widget.lifted,
                         style: tokens.typography.rowTitle.copyWith(
                           color: colors.fg,
                         ),
