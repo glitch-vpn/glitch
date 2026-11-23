@@ -41,3 +41,8 @@ misleading: run what the change needs, together. The table of what each change n
   regenerated from this tree (CLAUDE.md, *Hard rules*).
 - A logic change in a file whose `.g.dart` was built earlier can leave only the debug source hash
   stale; regenerate before committing and expect at most that hash to move.
+- A full `build_runner build` that sits for minutes after its first few seconds, while a single-file
+  `--build-filter` run finishes, is waiting on `.dart_tool/build/lock`: a run that was killed, or a
+  second run started beside it, left the lock behind. Stop only your own `dart` processes for that
+  tree, delete its `.dart_tool/build`, and run once. It takes under a minute here (2026-11-23).
+  A `--build-filter` run is no substitute: a partial regeneration leaves `flutter analyze` misleading.
