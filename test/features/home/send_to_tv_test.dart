@@ -36,9 +36,10 @@ final _labels = AppLocale.en.translations.deviceLink;
 const _icons = AppIcons();
 
 const _subscriptionAddress = 'https://spellbox.io/sub/8f3ac91e2b7d';
-const _tvName = 'Mi TV Stick';
+const _tvName = FakeSendingLink.defaultPeerName;
 
-AddConfigFlow _flow(FakeConfigSender sender) => sendOnlyFlow(sender.opener);
+AddConfigFlow _flow(FakeConfigSender sender) =>
+    stubFlow(openSender: sender.opener);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -162,7 +163,7 @@ void main() {
   }
 
   testWidgets('a flow without a way to send offers no link', (tester) async {
-    await open(tester, scanOnlyFlow(null));
+    await open(tester, stubFlow());
     expect(find.text(_labels.sendToTv), findsNothing);
   });
 
@@ -178,11 +179,25 @@ void main() {
       await typeAddressAndCode(tester);
       await connect(tester);
 
-      final fields = tester.widgetList<GlitchField>(find.byType(GlitchField));
+      GlitchField fieldOf(SendToTvField which) => tester.widget<GlitchField>(
+        find.descendant(
+          of:
+              find
+                  .ancestor(
+                    of: find.text(switch (which) {
+                      SendToTvField.address => _labels.address,
+                      SendToTvField.code => _labels.code,
+                    }),
+                    matching: find.byType(Column),
+                  )
+                  .first,
+          matching: find.byType(GlitchField),
+        ),
+      );
       final other = SendToTvField.values.singleWhere((one) => one != field);
-      expect(fields.elementAt(field.index).message, message);
-      expect(fields.elementAt(field.index).tone, GlitchFieldTone.error);
-      expect(fields.elementAt(other.index).message, isNull);
+      expect(fieldOf(field).message, message);
+      expect(fieldOf(field).tone, GlitchFieldTone.error);
+      expect(fieldOf(other).message, isNull);
       expect(
         tester.widget<TextField>(find.byType(TextField).at(0)).controller!.text,
         '192.168.1.24:41873',
@@ -263,30 +278,32 @@ void main() {
   });
 
   testWidgets('Connect waits for an address that reads', (tester) async {
-    final tv = FakeConfigSender();
-    await openForm(tester, _flow(tv));
+    final sender = FakeConfigSender();
+    await openForm(tester, _flow(sender));
 
     await typeAddressAndCode(tester, address: '192.168.1.24');
     expect(enabled(tester, _labels.connect), isFalse);
 
     await tester.tap(find.text(_labels.connect), warnIfMissed: false);
     await tester.pump();
-    expect(tv.opened, isEmpty);
+    expect(sender.opened, isEmpty);
     expect(find.text(_labels.tvNotReached), findsNothing);
   });
 
   testWidgets('Connect opens the link with the typed address and the code', (
     tester,
   ) async {
-    final tv = FakeConfigSender();
-    await openForm(tester, _flow(tv));
+    final sender = FakeConfigSender();
+    await openForm(tester, _flow(sender));
     expect(enabled(tester, _labels.connect), isFalse);
 
     await typeAddressAndCode(tester, code: 'k7qm2x');
     expect(enabled(tester, _labels.connect), isTrue);
     await connect(tester);
 
-    expect(tv.opened, [(host: '192.168.1.24', port: 41873, code: 'K7QM2X')]);
+    expect(sender.opened, [
+      (host: '192.168.1.24', port: 41873, code: 'K7QM2X'),
+    ]);
     expect(find.text(_labels.to(name: isolatedName(_tvName))), findsOneWidget);
   });
 
@@ -461,8 +478,9 @@ void main() {
   ) async {
     final tv = FakeSendingLink();
     final answer = Completer<Result<SendingLink, LinkFailure>>();
-    final flow = sendOnlyFlow(
-      ({required address, required port, required code}) => answer.future,
+    final flow = stubFlow(
+      openSender:
+          ({required address, required port, required code}) => answer.future,
     );
     await openForm(tester, flow);
     await typeAddressAndCode(tester);

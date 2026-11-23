@@ -29,7 +29,7 @@ void main() {
   testWidgets('given no remote the stepper draws as on the phone', (
     tester,
   ) async {
-    final flow = scanOnlyFlow(null);
+    final flow = stubFlow();
     addTearDown(flow.dispose);
     await pumpScreen(
       tester,
@@ -44,7 +44,7 @@ void main() {
   testWidgets('a remote makes the config field a read-only stop', (
     tester,
   ) async {
-    final flow = scanOnlyFlow(null);
+    final flow = stubFlow();
     addTearDown(flow.dispose);
     final remote = FakeRemoteControls();
     await pumpScreen(
@@ -69,7 +69,7 @@ void main() {
   testWidgets('the television makes the stop and OK opens the overlay', (
     tester,
   ) async {
-    final flow = scanOnlyFlow(null);
+    final flow = stubFlow();
     addTearDown(flow.dispose);
     await pumpScreen(
       tester,

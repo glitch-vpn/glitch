@@ -17,25 +17,17 @@ Future<ImportedLink> stubLinkReader(String text) async {
   return const ImportedUnreadable();
 }
 
-/// A flow that only scans: adding anything is a test's mistake.
-AddConfigFlow scanOnlyFlow(QrScanner? scanner) => AddConfigFlow(
-  addSubscription:
-      (_, {onCreated, cancelled}) async =>
-          throw StateError('a scan adds nothing'),
-  deleteSubscription: (_) async => const Ok(null),
-  addConfigs: (_) async => throw StateError('a scan adds nothing'),
-  readLink: stubLinkReader,
-  scanner: scanner,
-);
-
-/// A flow that only opens a link to send over: storing anything is a test's
-/// mistake.
-AddConfigFlow sendOnlyFlow(ConfigSenderOpener openSender) => AddConfigFlow(
-  addSubscription:
-      (_, {onCreated, cancelled}) async =>
-          throw StateError('sending adds nothing'),
-  deleteSubscription: (_) async => const Ok(null),
-  addConfigs: (_) async => throw StateError('sending adds nothing'),
-  readLink: stubLinkReader,
-  openSender: openSender,
-);
+/// A flow that stores nothing: adding anything is a test's mistake. It scans
+/// with [scanner], where there is one, and opens a link to send over with
+/// [openSender], where there is one.
+AddConfigFlow stubFlow({QrScanner? scanner, ConfigSenderOpener? openSender}) =>
+    AddConfigFlow(
+      addSubscription:
+          (_, {onCreated, cancelled}) async =>
+              throw StateError('a stub flow adds nothing'),
+      deleteSubscription: (_) async => const Ok(null),
+      addConfigs: (_) async => throw StateError('a stub flow adds nothing'),
+      readLink: stubLinkReader,
+      scanner: scanner,
+      openSender: openSender,
+    );

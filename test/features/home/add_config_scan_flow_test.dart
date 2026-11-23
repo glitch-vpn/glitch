@@ -16,7 +16,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('a camera that starts is reading', () async {
-    final flow = scanOnlyFlow(FakeQrScanner([const ScannerReady()]));
+    final flow = stubFlow(scanner: FakeQrScanner([const ScannerReady()]));
     addTearDown(flow.dispose);
 
     final starting = flow.startScanning();
@@ -30,7 +30,7 @@ void main() {
     'a decoded link reaches the field as a paste, and the field returns',
     () async {
       final scanner = FakeQrScanner([const ScannerReady()]);
-      final flow = scanOnlyFlow(scanner);
+      final flow = stubFlow(scanner: scanner);
       addTearDown(flow.dispose);
       await flow.startScanning();
 
@@ -48,7 +48,7 @@ void main() {
     'a code arriving after the user went back to the field is dropped',
     () async {
       final scanner = FakeQrScanner([const ScannerReady()]);
-      final flow = scanOnlyFlow(scanner);
+      final flow = stubFlow(scanner: scanner);
       addTearDown(flow.dispose);
       await flow.startScanning();
       flow.enterManually();
@@ -61,7 +61,7 @@ void main() {
 
   test('a subscription address read from a code is the pasted step', () async {
     final scanner = FakeQrScanner([const ScannerReady()]);
-    final flow = scanOnlyFlow(scanner);
+    final flow = stubFlow(scanner: scanner);
     addTearDown(flow.dispose);
     await flow.startScanning();
 
@@ -76,7 +76,7 @@ void main() {
       const ScannerDenied(canAskAgain: true),
       const ScannerReady(),
     ]);
-    final flow = scanOnlyFlow(scanner);
+    final flow = stubFlow(scanner: scanner);
     addTearDown(flow.dispose);
     await flow.startScanning();
     expect(flow.scan, AddConfigScan.denied);
@@ -92,7 +92,7 @@ void main() {
     'a camera refused for good opens the settings, not the dialog',
     () async {
       final scanner = FakeQrScanner([const ScannerDenied(canAskAgain: false)]);
-      final flow = scanOnlyFlow(scanner);
+      final flow = stubFlow(scanner: scanner);
       addTearDown(flow.dispose);
       await flow.startScanning();
 
@@ -108,7 +108,7 @@ void main() {
     'no camera, or one another app holds, is unavailable and cannot be asked',
     () async {
       final scanner = FakeQrScanner([const ScannerUnavailable()]);
-      final flow = scanOnlyFlow(scanner);
+      final flow = stubFlow(scanner: scanner);
       addTearDown(flow.dispose);
 
       await flow.startScanning();
@@ -122,7 +122,7 @@ void main() {
 
   test('Enter manually stops the camera and shows the field', () async {
     final scanner = FakeQrScanner([const ScannerReady()]);
-    final flow = scanOnlyFlow(scanner);
+    final flow = stubFlow(scanner: scanner);
     addTearDown(flow.dispose);
     await flow.startScanning();
 
@@ -146,7 +146,7 @@ void main() {
       addTearDown(
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      final flow = scanOnlyFlow(FakeQrScanner([const ScannerReady()]));
+      final flow = stubFlow(scanner: FakeQrScanner([const ScannerReady()]));
       addTearDown(flow.dispose);
       await flow.startScanning();
 
@@ -158,7 +158,7 @@ void main() {
   );
 
   test('a flow without a scanner never scans', () async {
-    final flow = scanOnlyFlow(null);
+    final flow = stubFlow();
     addTearDown(flow.dispose);
 
     await flow.startScanning();
@@ -168,7 +168,7 @@ void main() {
 
   test('closing the flow releases the camera', () async {
     final scanner = FakeQrScanner([const ScannerReady()]);
-    final flow = scanOnlyFlow(scanner);
+    final flow = stubFlow(scanner: scanner);
     await flow.startScanning();
 
     flow.dispose();

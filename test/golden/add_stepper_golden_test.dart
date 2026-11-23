@@ -254,7 +254,7 @@ Future<void> _drive(
 /// Opens the stepper over the empty home with the camera in place of the
 /// field, as [start] answers.
 Future<void> _driveScanner(WidgetTester tester, ScannerStart start) async {
-  final flow = scanOnlyFlow(FakeQrScanner([start]));
+  final flow = stubFlow(scanner: FakeQrScanner([start]));
   final host = tester.element(find.byKey(_hostBodyKey));
   unawaited(showAddConfigPanel(host, flow: flow));
   await _pumpSteps(tester);

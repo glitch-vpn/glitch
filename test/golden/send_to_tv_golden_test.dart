@@ -124,7 +124,7 @@ void main() {
               FakeSendingLink(hangs: state == _State.sending),
             ),
           };
-          final flow = sendOnlyFlow(FakeConfigSender(outcome).opener);
+          final flow = stubFlow(openSender: FakeConfigSender(outcome).opener);
           unawaited(showAddConfigPanel(host.context, flow: flow));
           await _pumpSteps(tester);
           flow.openSendToTv();

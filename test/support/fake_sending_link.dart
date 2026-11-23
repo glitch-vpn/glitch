@@ -15,10 +15,12 @@ import 'package:glitch_vpn/features/home/application/config_sender.dart';
 /// and reads what it received. [hangs] leaves the transfer unanswered.
 class FakeSendingLink implements SendingLink {
   FakeSendingLink({
-    this.peerName = 'Mi TV Stick',
+    this.peerName = defaultPeerName,
     this.sendResult = const Ok(null),
     this.hangs = false,
   });
+
+  static const defaultPeerName = 'Mi TV Stick';
 
   @override
   final String peerName;

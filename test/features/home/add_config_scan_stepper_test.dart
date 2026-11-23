@@ -25,7 +25,7 @@ Future<(AddConfigFlow, FakeQrScanner)> _open(
   List<ScannerStart> starts,
 ) async {
   final scanner = FakeQrScanner(starts);
-  final flow = scanOnlyFlow(scanner);
+  final flow = stubFlow(scanner: scanner);
   await pumpPanelHost(tester);
   final host = tester.element(find.byKey(const Key('panel-host-body')));
   unawaited(showAddConfigPanel(host, flow: flow));

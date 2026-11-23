@@ -306,7 +306,7 @@ class _ChoiceOption extends StatelessWidget {
 class SendToTvSent extends StatelessWidget {
   const SendToTvSent({required this.flow, super.key});
 
-  static const glyphSize = 32.0;
+  static const _glyphSize = 32.0;
 
   final SendToTvFlow flow;
 
@@ -329,7 +329,7 @@ class SendToTvSent extends StatelessWidget {
         children: [
           GlyphSlot(
             icon: tokens.icons.sent,
-            size: glyphSize,
+            size: _glyphSize,
             color: colors.accentGreenFg,
           ),
           Column(

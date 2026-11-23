@@ -85,9 +85,6 @@ const oneServerLink = 'vless://uuid@one.example.com:443#One';
 /// The unit the traffic figures on a subscription card are written in.
 const gb = 1024 * 1024 * 1024;
 
-/// A local instant, so `toLocal()` is a no-op and the rendered timestamp does
-/// not depend on the machine's zone.
-/// A subscription that has used [usedGigabytes] of a 20 GB allowance.
 /// Stores a subscription provider and its address, for a screen that reads
 /// the address from the database.
 Future<void> seedSubscription(
@@ -110,6 +107,7 @@ Future<void> seedSubscription(
       .insert(SubscriptionsCompanion.insert(providerId: Value(id), url: url));
 }
 
+/// A subscription that has used [usedGigabytes] of a 20 GB allowance.
 SubscriptionWithProvider meteredSubscription(
   int id,
   String name,

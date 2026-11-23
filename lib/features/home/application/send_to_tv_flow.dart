@@ -22,10 +22,8 @@ enum SendChoiceKind { subscription, server }
 typedef SendChoiceKey = ({SendChoiceKind kind, int id});
 
 /// One config the person may send: a subscription or a server of their own.
-/// [read] gives the text that goes, read when it is sent from the store, so
-/// the choice holds no config text; the store may refuse it. The flow keeps
-/// the choice as a value and [SendToTvFlow.retain] drops it when its row goes,
-/// which is enough since only [name] is held beyond the row.
+/// [read] gives the text that goes, read when it is sent; the store may refuse
+/// it.
 class SendChoice {
   const SendChoice({required this.key, required this.name, required this.read});
 
