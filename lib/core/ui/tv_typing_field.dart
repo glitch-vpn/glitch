@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,26 +38,21 @@ class TvTypingField extends ConsumerWidget {
   /// told the keyboard is shown when it answers true.
   final bool Function({required bool fromKey})? onKeyboardRequest;
 
-  static final _arrows = {
-    LogicalKeyboardKey.arrowUp: TraversalDirection.up,
-    LogicalKeyboardKey.arrowDown: TraversalDirection.down,
-    LogicalKeyboardKey.arrowLeft: TraversalDirection.left,
-    LogicalKeyboardKey.arrowRight: TraversalDirection.right,
-  };
-
   static final _typing = <ShortcutActivator, Intent>{
-    for (final key in [..._arrows.keys, ...tvSelectKeys])
+    for (final key in [...tvDirectionKeys.keys, ...tvSelectKeys])
       SingleActivator(key): const DoNothingAndStopPropagationIntent(),
   };
 
   /// A text field's own directional action ignores an intent that does not say
   /// otherwise, so the app's arrows would stop at the field.
   static final _hidden = <ShortcutActivator, Intent>{
-    for (final MapEntry(:key, :value) in _arrows.entries)
-      SingleActivator(key): DirectionalFocusIntent(
-        value,
-        ignoreTextFields: false,
-      ),
+    for (final MapEntry(:key, :value) in tvDirectionKeys.entries)
+      SingleActivator(key): DirectionalFocusIntent(switch (value) {
+        TvDirection.up => TraversalDirection.up,
+        TvDirection.down => TraversalDirection.down,
+        TvDirection.left => TraversalDirection.left,
+        TvDirection.right => TraversalDirection.right,
+      }, ignoreTextFields: false),
     for (final key in tvSelectKeys)
       SingleActivator(key): const DoNothingAndStopPropagationIntent(),
   };

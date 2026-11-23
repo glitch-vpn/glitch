@@ -12,16 +12,19 @@ import 'keyboard_focus.dart';
 /// The four arrows of a remote's D-pad.
 enum TvDirection { up, down, left, right }
 
+/// The arrow keys and the direction each moves the focus in.
+final tvDirectionKeys = <LogicalKeyboardKey, TvDirection>{
+  LogicalKeyboardKey.arrowUp: TvDirection.up,
+  LogicalKeyboardKey.arrowDown: TvDirection.down,
+  LogicalKeyboardKey.arrowLeft: TvDirection.left,
+  LogicalKeyboardKey.arrowRight: TvDirection.right,
+};
+
 /// The direction a key event moves the focus in, or null for any other key or
 /// for a key release. A held arrow repeats, so a long shelf runs under it.
 TvDirection? tvDirectionOf(KeyEvent event) {
   if (event is KeyUpEvent) return null;
-  final key = event.logicalKey;
-  if (key == LogicalKeyboardKey.arrowUp) return TvDirection.up;
-  if (key == LogicalKeyboardKey.arrowDown) return TvDirection.down;
-  if (key == LogicalKeyboardKey.arrowLeft) return TvDirection.left;
-  if (key == LogicalKeyboardKey.arrowRight) return TvDirection.right;
-  return null;
+  return tvDirectionKeys[event.logicalKey];
 }
 
 /// The keys a remote's OK sends.
