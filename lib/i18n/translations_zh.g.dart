@@ -130,8 +130,8 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => '没有可连接的服务器';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}';
-	@override String get permissionDenied => 'VPN 权限被拒绝 — 请允许后再连接';
-	@override String get notificationPermissionDenied => '通知权限被拒绝 — 请允许后再连接';
+	@override String get permissionDenied => 'VPN 权限被拒绝，请允许后再连接';
+	@override String get notificationPermissionDenied => '通知权限被拒绝，请允许后再连接';
 	@override String get tunnelSetupFailed => '无法创建隧道接口';
 	@override String engineStartFailed({required Object engine}) => '${engine} 内核未能启动';
 	@override String get coreUnavailable => '无法加载 VPN 内核';
@@ -364,7 +364,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get expired => '已到期';
 	@override String get insecure => '警告：提供商使用不安全的连接 (http)';
 	@override String get paymentRequired => '需要付款。请联系提供商';
-	@override String get updateFailed => '更新失败 — 将重试';
+	@override String get updateFailed => '更新失败，将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
 	@override String get ended => '此订阅已结束';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
@@ -466,7 +466,7 @@ class _Translations$geo$zh extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => '该 geo 数据库已不存在';
-	@override String get prepFailed => '无法准备 geo 数据库 — 请检查设置';
+	@override String get prepFailed => '无法准备 geo 数据库，请检查设置';
 	@override late final _Translations$geo$refresh$zh refresh = _Translations$geo$refresh$zh._(_root);
 }
 
@@ -1059,7 +1059,7 @@ class _Translations$geo$refresh$zh extends Translations$geo$refresh$en {
 	@override String get tooLarge => 'geo 数据库太大，无法下载';
 	@override String get unreachable => '无法下载 geo 数据库';
 	@override String get notFetched => 'geo 数据库尚未下载';
-	@override String get blobMissing => '下载的 geo 数据库丢失 — 请重新下载';
+	@override String get blobMissing => '下载的 geo 数据库丢失，请重新下载';
 	@override String get unparseable => '下载的文件不是有效的 geo 数据库';
 	@override String get sliceUnsound => '无法为此连接准备 geo 数据库';
 	@override String get unwritable => '无法保存 geo 数据库';
@@ -1600,7 +1600,7 @@ class _Translations$settings$routing$textView$zh extends Translations$settings$r
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '“${line}” 不是规则类型';
 	@override String malformed({required Object line}) => '“${line}” 不是有效规则';
-	@override String appCannotBlock({required Object line}) => '“${line}” — 应用规则无法拦截流量';
+	@override String appCannotBlock({required Object line}) => '“${line}” 是应用规则，无法拦截流量';
 }
 
 // Path: settings.routing.geo
@@ -2008,8 +2008,8 @@ extension on TranslationsZh {
 			'connect.error' => '重试',
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}',
-			'connectFailure.permissionDenied' => 'VPN 权限被拒绝 — 请允许后再连接',
-			'connectFailure.notificationPermissionDenied' => '通知权限被拒绝 — 请允许后再连接',
+			'connectFailure.permissionDenied' => 'VPN 权限被拒绝，请允许后再连接',
+			'connectFailure.notificationPermissionDenied' => '通知权限被拒绝，请允许后再连接',
 			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 内核未能启动',
 			'connectFailure.coreUnavailable' => '无法加载 VPN 内核',
@@ -2170,7 +2170,7 @@ extension on TranslationsZh {
 			'subscription.expired' => '已到期',
 			'subscription.insecure' => '警告：提供商使用不安全的连接 (http)',
 			'subscription.paymentRequired' => '需要付款。请联系提供商',
-			'subscription.updateFailed' => '更新失败 — 将重试',
+			'subscription.updateFailed' => '更新失败，将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
 			'subscription.ended' => '此订阅已结束',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天后到期', ), 
@@ -2226,11 +2226,11 @@ extension on TranslationsZh {
 			'duration.seconds' => '秒',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
-			'geo.prepFailed' => '无法准备 geo 数据库 — 请检查设置',
+			'geo.prepFailed' => '无法准备 geo 数据库，请检查设置',
 			'geo.refresh.tooLarge' => 'geo 数据库太大，无法下载',
 			'geo.refresh.unreachable' => '无法下载 geo 数据库',
 			'geo.refresh.notFetched' => 'geo 数据库尚未下载',
-			'geo.refresh.blobMissing' => '下载的 geo 数据库丢失 — 请重新下载',
+			'geo.refresh.blobMissing' => '下载的 geo 数据库丢失，请重新下载',
 			'geo.refresh.unparseable' => '下载的文件不是有效的 geo 数据库',
 			'geo.refresh.sliceUnsound' => '无法为此连接准备 geo 数据库',
 			'geo.refresh.unwritable' => '无法保存 geo 数据库',
@@ -2310,7 +2310,7 @@ extension on TranslationsZh {
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” 不是规则类型',
 			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}” 不是有效规则',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}” — 应用规则无法拦截流量',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}” 是应用规则，无法拦截流量',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => '更新于 ${date}',

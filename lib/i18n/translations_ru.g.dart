@@ -130,8 +130,8 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => 'Не к чему подключаться';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}';
-	@override String get permissionDenied => 'Разрешение на VPN отклонено — разрешите его, чтобы подключиться';
-	@override String get notificationPermissionDenied => 'Разрешение на уведомления отклонено — разрешите его, чтобы подключиться';
+	@override String get permissionDenied => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться';
+	@override String get notificationPermissionDenied => 'Разрешение на уведомления отклонено. Разрешите его, чтобы подключиться';
 	@override String get tunnelSetupFailed => 'Не удалось создать туннельный интерфейс';
 	@override String engineStartFailed({required Object engine}) => 'Движок ${engine} не запустился';
 	@override String get coreUnavailable => 'Не удалось загрузить ядро VPN';
@@ -344,10 +344,10 @@ class _Translations$providerGroup$ru extends Translations$providerGroup$en {
 	@override String get serverNameEmpty => 'Имя не может быть пустым';
 	@override String get serverMissing => 'Этого сервера больше нет';
 	@override String serverManaged({required Object name}) => 'Серверами управляет «${name}»';
-	@override String serverConnected({required Object name}) => 'Вы подключены через «${name}» — отключитесь, чтобы удалить сервер';
-	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу';
-	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет';
-	@override String serverAlreadyInGroup({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе';
+	@override String serverConnected({required Object name}) => 'Вы подключены через «${name}». Отключитесь, чтобы удалить сервер';
+	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}». Отключитесь, чтобы удалить группу';
+	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть, так как его группы больше нет';
+	@override String serverAlreadyInGroup({required Object name}) => '«${name}» нельзя вернуть, так как эта ссылка снова есть в группе';
 	@override String get nameManaged => 'Вы не можете изменить имя провайдера';
 }
 
@@ -368,7 +368,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get expired => 'Истекла';
 	@override String get insecure => 'Внимание: провайдер использует http-соединение';
 	@override String get paymentRequired => 'Требуется оплата. Свяжитесь с провайдером';
-	@override String get updateFailed => 'Не удалось обновить — повторим попытку';
+	@override String get updateFailed => 'Не удалось обновить, повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
 	@override String get ended => 'Срок действия подписки истёк';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
@@ -482,7 +482,7 @@ class _Translations$geo$ru extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
-	@override String get prepFailed => 'Не удалось подготовить гео-базы — проверьте настройки';
+	@override String get prepFailed => 'Не удалось подготовить гео-базы. Проверьте настройки';
 	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
 }
 
@@ -1107,7 +1107,7 @@ class _Translations$geo$refresh$ru extends Translations$geo$refresh$en {
 	@override String get tooLarge => 'База geo слишком большая для загрузки';
 	@override String get unreachable => 'Не удалось загрузить базу geo';
 	@override String get notFetched => 'База geo ещё не загружена';
-	@override String get blobMissing => 'Загруженная база geo отсутствует — загрузите её снова';
+	@override String get blobMissing => 'Загруженная база geo отсутствует. Загрузите её снова';
 	@override String get unparseable => 'Загруженный файл не является корректной базой geo';
 	@override String get sliceUnsound => 'Не удалось подготовить базу geo для этого подключения';
 	@override String get unwritable => 'Не удалось сохранить базу geo';
@@ -1668,7 +1668,7 @@ class _Translations$settings$routing$textView$ru extends Translations$settings$r
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '«${line}» — неизвестный тип правила';
 	@override String malformed({required Object line}) => '«${line}» — недопустимое правило';
-	@override String appCannotBlock({required Object line}) => '«${line}» — правило для приложения не может блокировать трафик';
+	@override String appCannotBlock({required Object line}) => '«${line}» — правило для приложения, которое не может блокировать трафик';
 }
 
 // Path: settings.routing.geo
@@ -2080,8 +2080,8 @@ extension on TranslationsRu {
 			'connect.error' => 'ПОВТОРИТЬ',
 			'connectFailure.nothingSelected' => 'Не к чему подключаться',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
-			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено — разрешите его, чтобы подключиться',
-			'connectFailure.notificationPermissionDenied' => 'Разрешение на уведомления отклонено — разрешите его, чтобы подключиться',
+			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться',
+			'connectFailure.notificationPermissionDenied' => 'Разрешение на уведомления отклонено. Разрешите его, чтобы подключиться',
 			'connectFailure.tunnelSetupFailed' => 'Не удалось создать туннельный интерфейс',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Движок ${engine} не запустился',
 			'connectFailure.coreUnavailable' => 'Не удалось загрузить ядро VPN',
@@ -2227,10 +2227,10 @@ extension on TranslationsRu {
 			'providerGroup.serverNameEmpty' => 'Имя не может быть пустым',
 			'providerGroup.serverMissing' => 'Этого сервера больше нет',
 			'providerGroup.serverManaged' => ({required Object name}) => 'Серверами управляет «${name}»',
-			'providerGroup.serverConnected' => ({required Object name}) => 'Вы подключены через «${name}» — отключитесь, чтобы удалить сервер',
-			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу',
-			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',
-			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе',
+			'providerGroup.serverConnected' => ({required Object name}) => 'Вы подключены через «${name}». Отключитесь, чтобы удалить сервер',
+			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}». Отключитесь, чтобы удалить группу',
+			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть, так как его группы больше нет',
+			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть, так как эта ссылка снова есть в группе',
 			'providerGroup.nameManaged' => 'Вы не можете изменить имя провайдера',
 			'subscription.updating' => 'Обновление…',
 			'subscription.urlInvalid' => 'Это не адрес подписки',
@@ -2242,7 +2242,7 @@ extension on TranslationsRu {
 			'subscription.expired' => 'Истекла',
 			'subscription.insecure' => 'Внимание: провайдер использует http-соединение',
 			'subscription.paymentRequired' => 'Требуется оплата. Свяжитесь с провайдером',
-			'subscription.updateFailed' => 'Не удалось обновить — повторим попытку',
+			'subscription.updateFailed' => 'Не удалось обновить, повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
 			'subscription.ended' => 'Срок действия подписки истёк',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'осталось ${n} дней', one: 'остался ${n} день', few: 'осталось ${n} дня', many: 'осталось ${n} дней', other: 'осталось ${n} дня', ), 
@@ -2298,11 +2298,11 @@ extension on TranslationsRu {
 			'duration.seconds' => 'с',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
-			'geo.prepFailed' => 'Не удалось подготовить гео-базы — проверьте настройки',
+			'geo.prepFailed' => 'Не удалось подготовить гео-базы. Проверьте настройки',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
 			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
 			'geo.refresh.notFetched' => 'База geo ещё не загружена',
-			'geo.refresh.blobMissing' => 'Загруженная база geo отсутствует — загрузите её снова',
+			'geo.refresh.blobMissing' => 'Загруженная база geo отсутствует. Загрузите её снова',
 			'geo.refresh.unparseable' => 'Загруженный файл не является корректной базой geo',
 			'geo.refresh.sliceUnsound' => 'Не удалось подготовить базу geo для этого подключения',
 			'geo.refresh.unwritable' => 'Не удалось сохранить базу geo',
@@ -2382,7 +2382,7 @@ extension on TranslationsRu {
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» — неизвестный тип правила',
 			'settings.routing.textView.malformed' => ({required Object line}) => '«${line}» — недопустимое правило',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» — правило для приложения не может блокировать трафик',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» — правило для приложения, которое не может блокировать трафик',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => 'Обновлено ${date}',

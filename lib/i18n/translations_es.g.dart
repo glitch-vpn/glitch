@@ -365,7 +365,7 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get expired => 'Vencida';
 	@override String get insecure => 'Aviso: el proveedor usa una conexión insegura (http)';
 	@override String get paymentRequired => 'Pago requerido. Contacta con el proveedor';
-	@override String get updateFailed => 'No se pudo actualizar — se reintentará';
+	@override String get updateFailed => 'No se pudo actualizar, se reintentará';
 	@override String get updateRejected => 'El proveedor rechazó la actualización';
 	@override String get ended => 'Esta suscripción ha finalizado';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
@@ -470,7 +470,7 @@ class _Translations$geo$es extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Esta base de datos geo ya no existe';
-	@override String get prepFailed => 'No se pudieron preparar las bases de datos geo — revisa tus ajustes';
+	@override String get prepFailed => 'No se pudieron preparar las bases de datos geo. Revisa tus ajustes';
 	@override late final _Translations$geo$refresh$es refresh = _Translations$geo$refresh$es._(_root);
 }
 
@@ -1617,7 +1617,7 @@ class _Translations$settings$routing$textView$es extends Translations$settings$r
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '«${line}» no es un tipo de regla';
 	@override String malformed({required Object line}) => '«${line}» no es una regla válida';
-	@override String appCannotBlock({required Object line}) => '«${line}»: una regla de app no puede bloquear el tráfico';
+	@override String appCannotBlock({required Object line}) => '«${line}» es una regla de app y no puede bloquear el tráfico';
 }
 
 // Path: settings.routing.geo
@@ -2188,7 +2188,7 @@ extension on TranslationsEs {
 			'subscription.expired' => 'Vencida',
 			'subscription.insecure' => 'Aviso: el proveedor usa una conexión insegura (http)',
 			'subscription.paymentRequired' => 'Pago requerido. Contacta con el proveedor',
-			'subscription.updateFailed' => 'No se pudo actualizar — se reintentará',
+			'subscription.updateFailed' => 'No se pudo actualizar, se reintentará',
 			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
 			'subscription.ended' => 'Esta suscripción ha finalizado',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'vence en ${n} día', other: 'vence en ${n} días', ), 
@@ -2244,7 +2244,7 @@ extension on TranslationsEs {
 			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
 			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',
-			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo — revisa tus ajustes',
+			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo. Revisa tus ajustes',
 			'geo.refresh.tooLarge' => 'La base de datos geo es demasiado grande para descargarla',
 			'geo.refresh.unreachable' => 'No se pudo descargar la base de datos geo',
 			'geo.refresh.notFetched' => 'La base de datos geo aún no se ha descargado',
@@ -2328,7 +2328,7 @@ extension on TranslationsEs {
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» no es un tipo de regla',
 			'settings.routing.textView.malformed' => ({required Object line}) => '«${line}» no es una regla válida',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}»: una regla de app no puede bloquear el tráfico',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» es una regla de app y no puede bloquear el tráfico',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => 'Actualizado ${date}',

@@ -170,11 +170,11 @@ class Translations$connectFailure$en {
 	/// en: 'No single engine carries $protocols together. This build ships $engines'
 	String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}';
 
-	/// en: 'VPN permission was declined — allow it to connect'
-	String get permissionDenied => 'VPN permission was declined — allow it to connect';
+	/// en: 'VPN permission was declined. Allow it to connect'
+	String get permissionDenied => 'VPN permission was declined. Allow it to connect';
 
-	/// en: 'Notification permission was declined — allow it to connect'
-	String get notificationPermissionDenied => 'Notification permission was declined — allow it to connect';
+	/// en: 'Notification permission was declined. Allow it to connect'
+	String get notificationPermissionDenied => 'Notification permission was declined. Allow it to connect';
 
 	/// en: 'The tunnel interface could not be created'
 	String get tunnelSetupFailed => 'The tunnel interface could not be created';
@@ -576,17 +576,17 @@ class Translations$providerGroup$en {
 	/// en: 'Servers are managed by "$name"'
 	String serverManaged({required Object name}) => 'Servers are managed by "${name}"';
 
-	/// en: 'You're connected through "$name" — disconnect to delete it'
-	String serverConnected({required Object name}) => 'You\'re connected through "${name}" — disconnect to delete it';
+	/// en: 'You're connected through "$name". Disconnect to delete it'
+	String serverConnected({required Object name}) => 'You\'re connected through "${name}". Disconnect to delete it';
 
-	/// en: 'You're connected through a server in "$name" — disconnect to delete the group'
-	String groupConnected({required Object name}) => 'You\'re connected through a server in "${name}" — disconnect to delete the group';
+	/// en: 'You're connected through a server in "$name". Disconnect to delete the group'
+	String groupConnected({required Object name}) => 'You\'re connected through a server in "${name}". Disconnect to delete the group';
 
-	/// en: '"$name" cannot be brought back — its group is gone'
-	String serverGroupMissing({required Object name}) => '"${name}" cannot be brought back — its group is gone';
+	/// en: '"$name" cannot be brought back because its group is gone'
+	String serverGroupMissing({required Object name}) => '"${name}" cannot be brought back because its group is gone';
 
-	/// en: '"$name" cannot be brought back — the same link is in the group again'
-	String serverAlreadyInGroup({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again';
+	/// en: '"$name" cannot be brought back because the same link is in the group again'
+	String serverAlreadyInGroup({required Object name}) => '"${name}" cannot be brought back because the same link is in the group again';
 
 	/// en: 'You can't change the provider's name'
 	String get nameManaged => 'You can\'t change the provider\'s name';
@@ -630,8 +630,8 @@ class Translations$subscription$en {
 	/// en: 'Payment required. Contact the provider'
 	String get paymentRequired => 'Payment required. Contact the provider';
 
-	/// en: 'Couldn't update — it will retry'
-	String get updateFailed => 'Couldn\'t update — it will retry';
+	/// en: 'Update failed, will retry'
+	String get updateFailed => 'Update failed, will retry';
 
 	/// en: 'The provider rejected the update'
 	String get updateRejected => 'The provider rejected the update';
@@ -810,8 +810,8 @@ class Translations$geo$en {
 	/// en: 'This geo database is no longer set up'
 	String get sourceMissing => 'This geo database is no longer set up';
 
-	/// en: 'Couldn't prepare the geo databases — check your settings'
-	String get prepFailed => 'Couldn\'t prepare the geo databases — check your settings';
+	/// en: 'Couldn't prepare the geo databases. Check your settings'
+	String get prepFailed => 'Couldn\'t prepare the geo databases. Check your settings';
 
 	late final Translations$geo$refresh$en refresh = Translations$geo$refresh$en.internal(_root);
 }
@@ -1848,8 +1848,8 @@ class Translations$geo$refresh$en {
 	/// en: 'The geo database has not been downloaded yet'
 	String get notFetched => 'The geo database has not been downloaded yet';
 
-	/// en: 'The downloaded geo database is missing — download it again'
-	String get blobMissing => 'The downloaded geo database is missing — download it again';
+	/// en: 'The downloaded geo database is missing. Download it again'
+	String get blobMissing => 'The downloaded geo database is missing. Download it again';
 
 	/// en: 'The downloaded file is not a valid geo database'
 	String get unparseable => 'The downloaded file is not a valid geo database';
@@ -2758,8 +2758,8 @@ class Translations$settings$routing$textView$en {
 	/// en: '"$line" is not a valid rule'
 	String malformed({required Object line}) => '"${line}" is not a valid rule';
 
-	/// en: '"$line" — an app rule cannot block traffic'
-	String appCannotBlock({required Object line}) => '"${line}" — an app rule cannot block traffic';
+	/// en: '"$line" is an app rule and cannot block traffic'
+	String appCannotBlock({required Object line}) => '"${line}" is an app rule and cannot block traffic';
 }
 
 // Path: settings.routing.geo
@@ -3412,8 +3412,8 @@ extension on Translations {
 			'connect.error' => 'RETRY',
 			'connectFailure.nothingSelected' => 'Nothing to connect to',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}',
-			'connectFailure.permissionDenied' => 'VPN permission was declined — allow it to connect',
-			'connectFailure.notificationPermissionDenied' => 'Notification permission was declined — allow it to connect',
+			'connectFailure.permissionDenied' => 'VPN permission was declined. Allow it to connect',
+			'connectFailure.notificationPermissionDenied' => 'Notification permission was declined. Allow it to connect',
 			'connectFailure.tunnelSetupFailed' => 'The tunnel interface could not be created',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'The ${engine} engine did not start',
 			'connectFailure.coreUnavailable' => 'The VPN core could not be loaded',
@@ -3559,10 +3559,10 @@ extension on Translations {
 			'providerGroup.serverNameEmpty' => 'Name cannot be empty',
 			'providerGroup.serverMissing' => 'This server no longer exists',
 			'providerGroup.serverManaged' => ({required Object name}) => 'Servers are managed by "${name}"',
-			'providerGroup.serverConnected' => ({required Object name}) => 'You\'re connected through "${name}" — disconnect to delete it',
-			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}" — disconnect to delete the group',
-			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',
-			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again',
+			'providerGroup.serverConnected' => ({required Object name}) => 'You\'re connected through "${name}". Disconnect to delete it',
+			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}". Disconnect to delete the group',
+			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back because its group is gone',
+			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back because the same link is in the group again',
 			'providerGroup.nameManaged' => 'You can\'t change the provider\'s name',
 			'subscription.updating' => 'Updating…',
 			'subscription.urlInvalid' => 'This is not a subscription address',
@@ -3574,7 +3574,7 @@ extension on Translations {
 			'subscription.expired' => 'Expired',
 			'subscription.insecure' => 'Warning: the provider uses an insecure connection (http)',
 			'subscription.paymentRequired' => 'Payment required. Contact the provider',
-			'subscription.updateFailed' => 'Couldn\'t update — it will retry',
+			'subscription.updateFailed' => 'Update failed, will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
 			'subscription.ended' => 'This subscription has ended',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'expires in ${n} day', other: 'expires in ${n} days', ), 
@@ -3630,11 +3630,11 @@ extension on Translations {
 			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
-			'geo.prepFailed' => 'Couldn\'t prepare the geo databases — check your settings',
+			'geo.prepFailed' => 'Couldn\'t prepare the geo databases. Check your settings',
 			'geo.refresh.tooLarge' => 'The geo database is too large to download',
 			'geo.refresh.unreachable' => 'The geo database could not be downloaded',
 			'geo.refresh.notFetched' => 'The geo database has not been downloaded yet',
-			'geo.refresh.blobMissing' => 'The downloaded geo database is missing — download it again',
+			'geo.refresh.blobMissing' => 'The downloaded geo database is missing. Download it again',
 			'geo.refresh.unparseable' => 'The downloaded file is not a valid geo database',
 			'geo.refresh.sliceUnsound' => 'The geo database could not be prepared for this connection',
 			'geo.refresh.unwritable' => 'The geo database could not be saved',
@@ -3714,7 +3714,7 @@ extension on Translations {
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" is not a rule type',
 			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" is not a valid rule',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" — an app rule cannot block traffic',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" is an app rule and cannot block traffic',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => 'Updated ${date}',

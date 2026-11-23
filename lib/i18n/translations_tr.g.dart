@@ -130,8 +130,8 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => 'Bağlanılacak bir şey yok';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var';
-	@override String get permissionDenied => 'VPN izni reddedildi — bağlanmak için izin verin';
-	@override String get notificationPermissionDenied => 'Bildirim izni reddedildi — bağlanmak için izin verin';
+	@override String get permissionDenied => 'VPN izni reddedildi. Bağlanmak için izin verin';
+	@override String get notificationPermissionDenied => 'Bildirim izni reddedildi. Bağlanmak için izin verin';
 	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
 	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
 	@override String get coreUnavailable => 'VPN çekirdeği yüklenemedi';
@@ -340,10 +340,10 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	@override String get serverNameEmpty => 'Ad boş olamaz';
 	@override String get serverMissing => 'Bu sunucu artık yok';
 	@override String serverManaged({required Object name}) => 'Sunucuları "${name}" yönetir';
-	@override String serverConnected({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız — silmek için bağlantıyı kesin';
-	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin';
-	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok';
-	@override String serverAlreadyInGroup({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var';
+	@override String serverConnected({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız. Silmek için bağlantıyı kesin';
+	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin';
+	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor, çünkü ait olduğu grup artık yok';
+	@override String serverAlreadyInGroup({required Object name}) => '"${name}" geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var';
 	@override String get nameManaged => 'Sağlayıcının adını değiştiremezsiniz';
 }
 
@@ -364,7 +364,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get expired => 'Süresi doldu';
 	@override String get insecure => 'Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor';
 	@override String get paymentRequired => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin';
-	@override String get updateFailed => 'Güncellenemedi — yeniden denenecek';
+	@override String get updateFailed => 'Güncellenemedi, yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
 	@override String get ended => 'Bu abonelik sona erdi';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
@@ -466,7 +466,7 @@ class _Translations$geo$tr extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
-	@override String get prepFailed => 'Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin';
+	@override String get prepFailed => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin';
 	@override late final _Translations$geo$refresh$tr refresh = _Translations$geo$refresh$tr._(_root);
 }
 
@@ -1059,7 +1059,7 @@ class _Translations$geo$refresh$tr extends Translations$geo$refresh$en {
 	@override String get tooLarge => 'Geo veritabanı indirilemeyecek kadar büyük';
 	@override String get unreachable => 'Geo veritabanı indirilemedi';
 	@override String get notFetched => 'Geo veritabanı henüz indirilmedi';
-	@override String get blobMissing => 'İndirilen geo veritabanı eksik — tekrar indirin';
+	@override String get blobMissing => 'İndirilen geo veritabanı eksik. Tekrar indirin';
 	@override String get unparseable => 'İndirilen dosya geçerli bir geo veritabanı değil';
 	@override String get sliceUnsound => 'Geo veritabanı bu bağlantı için hazırlanamadı';
 	@override String get unwritable => 'Geo veritabanı kaydedilemedi';
@@ -1601,7 +1601,7 @@ class _Translations$settings$routing$textView$tr extends Translations$settings$r
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '"${line}" bir kural türü değil';
 	@override String malformed({required Object line}) => '"${line}" geçerli bir kural değil';
-	@override String appCannotBlock({required Object line}) => '"${line}" — bir uygulama kuralı trafiği engelleyemez';
+	@override String appCannotBlock({required Object line}) => '"${line}" bir uygulama kuralıdır ve trafiği engelleyemez';
 }
 
 // Path: settings.routing.geo
@@ -2009,8 +2009,8 @@ extension on TranslationsTr {
 			'connect.error' => 'TEKRAR DENE',
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var',
-			'connectFailure.permissionDenied' => 'VPN izni reddedildi — bağlanmak için izin verin',
-			'connectFailure.notificationPermissionDenied' => 'Bildirim izni reddedildi — bağlanmak için izin verin',
+			'connectFailure.permissionDenied' => 'VPN izni reddedildi. Bağlanmak için izin verin',
+			'connectFailure.notificationPermissionDenied' => 'Bildirim izni reddedildi. Bağlanmak için izin verin',
 			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
 			'connectFailure.coreUnavailable' => 'VPN çekirdeği yüklenemedi',
@@ -2156,10 +2156,10 @@ extension on TranslationsTr {
 			'providerGroup.serverNameEmpty' => 'Ad boş olamaz',
 			'providerGroup.serverMissing' => 'Bu sunucu artık yok',
 			'providerGroup.serverManaged' => ({required Object name}) => 'Sunucuları "${name}" yönetir',
-			'providerGroup.serverConnected' => ({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız — silmek için bağlantıyı kesin',
-			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin',
-			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',
-			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var',
+			'providerGroup.serverConnected' => ({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız. Silmek için bağlantıyı kesin',
+			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin',
+			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor, çünkü ait olduğu grup artık yok',
+			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var',
 			'providerGroup.nameManaged' => 'Sağlayıcının adını değiştiremezsiniz',
 			'subscription.updating' => 'Güncelleniyor…',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
@@ -2171,7 +2171,7 @@ extension on TranslationsTr {
 			'subscription.expired' => 'Süresi doldu',
 			'subscription.insecure' => 'Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor',
 			'subscription.paymentRequired' => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin',
-			'subscription.updateFailed' => 'Güncellenemedi — yeniden denenecek',
+			'subscription.updateFailed' => 'Güncellenemedi, yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
 			'subscription.ended' => 'Bu abonelik sona erdi',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün kaldı', ), 
@@ -2227,11 +2227,11 @@ extension on TranslationsTr {
 			'duration.seconds' => 'sn',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
-			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin',
+			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin',
 			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
 			'geo.refresh.unreachable' => 'Geo veritabanı indirilemedi',
 			'geo.refresh.notFetched' => 'Geo veritabanı henüz indirilmedi',
-			'geo.refresh.blobMissing' => 'İndirilen geo veritabanı eksik — tekrar indirin',
+			'geo.refresh.blobMissing' => 'İndirilen geo veritabanı eksik. Tekrar indirin',
 			'geo.refresh.unparseable' => 'İndirilen dosya geçerli bir geo veritabanı değil',
 			'geo.refresh.sliceUnsound' => 'Geo veritabanı bu bağlantı için hazırlanamadı',
 			'geo.refresh.unwritable' => 'Geo veritabanı kaydedilemedi',
@@ -2311,7 +2311,7 @@ extension on TranslationsTr {
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" bir kural türü değil',
 			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" geçerli bir kural değil',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" — bir uygulama kuralı trafiği engelleyemez',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" bir uygulama kuralıdır ve trafiği engelleyemez',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => 'Güncellendi ${date}',

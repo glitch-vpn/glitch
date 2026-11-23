@@ -130,8 +130,8 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => 'Nichts zum Verbinden';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}';
-	@override String get permissionDenied => 'Die VPN-Berechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden';
-	@override String get notificationPermissionDenied => 'Die Benachrichtigungsberechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden';
+	@override String get permissionDenied => 'Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden';
+	@override String get notificationPermissionDenied => 'Die Benachrichtigungsberechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden';
 	@override String get tunnelSetupFailed => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden';
 	@override String engineStartFailed({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet';
 	@override String get coreUnavailable => 'Der VPN-Kern konnte nicht geladen werden';
@@ -341,10 +341,10 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String get serverNameEmpty => 'Name darf nicht leer sein';
 	@override String get serverMissing => 'Diesen Server gibt es nicht mehr';
 	@override String serverManaged({required Object name}) => 'Server werden von „${name}“ verwaltet';
-	@override String serverConnected({required Object name}) => 'Sie sind über „${name}“ verbunden — trennen Sie die Verbindung, um ihn zu löschen';
-	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen';
-	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr';
-	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe';
+	@override String serverConnected({required Object name}) => 'Sie sind über „${name}“ verbunden. Trennen Sie die Verbindung, um ihn zu löschen';
+	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden. Trennen Sie die Verbindung, um die Gruppe zu löschen';
+	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert';
+	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist';
 	@override String get nameManaged => 'Du kannst den Namen des Anbieters nicht ändern';
 }
 
@@ -365,7 +365,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get expired => 'Abgelaufen';
 	@override String get insecure => 'Warnung: Anbieter nutzt unsichere Verbindung (http)';
 	@override String get paymentRequired => 'Zahlung erforderlich. Anbieter kontaktieren';
-	@override String get updateFailed => 'Aktualisierung fehlgeschlagen — wird wiederholt';
+	@override String get updateFailed => 'Aktualisierung fehlgeschlagen, wird wiederholt';
 	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
 	@override String get ended => 'Dieses Abo ist beendet';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
@@ -470,7 +470,7 @@ class _Translations$geo$de extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Diese Geo-Datenbank existiert nicht mehr';
-	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden — überprüfe deine Einstellungen';
+	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen';
 	@override late final _Translations$geo$refresh$de refresh = _Translations$geo$refresh$de._(_root);
 }
 
@@ -1071,7 +1071,7 @@ class _Translations$geo$refresh$de extends Translations$geo$refresh$en {
 	@override String get tooLarge => 'Die Geo-Datenbank ist zu groß zum Herunterladen';
 	@override String get unreachable => 'Die Geo-Datenbank konnte nicht heruntergeladen werden';
 	@override String get notFetched => 'Die Geo-Datenbank wurde noch nicht heruntergeladen';
-	@override String get blobMissing => 'Die heruntergeladene Geo-Datenbank fehlt — lade sie erneut herunter';
+	@override String get blobMissing => 'Die heruntergeladene Geo-Datenbank fehlt. Lade sie erneut herunter';
 	@override String get unparseable => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank';
 	@override String get sliceUnsound => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden';
 	@override String get unwritable => 'Die Geo-Datenbank konnte nicht gespeichert werden';
@@ -1617,7 +1617,7 @@ class _Translations$settings$routing$textView$de extends Translations$settings$r
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '„${line}“ ist kein Regeltyp';
 	@override String malformed({required Object line}) => '„${line}“ ist keine gültige Regel';
-	@override String appCannotBlock({required Object line}) => '„${line}“ — eine App-Regel kann Datenverkehr nicht blockieren';
+	@override String appCannotBlock({required Object line}) => '„${line}“ ist eine App-Regel und kann Datenverkehr nicht blockieren';
 }
 
 // Path: settings.routing.geo
@@ -2026,8 +2026,8 @@ extension on TranslationsDe {
 			'connect.error' => 'WIEDERHOLEN',
 			'connectFailure.nothingSelected' => 'Nichts zum Verbinden',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}',
-			'connectFailure.permissionDenied' => 'Die VPN-Berechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden',
-			'connectFailure.notificationPermissionDenied' => 'Die Benachrichtigungsberechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden',
+			'connectFailure.permissionDenied' => 'Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden',
+			'connectFailure.notificationPermissionDenied' => 'Die Benachrichtigungsberechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden',
 			'connectFailure.tunnelSetupFailed' => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet',
 			'connectFailure.coreUnavailable' => 'Der VPN-Kern konnte nicht geladen werden',
@@ -2173,10 +2173,10 @@ extension on TranslationsDe {
 			'providerGroup.serverNameEmpty' => 'Name darf nicht leer sein',
 			'providerGroup.serverMissing' => 'Diesen Server gibt es nicht mehr',
 			'providerGroup.serverManaged' => ({required Object name}) => 'Server werden von „${name}“ verwaltet',
-			'providerGroup.serverConnected' => ({required Object name}) => 'Sie sind über „${name}“ verbunden — trennen Sie die Verbindung, um ihn zu löschen',
-			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen',
-			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
-			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe',
+			'providerGroup.serverConnected' => ({required Object name}) => 'Sie sind über „${name}“ verbunden. Trennen Sie die Verbindung, um ihn zu löschen',
+			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden. Trennen Sie die Verbindung, um die Gruppe zu löschen',
+			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert',
+			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist',
 			'providerGroup.nameManaged' => 'Du kannst den Namen des Anbieters nicht ändern',
 			'subscription.updating' => 'Wird aktualisiert…',
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
@@ -2188,7 +2188,7 @@ extension on TranslationsDe {
 			'subscription.expired' => 'Abgelaufen',
 			'subscription.insecure' => 'Warnung: Anbieter nutzt unsichere Verbindung (http)',
 			'subscription.paymentRequired' => 'Zahlung erforderlich. Anbieter kontaktieren',
-			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen — wird wiederholt',
+			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen, wird wiederholt',
 			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
 			'subscription.ended' => 'Dieses Abo ist beendet',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'noch ${n} Tag', other: 'noch ${n} Tage', ), 
@@ -2244,11 +2244,11 @@ extension on TranslationsDe {
 			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
-			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden — überprüfe deine Einstellungen',
+			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen',
 			'geo.refresh.tooLarge' => 'Die Geo-Datenbank ist zu groß zum Herunterladen',
 			'geo.refresh.unreachable' => 'Die Geo-Datenbank konnte nicht heruntergeladen werden',
 			'geo.refresh.notFetched' => 'Die Geo-Datenbank wurde noch nicht heruntergeladen',
-			'geo.refresh.blobMissing' => 'Die heruntergeladene Geo-Datenbank fehlt — lade sie erneut herunter',
+			'geo.refresh.blobMissing' => 'Die heruntergeladene Geo-Datenbank fehlt. Lade sie erneut herunter',
 			'geo.refresh.unparseable' => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank',
 			'geo.refresh.sliceUnsound' => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden',
 			'geo.refresh.unwritable' => 'Die Geo-Datenbank konnte nicht gespeichert werden',
@@ -2328,7 +2328,7 @@ extension on TranslationsDe {
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '„${line}“ ist kein Regeltyp',
 			'settings.routing.textView.malformed' => ({required Object line}) => '„${line}“ ist keine gültige Regel',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '„${line}“ — eine App-Regel kann Datenverkehr nicht blockieren',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '„${line}“ ist eine App-Regel und kann Datenverkehr nicht blockieren',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => 'Aktualisiert ${date}',

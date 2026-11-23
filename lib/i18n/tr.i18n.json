@@ -25,8 +25,8 @@
   "connectFailure": {
     "nothingSelected": "Bağlanılacak bir şey yok",
     "noEngineCarriesGroup": "Tek bir motor $protocols protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca $engines var",
-    "permissionDenied": "VPN izni reddedildi — bağlanmak için izin verin",
-    "notificationPermissionDenied": "Bildirim izni reddedildi — bağlanmak için izin verin",
+    "permissionDenied": "VPN izni reddedildi. Bağlanmak için izin verin",
+    "notificationPermissionDenied": "Bildirim izni reddedildi. Bağlanmak için izin verin",
     "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
     "engineStartFailed": "$engine motoru başlamadı",
     "coreUnavailable": "VPN çekirdeği yüklenemedi",
@@ -228,10 +228,10 @@
     "serverNameEmpty": "Ad boş olamaz",
     "serverMissing": "Bu sunucu artık yok",
     "serverManaged": "Sunucuları \"$name\" yönetir",
-    "serverConnected": "Şu anda \"$name\" üzerinden bağlısınız — silmek için bağlantıyı kesin",
-    "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin",
-    "serverGroupMissing": "\"$name\" geri getirilemiyor — ait olduğu grup artık yok",
-    "serverAlreadyInGroup": "\"$name\" geri getirilemiyor — aynı bağlantı grupta yeniden var",
+    "serverConnected": "Şu anda \"$name\" üzerinden bağlısınız. Silmek için bağlantıyı kesin",
+    "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin",
+    "serverGroupMissing": "\"$name\" geri getirilemiyor, çünkü ait olduğu grup artık yok",
+    "serverAlreadyInGroup": "\"$name\" geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var",
     "nameManaged": "Sağlayıcının adını değiştiremezsiniz"
   },
   "subscription": {
@@ -245,7 +245,7 @@
     "expired": "Süresi doldu",
     "insecure": "Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor",
     "paymentRequired": "Ödeme gerekli. Sağlayıcıyla iletişime geçin",
-    "updateFailed": "Güncellenemedi — yeniden denenecek",
+    "updateFailed": "Güncellenemedi, yeniden denenecek",
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
     "ended": "Bu abonelik sona erdi",
     "expiresIn": {
@@ -335,12 +335,12 @@
   },
   "geo": {
     "sourceMissing": "Bu geo veritabanı artık yok",
-    "prepFailed": "Geo veritabanları hazırlanamadı — ayarlarınızı kontrol edin",
+    "prepFailed": "Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin",
     "refresh": {
       "tooLarge": "Geo veritabanı indirilemeyecek kadar büyük",
       "unreachable": "Geo veritabanı indirilemedi",
       "notFetched": "Geo veritabanı henüz indirilmedi",
-      "blobMissing": "İndirilen geo veritabanı eksik — tekrar indirin",
+      "blobMissing": "İndirilen geo veritabanı eksik. Tekrar indirin",
       "unparseable": "İndirilen dosya geçerli bir geo veritabanı değil",
       "sliceUnsound": "Geo veritabanı bu bağlantı için hazırlanamadı",
       "unwritable": "Geo veritabanı kaydedilemedi"
@@ -447,7 +447,7 @@
         "block": "block",
         "unknownType": "\"$line\" bir kural türü değil",
         "malformed": "\"$line\" geçerli bir kural değil",
-        "appCannotBlock": "\"$line\" — bir uygulama kuralı trafiği engelleyemez"
+        "appCannotBlock": "\"$line\" bir uygulama kuralıdır ve trafiği engelleyemez"
       },
       "geo": {
         "geoip": "Geoip.dat",

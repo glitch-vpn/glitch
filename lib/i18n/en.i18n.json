@@ -25,8 +25,8 @@
   "connectFailure": {
     "nothingSelected": "Nothing to connect to",
     "noEngineCarriesGroup": "No single engine carries $protocols together. This build ships $engines",
-    "permissionDenied": "VPN permission was declined — allow it to connect",
-    "notificationPermissionDenied": "Notification permission was declined — allow it to connect",
+    "permissionDenied": "VPN permission was declined. Allow it to connect",
+    "notificationPermissionDenied": "Notification permission was declined. Allow it to connect",
     "tunnelSetupFailed": "The tunnel interface could not be created",
     "engineStartFailed": "The $engine engine did not start",
     "coreUnavailable": "The VPN core could not be loaded",
@@ -230,10 +230,10 @@
     "serverNameEmpty": "Name cannot be empty",
     "serverMissing": "This server no longer exists",
     "serverManaged": "Servers are managed by \"$name\"",
-    "serverConnected": "You're connected through \"$name\" — disconnect to delete it",
-    "groupConnected": "You're connected through a server in \"$name\" — disconnect to delete the group",
-    "serverGroupMissing": "\"$name\" cannot be brought back — its group is gone",
-    "serverAlreadyInGroup": "\"$name\" cannot be brought back — the same link is in the group again",
+    "serverConnected": "You're connected through \"$name\". Disconnect to delete it",
+    "groupConnected": "You're connected through a server in \"$name\". Disconnect to delete the group",
+    "serverGroupMissing": "\"$name\" cannot be brought back because its group is gone",
+    "serverAlreadyInGroup": "\"$name\" cannot be brought back because the same link is in the group again",
     "nameManaged": "You can't change the provider's name"
   },
   "subscription": {
@@ -247,7 +247,7 @@
     "expired": "Expired",
     "insecure": "Warning: the provider uses an insecure connection (http)",
     "paymentRequired": "Payment required. Contact the provider",
-    "updateFailed": "Couldn't update — it will retry",
+    "updateFailed": "Update failed, will retry",
     "updateRejected": "The provider rejected the update",
     "ended": "This subscription has ended",
     "expiresIn": {
@@ -341,12 +341,12 @@
   },
   "geo": {
     "sourceMissing": "This geo database is no longer set up",
-    "prepFailed": "Couldn't prepare the geo databases — check your settings",
+    "prepFailed": "Couldn't prepare the geo databases. Check your settings",
     "refresh": {
       "tooLarge": "The geo database is too large to download",
       "unreachable": "The geo database could not be downloaded",
       "notFetched": "The geo database has not been downloaded yet",
-      "blobMissing": "The downloaded geo database is missing — download it again",
+      "blobMissing": "The downloaded geo database is missing. Download it again",
       "unparseable": "The downloaded file is not a valid geo database",
       "sliceUnsound": "The geo database could not be prepared for this connection",
       "unwritable": "The geo database could not be saved"
@@ -453,7 +453,7 @@
         "block": "block",
         "unknownType": "\"$line\" is not a rule type",
         "malformed": "\"$line\" is not a valid rule",
-        "appCannotBlock": "\"$line\" — an app rule cannot block traffic"
+        "appCannotBlock": "\"$line\" is an app rule and cannot block traffic"
       },
       "geo": {
         "geoip": "Geoip.dat",

@@ -25,8 +25,8 @@
   "connectFailure": {
     "nothingSelected": "Nichts zum Verbinden",
     "noEngineCarriesGroup": "Keine einzelne Engine trägt $protocols zusammen. Dieser Build enthält nur $engines",
-    "permissionDenied": "Die VPN-Berechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden",
-    "notificationPermissionDenied": "Die Benachrichtigungsberechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden",
+    "permissionDenied": "Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden",
+    "notificationPermissionDenied": "Die Benachrichtigungsberechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden",
     "tunnelSetupFailed": "Die Tunnel-Schnittstelle konnte nicht erstellt werden",
     "engineStartFailed": "Die Engine $engine ist nicht gestartet",
     "coreUnavailable": "Der VPN-Kern konnte nicht geladen werden",
@@ -230,10 +230,10 @@
     "serverNameEmpty": "Name darf nicht leer sein",
     "serverMissing": "Diesen Server gibt es nicht mehr",
     "serverManaged": "Server werden von „$name“ verwaltet",
-    "serverConnected": "Sie sind über „$name“ verbunden — trennen Sie die Verbindung, um ihn zu löschen",
-    "groupConnected": "Sie sind über einen Server in „$name“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen",
-    "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr",
-    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe",
+    "serverConnected": "Sie sind über „$name“ verbunden. Trennen Sie die Verbindung, um ihn zu löschen",
+    "groupConnected": "Sie sind über einen Server in „$name“ verbunden. Trennen Sie die Verbindung, um die Gruppe zu löschen",
+    "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert",
+    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist",
     "nameManaged": "Du kannst den Namen des Anbieters nicht ändern"
   },
   "subscription": {
@@ -247,7 +247,7 @@
     "expired": "Abgelaufen",
     "insecure": "Warnung: Anbieter nutzt unsichere Verbindung (http)",
     "paymentRequired": "Zahlung erforderlich. Anbieter kontaktieren",
-    "updateFailed": "Aktualisierung fehlgeschlagen — wird wiederholt",
+    "updateFailed": "Aktualisierung fehlgeschlagen, wird wiederholt",
     "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
     "ended": "Dieses Abo ist beendet",
     "expiresIn": {
@@ -341,12 +341,12 @@
   },
   "geo": {
     "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr",
-    "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden — überprüfe deine Einstellungen",
+    "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen",
     "refresh": {
       "tooLarge": "Die Geo-Datenbank ist zu groß zum Herunterladen",
       "unreachable": "Die Geo-Datenbank konnte nicht heruntergeladen werden",
       "notFetched": "Die Geo-Datenbank wurde noch nicht heruntergeladen",
-      "blobMissing": "Die heruntergeladene Geo-Datenbank fehlt — lade sie erneut herunter",
+      "blobMissing": "Die heruntergeladene Geo-Datenbank fehlt. Lade sie erneut herunter",
       "unparseable": "Die heruntergeladene Datei ist keine gültige Geo-Datenbank",
       "sliceUnsound": "Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden",
       "unwritable": "Die Geo-Datenbank konnte nicht gespeichert werden"
@@ -453,7 +453,7 @@
         "block": "block",
         "unknownType": "„$line“ ist kein Regeltyp",
         "malformed": "„$line“ ist keine gültige Regel",
-        "appCannotBlock": "„$line“ — eine App-Regel kann Datenverkehr nicht blockieren"
+        "appCannotBlock": "„$line“ ist eine App-Regel und kann Datenverkehr nicht blockieren"
       },
       "geo": {
         "geoip": "Geoip.dat",

@@ -25,8 +25,8 @@
   "connectFailure": {
     "nothingSelected": "没有可连接的服务器",
     "noEngineCarriesGroup": "没有单个内核能同时支持 $protocols。此版本仅包含 $engines",
-    "permissionDenied": "VPN 权限被拒绝 — 请允许后再连接",
-    "notificationPermissionDenied": "通知权限被拒绝 — 请允许后再连接",
+    "permissionDenied": "VPN 权限被拒绝，请允许后再连接",
+    "notificationPermissionDenied": "通知权限被拒绝，请允许后再连接",
     "tunnelSetupFailed": "无法创建隧道接口",
     "engineStartFailed": "$engine 内核未能启动",
     "coreUnavailable": "无法加载 VPN 内核",
@@ -245,7 +245,7 @@
     "expired": "已到期",
     "insecure": "警告：提供商使用不安全的连接 (http)",
     "paymentRequired": "需要付款。请联系提供商",
-    "updateFailed": "更新失败 — 将重试",
+    "updateFailed": "更新失败，将重试",
     "updateRejected": "提供商拒绝了此次更新",
     "ended": "此订阅已结束",
     "expiresIn": {
@@ -335,12 +335,12 @@
   },
   "geo": {
     "sourceMissing": "该 geo 数据库已不存在",
-    "prepFailed": "无法准备 geo 数据库 — 请检查设置",
+    "prepFailed": "无法准备 geo 数据库，请检查设置",
     "refresh": {
       "tooLarge": "geo 数据库太大，无法下载",
       "unreachable": "无法下载 geo 数据库",
       "notFetched": "geo 数据库尚未下载",
-      "blobMissing": "下载的 geo 数据库丢失 — 请重新下载",
+      "blobMissing": "下载的 geo 数据库丢失，请重新下载",
       "unparseable": "下载的文件不是有效的 geo 数据库",
       "sliceUnsound": "无法为此连接准备 geo 数据库",
       "unwritable": "无法保存 geo 数据库"
@@ -447,7 +447,7 @@
         "block": "block",
         "unknownType": "“$line” 不是规则类型",
         "malformed": "“$line” 不是有效规则",
-        "appCannotBlock": "“$line” — 应用规则无法拦截流量"
+        "appCannotBlock": "“$line” 是应用规则，无法拦截流量"
       },
       "geo": {
         "geoip": "Geoip.dat",

@@ -247,7 +247,7 @@
     "expired": "Vencida",
     "insecure": "Aviso: el proveedor usa una conexión insegura (http)",
     "paymentRequired": "Pago requerido. Contacta con el proveedor",
-    "updateFailed": "No se pudo actualizar — se reintentará",
+    "updateFailed": "No se pudo actualizar, se reintentará",
     "updateRejected": "El proveedor rechazó la actualización",
     "ended": "Esta suscripción ha finalizado",
     "expiresIn": {
@@ -341,7 +341,7 @@
   },
   "geo": {
     "sourceMissing": "Esta base de datos geo ya no existe",
-    "prepFailed": "No se pudieron preparar las bases de datos geo — revisa tus ajustes",
+    "prepFailed": "No se pudieron preparar las bases de datos geo. Revisa tus ajustes",
     "refresh": {
       "tooLarge": "La base de datos geo es demasiado grande para descargarla",
       "unreachable": "No se pudo descargar la base de datos geo",
@@ -453,7 +453,7 @@
         "block": "block",
         "unknownType": "«$line» no es un tipo de regla",
         "malformed": "«$line» no es una regla válida",
-        "appCannotBlock": "«$line»: una regla de app no puede bloquear el tráfico"
+        "appCannotBlock": "«$line» es una regla de app y no puede bloquear el tráfico"
       },
       "geo": {
         "geoip": "Geoip.dat",
