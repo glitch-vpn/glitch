@@ -471,6 +471,7 @@ areas:
       - lib/core/ui/tv_focus.dart
       - lib/core/ui/tv_more_below.dart
       - lib/core/ui/tv_running_text.dart
+      - lib/core/ui/tv_link_screen.dart
       - lib/core/ui/tv_screen.dart
       - lib/core/ui/tv_settings_rows.dart
       - lib/core/ui/keyboard_forcer*.dart
