@@ -26,3 +26,14 @@ v0.4.28..glitch`, IPv6 first.
 ## Notes
 
 Take it after B-0492's CI is on `glitch`, so the merge runs under it.
+
+## Done (fork side)
+
+2026-11-23: upstream `v0.4.29` merged into `glitch` without conflict (2a15527); none of the fork's 27
+commits was covered by upstream — upstream's IPv6 fixes are Linux rules (`setRules`, a kernel without
+IPv6), the fork's are Windows firewall filters — so none was dropped. Upstream's unreleased `1e2ce55`
+(the `enforceBind` IPv6 listen address) cherry-picked with `-x`. The lint base moved to `v0.4.29`, and
+upstream's `v0.4.29` tag pushed to the fork so CI resolves it (as `v0.4.28` was). README rewritten for
+the fork as it stands. CI green on every job; tagged `v0.4.29-glitch.1` (e509713). The core's tests ran
+against the merge with a local `replace` and pass; the core takes the tag (and `metacubex/sing` v0.5.9)
+in its next release, with the core fixes now under review.
