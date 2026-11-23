@@ -497,3 +497,32 @@ Done when:
 - `flutter analyze` clean; `test/data/net/device_link` and the tests `tool/areas.dart` names pass;
   `--check` passes; the style-reviewer run; a security-reviewer before it merges.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Part 1b merged, 2026-11-23
+
+eb686147..66eb632d: the device link's crypto runs through `Isolate.run`, and only the transcript build
+and the sockets stay on the main isolate.
+- **What moved.** The generator, the share, the shared key, the tags and the frames.
+- **The seam.** `LinkComputation` in `link_isolate.dart` is `@visibleForTesting` at the public entry
+  points.
+- **Secrets.** A secret crosses only as a byte copy, through one helper (`runWithSecrets`), which wipes
+  it on both sides however the runner ends.
+- **Deadlines.** A worker's answer reaching a handshake whose caller stopped waiting changes nothing. The
+  listener checks that the connection is still the one served after its derive step, after `verifyTag`
+  and before it returns; the client checks its `_open` deadline after the last step. The session is
+  wiped on every exit.
+- **No LAN.** An isolate that cannot start reads as no LAN to listen on.
+
+A test with a slow runner shows the main isolate's timer keeps firing (a 607 ms gap inline, under 120 ms
+through the runner). Further tests count sessions left unwiped after a deadline lands on a late step.
+- Security, three passes:
+  - the first: one blocking finding (the deadline during `verifyTag` stretched the lifetime to the pause
+    cap and left the proven session unwiped) and five lesser;
+  - the second: two holes of the same kind at the last step;
+  - the third: everything holds.
+- Style: three blocking (a false comment, the copy-and-wipe written four times, a duplicated test
+  helper).
+- The whole suite passed (6244).
+- Cost: domain-dev (Sonnet), about 172k tokens, about 73 tool calls over four rounds, about 20 minutes;
+  security-reviewer (Opus), about 162k, about 44 calls over three passes, about 19 minutes;
+  style-reviewer, about 68k, 11 calls, 2 minutes.
