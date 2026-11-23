@@ -64,10 +64,13 @@ final _artwork = Uint8List.fromList(
   ),
 );
 
-bool _drawsArtwork(Widget widget) =>
-    widget is Image &&
-    widget.image is MemoryImage &&
-    (widget.image as MemoryImage).bytes == _artwork;
+bool _drawsArtwork(Widget widget) {
+  if (widget is! Image) return false;
+  // The icon decodes at the size it is laid out at, which wraps the bytes.
+  final image = widget.image;
+  final source = image is ResizeImage ? image.imageProvider : image;
+  return source is MemoryImage && source.bytes == _artwork;
+}
 
 void main() {
   setUpAll(loadAppFonts);

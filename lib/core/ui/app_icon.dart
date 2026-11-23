@@ -47,6 +47,9 @@ class AppIcon extends StatelessWidget {
                     artwork,
                     width: diameter,
                     height: diameter,
+                    cacheWidth:
+                        (diameter * MediaQuery.devicePixelRatioOf(context))
+                            .round(),
                     fit: BoxFit.cover,
                     gaplessPlayback: true,
                   ),
