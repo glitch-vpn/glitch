@@ -216,13 +216,15 @@ Future<void> pumpScreen(
                         debugShowCheckedModeBanner: false,
                         // A desktop shell runs on a desktop platform: a text field
                         // there draws no touch selection handle under its caret.
+                        // The television runs on Android, where the scroll
+                        // behaviour adds no scrollbar.
                         theme: glitchTheme(
                           variant,
                           scale: mode.scaleFor(scale),
                           density: mode.density,
                         ).copyWith(
                           platform:
-                              mode.isDesktop
+                              mode.isDesktop && !mode.isTelevision
                                   ? TargetPlatform.windows
                                   : TargetPlatform.android,
                         ),

@@ -801,7 +801,6 @@ class TvServerList extends StatelessWidget {
 
     return CustomScrollView(
       controller: controller,
-      scrollBehavior: const _NoScrollbar(),
       slivers: [
         SliverPadding(
           padding: EdgeInsets.all(room),
@@ -838,16 +837,4 @@ class TvServerList extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The list is moved by the D-pad alone: no scrollbar is drawn over its rows.
-class _NoScrollbar extends ScrollBehavior {
-  const _NoScrollbar();
-
-  @override
-  Widget buildScrollbar(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) => child;
 }

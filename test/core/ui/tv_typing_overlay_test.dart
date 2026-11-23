@@ -280,17 +280,29 @@ void main() {
     );
 
     testWidgets(
-      'leaves the ring whole: nothing clips the field but the panel',
+      'leaves the ring whole: no clip comes closer to the field than the ring',
       (tester) async {
         await pumpOverlay(tester, text: longText);
 
-        expect(
-          find.descendant(
-            of: find.byType(GlitchDialogCard),
+        // The scroll's own overscroll indicator clips around the field: it
+        // leaves the ring its room, as the clip of a scrolling column does.
+        final field = tester.getRect(find.byType(TextField));
+        final clips = find.descendant(
+          of: find.byType(GlitchDialogCard),
+          matching: find.ancestor(
+            of: find.byType(TextField),
             matching: find.byType(ClipRect),
           ),
-          findsNothing,
         );
+        for (final clip in clips.evaluate()) {
+          final rect = tester.getRect(find.byWidget(clip.widget));
+          expect(rect.left, lessThanOrEqualTo(field.left - TvLayout.focusRoom));
+          expect(
+            rect.right,
+            greaterThanOrEqualTo(field.right + TvLayout.focusRoom),
+          );
+          expect(rect.top, lessThanOrEqualTo(field.top - TvLayout.focusRoom));
+        }
       },
     );
   });
