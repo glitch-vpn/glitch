@@ -187,7 +187,7 @@ components and the containers, and this file does not repeat them.
   arrive before the write returns. The Connection section waits for the proxy modes; the device link has no television layout yet.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
   Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
-  `ConnectionInfoPage` draws when the shell is the television (K22's card, no focus). `info_toolbar.dart` is not
+  `HomeShell` chooses on the television instead of `ConnectionInfoPage` (K22's card, no focus). `info_toolbar.dart` is not
   used there: it overflows at 1280x720. The Logs row opens `pushTvLogs` (TV32): the level (one stop, ← and →
   step it) over K23's rows, each row a stop that does nothing, since a record's details and Share are not on
   the television; the rows are the desktop's `LogRow`, `LogsTableHead` and `LogList`. Both screens pass

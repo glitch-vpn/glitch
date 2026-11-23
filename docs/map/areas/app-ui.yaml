@@ -247,6 +247,7 @@ areas:
     paths:
       - lib/features/settings/presentation/settings_*
       - lib/features/settings/presentation/desktop_settings.dart
+      - lib/features/settings/presentation/preferences_scope.dart
       - lib/features/settings/presentation/phone_settings.dart
       - lib/features/settings/presentation/kill_switch_row.dart
       - test/features/settings/kill_switch_row_test.dart
