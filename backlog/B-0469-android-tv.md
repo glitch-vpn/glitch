@@ -1226,3 +1226,23 @@ designer, 0114fb59: TV60–TV65.
   stops.
 
 - Cost: designer (Opus), about 379k tokens, 71 tool calls, 15 minutes.
+
+## Slice 13 merged, 2026-11-23
+
+c568613c..90cfd77f: `TvRunningText` (`lib/core/ui/tv_running_text.dart`) runs a focused name that does not
+fit, with K32's numbers in `TvRunningTextMotion`:
+- after 1 s at 30 design px/s, scaled with the TV;
+- 1.5 s at the end, back in 300 ms on the shared curve;
+- a 12 design px fade on both hidden sides.
+
+Only the focused name holds a ticker: none for a name that fits, a row out of focus, or animations
+off. It runs in the server row while the D-pad is on the row, in a tile while the tile has focus, and in
+the open tile's head on Update or Ping all, where a name past two lines keeps its first line and runs
+the rest. `lineHeightOf` in `measure_line_width.dart` is the one line-height helper. TV59's goldens
+stand at the run's middle, connected, with five own servers. Home-level tests cover the three
+wiring points, and hard-coding any of the three to true or false fails them. The area's tests passed
+(1117) and so did analyze. Not walked on the stick yet: it goes with slice 12's walk.
+- Cost: fullstack (Sonnet), about 192k tokens, about 106 tool calls over three rounds, about 20
+  minutes; domain-reviewer (Opus, high), about 120k tokens, 47 tool calls, 8 minutes, no blocking
+  findings; style-reviewer, about 74k tokens, 16 tool calls, 2 minutes, two blocking (the scale, a
+  duplicated test helper).
