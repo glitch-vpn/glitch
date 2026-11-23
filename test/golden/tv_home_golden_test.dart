@@ -161,12 +161,14 @@ void main() {
   });
 
   // TV55: a long OK on a subscription's tile; the menu under it, left edge on
-  // it, the tile raised without a ring.
+  // it, the tile raised without a ring, the D-pad on Delete.
   _frames('tv55', 'a tile options', (tester, variant) async {
     CountingRefresh.reset();
     await pumpTvProviders(tester, variant: variant);
     await focusTile(tester, glitchTileSpot);
     await openTileMenu(tester);
+    await pressKeys(tester, [_down]);
+    await pumpFrames(tester, frames: 3);
   });
 
   // TV56: OK on Delete, F13 with Cancel in focus.
