@@ -65,3 +65,30 @@ Done when:
   the app's pin.
 Base: oss at the commit that adds this card (the brief names it); the plugin at `origin/main` (fb86da1,
 v0.2.36).
+
+## Done
+
+2026-11-23. The app: a server change is one move from the pick on (e6a47f30..baf4bee9).
+- `SessionMove` (`lib/data/live_session.dart`) is the one owner of a move in flight. It counts the moves
+  and the user's cancels, and `sessionMovingProvider` is the one reading of it.
+- While a move is on, `connectionPhase` reads the core's Disconnecting and Disconnected as Connecting.
+  An error or Connected passes through.
+- The move begins at the pick, before any await. A disconnect the user asks for cancels it, and the move
+  does not start its new session.
+
+The plugin v0.2.37 resets a session's stats with its server and IP channels and emits the zeroed figures,
+so the timer starts at zero (c8d0df0).
+
+Walked on the phone, from screen recordings read frame by frame, built against the plugin's branch:
+- every server change read Connected → Подключение (0.3–0.8 s) → Подключено 0s, 15 of 15 on mihomo
+  and xray, with no «Не подключено»;
+- the timer started at 0s after a change and after a fresh connect.
+
+The first fix still let a Disconnect tapped right after the pick land on a live button: the tunnel came
+back up with «Не удалось создать туннельный интерфейс», 4 of 5. Since the move begins at the pick, Home
+reads Connecting from the pick, and its button is busy then, as during any connect (0 of 9). The plugin's
+diff had a separate review (nothing blocking; its test now goes through a session's end). The app's two
+rounds had a style review each.
+- Cost: fullstack (Sonnet), about 170k tokens, about 91 tool calls over four rounds, about 25 minutes;
+  domain-reviewer for the plugin (Opus, high), about 94k, 35 calls, 4 minutes; style-reviewer twice, about
+  116k together; qa three walks (Opus, medium), about 573k together, about 70 minutes.

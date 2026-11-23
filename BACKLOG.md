@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
@@ -140,6 +139,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
 - [B-0534](backlog/B-0534-xray-runs-after-stop-during-start.md) `vpn` Under load, xray may keep running after a stop sent during its start
 - [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
 - [B-0527](backlog/B-0527-one-remote-contract-for-shared-widgets.md) `app-ui` Shared widgets hand their fields and buttons to the remote three ways
