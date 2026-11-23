@@ -412,3 +412,40 @@ The whole suite passed (6175).
   tokens together, about 64 tool calls, about 25 minutes; security-reviewer (Opus), about 185k, about 78
   calls over two passes, 14 minutes; domain-reviewer (Opus, xhigh), about 395k, 104 calls, 13 minutes;
   style-reviewer, about 113k, 12 calls, 3 minutes.
+
+## Part 3a-i merged, 2026-11-23
+
+5deb51b4..5c287333. While step 1 of Add configuration's field is empty, the phone and both desktop
+shells offer «Send to TV». It opens a step with Address, Code and Connect, which stays disabled until
+both read.
+- **The link.** It opens before a config is chosen.
+- **Failures.** Each sits on its field, and the values are kept:
+  - a wrong code reads «Wrong code, N tries left», and the third reads as expired;
+  - an expired code reads «Code expired. Press New code on the TV»;
+  - a TV not reached reads «TV not reached», with «Same network on both devices» under the fields.
+- **The list.** «To <TV>» lists SUBSCRIPTIONS (a subscription sends its address) and MY OWN SERVERS (an
+  own server sends `sharedLinkOf`). Send is disabled with nothing chosen, and «Sent to <TV>» says what
+  went.
+- **Leaving.** Leaving at any point closes the link, and a TV that ends the link wipes the session's
+  key.
+- **The television** offers no Send to TV.
+
+Both ends share one convention, written in `data.md`:
+- the data layer has `ListeningLink` and `SendingLink` beside their classes, with `ListeningLinkOpener`
+  and `SendingLinkOpener`;
+- the feature layer has `ConfigReceiverOpener` and `ConfigSenderOpener` providers, and the parameters
+  `openReceiver` and `openSender`;
+- the fakes are in `test/support`.
+
+Diagnostics and Send to TV share `RadioChoiceRow`. Every commit passes analyze and the areas check, and
+the whole suite passed (6239).
+- Reviews:
+  - security (Opus), shared with part 2b-i: on this side, a name not clipped, a key not wiped, the third
+    try's wording;
+  - domain-reviewer (Opus, xhigh): one blocking finding (← with a field focused broke the phone's sheet)
+    and fourteen in all;
+  - style-reviewer three times, with six blocking in its second pass.
+- Cost: fullstack (Sonnet), stopped from outside and continued by a fresh agent, about 235k tokens,
+  about 122 tool calls over two rounds, about 30 minutes; fullstack (Sonnet, the alignment), about 187k,
+  about 76 calls, about 38 minutes; domain-reviewer (Opus, xhigh), about 414k, 103 calls, 17 minutes;
+  style-reviewer, about 216k over two passes.
