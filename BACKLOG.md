@@ -71,6 +71,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0537](backlog/B-0537-plugin-restore-shows-connected-early.md) `vpn` Restoring the UI during a connect shows «connected» before the engine is up
 - [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
 - [B-0536](backlog/B-0536-stick-cpu-at-idle.md) `app-ui` `platform` The debug build on the TV stick used about 37 % CPU on an idle Home for hours
 - [B-0534](backlog/B-0534-xray-runs-after-stop-during-start.md) `vpn` Under load, xray may keep running after a stop sent during its start
