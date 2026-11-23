@@ -27,11 +27,9 @@ Future<void> pushTvShareServer(BuildContext context, SavedServer server) =>
 /// The code a phone's camera opens into Add configuration, or null where there
 /// is none to draw: the link is not one server's, or it is longer than any code.
 String? tvShareCodeOf(SavedServer server) {
-  final link = sharedLinkOf(server);
-  if (!isOneServerLink(link)) return null;
-  final code = serverShareLink(link);
+  final code = serverShareLinkOrNull(sharedLinkOf(server));
 
-  return GlitchQrCode.fits(code) ? code : null;
+  return code != null && GlitchQrCode.fits(code) ? code : null;
 }
 
 class TvShareServer extends StatefulWidget {

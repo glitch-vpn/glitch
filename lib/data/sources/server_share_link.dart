@@ -21,7 +21,8 @@ bool isOneServerLink(String serverLink) =>
 /// subscription address or nothing is an [ArgumentError], since the reader
 /// would take it for something else than the one server the screen shows.
 String serverShareLink(String serverLink) {
-  if (!isOneServerLink(serverLink)) {
+  final link = serverShareLinkOrNull(serverLink);
+  if (link == null) {
     // The link carries a key, so the error names its length, not the link.
     throw ArgumentError.value(
       serverLink.length,
@@ -29,6 +30,12 @@ String serverShareLink(String serverLink) {
       'not one server',
     );
   }
-  return '$ownDeepLinkScheme://import/'
-      '${base64Url.encode(utf8.encode(serverLink.trim()))}';
+  return link;
 }
+
+/// [serverShareLink], or null where [serverLink] is not one server's.
+String? serverShareLinkOrNull(String serverLink) =>
+    isOneServerLink(serverLink)
+        ? '$ownDeepLinkScheme://import/'
+            '${base64Url.encode(utf8.encode(serverLink.trim()))}'
+        : null;

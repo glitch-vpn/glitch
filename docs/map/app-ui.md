@@ -241,8 +241,8 @@ components and the containers, and this file does not repeat them.
   A row that leaves under its open menu reports the close from `_ServerOptions.dispose`. The list holds its order
   while a menu or the delete dialog is open (`_inHeldOrder`), so a ping landing then moves no row.
   Rename types through `RemoteControls.type` and writes through the repository; Share is `pushTvShareServer`
-  (`tv_share_server.dart`), `serverShareLink` of `sharedLinkOf` in `GlitchQrCode`, with the rows of the phone's
-  K29 (`ShareServerRows`, no Copy or Share), and no code, no line under it, where `isOneServerLink` says the link
+  (`tv_share_server.dart`), `serverShareLinkOrNull` of `sharedLinkOf` in `GlitchQrCode`, with the rows of the phone's
+  K29 (`ShareServerRows`, no Copy or Share), and no code, no line under it, where `serverShareLinkOrNull` says the link
   is not one server or `GlitchQrCode.fits` says it is too long; a link longer than the screen makes the block a
   reading stop (`tvScrollOnArrows`, as TV41); Delete is `deleteServer(...,
   undoable: false)`, which leaves out the toast, and lands the ring on the row that took the deleted one's place in
