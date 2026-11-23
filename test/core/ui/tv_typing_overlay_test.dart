@@ -122,6 +122,8 @@ void main() {
       expect(find.text(_labels.common.save), findsOneWidget);
     });
 
+    // The fake forcer counts only the overlay's forced shows; the field's own
+    // unforced request appears only in the text input's log.
     testWidgets('the field gaining the focus asks the system for no keyboard', (
       tester,
     ) async {
