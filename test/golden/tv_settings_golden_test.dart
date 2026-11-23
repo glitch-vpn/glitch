@@ -16,6 +16,7 @@ import '../support/fake_diagnostics_run.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_settings_harness.dart';
+import '../support/tv_split_tunneling_host.dart';
 
 // Flow T's Settings as K35 draws it, at 960×540 in the four themes: the
 // sections in the lead, a section's rows in main, and the screens under
@@ -24,6 +25,8 @@ import '../support/tv_settings_harness.dart';
 final _labels = AppLocale.en.buildSync();
 
 const _down = LogicalKeyboardKey.arrowDown;
+const _up = LogicalKeyboardKey.arrowUp;
+const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
@@ -105,6 +108,41 @@ void main() {
   _frames('tv44', 'the Reconnect toast', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant, sessionUp: true);
     await pressKeys(tester, [_down, _right, _down, _select]);
+  });
+
+  // TV60: split tunnelling in All through VPN, so it opens on Bypass VPN; the
+  // D-pad on the first app.
+  _frames('tv60', 'Split tunneling', (tester, variant) async {
+    await openTvSplitTunneling(tester, variant: variant);
+  });
+
+  // TV61: Hide system apps unticked, the D-pad on its row.
+  _frames('tv61', 'Hide system apps off', (tester, variant) async {
+    await openTvSplitTunneling(tester, variant: variant);
+    await pressKeys(tester, [_left, _up, _select]);
+  });
+
+  // TV67: down from Bypass VPN, the ring on Through VPN and the choice kept.
+  _frames('tv67', 'passing Through VPN', (tester, variant) async {
+    await openTvSplitTunneling(tester, variant: variant);
+    await pressKeys(tester, [_left, _down]);
+  });
+
+  // TV68: OK on Through VPN, the list ticks what goes through the VPN.
+  _frames('tv68', 'Through VPN chosen', (tester, variant) async {
+    await openTvSplitTunneling(tester, variant: variant);
+    await pressKeys(tester, [_left, _down, _select]);
+  });
+
+  // TV62: back on Routing after a tick with the tunnel up, the toast holding
+  // the D-pad on Reconnect.
+  _frames('tv62', 'the Reconnect toast after split tunneling', (
+    tester,
+    variant,
+  ) async {
+    await openTvSplitTunneling(tester, variant: variant, sessionUp: true);
+    await pressKeys(tester, [_select]);
+    await pressBack(tester);
   });
 
   // TV26: Announcements, the D-pad on the second provider.
