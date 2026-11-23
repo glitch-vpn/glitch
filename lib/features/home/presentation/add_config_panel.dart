@@ -21,7 +21,7 @@ import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
 import '../application/pasted_link_reader.dart';
 import '../application/qr_scanner.dart';
-import '../application/send_to_tv_flow.dart';
+import '../application/send_link_opener.dart';
 import 'add_config_stepper.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
@@ -78,7 +78,11 @@ Future<void> showAddConfig(
     incomingServers: incomingServers,
     incoming: incoming,
     scanner: hasCamera ? ref.read(qrScannerProvider) : null,
-    sendsToTv: true,
+    // The television receives a config; it never sends one.
+    sendLinkOpener:
+        context.shellMode.isTelevision
+            ? null
+            : ref.read(sendLinkOpenerProvider),
   );
   open.flow = flow;
   if (scan) unawaited(flow.startScanning());
@@ -97,7 +101,7 @@ AddConfigFlow newAddConfigFlow(
   IncomingConfigs? incomingServers,
   IncomingImport? incoming,
   QrScanner? scanner,
-  bool sendsToTv = false,
+  SendLinkOpener? sendLinkOpener,
 }) {
   final controller = ref.read(homeControllerProvider.notifier);
   final routingHandler = ref.read(routingLinkHandlerProvider).open;
@@ -113,7 +117,7 @@ AddConfigFlow newAddConfigFlow(
             ? null
             : (json) => unawaited(routingHandler(json)),
     scanner: scanner,
-    openSendLink: sendsToTv ? openSendLink : null,
+    sendLinkOpener: sendLinkOpener,
   );
 }
 
@@ -153,15 +157,26 @@ Future<void> showAddConfigPanel(
         fillSheet: !mode.isDesktop,
         remote: remote,
       );
+      // The footer outlives the body's crossfade between steps, so the flow
+      // is held there.
+      final footer = AddConfigExitGuard(flow: flow, child: content.footer!);
+      if (content.slivers case final slivers?) {
+        return GlitchPanelContent.slivers(
+          title: content.title,
+          icon: content.icon,
+          onBack: content.onBack,
+          bodyKey: content.bodyKey,
+          slivers: slivers,
+          footer: footer,
+        );
+      }
       return GlitchPanelContent(
         title: content.title,
         icon: content.icon,
         onBack: content.onBack,
         bodyKey: content.bodyKey,
         body: content.body!,
-        // The footer outlives the body's crossfade between steps, so the flow
-        // is held there.
-        footer: AddConfigExitGuard(flow: flow, child: content.footer!),
+        footer: footer,
       );
     },
   );

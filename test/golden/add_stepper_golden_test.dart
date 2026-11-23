@@ -16,6 +16,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/ui/empty_state.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
@@ -203,6 +204,9 @@ Future<void> _drive(
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
+    sendLinkOpener:
+        ({required address, required port, required code}) async =>
+            const Err(LinkPeerNotReached()),
   );
 
   final host = tester.element(find.byKey(_hostBodyKey));

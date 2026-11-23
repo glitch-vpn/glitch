@@ -27,6 +27,7 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
   WidgetTester tester, {
   ShellMode mode = ShellMode.mobile,
   Size? size,
+  double scale = 1,
   AppLocale locale = AppLocale.en,
   ThemeVariant variant = ThemeVariant.dark,
   List<Override> overrides = const [],
@@ -49,6 +50,7 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
     ),
     mode: mode,
     size: size,
+    scale: scale,
     locale: locale,
     variant: variant,
     overrides: overrides,

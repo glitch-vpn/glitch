@@ -90,8 +90,23 @@ abstract class LinkConnection {
   }
 }
 
+/// What a screen holds of an open link to a listener that receives: its name,
+/// when it ends on its own, the one transfer, and the one way to close it. A
+/// test hands a screen a stand-in without opening a socket.
+abstract interface class SendingLink {
+  /// The listener's name for itself, cleaned. May be empty.
+  String get peerName;
+
+  /// Completes when the listener ends the link before anything is sent.
+  Future<void> get listenerEnded;
+
+  Future<Result<void, LinkFailure>> send(Uint8List payload);
+
+  Future<void> close();
+}
+
 /// A link to a listener that receives: a config to the TV.
-final class LinkSendConnection extends LinkConnection {
+final class LinkSendConnection extends LinkConnection implements SendingLink {
   LinkSendConnection._(
     super.wire,
     super.session,
@@ -102,6 +117,7 @@ final class LinkSendConnection extends LinkConnection {
   /// Sends [payload] and waits for the listener's receipt. A payload over the
   /// ceiling is [LinkPayloadTooLarge] and the link stays open. Anything else
   /// ends the link, and so does the one transfer a link carries.
+  @override
   Future<Result<void, LinkFailure>> send(Uint8List payload) async {
     if (payload.length > maximumPayloadBytes) {
       return const Err(LinkPayloadTooLarge());

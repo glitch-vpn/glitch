@@ -9,15 +9,20 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/result.dart';
 import '../../../core/utils/isolated_name.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ProviderKind;
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/store_failure.dart';
+import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/send_to_tv_flow.dart';
@@ -35,7 +40,7 @@ class SendToTvBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => switch (flow.phase) {
     SendToTvPhase.form => _LinkForm(flow: flow),
     SendToTvPhase.choose => _ConfigChoice(flow: flow),
-    SendToTvPhase.sent => _Sent(flow: flow),
+    SendToTvPhase.sent => SendToTvSent(flow: flow),
   };
 }
 
@@ -85,6 +90,13 @@ class _LinkForm extends StatelessWidget {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => flow.connect(),
         ),
+        if (fault is TvNotReachedFault)
+          Text(
+            labels.sameNetwork,
+            style: tokens.typography.body.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
       ],
     );
   }
@@ -122,7 +134,9 @@ class _LabelledField extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: tokens.colors.fg),
         ),
         GlitchField(
-          type: GlitchFieldType.code,
+          type: GlitchFieldType.config,
+          singleValue: true,
+          minLines: 1,
           controller: controller,
           tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: message,
@@ -160,7 +174,11 @@ class _ConfigChoice extends ConsumerWidget {
               choice: SendChoice(
                 key: 'subscription:${group.provider.id}',
                 name: name,
-                read: () => subscriptions.subscriptionUrl(group.provider.id),
+                read:
+                    () => _readSubscriptionAddress(
+                      subscriptions,
+                      group.provider.id,
+                    ),
               ),
               flow: flow,
               subtitle: ChoiceCaption(
@@ -177,7 +195,7 @@ class _ConfigChoice extends ConsumerWidget {
                 choice: SendChoice(
                   key: 'server:${server.id}',
                   name: serverDisplayName(server),
-                  read: () async => sharedLinkOf(server),
+                  read: () async => Ok(sharedLinkOf(server)),
                 ),
                 flow: flow,
                 subtitle: ProtocolLine(
@@ -191,9 +209,18 @@ class _ConfigChoice extends ConsumerWidget {
       }
     }
 
+    final keys = {
+      for (final group in groups)
+        if (group.provider.kind == ProviderKind.subscription)
+          'subscription:${group.provider.id}'
+        else
+          for (final server in group.servers) 'server:${server.id}',
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(keys));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingMd,
+      spacing: tokens.metrics.spacingLg,
       children: [
         Text(
           translations.deviceLink.to(name: isolatedName(flow.peerName)),
@@ -222,6 +249,17 @@ class _ConfigChoice extends ConsumerWidget {
           ),
       ],
     );
+  }
+}
+
+Future<Result<String, RepositoryFailure>> _readSubscriptionAddress(
+  SubscriptionRepository subscriptions,
+  int providerId,
+) async {
+  try {
+    return Ok(await subscriptions.subscriptionUrl(providerId));
+  } on StoreFailure catch (failure) {
+    return Err(StoreUnavailable(failure));
   }
 }
 
@@ -264,8 +302,10 @@ class _ChoiceOption extends StatelessWidget {
   }
 }
 
-class _Sent extends StatelessWidget {
-  const _Sent({required this.flow});
+/// K38's sent state, centred in what is left of the body as K3's empty state
+/// is: 48 above and below at the least.
+class SendToTvSent extends StatelessWidget {
+  const SendToTvSent({required this.flow, super.key});
 
   final SendToTvFlow flow;
 
@@ -296,11 +336,23 @@ class _Sent extends StatelessWidget {
             children: [
               Text(
                 labels.sentTo(name: isolatedName(flow.peerName)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: tokens.typography.title.copyWith(color: colors.fg),
               ),
-              Text(flow.sentName, style: muted, textAlign: TextAlign.center),
-              Text(labels.pressAddOnTv, style: muted),
+              Text(
+                flow.sentName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: muted,
+                textAlign: TextAlign.center,
+              ),
+              Text(
+                labels.pressAddOnTv,
+                style: muted,
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ],
@@ -315,6 +367,14 @@ class SendToTvActions extends StatelessWidget {
 
   final SendToTvFlow flow;
   final VoidCallback onDone;
+
+  /// The reporter is taken before the store is read: the toast outlives this
+  /// button.
+  Future<void> _send(BuildContext context) async {
+    final report = repositoryFailureReporter(context);
+    final failure = await flow.send();
+    if (failure != null) report(Err(failure));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -333,7 +393,7 @@ class SendToTvActions extends StatelessWidget {
         icon: tokens.icons.sendToTv,
         block: true,
         loading: flow.sending,
-        onPressed: flow.canSend ? flow.send : null,
+        onPressed: flow.canSend ? () => _send(context) : null,
       ),
       SendToTvPhase.sent => GlitchButton.secondary(
         label: context.t.addConfig.done,

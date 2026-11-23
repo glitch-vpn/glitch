@@ -4,7 +4,6 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -14,75 +13,19 @@ import '../../../data/net/device_link/link_client.dart';
 import '../../../data/net/device_link/link_code.dart';
 import '../../../data/net/device_link/link_failure.dart';
 import '../../../data/net/device_link/link_invitation.dart';
-import '../../../data/net/device_link/link_name.dart';
-
-/// An open link to a TV that receives: what the flow needs of
-/// [LinkSendConnection], so a test can stand in for the TV.
-abstract interface class SendLink {
-  /// The TV's name for itself, cleaned. May be empty.
-  String get peerName;
-
-  /// Completes when the TV ends the link before anything is sent.
-  Future<void> get listenerEnded;
-
-  Future<Result<void, LinkFailure>> send(Uint8List payload);
-
-  Future<void> close();
-}
-
-typedef OpenSendLink =
-    Future<Result<SendLink, LinkFailure>> Function({
-      required InternetAddress address,
-      required int port,
-      required String code,
-    });
-
-/// Opens the link as this device, named by the platform.
-Future<Result<SendLink, LinkFailure>> openSendLink({
-  required InternetAddress address,
-  required int port,
-  required String code,
-}) async {
-  final opened = await openLinkToSend(
-    address: address,
-    port: port,
-    code: code,
-    ownName: await platformDeviceName(),
-  );
-  return switch (opened) {
-    Ok(:final value) => Ok(_ConnectionLink(value)),
-    Err(:final failure) => Err(failure),
-  };
-}
-
-class _ConnectionLink implements SendLink {
-  _ConnectionLink(this._connection);
-
-  final LinkSendConnection _connection;
-
-  @override
-  String get peerName => _connection.peerName;
-
-  @override
-  Future<void> get listenerEnded => _connection.listenerEnded;
-
-  @override
-  Future<Result<void, LinkFailure>> send(Uint8List payload) =>
-      _connection.send(payload);
-
-  @override
-  Future<void> close() => _connection.close();
-}
+import '../../../data/repositories/repository_failure.dart';
+import 'send_link_opener.dart';
 
 /// One config the person may send: a subscription or a server of their own.
-/// [read] gives the text that goes, read only when it is sent.
+/// [read] gives the text that goes, read only when it is sent; the store may
+/// refuse it.
 class SendChoice {
   const SendChoice({required this.key, required this.name, required this.read});
 
   /// What tells this choice from another across rebuilds.
   final Object key;
   final String name;
-  final Future<String> Function() read;
+  final Future<Result<String, RepositoryFailure>> Function() read;
 
   @override
   bool operator ==(Object other) => other is SendChoice && other.key == key;
@@ -131,17 +74,17 @@ enum SendToTvPhase { form, choose, sent }
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
 class SendToTvFlow extends ChangeNotifier {
-  SendToTvFlow({required OpenSendLink open}) : _open = open {
+  SendToTvFlow({required SendLinkOpener open}) : _open = open {
     address.addListener(_onAddressEdited);
     code.addListener(_onCodeEdited);
   }
 
-  final OpenSendLink _open;
+  final SendLinkOpener _open;
 
   final TextEditingController address = TextEditingController();
   final TextEditingController code = TextEditingController();
 
-  SendLink? _link;
+  SendingLink? _link;
   SendToTvPhase _phase = SendToTvPhase.form;
   SendToTvFault? _fault;
   SendChoice? _choice;
@@ -150,7 +93,7 @@ class SendToTvFlow extends ChangeNotifier {
   bool _connecting = false;
   bool _sending = false;
   bool _tooLarge = false;
-  bool _disposed = false;
+  bool _left = false;
 
   SendToTvPhase get phase => _phase;
   SendToTvFault? get fault => _fault;
@@ -165,10 +108,11 @@ class SendToTvFlow extends ChangeNotifier {
   /// The chosen config is over what the link carries.
   bool get tooLarge => _tooLarge;
 
-  /// Connect waits for an address to type and a code that reads.
+  /// Connect waits for an address and a code that both read, so a failure
+  /// after it is a link that was tried.
   bool get canConnect =>
       !_connecting &&
-      address.text.trim().isNotEmpty &&
+      readLinkEndpoint(address.text) != null &&
       normalizeLinkCode(code.text) != null;
 
   bool get canSend => _choice != null && !_sending && !_tooLarge;
@@ -177,14 +121,9 @@ class SendToTvFlow extends ChangeNotifier {
   /// its field, and the typed values stay.
   Future<void> connect() async {
     if (!canConnect) return;
-    final endpoint = readLinkEndpoint(address.text);
+    final endpoint = readLinkEndpoint(address.text)!;
     final symbols = normalizeLinkCode(code.text)!;
     _fault = null;
-    if (endpoint == null) {
-      _fault = const TvNotReachedFault();
-      notifyListeners();
-      return;
-    }
     _connecting = true;
     notifyListeners();
 
@@ -193,7 +132,7 @@ class SendToTvFlow extends ChangeNotifier {
       port: endpoint.port,
       code: symbols,
     );
-    if (_disposed) {
+    if (_left) {
       if (opened case Ok(:final value)) unawaited(value.close());
       return;
     }
@@ -213,6 +152,15 @@ class SendToTvFlow extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Drops the chosen config when [keys] no longer hold it, since its row went.
+  void retain(Set<Object> keys) {
+    final chosen = _choice;
+    if (chosen == null || keys.contains(chosen.key)) return;
+    _choice = null;
+    _tooLarge = false;
+    notifyListeners();
+  }
+
   void choose(SendChoice choice) {
     if (_phase != SendToTvPhase.choose || _sending || _choice == choice) {
       return;
@@ -222,25 +170,28 @@ class SendToTvFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> send() async {
+  /// Sends the chosen config. A store that refuses to give it up is returned,
+  /// for the screen to report; the link stays open to try again.
+  Future<RepositoryFailure?> send() async {
     final link = _link;
     final chosen = _choice;
-    if (link == null || chosen == null || !canSend) return;
+    if (link == null || chosen == null || !canSend) return null;
     _sending = true;
     notifyListeners();
 
+    final read = await chosen.read();
+    if (_left) return null;
     final String text;
-    try {
-      text = await chosen.read();
-    } on Object {
-      // The store reported its own failure; the link stays open to try again.
-      if (_disposed) return;
-      _sending = false;
-      notifyListeners();
-      return;
+    switch (read) {
+      case Ok(:final value):
+        text = value;
+      case Err(:final failure):
+        _sending = false;
+        notifyListeners();
+        return failure;
     }
     final sent = await link.send(Uint8List.fromList(utf8.encode(text)));
-    if (_disposed) return;
+    if (_left) return null;
     _sending = false;
     switch (sent) {
       case Ok():
@@ -254,18 +205,22 @@ class SendToTvFlow extends ChangeNotifier {
         _endedWith(_faultOf(failure));
     }
     notifyListeners();
+    return null;
   }
 
-  /// Ends the link and returns to the form, whose values stay.
-  Future<void> close() async {
+  /// Ends the link at once. The step's controllers stay until [dispose]: the
+  /// body that holds them is still on screen while it leaves.
+  Future<void> leave() async {
+    _left = true;
     final link = _link;
     _link = null;
     await link?.close();
   }
 
-  void _listenerEnded(SendLink link) {
-    if (_disposed || !identical(_link, link)) return;
+  void _listenerEnded(SendingLink link) {
+    if (_left || !identical(_link, link)) return;
     _link = null;
+    unawaited(link.close());
     _endedWith(const ExpiredCodeFault());
     notifyListeners();
   }
@@ -278,7 +233,11 @@ class SendToTvFlow extends ChangeNotifier {
   }
 
   SendToTvFault _faultOf(LinkFailure failure) => switch (failure) {
-    LinkWrongCode(:final triesLeft) => WrongCodeFault(triesLeft),
+    // The third wrong code closes the TV's listener.
+    LinkWrongCode(:final triesLeft) when triesLeft > 0 => WrongCodeFault(
+      triesLeft,
+    ),
+    LinkWrongCode() ||
     LinkCodeExpired() ||
     LinkAttemptsExhausted() ||
     LinkClosed() => const ExpiredCodeFault(),
@@ -298,8 +257,7 @@ class SendToTvFlow extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
-    unawaited(close());
+    unawaited(leave());
     address
       ..removeListener(_onAddressEdited)
       ..dispose();

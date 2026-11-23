@@ -51,9 +51,12 @@ class SupportedFormats extends StatelessWidget {
       open: open,
       onToggle: onToggle,
     );
-    final line = Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // The link wraps under the toggle where the line is too narrow for both.
+    final line = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: metrics.spacingSm,
+      runSpacing: metrics.spacingXs,
       children: [toggle, if (trailing case final trailing?) trailing],
     );
     if (!open) return line;

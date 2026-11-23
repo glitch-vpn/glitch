@@ -23,6 +23,7 @@ import '../../../data/net/response_policy.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
 import 'scanner_preview.dart';
@@ -51,17 +52,34 @@ GlitchPanelContent addConfigStepperContent(
   final translations = context.t.addConfig;
 
   if (flow.sendToTv case final sending?) {
+    final footer = AddConfigStepperActions(
+      flow: flow,
+      onSubmit: onSubmit,
+      onDeleteUnfetched: onDeleteUnfetched,
+      onClose: () => closeGlitchPanel(context),
+    );
+    // The drawer's body is the window's height, so the state stands in the
+    // middle of it; a sheet is as tall as the state.
+    if (sending.phase == SendToTvPhase.sent && !fillSheet) {
+      return GlitchPanelContent.slivers(
+        title: context.t.deviceLink.sendToTv,
+        onBack: flow.leaveSendToTv,
+        bodyKey: sending.phase,
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: SendToTvSent(flow: sending)),
+          ),
+        ],
+        footer: footer,
+      );
+    }
     return GlitchPanelContent(
       title: context.t.deviceLink.sendToTv,
       onBack: flow.leaveSendToTv,
       bodyKey: sending.phase,
       body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
-      footer: AddConfigStepperActions(
-        flow: flow,
-        onSubmit: onSubmit,
-        onDeleteUnfetched: onDeleteUnfetched,
-        onClose: () => closeGlitchPanel(context),
-      ),
+      footer: footer,
     );
   }
 
