@@ -8,10 +8,10 @@ import '../../../core/ui/remote_controls.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 
-/// Types a link or a config into the add flow on a remote (TV20, and the
-/// config text of TV21), taking what is saved as a paste is taken. One that
-/// reads is the flow's text from then on; one that does not keeps the overlay
-/// open with the field's message, and an empty one acts as Cancel. Whatever
+/// Types a link or a config into the add flow with the remote's `type` (TV20,
+/// and the config text of TV21), taking what is saved as a paste is taken.
+/// One that reads is the flow's text from then on; one that does not is
+/// refused with the field's message, and an empty one acts as Cancel. Whatever
 /// does not read leaves the flow with the text it had before.
 /// [AddConfigFlow.load] drops the read it has before it puts the text back, so
 /// text the flow already holds is left as it is.

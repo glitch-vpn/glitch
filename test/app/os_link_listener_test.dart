@@ -11,7 +11,10 @@ import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/os_link_listener.dart';
 import 'package:glitch_vpn/app/os_link_source.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/tv_settings_rows.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -61,7 +64,11 @@ class _FakeSource implements OsLinkSource {
 
 late AppDatabase _db;
 
-Future<void> _pump(WidgetTester tester, _FakeSource source) async {
+Future<void> _pump(
+  WidgetTester tester,
+  _FakeSource source, {
+  ShellMode mode = ShellMode.mobile,
+}) async {
   _db = inMemoryStore();
   await pumpHome(
     tester,
@@ -69,6 +76,7 @@ Future<void> _pump(WidgetTester tester, _FakeSource source) async {
       readLink: (raw) async => incomingLinkFrom(raw),
       child: const HomeShell(),
     ),
+    mode: mode,
     overrides: [
       ...homeOverrides(
         db: _db,
@@ -276,6 +284,26 @@ void main() {
       expect(find.text(_labels.title), findsOneWidget);
       expect(_fieldText(tester), blob);
       expect(await _storedServers(tester), 0);
+    });
+
+    testWidgets('on the television the field is a stop the remote types in', (
+      tester,
+    ) async {
+      await _pump(tester, _FakeSource(link), mode: ShellMode.television);
+      await _awaitWorkers(tester);
+
+      expect(find.text(_labels.title), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byType(GlitchField),
+          matching: find.byType(TvFocusBox),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<GlitchField>(find.byType(GlitchField)).readOnly,
+        isTrue,
+      );
     });
 
     testWidgets('Add stores them as a paste of the same payload would', (

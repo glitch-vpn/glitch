@@ -251,7 +251,7 @@ class _ScannerViewState extends State<_ScannerView> {
 }
 
 /// The stepper's field: K7's config editor. Given a [remote], the field is a
-/// stop whose OK types the config in K34's overlay, and the editor is read-only.
+/// stop whose OK types the config, and the editor is read-only.
 class AddConfigField extends StatelessWidget {
   const AddConfigField({required this.flow, this.remote, super.key});
 

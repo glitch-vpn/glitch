@@ -31,7 +31,7 @@ class CheckAddressesSection extends ConsumerStatefulWidget {
   /// Makes the head, the fields and the buttons stops for a remote,
   /// which also has no long press to start editing: the remove buttons then
   /// stand beside the fields, as on the desktop, and OK on a field types its
-  /// address in K34's overlay.
+  /// address through [RemoteControls.type].
   final RemoteControls? remote;
 
   @override
@@ -250,7 +250,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     row.dispose();
   }
 
-  /// Types a row's address in K34's overlay on a remote. A row the user added
+  /// Types a row's address on a remote. A row the user added
   /// and did not keep goes again, a row that stays takes the focus back, and a
   /// row that goes passes it on.
   Future<void> _type(_Address row) async {
@@ -408,7 +408,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 }
 
 /// The field of an [_Address], saved when the focus leaves it. A remote reaches
-/// it as a stop whose OK types in K34's overlay.
+/// it as a stop whose OK types.
 class _AddressField extends StatelessWidget {
   const _AddressField({
     required this.row,
