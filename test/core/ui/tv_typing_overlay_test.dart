@@ -122,6 +122,20 @@ void main() {
       expect(find.text(_labels.common.save), findsOneWidget);
     });
 
+    testWidgets('the field gaining the focus asks the system for no keyboard', (
+      tester,
+    ) async {
+      await hideKeyboard(tester);
+      tester.testTextInput.log.clear();
+
+      await focusField(tester);
+
+      expect(
+        tester.testTextInput.log.map((call) => call.method),
+        isNot(contains('TextInput.show')),
+      );
+    });
+
     testWidgets('OK on the field brings the keyboard back', (tester) async {
       await hideKeyboard(tester);
       await focusField(tester);

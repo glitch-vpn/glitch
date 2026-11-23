@@ -243,6 +243,9 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
           controller: _controller,
           focusNode: _field,
           autofocus: true,
+          // A focused editable asks the system for the keyboard itself; read-only
+          // it does not, so focus reaches the field with the keyboard down.
+          readOnly: !_keyboardUp,
           placeholder: widget.placeholder,
           tone: error == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: message,
