@@ -22,3 +22,8 @@ still shows it. Which words it takes is the copywriter's; no string exists for i
 
 A cut before the share arrives already reads «TV not reached». The mapping predates part 1b; part 1b
 makes a slow handshake on a weak TV more likely to meet the deadline.
+
+2026-11-23, from the security review of B-0543: since the client works out its share before connecting,
+a share step that passes `connectionDeadline` or throws (an `IsolateSpawnException`, say) also ends in
+`LinkClosed` and reads «Code expired», though no connection was opened and the code is untouched. Rare
+in a release build, where the step takes milliseconds; the same fix covers it.
