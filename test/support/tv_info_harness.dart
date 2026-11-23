@@ -11,7 +11,7 @@ import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_main.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_links.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -82,7 +82,7 @@ Future<FakeVpnService> pumpTvInfo(
       selected: ShellDestination.info,
       onSelected: chosen,
       lead: const TvInfoLinks(),
-      body: const ConnectionInfoPage(),
+      body: const TvInfoMain(selection: ConnectionSelection.none),
     ),
     mode: ShellMode.television,
     variant: variant,

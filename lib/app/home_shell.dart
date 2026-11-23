@@ -14,6 +14,7 @@ import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
+import '../features/connection_info/presentation/tv/tv_info_main.dart';
 import '../features/connection_info/presentation/tv/tv_info_links.dart';
 import '../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
@@ -155,9 +156,10 @@ class HomeShell extends ConsumerWidget {
             selectLauncherIdentity: disguise.supported ? disguise.select : null,
             onCollectDiagnostics: () => showDiagnosticsPanel(context),
           ),
-    ShellDestination.info => ConnectionInfoPage(
-      selection: _connectionSelection(ref),
-    ),
+    ShellDestination.info =>
+      context.shellMode.isTelevision
+          ? TvInfoMain(selection: _connectionSelection(ref))
+          : ConnectionInfoPage(selection: _connectionSelection(ref)),
     ShellDestination.hotspot => const HotspotScreen(),
   };
 }
