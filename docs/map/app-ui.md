@@ -239,12 +239,12 @@ components and the containers, and this file does not repeat them.
   never chooses the row the arrow took it to. `TvKeyMap` swallows the key repeats of OK (above), so a
   long OK that moved the focus into the menu does not press Rename. The menu is `GlitchRowMenu`
   opened by `GlitchMenuController.open(focusFirst: true)`, since a remote's hold is no key the anchor reads as the
-  keyboard, anchored on the row inside its right padding (`_ServerOptions`, own rows only), with `ownServerMenu`,
+  keyboard, anchored on the row inside its right padding (`TvLongOkMenu`, with items on own rows only), with `ownServerMenu`,
   which has no favourite or ping item, the row carrying both. `safeInset` (`TvLayout.safeArea`) keeps the panel
   inside the title-safe area, which is no `MediaQuery` padding. Back is Home's own `PopScope`, so `_back` closes
   the open menu first (`_openMenu`), and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which
   waits while a menu is open; the row stays lifted while its menu is open or the focus is about to return to it).
-  A row that leaves under its open menu reports the close from `_ServerOptions.dispose`. The list holds its order
+  `TvLongOkMenu` is the one wiring of the long OK for a row and a tile: the controller, the check that the focus is still on the element, `TvLongPress.handle` and the open and close report. An element that leaves under its open menu reports the close from its `dispose`. The list holds its order
   while a menu or the delete dialog is open (`_inHeldOrder`), so a ping landing then moves no row.
   Rename types through `RemoteControls.type` and writes through the repository; Share is `pushTvShareServer`
   (`tv_share_server.dart`), `serverShareLinkOrNull` of `sharedLinkOf` in `GlitchQrCode`, with the rows of the phone's

@@ -14,6 +14,7 @@ import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_running_text.dart';
 import 'tv_focus_hub.dart';
+import 'tv_long_ok_menu.dart';
 
 /// One tile of K33's shelf: Auto across every provider, or a group.
 @immutable
@@ -273,40 +274,6 @@ class _Tile extends StatefulWidget {
 }
 
 class _TileState extends State<_Tile> {
-  final _menu = GlitchMenuController();
-  bool _menuOpen = false;
-
-  @override
-  void dispose() {
-    // A tile that leaves under its open menu takes the menu with it, which
-    // then reports no close of its own.
-    if (_menuOpen) {
-      final spot = widget.spot;
-      final onMenuChanged = widget.onMenuChanged;
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => onMenuChanged(spot, null),
-      );
-    }
-    super.dispose();
-  }
-
-  void _openOptions() {
-    // A long OK that outlasted a move of the D-pad opens nothing.
-    if (widget.hub.isCurrent(widget.spot)) {
-      _menu.open(focusFirst: true, endAligned: false);
-    }
-  }
-
-  KeyEventResult _onKeyEvent(KeyEvent event) {
-    final result = widget.longOk.handle(
-      event,
-      onShort: () => widget.onSelect(widget.spot),
-      onLong: widget.tile.menuItems == null ? null : _openOptions,
-    );
-    if (result == KeyEventResult.handled) return result;
-    return widget.onKeyEvent(widget.spot, event);
-  }
-
   @override
   Widget build(BuildContext context) {
     final tile = widget.tile;
@@ -315,11 +282,14 @@ class _TileState extends State<_Tile> {
     final metrics = tokens.metrics;
     final focused = widget.hub.isCurrent(widget.spot);
 
-    final card = TvFocusFrame(
+    Widget buildCard(
+      BuildContext context,
+      KeyEventResult Function(KeyEvent event) onKeyEvent,
+    ) => TvFocusFrame(
       node: widget.hub.node(widget.spot),
       ringed: focused,
       radius: TvLayout.rowRadius * metrics.scale,
-      onKeyEvent: _onKeyEvent,
+      onKeyEvent: onKeyEvent,
       child: Container(
         width: TvLayout.tileWidth * metrics.scale,
         height: TvLayout.tileHeight * metrics.scale,
@@ -386,24 +356,20 @@ class _TileState extends State<_Tile> {
       ),
     );
 
-    final items = tile.menuItems;
-
     return Semantics(
       button: true,
       selected: widget.open,
-      child:
-          items == null
-              ? card
-              : GlitchRowMenu(
-                controller: _menu,
-                safeInset: TvLayout.safeArea,
-                onOpenChanged: (open) {
-                  _menuOpen = open;
-                  widget.onMenuChanged(widget.spot, open ? _menu.close : null);
-                },
-                items: items,
-                child: card,
-              ),
+      child: TvLongOkMenu(
+        spot: widget.spot,
+        hub: widget.hub,
+        longOk: widget.longOk,
+        onShort: () => widget.onSelect(widget.spot),
+        onKeyEvent: widget.onKeyEvent,
+        onMenuChanged: widget.onMenuChanged,
+        items: tile.menuItems,
+        endAligned: false,
+        builder: buildCard,
+      ),
     );
   }
 }

@@ -12,7 +12,6 @@ import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_loader.dart';
-import '../../../../core/ui/glitch_options_menu.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -22,6 +21,7 @@ import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
 import '../server_actions.dart';
 import 'tv_focus_hub.dart';
+import 'tv_long_ok_menu.dart';
 
 /// What the list's rows and column do with the remote, handed in by the page
 /// that owns the order of the D-pad.
@@ -225,26 +225,6 @@ class TvServerRow extends StatefulWidget {
 }
 
 class _TvServerRowState extends State<TvServerRow> {
-  final _menu = GlitchMenuController();
-
-  void _openOptions() {
-    // A long OK that outlasted a move of the D-pad opens nothing.
-    if (widget.hub.isCurrent(TvSpot(TvZone.server, widget.server.id))) {
-      _menu.open(focusFirst: true);
-    }
-  }
-
-  KeyEventResult _onRowKey(KeyEvent event) {
-    final server = widget.server;
-    final result = widget.actions.longOk.handle(
-      event,
-      onShort: () => widget.actions.onPickServer(server),
-      onLong: widget.own ? _openOptions : null,
-    );
-    if (result == KeyEventResult.handled) return result;
-    return widget.actions.onKeyEvent(TvSpot(TvZone.server, server.id), event);
-  }
-
   @override
   Widget build(BuildContext context) {
     final server = widget.server;
@@ -310,13 +290,16 @@ class _TvServerRowState extends State<TvServerRow> {
             ? translations.accessibility.removeFavourite
             : translations.accessibility.addFavourite;
 
-    final row = Row(
+    Widget buildRow(
+      BuildContext context,
+      KeyEventResult Function(KeyEvent event) onKeyEvent,
+    ) => Row(
       spacing: metrics.spacingSm,
       children: [
         Expanded(
           child: Focus(
             focusNode: widget.hub.node(rowSpot),
-            onKeyEvent: (_, event) => _onRowKey(event),
+            onKeyEvent: (_, event) => onKeyEvent(event),
             child: Row(
               spacing: metrics.spacingSm,
               children: [
@@ -419,81 +402,26 @@ class _TvServerRowState extends State<TvServerRow> {
               TvLayout.rowRadius * metrics.scale,
             ),
           ),
-          child:
-              widget.own
-                  ? _ServerOptions(
-                    controller: _menu,
-                    server: server,
-                    actions: widget.actions,
-                    child: row,
-                  )
-                  : row,
+          child: TvLongOkMenu(
+            spot: rowSpot,
+            hub: widget.hub,
+            longOk: widget.actions.longOk,
+            onShort: () => widget.actions.onPickServer(server),
+            onKeyEvent: widget.actions.onKeyEvent,
+            onMenuChanged: widget.actions.onMenuChanged,
+            items:
+                widget.own
+                    ? ownServerMenu(
+                      context,
+                      onRename: () => widget.actions.onRename(server),
+                      onShare: () => widget.actions.onShare(server),
+                      onDelete: () => widget.actions.onDelete(server),
+                    )
+                    : null,
+            builder: buildRow,
+          ),
         ),
       ),
-    );
-  }
-}
-
-/// F18 at a server of the user's own: Rename, Share and Delete, its right edge
-/// on the row's buttons, above the row where under it would cross the
-/// title-safe area (TV51). The row's own long OK opens it, through
-/// [controller].
-class _ServerOptions extends StatefulWidget {
-  const _ServerOptions({
-    required this.controller,
-    required this.server,
-    required this.actions,
-    required this.child,
-  });
-
-  final GlitchMenuController controller;
-  final SavedServer server;
-  final TvListActions actions;
-  final Widget child;
-
-  @override
-  State<_ServerOptions> createState() => _ServerOptionsState();
-}
-
-class _ServerOptionsState extends State<_ServerOptions> {
-  bool _open = false;
-
-  @override
-  void dispose() {
-    // A row that leaves under its open menu takes the menu with it, which then
-    // reports no close of its own.
-    if (_open) {
-      final spot = TvSpot(TvZone.server, widget.server.id);
-      final onMenuChanged = widget.actions.onMenuChanged;
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => onMenuChanged(spot, null),
-      );
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final server = widget.server;
-    final actions = widget.actions;
-
-    return GlitchRowMenu(
-      controller: widget.controller,
-      safeInset: TvLayout.safeArea,
-      onOpenChanged: (open) {
-        _open = open;
-        actions.onMenuChanged(
-          TvSpot(TvZone.server, server.id),
-          open ? widget.controller.close : null,
-        );
-      },
-      items: ownServerMenu(
-        context,
-        onRename: () => actions.onRename(server),
-        onShare: () => actions.onShare(server),
-        onDelete: () => actions.onDelete(server),
-      ),
-      child: widget.child,
     );
   }
 }
