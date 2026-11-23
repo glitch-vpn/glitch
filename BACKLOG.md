@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
-  - [B-0527](backlog/B-0527-one-remote-contract-for-shared-widgets.md) `app-ui` Shared widgets hand their fields and buttons to the remote three ways
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
   - [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked
@@ -137,6 +136,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0527](backlog/B-0527-one-remote-contract-for-shared-widgets.md) `app-ui` Shared widgets hand their fields and buttons to the remote three ways
 - [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
 - [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs

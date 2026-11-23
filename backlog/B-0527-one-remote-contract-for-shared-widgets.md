@@ -27,3 +27,17 @@ the device link's screens) builds on it.
 ## How to see it
 
 `grep -rn "typedef .*\(FocusTarget\|FieldStop\)" lib`; `grep -rln "isTelevision\|showTvTypingOverlay" lib/features | grep -v /tv/`.
+
+## Done
+
+2026-11-23, 6acf2ba3..05de255b: `RemoteControls` (`lib/core/ui/remote_controls.dart`: `stop` with its label,
+radius, builder, select, enabled, focus and key passthrough; `type` with its label, value and commit; the
+`RemoteTyping*` outcomes) is the one contract a shared widget takes, null off the TV; `TvRemoteControls`
+supplies it on the TV. Diagnostics, Check addresses, the add-config stepper and panel, and the left-out
+line moved onto it; `RemoteFocusTarget`, `AddConfigFocusTarget`, `AddConfigFieldStop` and the `TvTyping*`
+names are gone; `HomeShell` picks the TV's Settings and Info screens, and no file in `lib/features` outside
+a `tv/` folder imports TV code or asks for the television; the settings screens share `PreferencesScope`.
+`docs/code-style.md` §3.19 writes the contract. Reviewed (Opus, xhigh: one blocking — an unplaced file —
+and fixes); the whole suite passed with no image changed.
+- Cost: fullstack (Sonnet), about 288k tokens over three rounds, about 64 minutes; domain-reviewer (Opus,
+  xhigh), about 180k tokens, 65 tool calls, 12 minutes.
