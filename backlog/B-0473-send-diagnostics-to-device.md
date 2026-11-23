@@ -377,3 +377,37 @@ Done when:
 - `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; the style-reviewer
   run; a security-reviewer before it merges (what leaves the device).
 Base: oss at the commit that adds this card (the brief names it).
+
+## Part 2b-i merged, 2026-11-23
+
+3aa203b3..985fa103: TV18's first row, «Receive from phone or computer», opens TV19.
+- **Listening.** `TvLinkScreen` (`lib/core/ui/tv_link_screen.dart`) holds a `ListeningLink` (the
+  interface beside `LinkListener`) through `configReceiverOpenerProvider`. It shows the
+  `glitchvpn://link/to-listener/…` code under «Scan with your phone's camera», the address, the
+  six-character code, the computer's line and the countdown. Only the countdown rebuilds each second.
+- **When it closes.** The listener closes on every way out, the app's pause included; TV22 then waits
+  with New code in focus.
+- **An arrival.** Once an arrival settles, the screen stops showing the code. The caller answers with a
+  sealed `LinkHandOff`, which the screen carries out only while it is still shown with the same
+  generation. So nothing opens after the person has left, a routing link's import included (the flow
+  holds the profile instead of handing it on from inside `load`).
+- **What it opens.** A config goes to TV21 through `AddConfigFlow.load`, under the same reader and
+  caps as a typed link, and nothing is stored before Add. A routing link returns to TV18 and opens the
+  routing import, which asks for itself. A blank or unreadable payload shows TV22 with the unreadable
+  reason, and an encrypted one shows `cryptUnsupported`.
+- **The peer's name.** It is isolated and on one clipped line; an empty one leaves its line out.
+- **History.** Every commit passes analyze and the areas check.
+
+The whole suite passed (6175).
+- Reviews:
+  - security (Opus): one blocking finding (an arrival after Back opened TV21 with Add in focus), the
+    background listening, then a re-check that found the routing hand-off's hole;
+  - domain-reviewer (Opus, xhigh): the background listening (blocking), the screen ticking under TV21,
+    a test that passed with its defect, a commit that did not compile;
+  - style-reviewer: five blocking.
+- Left: the short back label «Добавление» (`addConfig.titleShort`), waiting on the person's approval.
+  TV19's «Receiving from» line and a TV with no LAN address go to the design.
+- Cost: fullstack (Sonnet), stopped from outside mid-run and continued by a fresh agent, about 270k
+  tokens together, about 64 tool calls, about 25 minutes; security-reviewer (Opus), about 185k, about 78
+  calls over two passes, 14 minutes; domain-reviewer (Opus, xhigh), about 395k, 104 calls, 13 minutes;
+  style-reviewer, about 113k, 12 calls, 3 minutes.

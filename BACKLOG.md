@@ -72,6 +72,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0541](backlog/B-0541-advanced-home-tab-order-test-slow.md) `app-ui` `repo` The advanced home's tab-order test takes about two minutes for two tests
 - [B-0539](backlog/B-0539-tv-golden-helpers-copied.md) `app-ui` `repo` Every TV golden file keeps its own copy of the same two helpers
 - [B-0538](backlog/B-0538-tv-hero-provider-line-overflows.md) `app-ui` The TV hero's provider line overflows with a long provider name
 - [B-0537](backlog/B-0537-plugin-restore-shows-connected-early.md) `vpn` Restoring the UI during a connect shows «connected» before the engine is up
