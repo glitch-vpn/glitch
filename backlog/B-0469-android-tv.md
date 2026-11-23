@@ -1547,3 +1547,17 @@ The phone's and desktop's provider menus were measured unchanged. The whole suit
 - Cost: fullstack (Sonnet), about 315k tokens, 120 tool calls, 25 minutes; fullstack (Sonnet, the fix
   round in a fresh agent), about 170k, 86 calls, 14 minutes; domain-reviewer (Opus, high), about 177k,
   93 calls, 11 minutes.
+
+## Slice 16 merged, 2026-11-24
+
+c72c6afd..d3be1248: the TV's Settings gain Connection, after Interface, holding one TLS fingerprint row
+(the mode and Proxy rows wait for B-0030).
+- **The choice screen.** Its OK opens `TvTlsFingerprintScreen`. That screen and Language share one
+  choice-list screen, `TvChoiceListScreen<T>`, as the pages' `TvMenuChoices` is.
+- **The list** is «From the server», then `tlsFingerprintOptions` for the engine mode, written through
+  `setTlsFingerprint`. A long list fades at the foot, and a reached row stays above it.
+- **Goldens.** TV24 is byte-unchanged. The other TV settings goldens moved only by the lead's new row.
+
+The whole suite passed (6337).
+- Review: the builder ran the style-reviewer; its note on the arrow runs went to B-0544.
+- Cost: fullstack (Sonnet), about 170k tokens, 71 tool calls, about 15 minutes.
