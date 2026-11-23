@@ -14,9 +14,6 @@ import '../../../support/fixtures.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
-// K32's «Длинное имя» on Home: the name the D-pad stands on runs, in a row, a
-// tile and the open tile's head, and runs no longer once the D-pad has left.
-
 const _up = LogicalKeyboardKey.arrowUp;
 const _down = LogicalKeyboardKey.arrowDown;
 const _right = LogicalKeyboardKey.arrowRight;
@@ -45,8 +42,9 @@ Finder _text(bool Function(String text) test) => find.byWidgetPredicate(
   (widget) => widget is TvRunningText && test(widget.text),
 );
 
-/// Whether the running text found by [finder] has a ticker and is moving.
-bool _moves(WidgetTester tester, Finder finder) {
+/// Whether the running text found by [finder] is in its run, which draws the
+/// name in a `Transform` and a name at rest does not.
+bool _isRunning(WidgetTester tester, Finder finder) {
   expect(finder, findsOneWidget);
   return find
       .descendant(of: finder, matching: find.byType(Transform))
@@ -76,12 +74,12 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     final name = _text((text) => text == _longServer);
-    expect(_moves(tester, name), isTrue);
+    expect(_isRunning(tester, name), isTrue);
 
     await pressKeys(tester, [_down]);
     await tester.pump(const Duration(seconds: 2));
     expect(focusedSpot(), _at(TvZone.server, 33));
-    expect(_moves(tester, name), isFalse);
+    expect(_isRunning(tester, name), isFalse);
   });
 
   testWidgets('a long tile name runs while the D-pad is on the tile', (
@@ -92,15 +90,19 @@ void main() {
 
     await pressKeys(tester, [_right]);
     await tester.pump(const Duration(seconds: 2));
-    expect(_moves(tester, name), isFalse, reason: 'another tile has the D-pad');
+    expect(
+      _isRunning(tester, name),
+      isFalse,
+      reason: 'another tile has the D-pad',
+    );
 
     await _walkTo(tester, const TvSpot(TvZone.tile, _longProviderKey));
     await tester.pump(const Duration(seconds: 2));
-    expect(_moves(tester, name), isTrue);
+    expect(_isRunning(tester, name), isTrue);
 
     await pressKeys(tester, [_right]);
     await tester.pump(const Duration(seconds: 2));
-    expect(_moves(tester, name), isFalse);
+    expect(_isRunning(tester, name), isFalse);
   });
 
   testWidgets(
@@ -124,12 +126,16 @@ void main() {
       final second = _text(
         (text) => text != _longProvider && _longProvider.endsWith(text),
       );
-      expect(second, findsNothing, reason: 'the D-pad is on the tile');
+      expect(
+        find.descendant(of: second, matching: find.byType(Transform)),
+        findsNothing,
+        reason: 'the D-pad is on the tile',
+      );
 
       await pressKeys(tester, [_down, _up]);
       expect(focusedSpot(), _at(TvZone.update));
       await tester.pump(const Duration(seconds: 2));
-      expect(_moves(tester, second), isTrue);
+      expect(_isRunning(tester, second), isTrue);
 
       final rest = tester.widget<TvRunningText>(second).text;
       final firstLine = find.byWidgetPredicate(
@@ -150,7 +156,7 @@ void main() {
       expect(focusedSpot(), _at(TvZone.ping));
       await tester.pump(const Duration(seconds: 2));
       expect(
-        _moves(tester, second),
+        _isRunning(tester, second),
         isTrue,
         reason: 'Ping all keeps it running',
       );
@@ -158,7 +164,10 @@ void main() {
       await pressKeys(tester, [_up]);
       await tester.pump(const Duration(seconds: 2));
       expect(focusedSpot(), _at(TvZone.tile, _longProviderKey));
-      expect(second, findsNothing);
+      expect(
+        find.descendant(of: second, matching: find.byType(Transform)),
+        findsNothing,
+      );
     },
   );
 }

@@ -366,23 +366,19 @@ Future<void> typeOnKeyboard(WidgetTester tester, String text) async {
 }
 
 /// K32's five servers of the user's own, with their pings and no country, so
-/// the list stays flat; [longName] stands
-/// in for «Office», the name longer than its row.
+/// the list stays flat; [longName] stands in for «Office», the name longer
+/// than its row.
 ProviderWithServers ownServersGroup({String? longName}) {
   final named = [
-    ('Home router', null, 61),
-    (longName ?? 'Office', null, 84),
-    ('Helsinki VPS', null, 132),
-    ('Old VPS', null, 240),
-    ('Proxy at work', null, 310),
+    ('Home router', 61),
+    (longName ?? 'Office', 84),
+    ('Helsinki VPS', 132),
+    ('Old VPS', 240),
+    ('Proxy at work', 310),
   ];
   return manualGroupOf([
-    for (final (index, (name, country, ping)) in named.indexed)
-      savedServer(
-        31 + index,
-        name,
-        countryCode: country,
-      ).copyWith(lastPingMs: Value(ping)),
+    for (final (index, (name, ping)) in named.indexed)
+      savedServer(31 + index, name).copyWith(lastPingMs: Value(ping)),
   ]);
 }
 
