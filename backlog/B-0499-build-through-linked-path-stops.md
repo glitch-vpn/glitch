@@ -7,7 +7,7 @@ Found: 2026-11-17, the person's debug install on a Pixel 9
 Related: none
 
 ## What happens
-A build started from a second path to the checkout (here `C:\Users\user\projects\Glitch-VPN\mobile`, a
+A build started from a second path to the checkout (here a folder under the user's home that is a junction to the checkout's drive, a
 junction to `F:\projects\Glitch-VPN\mobile`) after builds from the first reports success with an APK
 that holds three `flutter_assets` entries: no fonts, no shaders, no `NativeAssetsManifest.json`. The app
 then fails at its first database open, since `sqlite3` cannot find `libsqlite3mc.so` without the
@@ -18,7 +18,7 @@ The build stops at once and names the path to build from, instead of producing a
 fails.
 
 ## How to see it
-On this machine: build from `F:`, then `flutter build apk --debug` from `C:\Users\user\projects\…`;
+On this machine: build from `F:`, then `flutter build apk --debug` from the junction's path (`CLAUDE.local.md` names it);
 `unzip -l build/app/outputs/flutter-apk/app-debug.apk | grep -c flutter_assets` answers 3 (about 300
 from `F:`). The build's `dart_build.d` names the `C:` path.
 

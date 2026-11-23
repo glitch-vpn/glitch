@@ -27,7 +27,7 @@ The package passes `-race -shuffle=on -count=3`; CI's race job is not a coin tos
 
 ## Evidence
 
-The run's output: `C:\Users\user\AppData\Local\Temp\claude\F--projects-Glitch-VPN-mobile\9bdfd0cc-5044-4262-8215-823c7b529dd3\scratchpad\B-0504-vpn\` (`o*.txt`, `e*.txt`, `run*.txt`; a scratch folder, may be gone).
+The run's output: the session's scratchpad (`o*.txt`, `e*.txt`, `run*.txt`; a scratch folder, may be gone).
 
 2026-11-18 night, the B-0504 loop: `TestMihomoLogBridge_KeepsMihomosLevel` fails under `-race` twice in
 fifty shuffled runs — `silenceMihomoPrinter` (`internal/core/engine_mihomo.go:104`) calling mihomo's
