@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
 
+import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 
@@ -130,5 +132,33 @@ void main() {
       for (var tile = 0; tile < 9; tile++) _right,
     ]);
     await settleTv(tester);
+  });
+
+  // TV59: the D-pad on a long own server's row: its name has slid part of the
+  // way to its end, the hidden sides faded. A run never settles, so the pump
+  // stops at a fixed time inside it.
+  _frames('tv59', 'a long name running', (tester, variant) async {
+    final own = tvGroups().last;
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      groups: [
+        ...tvGroups().take(2),
+        ProviderWithServers(
+          provider: own.provider,
+          servers: [
+            savedServer(
+              31,
+              'Office in Frankfurt behind the second router',
+              providerId: 1,
+            ),
+            ...own.servers.skip(1),
+          ],
+        ),
+      ],
+    );
+    await pressKeys(tester, [_right, _right, _right, _down, _down]);
+    await settleTv(tester);
+    await tester.pump(const Duration(milliseconds: 1500));
   });
 }
