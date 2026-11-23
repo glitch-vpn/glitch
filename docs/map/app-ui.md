@@ -144,7 +144,7 @@ components and the containers, and this file does not repeat them.
   it in node handlers (`TvKeyRelay`, `TvFocusHub`); every other screen takes this layer and adds no key code.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
   (`TvSettingsSections`: Interface, Routing, Announcements while a provider has a subscription, About), and
-  `body`, the section's rows (`TvSettingsMain`, chosen by `SettingsScreen` when `isTelevision`). The shown
+  `body`, the section's rows (`TvSettingsMain`, inside `TvSettingsScreen`, which `HomeShell` chooses on the television). The shown
   section is `shownTvSettingsSectionProvider`, set by a section's focus arriving, so ↑↓ in the lead turn the
   rows at once. A page and its shell talk through `TvPageScope`: the lead registers `leadEntry`, the node ↓ and OK
   in the navigation enter and Back from the body returns to, and the body's first control is read when → is
@@ -155,7 +155,7 @@ components and the containers, and this file does not repeat them.
   keyboard, and a field a remote types is never typed in its row: OK opens K34's overlay
   (`showTvTypingOverlay`, `lib/core/ui/tv_typing_overlay.dart`), a route over the screen with the scrim, a panel
   holding the field's label and the field, and the system keyboard under it. The caller keeps its own value and rules
-  and hands the overlay a `commit` that answers a `TvTypingOutcome`: written closes it, left alone closes it as
+  and hands the overlay a `commit` that answers a `RemoteTypingOutcome` (`lib/core/ui/remote_controls.dart`): written closes it, left alone closes it as
   Cancel does (an empty link or Custom; an empty check address removes its row and is written), and refused keeps
   it open with the message the field shows and brings the keyboard back. The first Back hides the keyboard. On
   Android the host's `KeyboardBackWatcher` takes that Back before the IME, hides the keyboard and tells the overlay
@@ -208,13 +208,13 @@ components and the containers, and this file does not repeat them.
   reads goes to TV21, one that does not (or a file over the cap or not UTF-8, `rejectUnreadable`) stays on TV18
   with the D-pad on Import from file and `addConfig.tvFileUnreadable` as its second line until the focus leaves the
   row (TV49), and a routing link goes to the routing import with TV18 as it was. Type a link is TV20, the overlay over
-  TV18 (`typeIntoAddConfig`, `tv/tv_type_into_flow.dart`, wide, taking what is saved as a paste is taken: one that
+  TV18 (`typeIntoAddConfig`, `add_config_typing.dart`, through the `RemoteControls` it is given, wide, taking what is saved as a paste is taken: one that
   reads goes on to TV21, one that does not keeps the overlay open, and any text that does not read leaves the flow
   with the text it had). A close on text the flow already holds leaves it: `AddConfigFlow.load` drops the
   read it has before it puts the text back. TV21's config text, and the drawer a link
-  from outside opens, is `AddConfigField` with `typesInOverlay`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
+  from outside opens on the television (`OsLinkListener` passes `TvRemoteControls`), is `AddConfigField` given a `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
-  screen wraps in `TvFocusBox` through `focusTarget`: the fetching button stays a stop, and a failed fetch starts
+  screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop, and a failed fetch starts
   on Keep, never on Delete. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
   does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
   open the flow is in `openAddConfigProvider`, so `showAddConfig` feeds a link from outside into it instead of
@@ -904,8 +904,8 @@ after a hand-over it closes. The server list scrolls by itself, so it absorbs it
 sheet's «more below» fade must not hear them. `diagnosticsStarterProvider` is the seam a test replaces with a
 fake run (`test/support/fake_diagnostics_run.dart`).
 On the television (TV37, TV38, TV28) `pushTvDiagnostics` lays the same three steps in a `TvScreen` under
-Settings, one screen per controller state. The shared steps stay blind to the shell: the TV screen hands them a
-`DiagnosticsStop` (provider rows, the check addresses' head, Run) and a `rowBuilder` (the result's rows), Stop sits in the band and holds the D-pad,
+Settings, one screen per controller state. The shared steps stay blind to the shell: the TV screen hands them its `TvRemoteControls` (provider rows, the check addresses' head, fields and buttons, Run)
+and a `rowBuilder` (the result's rows), Stop sits in the band and holds the D-pad,
 and a pop during the run stops it and shows the result. The result has no Send until the device link exists.
 Share writes the report itself into `<temporary directory>/diagnostics/` and shares the path, since
 `share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share

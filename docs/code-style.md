@@ -263,11 +263,18 @@ flicker next to one that does not. A control reads the state duration and curve 
 the widget whose layout moves. Neither is a literal at the use site.
 The television is the exception: a remote steps faster than the fade runs, so `GlitchSurface` changes
 its fill at once there (`GlitchDensity.television`).
-A shared widget does not wrap itself for the television's D-pad: the TV screen wraps it in `TvFocusBox`
-and passes what it needs (a `lifted` flag, a `rowBuilder`, a focus-target wrapper) as parameters.
-A text field the television types is a stop whose OK opens the typing overlay; what that does is in
-`docs/map/app-ui.md`. The overlay's field is a `TvTypingField`, which shows the keyboard forced and takes the
-arrows and OK out of the app's D-pad order.
+A shared widget does not wrap itself for the television's D-pad, import a `tv_` file or ask the shell
+(`isTelevision`). What a remote needs of it is one contract, `RemoteControls` in
+`lib/core/ui/remote_controls.dart`: `stop` makes a control a stop for the D-pad (label, radius, enabled,
+autofocus, focus node, a builder told whether the remote is on it, and what OK runs), and `type` types a
+field's value (label, initial text, a commit that answers `RemoteTypingWritten`, `RemoteTypingLeftAlone` or
+`RemoteTypingRefused`). A shared widget takes an optional `RemoteControls? remote`, hands it each control a
+remote can stand on, and draws the control as it is when `remote` is null; every other thing it needs
+(a `lifted` flag, a `rowBuilder`) stays a parameter. The TV screen supplies `TvRemoteControls`
+(`lib/core/ui/tv_remote_controls.dart`), which draws the stop as a `TvFocusBox` and types in the overlay; no
+other implementation draws either. A text field the television types is a stop whose OK calls `type`; what the
+overlay does is in `docs/map/app-ui.md`. Its field is a `TvTypingField`, which shows the keyboard forced and
+takes the arrows and OK out of the app's D-pad order.
 
 ```dart
 // Bad

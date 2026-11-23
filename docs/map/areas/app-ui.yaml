@@ -471,11 +471,13 @@ areas:
       - lib/core/ui/tv_screen.dart
       - lib/core/ui/tv_settings_rows.dart
       - lib/core/ui/keyboard_forcer*.dart
+      - lib/core/ui/remote_controls.dart
+      - lib/core/ui/tv_remote_controls.dart
       - lib/core/ui/tv_typing_field.dart
       - lib/core/ui/tv_typing_overlay.dart
       - lib/core/ui/visor_focus_ring.dart
       - lib/features/home/presentation/tv/**
-      - lib/features/licences/presentation/tv_licences_screen.dart
+      - lib/features/licences/presentation/tv/tv_licences_screen.dart
       - lib/features/settings/application/tv_settings_section*.dart
       - lib/features/settings/presentation/tv/**
       - test/app/shell/tv_*
@@ -483,6 +485,7 @@ areas:
       - test/core/ui/keyboard_forcer_test.dart
       - test/features/home/tv/**
       - test/features/settings/tv/**
+      - test/support/fake_remote_controls.dart
       - test/support/tv_add_harness.dart
       - test/support/tv_harness.dart
       - test/support/tv_info_harness.dart
