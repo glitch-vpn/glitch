@@ -48,8 +48,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # The version is the one android/app/build.gradle.kts pins, so CI cannot install another.
       - name: Install Android NDK
-        run: ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973"
+        run: |
+          NDK_VERSION=$(sed -n 's/^ *ndkVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)
+          test -n "$NDK_VERSION"
+          ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;${NDK_VERSION}"
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
