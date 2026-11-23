@@ -159,6 +159,7 @@ Future<FakeVpnService> pumpTvHome(
   bool connected = false,
   int? liveServerId,
   FakeVpnService? vpn,
+  AppDatabase? db,
   List<Override> extraOverrides = const [],
 }) async {
   final service = vpn ?? FakeVpnService();
@@ -182,7 +183,7 @@ Future<FakeVpnService> pumpTvHome(
     variant: variant,
     overrides: [
       ...homeOverrides(
-        db: inMemoryStore(),
+        db: db ?? inMemoryStore(),
         vpn: service,
         groups: shown,
         groupsStream: groupsStream,

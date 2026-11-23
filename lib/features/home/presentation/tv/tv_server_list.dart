@@ -12,6 +12,7 @@ import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_loader.dart';
+import '../../../../core/ui/glitch_options_menu.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -19,6 +20,7 @@ import '../../../../core/ui/tv_running_text.dart';
 import '../../../../data/db/app_database.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
+import '../server_actions.dart';
 import 'tv_focus_hub.dart';
 
 /// What the list's rows and column do with the remote, handed in by the page
@@ -31,6 +33,11 @@ class TvListActions {
     required this.onToggleFavourite,
     required this.onPingServer,
     required this.onEnterCountry,
+    required this.longOk,
+    required this.onRename,
+    required this.onShare,
+    required this.onDelete,
+    required this.onMenuChanged,
   });
 
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
@@ -39,6 +46,17 @@ class TvListActions {
   final ValueChanged<SavedServer> onToggleFavourite;
   final ValueChanged<SavedServer> onPingServer;
   final ValueChanged<String> onEnterCountry;
+
+  /// Tells a short OK from a long one on the rows that carry options.
+  final TvLongPress longOk;
+
+  /// What the options of an own server do.
+  final ValueChanged<SavedServer> onRename;
+  final ValueChanged<SavedServer> onShare;
+  final ValueChanged<SavedServer> onDelete;
+
+  /// A row's options opened, with the way to close them, or closed, with none.
+  final void Function(int serverId, VoidCallback? close) onMenuChanged;
 }
 
 /// A provider's servers of one country, by best ping like the list is.
@@ -154,7 +172,11 @@ class TvListLayout {
 /// icon buttons, favourite and this server's own ping. A resting row keeps their
 /// slots empty and shows only a favourite's filled star; the row the D-pad is on
 /// shows both.
-class TvServerRow extends StatelessWidget {
+///
+/// A server of the user's own ([own]) also opens its options, Rename, Share and
+/// Delete, at the row on a long OK or the remote's Menu key: no ⋮ is drawn, and
+/// the star and the ping the row carries are not repeated in the menu.
+class TvServerRow extends StatefulWidget {
   const TvServerRow({
     required this.server,
     required this.hub,
@@ -163,6 +185,8 @@ class TvServerRow extends StatelessWidget {
     required this.live,
     required this.pinging,
     required this.pendingPing,
+    required this.own,
+    required this.menuOpen,
     this.providerName,
     super.key,
   });
@@ -187,8 +211,54 @@ class TvServerRow extends StatelessWidget {
   /// Under a group of several providers' servers the owner is the second line.
   final String? providerName;
 
+  /// A server the user pasted, whose options a long OK opens.
+  final bool own;
+
+  /// The row's options are open: the row stays lifted, and the ring is in the
+  /// menu.
+  final bool menuOpen;
+
+  @override
+  State<TvServerRow> createState() => _TvServerRowState();
+}
+
+class _TvServerRowState extends State<TvServerRow> {
+  final _menu = GlitchMenuController();
+
+  TvFocusHub get hub => widget.hub;
+  TvListActions get actions => widget.actions;
+
+  void _openMenu() {
+    // A long OK that outlasted a move of the D-pad opens nothing.
+    if (hub.isCurrent(TvSpot(TvZone.server, widget.server.id))) {
+      _menu.open(focusFirst: true);
+    }
+  }
+
+  KeyEventResult _onRowKey(KeyEvent event) {
+    final server = widget.server;
+    if (widget.own) {
+      final result = actions.longOk.handle(
+        event,
+        onShort: () => actions.onPickServer(server),
+        onLong: _openMenu,
+      );
+      if (result == KeyEventResult.handled) return result;
+    } else if (isTvSelect(event)) {
+      actions.onPickServer(server);
+      return KeyEventResult.handled;
+    }
+    return actions.onKeyEvent(TvSpot(TvZone.server, server.id), event);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final server = widget.server;
+    final selected = widget.selected;
+    final live = widget.live;
+    final pinging = widget.pinging;
+    final pendingPing = widget.pendingPing;
+    final providerName = widget.providerName;
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
@@ -198,6 +268,7 @@ class TvServerRow extends StatelessWidget {
     final pingSpot = TvSpot(TvZone.serverPing, server.id);
     final current = hub.current;
     final here =
+        widget.menuOpen ||
         current != null && current.onServerRow && current.key == server.id;
     final onRow = hub.isCurrent(rowSpot);
 
@@ -233,7 +304,7 @@ class TvServerRow extends StatelessWidget {
             )
             : providerName != null
             ? Text(
-              providerName!,
+              providerName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
@@ -255,121 +326,143 @@ class TvServerRow extends StatelessWidget {
       child: GlitchFocusRing.around(
         visible: onRow,
         radius: TvLayout.rowRadius * metrics.scale,
-        child: Container(
-          height: metrics.listRowTall,
-          padding: EdgeInsets.only(
-            left: metrics.spacingSm,
-            right: metrics.spacingXs,
-          ),
-          decoration: BoxDecoration(
-            color: rowFill,
-            borderRadius: BorderRadius.circular(
-              TvLayout.rowRadius * metrics.scale,
+        child: _withOptions(
+          context,
+          Container(
+            height: metrics.listRowTall,
+            padding: EdgeInsets.only(
+              left: metrics.spacingSm,
+              right: metrics.spacingXs,
             ),
-          ),
-          child: Row(
-            spacing: metrics.spacingSm,
-            children: [
-              Expanded(
-                child: Focus(
-                  focusNode: hub.node(rowSpot),
-                  onKeyEvent: (_, event) {
-                    if (isTvSelect(event)) {
-                      actions.onPickServer(server);
-                      return KeyEventResult.handled;
-                    }
-                    return actions.onKeyEvent(rowSpot, event);
-                  },
-                  child: Row(
-                    spacing: metrics.spacingSm,
-                    children: [
-                      CountryFlag.row(countryCode: server.countryCode),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: metrics.spacing2xs,
-                          children: [
-                            TvRunningText(
-                              serverDisplayName(server),
-                              running: here,
-                              style: tokens.typography.rowTitle.copyWith(
-                                color: colors.fg,
+            decoration: BoxDecoration(
+              color: rowFill,
+              borderRadius: BorderRadius.circular(
+                TvLayout.rowRadius * metrics.scale,
+              ),
+            ),
+            child: Row(
+              spacing: metrics.spacingSm,
+              children: [
+                Expanded(
+                  child: Focus(
+                    focusNode: hub.node(rowSpot),
+                    onKeyEvent: (_, event) => _onRowKey(event),
+                    child: Row(
+                      spacing: metrics.spacingSm,
+                      children: [
+                        CountryFlag.row(countryCode: server.countryCode),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: metrics.spacing2xs,
+                            children: [
+                              TvRunningText(
+                                serverDisplayName(server),
+                                running: here,
+                                style: tokens.typography.rowTitle.copyWith(
+                                  color: colors.fg,
+                                ),
                               ),
-                            ),
-                            subLine,
-                          ],
+                              subLine,
+                            ],
+                          ),
                         ),
-                      ),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: TvLayout.pingWidth * metrics.scale,
-                        ),
-                        child:
-                            pendingPing
-                                ? Align(
-                                  alignment: Alignment.centerRight,
-                                  child: SizedBox(
-                                    height:
-                                        PingBadge.loaderHeight * metrics.scale,
-                                    child: GlitchLoader(
-                                      bars: 3,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: TvLayout.pingWidth * metrics.scale,
+                          ),
+                          child:
+                              pendingPing
+                                  ? Align(
+                                    alignment: Alignment.centerRight,
+                                    child: SizedBox(
                                       height:
                                           PingBadge.loaderHeight *
                                           metrics.scale,
+                                      child: GlitchLoader(
+                                        bars: 3,
+                                        height:
+                                            PingBadge.loaderHeight *
+                                            metrics.scale,
+                                      ),
+                                    ),
+                                  )
+                                  : Align(
+                                    alignment: Alignment.centerRight,
+                                    child: PingBadge(
+                                      milliseconds: server.lastPingMs,
                                     ),
                                   ),
-                                )
-                                : Align(
-                                  alignment: Alignment.centerRight,
-                                  child: PingBadge(
-                                    milliseconds: server.lastPingMs,
-                                  ),
-                                ),
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  _RowButton(
-                    show: here || server.favourite,
-                    child: TvKeyRelay(
-                      onKeyEvent:
-                          (event) => actions.onKeyEvent(starSpot, event),
-                      child: GlitchButton.toggle(
-                        on: server.favourite,
-                        onIcon: tokens.icons.favourite,
-                        offIcon: tokens.icons.favouriteOutline,
-                        lit: here,
-                        semanticLabel: favouriteLabel,
-                        focusNode: hub.node(starSpot),
-                        onPressed: () => actions.onToggleFavourite(server),
+                Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    _RowButton(
+                      show: here || server.favourite,
+                      child: TvKeyRelay(
+                        onKeyEvent:
+                            (event) => actions.onKeyEvent(starSpot, event),
+                        child: GlitchButton.toggle(
+                          on: server.favourite,
+                          onIcon: tokens.icons.favourite,
+                          offIcon: tokens.icons.favouriteOutline,
+                          lit: here,
+                          semanticLabel: favouriteLabel,
+                          focusNode: hub.node(starSpot),
+                          onPressed: () => actions.onToggleFavourite(server),
+                        ),
                       ),
                     ),
-                  ),
-                  _RowButton(
-                    show: here || pinging,
-                    child: TvKeyRelay(
-                      onKeyEvent:
-                          (event) => actions.onKeyEvent(pingSpot, event),
-                      child: GlitchButton.icon(
-                        icon: tokens.icons.measurePing,
-                        semanticLabel: translations.accessibility.pingServer,
-                        focusNode: hub.node(pingSpot),
-                        loading: pinging,
-                        onPressed: () => actions.onPingServer(server),
+                    _RowButton(
+                      show: here || pinging,
+                      child: TvKeyRelay(
+                        onKeyEvent:
+                            (event) => actions.onKeyEvent(pingSpot, event),
+                        child: GlitchButton.icon(
+                          icon: tokens.icons.measurePing,
+                          semanticLabel: translations.accessibility.pingServer,
+                          focusNode: hub.node(pingSpot),
+                          loading: pinging,
+                          onPressed: () => actions.onPingServer(server),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  /// F18 at the row, its right edge on the row's, above it where under it would
+  /// cross the title-safe area (TV51). The row's own long OK opens it.
+  Widget _withOptions(BuildContext context, Widget row) {
+    if (!widget.own) return row;
+    final server = widget.server;
+
+    return GlitchRowMenu(
+      controller: _menu,
+      safeInset: const EdgeInsets.symmetric(
+        horizontal: TvLayout.safeHorizontal,
+        vertical: TvLayout.safeVertical,
+      ),
+      onOpenChanged:
+          (open) => actions.onMenuChanged(server.id, open ? _menu.close : null),
+      items: serverMenu(
+        context,
+        onRename: () => actions.onRename(server),
+        onShare: () => actions.onShare(server),
+        onDelete: () => actions.onDelete(server),
+      ),
+      child: row,
     );
   }
 }

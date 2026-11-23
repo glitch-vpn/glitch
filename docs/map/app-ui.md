@@ -220,6 +220,22 @@ components and the containers, and this file does not repeat them.
   does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
   open the flow is in `openAddConfigProvider`, so `showAddConfig` feeds a link from outside into it instead of
   opening a panel (B-0517).
+- **An own server's options on the television** (TV50 to TV54, TV58): a long OK, or the remote's Menu key
+  (`tvMenuKey`: Android's `KEYCODE_MENU` arrives as `LogicalKeyboardKey.contextMenu`, by Flutter's
+  `kAndroidToLogicalKey`), on a row whose owner is the user's own provider opens F18 at the row, with no ⋮.
+  `TvLongPress` (`core/ui/tv_focus.dart`, beside the arrow table) is the one reading of a held OK: the long press
+  fires once OK has been held for `kLongPressTimeout`, and a short OK on such a row acts on the release, never
+  the press, so the release that ends a long OK chooses nothing. A row that takes no long OK (a provider's server,
+  Auto, a tile) keeps choosing on the press. The menu is `GlitchRowMenu` opened by `GlitchMenuController.open(focusFirst:
+  true)`, since a remote's hold is no key the anchor reads as the keyboard, with `serverMenu` called without the
+  favourite and ping callbacks, which leaves those two items out. `safeInset` keeps the panel inside the title-safe
+  area, which is no `MediaQuery` padding. Back is Home's own `PopScope`, so `_back` closes the open menu first
+  (`_menu`), and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which waits while a menu is open).
+  Rename types through `RemoteControls.type` and writes through the repository; Share is `pushTvShareServer`
+  (`tv_share_server.dart`), `serverShareLink` of `sharedLinkOf` in `GlitchQrCode`, and no code, no line under it,
+  where `serverShareLink` refuses the link or `GlitchQrCode.fits` says it is too long; Delete is `deleteServer(...,
+  undoable: false)`, which leaves out the toast, and lands the ring on the row that took the deleted one's place in
+  the list's flat order, the row above after the last, and where nothing is left on what `_keepFocus` falls back to.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

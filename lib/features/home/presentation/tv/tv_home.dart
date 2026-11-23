@@ -16,6 +16,7 @@ import '../../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../../core/l10n/balancer_text.dart';
 import '../../../../core/l10n/provider_fact_text.dart';
 import '../../../../core/l10n/provider_name.dart';
+import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
@@ -23,6 +24,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../core/ui/tv_more_below.dart';
+import '../../../../core/ui/remote_controls.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_container_route.dart';
@@ -33,12 +35,14 @@ import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/app_database.dart';
+import '../../../../data/db/tables.dart';
 import '../../../../data/repositories/server_group.dart';
 import '../../../../data/live_session.dart';
 import '../../../../data/repositories/active_connection.dart';
 import '../../../../data/repositories/config_repository.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
+import '../../../../data/server_display_name.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/auto_left_out.dart';
@@ -47,11 +51,16 @@ import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
 import '../server_actions.dart'
-    show measureGroupPings, measureServerPing, toggleServerFavourite;
+    show
+        deleteServer,
+        measureGroupPings,
+        measureServerPing,
+        toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
 import 'tv_pane_head.dart';
 import 'tv_server_list.dart';
+import 'tv_share_server.dart';
 import 'tv_shelf.dart';
 
 /// K32 and K33: Android TV's Home, one page. At the left the lead column (the
@@ -144,6 +153,17 @@ class _TvHomeState extends ConsumerState<TvHome> {
   final _listScroll = ScrollController();
   final _countryScroll = ScrollController();
 
+  /// Tells a long OK on an own server's row from a short one.
+  final _longOk = TvLongPress();
+
+  /// The server whose options are open, and the way to close them.
+  ({int serverId, VoidCallback close})? _menu;
+
+  /// Where the focus returns once what took it away is gone and the page has
+  /// nothing else to keep it on: the row a menu or a dialog came from, or the
+  /// row that took a deleted one's place.
+  TvSpot? _landing;
+
   /// The tile the D-pad opened, null while the page follows the choice in
   /// force; and the tile whose servers are listed, which waits for the D-pad
   /// to stand still so a tile passed over loads nothing.
@@ -181,6 +201,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   @override
   void dispose() {
     _settle?.cancel();
+    _longOk.cancel();
     _hub
       ..removeListener(_onFocusMoved)
       ..dispose();
@@ -709,9 +730,16 @@ class _TvHomeState extends ConsumerState<TvHome> {
   void _keepFocus() {
     if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
+    // The menu holds the focus on its own items, outside the hub.
+    if (_menu != null) return;
+    if (_landing case final landing? when _hub.isMounted(landing)) {
+      _landing = null;
+      _go(landing);
+      return;
+    }
     if (_listSpot case final held? when !_hub.isMounted(held)) {
       _listSpot = null;
-      _go(_shelf);
+      _go(_hasServers ? _shelf : _entry);
       return;
     }
     if (_hub.current != null) return;
@@ -845,6 +873,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// the mascot to the exit dialog. The navigation is not a level of Home, so
   /// Back from it goes to the mascot.
   void _back() {
+    if (_menu case final open?) {
+      open.close();
+      return;
+    }
     final spot = _hub.current;
     switch (spot?.zone) {
       case null:
@@ -900,6 +932,84 @@ class _TvHomeState extends ConsumerState<TvHome> {
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
     );
+  }
+
+  /// An own server's options opened or closed. Closed with nothing else on
+  /// top of Home (Back, Esc, a tap outside), the focus returns to the row.
+  void _menuChanged(int serverId, VoidCallback? close) {
+    setState(
+      () => _menu = close == null ? null : (serverId: serverId, close: close),
+    );
+    if (close != null) return;
+    _landing = TvSpot(TvZone.server, serverId);
+    // The menu's focus scope leaves with this frame, and the focus manager
+    // settles it in a microtask: a request made before that is lost with it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => scheduleMicrotask(_keepFocus),
+    );
+  }
+
+  /// Rename: the name is typed through the overlay and written as a phone's
+  /// inline field writes it.
+  Future<void> _renameServer(SavedServer server) async {
+    final translations = context.t;
+    final repository = ref.read(configRepositoryProvider);
+    _landing = TvSpot(TvZone.server, server.id);
+    await _remote.type(
+      context,
+      label: translations.home.rename,
+      initialText: serverDisplayName(server),
+      commit: (text) async {
+        if (text.trim().isEmpty) return const RemoteTypingLeftAlone();
+        final result = await repository.renameServer(server.id, text);
+        switch (result) {
+          case Ok():
+            return const RemoteTypingWritten();
+          case Err(:final failure):
+            return RemoteTypingRefused(failure.localized(translations));
+        }
+      },
+    );
+    if (mounted) _landOnLanding();
+  }
+
+  Future<void> _shareServer(SavedServer server) async {
+    _landing = TvSpot(TvZone.server, server.id);
+    await pushTvShareServer(context, server);
+    if (mounted) _landOnLanding();
+  }
+
+  /// Delete asks first, and a delete takes no toast: the ring lands on the row
+  /// that took the deleted one's place (TV53), the one above where it was the
+  /// last, and on what Home falls back to where nothing is left (TV54).
+  Future<void> _deleteServer(SavedServer server) async {
+    final rows = _model!.rows;
+    final index = rows.indexWhere((row) => row.id == server.id);
+    final neighbour =
+        index < 0
+            ? null
+            : index + 1 < rows.length
+            ? rows[index + 1]
+            : index > 0
+            ? rows[index - 1]
+            : null;
+    _landing = TvSpot(TvZone.server, server.id);
+    final deleted = await deleteServer(context, ref, server, undoable: false);
+    if (!mounted) return;
+    if (deleted) {
+      _landing = neighbour == null ? null : TvSpot(TvZone.server, neighbour.id);
+    }
+    _landOnLanding();
+  }
+
+  /// Puts the focus where it is to land once the route that held it is gone:
+  /// the route's own focus scope leaves with the frame, and a request made
+  /// before it settles is lost.
+  void _landOnLanding() {
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => scheduleMicrotask(_keepFocus),
+    );
+    if (mounted) setState(() {});
   }
 
   Future<void> _pickAuto() async {
@@ -1275,6 +1385,11 @@ class _ListArea extends ConsumerWidget {
         final spot = state._firstServerOf(code);
         if (spot != null) state._go(spot);
       },
+      longOk: state._longOk,
+      onRename: (server) => unawaited(state._renameServer(server)),
+      onShare: (server) => unawaited(state._shareServer(server)),
+      onDelete: (server) => unawaited(state._deleteServer(server)),
+      onMenuChanged: state._menuChanged,
     );
 
     final liveServerId =
@@ -1297,6 +1412,8 @@ class _ListArea extends ConsumerWidget {
       pinging: home.pingingServers.contains(server.id),
       pendingPing:
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
+      own: ownerOf[server.id]?.kind == ProviderKind.manual,
+      menuOpen: state._menu?.serverId == server.id,
       providerName:
           group != null && group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)
