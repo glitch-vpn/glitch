@@ -297,3 +297,83 @@ phone's camera» / «Отсканируйте камерой телефона» 
 `deviceLink.chooseSendToTv` and `chooseReceiveFromTv` for the computer only, «In Glitch VPN on a
 computer, choose Send to TV and enter the address and code» / «В Glitch VPN на компьютере выберите
 «Отправить на ТВ» и введите адрес и код», and the same with Receive from TV / «Получить с ТВ».
+
+## Card (code, part 2b-i: the TV receives a config)
+Goal: On the TV, Add configuration › Receive from phone or computer (TV18's first row) opens TV19. The
+TV listens and shows:
+- its code as a QR (the `glitchvpn://link/to-listener/…` form) under «Scan with your phone's camera»;
+- the address and the six-character code, with the computer's line and the time it stays open.
+
+A config sent from a phone or a computer goes on to step 2.2 (TV21) with its text. Nothing is added
+until the person adds it there. When the code closes (time out, or three wrong codes), TV22 offers New
+code, in focus.
+Out of scope:
+- sending from the TV (part 2b-ii);
+- the phone's and the desktop's side (part 3a-i);
+- Receive from TV on the phone (part 3b).
+Domains: app-ui (the TV's add flow); data only for glue the listener lacks.
+Contract: `LinkListener.receive` (part 1, `lib/data/net/device_link/link_listener.dart`) and the
+invitation's writer (part 2a, `link_invitation.dart`). One mechanism:
+- what arrives is text that enters the add flow exactly as a typed link does (TV20 to TV21), through the
+  same parser and caps;
+- the listening screen is one widget, which part 2b-ii reuses for sending.
+Design: TV18, TV19, TV22 and TV21 (`design/cross-platform/flow-T.js`, `screens-tv-*.jsx`, K38 in
+`kit-link.jsx`). The screen sits under Home with «Add configuration» in the strip; OK on it is Back and
+closes the link. From part 1:
+- a peer's name is shown in its own bidi isolate, on one clipped line with an ellipsis;
+- a screen closes an open connection it leaves;
+- whether the crypto stalls the UI on the stick is measured.
+
+The pages win.
+Copy: existing — `addConfig.tvReceiveFromPhone`, `deviceLink.*` (approved 2026-11-19). A string a frame
+shows that the tree lacks is reported, not written.
+Flows: on the stick with the phone, once part 3a-i is merged: the phone sends a made-up config to the
+TV, the TV shows it at TV21, Add adds it; a wrong code three times closes the code; New code.
+Done when:
+- goldens of TV18 (with the row), TV19 and TV22 in the four themes, read;
+- widget tests:
+  - the listener opens on entry and closes on every way out (Back, the strip);
+  - an arrival moves to TV21 with the text, and nothing is stored until Add;
+  - New code opens a new listener with a new code;
+  - a closed code shows TV22;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too;
+  `--check` passes; the style-reviewer run; a security-reviewer before it merges (input over the
+  network).
+Base: oss at the commit that adds this card (the brief names it).
+
+## Card (code, part 3a-i: Send to TV by address and code)
+Goal: On the phone and the desktop, while step 1 of Add configuration's field is empty, a «Send to TV»
+link at the right of its Supported formats line opens a step deeper (← to step 1). There the person
+types the TV's address and code (the desktop always; the phone through «Enter address and code»), and
+Connect opens the link. Then «To <TV>» lists the configs (SUBSCRIPTIONS with their server counts, MY
+OWN SERVERS with their protocol). One is chosen and sent, and «Sent to <TV>» says what went with
+«Press Add on the TV».
+Out of scope: the phone's camera reading the TV's QR, and a `glitchvpn://link/…` link from outside
+(part 3a-ii); Receive from TV (part 3b); the TV's side (part 2b-i).
+Domains: app-ui (the add flow on the phone and both desktop shells); data (what a config sends: a
+subscription's address, an own server's link).
+Contract: `openLinkToSend` (part 1, `link_client.dart`); the connection's `peerName` and one `send`.
+One mechanism: the step is one widget for the phone and the desktop. Its form keeps the values after a
+failure. A failure sits on the field it concerns, never in a toast or a dialog:
+- a wrong code: «Wrong code, N tries left» on Code;
+- an expired code: «Code expired. Press New code on the TV» on Code;
+- the TV not reached: «TV not reached» on Address, with «Both devices must be on the same network»
+  under the fields.
+Design: K38 (`kit-link.jsx`), K7's step 1 link, AS21–AS26 and AP16 (`flow-A.js`, the desktop's
+drawer), and AM25 and AM26 on the phone with its fields as on the desktop. Send is disabled until one
+config is chosen, and shows its loader while sending (AS23). The pages win.
+Copy: existing `deviceLink.*` (approved 2026-11-19); report a missing string rather than writing one.
+Flows: on the phone and on Windows against the TV once part 2b-i is merged; until then, the failures
+against no TV (a made-up private address) and a closed port.
+Done when:
+- goldens of AS21–AS26, AP16, AM25 and AM26 in the four themes, read;
+- widget tests:
+  - the link appears only while the field is empty;
+  - a wrong code, an expired code and an unreached TV each land on their field with the values kept;
+  - Send is disabled with nothing chosen;
+  - a subscription sends its address, and an own server its link;
+  - the sent state;
+  - leaving the step closes the connection;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; the style-reviewer
+  run; a security-reviewer before it merges (what leaves the device).
+Base: oss at the commit that adds this card (the brief names it).
