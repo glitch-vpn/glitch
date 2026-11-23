@@ -10,7 +10,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
 
 import '../../../support/results.dart';
@@ -20,7 +22,9 @@ var _computations = 0;
 /// A runner whose computations take a long time on their own isolate: a
 /// handshake that waits on it without computing itself leaves the caller's
 /// isolate free.
-Future<Result> _slowRunner<Result>(FutureOr<Result> Function() computation) {
+Future<Computed> _slowRunner<Computed>(
+  FutureOr<Computed> Function() computation,
+) {
   _computations++;
   return Isolate.run(() {
     final stopwatch = Stopwatch()..start();
@@ -30,6 +34,19 @@ Future<Result> _slowRunner<Result>(FutureOr<Result> Function() computation) {
 }
 
 bool _anyAddress(InternetAddress address) => true;
+
+var _lateComputations = 0;
+
+/// Delays the listener's fourth computation, the check of the peer's proof,
+/// past the connection deadline.
+Future<Computed> _lateVerifyRunner<Computed>(
+  FutureOr<Computed> Function() computation,
+) async {
+  if (++_lateComputations == 4) {
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+  }
+  return Isolate.run(computation);
+}
 
 void main() {
   test(
@@ -74,6 +91,45 @@ void main() {
       await listener.close();
     },
     timeout: const Timeout(Duration(seconds: 90)),
+  );
+
+  test(
+    'a proof checked after the connection deadline does not stretch the lifetime',
+    () async {
+      _lateComputations = 0;
+      final listener = valueOf(
+        await LinkListener.receive(
+          address: InternetAddress.loopbackIPv4,
+          ownName: 'Test lounge TV',
+          lifetime: const Duration(seconds: 3),
+          connectionDeadline: const Duration(seconds: 1),
+          maximumPausedTime: const Duration(seconds: 20),
+          code: 'K7QM2X',
+          random: Random(1),
+          addressRule: _anyAddress,
+          compute: _lateVerifyRunner,
+        ),
+      );
+      final stopwatch = Stopwatch()..start();
+      unawaited(
+        openLinkToSend(
+          address: listener.address,
+          port: listener.port,
+          code: listener.code,
+          ownName: 'Test handset',
+          connectionDeadline: const Duration(seconds: 30),
+          random: Random(2),
+          addressRule: _anyAddress,
+        ),
+      );
+      final outcome = await listener.outcome.timeout(
+        const Duration(seconds: 8),
+      );
+      expect(outcome, isA<Err<LinkSent, LinkFailure>>());
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
+      await listener.close();
+    },
+    timeout: const Timeout(Duration(seconds: 30)),
   );
 }
 

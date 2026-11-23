@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -214,15 +215,21 @@ final class LinkListener<Outcome extends Object>
     final chosenCode = code ?? generateLinkCode(source);
     // The generator is the same for every connection and is worked out from
     // the code in variable time, so it is worked out once.
-    final generator = await calculateGeneratorOffIsolate(
-      compute,
-      password: chosenCode.codeUnits,
-      channelIdentifier: channelIdentifierFor(direction),
-    );
+    final Uint8List generator;
     final ServerSocket server;
+    try {
+      generator = await calculateGeneratorOffIsolate(
+        compute,
+        password: chosenCode.codeUnits,
+        channelIdentifier: channelIdentifierFor(direction),
+      );
+    } on IsolateSpawnException {
+      return const Err(LinkCannotListen());
+    }
     try {
       server = await ServerSocket.bind(address, 0, shared: false);
     } on SocketException {
+      generator.fillRange(0, generator.length, 0);
       return const Err(LinkCannotListen());
     }
     final listener = LinkListener<Outcome>._(
@@ -414,34 +421,47 @@ final class LinkListener<Outcome extends Object>
     } finally {
       scalar.fillRange(0, scalar.length, 0);
     }
-    final initiatorTag = await wire.read(tagBytes).within(_tagDeadline);
-    final proven =
-        session != null &&
-        await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
-    // From here the peer has made a guess at the code, and a wrong one is
-    // counted. The count and the decision to close are taken before anything
-    // is written or awaited, so a deadline cannot land between a refusal and
-    // its count.
-    if (_outcome.isCompleted) throw const LinkClosed();
-    if (!proven) {
-      session?.wipe();
-      _attemptsLeft--;
-      if (_attemptsLeft <= 0) {
-        _finish(const Err(LinkAttemptsExhausted()), keeping: wire);
+    try {
+      // A deadline can land while a worker runs. A connection that is no
+      // longer the one served has no say in the lifetime or the count.
+      _requireServed(wire);
+      final initiatorTag = await wire.read(tagBytes).within(_tagDeadline);
+      final proven =
+          session != null &&
+          await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
+      _requireServed(wire);
+      // From here the peer has made a guess at the code, and a wrong one is
+      // counted. The count and the decision to close are taken with no await
+      // since the last check, so a deadline cannot land between a refusal and
+      // its count.
+      if (_outcome.isCompleted) throw const LinkClosed();
+      if (!proven) {
+        session?.wipe();
+        _attemptsLeft--;
+        if (_attemptsLeft <= 0) {
+          _finish(const Err(LinkAttemptsExhausted()), keeping: wire);
+        }
+        wire.write([refusalStatus(_attemptsLeft)]);
+        await wire.flush();
+        return null;
       }
-      wire.write([refusalStatus(_attemptsLeft)]);
-      await wire.flush();
-      return null;
+      _peerProven(wire);
+      wire.write([linkProven, ...await session.tag(LinkKeyPurpose.responder)]);
+      await sendLinkName(wire, session, LinkKeyPurpose.responderName, _ownName);
+      final name = await readLinkName(
+        wire,
+        session,
+        LinkKeyPurpose.initiatorName,
+      );
+      return (session: session, name: name);
+    } on Object {
+      session?.wipe();
+      rethrow;
     }
-    _peerProven(wire);
-    wire.write([linkProven, ...await session.tag(LinkKeyPurpose.responder)]);
-    await sendLinkName(wire, session, LinkKeyPurpose.responderName, _ownName);
-    final name = await readLinkName(
-      wire,
-      session,
-      LinkKeyPurpose.initiatorName,
-    );
-    return (session: session, name: name);
+  }
+
+  void _requireServed(LinkWire wire) {
+    if (!identical(_active, wire)) throw const LinkClosed();
   }
 
   /// A peer proved the code: the lifetime stops counting while it is served,
