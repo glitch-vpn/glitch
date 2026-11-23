@@ -3,18 +3,21 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 
+import '../support/fake_listening_link.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_add_harness.dart';
 import '../support/tv_harness.dart';
 
 // Adding a config on the television as K34 draws it, at 960x540 in the four
 // themes: the ways to add (TV18), the typing overlay over them with a long link
-// (TV20), a file that did not read (TV49) and K7's step 2.2 with Add holding
-// the ring (TV21). The system keyboard over the overlay is Android TV's own and
+// (TV20), a file that did not read (TV49), Receive from phone or computer
+// waiting with its code (TV19) and closed (TV22), and K7's step 2.2 with Add
+// holding the ring (TV21). The system keyboard over the overlay is Android TV's own and
 // not drawn, so TV20's image shows the panel above the empty half the keyboard
 // covers.
 
@@ -32,14 +35,24 @@ const _longLink =
 void _frames(
   String name,
   String label,
-  Future<void> Function(WidgetTester tester) steps, {
+  Future<void> Function(WidgetTester tester, FakeConfigReceiver receiver)
+  steps, {
   PickedTextFile picked = const NothingPicked(),
 }) {
   for (final variant in goldenTelevisionVariants.entries) {
     testWidgets('$name $label, ${variant.key}', (tester) async {
       await underAndroid(() async {
-        await pumpTvAdd(tester, variant: variant.value, picked: picked);
-        await steps(tester);
+        // The listener has 1:42 left, as the pages draw it.
+        final receiver = FakeConfigReceiver(
+          remaining: const Duration(seconds: 102),
+        );
+        await pumpTvAdd(
+          tester,
+          variant: variant.value,
+          picked: picked,
+          receiver: receiver,
+        );
+        await steps(tester, receiver);
         await settleTv(tester);
         await expectLater(
           find.byType(MaterialApp),
@@ -54,22 +67,36 @@ void main() {
   setUpAll(loadAppFonts);
 
   // TV18: the D-pad on the first way.
-  _frames('tv18', 'the ways to add', (tester) async {});
+  _frames('tv18', 'the ways to add', (tester, receiver) async {});
 
   // TV20: the overlay over TV18 with a long link typed in it.
-  _frames('tv20', 'type a link', (tester) async {
+  _frames('tv20', 'type a link', (tester, receiver) async {
     await openTypeLink(tester);
     await enterLink(tester, _longLink);
   });
 
   // TV49: a picked file did not read; TV18 again, the D-pad on Import from file
   // and the message as that row's second line.
-  _frames('tv49', 'a file that did not read', (tester) async {
-    await pressKeys(tester, [LogicalKeyboardKey.select]);
+  _frames('tv49', 'a file that did not read', (tester, receiver) async {
+    await openImportFromFile(tester);
   }, picked: const PickedUnreadable());
 
+  // TV19: the TV waits with its code, K38's other end.
+  _frames('tv19', 'receive from phone or computer', (tester, receiver) async {
+    await openReceive(tester);
+    await pumpFrames(tester);
+  });
+
+  // TV22: the code closed, and New code holds the ring.
+  _frames('tv22', 'a code that closed', (tester, receiver) async {
+    await openReceive(tester);
+    await pumpFrames(tester);
+    receiver.latest.settle(const Err(LinkCodeExpired()));
+    await pumpFrames(tester);
+  });
+
   // TV21: the link read, Add holding the ring.
-  _frames('tv21', 'step 2.2', (tester) async {
+  _frames('tv21', 'step 2.2', (tester, receiver) async {
     await openTypeLink(tester);
     await enterLink(tester, tvAddedLink);
     await pressKeyboardDone(tester);

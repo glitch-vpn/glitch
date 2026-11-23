@@ -1,0 +1,414 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../../support/fake_listening_link.dart';
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_add_harness.dart';
+import '../../../support/tv_harness.dart';
+
+// TV19 and TV22: Receive from phone or computer. The listener opens with the
+// screen and closes with it, what arrives is read as a typed link is and waits
+// on TV21 for Add, and a code that closed offers New code.
+
+final _t = AppLocale.en.translations;
+
+/// A routing link, which the routing import takes and the flow does not add.
+final _routingLink =
+    'glitchvpn://routing/add/'
+    '${base64.encode(utf8.encode(jsonEncode({
+      'proxy': ['example.org'],
+    })))}';
+
+Future<FakeConfigReceiver> _openTv19(WidgetTester tester) async {
+  final receiver = FakeConfigReceiver();
+  await pumpTvAdd(tester, receiver: receiver);
+  await openReceive(tester);
+  await pumpFrames(tester);
+  return receiver;
+}
+
+Future<void> _settle(
+  WidgetTester tester,
+  FakeListeningLink<LinkReceived> link,
+  Result<LinkReceived, LinkFailure> result,
+) async {
+  link.settle(result);
+  await pumpFrames(tester);
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('TV19 opens a listener and shows its code, address and time', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final receiver = await _openTv19(tester);
+
+      expect(receiver.opened, hasLength(1));
+      expect(find.text(_t.addConfig.tvReceiveFromPhone), findsOneWidget);
+      expect(find.text(_t.deviceLink.scanWithCamera), findsOneWidget);
+      expect(find.text(_t.deviceLink.chooseSendToTv), findsOneWidget);
+      expect(find.text('192.168.1.24:41873'), findsOneWidget);
+      expect(find.text('K7Q-M2X'), findsOneWidget);
+      expect(find.text(_t.deviceLink.closesIn(time: '2:00')), findsOneWidget);
+      final code = tester.widget<GlitchQrCode>(find.byType(GlitchQrCode));
+      expect(
+        code.data,
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
+      );
+      // Nothing but the way up takes the D-pad.
+      expect(focusedSpot(), 'tv screen back');
+    });
+  });
+
+  group('the listener closes on every way out', () {
+    testWidgets('Back', (tester) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await pressBack(tester);
+
+        expect(receiver.latest.closed, isTrue);
+        expect(find.text(_t.addConfig.tvImportFromFile), findsOneWidget);
+      });
+    });
+
+    testWidgets("the strip's way back", (tester) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(receiver.latest.closed, isTrue);
+        expect(find.text(_t.addConfig.tvImportFromFile), findsOneWidget);
+      });
+    });
+
+    testWidgets('a listener that opens after the screen left is closed', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = FakeConfigReceiver()..opening = Completer<void>();
+        await pumpTvAdd(tester, receiver: receiver);
+        await openReceive(tester);
+        await pressBack(tester);
+
+        receiver.opening!.complete();
+        await pumpFrames(tester);
+
+        expect(receiver.opened, hasLength(1));
+        expect(receiver.opened.single.closed, isTrue);
+      });
+    });
+
+    testWidgets('the app going to the background closes it, and TV22 waits', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        expect(receiver.latest.closed, isTrue);
+        // Frames stop while paused; the person finds TV22 on return.
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await pumpFrames(tester);
+
+        expect(receiver.latest.closed, isTrue);
+        expect(find.text(_t.deviceLink.closed), findsOneWidget);
+        expect(find.byType(GlitchQrCode), findsNothing);
+      });
+    });
+  });
+
+  group('what arrives', () {
+    testWidgets('a config that reads goes to TV21, and nothing is stored '
+        'before Add', (tester) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(tester, receiver.latest, Ok(receivedText(tvAddedServer)));
+
+        expect(find.text(_t.addConfig.submit), findsOneWidget);
+        expect(focusedSpot(), _t.addConfig.submit);
+        expect(RecordingAddController.stored, isEmpty);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(RecordingAddController.stored, [tvAddedServer]);
+        expect(find.byKey(tvAddOpener), findsOneWidget);
+      });
+    });
+
+    testWidgets('a subscription address is read as a typed one is', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(tester, receiver.latest, Ok(receivedText(tvAddedLink)));
+
+        expect(find.text(_t.addConfig.submit), findsOneWidget);
+        expect(RecordingAddController.stored, isEmpty);
+      });
+    });
+
+    testWidgets('Back from TV21 leaves the whole add', (tester) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+        await _settle(tester, receiver.latest, Ok(receivedText(tvAddedServer)));
+
+        await pressBack(tester);
+
+        expect(find.byKey(tvAddOpener), findsOneWidget);
+        expect(RecordingAddController.stored, isEmpty);
+      });
+    });
+
+    testWidgets('text that does not read closes the code with its reason', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(tester, receiver.latest, Ok(receivedText('not a link')));
+
+        expect(find.text(_t.configImport.malformedLink), findsOneWidget);
+        expect(focusedSpot(), 'tv link new code');
+        expect(find.text(_t.addConfig.submit), findsNothing);
+        expect(RecordingAddController.stored, isEmpty);
+      });
+    });
+
+    testWidgets('bytes that are not text close the code with its reason', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(
+          tester,
+          receiver.latest,
+          Ok(
+            LinkReceived(
+              peerName: 'Pixel 8',
+              payload: Uint8List.fromList([0xff, 0xfe, 0x00]),
+            ),
+          ),
+        );
+
+        expect(find.text(_t.configImport.malformedLink), findsOneWidget);
+        expect(RecordingAddController.stored, isEmpty);
+      });
+    });
+  });
+
+  group('an arrival that is read after the person left', () {
+    testWidgets('opens nothing, and the code is gone while it is read', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final gate = Completer<void>();
+        final receiver = FakeConfigReceiver();
+        await pumpTvAdd(
+          tester,
+          receiver: receiver,
+          reader: (text) async {
+            await gate.future;
+            return readLinkAtOnce(text);
+          },
+        );
+        await openReceive(tester);
+        await pumpFrames(tester);
+        receiver.latest.peerArrives('Pixel 8');
+        receiver.latest.settle(Ok(receivedText(tvAddedServer)));
+        await pumpFrames(tester);
+
+        expect(find.byType(GlitchQrCode), findsNothing);
+        expect(find.text('Receiving from'), findsNothing);
+
+        await pressBack(tester);
+        gate.complete();
+        await pumpFrames(tester);
+
+        expect(find.text(_t.addConfig.submit), findsNothing);
+        expect(find.text(_t.addConfig.tvImportFromFile), findsOneWidget);
+        expect(RecordingAddController.stored, isEmpty);
+      });
+    });
+  });
+
+  group('an arrival that is not a config to add', () {
+    testWidgets('a routing link returns to TV18 and the import asks itself', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(tester, receiver.latest, Ok(receivedText(_routingLink)));
+
+        expect(routingProfilesHandedOn, hasLength(1));
+        expect(find.text(_t.addConfig.tvImportFromFile), findsOneWidget);
+        expect(find.text(_t.deviceLink.closed), findsNothing);
+        expect(receiver.latest.closed, isTrue);
+      });
+    });
+
+    testWidgets('blank text closes the code as text that does not read', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(tester, receiver.latest, Ok(receivedText('  \n ')));
+
+        expect(find.text(_t.configImport.malformedLink), findsOneWidget);
+        expect(find.text(_t.deviceLink.closed), findsNothing);
+      });
+    });
+
+    testWidgets('an encrypted link says it is not supported', (tester) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        await _settle(
+          tester,
+          receiver.latest,
+          Ok(receivedText('happ://crypt2/abcdef')),
+        );
+
+        expect(find.text(_t.addConfig.cryptUnsupported), findsOneWidget);
+        expect(find.text(_t.addConfig.submit), findsNothing);
+      });
+    });
+  });
+
+  group('a code that closed', () {
+    final reasons = <String, (LinkFailure, String Function())>{
+      'time ran out': (
+        const LinkCodeExpired(),
+        () => _t.deviceLink.codeExpired,
+      ),
+      'three wrong codes': (
+        const LinkAttemptsExhausted(),
+        () => _t.deviceLink.codeExpired,
+      ),
+      'a payload over the ceiling': (
+        const LinkPayloadTooLarge(),
+        () => _t.deviceLink.tooLarge,
+      ),
+      'a connection cut': (const LinkClosed(), () => _t.deviceLink.closed),
+    };
+    reasons.forEach((name, expected) {
+      testWidgets('$name shows TV22 with New code in focus', (tester) async {
+        await underAndroid(() async {
+          final receiver = await _openTv19(tester);
+
+          await _settle(tester, receiver.latest, Err(expected.$1));
+
+          expect(find.text(expected.$2()), findsOneWidget);
+          expect(find.byType(GlitchQrCode), findsNothing);
+          expect(find.text('K7Q-M2X'), findsNothing);
+          expect(focusedSpot(), 'tv link new code');
+        });
+      });
+    });
+
+    testWidgets('a listener that cannot open shows the same card', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver =
+            FakeConfigReceiver()..failToOpen = const LinkCannotListen();
+        await pumpTvAdd(tester, receiver: receiver);
+        await openReceive(tester);
+        await pumpFrames(tester);
+
+        expect(find.text(_t.deviceLink.closed), findsOneWidget);
+        expect(focusedSpot(), 'tv link new code');
+      });
+    });
+
+    testWidgets('New code opens a new listener with a new code', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+        final first = receiver.latest;
+        await _settle(tester, first, const Err(LinkCodeExpired()));
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await pumpFrames(tester);
+
+        expect(receiver.opened, hasLength(2));
+        expect(first.closed, isTrue);
+        expect(receiver.latest.closed, isFalse);
+        expect(find.text('K7Q-M2X'), findsNothing);
+        expect(find.text('P3R-9TV'), findsOneWidget);
+        expect(find.byType(GlitchQrCode), findsOneWidget);
+      });
+    });
+  });
+
+  group('the peer that proved the code', () {
+    testWidgets('is named in an isolate of its own, on one clipped line', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+        final name = 'Pixel 8 ${'x' * 300}';
+
+        receiver.latest.peerArrives(name);
+        await pumpFrames(tester);
+
+        final line = tester.widget<Text>(
+          find.textContaining(_t.deviceLink.receivingFrom(name: '').trim()),
+        );
+        expect(
+          line.data,
+          startsWith(_t.deviceLink.receivingFrom(name: '\u2068')),
+        );
+        expect(line.data, contains('\u2068$name\u2069'));
+        expect(line.maxLines, 1);
+        expect(line.overflow, TextOverflow.ellipsis);
+
+        receiver.latest.peerArrives(null);
+        await pumpFrames(tester);
+        expect(find.textContaining('Pixel 8'), findsNothing);
+      });
+    });
+
+    testWidgets('an empty name leaves the line out', (tester) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        receiver.latest.peerArrives('');
+        await pumpFrames(tester);
+
+        expect(
+          find.textContaining(_t.deviceLink.receivingFrom(name: '').trim()),
+          findsNothing,
+        );
+      });
+    });
+  });
+}

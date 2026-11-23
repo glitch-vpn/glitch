@@ -201,11 +201,17 @@ components and the containers, and this file does not repeat them.
   `InspectorTableHead` and `InspectorRow` (`lifted` is the remote's focus, no `onTap`), with the Rule column
   only while `InspectorState.reportsRule`. The screen watches `inspectorControllerProvider`, so the core's
   inspector is on while TV36 is open and off when it is left by Back or the way back, or the app is hidden.
-- **Adding a config on the television** (K34, TV18, TV20, TV21): the shelf's add tile and the empty Home's
+- **Adding a config on the television** (K34, TV18 to TV22): the shelf's add tile and the empty Home's
   button call `pushTvAddConfig` (`features/home/presentation/tv/tv_add_config.dart`), not `showAddConfig`. It
   owns one `AddConfigFlow` for the whole walk, built as the phone's is (the routing handler, the reader
-  `pastedLinkReaderProvider`), and registers it in `openAddConfigProvider`. TV18 lists Import from file and Type a
-  link. A picked file goes through `ConfigFilePicker` (`pickTextFile`, which offers text types, reads UTF-8 and
+  `pastedLinkReaderProvider`), and registers it in `openAddConfigProvider`. TV18 lists Receive from phone or computer, Import from file and Type a
+  link. Receive from phone or computer is TV19, `TvLinkScreen`
+  (`core/ui/tv_link_screen.dart`, which the sending part reuses): the listener opens on entry and closes on every
+  way out, the strip and Back and the app going to the background included (TV22 is what the person finds on return).
+  An arrival leaves the code at once, is read by `AddConfigFlow.load` (blank text and text that does not read close
+  the code with `configImport.malformedLink`, a crypt link with `addConfig.cryptUnsupported`), and goes to TV21 only
+  while TV19 is still shown; a routing link returns to TV18 and the routing import asks for itself. A closed code
+  offers New code, in focus, and a new code opens a new listener. A picked file goes through `ConfigFilePicker` (`pickTextFile`, which offers text types, reads UTF-8 and
   deletes the copy Android's picker leaves in the cache) and into the flow by `AddConfigFlow.load`, which answers
   once the text is read, so a routing link or text the flow does not act on never leaves it waiting: a text that
   reads goes to TV21, one that does not (or a file over the cap or not UTF-8, `rejectUnreadable`) stays on TV18

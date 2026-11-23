@@ -53,7 +53,7 @@ void main() {
         await pumpTvAdd(tester, canPickFile: false);
 
         expect(_text(_t.addConfig.tvImportFromFile), findsNothing);
-        expect(_focused(), _t.addConfig.tvTypeLink);
+        expect(_focused(), _t.addConfig.tvReceiveFromPhone);
       });
     },
   );
@@ -65,6 +65,9 @@ void main() {
       await pumpTvAdd(tester);
 
       expect(_text(_t.addConfig.title), findsOneWidget);
+      expect(_focused(), _t.addConfig.tvReceiveFromPhone);
+
+      await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
       expect(_focused(), _t.addConfig.tvImportFromFile);
 
       await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
@@ -351,7 +354,7 @@ void main() {
     ) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: const PickedText(tvAddedServer));
-        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await openImportFromFile(tester);
 
         expect(_text(_t.addConfig.submit), findsOneWidget);
         expect(_focused(), _t.addConfig.submit);
@@ -365,7 +368,7 @@ void main() {
     testWidgets('stays on TV18 when nothing was picked', (tester) async {
       await underAndroid(() async {
         await pumpTvAdd(tester);
-        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await openImportFromFile(tester);
 
         expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
         expect(_text(_t.addConfig.submit), findsNothing);
@@ -376,7 +379,7 @@ void main() {
         'under the row', (tester) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: const PickedUnreadable());
-        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await openImportFromFile(tester);
 
         expect(find.byType(GlitchField), findsNothing);
         expect(_text(_t.addConfig.tvFileUnreadable), findsOneWidget);
@@ -393,7 +396,7 @@ void main() {
     ) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: const PickedText('not a config'));
-        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await openImportFromFile(tester);
 
         expect(find.byType(GlitchField), findsNothing);
         expect(_text(_t.addConfig.tvFileUnreadable), findsOneWidget);
@@ -405,7 +408,7 @@ void main() {
     ) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: PickedText(_routingLink));
-        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await openImportFromFile(tester);
 
         expect(routingProfilesHandedOn, hasLength(1));
         expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);

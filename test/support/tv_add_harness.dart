@@ -16,11 +16,13 @@ import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/config_file_picker.dart';
+import 'package:glitch_vpn/features/home/application/config_receiver.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/pasted_link_reader.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_add_config.dart';
 
+import 'fake_listening_link.dart';
 import 'fake_vpn_service.dart';
 import 'home_harness.dart';
 import 'pump_screen.dart';
@@ -102,6 +104,8 @@ Future<void> pumpTvAdd(
   ThemeVariant variant = ThemeVariant.dark,
   PickedTextFile picked = const NothingPicked(),
   bool canPickFile = true,
+  FakeConfigReceiver? receiver,
+  PastedLinkReader reader = readLinkAtOnce,
 }) async {
   RecordingAddController.stored.clear();
   RecordingAddController.firstFetch = Completer();
@@ -129,7 +133,10 @@ Future<void> pumpTvAdd(
       configFilePickerProvider.overrideWithValue(
         FakeConfigFilePicker(picked, available: canPickFile),
       ),
-      pastedLinkReaderProvider.overrideWithValue(readLinkAtOnce),
+      configReceiverOpenerProvider.overrideWithValue(
+        (receiver ?? FakeConfigReceiver()).opener,
+      ),
+      pastedLinkReaderProvider.overrideWithValue(reader),
       routingLinkHandlerProvider.overrideWithValue(
         RoutingLinkHandler()
           ..open = (json) async => routingProfilesHandedOn.add(json),
@@ -140,11 +147,22 @@ Future<void> pumpTvAdd(
   await pumpFrames(tester);
 }
 
-/// TV18 to TV20: the D-pad down to Type a link, and OK.
+/// TV18 to TV20: the D-pad down to Type a link, the last way, and OK.
 Future<void> openTypeLink(WidgetTester tester) => pressKeys(tester, [
+  LogicalKeyboardKey.arrowDown,
   LogicalKeyboardKey.arrowDown,
   LogicalKeyboardKey.select,
 ]);
+
+/// TV18: the D-pad down to Import from file, the second way, and OK.
+Future<void> openImportFromFile(WidgetTester tester) => pressKeys(tester, [
+  LogicalKeyboardKey.arrowDown,
+  LogicalKeyboardKey.select,
+]);
+
+/// TV18 to TV19: OK on Receive from phone or computer, the first way.
+Future<void> openReceive(WidgetTester tester) =>
+    pressKeys(tester, [LogicalKeyboardKey.select]);
 
 /// Enters [link] in the typing overlay's field, the topmost one.
 Future<void> enterLink(WidgetTester tester, String link) async {

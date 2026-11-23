@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,22 +14,25 @@ import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_link_screen.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
+import '../../../../data/net/device_link/link_listener.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
+import '../../application/config_receiver.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 import '../add_config_typing.dart';
 
 const _remote = TvRemoteControls();
 
-/// Adding a config on the television (TV18, TV20, TV21): the ways to add, a
-/// typed link, and K7's step 2.2 with Add holding the ring. Nothing is stored
-/// before Add; leaving the step asks «Stop adding?» as K7 does, and a finished
+/// Adding a config on the television (TV18 to TV22): the ways to add, a config
+/// sent from a phone or a computer, a typed link, and K7's step 2.2 with Add
+/// holding the ring. Nothing is stored before Add; leaving the step asks «Stop adding?» as K7 does, and a finished
 /// or abandoned add returns to the page that opened it.
 Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   final open = ref.read(openAddConfigProvider);
@@ -58,6 +62,7 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
         flow: flow,
         actions: actions,
         picker: picker,
+        openReceiver: ref.read(configReceiverOpenerProvider),
         canImport: canImport,
       ),
     );
@@ -67,19 +72,22 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// TV18, and TV20 over it: Type a link opens the typing overlay, and a file
-/// that does not read comes back here, with its message under Import from file.
+/// TV18, and TV20 over it: Receive from phone or computer opens TV19; Type a
+/// link opens the typing overlay, and a file that does not read comes back
+/// here, with its message under Import from file.
 class _TvAddWays extends StatefulWidget {
   const _TvAddWays({
     required this.flow,
     required this.actions,
     required this.picker,
+    required this.openReceiver,
     required this.canImport,
   });
 
   final AddConfigFlow flow;
   final AddConfigActions actions;
   final ConfigFilePicker picker;
+  final ConfigReceiverOpener openReceiver;
 
   final bool canImport;
 
@@ -144,6 +152,71 @@ class _TvAddWaysState extends State<_TvAddWays> {
     (_) => _TvAddConfigReadStep(flow: _flow, actions: widget.actions),
   );
 
+  /// TV19: the TV listens. What arrives enters the flow as a loaded file does,
+  /// through the same reader and its caps, and a config that reads goes on to
+  /// step 2.2 while TV19 is still shown; nothing is stored before Add.
+  void _receive(BuildContext context) => unawaited(
+    pushTvScreen<void>(
+      context,
+      (_) => TvLinkScreen<LinkReceived>(
+        backLabel: context.t.addConfig.title,
+        title: context.t.addConfig.tvReceiveFromPhone,
+        lines: [
+          context.t.deviceLink.chooseSendToTv,
+          context.t.deviceLink.sameNetwork,
+        ],
+        qrCaption: context.t.deviceLink.scanWithCamera,
+        peerLine: (name) => context.t.deviceLink.receivingFrom(name: name),
+        open: widget.openReceiver,
+        onOutcome: (received) => _arrived(context, received),
+      ),
+    ),
+  );
+
+  /// Puts what arrived in the flow and answers what TV19 does next.
+  Future<LinkHandOff> _arrived(
+    BuildContext context,
+    LinkReceived received,
+  ) async {
+    LinkHandOff unreadable(LinkReason reason) {
+      _flow.input.clear();
+      return Refuse(reason);
+    }
+
+    final String text;
+    try {
+      text = utf8.decode(received.payload);
+    } on FormatException {
+      return unreadable((t) => t.configImport.malformedLink);
+    }
+    if (text.trim().isEmpty) {
+      return unreadable((t) => t.configImport.malformedLink);
+    }
+
+    final loaded = await _flow.load(text);
+    switch (loaded) {
+      case LoadedText.reads:
+        return GoOn(
+          go: () {
+            if (context.mounted) unawaited(_pushReadStep(context));
+          },
+          discard: _flow.input.clear,
+        );
+      case LoadedText.unreadable:
+        final encrypted = _flow.fieldError == AddConfigFieldError.encrypted;
+        return unreadable(
+          (t) =>
+              encrypted
+                  ? t.addConfig.cryptUnsupported
+                  : t.configImport.malformedLink,
+        );
+      case LoadedText.nothing:
+        // A routing link the routing import took: it asks for itself.
+        _flow.input.clear();
+        return const LeaveScreen();
+    }
+  }
+
   /// TV20: the link is typed in the overlay; one that reads goes on to step
   /// 2.2.
   Future<void> _typeLink(BuildContext context) async {
@@ -166,9 +239,15 @@ class _TvAddWaysState extends State<_TvAddWays> {
           padding: EdgeInsets.all(reach),
           child: GlitchSettingsGroup.unclipped(
             children: [
+              TvSettingsRow(
+                autofocus: true,
+                icon: tokens.icons.receiveFromDevice,
+                label: t.addConfig.tvReceiveFromPhone,
+                trail: GlitchRowTrail.link,
+                onSelect: () => _receive(context),
+              ),
               if (widget.canImport)
                 TvSettingsRow(
-                  autofocus: true,
                   focusNode:
                       _importRow..debugLabel = t.addConfig.tvImportFromFile,
                   icon: tokens.icons.importFromFile,
@@ -180,7 +259,6 @@ class _TvAddWaysState extends State<_TvAddWays> {
                   onSelect: () => unawaited(_importFile(context)),
                 ),
               TvSettingsRow(
-                autofocus: !widget.canImport,
                 icon: tokens.icons.typeLink,
                 label: t.addConfig.tvTypeLink,
                 trail: GlitchRowTrail.link,
