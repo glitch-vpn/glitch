@@ -7,6 +7,11 @@ import 'dart:convert';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 
+/// Whether [serverLink] reads as exactly one server, the only text
+/// [serverShareLink] takes.
+bool isOneServerLink(String serverLink) =>
+    parseConfigBlob(serverLink).servers.length == 1;
+
 /// The link a phone's camera opens into Add configuration for one server:
 /// `glitchvpn://import/<base64url of the server's own link>`, the form
 /// `incomingLinkFrom` reads as an `IncomingServer`. The server's link, key
@@ -16,7 +21,7 @@ import 'deep_link_schemes.dart';
 /// subscription address or nothing is an [ArgumentError], since the reader
 /// would take it for something else than the one server the screen shows.
 String serverShareLink(String serverLink) {
-  if (parseConfigBlob(serverLink).servers.length != 1) {
+  if (!isOneServerLink(serverLink)) {
     // The link carries a key, so the error names its length, not the link.
     throw ArgumentError.value(
       serverLink.length,

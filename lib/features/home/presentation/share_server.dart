@@ -59,7 +59,6 @@ class ShareServerBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
-    final isConfig = isRawWireguardConfig(server.rawLink);
     final link = sharedLinkOf(server);
 
     return Column(
@@ -68,57 +67,80 @@ class ShareServerBody extends ConsumerWidget {
       spacing: tokens.metrics.spacingLg,
       children: [
         Center(child: GlitchQrCode(data: link)),
-        GlitchSettingsGroup(
-          children: [
-            GlitchSettingsValueRow(
-              label: translations.serverSelection.shareRows.server,
-              child: Row(
-                spacing: tokens.metrics.spacingXs,
-                children: [
-                  Flexible(
-                    child: Text(
-                      serverDisplayName(server),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: tokens.colors.fg,
-                      ),
-                    ),
-                  ),
-                  ProtocolLine(
-                    protocol: server.protocol,
-                    rawLink: server.rawLink,
-                    transport: server.transport,
-                  ),
-                ],
-              ),
+        ShareServerRows(
+          server: server,
+          linkActions: [
+            GlitchButton.icon(
+              icon: tokens.icons.copy,
+              semanticLabel: translations.accessibility.copy,
+              confirmsCopy: true,
+              onPressed: () => Clipboard.setData(ClipboardData(text: link)),
             ),
-            GlitchSettingsValueRow(
-              label:
-                  isConfig
-                      ? translations.serverSelection.shareRows.config
-                      : translations.serverSelection.shareRows.link,
-              actions: [
-                GlitchButton.icon(
-                  icon: tokens.icons.copy,
-                  semanticLabel: translations.accessibility.copy,
-                  confirmsCopy: true,
-                  onPressed: () => Clipboard.setData(ClipboardData(text: link)),
-                ),
-                GlitchButton.icon(
-                  icon: tokens.icons.share,
-                  semanticLabel: translations.accessibility.share,
-                  onPressed: () => ref.read(textSharerProvider)(link),
-                ),
-              ],
-              child: Text(
-                link,
-                style: tokens.typography.codeS.copyWith(
-                  color: tokens.colors.fg,
-                ),
-              ),
+            GlitchButton.icon(
+              icon: tokens.icons.share,
+              semanticLabel: translations.accessibility.share,
+              onPressed: () => ref.read(textSharerProvider)(link),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The F19 block of a shared server: the server by name and protocol, and its
+/// link in full, with [linkActions] at the end of the link's label line.
+class ShareServerRows extends StatelessWidget {
+  const ShareServerRows({
+    required this.server,
+    this.linkActions = const [],
+    super.key,
+  });
+
+  final SavedServer server;
+  final List<Widget> linkActions;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final isConfig = isRawWireguardConfig(server.rawLink);
+
+    return GlitchSettingsGroup(
+      children: [
+        GlitchSettingsValueRow(
+          label: translations.serverSelection.shareRows.server,
+          child: Row(
+            spacing: tokens.metrics.spacingXs,
+            children: [
+              Flexible(
+                child: Text(
+                  serverDisplayName(server),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.bodyS.copyWith(
+                    color: tokens.colors.fg,
+                  ),
+                ),
+              ),
+              ProtocolLine(
+                protocol: server.protocol,
+                rawLink: server.rawLink,
+                transport: server.transport,
+              ),
+            ],
+          ),
+        ),
+        GlitchSettingsValueRow(
+          label:
+              isConfig
+                  ? translations.serverSelection.shareRows.config
+                  : translations.serverSelection.shareRows.link,
+          actions: linkActions,
+          child: Text(
+            sharedLinkOf(server),
+            style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
+          ),
         ),
       ],
     );
