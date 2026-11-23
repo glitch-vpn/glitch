@@ -256,7 +256,7 @@ void main() {
     expect(repository.added, [(1, RuleKind.domain, '.ru', RuleOutcome.direct)]);
   });
 
-  // This interaction test covers deletion and Undo beyond the routing goldens.
+  // The routing goldens show no toast, so the count in the removal toast and its Undo are only seen here.
   testWidgets('removing selected rules shows their count and offers Undo', (
     tester,
   ) async {
@@ -281,6 +281,26 @@ void main() {
       (1, RuleKind.domain, '.ru', RuleOutcome.direct),
       (1, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
     ]);
+  });
+
+  testWidgets('a delete the store refuses shows no removal toast', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    repository.failDeletes = true;
+
+    final ruleCheckboxes = find.descendant(
+      of: find.byType(RoutingRulesSection),
+      matching: find.byType(GlitchCheckbox),
+    );
+    await tester.tap(ruleCheckboxes.first);
+    await pumpFrames(tester);
+    await tester.tap(find.text(common.delete));
+    await pumpFrames(tester);
+
+    expect(repository.deleted, [1]);
+    expect(find.textContaining('removed'), findsNothing);
+    expect(find.text(common.undo), findsNothing);
   });
 
   group('the text view', () {

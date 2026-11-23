@@ -22,6 +22,7 @@ import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
@@ -68,6 +69,9 @@ class RecordingRuleRepository extends RuleRepository {
   final updated = <(int, RuleOutcome?)>[];
   final edited = <(int, RuleKind?, String?, RuleOutcome?)>[];
   final deleted = <int>[];
+
+  /// Makes every delete fail, as a store that refuses the write does.
+  bool failDeletes = false;
   final exported = <int>[];
   final created = <(String, int)>[];
   final copied = <(int, String)>[];
@@ -203,6 +207,7 @@ class RecordingRuleRepository extends RuleRepository {
   @override
   Future<Result<void, RepositoryFailure>> deleteRule(int ruleId) async {
     deleted.add(ruleId);
+    if (failDeletes) return const Err(StoreUnavailable(StoreUnwritable()));
     return const Ok(null);
   }
 
