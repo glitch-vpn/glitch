@@ -1205,3 +1205,24 @@ Done when: the frames are on the pages, each with its entry in `flow-T.js` sayin
 and where Back and the arrows lead. The report lists the decisions taken, and the questions for the
 person, each with its options and a recommendation.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Split tunnelling and a subscription's Details drawn, 2026-11-23
+
+designer, 0114fb59: TV60–TV65.
+- Split tunnelling (TV60–TV62) is a screen under Settings with two columns: «Hide system apps» (a
+  checkbox, on, not remembered) in the lead, and the apps in one block under the routing mode's list
+  title. Ticked apps come first, then by name, in an order fixed when the screen opens. OK ticks a row
+  and the row stays put. There is no rule type, since the TV is Standard only. The Reconnect toast
+  appears once, on leaving the screen.
+- Details (TV63–TV65) is a screen under Home titled with the provider's name.
+  - The lead holds the masked address and the server count, not focusable; the address has no show and
+    no copy.
+  - The main column starts with Update and Interval, then Routing profile and DNS, each one reading stop.
+  - There is no TLS fingerprint, as K35 leaves it off the TV.
+  - TV65 shows an update failure as TV16's line under Updates.
+- No new strings. TV16's and TV65's «Couldn't update — it will retry» breaks the rule against separator
+  glyphs.
+- The questions went to the person: search, the list's order, the address, the fingerprint, reading
+  stops.
+
+- Cost: designer (Opus), about 379k tokens, 71 tool calls, 15 minutes.
