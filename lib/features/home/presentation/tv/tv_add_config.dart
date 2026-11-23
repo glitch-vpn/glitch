@@ -193,7 +193,7 @@ class _TvAddWaysState extends State<_TvAddWays> {
       return unreadable((t) => t.configImport.malformedLink);
     }
 
-    final loaded = await _flow.load(text);
+    final loaded = await _flow.load(text, holdRoutingProfile: true);
     switch (loaded) {
       case LoadedText.reads:
         return GoOn(
@@ -211,9 +211,20 @@ class _TvAddWaysState extends State<_TvAddWays> {
                   : t.configImport.malformedLink,
         );
       case LoadedText.nothing:
-        // A routing link the routing import took: it asks for itself.
+        // A routing link: the import asks for itself, once TV19 still stands.
         _flow.input.clear();
-        return const LeaveScreen();
+        final profile = _flow.takeHeldRoutingProfile();
+        return profile == null
+            ? const LeaveScreen()
+            : GoOn(
+              go: () {
+                if (!context.mounted) return;
+                // TV19 goes back to TV18, and the import asks for itself.
+                unawaited(Navigator.of(context).maybePop());
+                _flow.onRoutingProfile?.call(profile);
+              },
+              discard: () {},
+            );
     }
   }
 

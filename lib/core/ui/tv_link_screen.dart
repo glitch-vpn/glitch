@@ -146,11 +146,10 @@ class _TvLinkScreenState<Outcome extends Object>
   }
 
   /// Nothing listens in the background: the code closes, and TV22 is what the
-  /// person finds on return.
+  /// person finds on return. An arrival still being read is dropped with it.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused &&
-        (_phase is _Listening || _phase is _Opening)) {
+    if (state == AppLifecycleState.paused && _phase is! _Closed) {
       _closeWith((t) => t.deviceLink.closed);
     }
   }

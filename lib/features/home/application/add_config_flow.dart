@@ -408,6 +408,9 @@ class AddConfigFlow extends ChangeNotifier {
   /// sends no notification.
   Future<LoadedText> _recognition = Future.value(LoadedText.nothing);
 
+  bool _holdRoutingProfile = false;
+  String? _heldRoutingProfile;
+
   /// Whether [load] is putting its text in the field, which is a paste whatever
   /// its length.
   bool _loading = false;
@@ -422,7 +425,12 @@ class AddConfigFlow extends ChangeNotifier {
   /// Puts [text], which arrived in one piece as a paste does, in the field and
   /// answers what the flow made of it. What an earlier text read as is dropped
   /// first, so the answer is this text's alone.
-  Future<LoadedText> load(String text) {
+  ///
+  /// With [holdRoutingProfile] a routing link is not handed to
+  /// [onRoutingProfile]: the profile waits in [takeHeldRoutingProfile] for a
+  /// caller that decides whether the import still opens.
+  Future<LoadedText> load(String text, {bool holdRoutingProfile = false}) {
+    _holdRoutingProfile = holdRoutingProfile;
     _dropRead();
     _fieldError = null;
     _readText = '';
@@ -432,8 +440,16 @@ class AddConfigFlow extends ChangeNotifier {
       input.text = text;
     } finally {
       _loading = false;
+      _holdRoutingProfile = false;
     }
     return _recognition;
+  }
+
+  /// The routing profile [load] held back, once, or null.
+  String? takeHeldRoutingProfile() {
+    final profile = _heldRoutingProfile;
+    _heldRoutingProfile = null;
+    return profile;
   }
 
   /// Says the field's text is not one the flow reads, for a file that could
@@ -451,6 +467,7 @@ class AddConfigFlow extends ChangeNotifier {
     int read, {
     required bool typed,
   }) async {
+    final holdRouting = _holdRoutingProfile;
     final link = await _readLink(text);
     // A newer edit, or a submit already under way, owns the answer.
     if (_disposed || read != _reads || _fetching || _added != null) {
@@ -458,7 +475,11 @@ class AddConfigFlow extends ChangeNotifier {
     }
 
     if (link case ImportedRoutingProfile(:final json) when !typed) {
-      onRoutingProfile?.call(json);
+      if (holdRouting) {
+        _heldRoutingProfile = json;
+      } else {
+        onRoutingProfile?.call(json);
+      }
       return LoadedText.nothing;
     }
 

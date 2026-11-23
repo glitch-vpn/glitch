@@ -258,6 +258,44 @@ void main() {
   });
 
   group('an arrival that is not a config to add', () {
+    for (final leave in ['Back', 'the app going to the background']) {
+      testWidgets('a routing link read after $leave starts no import', (
+        tester,
+      ) async {
+        await underAndroid(() async {
+          final gate = Completer<void>();
+          final receiver = FakeConfigReceiver();
+          await pumpTvAdd(
+            tester,
+            receiver: receiver,
+            reader: (text) async {
+              await gate.future;
+              return readLinkAtOnce(text);
+            },
+          );
+          await openReceive(tester);
+          await pumpFrames(tester);
+          receiver.latest.settle(Ok(receivedText(_routingLink)));
+          await pumpFrames(tester);
+
+          if (leave == 'Back') {
+            await pressBack(tester);
+          } else {
+            tester.binding.handleAppLifecycleStateChanged(
+              AppLifecycleState.paused,
+            );
+            tester.binding.handleAppLifecycleStateChanged(
+              AppLifecycleState.resumed,
+            );
+          }
+          gate.complete();
+          await pumpFrames(tester);
+
+          expect(routingProfilesHandedOn, isEmpty);
+        });
+      });
+    }
+
     testWidgets('a routing link returns to TV18 and the import asks itself', (
       tester,
     ) async {
