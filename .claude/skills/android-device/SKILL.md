@@ -32,6 +32,17 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   screenshot are for what it cannot see: the consent dialog, the installer, the shade, another app.
 - A screenshot: `adb exec-out screencap -p > shot.png`, into your scratch folder. A screenshot of a
   screen holding a config link or a key is never kept.
+- Animations off, as Flutter reads it (`MediaQuery.disableAnimations`): `settings put global
+  transition_animation_scale 0`, and back to 1.0 after. Flutter's Android side reads that setting, not
+  `animator_duration_scale`, which leaves a Flutter animation running (the stick, 2026-11-23).
+- A remote key held down, with Android's own repeats: `input keyevent --longpress` holds too briefly
+  to reach them. Android's `hid` tool registers a virtual remote from a JSON command file pushed to
+  `/data/local/tmp` and run with `adb shell hid <file>`, one command per line:
+  `{"id":1,"command":"register","name":"QA remote","vid":4660,"pid":22137,"descriptor":[5,12,9,1,161,1,21,0,38,255,3,25,0,42,255,3,117,16,149,1,129,0,192]}`,
+  `{"id":1,"command":"delay","duration":2000}`, then `{"id":1,"command":"report","report":[65,0]}`
+  (consumer usage 0x41, the D-pad's centre), a `delay` as long as the hold, and
+  `{"id":1,"command":"report","report":[0,0]}`. A keyboard's Select usage arrives as an unknown key,
+  and `sendevent` is refused by SELinux. The device goes when the tool exits.
 
 ## The tunnel
 

@@ -17,3 +17,10 @@ An idle Home costs next to nothing on the stick: nothing animates or polls while
 ## Notes
 
 Not re-checked on the current build (the marquee and the overlay came after). Measure with `top` or `dumpsys cpuinfo` on an idle Home for a few minutes, on the debug and on a release build; then find what runs (an animation that never stops, a ticker, a poll). B-0361 records the mascot's cost in a light theme.
+
+2026-11-23, measured on the stick (debug build of oss bc8e7fd2, idle Home, 60 s each, the app's CPU time
+from `/proc/<pid>/stat`): a long name running 74 % of one core, the ring on a row whose name fits 68 %,
+animations off (`transition_animation_scale 0`) 69 %; the whole system about 27 % of four cores, of it
+surfaceflinger about 14 %. The running name adds about 6 points. The GLITCH logo changes in every frame
+even with animations off, so something redraws all the time (read off the frames, not profiled). A
+release build is still to measure.

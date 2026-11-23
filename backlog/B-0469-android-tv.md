@@ -1279,3 +1279,23 @@ Not walked on the stick yet.
   - fullstack (Sonnet), the fix round in a fresh agent, about 323k, 143 calls, 33 minutes;
   - domain-reviewer (Opus, high), the verify pass, about 164k, 58 calls, 9 minutes, nothing blocking;
   - fullstack (Sonnet), the last finding (the menu closing on a ping), about 94k, 20 calls, 3 minutes.
+
+## Slices 12 and 13 walked, 2026-11-23
+
+qa, oss bc8e7fd2 on the stick, with a made-up own server (deleted after). Passed:
+- a long OK opens the menu at the row on Rename; OK held 3 s through a virtual remote (about 50 repeats)
+  opens nothing more;
+- a short OK chooses; the Menu key opens the menu; Back closes it onto the row;
+- Rename through the overlay, Save writes and Back keeps;
+- TV58 with the code, the link and the line, Back to the row;
+- Delete: Cancel and Back keep it; Delete removes it with no toast, the ring to the row above (the row
+  was last);
+- a long own name runs, reaches its end, returns and repeats, and stops on leaving;
+- with `transition_animation_scale 0` nothing runs.
+
+Not walked: a tile's or the open head's long name (no subscription with a long name on the stick).
+Found: an open menu or delete dialog keeps the lifted row's name running, though the D-pad is in the
+menu; K32 runs a name only while the D-pad stands on it, so it goes into slice 14. The card's
+`animator_duration_scale` does not stop a Flutter animation; the `android-device` skill now says which
+setting does, and how to hold a remote key.
+- Cost: qa (Opus, medium), about 221k tokens, 136 tool calls, 26 minutes.
