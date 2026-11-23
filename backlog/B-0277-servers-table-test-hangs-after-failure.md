@@ -25,3 +25,8 @@ pushes the menu off the frame each report one failure and the file finishes in s
 B-0201 likely came from that branch's own code mid-change (a real timer or a layout exception), not
 from the test file. If it returns: keep the first failure's message and a thread dump of the hung run.
 The head-and-line test builds two `AppDatabase`s, so drift warns about it on every run.
+
+2026-11-23: not reproduced. Another agent's branch (`b-0277-servers-table-test-hang`, a teardown that pumps
+a failed test's tree and a `closeStreamsSynchronously` option on `AppDatabase`) was reviewed and not
+merged: with `expect(1, 2)` after the details tap in «opens the details of a subscription from its menu»,
+one failure is reported, the file takes 13 s and the next test passes, with or without the branch.
