@@ -431,6 +431,9 @@ class Translations$addConfig$en {
 	/// en: 'Add configuration'
 	String get title => 'Add configuration';
 
+	/// en: 'Add configuration'
+	String get titleShort => 'Add configuration';
+
 	/// en: 'Add'
 	String get submit => 'Add';
 
@@ -3495,6 +3498,7 @@ extension on Translations {
 			'home.status.notConnected' => 'Not connected',
 			'home.status.collecting' => 'Collecting information',
 			'addConfig.title' => 'Add configuration',
+			'addConfig.titleShort' => 'Add configuration',
 			'addConfig.submit' => 'Add',
 			'addConfig.added' => ({required Object count}) => '${count} added',
 			'addConfig.duplicates' => ({required Object count}) => '${count} already in the group',
@@ -3904,9 +3908,9 @@ extension on Translations {
 			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
-			'routingLink.refused.resolvers' => 'DNS server list refused',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',
 			'diagnostics.title' => 'Diagnostics',

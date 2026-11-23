@@ -274,6 +274,7 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Добавление конфигурации';
+	@override String get titleShort => 'Добавление';
 	@override String get submit => 'Добавить';
 	@override String added({required Object count}) => 'Добавлено: ${count}';
 	@override String duplicates({required Object count}) => 'Уже в группе: ${count}';
@@ -2163,6 +2164,7 @@ extension on TranslationsRu {
 			'home.status.notConnected' => 'Не подключено',
 			'home.status.collecting' => 'Сбор информации',
 			'addConfig.title' => 'Добавление конфигурации',
+			'addConfig.titleShort' => 'Добавление',
 			'addConfig.submit' => 'Добавить',
 			'addConfig.added' => ({required Object count}) => 'Добавлено: ${count}',
 			'addConfig.duplicates' => ({required Object count}) => 'Уже в группе: ${count}',
@@ -2572,9 +2574,9 @@ extension on TranslationsRu {
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
-			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			'routingLink.refused.profile' => 'Профиль отклонён',
 			'diagnostics.title' => 'Диагностика',

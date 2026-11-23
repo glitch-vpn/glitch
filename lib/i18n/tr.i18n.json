@@ -146,6 +146,7 @@
   },
   "addConfig": {
     "title": "Yapılandırma ekle",
+    "titleShort": "Yapılandırma ekle",
     "submit": "Ekle",
     "added": "$count eklendi",
     "duplicates": "$count zaten grupta",

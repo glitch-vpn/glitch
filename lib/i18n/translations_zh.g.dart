@@ -270,6 +270,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => '添加配置';
+	@override String get titleShort => '添加配置';
 	@override String get submit => '添加';
 	@override String added({required Object count}) => '已添加 ${count} 个';
 	@override String duplicates({required Object count}) => '已在分组中 ${count} 个';
@@ -2091,6 +2092,7 @@ extension on TranslationsZh {
 			'home.status.notConnected' => '未连接',
 			'home.status.collecting' => '正在收集信息',
 			'addConfig.title' => '添加配置',
+			'addConfig.titleShort' => '添加配置',
 			'addConfig.submit' => '添加',
 			'addConfig.added' => ({required Object count}) => '已添加 ${count} 个',
 			'addConfig.duplicates' => ({required Object count}) => '已在分组中 ${count} 个',
@@ -2500,9 +2502,9 @@ extension on TranslationsZh {
 			'routingImport.nameTaken' => '已存在同名分组',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
-			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',
 			'diagnostics.title' => '诊断',

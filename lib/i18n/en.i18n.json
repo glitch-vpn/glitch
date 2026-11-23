@@ -148,6 +148,7 @@
   },
   "addConfig": {
     "title": "Add configuration",
+    "titleShort": "Add configuration",
     "submit": "Add",
     "added": "$count added",
     "duplicates": "$count already in the group",

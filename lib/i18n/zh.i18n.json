@@ -146,6 +146,7 @@
   },
   "addConfig": {
     "title": "添加配置",
+    "titleShort": "添加配置",
     "submit": "添加",
     "added": "已添加 $count 个",
     "duplicates": "已在分组中 $count 个",

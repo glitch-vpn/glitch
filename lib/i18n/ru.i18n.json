@@ -154,6 +154,7 @@
   },
   "addConfig": {
     "title": "Добавление конфигурации",
+    "titleShort": "Добавление",
     "submit": "Добавить",
     "added": "Добавлено: $count",
     "duplicates": "Уже в группе: $count",

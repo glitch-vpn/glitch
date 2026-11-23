@@ -271,6 +271,7 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Konfiguration hinzufügen';
+	@override String get titleShort => 'Hinzufügen';
 	@override String get submit => 'Hinzufügen';
 	@override String added({required Object count}) => '${count} hinzugefügt';
 	@override String duplicates({required Object count}) => '${count} bereits in der Gruppe';
@@ -2109,6 +2110,7 @@ extension on TranslationsDe {
 			'home.status.notConnected' => 'Nicht verbunden',
 			'home.status.collecting' => 'Informationen werden gesammelt',
 			'addConfig.title' => 'Konfiguration hinzufügen',
+			'addConfig.titleShort' => 'Hinzufügen',
 			'addConfig.submit' => 'Hinzufügen',
 			'addConfig.added' => ({required Object count}) => '${count} hinzugefügt',
 			'addConfig.duplicates' => ({required Object count}) => '${count} bereits in der Gruppe',
@@ -2518,9 +2520,9 @@ extension on TranslationsDe {
 			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
 			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
-			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
 			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
 			'routingLink.refused.profile' => 'Profil abgelehnt',
 			'diagnostics.title' => 'Diagnose',

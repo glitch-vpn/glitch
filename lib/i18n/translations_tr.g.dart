@@ -270,6 +270,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Yapılandırma ekle';
+	@override String get titleShort => 'Yapılandırma ekle';
 	@override String get submit => 'Ekle';
 	@override String added({required Object count}) => '${count} eklendi';
 	@override String duplicates({required Object count}) => '${count} zaten grupta';
@@ -2092,6 +2093,7 @@ extension on TranslationsTr {
 			'home.status.notConnected' => 'Bağlı değil',
 			'home.status.collecting' => 'Bilgi toplanıyor',
 			'addConfig.title' => 'Yapılandırma ekle',
+			'addConfig.titleShort' => 'Yapılandırma ekle',
 			'addConfig.submit' => 'Ekle',
 			'addConfig.added' => ({required Object count}) => '${count} eklendi',
 			'addConfig.duplicates' => ({required Object count}) => '${count} zaten grupta',
@@ -2501,9 +2503,9 @@ extension on TranslationsTr {
 			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
-			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			'routingLink.refused.profile' => 'Profil reddedildi',
 			'diagnostics.title' => 'Tanılama',

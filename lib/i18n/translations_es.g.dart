@@ -271,6 +271,7 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 
 	// Translations
 	@override String get title => 'Añadir configuración';
+	@override String get titleShort => 'Añadir configuración';
 	@override String get submit => 'Añadir';
 	@override String added({required Object count}) => '${count} añadidos';
 	@override String duplicates({required Object count}) => '${count} ya en el grupo';
@@ -2109,6 +2110,7 @@ extension on TranslationsEs {
 			'home.status.notConnected' => 'No conectado',
 			'home.status.collecting' => 'Recopilando información',
 			'addConfig.title' => 'Añadir configuración',
+			'addConfig.titleShort' => 'Añadir configuración',
 			'addConfig.submit' => 'Añadir',
 			'addConfig.added' => ({required Object count}) => '${count} añadidos',
 			'addConfig.duplicates' => ({required Object count}) => '${count} ya en el grupo',
@@ -2518,9 +2520,9 @@ extension on TranslationsEs {
 			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla envía tráfico fuera de la VPN', other: '${n} reglas envían tráfico fuera de la VPN', ), 
 			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
-			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
 			'routingLink.refused.profile' => 'Perfil rechazado',
 			'diagnostics.title' => 'Diagnóstico',

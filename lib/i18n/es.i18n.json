@@ -148,6 +148,7 @@
   },
   "addConfig": {
     "title": "Añadir configuración",
+    "titleShort": "Añadir configuración",
     "submit": "Añadir",
     "added": "$count añadidos",
     "duplicates": "$count ya en el grupo",
