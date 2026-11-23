@@ -145,13 +145,14 @@ components and the containers, and this file does not repeat them.
   The layer swallows the key repeats of OK (Android sends them from 500 ms on) on every screen, so a press held
   past the one that moved the focus never activates what it landed on.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
-  (`TvSettingsSections`: Interface, Routing, Announcements while a provider has a subscription, About), and
+  (`TvSettingsSections`: Interface, Connection, Routing, Announcements while a provider has a subscription, About), and
   `body`, the section's rows (`TvSettingsMain`, inside `TvSettingsScreen`, which `HomeShell` chooses on the television). The shown
   section is `shownTvSettingsSectionProvider`, set by a section's focus arriving, so ↑↓ in the lead turn the
   rows at once. A page and its shell talk through `TvPageScope`: the lead registers `leadEntry`, the node ↓ and OK
   in the navigation enter and Back from the body returns to, and the body's first control is read when → is
   pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home
-  (`_TvPageState._back`). The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
+  (`_TvPageState._back`). A setting with a list of values (Language, TLS fingerprint) opens `TvChoiceListScreen`, which
+  fades a list longer than the column and keeps a reached row above the fade. The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
   focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup.unclipped` does not clip), the controls inside
   drawn for the eye and excluded from focus. A text field in a list is a stop the D-pad passes without raising the
   keyboard, and a field a remote types is never typed in its row: OK opens K34's overlay

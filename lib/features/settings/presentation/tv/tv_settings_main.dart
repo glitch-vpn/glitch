@@ -14,13 +14,14 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/repositories/settings_repository.dart';
+import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../../application/tv_settings_section.dart';
 import '../announcement_switches_section.dart';
 import '../settings_controls.dart';
 import 'tv_about_section.dart';
-import 'tv_language_screen.dart';
+import 'tv_choice_list_screen.dart';
 import 'tv_routing_section.dart';
 
 /// K35's section in the main column, as the F19 blocks every other shell draws,
@@ -96,6 +97,9 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
           padding: EdgeInsets.all(room),
           child: switch (section) {
             TvSettingsSection.interface => _InterfaceSection(
+              preferences: widget.preferences,
+            ),
+            TvSettingsSection.connection => _ConnectionSection(
               preferences: widget.preferences,
             ),
             TvSettingsSection.routing => const TvRoutingSection(),
@@ -180,6 +184,40 @@ class _InterfaceSectionState extends ConsumerState<_InterfaceSection> {
             child: ThemePicker(selected: widget.preferences.themeVariant),
           ),
           onKeyEvent: _walkThemes,
+        ),
+      ],
+    );
+  }
+}
+
+/// TLS fingerprint, which opens its own screen with the names. The connection
+/// mode and Proxy join it once the mode is a setting.
+class _ConnectionSection extends StatelessWidget {
+  const _ConnectionSection({required this.preferences});
+
+  final AppPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final t = context.t;
+    final value = tlsFingerprintInForce(
+      preferences.engineMode,
+      preferences.tlsFingerprint,
+    );
+
+    return GlitchSettingsGroup.unclipped(
+      children: [
+        TvSettingsRow(
+          icon: tokens.icons.shieldLock,
+          label: t.settings.tlsFingerprint.title,
+          value: value ?? t.settings.tlsFingerprint.fromServer,
+          trail: GlitchRowTrail.link,
+          onSelect:
+              () => pushTvScreen<void>(
+                context,
+                (_) => const TvTlsFingerprintScreen(),
+              ),
         ),
       ],
     );

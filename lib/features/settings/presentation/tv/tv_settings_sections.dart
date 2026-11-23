@@ -142,6 +142,10 @@ class _SectionRow extends StatelessWidget {
         tokens.icons.interfaceSection,
         labels.interfaceSection,
       ),
+      TvSettingsSection.connection => (
+        tokens.icons.globe,
+        labels.tab.connection,
+      ),
       TvSettingsSection.routing => (tokens.icons.routing, labels.routing.title),
       TvSettingsSection.announcements => (
         tokens.icons.notifications,

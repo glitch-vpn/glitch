@@ -10,13 +10,14 @@ part 'tv_settings_section.g.dart';
 
 /// The sections of K35's Settings on a television, in the order the lead
 /// column lists them.
-enum TvSettingsSection { interface, routing, announcements, about }
+enum TvSettingsSection { interface, connection, routing, announcements, about }
 
 /// The sections that have something to show: Announcements has a row for each
 /// provider with a subscription and no section without one (K30).
 @riverpod
 List<TvSettingsSection> tvSettingsSections(Ref ref) => [
   TvSettingsSection.interface,
+  TvSettingsSection.connection,
   TvSettingsSection.routing,
   if (ref.watch(announcementSwitchesProvider).isNotEmpty)
     TvSettingsSection.announcements,
