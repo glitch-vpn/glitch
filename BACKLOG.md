@@ -78,7 +78,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0506](backlog/B-0506-plugin-stops-foreign-hotspot.md) `vpn` The plugin's hotspot stop turns off a Mobile hotspot it did not start
 - [B-0505](backlog/B-0505-core-tests-flaky-under-load.md) `vpn` Core tests fail when several compositions run at once
 - [B-0490](backlog/B-0490-mihomo-windows-local-ipv6-strict-route.md) `vpn` On Windows, native mihomo on a host without global IPv6 blocks local IPv6
-- [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
 - [B-0493](backlog/B-0493-sing-tun-fork-mips-test-panics.md) `vpn` A test of the sing-tun fork panics on every base
 - [B-0494](backlog/B-0494-core-smoke-fails-single-engine.md) `vpn` The core's smoke suite fails when one engine is built out
 - [B-0495](backlog/B-0495-linkrelay-close-test-flaky.md) `vpn` The link relay's close test fails one run in three
@@ -129,6 +128,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
 - [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
 - [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
