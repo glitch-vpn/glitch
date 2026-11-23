@@ -338,6 +338,7 @@ class HomeController extends _$HomeController {
   /// session carries.
   Future<Result<void, ConnectFailure>> _reconnect() async {
     _moves++;
+    ref.read(sessionMoveProvider.notifier).begin();
     try {
       await ref.read(vpnServiceProvider).disconnect();
       final selection = state.selection;
@@ -345,6 +346,7 @@ class HomeController extends _$HomeController {
       return await _startTunnel(selection);
     } finally {
       _moves--;
+      if (_moves == 0) ref.read(sessionMoveProvider.notifier).end();
     }
   }
 
@@ -825,6 +827,7 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> disconnect() async {
+    ref.read(sessionMoveProvider.notifier).end();
     await ref.read(vpnServiceProvider).disconnect();
     ref.read(activeConnectionProvider).ended();
   }

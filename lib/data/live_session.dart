@@ -145,12 +145,29 @@ class ExternalAddressesController extends _$ExternalAddressesController {
   }
 }
 
+/// Whether the app is moving the tunnel onto another session: the old one is
+/// dropped and the new one not yet started. The core reports the drop in
+/// between, which is no ending the user asked for.
+@Riverpod(keepAlive: true)
+class SessionMove extends _$SessionMove {
+  @override
+  bool build() => false;
+
+  void begin() => state = true;
+
+  void end() => state = false;
+}
+
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
   final status = ref.watch(reportedStatusProvider)?.status;
+  final moving = ref.watch(sessionMoveProvider);
   return switch (status) {
     VpnStatus.connected => ConnectionPhase.connected,
     VpnStatus.connecting => ConnectionPhase.connecting,
+    VpnStatus.disconnecting ||
+    VpnStatus.disconnected ||
+    null when moving => ConnectionPhase.connecting,
     VpnStatus.disconnecting => ConnectionPhase.disconnecting,
     VpnStatus.error => ConnectionPhase.error,
     VpnStatus.disconnected || null => ConnectionPhase.disconnected,

@@ -32,7 +32,12 @@ class FakeVpnService extends VpnService {
   FakeVpnService({this.engines = const {VpnEngine.xray}, this.failure});
 
   final Set<VpnEngine> engines;
-  final ConnectFailure? failure;
+  ConnectFailure? failure;
+
+  /// When set, a stop and a start report their steps through the status
+  /// stream as the core does: disconnecting then disconnected, connecting then
+  /// connected or error.
+  bool reportsSteps = false;
 
   /// What the core would report about the live pool. Null is what the real one
   /// answers before the first report of a session lands.
@@ -120,6 +125,7 @@ class FakeVpnService extends VpnService {
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
   }) async {
+    if (reportsSteps) await _step(VpnStatus.connecting);
     connected = servers;
     xrayStrategy = xrayBalancerStrategy;
     mihomoStrategy = mihomoBalancerStrategy;
@@ -130,12 +136,26 @@ class FakeVpnService extends VpnService {
     this.geoAssetsDir = geoAssetsDir;
     this.geoRuleIdsWithoutFile = geoRuleIdsWithoutFile;
     final refused = failure;
+    if (reportsSteps) {
+      await _step(refused == null ? VpnStatus.connected : VpnStatus.error);
+    }
     return refused == null ? const Ok(null) : Err(refused);
+  }
+
+  /// One report with a turn of the event loop after it, as the core's own
+  /// reports arrive apart rather than in one microtask.
+  Future<void> _step(VpnStatus status) async {
+    emit(status);
+    await Future<void>.delayed(Duration.zero);
   }
 
   @override
   Future<void> disconnect() async {
     disconnects++;
+    if (reportsSteps) {
+      await _step(VpnStatus.disconnecting);
+      await _step(VpnStatus.disconnected);
+    }
   }
 
   final _logs = StreamController<VpnLog>.broadcast();

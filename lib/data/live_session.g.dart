@@ -386,6 +386,71 @@ abstract class _$ExternalAddressesController
   }
 }
 
+/// Whether the app is moving the tunnel onto another session: the old one is
+/// dropped and the new one not yet started. The core reports the drop in
+/// between, which is no ending the user asked for.
+
+@ProviderFor(SessionMove)
+final sessionMoveProvider = SessionMoveProvider._();
+
+/// Whether the app is moving the tunnel onto another session: the old one is
+/// dropped and the new one not yet started. The core reports the drop in
+/// between, which is no ending the user asked for.
+final class SessionMoveProvider extends $NotifierProvider<SessionMove, bool> {
+  /// Whether the app is moving the tunnel onto another session: the old one is
+  /// dropped and the new one not yet started. The core reports the drop in
+  /// between, which is no ending the user asked for.
+  SessionMoveProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionMoveProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sessionMoveHash();
+
+  @$internal
+  @override
+  SessionMove create() => SessionMove();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$sessionMoveHash() => r'b3d850a4abff8a1ebb61418b72e7fdc24e02c92b';
+
+/// Whether the app is moving the tunnel onto another session: the old one is
+/// dropped and the new one not yet started. The core reports the drop in
+/// between, which is no ending the user asked for.
+
+abstract class _$SessionMove extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(connectionPhase)
 final connectionPhaseProvider = ConnectionPhaseProvider._();
 
@@ -426,4 +491,4 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'0b12fc20cdbdc3d8e20781fcbaee0107a643f1f1';
+String _$connectionPhaseHash() => r'15c9c0a5182af3e5929a69fd9b14badfd05a9131';
