@@ -171,17 +171,41 @@ void main() {
       expect((shorts, longs), (0, 1));
     });
 
-    testWidgets('a release that began elsewhere chooses nothing', (
-      tester,
-    ) async {
+    testWidgets('a release of an OK pressed before the focus came chooses '
+        'nothing', (tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
       await pumpElement(tester);
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-      // The focus came with OK already down: nothing began here.
-      press.cancel();
       await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
 
       expect((shorts, longs), (0, 0));
+    });
+
+    testWidgets('an element with no long action chooses on the release however '
+        'long OK was held, and takes no Menu key', (tester) async {
+      final press = TvLongPress();
+      addTearDown(press.cancel);
+      var shorts = 0;
+      await tester.pumpWidget(
+        Focus(
+          autofocus: true,
+          onKeyEvent:
+              (_, event) => press.handle(event, onShort: () => shorts++),
+          child: const SizedBox(),
+        ),
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+      await tester.pump(kLongPressTimeout * 2);
+      expect(shorts, 0);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+      expect(shorts, 1);
+
+      expect(
+        press.handle(_down(tvMenuKey), onShort: () {}),
+        KeyEventResult.ignored,
+      );
     });
 
     testWidgets('the Menu key opens at once, and the next short OK still '

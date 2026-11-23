@@ -46,29 +46,33 @@ bool isTvSelect(KeyEvent event) =>
 /// `contextMenu`, by `kAndroidToLogicalKey`.
 const tvMenuKey = LogicalKeyboardKey.contextMenu;
 
-/// Reads OK as a short press or a long one, for an element that opens its
-/// options on a long OK and chooses on a short one. A short OK acts on the
-/// release, since a long one cannot be told from it going down; a long OK fires
-/// once OK has been held for the long-press timeout, and the release that ends
-/// it does nothing. The Menu key is a long OK at once.
+/// Reads OK as a short press or a long one, as Android's views read the D-pad
+/// centre: an element chooses on the release, since a long OK cannot be told
+/// from it going down; where it has a long action, that fires once OK has been
+/// held for the long-press timeout and the release that ends it chooses
+/// nothing. The Menu key is a long OK at once. An element with no long action
+/// chooses on the release however long OK was held.
 ///
-/// One instance serves every element of a page: it holds the press in flight.
+/// One instance serves every element of a page: it holds the press in flight,
+/// so the page [cancel]s it when the focus moves, and the release that follows
+/// chooses nothing.
 class TvLongPress {
   Timer? _timer;
   LogicalKeyboardKey? _held;
   bool _fired = false;
 
   /// What [event] did, as the element's key handler answers it; other keys are
-  /// ignored. A release that did not begin on this element's press is taken
-  /// and does nothing, so a focus that arrived with OK already down never
-  /// chooses.
+  /// ignored. A release with no press in flight is taken and does nothing, so
+  /// a focus that arrived with OK already down never chooses. [onLong] is null
+  /// for an element with no long action, which ignores the Menu key.
   KeyEventResult handle(
     KeyEvent event, {
     required VoidCallback onShort,
-    required VoidCallback onLong,
+    VoidCallback? onLong,
   }) {
     final key = event.logicalKey;
     if (key == tvMenuKey) {
+      if (onLong == null) return KeyEventResult.ignored;
       if (event is KeyDownEvent) {
         cancel();
         onLong();
@@ -81,15 +85,17 @@ class TvLongPress {
       case KeyDownEvent():
         cancel();
         _held = key;
-        _timer = Timer(kLongPressTimeout, () {
-          _timer = null;
-          _fired = true;
-          onLong();
-        });
+        if (onLong != null) {
+          _timer = Timer(kLongPressTimeout, () {
+            _timer = null;
+            _fired = true;
+            onLong();
+          });
+        }
       case KeyUpEvent() when _held == key:
-        final long = _fired;
+        final wasLong = _fired;
         cancel();
-        if (!long) onShort();
+        if (!wasLong) onShort();
       case KeyUpEvent() || KeyRepeatEvent():
         break;
     }
@@ -103,6 +109,40 @@ class TvLongPress {
     _held = null;
     _fired = false;
   }
+}
+
+/// ↑ and ↓ scroll [scroll], the block the D-pad holds, by half its height; ↑
+/// at its top is not taken, so it goes on to the way back. Any other key is
+/// ignored.
+KeyEventResult tvScrollOnArrows(
+  BuildContext context,
+  ScrollController scroll,
+  KeyEvent event,
+) {
+  final direction = tvDirectionOf(event);
+  if (direction != TvDirection.up && direction != TvDirection.down) {
+    return KeyEventResult.ignored;
+  }
+  if (!scroll.hasClients) return KeyEventResult.ignored;
+  final position = scroll.position;
+  final up = direction == TvDirection.up;
+  if (up && position.pixels <= position.minScrollExtent) {
+    return KeyEventResult.ignored;
+  }
+  final step = position.viewportDimension / 2;
+  final target = (position.pixels + (up ? -step : step)).clamp(
+    position.minScrollExtent,
+    position.maxScrollExtent,
+  );
+  scroll.animateTo(
+    target,
+    duration:
+        MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : TvLayout.focusScroll,
+    curve: TvLayout.focusScrollCurve,
+  );
+  return KeyEventResult.handled;
 }
 
 /// Hands the keys that reach [child] to [onKeyEvent] and takes no focus of its

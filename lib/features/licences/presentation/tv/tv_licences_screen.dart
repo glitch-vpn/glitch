@@ -209,34 +209,6 @@ class _LicenceTextBlockState extends State<_LicenceTextBlock> {
     super.dispose();
   }
 
-  KeyEventResult _onKeyEvent(KeyEvent event) {
-    final direction = tvDirectionOf(event);
-    if (direction != TvDirection.up && direction != TvDirection.down) {
-      return KeyEventResult.ignored;
-    }
-    if (!_scroll.hasClients) return KeyEventResult.ignored;
-    final position = _scroll.position;
-    final up = direction == TvDirection.up;
-    // At the top ↑ is not taken, so it goes on to the way back.
-    if (up && position.pixels <= position.minScrollExtent) {
-      return KeyEventResult.ignored;
-    }
-    final step = position.viewportDimension / 2;
-    final target = (position.pixels + (up ? -step : step)).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    _scroll.animateTo(
-      target,
-      duration:
-          MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : TvLayout.focusScroll,
-      curve: TvLayout.focusScrollCurve,
-    );
-    return KeyEventResult.handled;
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -247,7 +219,7 @@ class _LicenceTextBlockState extends State<_LicenceTextBlock> {
       label: widget.item.displayName(context.t),
       radius: radius,
       autofocus: true,
-      onKeyEvent: _onKeyEvent,
+      onKeyEvent: (event) => tvScrollOnArrows(context, _scroll, event),
       builder:
           (context, focused) => DecoratedBox(
             decoration: BoxDecoration(
