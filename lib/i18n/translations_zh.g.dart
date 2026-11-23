@@ -282,6 +282,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get addedTitle => '订阅已添加';
 	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
 	@override String get tvReceiveFromPhone => '从手机或电脑接收';
+	@override String get tvReceiveTitle => '从其他设备接收';
 	@override String get tvTypeLink => '输入链接';
 	@override String get tvImportFromFile => '从文件导入';
 	@override String get tvFileUnreadable => '无法读取该文件';
@@ -2104,6 +2105,7 @@ extension on TranslationsZh {
 			'addConfig.addedTitle' => '订阅已添加',
 			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
 			'addConfig.tvReceiveFromPhone' => '从手机或电脑接收',
+			'addConfig.tvReceiveTitle' => '从其他设备接收',
 			'addConfig.tvTypeLink' => '输入链接',
 			'addConfig.tvImportFromFile' => '从文件导入',
 			'addConfig.tvFileUnreadable' => '无法读取该文件',
@@ -2501,9 +2503,9 @@ extension on TranslationsZh {
 			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
 			'routingImport.nameTaken' => '已存在同名分组',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
-			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',

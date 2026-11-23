@@ -160,6 +160,7 @@
     "addedTitle": "Subscription added",
     "fieldPlaceholder": "Paste config or subscription link",
     "tvReceiveFromPhone": "Receive from phone or computer",
+    "tvReceiveTitle": "Receive from another device",
     "tvTypeLink": "Type a link",
     "tvImportFromFile": "Import from file",
     "tvFileUnreadable": "This file could not be read",

@@ -166,6 +166,7 @@
     "addedTitle": "Подписка добавлена",
     "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",
     "tvReceiveFromPhone": "Получить с телефона или компьютера",
+    "tvReceiveTitle": "Получить с другого устройства",
     "tvTypeLink": "Ввести ссылку",
     "tvImportFromFile": "Импорт из файла",
     "tvFileUnreadable": "Не удалось прочитать файл",

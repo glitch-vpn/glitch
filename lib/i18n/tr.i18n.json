@@ -158,6 +158,7 @@
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",
     "tvReceiveFromPhone": "Telefondan veya bilgisayardan al",
+    "tvReceiveTitle": "Başka bir cihazdan al",
     "tvTypeLink": "Bağlantı yaz",
     "tvImportFromFile": "Dosyadan içe aktar",
     "tvFileUnreadable": "Dosya okunamadı",

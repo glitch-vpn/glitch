@@ -283,6 +283,7 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String get addedTitle => 'Suscripción añadida';
 	@override String get fieldPlaceholder => 'Pega una configuración o un enlace de suscripción';
 	@override String get tvReceiveFromPhone => 'Recibir desde teléfono u ordenador';
+	@override String get tvReceiveTitle => 'Recibir desde otro dispositivo';
 	@override String get tvTypeLink => 'Escribir un enlace';
 	@override String get tvImportFromFile => 'Importar desde archivo';
 	@override String get tvFileUnreadable => 'No se pudo leer el archivo';
@@ -2122,6 +2123,7 @@ extension on TranslationsEs {
 			'addConfig.addedTitle' => 'Suscripción añadida',
 			'addConfig.fieldPlaceholder' => 'Pega una configuración o un enlace de suscripción',
 			'addConfig.tvReceiveFromPhone' => 'Recibir desde teléfono u ordenador',
+			'addConfig.tvReceiveTitle' => 'Recibir desde otro dispositivo',
 			'addConfig.tvTypeLink' => 'Escribir un enlace',
 			'addConfig.tvImportFromFile' => 'Importar desde archivo',
 			'addConfig.tvFileUnreadable' => 'No se pudo leer el archivo',
@@ -2519,9 +2521,9 @@ extension on TranslationsEs {
 			'routingImport.dnsBypassVpn' => 'DNS que omite la VPN',
 			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla envía tráfico fuera de la VPN', other: '${n} reglas envían tráfico fuera de la VPN', ), 
-			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
 			'routingLink.refused.profile' => 'Perfil rechazado',

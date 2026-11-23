@@ -160,6 +160,7 @@
     "addedTitle": "Suscripción añadida",
     "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",
     "tvReceiveFromPhone": "Recibir desde teléfono u ordenador",
+    "tvReceiveTitle": "Recibir desde otro dispositivo",
     "tvTypeLink": "Escribir un enlace",
     "tvImportFromFile": "Importar desde archivo",
     "tvFileUnreadable": "No se pudo leer el archivo",

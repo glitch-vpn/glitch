@@ -158,6 +158,7 @@
     "addedTitle": "订阅已添加",
     "fieldPlaceholder": "粘贴配置或订阅链接",
     "tvReceiveFromPhone": "从手机或电脑接收",
+    "tvReceiveTitle": "从其他设备接收",
     "tvTypeLink": "输入链接",
     "tvImportFromFile": "从文件导入",
     "tvFileUnreadable": "无法读取该文件",

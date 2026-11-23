@@ -467,6 +467,9 @@ class Translations$addConfig$en {
 	/// en: 'Receive from phone or computer'
 	String get tvReceiveFromPhone => 'Receive from phone or computer';
 
+	/// en: 'Receive from another device'
+	String get tvReceiveTitle => 'Receive from another device';
+
 	/// en: 'Type a link'
 	String get tvTypeLink => 'Type a link';
 
@@ -3510,6 +3513,7 @@ extension on Translations {
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
 			'addConfig.tvReceiveFromPhone' => 'Receive from phone or computer',
+			'addConfig.tvReceiveTitle' => 'Receive from another device',
 			'addConfig.tvTypeLink' => 'Type a link',
 			'addConfig.tvImportFromFile' => 'Import from file',
 			'addConfig.tvFileUnreadable' => 'This file could not be read',
@@ -3907,9 +3911,9 @@ extension on Translations {
 			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
 			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
-			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',
