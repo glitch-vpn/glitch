@@ -51,9 +51,10 @@ function FingerprintDesktopRow({ value = FROM_SERVER, state = 'calm', engine = '
 }
 
 // The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet
-// of the names, as Language does — the list is too long to open in place.
-function FingerprintRow({ value = FROM_SERVER, state }) {
-  return <SettingsGroupRow icon={TLS_FINGERPRINT.icon} label={TLS_FINGERPRINT.label} value={value} trail="link" state={state} />;
+// of the names, as Language does — the list is too long to open in place. The TV draws the same row at its
+// `density` and opens the names as a screen (K35).
+function FingerprintRow({ value = FROM_SERVER, state, density }) {
+  return <SettingsGroupRow icon={TLS_FINGERPRINT.icon} label={TLS_FINGERPRINT.label} value={value} trail="link" state={state} density={density} />;
 }
 
 function FingerprintChoices({ value = FROM_SERVER, engine = 'auto' }) {

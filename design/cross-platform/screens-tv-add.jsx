@@ -9,7 +9,8 @@ XP.screens.TV18 = () => (
   </TvScreen>
 );
 
-const TV_SEND_TO_TV = ['In Glitch VPN on your phone or computer, choose Send to TV', 'Same network on both devices'];
+// The computer's step, then the condition for both; the phone's step stands under the QR (TvLinkCode).
+const TV_SEND_TO_TV = ['In Glitch VPN on a computer, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
 // TV19 Receive from phone or computer: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
 // Nothing on the screen but the way up takes the D-pad, so it holds the focus: OK there closes the link.
@@ -53,7 +54,7 @@ XP.screens.TV22 = () => (
   </TvScreen>
 );
 
-const TV_RECEIVE_FROM_TV = ['In Glitch VPN on your phone or computer, choose Receive from TV', 'Same network on both devices'];
+const TV_RECEIVE_FROM_TV = ['In Glitch VPN on a computer, choose Receive from TV and enter the address and code', 'Same network on both devices'];
 
 // TV29 the diagnostics report leaves for another device: what goes, and the code; the way up holds the focus.
 XP.screens.TV29 = () => (

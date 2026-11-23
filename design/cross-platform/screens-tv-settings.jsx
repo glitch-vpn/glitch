@@ -1,4 +1,5 @@
-// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32, TV36–TV41).
+// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32, TV36–TV48,
+// TV60–TV62, TV66–TV68).
 // Built from kit-tv.jsx (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info
 // are pages with the navigation; what opens from them is a screen whose band names the page Back returns to (K32).
 
@@ -57,6 +58,15 @@ XP.screens.TV42 = () => (
   </TvSettingsPage>
 );
 
+// TV66 the TLS fingerprint's choice, a screen of its own under Settings from Connection's row, as Language's (TV24):
+// «From the server» and K15's names under Engine Auto; the current one is marked and holds the D-pad, the list runs
+// under the column's foot.
+XP.screens.TV66 = () => (
+  <TvScreen back="Settings" title="TLS fingerprint" main>
+    <TvFingerprintChoices />
+  </TvScreen>
+);
+
 // TV43 the proxy's panel, a screen of its own under Settings, in two columns; the D-pad on Wi-Fi in LISTEN ON.
 XP.screens.TV43 = () => (
   <TvScreen back="Settings" title="Proxy">
@@ -71,31 +81,50 @@ XP.screens.TV25 = () => (
   </TvSettingsPage>
 );
 
-// TV60 split tunneling, a screen under Settings from Routing's row (K35): «Hide system apps» in the lead, the apps
-// of the routing mode's list in the main column, the ones in it first; the D-pad on Plex. Kodi stands in the
-// other mode's list and says so.
-XP.screens.TV60 = () => (
+// TV60 split tunneling, a screen under Settings from Routing's row (K35): «Hide system apps» and the rule type in the
+// lead, the apps by name in the main column. Routing mode is All through VPN, so the screen opens on Bypass VPN; the
+// D-pad on Spotify. Twitch stands in Through VPN and says so.
+const TvSplitTunneling = ({ lead, list }) => (
   <TvScreen back="Settings" title="Split tunneling">
-    <div style={{ width: TV_LEAD, flexShrink: 0 }}>
-      <TvSplitTunnelingLead />
-    </div>
-    <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      <TvSplitTunnelingList focus="Plex" />
-    </div>
+    <div style={{ width: TV_LEAD, flexShrink: 0 }}>{lead}</div>
+    <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{list}</div>
   </TvScreen>
+);
+
+const TV_OPENING_RULE_TYPE = tvRuleTypeFor('proxy');
+
+XP.screens.TV60 = () => (
+  <TvSplitTunneling
+    lead={<TvSplitTunnelingLead ruleType={TV_OPENING_RULE_TYPE} />}
+    list={<TvSplitTunnelingList ruleType={TV_OPENING_RULE_TYPE} focus="Spotify" />}
+  />
 );
 
 // TV61 «Hide system apps» just unticked: every package, the system's own among the apps by name; the D-pad stays on
 // the checkbox's row, and the list starts again from its top.
 XP.screens.TV61 = () => (
-  <TvScreen back="Settings" title="Split tunneling">
-    <div style={{ width: TV_LEAD, flexShrink: 0 }}>
-      <TvSplitTunnelingLead hideSystem={false} focus />
-    </div>
-    <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      <TvSplitTunnelingList apps={TV_ALL_PACKAGES} />
-    </div>
-  </TvScreen>
+  <TvSplitTunneling
+    lead={<TvSplitTunnelingLead hideSystem={false} ruleType={TV_OPENING_RULE_TYPE} focus="hide" />}
+    list={<TvSplitTunnelingList ruleType={TV_OPENING_RULE_TYPE} apps={TV_ALL_PACKAGES} />}
+  />
+);
+
+// TV67 ↓ from Bypass VPN: the ring on Through VPN, the radio and the list still Bypass VPN's — passing a choice
+// changes nothing.
+XP.screens.TV67 = () => (
+  <TvSplitTunneling
+    lead={<TvSplitTunnelingLead ruleType="direct" focus="proxy" />}
+    list={<TvSplitTunnelingList ruleType="direct" />}
+  />
+);
+
+// TV68 OK on Through VPN: the radio moves, the list ticks what goes through the VPN and names the apps Bypass VPN
+// holds; the D-pad stays on the row it pressed.
+XP.screens.TV68 = () => (
+  <TvSplitTunneling
+    lead={<TvSplitTunnelingLead ruleType="proxy" focus="proxy" />}
+    list={<TvSplitTunnelingList ruleType="proxy" />}
+  />
 );
 
 // TV62 back on Routing after the list changed, the tunnel up: K16's toast holds the D-pad on «Reconnect», raised once

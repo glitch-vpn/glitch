@@ -338,7 +338,7 @@ XP.screens.TV58 = () => (
           <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{breakAtTokens(TV_SHARED_OWN.link)}</span>
         </SettingsGroupValueRow>
       </SettingsGroup>
-      <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>In Glitch VPN on your phone, choose QR in Add configuration</span>
+      <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{TV_SCAN_WITH_PHONE}</span>
     </div>
   </TvScreen>
 );

@@ -639,7 +639,8 @@ const TV_PROVIDER_OPTIONS = [
 // geo files, then the DNS. Those two are read and changed nowhere, and their addresses wrap at their tokens and are
 // never cut, so their length is the provider's: each block is one D-pad stop, a reading stop with the hover fill and
 // the ring outside it, as the licence's text (TV41), and the column scrolls to hold it whole. OK on it does nothing.
-// CONNECTION's TLS fingerprint is left out, as Settings › Connection's is on the TV (K35: Advanced).
+// CONNECTION's TLS fingerprint is left out: on the TV it is the general setting alone, in Settings › Connection (K35,
+// TV42), with no choice per provider (the person, 2026-11-23).
 const TV_SPEEDY_SUBSCRIPTION = {
   name: 'SpeedyVPN',
   host: 'https://speedyvpn.net/',
@@ -1133,7 +1134,7 @@ XP.specs.K33 = () => (
           items: [
             'Вход — Details в меню плитки провайдера (долгий OK, TV55). Экран под Home (K32): «Home» в полосе, заголовок — имя провайдера, как у текста лицензии (TV41: имя того, что открыто); Back и «Home» возвращают кольцо на плитку. Содержимое — AS12: подписка, обновления, профиль маршрутизации, DNS; те же строки-значения F19 и те же слова.',
             'Две колонки. В lead — что это за подписка, коротко и всегда на виду: адрес под маской и число серверов; D-pad туда не ходит. В main — сначала то, что действует, потому что экран TV открывается с D-pad наверху: UPDATES — «Update» (F1 secondary со словом, K32; лоадер в кнопке; ошибка — предупреждение TV16 под блоком, фокус остаётся на кнопке, TV65) и Interval (сегменты K14, ←→ выбирают сразу, как на телефоне). Под ними ROUTING PROFILE и DNS: их только читают, а адреса переносятся по токенам и не режутся, так что их длина — провайдерская и на один экран не помещается. Поэтому каждый из двух блоков — одна остановка D-pad для чтения: заливка hover и кольцо снаружи блока, колонка прокручивается, чтобы держать его целиком (TV64), OK ничего не делает — как блок текста лицензии (TV41).',
-            'Адрес подписки — под маской, без показа и без копирования: TV — экран через всю комнату, а адрес — ключ к подписке; копировать на TV некуда. CONNECTION (TLS fingerprint провайдера) на TV не переносится: TLS fingerprint в Settings › Connection на TV — Advanced (K35); выбранный на телефоне на TV не переходит, значение по умолчанию — «From the settings».',
+            'Адрес подписки — под маской, без показа и без копирования: TV — экран через всю комнату, а адрес — ключ к подписке; копировать на TV некуда. CONNECTION (TLS fingerprint провайдера) на TV не переносится: на TV TLS fingerprint — только общая настройка, строка Settings › Connection (K35, TV42, экран выбора TV66), без выбора по провайдеру (решение человека 2026-11-23); выбранный для провайдера на телефоне на TV не переходит.',
             'Отвергнуто: одна колонка в main в порядке телефона (Subscription, Updates, …) — экран открывался бы с фокусом посреди страницы, а пустая lead осталась бы под кнопкой назад; всё на одном экране без прокрутки — пять разделов строк-значений при ×1.25 выше безопасной зоны уже с короткими адресами, а длинный адрес гео-файла (выпуск на GitHub) — две-три строки; каждая строка-значение — своя остановка (как About в настройках Android TV) — девять нажатий там, где хватает двух; без остановок, прокрутка «вслепую» — фокус на экране пропал бы (K32: один фокус, всегда виден); кнопка показа адреса — показать ключ на экране, который видят все в комнате, ради чего — на TV его некуда вписать.',
           ],
         },
@@ -1149,14 +1150,21 @@ XP.specs.K33 = () => (
 // TV (Receive from phone or computer) or the report, the logs or the connections travel from it (Send to phone or computer).
 const TV_LINK = { address: '192.168.1.24:41873', code: 'K7Q-M2X' };
 
-// The code: K29's QR at 200 (250 dp on the TV, read across a room), and under it, for a computer, the address and
-// the code in code 14/20, each after its label-s muted-fg label on a line of its own, centred under the QR. `left`
-// is the time the listener stays open, under them.
+// The code: K29's QR at 200 (250 dp on the TV, read across a room) carrying a `glitchvpn://link/…` link — the
+// direction, the address, the port and the code — and 8 under it what the phone does with it, «Scan with your
+// phone's camera» (body strong-muted); under that, for a computer, the address and the code in code 14/20, each after
+// its label-s muted-fg label on a line of its own, centred under the QR. The computer's step is the screen's own line
+// at the left (TvLinkText). `left` is the time the listener stays open, under them.
+const TV_SCAN_WITH_PHONE = "Scan with your phone's camera";
+
 function TvLinkCode({ left = '1:42', link = TV_LINK }) {
   return (
     <div style={{ width: 232, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-      <div style={{ zoom: 200 / 240 }}>
-        <QrCode seed={41} />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <div style={{ zoom: 200 / 240 }}>
+          <QrCode seed={41} />
+        </div>
+        <span style={{ ...T.body, color: 'var(--strong-muted)', textAlign: 'center' }}>{TV_SCAN_WITH_PHONE}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 12, rowGap: 4, alignItems: 'baseline' }}>
         {[['Address', link.address], ['Code', link.code]].map(([label, value]) => (
@@ -1356,7 +1364,7 @@ XP.specs.K34 = () => (
           t: 'Одна связь в обе стороны',
           items: [
             'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone or computer», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector (кнопка «Send», экран «Send to phone or computer»).',
-            'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона и под ним адрес и код из 6 знаков для компьютера, который их наберёт. Ниже — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
+            'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона, в 8 под ним — «Scan with your phone\'s camera» (body strong-muted), ниже адрес и код из 6 знаков для компьютера, который их наберёт. Шаг компьютера — строка экрана слева: «In Glitch VPN on a computer, choose Send to TV and enter the address and code» на приёме (TV19, TV22), «…choose Receive from TV and enter the address and code» на отправке (TV29, TV33), под ней «Same network on both devices». Ниже кода — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
             'Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код — новые порт и код.',
           ],
         },
@@ -1364,7 +1372,7 @@ XP.specs.K34 = () => (
           t: 'Безопасность (на проверку до кода)',
           items: [
             'Слушатель открывается только пока экран связи на виду и только по действию пользователя: случайный порт на адресе Wi-Fi или Ethernet TV (не 0.0.0.0 и не интерфейс туннеля: его 10.0.0.2 тоже частный), 2 минуты. Соединения принимаются по одному, на рукопожатие — около 10 с. В фоне ничего не слушает. Нет адреса первой стороны, облака, ретранслятора; нет mDNS-объявления (отвергнуто: оно сообщает всей сети, что на TV стоит VPN-клиент).',
-            'Одно рукопожатие CPace (X25519) — и для QR, и для набранного кода. QR несёт адрес, порт и тот же код из 6 знаков, отдельного ключа нет. Код перебирается только онлайн: три неверные попытки закрывают слушатель. Код живёт в памяти до закрытия, нигде не пишется. Связь живёт в приложении, не в ядре.',
+            'Одно рукопожатие CPace (X25519) — и для QR, и для набранного кода. QR несёт ссылку glitchvpn://link/… — направление, адрес, порт и тот же код из 6 знаков (glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X), отдельного ключа нет; камера телефона открывает её в приложении, а путь link/ отличает её от ссылки конфига. Код перебирается только онлайн: три неверные попытки закрывают слушатель. Код живёт в памяти до закрытия, нигде не пишется. Связь живёт в приложении, не в ядре.',
             'Направление (конфиг сюда или отчёт отсюда) входит в рукопожатие, поэтому команд у связи нет. Длина проверяется по префиксу до чтения тела, по единому потолку приложения для данных. Входящий конфиг идёт в те же парсеры, что вставка, и пользователь видит его на TV (шаг 2.2 K7) до того, как что-то сохранено. Исходящее — уже очищенное: отчёт диагностики K28 (без ключей, UUID, адреса подписки, HWID), логи и соединения после RecordRedactor и «Hide app names» (K31). На том конце ничего не уходит дальше без действия пользователя.',
           ],
         },
@@ -1379,7 +1387,7 @@ XP.specs.K34 = () => (
         {
           t: 'Способы добавить конфиг',
           items: [
-            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (оверлей набора над TV18, поле F2 «Config or subscription link» в ширину безопасной зоны, многострочное, и системная клавиатура: TV20). Файл, что не прочёлся, — вторая строка Import from file в danger-fg (TV49). Инструкция на экране связи — одна строка «In Glitch VPN on your phone or computer, choose Send to TV» (при отправке с TV — «…choose Receive from TV») и под ней «Same network on both devices»; погасший код — «Code expired».',
+            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (оверлей набора над TV18, поле F2 «Config or subscription link» в ширину безопасной зоны, многострочное, и системная клавиатура: TV20). Файл, что не прочёлся, — вторая строка Import from file в danger-fg (TV49). Инструкция на экране связи: под QR — «Scan with your phone\'s camera», слева — шаг компьютера «In Glitch VPN on a computer, choose Send to TV and enter the address and code» (при отправке с TV — «…choose Receive from TV and enter the address and code») и под ним «Same network on both devices»; погасший код — «Code expired». Отвергнуто: шаг компьютера под адресом и кодом — в колонке 232 он встаёт в четыре строки и сталкивает «Closes in» за низ безопасной зоны; оба шага слева, без строки под QR, — камера и QR тогда далеко от слов о них.',
             'Отвергнуто: страница по http с TV для браузера телефона — WebCrypto нет вне защищённого контекста, ключ шёл бы открыто; облачная очередь и «код на странице» — эндпойнт первой стороны; голосовой ввод — речь распознаёт сервис Google.',
           ],
         },
@@ -1565,65 +1573,71 @@ function TvRoutingBody({ focus = null, ads = true, apps = '3 apps' }) {
   );
 }
 
-// Split tunneling on the TV (K18 for a remote): a screen under Settings, from Routing's row. The TV is Standard, so
-// there is no rule type: the routing mode says which list the apps join, as Standard's lists do on the phone — in
-// «All through VPN» the checked apps bypass the VPN, in «Selected only» they go through it — and the list's
-// overline names it (K16's LIST_TITLE). The lead holds what shapes the list and stays in view while it scrolls:
-// «Hide system apps», the phone's F3 checkbox, on by default and not remembered. On, the list is what a person can
-// launch from the TV's home (a Leanback launcher entry), preinstalled apps such as YouTube among them; off, every
-// package. The main column is the apps as K18 rows in one F19 block the D-pad walks a row at a time: OK ticks the
-// row's checkbox, and the row stays where it is. The apps in the list come first, then the rest by name, in the
-// order the screen opened with. There is no search: typing goes through K34's overlay and a TV's launchable apps
-// are a screen or two.
+// Split tunneling on the TV (K18 for a remote): a screen under Settings, from Routing's row. The lead holds what shapes
+// the list and stays in view while it scrolls: «Hide system apps», the phone's F3 checkbox, on by default and not
+// remembered — on, the list is what a person can launch from the TV's home (a Leanback launcher entry), preinstalled
+// apps such as YouTube among them; off, every package — and under it the rule type, the list the ticked apps join,
+// named as Standard's lists name them: «Bypass VPN» or «Through VPN» (the person, 2026-11-23). The rule type is K16's
+// choice rows in one F19 block: ↑↓ walk them and change nothing, OK picks, the radio alone marks the one in force. The
+// screen opens on the list the routing mode makes the useful one — in «All through VPN» Bypass VPN, in «Selected
+// only» Through VPN — and does not remember a pick. The main column is the apps as K18 rows in one F19 block the D-pad
+// walks a row at a time, by name, none lifted: OK ticks the row's checkbox and the row stays where it is. A row is
+// ticked when the app is in the chosen list; an app of the other list says so and moves when ticked. There is no
+// search: typing goes through K34's overlay, and a TV's launchable apps are a screen or two.
+const TV_RULE_TYPES = ['direct', 'proxy'];
+const tvRuleTypeFor = (mode) => (mode === 'direct' ? 'proxy' : 'direct');
+
+// The apps by name; `list` is the list that holds the app, if any.
 const TV_APPS = [
-  { name: 'Twitch', id: 'tv.twitch.android.app', checked: true },
-  { name: 'VLC', id: 'org.videolan.vlc', checked: true },
-  { name: 'YouTube', id: 'com.google.android.youtube.tv', checked: true },
-  { name: 'Kodi', id: 'org.xbmc.kodi', conflict: 'proxy' },
-  { name: 'Plex', id: 'com.plexapp.android' },
+  { name: 'Kodi', id: 'org.xbmc.kodi', list: 'direct' },
+  { name: 'Plex', id: 'com.plexapp.android', list: 'direct' },
   { name: 'Spotify', id: 'com.spotify.tv.android' },
   { name: 'TV Bro', id: 'com.phlox.tvwebbrowser' },
+  { name: 'Twitch', id: 'tv.twitch.android.app', list: 'proxy' },
+  { name: 'VLC', id: 'org.videolan.vlc', list: 'direct' },
+  { name: 'YouTube', id: 'com.google.android.youtube.tv' },
 ];
 
 // Every package, with Hide system apps off: the system's own among the apps, by name. Casting to the TV runs in
 // Chromecast built-in, a system package with no launcher entry: routing what a phone casts takes this list.
 const TV_ALL_PACKAGES = [
-  TV_APPS[0],
-  TV_APPS[1],
-  TV_APPS[2],
   { name: 'Android TV Home', id: 'com.google.android.tvlauncher' },
   { name: 'Chromecast built-in', id: 'com.google.android.apps.mediashell' },
   { name: 'Google Play services', id: 'com.google.android.gms' },
   { name: 'Google Play Store', id: 'com.android.vending' },
-  { name: 'Kodi', id: 'org.xbmc.kodi', conflict: 'proxy' },
+  ...TV_APPS.slice(0, 2),
   { name: 'Live Channels', id: 'com.google.android.tv' },
+  ...TV_APPS.slice(2),
 ];
 
 // The overline's line and its 12 to the block (K16's Section): the lead's row stands level with the list's block.
 const TV_OVERLINE_LINE = 28;
 
-function TvSplitTunnelingLead({ hideSystem = true, focus = false }) {
+// `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type.
+function TvSplitTunnelingLead({ hideSystem = true, ruleType = 'direct', focus = null }) {
   return (
-    <div style={{ paddingTop: TV_OVERLINE_LINE }}>
+    <div style={{ paddingTop: TV_OVERLINE_LINE, display: 'flex', flexDirection: 'column', gap: 24 }}>
       <TvGroup>
-        <TvFocusRow on={focus}>
+        <TvFocusRow on={focus === 'hide'}>
           <SettingsGroupRow density="desktop" label="Hide system apps" control={<Checkbox on={hideSystem} />} />
         </TvFocusRow>
       </TvGroup>
+      <Section title="Rule type">
+        <TvChoiceGroup options={TV_RULE_TYPES.map((id) => ({ id, label: OUTCOME_TAG[id] }))} selected={ruleType} focus={focus} />
+      </Section>
     </div>
   );
 }
 
-// `mode` is the routing mode in force (ROUTING_MODES), whose list the checked apps are; `focus` the app the D-pad
-// holds.
-function TvSplitTunnelingList({ mode = 'proxy', apps = TV_APPS, focus = null }) {
+// `ruleType` is the list the ticked apps are in; `focus` the app the D-pad holds.
+function TvSplitTunnelingList({ ruleType = 'direct', apps = TV_APPS, focus = null }) {
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
-      <Section title={LIST_TITLE[mode]}>
+      <Section title="Choose apps">
         <TvGroup>
-          {apps.map((app) => (
+          {apps.map(({ list, ...app }) => (
             <TvFocusRow key={app.id} on={app.name === focus}>
-              <AppRow {...app} />
+              <AppRow {...app} checked={list === ruleType} conflict={list && list !== ruleType ? list : null} />
             </TvFocusRow>
           ))}
         </TvGroup>
@@ -1648,22 +1662,31 @@ function TvToastLayer({ children }) {
   return <div style={TV_TOAST_BOX}>{children}</div>;
 }
 
-// Connection on a TV holds the connection mode alone (K15): VPN and Proxy, Android's two, and in Proxy the Proxy row
-// with what is in force and ›. OK on it opens the proxy's panel as a screen of its own, «Settings» its way up (K32).
+// Connection on a TV holds the connection mode (K15): VPN and Proxy, Android's two, and in Proxy the Proxy row with
+// what is in force and ›; OK on it opens the proxy's panel as a screen of its own, «Settings» its way up (K32). Under
+// that block, TLS fingerprint in a block of its own, since it holds in either mode: its value as the second
+// line and ›, a row that opens the names as a screen, as Language does (TvFingerprintChoices).
 const TV_NEW_PASSWORD = 'New password';
 
-function TvConnectionBody({ mode = 'proxy', focus = null }) {
+function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = null }) {
   return (
-    <TvGroup>
-      <TvFocusRow on={focus === 'mode'}>
-        <SettingsGroupRow density="desktop" icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={connectionModes('android')} selected={mode} plate />} />
-      </TvFocusRow>
-      {mode !== 'vpn' && (
-        <TvFocusRow on={focus === 'proxy'}>
-          <ProxyRow density="desktop" />
+    <>
+      <TvGroup>
+        <TvFocusRow on={focus === 'mode'}>
+          <SettingsGroupRow density="desktop" icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={connectionModes('android')} selected={mode} plate />} />
         </TvFocusRow>
-      )}
-    </TvGroup>
+        {mode !== 'vpn' && (
+          <TvFocusRow on={focus === 'proxy'}>
+            <ProxyRow density="desktop" />
+          </TvFocusRow>
+        )}
+      </TvGroup>
+      <TvGroup>
+        <TvFocusRow on={focus === 'fingerprint'}>
+          <FingerprintRow density="desktop" value={fingerprint} />
+        </TvFocusRow>
+      </TvGroup>
+    </>
   );
 }
 
@@ -1714,18 +1737,32 @@ function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }
   );
 }
 
-// The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick
-// applies and returns to the row.
-function TvLanguageChoices({ focus = 'English' }) {
+// A setting's choice on a screen of its own (Language, TLS fingerprint): the values as F18 items, the current one
+// marked, the one under the D-pad ringed; the screen opens with the D-pad on the current one, and a pick applies and
+// returns to the row. A list taller than the column runs under its foot into a fade and scrolls with the D-pad.
+function TvMenuChoices({ items, current, focus = current }) {
   return (
-    <div style={{ background: 'var(--surface)', borderRadius: 'var(--round-card)', padding: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {LANGUAGES.map((label) => (
-        <div key={label} style={focus === label ? { ...TV_FOCUS, borderRadius: 8 } : undefined}>
-          <MenuItem label={label} checked={label === 'English'} state={focus === label ? 'hover' : 'calm'} />
-        </div>
-      ))}
+    <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--round-card)', padding: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {items.map((label) => (
+          <div key={label} style={focus === label ? { ...TV_FOCUS, borderRadius: 8 } : undefined}>
+            <MenuItem label={label} checked={label === current} state={focus === label ? 'hover' : 'calm'} />
+          </div>
+        ))}
+      </div>
+      <MoreBelow />
     </div>
   );
+}
+
+function TvLanguageChoices({ focus = 'English' }) {
+  return <TvMenuChoices items={LANGUAGES} current="English" focus={focus} />;
+}
+
+// TLS fingerprint on the TV is the general setting alone (the person, 2026-11-23): no provider sets its own here.
+// The TV has no Engine row, so the names are K15's under Engine Auto, after «From the server».
+function TvFingerprintChoices({ current = FROM_SERVER, focus = current }) {
+  return <TvMenuChoices items={[FROM_SERVER, ...tlsFingerprintsFor('auto')]} current={current} focus={focus} />;
 }
 
 // About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then
@@ -1799,6 +1836,8 @@ XP.specs.K35 = () => (
           tvSettingsCell('sections', <TvSectionList active="routing" focus="interface" />, 216),
           tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
           tvSettingsCell('connection · Proxy, focus proxy', <TvConnectionBody focus="proxy" />),
+          tvSettingsCell('connection · focus TLS fingerprint', <TvConnectionBody mode="vpn" focus="fingerprint" />),
+          tvSettingsCell('split tunneling · lead, focus Through VPN', <TvSplitTunnelingLead ruleType="direct" focus="proxy" />, 260),
           tvSettingsCell('proxy screen · focus Wi-Fi', <TvProxyBody focus="wifi" />, 720),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),
@@ -1812,15 +1851,16 @@ XP.specs.K35 = () => (
         {
           t: 'Что остаётся на TV',
           items: [
-            'Разделы: Interface (Language, App theme), Connection (режим подключения), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server: готовые и свой адрес, Custom), Announcements (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без копирования и Support). Connection — только режим подключения (ниже): Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
-            'Connection (B-0030, ЧЕРНОВИК) — только режим подключения K15: VPN и Proxy, как на Android; в Proxy под ним строка Proxy со значением в силе и › (TV42). OK на ней открывает экран «Proxy» под Settings (TV43, K32: «Settings» в полосе, Back — на строку Proxy): содержимое панели K15 в две колонки по ширине безопасной зоны — слева блок Port, Auth, Login, Password, справа LISTEN ON: Localhost, интерфейсы TV с адресами (Wi-Fi, Ethernet), All interfaces; TV — Standard, поэтому под Localhost и All interfaces по строке simple. Порт, логин и пароль — значения для чтения, без копирования (буфера на TV нет): их вписывают в приложение, которое пойдёт через прокси; у пароля F1 secondary compact «New password» с reset — у пульта глиф всегда со словом (K32). Вне localhost Auth заперта, как в K15; выключение Auth на localhost спрашивает диалогом K15. D-pad: ↑↓ по строкам колонки, → из левой колонки в LISTEN ON на выбранный, ← обратно на Auth. Отвергнуто: одна колонка в main, как у Language, — блок и выбор вместе выше экрана, пришлось бы прокручивать; поле порта с системной клавиатурой — набор с пульта дорог, а свой порт на TV почти не нужен.',
+            'Разделы: Interface (Language, App theme), Connection (режим подключения и TLS fingerprint), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server: готовые и свой адрес, Custom), Announcements (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без копирования и Support). Connection — режим подключения и TLS fingerprint (ниже): Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
+            'TLS fingerprint (решение человека 2026-11-23) — общая настройка, без выбора по провайдеру: в деталях подписки на TV её нет (TV63). Отдельный блок под блоком режима — она действует в любом режиме: строка K15 телефона (shield_lock, «TLS fingerprint», значение второй строкой, ›), как Language. OK открывает экран выбора под Settings (TV66), как у языка (TV24): «From the server» и имена K15 при Engine Auto (tlsFingerprintsFor(\'auto\'): у TV нет строки Engine), пункты F18, текущий отмечен check и в фокусе при входе; список длиннее колонки и уходит под её низ в затухание, D-pad прокручивает. Выбор применяет и возвращает на строку; Back — на строку без изменений. Отвергнуто: select K14 в строке, как на desktop, — открытая панель на одиннадцать пунктов на пульте та же шторка, только без своего места; сегменты — одиннадцать имён не встают в ряд.',
+            'Connection (B-0030, ЧЕРНОВИК) — режим подключения K15: VPN и Proxy, как на Android; в Proxy под ним строка Proxy со значением в силе и › (TV42). OK на ней открывает экран «Proxy» под Settings (TV43, K32: «Settings» в полосе, Back — на строку Proxy): содержимое панели K15 в две колонки по ширине безопасной зоны — слева блок Port, Auth, Login, Password, справа LISTEN ON: Localhost, интерфейсы TV с адресами (Wi-Fi, Ethernet), All interfaces; TV — Standard, поэтому под Localhost и All interfaces по строке simple. Порт, логин и пароль — значения для чтения, без копирования (буфера на TV нет): их вписывают в приложение, которое пойдёт через прокси; у пароля F1 secondary compact «New password» с reset — у пульта глиф всегда со словом (K32). Вне localhost Auth заперта, как в K15; выключение Auth на localhost спрашивает диалогом K15. D-pad: ↑↓ по строкам колонки, → из левой колонки в LISTEN ON на выбранный, ← обратно на Auth. Отвергнуто: одна колонка в main, как у Language, — блок и выбор вместе выше экрана, пришлось бы прокручивать; поле порта с системной клавиатурой — набор с пульта дорог, а свой порт на TV почти не нужен.',
             'Отвергнуто на TV: Mode Advanced и всё его (правила, Geo files, Ping address, Download updates: всё набирается), масштаб (TV задан, K32), Mimic (приложение телефона).',
           ],
         },
         {
           t: 'Две колонки, как на Home',
           items: [
-            'Разделы — в колонке lead, под логотипом и навигацией; раздел — в main с верха, F19-блоками строк 40 (×1.25). ↑↓ по разделам меняют main сразу, → входит в него; на переключателе OK переключает, строка с › открывает экран выбора (K32: «Settings» на месте логотипа, заголовок в начале main, список в main) с фокусом на текущем — Language (TV24), DNS server (TV39: готовые и Custom; свой адрес набирается в оверлее K34, TV46, TV47); выбор применяется и возвращает на строку. Back: выбор → строка → раздел → навигация.',
+            'Разделы — в колонке lead, под логотипом и навигацией; раздел — в main с верха, F19-блоками строк 40 (×1.25). ↑↓ по разделам меняют main сразу, → входит в него; на переключателе OK переключает, строка с › открывает экран выбора (K32: «Settings» на месте логотипа, заголовок в начале main, список в main) с фокусом на текущем — Language (TV24), TLS fingerprint (TV66), DNS server (TV39: готовые и Custom; свой адрес набирается в оверлее K34, TV46, TV47); выбор применяется и возвращает на строку. Back: выбор → строка → раздел → навигация.',
             'Кольцо строки — снаружи блока F19, поверх его края: блок не режет кольцо; строка под фокусом — hover-заливка.',
           ],
         },
@@ -1834,10 +1874,12 @@ XP.specs.K35 = () => (
         {
           t: 'Split tunneling (B-0469, 2026-11-23)',
           items: [
-            'OK на строке Split tunneling в Routing (TV25) открывает экран под Settings (TV60), а не шторку телефона: у TV нет касания, D-pad идёт по строке за нажатие, набор — только через оверлей K34. Типа правила (direct / proxy) нет: TV — Standard, и список, в который встают приложения, задаёт режим маршрутизации, как списки Standard на телефоне: в All through VPN отмеченные идут мимо VPN, в Selected only — через него. Надчерта над списком — его имя (LIST_TITLE: «Bypass VPN», «Through VPN»).',
-            'Две колонки. В lead — то, что формирует список и видно, пока он прокручивается: «Hide system apps», чекбокс F3 телефона, включён по умолчанию и не запоминается. Включён — запускаемые с главного экрана TV (вход Leanback), предустановленные среди них (YouTube); снят — все пакеты (TV61): так достаются системные, например Chromecast built-in, через который идёт трансляция с телефона. В main — строки K18 (иконка 32, имя, пакет, чекбокс) одним блоком F19; строка под D-pad — заливка hover и кольцо снаружи; OK ставит или снимает галочку, строка остаётся на месте. Отмеченные стоят первыми, затем остальные по имени — порядок задаётся при открытии экрана, поэтому видно, что уже выбрано, а строка под кольцом не уезжает. Приложение из списка другого режима — строка K18 «In Through VPN, moves here», отметить — перенести.',
+            'OK на строке Split tunneling в Routing (TV25) открывает экран под Settings (TV60), а не шторку телефона: у TV нет касания, D-pad идёт по строке за нажатие, набор — только через оверлей K34.',
+            'Две колонки. В lead — то, что формирует список и видно, пока он прокручивается. Сверху «Hide system apps», чекбокс F3 телефона, включён по умолчанию и не запоминается. Включён — запускаемые с главного экрана TV (вход Leanback), предустановленные среди них (YouTube); снят — все пакеты (TV61): так достаются системные, например Chromecast built-in, через который идёт трансляция с телефона. Под ним, в 24, тип правила (решение человека 2026-11-23): надчерта «Rule type» и строки выбора K16 одним блоком F19 — «Bypass VPN» и «Through VPN», как называются списки Standard на телефоне (routing.list), а не direct / proxy Advanced. Тип — то, в какой список встают отмеченные: строка отмечена, когда приложение в выбранном списке; приложение другого списка — строка K18 «Moves from Through VPN» (или «Moves from Bypass VPN»), отметить — перенести.',
+            'D-pad по типу правила. ↑↓ ходят по строкам и ничего не меняют: кольцо встаёт на «Through VPN», радио и список остаются у «Bypass VPN» (TV67). OK выбирает: радио переходит, список перечитывается — те же строки в том же порядке, меняются галочки и строки «Moves from …» (TV68); фокус остаётся на нажатой строке. → из lead — первая строка списка; ← из списка — строка lead, с которой D-pad ушёл (в первый раз — тип в силе). Экран открывается на списке, полезном при режиме маршрутизации: в All through VPN — Bypass VPN, в Selected only — Through VPN; выбор не запоминается. Отвергнуто: сегменты K14 или K16 — стрелки по сегментам меняют выбор, а → в сторону списка проходило бы через второй сегмент и переключало бы его по пути; строка со значением и ›, открывающая экран выбора, как TLS fingerprint, — лишний экран ради двух значений, которые лучше видеть рядом со списком, что они задают; всегда Bypass VPN при открытии, как на телефоне, — в Selected only нужный список Through VPN, и его пришлось бы выбирать каждый раз.',
+            'В main — строки K18 (иконка 32, имя, пакет, чекбокс) одним блоком F19 под надчертой «Choose apps» (routing.chooseApps, как на телефоне); строка под D-pad — заливка hover и кольцо снаружи; OK ставит или снимает галочку, строка остаётся на месте. Порядок — по имени, отмеченные не поднимаются (решение человека 2026-11-23): строка не уезжает ни после OK, ни после смены типа.',
             'Тост K16 «Applies on next connection» с «Reconnect» при поднятом туннеле поднимается один раз — когда с экрана уходят в Routing после правки (TV62), фокус на «Reconnect», после — на строке Split tunneling. На каждую галочку — нет: тост на TV забирает фокус, и каждая галочка стоила бы Back.',
-            'Отвергнуто: шторка телефона как есть — поле поиска, в которое с пульта не набрать без оверлея, и шторка по касанию; поиск строкой, открывающей оверлей K34 — запускаемых приложений на TV экран-два, набор с пульта дороже прокрутки (вопрос человеку); сегменты типа правила в lead — Standard их не знает, а D-pad, проходя через сегменты, менял бы выбор; пересортировка сразу после OK — строка уезжала бы из-под кольца; «Hide system apps» переключателем — это фильтр вида, не настройка, как на телефоне.',
+            'Отвергнуто: шторка телефона как есть — поле поиска, в которое с пульта не набрать без оверлея, и шторка по касанию; поиск — запускаемых приложений на TV мало (решение человека 2026-11-23); отмеченные первыми — человек: список идёт по имени; пересортировка сразу после OK — строка уезжала бы из-под кольца; «Hide system apps» переключателем — это фильтр вида, не настройка, как на телефоне.',
           ],
         },
         {
@@ -1882,6 +1924,7 @@ Object.assign(window, {
   TV_TILES,
   TV_MASCOT,
   TV_COUNTRIES,
+  TV_SCAN_WITH_PHONE,
   TvLinkCode,
   TvLinkClosed,
   TvLinkText,
@@ -1905,7 +1948,9 @@ Object.assign(window, {
   TvProxyBody,
   TvRoutingBody,
   TvNotificationsBody,
+  TvMenuChoices,
   TvLanguageChoices,
+  TvFingerprintChoices,
   TvAboutBody,
   TvLicencesList,
   TvLicenceText,
@@ -1913,6 +1958,7 @@ Object.assign(window, {
   TvToastLayer,
   TV_APPS,
   TV_ALL_PACKAGES,
+  tvRuleTypeFor,
   TvSplitTunnelingLead,
   TvSplitTunnelingList,
   TV_SPEEDY_SUBSCRIPTION,
