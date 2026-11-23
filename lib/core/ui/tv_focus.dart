@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -38,6 +41,69 @@ const tvSelectKeys = [
 /// Whether the event is the remote's OK going down.
 bool isTvSelect(KeyEvent event) =>
     event is KeyDownEvent && tvSelectKeys.contains(event.logicalKey);
+
+/// The remote's Menu key. Android's `KEYCODE_MENU` (82) reaches Flutter as
+/// `contextMenu`, by `kAndroidToLogicalKey`.
+const tvMenuKey = LogicalKeyboardKey.contextMenu;
+
+/// Reads OK as a short press or a long one, for an element that opens its
+/// options on a long OK and chooses on a short one. A short OK acts on the
+/// release, since a long one cannot be told from it going down; a long OK fires
+/// once OK has been held for the long-press timeout, and the release that ends
+/// it does nothing. The Menu key is a long OK at once.
+///
+/// One instance serves every element of a page: it holds the press in flight.
+class TvLongPress {
+  Timer? _timer;
+  LogicalKeyboardKey? _held;
+  bool _fired = false;
+
+  /// What [event] did, as the element's key handler answers it; other keys are
+  /// ignored. A release that did not begin on this element's press is taken
+  /// and does nothing, so a focus that arrived with OK already down never
+  /// chooses.
+  KeyEventResult handle(
+    KeyEvent event, {
+    required VoidCallback onShort,
+    required VoidCallback onLong,
+  }) {
+    final key = event.logicalKey;
+    if (key == tvMenuKey) {
+      if (event is KeyDownEvent) {
+        cancel();
+        onLong();
+      }
+      return KeyEventResult.handled;
+    }
+    if (!tvSelectKeys.contains(key)) return KeyEventResult.ignored;
+
+    switch (event) {
+      case KeyDownEvent():
+        cancel();
+        _held = key;
+        _timer = Timer(kLongPressTimeout, () {
+          _timer = null;
+          _fired = true;
+          onLong();
+        });
+      case KeyUpEvent() when _held == key:
+        final long = _fired;
+        cancel();
+        if (!long) onShort();
+      case KeyUpEvent() || KeyRepeatEvent():
+        break;
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// Forgets the press in flight.
+  void cancel() {
+    _timer?.cancel();
+    _timer = null;
+    _held = null;
+    _fired = false;
+  }
+}
 
 /// Hands the keys that reach [child] to [onKeyEvent] and takes no focus of its
 /// own: the D-pad's order lives in a `TvFocusHub`, and the keys of the button

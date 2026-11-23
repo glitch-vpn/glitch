@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,5 +120,95 @@ void main() {
           ),
       isEmpty,
     );
+  });
+
+  group('a long OK', () {
+    late TvLongPress press;
+    var shorts = 0;
+    var longs = 0;
+
+    Future<void> pumpElement(WidgetTester tester) async {
+      press = TvLongPress();
+      shorts = 0;
+      longs = 0;
+      addTearDown(press.cancel);
+      await tester.pumpWidget(
+        Focus(
+          autofocus: true,
+          onKeyEvent:
+              (_, event) => press.handle(
+                event,
+                onShort: () => shorts++,
+                onLong: () => longs++,
+              ),
+          child: const SizedBox(),
+        ),
+      );
+    }
+
+    testWidgets('a release before the timeout is a short OK', (tester) async {
+      await pumpElement(tester);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+      expect(shorts, 0, reason: 'a short OK acts on the release');
+      await tester.pump(kLongPressTimeout ~/ 2);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+
+      expect((shorts, longs), (1, 0));
+    });
+
+    testWidgets('held past the timeout it fires once, and its release does '
+        'nothing', (tester) async {
+      await pumpElement(tester);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 1));
+      expect((shorts, longs), (0, 1));
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+      await tester.pump(kLongPressTimeout * 2);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+
+      expect((shorts, longs), (0, 1));
+    });
+
+    testWidgets('a release that began elsewhere chooses nothing', (
+      tester,
+    ) async {
+      await pumpElement(tester);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+      // The focus came with OK already down: nothing began here.
+      press.cancel();
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+
+      expect((shorts, longs), (0, 0));
+    });
+
+    testWidgets('the Menu key opens at once, and the next short OK still '
+        'chooses', (tester) async {
+      await pumpElement(tester);
+
+      await tester.sendKeyEvent(tvMenuKey);
+      expect((shorts, longs), (0, 1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+
+      expect((shorts, longs), (1, 1));
+    });
+
+    testWidgets('any other key is not taken', (tester) async {
+      await pumpElement(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+
+      expect((shorts, longs), (0, 0));
+      expect(
+        press.handle(
+          _down(LogicalKeyboardKey.arrowDown),
+          onShort: () {},
+          onLong: () {},
+        ),
+        KeyEventResult.ignored,
+      );
+    });
   });
 }
