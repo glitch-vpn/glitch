@@ -1388,3 +1388,85 @@ is not drawn on the frame, and a TV with no LAN address to listen on has no fram
   configuration» unchanged.
 - TV19's and TV22's title, cut in Russian at 1280×720: «С телефона или компьютера» was rejected, since it
   does not say what the screen is. The copywriter drafts others.
+
+## Card (code, slice 14: a provider tile's options and a subscription's Details)
+Goal: On the TV, a long OK (or the Menu key) on a provider's tile opens its menu under the tile. Details
+opens the subscription's Details as a screen under Home (TV63–TV65). Delete asks «Delete provider?»,
+then the tile goes and the ring lands on the tile that took its place (TV55–TV57).
+Out of scope: split tunnelling and the TLS fingerprint (slices 15 and 16); the phone's Details.
+Domains: app-ui (the TV's shelf and Home; Details under Home).
+Contract: none. One mechanism:
+- The long OK is `TvLongPress` (slice 12), on the tile as on the row.
+- The menu is F18 with `providerMenu`'s Details and Delete. The TV has no browser, so no Account or
+  Support, and a subscription takes no Rename (B-0204). `providerMenu` leaves them out by the same means
+  `ownServerMenu` uses, not by a second list.
+- Delete is `confirmDelete(provider: true)` and `deleteProvider`.
+- Details reads the phone's `subscription_details.dart`. Update is `refreshProvider`, and Interval is the
+  phone's refresh interval through the TV's segments.
+- The screen sits under Home as TV58 does. Routing profile and DNS are each one reading stop (the
+  person, 2026-11-23), as TV58's link block is. The address stays masked with no show or copy.
+Design: TV55–TV57 and TV63–TV65 (`design/cross-platform/flow-T.js`, `screens-tv-*.jsx`, K33). The menu
+stands under the tile, its left edge on it, over the head, with the tile raised and no ring. A deleted
+tile's ring goes to the tile that took its place, and to the one before when the last before «+» goes.
+In TV65 an update that failed shows TV16's warning under Updates, and the D-pad stays on Update. The
+pages win.
+Copy: existing — Details, Delete, «Delete provider?» with its body, Update, Interval and its values,
+Routing profile, DNS, the masked address, the server count, and the update-failed line.
+Flows: on the stick, with a made-up subscription only if one can be added without the person's (else
+the menu and Details on a provider already there, with no delete): long OK opens the menu; Details,
+Update, Interval, the reading stops, Back.
+Done when:
+- goldens of TV55–TV57 and TV63–TV65 in the four themes, read;
+- widget tests:
+  - a long OK and the Menu key open the tile's menu; a short OK still opens the tile;
+  - Back closes the menu onto the tile;
+  - Delete's Cancel keeps the provider, and Delete removes it with the ring as TV57 says;
+  - Details opens with the D-pad on Update, ↓ walks Interval and the reading stops, and Back returns to
+    the tile;
+  - a failed update shows the warning with the focus kept;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
+  passes; the style-reviewer run.
+Base: oss at the commit that adds this card (the brief names it).
+
+## Card (code, slice 15: split tunnelling on the TV)
+Goal: On the TV, Settings › Routing › Split tunneling opens a screen of its own (TV60, TV61, TV67, TV68,
+TV62) in place of the phone's list:
+- the lead holds «Hide system apps» and the rule type, «Bypass VPN» or «Through VPN»;
+- the main column lists the apps by name, and OK ticks a row in place;
+- it opens on the list the routing mode makes useful;
+- leaving after a change with the tunnel up raises the Reconnect toast once.
+Out of scope: the TLS fingerprint (slice 16); search (the person: none on the TV).
+Domains: app-ui (the TV's settings).
+Contract: none. One mechanism:
+- the phone's `split_tunneling_controller.dart` and `app_picker_controller.dart`;
+- the rule-type rows are `RadioChoiceRow` (`core/ui/choice_rows.dart`);
+- an app row is K18's;
+- the toast is the routing reconnect toast slice 7 put on the TV (`routingReconnectProvider`);
+- the screen sits under Settings as Language's does (`tv_language_screen.dart`).
+Design: TV60, TV61, TV67, TV68 and TV62 (`flow-T.js`, `screens-tv-settings.jsx`, K35).
+- ↑↓ on the rule type walk without changing it, and OK picks.
+- The list keeps its rows and order when the type changes; «Moves from …» marks an app the other list
+  holds.
+- «Hide system apps» is on by default and not remembered.
+- The screen opens on Bypass VPN in All through VPN and on Through VPN in Selected only (the person,
+  2026-11-23).
+- The toast comes once, on leaving, not on each tick.
+
+The pages win.
+Copy: existing — «Split tunneling», «Hide system apps», «Rule type», «Bypass VPN», «Through VPN»,
+«Choose apps», `routing.wizard.movesHere.*`, «Applies on next connection», «Reconnect».
+Flows: on the stick: open it from Routing; tick an app and untick it; switch the type with OK, not by
+passing; turn off «Hide system apps» and back; leave with the tunnel down (no toast). Never connect a
+real server on the stick.
+Done when:
+- goldens of TV60, TV61, TV67, TV68 and TV62 in the four themes, read;
+- widget tests:
+  - it opens on the list the mode makes useful;
+  - passing the rule type changes nothing and OK changes it;
+  - a tick stays in place and is stored through the controller;
+  - «Hide system apps» filters and is not remembered;
+  - leaving after a change with the tunnel up raises one toast with the focus on Reconnect, and with
+    the tunnel down none;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
+  passes; the style-reviewer run.
+Base: oss at the commit that adds this card (the brief names it).
