@@ -237,8 +237,9 @@ components and the containers, and this file does not repeat them.
   which has no favourite or ping item, the row carrying both. `safeInset` (`TvLayout.safeArea`) keeps the panel
   inside the title-safe area, which is no `MediaQuery` padding. Back is Home's own `PopScope`, so `_back` closes
   the open menu first (`_openMenu`), and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which
-  waits while a menu is open; the row stays lifted while its menu is open or the focus is about to return to it). A row that leaves under
-  its open menu reports the close from the anchor's dispose.
+  waits while a menu is open; the row stays lifted while its menu is open or the focus is about to return to it).
+  A row that leaves under its open menu reports the close from `_ServerOptions.dispose`. The list holds its order
+  while a menu or the delete dialog is open (`_inHeldOrder`), so a ping landing then moves no row.
   Rename types through `RemoteControls.type` and writes through the repository; Share is `pushTvShareServer`
   (`tv_share_server.dart`), `serverShareLink` of `sharedLinkOf` in `GlitchQrCode`, with the rows of the phone's
   K29 (`ShareServerRows`, no Copy or Share), and no code, no line under it, where `isOneServerLink` says the link
