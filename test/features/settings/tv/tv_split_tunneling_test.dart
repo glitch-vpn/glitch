@@ -2,9 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:flutter/material.dart' show DecoratedBox, FocusManager;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -74,6 +78,16 @@ void main() {
       expect(find.text(_t.wizard.movesHere.bypass), findsNWidgets(3));
     });
 
+    testWidgets('↓ from Through VPN stays on it, and ↑ from the first app '
+        'goes to the way back', (tester) async {
+      await openTvSplitTunneling(tester);
+      await pressKeys(tester, [_up]);
+      expect(focusedSpot(), AppLocale.en.translations.navigation.settings);
+
+      await pressKeys(tester, [_down, _left, _down, _down]);
+      expect(focusedSpot(), _t.list.through);
+    });
+
     testWidgets('← returns to the lead row the D-pad left, → to the list', (
       tester,
     ) async {
@@ -99,6 +113,7 @@ void main() {
       expect(repository.added, [
         (1, RuleKind.app, 'com.spotify.tv.android', RuleOutcome.direct),
       ]);
+      expect(tickedApps(tester), ['Kodi', 'Plex', 'Spotify', 'VLC']);
       expect(listedApps(tester), before);
     });
 
@@ -108,6 +123,7 @@ void main() {
       await pressKeys(tester, [_select]);
 
       expect(repository.deleted, [1]);
+      expect(tickedApps(tester), ['Plex', 'VLC']);
       expect(focusedSpot(), 'Kodi');
     });
 
@@ -118,6 +134,8 @@ void main() {
       await pressKeys(tester, [_select]);
 
       expect(repository.edited, [(3, null, null, RuleOutcome.direct)]);
+      expect(tickedApps(tester), ['Kodi', 'Plex', 'Twitch', 'VLC']);
+      expect(focusedSpot(), 'Twitch');
     });
   });
 
@@ -138,6 +156,45 @@ void main() {
 
       expect(find.text('Chromecast built-in'), findsNothing);
     });
+  });
+
+  testWidgets('a key pressed while the apps load keeps the D-pad where it is', (
+    tester,
+  ) async {
+    final loaded = Completer<void>();
+    await openTvSplitTunneling(
+      tester,
+      installedApps: FakeInstalledApps(listed: loaded.future),
+    );
+    expect(focusedSpot(), _t.appPicker.hideSystemApps);
+
+    await pressKeys(tester, [_select]);
+    loaded.complete();
+    await settleTv(tester);
+
+    expect(focusedSpot(), _t.appPicker.hideSystemApps);
+    expect(find.text('Chromecast built-in'), findsOneWidget);
+  });
+
+  testWidgets('a row reached at the foot stands above the fade', (
+    tester,
+  ) async {
+    await openTvSplitTunneling(tester);
+    await downTo(tester, 'YouTube');
+    await settleTv(tester);
+
+    final fade = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(TvMoreBelow),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(
+      FocusManager.instance.primaryFocus!.rect.bottom,
+      lessThanOrEqualTo(fade.top + 0.5),
+    );
   });
 
   group('leaving', () {

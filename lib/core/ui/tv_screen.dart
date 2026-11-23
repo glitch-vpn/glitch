@@ -42,6 +42,7 @@ class TvScreen extends StatefulWidget {
     required this.child,
     this.actions = const [],
     this.main = true,
+    this.backFocusNode,
     super.key,
   });
 
@@ -55,12 +56,17 @@ class TvScreen extends StatefulWidget {
   /// the band does, for a table that needs the width.
   final bool main;
 
+  /// The node of the way back, for a screen whose own order of the D-pad must
+  /// send it there; the screen makes its own without one.
+  final FocusNode? backFocusNode;
+
   @override
   State<TvScreen> createState() => _TvScreenState();
 }
 
 class _TvScreenState extends State<TvScreen> {
-  final _back = FocusNode(debugLabel: 'tv screen back');
+  late final _back =
+      widget.backFocusNode ?? FocusNode(debugLabel: 'tv screen back');
   final _band = FocusNode(
     canRequestFocus: false,
     skipTraversal: true,
@@ -74,7 +80,7 @@ class _TvScreenState extends State<TvScreen> {
 
   @override
   void dispose() {
-    _back.dispose();
+    if (widget.backFocusNode == null) _back.dispose();
     _band.dispose();
     _content.dispose();
     super.dispose();

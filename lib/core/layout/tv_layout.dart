@@ -33,6 +33,8 @@ abstract final class TvLayout {
 
   /// A section's overline and its gap to the block, which a lead's row clears
   /// to stand level with a main block under its own overline (`TV_OVERLINE_LINE`).
+  /// `GlitchSection` works the same out as the overline's line and `spacing-sm`:
+  /// a change to one is a change to the other.
   static const overlineLine = 28.0;
 
   /// The logo's line, then the gap to the navigation, then the gap from that

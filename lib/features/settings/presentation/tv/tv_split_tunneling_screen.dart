@@ -87,7 +87,8 @@ class _TvSplitTunnelingScreenState
   final _hideNode = FocusNode();
   final _bypassNode = FocusNode();
   final _throughNode = FocusNode();
-  final _firstApp = FocusNode();
+  final _firstAppNode = FocusNode();
+  final _backNode = FocusNode();
   final _scroll = ScrollController();
 
   late RuleOutcome _outcome = widget.initialOutcome;
@@ -96,8 +97,8 @@ class _TvSplitTunnelingScreenState
   late FocusNode _leadReturn =
       _outcome == RuleOutcome.direct ? _bypassNode : _throughNode;
 
-  /// A key has been pressed, so the screen no longer moves the D-pad on its
-  /// own.
+  /// A key or OK has been pressed, so the screen no longer moves the D-pad on
+  /// its own.
   bool _keyPressed = false;
   bool _openedOnList = false;
 
@@ -115,7 +116,7 @@ class _TvSplitTunnelingScreenState
 
   @override
   void dispose() {
-    for (final node in [..._lead, _firstApp]) {
+    for (final node in [..._lead, _firstAppNode, _backNode]) {
       node.dispose();
     }
     _scroll.dispose();
@@ -125,13 +126,24 @@ class _TvSplitTunnelingScreenState
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyDownEvent) _keyPressed = true;
     final direction = tvDirectionOf(event);
+    final focus = FocusManager.instance.primaryFocus;
+    // The rule type is the last of the lead, and the list does not follow it
+    // by ↓; ↑ from the first app goes to the way back, not to the lead.
+    if (direction == TvDirection.down && focus == _throughNode) {
+      return KeyEventResult.handled;
+    }
+    if (direction == TvDirection.up && focus == _firstAppNode) {
+      _backNode.requestFocus();
+      return KeyEventResult.handled;
+    }
     if (direction != TvDirection.left && direction != TvDirection.right) {
       return KeyEventResult.ignored;
     }
-    final focus = FocusManager.instance.primaryFocus;
     final inLead = focus != null && _lead.contains(focus);
-    if (direction == TvDirection.right && inLead && _firstApp.context != null) {
-      _firstApp.requestFocus();
+    if (direction == TvDirection.right &&
+        inLead &&
+        _firstAppNode.context != null) {
+      _firstAppNode.requestFocus();
     } else if (direction == TvDirection.left && !inLead) {
       _leadReturn.requestFocus();
     }
@@ -144,13 +156,19 @@ class _TvSplitTunnelingScreenState
     if (_openedOnList) return;
     _openedOnList = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_keyPressed && _firstApp.context != null) {
-        _firstApp.requestFocus();
+      if (mounted && !_keyPressed && _firstAppNode.context != null) {
+        _firstAppNode.requestFocus();
       }
     });
   }
 
+  void _pick(RuleOutcome outcome) {
+    _keyPressed = true;
+    setState(() => _outcome = outcome);
+  }
+
   Future<void> _toggle(String value, List<RoutingRule> groupRules) async {
+    _keyPressed = true;
     final report = repositoryFailureReporter(context);
     final result = await ref
         .read(splitTunnelingControllerProvider)
@@ -184,8 +202,9 @@ class _TvSplitTunnelingScreenState
         view.rule,
     ];
 
-    // The nodes are the screen's to move the D-pad by; a screen reader and the
-    // tests name a stop by what its row says.
+    // The nodes are the screen's to move the D-pad by; only the tests read
+    // their debug labels.
+    _backNode.debugLabel = t.navigation.settings;
     _hideNode.debugLabel = labels.appPicker.hideSystemApps;
     _bypassNode.debugLabel = labels.list.bypass;
     _throughNode.debugLabel = labels.list.through;
@@ -202,10 +221,12 @@ class _TvSplitTunnelingScreenState
                 label: labels.appPicker.hideSystemApps,
                 control: GlitchCheckbox(value: hideSystemApps),
                 focusNode: _hideNode,
-                onSelect:
-                    () => ref
-                        .read(hideSystemAppsProvider.notifier)
-                        .set(!hideSystemApps),
+                onSelect: () {
+                  _keyPressed = true;
+                  ref
+                      .read(hideSystemAppsProvider.notifier)
+                      .set(!hideSystemApps);
+                },
               ),
             ],
           ),
@@ -218,15 +239,13 @@ class _TvSplitTunnelingScreenState
                     label: labels.list.bypass,
                     selected: _outcome == RuleOutcome.direct,
                     focusNode: _bypassNode,
-                    onSelect:
-                        () => setState(() => _outcome = RuleOutcome.direct),
+                    onSelect: () => _pick(RuleOutcome.direct),
                   ),
                   TvChoiceRow(
                     label: labels.list.through,
                     selected: _outcome == RuleOutcome.proxy,
                     focusNode: _throughNode,
-                    onSelect:
-                        () => setState(() => _outcome = RuleOutcome.proxy),
+                    onSelect: () => _pick(RuleOutcome.proxy),
                   ),
                 ],
               ),
@@ -255,6 +274,7 @@ class _TvSplitTunnelingScreenState
 
     return TvScreen(
       main: false,
+      backFocusNode: _backNode,
       backLabel: t.navigation.settings,
       title: labels.splitTunneling,
       child: Focus(
@@ -272,7 +292,9 @@ class _TvSplitTunnelingScreenState
                   TvFocusRoom(
                     child: SingleChildScrollView(
                       controller: _scroll,
-                      padding: EdgeInsets.all(reach),
+                      padding: EdgeInsets.all(reach).copyWith(
+                        bottom: reach + TvLayout.moreBelowFade * scale,
+                      ),
                       child: GlitchSection(
                         title: labels.chooseApps,
                         children: [rows],
@@ -298,7 +320,8 @@ class _TvSplitTunnelingScreenState
       return _Note(context.t.settings.routing.appPicker.empty);
     }
     _openOnList();
-    _firstApp.debugLabel = rows.first.app.label;
+    _firstAppNode.debugLabel = rows.first.app.label;
+    final scale = context.tokens.metrics.scale;
     final radius = context.tokens.metrics.roundCard;
 
     return GlitchSettingsGroup.unclipped(
@@ -308,7 +331,9 @@ class _TvSplitTunnelingScreenState
             key: ValueKey(row.app.value),
             label: row.app.label,
             radius: radius,
-            focusNode: index == 0 ? _firstApp : null,
+            // The scroll view reaches the ring's room below the fade's box.
+            clearBelow: (TvLayout.moreBelowFade + TvLayout.focusRoom) * scale,
+            focusNode: index == 0 ? _firstAppNode : null,
             onSelect: () => _toggle(row.app.value, groupRules),
             builder:
                 (context, focused) => ClipRRect(

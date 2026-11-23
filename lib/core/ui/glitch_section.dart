@@ -31,7 +31,8 @@ class GlitchSectionTitle extends StatelessWidget {
 }
 
 /// A section of a page: its [GlitchSectionTitle], then its [children], each
-/// [spacing] apart (`spacing-sm` unless given).
+/// [spacing] apart (`spacing-sm` unless given). The title's line and that gap
+/// are `TvLayout.overlineLine`'s other copy.
 class GlitchSection extends StatelessWidget {
   const GlitchSection({
     required this.title,

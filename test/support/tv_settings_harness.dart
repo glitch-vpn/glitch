@@ -85,6 +85,7 @@ Future<void> pumpTvSettings(
   ValueChanged<ShellDestination>? chosen,
   bool sessionUp = false,
   CatchAll mode = CatchAll.proxyAll,
+  Stream<StandardProjection> Function()? routingProjection,
   Future<Result<void, ConnectFailure>> Function()? reconnect,
   bool diagnosticsOpen = false,
   List<Override> extraOverrides = const [],
@@ -123,12 +124,14 @@ Future<void> pumpTvSettings(
         preferences: preferencesInForce,
       ),
       standardRoutingProvider.overrideWith(
-        (ref) => Stream.value(
-          tvRoutingProjectionWith(
-            customDnsServers: customDnsServers,
-            mode: mode,
-          ),
-        ),
+        (ref) =>
+            routingProjection?.call() ??
+            Stream.value(
+              tvRoutingProjectionWith(
+                customDnsServers: customDnsServers,
+                mode: mode,
+              ),
+            ),
       ),
       routingReconnectProvider.overrideWithValue(
         reconnect ?? () async => const Ok(null),
