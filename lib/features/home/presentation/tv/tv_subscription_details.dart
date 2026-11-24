@@ -144,10 +144,10 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                     child: _Lead(details: details),
                   ),
                   Expanded(
-                    child: Stack(
-                      children: [
-                        TvFocusRoom(
-                          child: SingleChildScrollView(
+                    child: TvFocusRoom(
+                      child: Stack(
+                        children: [
+                          SingleChildScrollView(
                             controller: _scroll,
                             padding: EdgeInsets.all(TvLayout.focusRoom * scale),
                             child: Column(
@@ -226,9 +226,9 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                               ],
                             ),
                           ),
-                        ),
-                        TvMoreBelow(scroll: _scroll),
-                      ],
+                          TvMoreBelow(scroll: _scroll),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -320,19 +320,26 @@ class _Updates extends ConsumerWidget {
       children: [
         GlitchSettingsGroup.unclipped(
           children: [
-            GlitchSettingsRow(
-              label: labels.row.updated,
-              value:
-                  updatedAt == null
-                      ? _absent
-                      : '${formatTime(updatedAt)} ${formatDate(updatedAt)}',
-              control: TvRevealOnFocus(
-                child: GlitchButton.secondary(
-                  label: translations.serverSelection.update,
-                  icon: tokens.icons.refresh,
-                  loading: refreshing,
-                  focusNode: updateFocus,
-                  onPressed: onUpdate,
+            // The row paints its own fill, which the block's rounded top
+            // corners would otherwise lie under.
+            ClipRRect(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(tokens.metrics.roundCard),
+              ),
+              child: GlitchSettingsRow(
+                label: labels.row.updated,
+                value:
+                    updatedAt == null
+                        ? _absent
+                        : '${formatTime(updatedAt)} ${formatDate(updatedAt)}',
+                control: TvRevealOnFocus(
+                  child: GlitchButton.secondary(
+                    label: translations.serverSelection.update,
+                    icon: tokens.icons.refresh,
+                    loading: refreshing,
+                    focusNode: updateFocus,
+                    onPressed: onUpdate,
+                  ),
                 ),
               ),
             ),

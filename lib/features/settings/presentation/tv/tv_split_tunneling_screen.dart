@@ -291,10 +291,10 @@ class _TvSplitTunnelingScreenState
           children: [
             SizedBox(width: TvLayout.leadWidth * scale, child: lead),
             Expanded(
-              child: Stack(
-                children: [
-                  TvFocusRoom(
-                    child: CustomScrollView(
+              child: TvFocusRoom(
+                child: Stack(
+                  children: [
+                    CustomScrollView(
                       controller: _scroll,
                       slivers: [
                         SliverPadding(
@@ -317,9 +317,9 @@ class _TvSplitTunnelingScreenState
                         ),
                       ],
                     ),
-                  ),
-                  TvMoreBelow(scroll: _scroll),
-                ],
+                    TvMoreBelow(scroll: _scroll),
+                  ],
+                ),
               ),
             ),
           ],
