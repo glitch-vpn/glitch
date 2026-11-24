@@ -225,6 +225,10 @@ void main() {
   ) async {
     await underAndroid(() async {
       final (sender, _) = await _openTv33(tester);
+      bool toggled() =>
+          tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value;
+      await pressKeys(tester, [_select]);
+      expect(toggled(), isTrue);
 
       sender.failWith(const LinkCodeExpired());
       await pumpFrames(tester);
@@ -235,6 +239,9 @@ void main() {
 
       expect(sender.opened, hasLength(2));
       expect(find.text('P3R-9TV'), findsOneWidget);
+      expect(toggled(), isTrue, reason: 'the new code keeps the switch');
+      final hidden = _text(await sender.peerAsks('Pixel 8'));
+      expect(hidden, isNot(contains('chrome.exe')));
     });
   });
 

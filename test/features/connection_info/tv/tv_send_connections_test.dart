@@ -9,10 +9,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../../support/fake_sending_listener.dart';
 import '../../../support/inspector_host.dart';
@@ -30,10 +32,30 @@ const _select = LogicalKeyboardKey.select;
 const _up = LogicalKeyboardKey.arrowUp;
 const _right = LogicalKeyboardKey.arrowRight;
 
-Future<FakeSendingListener> _openTv36Send(WidgetTester tester) async {
+/// Connections whose rules name the apps behind them, as the mihomo engine
+/// reports a process rule.
+final _withApps = [
+  ...tvConnections,
+  connectionEvent(
+    millisecond: 800,
+    rule: 'ProcessName(chrome.exe)',
+    host: 'news.example.org',
+  ),
+  connectionEvent(
+    millisecond: 860,
+    rule: 'ProcessName(telegram.exe)',
+    host: 'chat.example.org',
+  ),
+];
+
+Future<FakeSendingListener> _openTv36Send(
+  WidgetTester tester, {
+  List<VpnConnEvent>? connections,
+}) async {
   final sender = FakeSendingListener();
   await pumpTvInspector(
     tester,
+    connections: connections,
     extraOverrides: [
       sendingListenerOpenerProvider.overrideWithValue(sender.opener),
     ],
@@ -136,6 +158,38 @@ void main() {
 
       expect(sender.asked, 1);
       expect(sent, contains('api.telegram.org'));
+    });
+  });
+
+  testWidgets('«Hide app names» hides the apps in what is sent, not the code', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = await _openTv36Send(tester, connections: _withApps);
+      String qr() =>
+          tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data;
+      final code = qr();
+
+      final shown = utf8.decode(
+        sentEnvelope(await sender.peerAsks('Pixel 8')).body,
+      );
+      expect(shown, contains('chrome.exe'));
+      expect(shown, contains('telegram.exe'));
+
+      await pressKeys(tester, [_select]);
+      expect(
+        tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value,
+        isTrue,
+      );
+      final hidden = utf8.decode(
+        sentEnvelope(await sender.peerAsks('Pixel 8')).body,
+      );
+
+      expect(hidden, isNot(contains('chrome.exe')));
+      expect(hidden, isNot(contains('telegram.exe')));
+      expect(hidden, contains('<app>'));
+      expect(qr(), code);
+      expect(sender.opened, hasLength(1));
     });
   });
 

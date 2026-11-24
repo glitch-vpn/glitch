@@ -54,6 +54,40 @@ void main() {
         received.run.servers.whereType<ServerWaiting>(),
         hasLength(run.servers.length - 12),
       );
+      for (final (index, sent) in run.servers.indexed) {
+        final read = received.run.servers[index];
+        expect(read.server.name, sent.server.name, reason: 'server $index');
+        expect(read.server.host, sent.server.host);
+        expect(read.server.port, sent.server.port);
+        switch ((sent, read)) {
+          case (final ServerAnswered sent, final ServerAnswered read):
+            expect(read.pingMilliseconds, sent.pingMilliseconds);
+            expect(read.connectMilliseconds, sent.connectMilliseconds);
+            expect(read.engine, sent.engine);
+            expect(read.exitIpv4, sent.exitIpv4);
+            expect(read.exitIpv6, sent.exitIpv6);
+            expect(read.checks.length, sent.checks.length);
+            // The report writes an address bare, without its path.
+            final written =
+                (jsonDecode(utf8.decode(body))['servers']
+                        as List)[index]['checks']
+                    as List;
+            for (final (position, check) in read.checks.indexed) {
+              expect(check.address, written[position]['address']);
+              expect(check.status, sent.checks[position].status);
+              expect(check.milliseconds, sent.checks[position].milliseconds);
+              expect(check.passed, sent.checks[position].passed);
+            }
+          case (final ServerFailed sent, final ServerFailed read):
+            expect(read.failure.kind, sent.failure.kind);
+          case (ServerWaiting(), ServerWaiting()):
+            break;
+          default:
+            fail(
+              'server $index read as ${read.runtimeType}, sent as ${sent.runtimeType}',
+            );
+        }
+      }
       expect(received.report.bytes, body);
       expect(
         received.report.fileName,
