@@ -53,55 +53,51 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
     return TvScreen(
       backLabel: context.t.navigation.settings,
       title: labels.title,
-      child: Stack(
-        children: [
-          TvFocusRoom(
-            child: CustomScrollView(
-              controller: _scroll,
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.all(room),
-                  sliver: ref
-                      .watch(licenceCatalogueProvider)
-                      .when(
-                        loading:
-                            () => const SliverToBoxAdapter(
-                              child: Center(child: GlitchLoader()),
-                            ),
-                        error:
-                            (_, _) => SliverToBoxAdapter(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: metrics.spacingSm,
-                                children: [
-                                  const _Note(),
-                                  GlitchButton.secondary(
-                                    label: context.t.storeFailure.retry,
-                                    onPressed:
-                                        () => ref.invalidate(
-                                          licenceCatalogueProvider,
-                                        ),
-                                  ),
-                                ],
+      child: TvFocusRoom.fading(
+        scroll: _scroll,
+        child: CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.all(room),
+              sliver: ref
+                  .watch(licenceCatalogueProvider)
+                  .when(
+                    loading:
+                        () => const SliverToBoxAdapter(
+                          child: Center(child: GlitchLoader()),
+                        ),
+                    error:
+                        (_, _) => SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: metrics.spacingSm,
+                            children: [
+                              const _Note(),
+                              GlitchButton.secondary(
+                                label: context.t.storeFailure.retry,
+                                onPressed:
+                                    () => ref.invalidate(
+                                      licenceCatalogueProvider,
+                                    ),
                               ),
-                            ),
-                        data:
-                            (loaded) => SliverMainAxisGroup(
-                              slivers: [
-                                const SliverToBoxAdapter(child: _Note()),
-                                for (final group in LicenceGroup.values)
-                                  if (loaded.groups[group]! case final items
-                                      when items.isNotEmpty)
-                                    ..._groupSlivers(context, group, items),
-                              ],
-                            ),
-                      ),
-                ),
-              ],
+                            ],
+                          ),
+                        ),
+                    data:
+                        (loaded) => SliverMainAxisGroup(
+                          slivers: [
+                            const SliverToBoxAdapter(child: _Note()),
+                            for (final group in LicenceGroup.values)
+                              if (loaded.groups[group]! case final items
+                                  when items.isNotEmpty)
+                                ..._groupSlivers(context, group, items),
+                          ],
+                        ),
+                  ),
             ),
-          ),
-          TvMoreBelow(scroll: _scroll),
-        ],
+          ],
+        ),
       ),
     );
   }

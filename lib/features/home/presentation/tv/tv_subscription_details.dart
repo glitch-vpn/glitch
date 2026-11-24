@@ -15,7 +15,6 @@ import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_segmented.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/timestamp_format.dart';
@@ -144,90 +143,77 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                     child: _Lead(details: details),
                   ),
                   Expanded(
-                    child: TvFocusRoom(
-                      child: Stack(
-                        children: [
-                          SingleChildScrollView(
-                            controller: _scroll,
-                            padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: tokens.metrics.spacingLg,
-                              children: [
-                                _Updates(
-                                  providerId: widget.providerId,
-                                  details: details,
-                                  updateFocus: _updateFocus,
-                                  failed: _updateFailed,
-                                  onUpdate: _update,
-                                  onKeyEvent:
-                                      (event) => _walkIntervals(
-                                        event,
-                                        details.subscription.refreshInterval,
-                                      ),
+                    child: TvFocusRoom.fading(
+                      scroll: _scroll,
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: tokens.metrics.spacingLg,
+                          children: [
+                            _Updates(
+                              providerId: widget.providerId,
+                              details: details,
+                              updateFocus: _updateFocus,
+                              failed: _updateFailed,
+                              onUpdate: _update,
+                              onKeyEvent:
+                                  (event) => _walkIntervals(
+                                    event,
+                                    details.subscription.refreshInterval,
+                                  ),
+                            ),
+                            _ReadingStop(
+                              title: labels.section.routingProfile,
+                              rows: [
+                                GlitchSettingsValueRow(
+                                  label: labels.row.address,
+                                  child: AddressValueText(
+                                    text: _orAbsent(
+                                      details.subscription.autoroutingUrl,
+                                    ),
+                                  ),
                                 ),
-                                _ReadingStop(
-                                  title: labels.section.routingProfile,
-                                  rows: [
-                                    GlitchSettingsValueRow(
-                                      label: labels.row.address,
-                                      child: AddressValueText(
-                                        text: _orAbsent(
-                                          details.subscription.autoroutingUrl,
-                                        ),
-                                      ),
-                                    ),
-                                    GlitchSettingsValueRow(
-                                      label:
-                                          translations
-                                              .settings
-                                              .routing
-                                              .geo
-                                              .geoip,
-                                      child: AddressValueText(
-                                        text: _orAbsent(details.geoipUrl),
-                                      ),
-                                    ),
-                                    GlitchSettingsValueRow(
-                                      label:
-                                          translations
-                                              .settings
-                                              .routing
-                                              .geo
-                                              .geosite,
-                                      child: AddressValueText(
-                                        text: _orAbsent(details.geositeUrl),
-                                      ),
-                                    ),
-                                  ],
+                                GlitchSettingsValueRow(
+                                  label:
+                                      translations.settings.routing.geo.geoip,
+                                  child: AddressValueText(
+                                    text: _orAbsent(details.geoipUrl),
+                                  ),
                                 ),
-                                _ReadingStop(
-                                  title:
-                                      translations.settings.routing.dns.title,
-                                  rows: [
-                                    GlitchSettingsValueRow(
-                                      label: labels.row.throughVpn,
-                                      child: AddressValueText(
-                                        text: _resolvers(
-                                          details.throughVpnResolvers,
-                                        ),
-                                      ),
-                                    ),
-                                    GlitchSettingsValueRow(
-                                      label: labels.row.bypassVpn,
-                                      child: AddressValueText(
-                                        text: _resolvers(
-                                          details.bypassVpnResolvers,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                GlitchSettingsValueRow(
+                                  label:
+                                      translations.settings.routing.geo.geosite,
+                                  child: AddressValueText(
+                                    text: _orAbsent(details.geositeUrl),
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          TvMoreBelow(scroll: _scroll),
-                        ],
+                            _ReadingStop(
+                              title: translations.settings.routing.dns.title,
+                              rows: [
+                                GlitchSettingsValueRow(
+                                  label: labels.row.throughVpn,
+                                  child: AddressValueText(
+                                    text: _resolvers(
+                                      details.throughVpnResolvers,
+                                    ),
+                                  ),
+                                ),
+                                GlitchSettingsValueRow(
+                                  label: labels.row.bypassVpn,
+                                  child: AddressValueText(
+                                    text: _resolvers(
+                                      details.bypassVpnResolvers,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

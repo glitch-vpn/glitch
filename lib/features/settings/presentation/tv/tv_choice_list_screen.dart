@@ -11,7 +11,6 @@ import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_choice_item.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
@@ -62,38 +61,34 @@ class _TvChoiceListScreenState<T> extends State<TvChoiceListScreen<T>> {
     return TvScreen(
       backLabel: context.t.navigation.settings,
       title: widget.title,
-      child: TvFocusRoom(
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              controller: _scroll,
-              padding: EdgeInsets.all(room).copyWith(bottom: room + fade),
-              child: GlitchSettingsGroup.unclipped(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(tokens.metrics.spacing2xs),
-                    child: Column(
-                      spacing: tokens.metrics.spacing2xs,
-                      children: [
-                        for (final option in widget.options)
-                          _ChoiceItem(
-                            label: option.label,
-                            checked: option.value == widget.current,
-                            clearBelow: fade + room,
-                            onSelect: () async {
-                              Navigator.of(context).pop();
-                              if (option.value == widget.current) return;
-                              await widget.onChoose(option.value);
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+      child: TvFocusRoom.fading(
+        scroll: _scroll,
+        child: SingleChildScrollView(
+          controller: _scroll,
+          padding: EdgeInsets.all(room).copyWith(bottom: room + fade),
+          child: GlitchSettingsGroup.unclipped(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(tokens.metrics.spacing2xs),
+                child: Column(
+                  spacing: tokens.metrics.spacing2xs,
+                  children: [
+                    for (final option in widget.options)
+                      _ChoiceItem(
+                        label: option.label,
+                        checked: option.value == widget.current,
+                        clearBelow: fade + room,
+                        onSelect: () async {
+                          Navigator.of(context).pop();
+                          if (option.value == widget.current) return;
+                          await widget.onChoose(option.value);
+                        },
+                      ),
+                  ],
+                ),
               ),
-            ),
-            TvMoreBelow(scroll: _scroll),
-          ],
+            ],
+          ),
         ),
       ),
     );

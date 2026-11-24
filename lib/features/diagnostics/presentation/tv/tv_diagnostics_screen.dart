@@ -11,7 +11,6 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
@@ -129,43 +128,38 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
         main: false,
         backLabel: t.navigation.settings,
         title: t.diagnostics.title,
-        child: Stack(
-          children: [
-            TvFocusRoom(
-              child: Padding(
-                padding: EdgeInsets.all(reach),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: metrics.spacingSm,
-                  children: [
-                    const DiagnosticsStepBars(step: 3),
-                    DiagnosticsSummary(run: progress),
-                    Expanded(
-                      child: DiagnosticsServerList(
-                        servers:
-                            progress.servers
-                                .where((check) => check.hasOutcome)
-                                .toList(),
-                        bottomInset: fade,
-                        rowBuilder:
-                            (context, check) => TvFocusBox(
-                              label: _reading(t, check),
-                              radius: metrics.roundCard,
-                              clearBelow: fade,
-                              builder:
-                                  (context, focused) => DiagnosticServerRow(
-                                    check: check,
-                                    lifted: focused,
-                                  ),
-                            ),
-                      ),
-                    ),
-                  ],
+        child: TvFocusRoom.fading(
+          child: Padding(
+            padding: EdgeInsets.all(reach),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingSm,
+              children: [
+                const DiagnosticsStepBars(step: 3),
+                DiagnosticsSummary(run: progress),
+                Expanded(
+                  child: DiagnosticsServerList(
+                    servers:
+                        progress.servers
+                            .where((check) => check.hasOutcome)
+                            .toList(),
+                    bottomInset: fade,
+                    rowBuilder:
+                        (context, check) => TvFocusBox(
+                          label: _reading(t, check),
+                          radius: metrics.roundCard,
+                          clearBelow: fade,
+                          builder:
+                              (context, focused) => DiagnosticServerRow(
+                                check: check,
+                                lifted: focused,
+                              ),
+                        ),
+                  ),
                 ),
-              ),
+              ],
             ),
-            const TvMoreBelow(),
-          ],
+          ),
         ),
       ),
     };

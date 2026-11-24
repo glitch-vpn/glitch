@@ -18,7 +18,6 @@ import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/db/app_database.dart' show RoutingRule;
@@ -291,33 +290,29 @@ class _TvSplitTunnelingScreenState
           children: [
             SizedBox(width: TvLayout.leadWidth * scale, child: lead),
             Expanded(
-              child: TvFocusRoom(
-                child: Stack(
-                  children: [
-                    CustomScrollView(
-                      controller: _scroll,
-                      slivers: [
-                        SliverPadding(
-                          padding: EdgeInsets.all(reach).copyWith(
-                            bottom: reach + TvLayout.moreBelowFade * scale,
-                          ),
-                          sliver: SliverMainAxisGroup(
-                            slivers: [
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: tokens.metrics.spacingSm,
-                                  ),
-                                  child: GlitchSectionTitle(labels.chooseApps),
-                                ),
+              child: TvFocusRoom.fading(
+                scroll: _scroll,
+                child: CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.all(reach).copyWith(
+                        bottom: reach + TvLayout.moreBelowFade * scale,
+                      ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: tokens.metrics.spacingSm,
                               ),
-                              rows,
-                            ],
+                              child: GlitchSectionTitle(labels.chooseApps),
+                            ),
                           ),
-                        ),
-                      ],
+                          rows,
+                        ],
+                      ),
                     ),
-                    TvMoreBelow(scroll: _scroll),
                   ],
                 ),
               ),

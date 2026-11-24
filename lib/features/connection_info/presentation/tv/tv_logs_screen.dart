@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/vpn/session_records.dart';
@@ -40,72 +39,66 @@ class _TvLogsScreen extends ConsumerWidget {
       backLabel: context.t.navigation.info,
       title: context.t.logs.title,
       main: false,
-      child: Stack(
-        children: [
-          TvFocusRoom(
-            child: Padding(
-              padding: EdgeInsets.all(TvLayout.focusRoom * metrics.scale),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: TvFocusRoom.fading(
+        child: Padding(
+          padding: EdgeInsets.all(TvLayout.focusRoom * metrics.scale),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingSm,
+            children: [
+              Row(
                 spacing: metrics.spacingSm,
                 children: [
-                  Row(
-                    spacing: metrics.spacingSm,
-                    children: [
-                      Text(
-                        context.t.logs.level,
-                        maxLines: 1,
-                        style: tokens.typography.label.copyWith(
-                          color: tokens.colors.mutedFg,
-                        ),
-                      ),
-                      TvFocusBox(
-                        label: context.t.logs.level,
-                        radius: metrics.roundControl,
-                        autofocus: true,
-                        onKeyEvent:
-                            (event) => tvStepThrough(
-                              event,
-                              current: _levels.indexOf(state.level),
-                              count: _levels.length,
-                              onStep:
-                                  (next) => controller.setLevel(_levels[next]),
-                            ),
-                        builder:
-                            (context, focused) => IgnorePointer(
-                              child: LogLevelSegmented(
-                                selected: state.level,
-                                onSelected: (_) {},
-                              ),
-                            ),
-                      ),
-                    ],
-                  ),
-                  const LogsTableHead(withComponent: false),
-                  Expanded(
-                    child: LogList(
-                      lines: state.visible,
-                      rowHeight: 32,
-                      bottomInset: fade,
-                      rowBuilder:
-                          (context, line) => TvFocusBox(
-                            radius: metrics.roundCard,
-                            clearBelow: fade,
-                            builder:
-                                (context, focused) => LogRow(
-                                  line: line,
-                                  lifted: focused,
-                                  withComponent: false,
-                                ),
-                          ),
+                  Text(
+                    context.t.logs.level,
+                    maxLines: 1,
+                    style: tokens.typography.label.copyWith(
+                      color: tokens.colors.mutedFg,
                     ),
+                  ),
+                  TvFocusBox(
+                    label: context.t.logs.level,
+                    radius: metrics.roundControl,
+                    autofocus: true,
+                    onKeyEvent:
+                        (event) => tvStepThrough(
+                          event,
+                          current: _levels.indexOf(state.level),
+                          count: _levels.length,
+                          onStep: (next) => controller.setLevel(_levels[next]),
+                        ),
+                    builder:
+                        (context, focused) => IgnorePointer(
+                          child: LogLevelSegmented(
+                            selected: state.level,
+                            onSelected: (_) {},
+                          ),
+                        ),
                   ),
                 ],
               ),
-            ),
+              const LogsTableHead(withComponent: false),
+              Expanded(
+                child: LogList(
+                  lines: state.visible,
+                  rowHeight: 32,
+                  bottomInset: fade,
+                  rowBuilder:
+                      (context, line) => TvFocusBox(
+                        radius: metrics.roundCard,
+                        clearBelow: fade,
+                        builder:
+                            (context, focused) => LogRow(
+                              line: line,
+                              lifted: focused,
+                              withComponent: false,
+                            ),
+                      ),
+                ),
+              ),
+            ],
           ),
-          const TvMoreBelow(),
-        ],
+        ),
       ),
     );
   }

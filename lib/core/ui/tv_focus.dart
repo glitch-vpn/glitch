@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
 import 'keyboard_focus.dart';
+import 'tv_more_below.dart';
 
 /// The four arrows of a remote's D-pad.
 enum TvDirection { up, down, left, right }
@@ -221,10 +222,24 @@ class TvFocusFrame extends StatelessWidget {
 /// a scroll view that pads its content by the same [room] keeps the content
 /// where the design puts it while a ring 2 clear and 3 thick is never cut by
 /// the viewport (K32's `FOCUS_ROOM`).
+///
+/// [TvFocusRoom.fading] also ends that box in K33's `MoreBelow`, the one place
+/// a fade can stand: the pages put it at the bottom of this padded box, where
+/// the content is clipped, and a fade outside it leaves a band of content
+/// showing under it.
 class TvFocusRoom extends StatelessWidget {
-  const TvFocusRoom({required this.child, super.key});
+  const TvFocusRoom({required this.child, super.key})
+    : fades = false,
+      scroll = null;
+
+  /// [child] with a fade over its foot while [scroll] has more below; a null
+  /// [scroll] keeps the fade always there.
+  const TvFocusRoom.fading({required this.child, this.scroll, super.key})
+    : fades = true;
 
   final Widget child;
+  final bool fades;
+  final ScrollController? scroll;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +256,13 @@ class TvFocusRoom extends StatelessWidget {
             maxHeight: constraints.maxHeight + 2 * reach,
             child: Transform.translate(
               offset: Offset(-reach, -reach),
-              child: child,
+              child:
+                  fades
+                      ? Stack(
+                        fit: StackFit.expand,
+                        children: [child, TvMoreBelow(scroll: scroll)],
+                      )
+                      : child,
             ),
           ),
     );

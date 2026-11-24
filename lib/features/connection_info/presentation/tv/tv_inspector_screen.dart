@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
@@ -40,59 +39,53 @@ class _TvInspectorScreen extends ConsumerWidget {
       backLabel: context.t.navigation.info,
       title: context.t.inspector.title,
       main: false,
-      child: Stack(
-        children: [
-          TvFocusRoom(
-            child: Padding(
-              padding: EdgeInsets.all(TvLayout.focusRoom * metrics.scale),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: metrics.spacingSm,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TvFocusBox(
-                      label: context.t.inspector.title,
-                      radius: metrics.roundControl,
-                      autofocus: true,
-                      onKeyEvent:
-                          (event) => tvStepThrough(
-                            event,
-                            current: _filters.indexOf(state.filter),
-                            count: _filters.length,
-                            onStep:
-                                (next) => controller.setFilter(_filters[next]),
-                          ),
-                      builder:
-                          (context, focused) => const IgnorePointer(
-                            child: InspectorOutcomeTabs(fill: false),
-                          ),
-                    ),
-                  ),
-                  Expanded(
-                    child: InspectorTable(
-                      state: state,
-                      bottomInset: fade,
-                      rowBuilder:
-                          (context, record, columns) => TvFocusBox(
-                            radius: metrics.roundCard,
-                            clearBelow: fade,
-                            builder:
-                                (context, focused) => InspectorRow(
-                                  record: record,
-                                  columns: columns,
-                                  selected: false,
-                                  lifted: focused,
-                                ),
-                          ),
-                    ),
-                  ),
-                ],
+      child: TvFocusRoom.fading(
+        child: Padding(
+          padding: EdgeInsets.all(TvLayout.focusRoom * metrics.scale),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingSm,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TvFocusBox(
+                  label: context.t.inspector.title,
+                  radius: metrics.roundControl,
+                  autofocus: true,
+                  onKeyEvent:
+                      (event) => tvStepThrough(
+                        event,
+                        current: _filters.indexOf(state.filter),
+                        count: _filters.length,
+                        onStep: (next) => controller.setFilter(_filters[next]),
+                      ),
+                  builder:
+                      (context, focused) => const IgnorePointer(
+                        child: InspectorOutcomeTabs(fill: false),
+                      ),
+                ),
               ),
-            ),
+              Expanded(
+                child: InspectorTable(
+                  state: state,
+                  bottomInset: fade,
+                  rowBuilder:
+                      (context, record, columns) => TvFocusBox(
+                        radius: metrics.roundCard,
+                        clearBelow: fade,
+                        builder:
+                            (context, focused) => InspectorRow(
+                              record: record,
+                              columns: columns,
+                              selected: false,
+                              lifted: focused,
+                            ),
+                      ),
+                ),
+              ),
+            ],
           ),
-          const TvMoreBelow(),
-        ],
+        ),
       ),
     );
   }
