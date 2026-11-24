@@ -1145,16 +1145,17 @@ XP.specs.K33 = () => (
 
 // ── K34: the device link ──
 
-// One mechanism in both directions: the TV, which has no camera, shows the code; the phone's Glitch VPN reads it
-// with its camera, a computer's Glitch VPN takes the address and the code typed in. Then the config travels to the
-// TV (Receive from phone or computer) or the report, the logs or the connections travel from it (Send to phone or computer).
+// One mechanism in both directions: the TV, which has no camera, shows the code; the other device's Glitch VPN — a
+// phone's or a computer's — takes the address and the code typed in, and a phone also reads the QR with its camera. Then the config travels to the
+// TV (Receive from phone or computer) or the report, the logs or the connections travel from it (Send to another device).
 const TV_LINK = { address: '192.168.1.24:41873', code: 'K7Q-M2X' };
 
 // The code: K29's QR at 200 (250 dp on the TV, read across a room) carrying a `glitchvpn://link/…` link — the
 // direction, the address, the port and the code — and 8 under it what the phone does with it, «Scan with your
-// phone's camera» (body strong-muted); under that, for a computer, the address and the code in code 14/20, each after
-// its label-s muted-fg label on a line of its own, centred under the QR. The computer's step is the screen's own line
-// at the left (TvLinkText). `left` is the time the listener stays open, under them.
+// phone's camera» (body strong-muted); under that, for a device that types them, the address and the code in code
+// 14/20, each after its label-s muted-fg label on a line of its own, centred under the QR. The typing device's step is
+// the screen's own line at the left (TvLinkText), «In Glitch VPN on the other device, choose …»: a phone types the
+// address and the code too, so the line does not say «on a computer». `left` is the time the listener stays open, under them.
 const TV_SCAN_WITH_PHONE = "Scan with your phone's camera";
 
 const TV_PEER_LINE = { ...T.body, color: 'var(--strong-muted)', textAlign: 'center', textWrap: 'balance', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden', overflowWrap: 'anywhere', maxWidth: '100%' };
@@ -1167,22 +1168,27 @@ const TV_PEER_LINE = { ...T.body, color: 'var(--strong-muted)', textAlign: 'cent
 // an ellipsis only after the third line. The line under the QR and the address and code stay where they stand, at
 // 0.4: the code is spent — the listener takes one connection at a time. The countdown's line keeps its height with
 // nothing in it. So nothing in the column moves, and the one live thing on the screen is the card. `sending` picks
-// the verb.
+// the verb. A peer that sends no name (`peer` empty) reads «another device» in the name's place: «Receiving from
+// another device», «Sending to another device».
+const TV_PEER_UNNAMED = 'another device';
+
 function TvLinkPeer({ peer, sending = false }) {
+  const name = peer || TV_PEER_UNNAMED;
   return (
     <div style={{ width: 200, height: 200, boxSizing: 'border-box', padding: 16, borderRadius: 12, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
       <Loader />
-      <span style={TV_PEER_LINE}>{sending ? `Sending to ${peer}` : `Receiving from ${peer}`}</span>
+      <span style={TV_PEER_LINE}>{sending ? `Sending to ${name}` : `Receiving from ${name}`}</span>
     </div>
   );
 }
 
 function TvLinkCode({ left = '1:42', link = TV_LINK, peer = null, sending = false }) {
-  const spent = peer ? { opacity: 0.4 } : null;
+  const serving = peer !== null;
+  const spent = serving ? { opacity: 0.4 } : null;
   return (
     <div style={{ width: 232, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-        {peer ? (
+        {serving ? (
           <TvLinkPeer peer={peer} sending={sending} />
         ) : (
           <div style={{ zoom: 200 / 240 }}>
@@ -1399,11 +1405,11 @@ XP.specs.K34 = () => (
         {
           t: 'Одна связь в обе стороны',
           items: [
-            'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone or computer», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector (кнопка «Send», экран «Send to phone or computer»).',
-            'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона, в 8 под ним — «Scan with your phone\'s camera» (body strong-muted), ниже адрес и код из 6 знаков для компьютера, который их наберёт. Шаг компьютера — строка экрана слева: «In Glitch VPN on a computer, choose Send to TV and enter the address and code» на приёме (TV19, TV22), «…choose Receive from TV and enter the address and code» на отправке (TV29, TV33), под ней «Same network on both devices». Ниже кода — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
+            'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone or computer», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector (кнопка «Send», экран «Send to another device»).',
+            'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона, в 8 под ним — «Scan with your phone\'s camera» (body strong-muted), ниже адрес и код из 6 знаков для устройства, которое их наберёт: компьютера или телефона. Шаг компьютера — строка экрана слева: «In Glitch VPN on the other device, choose Send to TV and enter the address and code» на приёме (TV19, TV22), «…choose Receive from TV and enter the address and code» на отправке (TV29, TV33), под ней «Same network on both devices». Ниже кода — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
             'Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код — новые порт и код.',
-            'Нет сети (B-0551; TV69 на приёме, TV70 на отправке — так же на экранах отправки логов и соединений, TV33, TV36): у TV нет адреса на Wi-Fi или Ethernet, слушать не на чем. Та же карточка, что у погасшего кода, на месте QR: wifi_off, «No network connection» и в 4 под ней, body muted-fg, что сделать — «Connect the TV to Wi-Fi or Ethernet»; «New code» в фокусе пробует снова. Было: сразу «Connection closed», и человек не узнавал единственное, что может исправить. Глиф wifi_off — нового вектора ещё нет в шрифте (на странице — запасной Material Symbols, data-missing). Отвергнуто: lan — он уже значит «TV not reached» на телефоне (AM28), две причины под одним знаком; public_off — читается «нет интернета», а связи нужна только локальная сеть; слушать самому, когда сеть вернётся, — слушатель открывается только по действию человека (ниже, безопасность); подсказка без причины или причина без подсказки — причина говорит, что не так, подсказка — что сделать, и на TV человек не всегда знает, где это.',
-            'Пока обслуживается доказавший код (B-0553; TV71 на приёме, TV72 на отправке): слушатель на это время ставит свой срок на паузу, и «Closes in 1:42» прыгал обратно к «2:00», пока не наступят TV21 или TV30. Вместо этого квадрат QR (200) занимает карточка surface, радиус 12, — на том же месте, что карточка погасшего кода: лоадер F1 и в 12 под ним «Receiving from <name>» (deviceLink.receivingFrom) или «Sending to <name>» в body strong-muted, по центру, balance, как состояние приёма K38 на телефоне; имя переносится и режется многоточием только после третьей строки. Строка под QR, адрес и код стоят на своих местах при 0.4: код потрачен, слушатель берёт одно соединение за раз. Строка срока держит высоту пустой. Ничто в колонке не двигается, и единственное живое на экране — карточка; фокус остаётся на кнопке назад (OK — закрыть связь и бросить передачу). Отвергнуто: строка «Receiving from …» на месте срока — колонка и так доходит до низа безопасной зоны, а лоадер и имя в две строки ушли бы за неё; та же строка в одну строку — имя компьютера («DESKTOP-4F7K2QX») срезалось бы на половине; QR, приглушённый под карточкой, — модули сквозят сквозь текст; адрес телефона или компьютера под именем, как адрес TV в K38, — тот конец доказал код с этого самого экрана, кто он — решено кодом, а имя он называет сам; замёрзший срок — читается как сбой.',
+            'Нет сети (B-0551; TV69 на приёме, TV70 на отправке — так же на экранах отправки логов и соединений, TV33, TV36): у TV нет адреса на Wi-Fi или Ethernet, слушать не на чем. Та же карточка, что у погасшего кода, на месте QR: wifi_off, «No network connection» и в 4 под ней, body muted-fg, что сделать — «Connect the TV to Wi-Fi or Ethernet»; «New code» в фокусе пробует снова. Было: сразу «Connection closed», и человек не узнавал единственное, что может исправить. Глиф wifi_off. Отвергнуто: lan — он уже значит «TV not reached» на телефоне (AM28), две причины под одним знаком; public_off — читается «нет интернета», а связи нужна только локальная сеть; слушать самому, когда сеть вернётся, — слушатель открывается только по действию человека (ниже, безопасность); подсказка без причины или причина без подсказки — причина говорит, что не так, подсказка — что сделать, и на TV человек не всегда знает, где это.',
+            'Пока обслуживается доказавший код (B-0553; TV71 на приёме, TV72 на отправке): слушатель на это время ставит свой срок на паузу, и «Closes in 1:42» прыгал обратно к «2:00», пока не наступят TV21 или TV30. Вместо этого квадрат QR (200) занимает карточка surface, радиус 12, — на том же месте, что карточка погасшего кода: лоадер F1 и в 12 под ним «Receiving from <name>» (deviceLink.receivingFrom) или «Sending to <name>» в body strong-muted, по центру, balance, как состояние приёма K38 на телефоне; имя переносится и режется многоточием только после третьей строки. Пир, не приславший имени, — «Receiving from another device» и «Sending to another device» (RU «Получение с другого устройства», «Отправка на другое устройство»; решение человека, 2026-11-24): на месте имени, той же строкой. Строка под QR, адрес и код стоят на своих местах при 0.4: код потрачен, слушатель берёт одно соединение за раз. Строка срока держит высоту пустой. Ничто в колонке не двигается, и единственное живое на экране — карточка; фокус остаётся на кнопке назад (OK — закрыть связь и бросить передачу). Отвергнуто: строка «Receiving from …» на месте срока — колонка и так доходит до низа безопасной зоны, а лоадер и имя в две строки ушли бы за неё; та же строка в одну строку — имя компьютера («DESKTOP-4F7K2QX») срезалось бы на половине; QR, приглушённый под карточкой, — модули сквозят сквозь текст; адрес телефона или компьютера под именем, как адрес TV в K38, — тот конец доказал код с этого самого экрана, кто он — решено кодом, а имя он называет сам; замёрзший срок — читается как сбой.',
           ],
         },
         {
@@ -1425,7 +1431,7 @@ XP.specs.K34 = () => (
         {
           t: 'Способы добавить конфиг',
           items: [
-            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (оверлей набора над TV18, поле F2 «Config or subscription link» в ширину безопасной зоны, многострочное, и системная клавиатура: TV20). Файл, что не прочёлся, — вторая строка Import from file в danger-fg (TV49). Инструкция на экране связи: под QR — «Scan with your phone\'s camera», слева — шаг компьютера «In Glitch VPN on a computer, choose Send to TV and enter the address and code» (при отправке с TV — «…choose Receive from TV and enter the address and code») и под ним «Same network on both devices»; погасший код — «Code expired». Отвергнуто: шаг компьютера под адресом и кодом — в колонке 232 он встаёт в четыре строки и сталкивает «Closes in» за низ безопасной зоны; оба шага слева, без строки под QR, — камера и QR тогда далеко от слов о них.',
+            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (оверлей набора над TV18, поле F2 «Config or subscription link» в ширину безопасной зоны, многострочное, и системная клавиатура: TV20). Файл, что не прочёлся, — вторая строка Import from file в danger-fg (TV49). Инструкция на экране связи: под QR — «Scan with your phone\'s camera», слева — шаг набирающего устройства «In Glitch VPN on the other device, choose Send to TV and enter the address and code» (при отправке с TV — «…choose Receive from TV and enter the address and code») и под ним «Same network on both devices»; погасший код — «Code expired». Отвергнуто: шаг набирающего устройства под адресом и кодом — в колонке 232 он встаёт в четыре строки и сталкивает «Closes in» за низ безопасной зоны; оба шага слева, без строки под QR, — камера и QR тогда далеко от слов о них.',
             'Отвергнуто: страница по http с TV для браузера телефона — WebCrypto нет вне защищённого контекста, ключ шёл бы открыто; облачная очередь и «код на странице» — эндпойнт первой стороны; голосовой ввод — речь распознаёт сервис Google.',
           ],
         },
@@ -1905,7 +1911,7 @@ XP.specs.K35 = () => (
         {
           t: 'Диагностика, логи, Inspector',
           items: [
-            'About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share — одна F1 primary «Send» справа в полосе, она открывает связь K34 — экран «Send to phone or computer» (TV29). Back или «Settings» с неотправленным результатом — F13 «Discard the report?».',
+            'About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share — одна F1 primary «Send» справа в полосе, она открывает связь K34 — экран «Send to another device» (TV29). Back или «Settings» с неотправленным результатом — F13 «Discard the report?».',
             'Info: строки Logs и Routing Inspector — в lead под навигацией, где в Settings стоят разделы, карточка соединения K22 — в main. Глифы строк — те же, что у Info на телефоне и desktop (INFO_TABS: clarify, category_search): одна роль — один глиф; route — глиф раздела Routing в lead Settings. Экран логов (TV32): «Info» слева в полосе, «Send» справа, уровень K23 над строками K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не показывается). Таблица — по ширине безопасной зоны, как полоса, и без колонки Component: Time 88, Level 56, Message — остальное, 467 из 691 (584 dp, около 64 знаков code-s). С Component (136 и зазор 24) сообщению оставалось 307, а в одной колонке main — 39: строку не прочесть; без неё и в main осталось бы 199 (249 dp). Компонент не теряется: он уходит с «Send» (K31). Отвергнуто: компонент приставкой в ячейке сообщения (съедает ширину у того, что читают); две строки на запись, как на телефоне (на экране 5 записей вместо 8); таблица только в main под заголовком (сообщению 199 вместо 467, а слева под кнопкой назад — пусто). Inspector (TV36) — так же, вкладки исхода K24 вместо уровня, сеанс Xray-Core без колонки Rule; работает, пока экран открыт. «Send» открывает связь K34 с «Hide app names» (K31) над кодом.',
           ],
         },

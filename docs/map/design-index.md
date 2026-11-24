@@ -70,8 +70,8 @@ and run `apply.py`, never the card's file.
 - **K31** `design/cross-platform/kit-info.jsx:1243` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка
 - **K32** `design/cross-platform/kit-tv.jsx:958` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back
 - **K33** `design/cross-platform/kit-tv.jsx:1048` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
-- **K34** `design/cross-platform/kit-tv.jsx:1379` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста
-- **K35** `design/cross-platform/kit-tv.jsx:1866` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
+- **K34** `design/cross-platform/kit-tv.jsx:1385` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста
+- **K35** `design/cross-platform/kit-tv.jsx:1872` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
 - **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 - **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
 - **K38** `design/cross-platform/kit-link.jsx:297` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои
@@ -421,7 +421,7 @@ and run `apply.py`, never the card's file.
 - **TV45** `design/cross-platform/screens-tv-settings.jsx:228` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1, OK на адресе проверки — оверлей набора K34 над TV37: экран под scrim, панель «Check addresses» с полем в фокусе стоит на клавиатуре системы. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля; ↑ ↓ никуда. Done записывает и закрывает, фокус — на строке этого адреса; первый Back прячет клавиатуру (TV48)
 - **TV48** `design/cross-platform/screens-tv-settings.jsx:238` — T Android TV · Android TV · Settings, диагностика и Info · Первый Back над TV45 — клавиатуру убрала система, панель стоит с набранным и на прежнем месте, под полем Cancel и Save, фокус на Save. D-pad: ← → Cancel / Save; ↑ — поле, OK на нём возвращает клавиатуру (TV45); OK на Save записывает, как Done; Cancel и второй Back закрывают без записи — адрес остаётся прежним; фокус — на строке этого адреса
 - **TV38** `design/cross-platform/screens-tv-settings.jsx:250` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 2, прогон — D-pad: Stop в фокусе (OK — остановить и к результату); ← «Settings»: тоже останавливает и ведёт к результату; Back — то же
-- **TV28** `design/cross-platform/screens-tv-settings.jsx:264` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to phone or computer» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»
+- **TV28** `design/cross-platform/screens-tv-settings.jsx:264` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to another device» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»
 - **TV31** `design/cross-platform/screens-tv-settings.jsx:277` — T Android TV · Android TV · Settings, диагностика и Info · Info — D-pad: строки Logs и Routing Inspector — в lead под навигацией, как разделы Settings; ↑↓ по ним, OK открывает; ↑ с Logs — навигация; карточка K22 в main не фокусируется
 - **TV32** `design/cross-platform/screens-tv-settings.jsx:287` — T Android TV · Android TV · Settings, диагностика и Info · Logs, D-pad поднялся в полосу — D-pad: фокус на «Info» (OK = Back — на Info, фокус на строке Logs); → Send (связь, TV33); ↓ уровень (←→ Off / Errors / Info / Debug), затем строки, прокрутка. Экран открывается с фокусом на уровне
 - **TV36** `design/cross-platform/screens-tv-settings.jsx:307` — T Android TV · Android TV · Settings, диагностика и Info · Routing Inspector — D-pad: экран открывается на вкладке исхода в силе (All); ←→ вкладки, список следует сразу; ↓ строки, прокрутка; ↑ — полоса: «Info», → Send (связь с «Hide app names», как TV33); Back — Info
@@ -1024,39 +1024,39 @@ and run `apply.py`, never the card's file.
 - `tvCell` :933 — used by K32
 - `TvCanvasDiagram` :935 — used by K32
 - `tvMainCell` :1046 — The main column's specimens stand on the page's bg, as on the TV, so the shelf's fades meet their own colour. — used by K33
-- `TvLinkPeer` :1171 — `peer` is the phone or the computer that has proved the code and is being served (B-0553): the listener pauses its lifetime while it serves, so the countdown… — used by K34, TV19, TV71, TV29, TV72, TV33
-- `TvLinkCode` :1180 — used by K34, TV19, TV71, TV29, TV72, TV33
-- `TvLinkClosed` :1215 — The code once it has closed, or when it could not open: no QR, the glyph and the reason in its place, `hint` in body muted-fg 4 under the reason, and one but… — used by K34, TV22, TV69, TV70
-- `TvLinkText` :1232 — The left of a link screen: what goes where, in a few lines, then what the user can still change (the Hide app names row for logs). — used by TV19, TV71, TV22, TV69, TV29, TV72, TV70, TV33
-- `TvPayload` :1247 — What leaves the TV, as a card: an icon, the name in label and its size and facts in body-s muted-fg. — used by K34, TV29, TV72, TV70, TV33
-- `TvAddWays` :1274 — used by K34, TV18, TV20, TV49
-- `TvSystemKeyboard` :1291 — used by TV20, TV46, TV47, TV45, TV48
-- `TvTypingPanel` :1321 — The panel alone. — used by K34, TV20, TV46, TV47, TV45, TV48
-- `TvTypingOverlay` :1352 — used by TV20, TV46, TV47, TV45, TV48
-- `tvLinkCell` :1377 — used by K34
-- `TvSectionList` :1501 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TB19, TB18, TV23, TV25, TV62, TV44, TV26, TV27, TB11 and 2 more (2 cards, 12 frames)
-- `TvSettingsPage` :1532 — used by TV42, TV23, TV25, TV26, TV27
-- `TvGroup` :1543 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV33 and 14 more (2 cards, 24 frames)
-- `TvFocusRow` :1547 — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV33 and 11 more (2 cards, 21 frames)
-- `TvChoiceGroup` :1553 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47, TV60, TV61, TV67, TV68
-- `TvSegmentFocus` :1567 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
-- `TvInterfaceBody` :1576 — used by K35, TV23
-- `TvRoutingBody` :1589 — used by TV25, TV62, TV44
-- `tvRuleTypeFor` :1626 — used by TV60, TV61
-- `TvSplitTunnelingLead` :1655 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
-- `TvSplitTunnelingList` :1671 — `ruleType` is the list the ticked apps are in; `focus` the app the D-pad holds. — used by TV60, TV61, TV67, TV68
-- `TvToastLayer` :1699 — used by TV62, TV44
-- `TvConnectionBody` :1709 — used by K35, TV42
-- `TvProxyBody` :1739 — used by K35, TV43
-- `TvNotificationsBody` :1766 — used by TV26
-- `TvMenuChoices` :1781 — A setting's choice on a screen of its own (Language, TLS fingerprint): the values as F18 items, the current one marked, the one under the D-pad ringed; the s… — used by TV24, TV66
-- `TvLanguageChoices` :1796 — used by TV24
-- `TvFingerprintChoices` :1802 — TLS fingerprint on the TV is the general setting alone (the person, 2026-11-23): no provider sets its own here. — used by TV66
-- `TvAboutBody` :1808 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
-- `TvLicencesList` :1826 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
-- `TvLicenceText` :1839 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
-- `TvInfoLinks` :1852 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
-- `tvSettingsCell` :1864 — used by K35
+- `TvLinkPeer` :1175 — used by K34, TV19, TV71, TV29, TV72, TV33
+- `TvLinkCode` :1185 — used by K34, TV19, TV71, TV29, TV72, TV33
+- `TvLinkClosed` :1221 — The code once it has closed, or when it could not open: no QR, the glyph and the reason in its place, `hint` in body muted-fg 4 under the reason, and one but… — used by K34, TV22, TV69, TV70
+- `TvLinkText` :1238 — The left of a link screen: what goes where, in a few lines, then what the user can still change (the Hide app names row for logs). — used by TV19, TV71, TV22, TV69, TV29, TV72, TV70, TV33
+- `TvPayload` :1253 — What leaves the TV, as a card: an icon, the name in label and its size and facts in body-s muted-fg. — used by K34, TV29, TV72, TV70, TV33
+- `TvAddWays` :1280 — used by K34, TV18, TV20, TV49
+- `TvSystemKeyboard` :1297 — used by TV20, TV46, TV47, TV45, TV48
+- `TvTypingPanel` :1327 — The panel alone. — used by K34, TV20, TV46, TV47, TV45, TV48
+- `TvTypingOverlay` :1358 — used by TV20, TV46, TV47, TV45, TV48
+- `tvLinkCell` :1383 — used by K34
+- `TvSectionList` :1507 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TB19, TB18, TV23, TV25, TV62, TV44, TV26, TV27, TB11 and 2 more (2 cards, 12 frames)
+- `TvSettingsPage` :1538 — used by TV42, TV23, TV25, TV26, TV27
+- `TvGroup` :1549 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV33 and 14 more (2 cards, 24 frames)
+- `TvFocusRow` :1553 — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV33 and 11 more (2 cards, 21 frames)
+- `TvChoiceGroup` :1559 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47, TV60, TV61, TV67, TV68
+- `TvSegmentFocus` :1573 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
+- `TvInterfaceBody` :1582 — used by K35, TV23
+- `TvRoutingBody` :1595 — used by TV25, TV62, TV44
+- `tvRuleTypeFor` :1632 — used by TV60, TV61
+- `TvSplitTunnelingLead` :1661 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
+- `TvSplitTunnelingList` :1677 — `ruleType` is the list the ticked apps are in; `focus` the app the D-pad holds. — used by TV60, TV61, TV67, TV68
+- `TvToastLayer` :1705 — used by TV62, TV44
+- `TvConnectionBody` :1715 — used by K35, TV42
+- `TvProxyBody` :1745 — used by K35, TV43
+- `TvNotificationsBody` :1772 — used by TV26
+- `TvMenuChoices` :1787 — A setting's choice on a screen of its own (Language, TLS fingerprint): the values as F18 items, the current one marked, the one under the D-pad ringed; the s… — used by TV24, TV66
+- `TvLanguageChoices` :1802 — used by TV24
+- `TvFingerprintChoices` :1808 — TLS fingerprint on the TV is the general setting alone (the person, 2026-11-23): no provider sets its own here. — used by TV66
+- `TvAboutBody` :1814 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
+- `TvLicencesList` :1832 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
+- `TvLicenceText` :1845 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
+- `TvInfoLinks` :1858 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
+- `tvSettingsCell` :1870 — used by K35
 
 ### `design/cross-platform/screens-add-config-more.jsx`
 

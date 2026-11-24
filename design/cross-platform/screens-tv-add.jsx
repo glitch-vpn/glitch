@@ -1,5 +1,5 @@
 // Cross-platform app — Android TV frames, the device link (K34): adding a config without a keyboard (TV18–TV22, TV69,
-// TV71) and sending the diagnostics report or the logs to the user's phone or computer (TV29, TV30, TV33, TV70, TV72). Built from
+// TV71) and sending the diagnostics report or the logs to another device of the user's (TV29, TV30, TV33, TV70, TV72). Built from
 // kit-tv.jsx. Every screen's band names the page Back returns to (K32, TvBack).
 
 // TV18 the ways to add, opened by the shelf's + or the empty Home; the D-pad on the first.
@@ -9,8 +9,8 @@ XP.screens.TV18 = () => (
   </TvScreen>
 );
 
-// The computer's step, then the condition for both; the phone's step stands under the QR (TvLinkCode).
-const TV_SEND_TO_TV = ['In Glitch VPN on a computer, choose Send to TV and enter the address and code', 'Same network on both devices'];
+// The typing device's step, then the condition for both; the phone's step stands under the QR (TvLinkCode).
+const TV_SEND_TO_TV = ['In Glitch VPN on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
 // TV19 Receive from phone or computer: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
 // Nothing on the screen but the way up takes the D-pad, so it holds the focus: OK there closes the link.
@@ -72,11 +72,11 @@ XP.screens.TV69 = () => (
   </TvScreen>
 );
 
-const TV_RECEIVE_FROM_TV = ['In Glitch VPN on a computer, choose Receive from TV and enter the address and code', 'Same network on both devices'];
+const TV_RECEIVE_FROM_TV = ['In Glitch VPN on the other device, choose Receive from TV and enter the address and code', 'Same network on both devices'];
 
 // TV29 the diagnostics report leaves for another device: what goes, and the code; the way up holds the focus.
 XP.screens.TV29 = () => (
-  <TvScreen back="Diagnostics" backFocus title="Send to phone or computer">
+  <TvScreen back="Diagnostics" backFocus title="Send to another device">
     <TvLinkText what={TV_REPORT_PAYLOAD} lines={TV_RECEIVE_FROM_TV} />
     <TvLinkCode />
   </TvScreen>
@@ -87,7 +87,7 @@ const TV_REPORT_PAYLOAD = <TvPayload icon="support_agent" name="Diagnostics repo
 // TV72 the phone has proved the code and the report is going: who it goes to in place of the countdown, the spent
 // code at 0.4; TV30 follows.
 XP.screens.TV72 = () => (
-  <TvScreen back="Diagnostics" backFocus title="Send to phone or computer">
+  <TvScreen back="Diagnostics" backFocus title="Send to another device">
     <TvLinkText what={TV_REPORT_PAYLOAD} lines={TV_RECEIVE_FROM_TV} />
     <TvLinkCode peer="Pixel 8" sending />
   </TvScreen>
@@ -96,7 +96,7 @@ XP.screens.TV72 = () => (
 // TV70 the TV has no network address when Send is pressed: the same card as TV69 in the QR's place, what goes stays
 // at the left; New code holds the focus. The same on the logs' and the connections' sending screen (TV33, TV36).
 XP.screens.TV70 = () => (
-  <TvScreen back="Diagnostics" title="Send to phone or computer">
+  <TvScreen back="Diagnostics" title="Send to another device">
     <TvLinkText what={TV_REPORT_PAYLOAD} lines={TV_RECEIVE_FROM_TV} />
     <TvLinkClosed {...TV_NO_NETWORK} />
   </TvScreen>
@@ -104,7 +104,7 @@ XP.screens.TV70 = () => (
 
 // TV30 sent: the device that took it is named, and the way up returns to the report.
 XP.screens.TV30 = () => (
-  <TvScreen back="Diagnostics" backFocus title="Send to phone or computer">
+  <TvScreen back="Diagnostics" backFocus title="Send to another device">
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'center', paddingBottom: TV_BAND }}>
       <Icon name="check_circle" size={32} color="var(--accent-green-fg)" />
       <span style={T.headline}>Sent to Pixel 8</span>
@@ -115,7 +115,7 @@ XP.screens.TV30 = () => (
 
 // TV33 the logs leave: «Hide app names» above, off each time, the D-pad on it first.
 XP.screens.TV33 = () => (
-  <TvScreen back="Logs" title="Send to phone or computer">
+  <TvScreen back="Logs" title="Send to another device">
     <TvLinkText what={<TvPayload icon="clarify" name="Logs" facts="1,204 records" />} lines={TV_RECEIVE_FROM_TV}>
       <TvGroup>
         <TvFocusRow on>
