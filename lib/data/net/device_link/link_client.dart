@@ -199,9 +199,10 @@ final class LinkReceiveConnection extends LinkConnection
 /// that is not a code throws [ArgumentError], since the screens check it first.
 ///
 /// [address] comes from a scanned code or from typing: only `isLinkAddress`
-/// addresses are connected to, and any other is [LinkPeerNotReached] with no
-/// connection made. The listener serves one connection at a time, so
-/// [queueDeadline] is how long this waits for its turn.
+/// addresses that are not this device's own are connected to, and any other is
+/// [LinkPeerNotReached] with no connection made. The listener serves one
+/// connection at a time, so [queueDeadline] is how long this waits for its
+/// turn.
 Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
   required InternetAddress address,
   required int port,
@@ -212,6 +213,7 @@ Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
   @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
   @visibleForTesting Random? random,
   @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+  @visibleForTesting LinkOwnAddresses ownAddresses = listOwnAddresses,
   @visibleForTesting LinkConnect connect = Socket.connect,
   @visibleForTesting LinkComputation compute = runLinkComputation,
 }) => _open(
@@ -225,6 +227,7 @@ Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
   connectionDeadline: connectionDeadline,
   random: random,
   addressRule: addressRule,
+  ownAddresses: ownAddresses,
   compute: compute,
   connect: connect,
   build: LinkSendConnection._,
@@ -242,6 +245,7 @@ Future<Result<LinkReceiveConnection, LinkFailure>> openLinkToReceive({
   @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
   @visibleForTesting Random? random,
   @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+  @visibleForTesting LinkOwnAddresses ownAddresses = listOwnAddresses,
   @visibleForTesting LinkConnect connect = Socket.connect,
   @visibleForTesting LinkComputation compute = runLinkComputation,
 }) => _open(
@@ -255,6 +259,7 @@ Future<Result<LinkReceiveConnection, LinkFailure>> openLinkToReceive({
   connectionDeadline: connectionDeadline,
   random: random,
   addressRule: addressRule,
+  ownAddresses: ownAddresses,
   compute: compute,
   connect: connect,
   build: LinkReceiveConnection._,
@@ -275,13 +280,17 @@ _open<Connection extends LinkConnection>({
   required Duration connectionDeadline,
   required Random? random,
   required LinkAddressRule addressRule,
+  required LinkOwnAddresses ownAddresses,
   required LinkComputation compute,
   required LinkConnect connect,
   required _Build<Connection> build,
 }) async {
   final normalized = normalizeLinkCode(code);
   if (normalized == null) throw ArgumentError('The code is not a link code');
-  if (!addressRule(address)) return const Err(LinkPeerNotReached());
+  if (!addressRule(address) ||
+      await _isOwnAddress(address, ownAddresses, connectionDeadline)) {
+    return const Err(LinkPeerNotReached());
+  }
   // The share is ready before the connection opens, so it leaves at once: the
   // listener drops a connection that sends nothing within `linkShareDeadline`,
   // which a slow device's two worker steps could outlast. It counts against
@@ -341,6 +350,22 @@ _open<Connection extends LinkConnection>({
     return const Err(LinkClosed());
   } finally {
     prepared.wipe();
+  }
+}
+
+// A device's own address, whichever interface holds it, reaches a service on
+// this device. The list is read for each link, and a list that cannot be read
+// within [deadline] counts as a match, since the alternative is a link to
+// anything.
+Future<bool> _isOwnAddress(
+  InternetAddress address,
+  LinkOwnAddresses ownAddresses,
+  Duration deadline,
+) async {
+  try {
+    return (await ownAddresses().timeout(deadline)).contains(address);
+  } on Object {
+    return true;
   }
 }
 

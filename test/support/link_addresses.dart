@@ -6,3 +6,7 @@ import 'dart:io';
 
 /// The tests reach their listener on loopback, which production refuses.
 bool anyLinkAddress(InternetAddress address) => true;
+
+/// A device with no interface, for tests whose client reaches a listener on
+/// this machine's loopback.
+Future<Iterable<InternetAddress>> noOwnAddresses() async => const [];

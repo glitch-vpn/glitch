@@ -66,3 +66,15 @@ bool isLinkAddress(InternetAddress address) => _isPrivate(address);
 /// What decides whether a link may use an address; `isLinkAddress` outside
 /// tests.
 typedef LinkAddressRule = bool Function(InternetAddress address);
+
+/// The addresses of every interface of this device, loopback and link-local
+/// included, read when called.
+typedef LinkOwnAddresses = Future<Iterable<InternetAddress>> Function();
+
+Future<Iterable<InternetAddress>> listOwnAddresses() async => [
+  for (final interface in await NetworkInterface.list(
+    includeLoopback: true,
+    includeLinkLocal: true,
+  ))
+    ...interface.addresses,
+];

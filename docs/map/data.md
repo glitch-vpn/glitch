@@ -714,6 +714,10 @@ The link opens as soon as the code is read, names both ends, and only then moves
   leaves closes its open connection. Which end yields which failure is in `link_failure.dart`: a refused
   connection, or a link this end did not close that ends under a transfer, reads as `LinkCodeExpired`; no
   route, no answer, or a drop before the listener answers as `LinkPeerNotReached`.
+- **A client never connects to this device's own address.** Both openers refuse an address that is one of this
+  device's interfaces (`listOwnAddresses`, `NetworkInterface.list`) as `LinkPeerNotReached`, with nothing
+  connected, as they do any address `isLinkAddress` does not allow; the list is read for each link under
+  `connectionDeadline`, and a list that fails or does not answer in time refuses too.
 - **Names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
   cleaned on both ends (`cleanLinkName`). `platformDeviceName` is Android's device name through the
   `io.github.glitchvpn/device` channel (the model when none is set) and the computer name elsewhere.
@@ -767,6 +771,11 @@ The link opens as soon as the code is read, names both ends, and only then moves
   would answer on every interface, and a client sent to a public address by a scanned code would leave from
   the device's real address (on Android the app is outside its tunnel). The client answers
   `LinkPeerNotReached` without connecting. Errors carry no code or payload.
+- The client also refuses an address of this device's own interfaces, its LAN address and its virtual
+  adapters' (`listOwnAddresses`, `NetworkInterface.list` with loopback and link-local, read for each link
+  and passed as `ownAddresses`, which tests fill with `noOwnAddresses`): a private address on this device
+  reaches a service of its own. A list that cannot be read refuses the link. The rule lives in the client, so a
+  link from outside meets it too; the listener binds its own address on purpose and takes no such rule.
 - The listener binds the device's own LAN address, never the unspecified one: `findLinkAddress` serves the TV
   only and takes a private IPv4 address of an interface whose name is not a tunnel or a cellular link (the TUN's
   10.0.0.2 is private too), `wlan` and `eth` before a hotspot or Wi-Fi Direct interface; it is null when none

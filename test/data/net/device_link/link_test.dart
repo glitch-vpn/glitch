@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/cpace.dart';
 import 'package:glitch_vpn/data/net/device_link/link_channel.dart';
+import 'package:glitch_vpn/data/net/device_link/link_address.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_code.dart';
 import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
@@ -30,6 +31,23 @@ const _tvName = 'Test lounge TV';
 const _phoneName = 'Test handset';
 
 Uint8List _bytes(String text) => Uint8List.fromList(utf8.encode(text));
+
+// The first of [addresses] a listener binds: an adapter that is down holds an
+// address it cannot bind.
+Future<LinkListener<LinkReceived>?> _listenOnOwn(
+  Iterable<InternetAddress> addresses,
+) async {
+  for (final address in addresses) {
+    final opened = await LinkListener.receive(
+      address: address,
+      ownName: _tvName,
+      code: 'K7QM2X',
+      random: Random(1),
+    );
+    if (opened case Ok(:final value)) return value;
+  }
+  return null;
+}
 
 Future<Uint8List> _report(String text) async => _bytes(text);
 
@@ -87,6 +105,7 @@ Future<Result<LinkSendConnection, LinkFailure>> _openToSend(
   connectionDeadline: connectionDeadline,
   random: Random(2),
   addressRule: anyLinkAddress,
+  ownAddresses: noOwnAddresses,
 );
 
 Future<Result<LinkReceiveConnection, LinkFailure>> _openToReceive(
@@ -99,6 +118,7 @@ Future<Result<LinkReceiveConnection, LinkFailure>> _openToReceive(
   ownName: _phoneName,
   random: Random(2),
   addressRule: anyLinkAddress,
+  ownAddresses: noOwnAddresses,
 );
 
 Future<Result<void, LinkFailure>> _send(
@@ -649,6 +669,7 @@ void main() {
         ownName: _phoneName,
         random: Random(2),
         addressRule: anyLinkAddress,
+        ownAddresses: noOwnAddresses,
         compute: slow,
       );
       final connection = valueOf(opened);
@@ -731,6 +752,7 @@ void main() {
         ownName: _phoneName,
         queueDeadline: const Duration(milliseconds: 300),
         addressRule: anyLinkAddress,
+        ownAddresses: noOwnAddresses,
       );
       expect(failureOf(result), isA<LinkPeerNotReached>());
       await server.close();
@@ -856,6 +878,7 @@ void main() {
         code: 'K7QM2X',
         ownName: _phoneName,
         addressRule: anyLinkAddress,
+        ownAddresses: noOwnAddresses,
       );
       expect(failureOf(result), isA<LinkCodeExpired>());
     });
@@ -1063,8 +1086,119 @@ void main() {
         code: 'K7QM2X',
         ownName: _phoneName,
         connect: counting,
+        ownAddresses: noOwnAddresses,
       );
       expect(connects, 1);
+    });
+
+    group("a client refuses this device's own addresses", () {
+      Future<Result<Object, LinkFailure>> open(
+        String address,
+        LinkOwnAddresses ownAddresses,
+        LinkConnect connect,
+      ) => openLinkToReceive(
+        address: InternetAddress(address),
+        port: 9,
+        code: 'K7QM2X',
+        ownName: _phoneName,
+        connect: connect,
+        ownAddresses: ownAddresses,
+      );
+
+      var connects = 0;
+      Future<Socket> counting(
+        dynamic host,
+        int port, {
+        dynamic sourceAddress,
+        int sourcePort = 0,
+        Duration? timeout,
+      }) {
+        connects++;
+        throw const SocketException('not expected');
+      }
+
+      setUp(() => connects = 0);
+
+      test(
+        'a code naming an address of this machine does not connect',
+        () async {
+          // The machine's real interfaces: a private address it holds is a
+          // listener's address too, which the client must not reach.
+          final own = (await listOwnAddresses()).where(
+            (address) =>
+                address.type == InternetAddressType.IPv4 &&
+                isLinkAddress(address),
+          );
+          if (own.isEmpty) {
+            markTestSkipped('no private IPv4 address on this machine');
+            return;
+          }
+          final listener = await _listenOnOwn(own);
+          if (listener == null) {
+            markTestSkipped('no private IPv4 address can be bound here');
+            return;
+          }
+          final result = await openLinkToSend(
+            address: listener.address,
+            port: listener.port,
+            code: listener.code,
+            ownName: _phoneName,
+            random: Random(2),
+          );
+          expect(failureOf(result), isA<LinkPeerNotReached>());
+          await listener.close();
+        },
+      );
+
+      test('a private address the interfaces name is refused', () async {
+        final result = await open(
+          '192.168.1.9',
+          () async => [InternetAddress('192.168.1.9')],
+          counting,
+        );
+        expect(failureOf(result), isA<LinkPeerNotReached>());
+        expect(connects, 0);
+      });
+
+      test('loopback is refused without the list', () async {
+        final result = await open('127.0.0.1', noOwnAddresses, counting);
+        expect(failureOf(result), isA<LinkPeerNotReached>());
+        expect(connects, 0);
+      });
+
+      test('a private address of another host reaches the connector', () async {
+        await open(
+          '192.168.1.5',
+          () async => [InternetAddress('192.168.1.9')],
+          counting,
+        );
+        expect(connects, 1);
+      });
+
+      test('an interface list that never answers refuses within the connection '
+          'deadline', () async {
+        final result = await openLinkToReceive(
+          address: InternetAddress('192.168.1.5'),
+          port: 9,
+          code: 'K7QM2X',
+          ownName: _phoneName,
+          connect: counting,
+          ownAddresses: () => Completer<List<InternetAddress>>().future,
+          connectionDeadline: const Duration(milliseconds: 50),
+        );
+        expect(failureOf(result), isA<LinkPeerNotReached>());
+        expect(connects, 0);
+      });
+
+      test('an interface list that fails refuses every address', () async {
+        final result = await open(
+          '192.168.1.5',
+          () async => throw const SocketException('no interfaces'),
+          counting,
+        );
+        expect(failureOf(result), isA<LinkPeerNotReached>());
+        expect(connects, 0);
+      });
     });
 
     test('a listener refuses public, loopback and mapped addresses', () async {

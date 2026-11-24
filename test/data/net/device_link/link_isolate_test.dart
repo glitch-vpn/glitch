@@ -79,6 +79,7 @@ void main() {
         connectionDeadline: const Duration(seconds: 60),
         random: Random(2),
         addressRule: anyLinkAddress,
+        ownAddresses: noOwnAddresses,
         compute: _slowRunner,
       ).then((opened) => valueOf(opened).send(payload));
       worst.stop();
@@ -122,6 +123,7 @@ void main() {
           connectionDeadline: const Duration(seconds: 30),
           random: Random(2),
           addressRule: anyLinkAddress,
+          ownAddresses: noOwnAddresses,
         ),
       );
       final outcome = await listener.outcome.timeout(
@@ -160,6 +162,7 @@ void main() {
         ownName: 'Test handset',
         random: Random(2),
         addressRule: anyLinkAddress,
+        ownAddresses: noOwnAddresses,
       );
       if (opened case Ok(:final value)) await value.close();
       await Future<void>.delayed(const Duration(seconds: 3));
@@ -195,6 +198,7 @@ void main() {
         connectionDeadline: const Duration(milliseconds: 500),
         random: Random(2),
         addressRule: anyLinkAddress,
+        ownAddresses: noOwnAddresses,
         compute: _lateRunner,
       );
       expect(opened, isA<Err<LinkSendConnection, LinkFailure>>());
