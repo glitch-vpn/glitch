@@ -62,7 +62,7 @@ final class TvSettingsSectionsProvider
 }
 
 String _$tvSettingsSectionsHash() =>
-    r'434af93564507637118c3245fd8d0f1eb7ba2f83';
+    r'5d60c0c76aba6ff18fdfb2fef88b2f0a7f4e5d5f';
 
 /// The section whose rows the main column shows: the one the D-pad stands on in
 /// the lead, or the one it last stood on.
