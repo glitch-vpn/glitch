@@ -39,8 +39,8 @@ ReceivedDocument? _read(LinkDocumentKind kind, String text) =>
 ReceivedDocument? _readReport(Map<String, Object?> json) =>
     _read(LinkDocumentKind.report, jsonEncode(json));
 
-String _bytesOf(ReceivedDocument? payload) =>
-    utf8.decode((payload! as ReceivedReport).report.bytes);
+String _bytesOf(ReceivedDocument? document) =>
+    utf8.decode((document! as ReceivedReport).report.bytes);
 
 void main() {
   group('a report', () {
@@ -48,12 +48,12 @@ void main() {
       final run = sampleMixedRun();
       final body = sampleReport(run).bytes;
 
-      final payload = await readReceivedBytes(
+      final document = await readReceivedBytes(
         writeLinkEnvelope(LinkDocumentKind.report, body),
       );
 
-      expect(payload, isA<ReceivedReport>());
-      final received = payload! as ReceivedReport;
+      expect(document, isA<ReceivedReport>());
+      final received = document! as ReceivedReport;
       expect(received.run.servers, hasLength(run.servers.length));
       expect(received.run.servers.whereType<ServerAnswered>(), hasLength(10));
       expect(received.run.servers.whereType<ServerFailed>(), hasLength(2));
@@ -103,14 +103,14 @@ void main() {
     });
 
     test('keeps a run stopped part-way', () async {
-      final payload = await readReceivedBytes(
+      final document = await readReceivedBytes(
         writeLinkEnvelope(
           LinkDocumentKind.report,
           sampleReport(sampleRun(count: 4, checked: 2, stopped: true)).bytes,
         ),
       );
 
-      expect((payload! as ReceivedReport).run.stopped, isTrue);
+      expect((document! as ReceivedReport).run.stopped, isTrue);
     });
 
     test('is refused when a server is not an object', () {
@@ -161,10 +161,10 @@ void main() {
             (json['servers']! as List<Object?>).first! as Map<String, Object?>;
         server['note'] = 'smuggled too';
 
-        final payload = _readReport(json);
+        final document = _readReport(json);
 
-        expect(_bytesOf(payload), isNot(contains('smuggled')));
-        expect(_bytesOf(payload), contains('"format"'));
+        expect(_bytesOf(document), isNot(contains('smuggled')));
+        expect(_bytesOf(document), contains('"format"'));
       });
 
       test('and a key nested past what can be encoded is dropped', () {
@@ -175,10 +175,10 @@ void main() {
         ).replaceFirst('"stopped"', '"deep":$nested,"stopped"');
         expect(text, contains('"deep"'));
 
-        final payload = _read(LinkDocumentKind.report, text);
+        final document = _read(LinkDocumentKind.report, text);
 
-        expect(payload, isA<ReceivedReport>());
-        expect(_bytesOf(payload), isNot(contains('deep')));
+        expect(document, isA<ReceivedReport>());
+        expect(_bytesOf(document), isNot(contains('deep')));
       });
 
       test('with the log lines of a server as written', () {
@@ -291,10 +291,10 @@ void main() {
 
   group('logs', () {
     test('are the body as it was written', () {
-      final payload = _read(LinkDocumentKind.logs, _logs);
+      final document = _read(LinkDocumentKind.logs, _logs);
 
-      expect(payload, isA<ReceivedLogs>());
-      expect((payload! as ReceivedLogs).text, _logs);
+      expect(document, isA<ReceivedLogs>());
+      expect((document! as ReceivedLogs).text, _logs);
     });
 
     test('read whatever a message holds, shown as escapes', () {
@@ -303,11 +303,11 @@ void main() {
           'continued after a break\n'
           '2026-11-13T09:30:06.000Z warn x';
 
-      final payload = _read(LinkDocumentKind.logs, lines);
+      final document = _read(LinkDocumentKind.logs, lines);
 
-      expect(payload, isA<ReceivedLogs>());
+      expect(document, isA<ReceivedLogs>());
       expect(
-        (payload! as ReceivedLogs).text,
+        (document! as ReceivedLogs).text,
         '2026-11-13T09:30:05.000Z info core: a\\u202Eb\\u200Dc\\u0007d\n'
         'continued after a break\n'
         '2026-11-13T09:30:06.000Z warn x',
@@ -368,10 +368,10 @@ void main() {
 
   group('connections', () {
     test('are the body as it was written', () {
-      final payload = _read(LinkDocumentKind.connections, _connections);
+      final document = _read(LinkDocumentKind.connections, _connections);
 
-      expect(payload, isA<ReceivedConnections>());
-      expect((payload! as ReceivedConnections).text, _connections);
+      expect(document, isA<ReceivedConnections>());
+      expect((document! as ReceivedConnections).text, _connections);
     });
 
     test('read a row with empty fields', () {
@@ -500,11 +500,14 @@ void main() {
         ),
       );
 
-      final payload = _read(LinkDocumentKind.report, utf8.decode(report.bytes));
+      final document = _read(
+        LinkDocumentKind.report,
+        utf8.decode(report.bytes),
+      );
 
-      expect(payload, isA<ReceivedReport>());
+      expect(document, isA<ReceivedReport>());
       final logged =
-          ((payload! as ReceivedReport).run.servers.single as ServerFailed)
+          ((document! as ReceivedReport).run.servers.single as ServerFailed)
               .log
               .single;
       expect(logged.messageText, hasLength(maximumDocumentLine));

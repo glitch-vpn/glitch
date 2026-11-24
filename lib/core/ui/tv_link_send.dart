@@ -28,7 +28,7 @@ const _remote = TvRemoteControls();
 
 /// What a sending screen hands over: the body, the bytes the phone's own Save or
 /// Share of the same thing writes, for either position of «Hide app names»
-/// (which a payload with no names ignores).
+/// (which a body with no names ignores).
 typedef LinkBodyWriter = Uint8List Function({required bool hideAppNames});
 
 /// TV29, TV30 and TV33: the television sends [item] to a phone or computer that
