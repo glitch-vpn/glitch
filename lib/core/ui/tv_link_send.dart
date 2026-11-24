@@ -12,6 +12,7 @@ import '../../data/net/device_link/link_envelope.dart';
 import '../../data/net/device_link/link_listener.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
+import '../utils/isolated_name.dart';
 import 'glitch_button.dart';
 import 'glitch_toggle.dart';
 import 'sending_listener_opener.dart';
@@ -25,28 +26,31 @@ import 'tv_settings_rows.dart';
 /// (which a payload with no names ignores).
 typedef LinkPayloadWriter = Uint8List Function({required bool hideAppNames});
 
-/// TV29, TV30 and TV33: the television sends [payload] to a phone or computer
-/// that proves the code. [backLabel] names the screen it returns to.
+/// TV29, TV30 and TV33: the television sends [item] to a phone or computer that
+/// proves the code. [backLabel] names the screen it returns to.
 ///
-/// Nothing is written before a proven peer asks: [write] runs once, at that
-/// moment, with «Hide app names» as the person has it then, and its body goes
-/// out in the envelope of [kind]. A control for it is shown only when
-/// [offersHideAppNames] is true, off each time the screen opens.
+/// Nothing is written before a proven peer asks: [write] runs once per proven
+/// peer, at that moment, with «Hide app names» as the person has it then, and
+/// its body goes out in the envelope of [kind]. A control for it is shown only
+/// when [offersHideAppNames] is true, off each time the screen opens.
+/// [onDelivered] runs when a peer has taken it.
 Future<void> pushTvLinkSend(
   BuildContext context, {
   required LinkPayloadKind kind,
   required String backLabel,
-  required LinkPayload payload,
+  required OutgoingItem item,
   required LinkPayloadWriter write,
   bool offersHideAppNames = false,
+  VoidCallback? onDelivered,
 }) => pushTvScreen<void>(
   context,
   (_) => _TvLinkSend(
     kind: kind,
     backLabel: backLabel,
-    payload: payload,
+    item: item,
     write: write,
     offersHideAppNames: offersHideAppNames,
+    onDelivered: onDelivered,
   ),
 );
 
@@ -57,13 +61,13 @@ Future<void> pushTvTextSend(
   BuildContext context, {
   required LinkPayloadKind kind,
   required String backLabel,
-  required LinkPayload payload,
+  required OutgoingItem item,
   required String Function({required bool hideAppNames}) textFor,
 }) => pushTvLinkSend(
   context,
   kind: kind,
   backLabel: backLabel,
-  payload: payload,
+  item: item,
   offersHideAppNames: true,
   write:
       ({required hideAppNames}) =>
@@ -91,12 +95,12 @@ Widget tvSendAction(
             primary
                 ? GlitchButton.primary(
                   label: label,
-                  icon: tokens.icons.sendToTv,
+                  icon: tokens.icons.sendToDevice,
                   onPressed: onSelect,
                 )
                 : GlitchButton.secondary(
                   label: label,
-                  icon: tokens.icons.sendToTv,
+                  icon: tokens.icons.sendToDevice,
                   onPressed: onSelect,
                 ),
   );
@@ -106,16 +110,18 @@ class _TvLinkSend extends ConsumerStatefulWidget {
   const _TvLinkSend({
     required this.kind,
     required this.backLabel,
-    required this.payload,
+    required this.item,
     required this.write,
     required this.offersHideAppNames,
+    required this.onDelivered,
   });
 
   final LinkPayloadKind kind;
   final String backLabel;
-  final LinkPayload payload;
+  final OutgoingItem item;
   final LinkPayloadWriter write;
   final bool offersHideAppNames;
+  final VoidCallback? onDelivered;
 
   @override
   ConsumerState<_TvLinkSend> createState() => _TvLinkSendState();
@@ -141,8 +147,7 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
       lines: [t.deviceLink.chooseReceiveFromTv, t.deviceLink.sameNetwork],
       qrCaption: t.deviceLink.scanWithCamera,
       peerLine: (name) => t.deviceLink.to(name: name),
-      deliveredLine: (name) => t.deviceLink.sentTo(name: name),
-      payload: widget.payload,
+      item: widget.item,
       extra:
           widget.offersHideAppNames
               ? _HideAppNamesRow(hidden: _hideAppNames)
@@ -154,7 +159,12 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
               widget.write(hideAppNames: _hideAppNames.value),
             ),
           ),
-      onOutcome: (sent) async => Delivered(sent.peerName),
+      onOutcome: (sent) async {
+        widget.onDelivered?.call();
+        return Delivered(
+          headline: t.deviceLink.sentTo(name: isolatedName(sent.peerName)),
+        );
+      },
     );
   }
 }

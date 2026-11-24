@@ -14,13 +14,15 @@ import '../../../../core/theme/glitch_metrics.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_link_screen.dart' show LinkPayload;
+import '../../../../core/ui/tv_link_screen.dart' show OutgoingItem;
 import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/net/device_link/link_envelope.dart';
+import '../../../../data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../data/vpn/diagnostics_report.dart';
 import '../../../../i18n/translations.g.dart';
@@ -138,99 +140,124 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
           ),
         ),
       ),
-      DiagnosticsFinished(:final progress, :final report) => _result(
-        progress,
-        report,
-        t,
-        metrics,
-        fade,
-        reach,
-      ),
+      DiagnosticsFinished(
+        :final provider,
+        :final progress,
+        :final report,
+        :final handedOver,
+      ) =>
+        _result(
+          provider: provider,
+          progress: progress,
+          report: report,
+          handedOver: handedOver,
+          t: t,
+          metrics: metrics,
+          fade: fade,
+          reach: reach,
+        ),
     };
   }
 
-  /// TV29: the report's own file, as Save writes it, to a phone or computer.
+  /// TV29: the report's own file, as Save writes it, to a phone or computer. A
+  /// peer that took it has the report, so leaving the result then asks nothing.
   void _send(
     BuildContext context,
+    ProviderWithServers provider,
     DiagnosticsReport report,
     DiagnosticsProgress progress,
   ) {
     final t = context.t;
-    final answering = progress.servers.whereType<ServerAnswered>().length;
-    final checked = progress.servers.where((check) => check.hasOutcome).length;
+    final (:answering, :checked) = diagnosticsCounts(progress);
+    final providerName = providerDisplayName(t, provider.provider);
     unawaited(
       pushTvLinkSend(
         context,
         kind: LinkPayloadKind.report,
         backLabel: t.diagnostics.title,
-        payload: LinkPayload(
+        item: OutgoingItem(
           icon: context.tokens.icons.supportAgent,
           name: t.diagnostics.reportTitle,
-          facts: t.diagnostics.answering(n: checked, answering: answering),
+          facts:
+              '$providerName, '
+              '${t.diagnostics.answering(n: checked, answering: answering)}',
         ),
         write: ({required hideAppNames}) => report.bytes,
+        onDelivered:
+            ref.read(diagnosticsControllerProvider.notifier).markHandedOver,
       ),
     );
   }
 
-  Widget _result(
-    DiagnosticsProgress progress,
-    DiagnosticsReport report,
-    Translations t,
-    GlitchMetrics metrics,
-    double fade,
-    double reach,
-  ) {
+  Widget _result({
+    required ProviderWithServers provider,
+    required DiagnosticsProgress progress,
+    required DiagnosticsReport report,
+    required bool handedOver,
+    required Translations t,
+    required GlitchMetrics metrics,
+    required double fade,
+    required double reach,
+  }) {
     final checked = [
       for (final check in progress.servers)
         if (check.hasOutcome) check,
     ];
     _walk.update([for (final check in checked) check.server.id]);
 
-    return TvScreen(
-      key: const ValueKey('result'),
-      main: false,
-      backLabel: t.navigation.settings,
-      title: t.diagnostics.title,
-      actions: [
-        tvSendAction(
-          context,
-          primary: true,
-          onSelect: () => _send(context, report, progress),
-        ),
-      ],
-      child: TvFocusRoom.fading(
-        child: Padding(
-          padding: EdgeInsets.all(reach),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: metrics.spacingSm,
-            children: [
-              const DiagnosticsStepBars(step: 3),
-              DiagnosticsSummary(run: progress),
-              Expanded(
-                child: TvLazyAnchor(
-                  walk: _walk,
-                  child: DiagnosticsServerList(
-                    servers: checked,
-                    bottomInset: fade,
-                    rowBuilder:
-                        (context, check) => TvLazyRow(
-                          walk: _walk,
-                          itemKey: check.server.id,
-                          label: _reading(t, check),
-                          radius: metrics.roundCard,
-                          clearBelow: fade,
-                          builder:
-                              (context, focused) => DiagnosticServerRow(
-                                check: check,
-                                lifted: focused,
-                              ),
-                        ),
+    return PopScope<Object?>(
+      canPop: handedOver,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await confirmDiscardReport(context) && mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: TvScreen(
+        key: const ValueKey('result'),
+        main: false,
+        backLabel: t.navigation.settings,
+        title: t.diagnostics.title,
+        actions: [
+          tvSendAction(
+            context,
+            primary: true,
+            onSelect: () => _send(context, provider, report, progress),
+          ),
+        ],
+        child: TvFocusRoom.fading(
+          child: Padding(
+            padding: EdgeInsets.all(reach),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingSm,
+              children: [
+                const DiagnosticsStepBars(step: 3),
+                DiagnosticsSummary(run: progress),
+                Expanded(
+                  child: TvLazyAnchor(
+                    walk: _walk,
+                    child: DiagnosticsServerList(
+                      servers: checked,
+                      bottomInset: fade,
+                      rowBuilder:
+                          (context, check) => TvLazyRow(
+                            walk: _walk,
+                            itemKey: check.server.id,
+                            label: _reading(t, check),
+                            radius: metrics.roundCard,
+                            clearBelow: fade,
+                            builder:
+                                (context, focused) => DiagnosticServerRow(
+                                  check: check,
+                                  lifted: focused,
+                                ),
+                          ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

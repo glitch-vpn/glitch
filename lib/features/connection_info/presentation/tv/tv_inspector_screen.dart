@@ -11,7 +11,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/net/device_link/link_envelope.dart';
-import '../../../../core/ui/tv_link_screen.dart' show LinkPayload;
+import '../../../../core/ui/tv_link_screen.dart' show OutgoingItem;
 import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
@@ -55,7 +55,7 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
         context,
         kind: LinkPayloadKind.connections,
         backLabel: context.t.inspector.title,
-        payload: LinkPayload(
+        item: OutgoingItem(
           icon: context.tokens.icons.inspector,
           name: context.t.inspector.connections,
           facts: context.t.inspector.connectionCount(n: count),

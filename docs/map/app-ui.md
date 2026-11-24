@@ -94,7 +94,7 @@ components and the containers, and this file does not repeat them.
   opened through `onReceiveFromTv`, which the app shell supplies as it does the wizard (`lib/app/receive_from_tv/`),
   since it joins three features and a feature never imports another. The television has none: it sends.
 - One container, the F6 sheet or the F12 drawer, holds the address and code form (`core/ui/link_form.dart`, the
-  form Send to TV uses too), the wait, and what arrived. The phone shows the fields until the camera part. A
+  form Send to TV uses too), the wait, and what arrived. A
   report is the diagnostics result with «From <TV>» over its summary (`diagnosticsResultContent(receivedFrom:)`);
   logs and connections are K31's preview without its Hide app names row (`receivedRecordsContent`).
 - What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
@@ -1007,7 +1007,7 @@ read the file later.
 
 Send on the diagnostics result (TV28), Logs (TV32) and the Routing Inspector (TV36) calls `pushTvLinkSend`
 (`core/ui/tv_link_send.dart`), which opens `TvLinkScreen` in the sending direction (TV29, TV33): the same
-screen as TV19, given a `LinkPayload` card, an `extra` row and a `deliveredLine`. The listener comes from
+screen as TV19, given an `OutgoingItem` card and an `extra` row; it answers `Delivered(headline:)` once a peer took it. The listener comes from
 `sendingListenerOpenerProvider` (`core/ui/sending_listener_opener.dart`; a test overrides it with `FakeSendingListener`), which
 hands `LinkListener.send` an `outgoing` callback. That callback runs only when a peer that proved the code
 asks writes what the phone's own Save or Share writes, in the link's envelope (`docs/map/data.md`, *The
@@ -1016,7 +1016,10 @@ rows shown when Send was pressed, so the card's count is what goes, with «Hide 
 that moment (off each time the screen opens; OK on the row toggles it and the code stays). Send is off while
 no row is shown. A peer that took it ends the screen in TV30 (`Delivered`:
 «Sent to» the isolated name, the ring on the way back); the way back, Back and the app going to the
-background close the listener, and Back to the result asks no discard dialog.
+background close the listener, and Back from TV29 returns to the result with no dialog. A report that no
+peer has taken is not handed over: Back or «Settings» from the result asks «Discard the report?» (TV28),
+and a delivered send marks the report handed over (`DiagnosticsController.markHandedOver`), so the result
+closes without asking after it.
 
 ### Its tests
 
@@ -1053,6 +1056,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
+- `lib/app/receive_from_tv/` — Receive from TV (K38): the flow, the panel and the opener provider; see *Receive from TV*.
 - `lib/features/licences/` — the open-source licences: the registry of the texts Flutter lacks, the catalogue and the panel.
 - `lib/features/notifications/` — the notification centre; `lib/core/ui/glitch_inbox_card.dart` is F8's inbox card.
 - `lib/features/connection_info/` — K22: `ConnectionStrip` (advanced; the server's name takes the width the other slots leave, the slots beside it are held to the strip's width and the two address slots shrink in proportion to their text) and `ConnectionSummaryCard` (phone) over `connectionInfoProvider`, which reads `lib/data/live_session.dart`. The provider takes the home's selection as an argument, since a feature never imports the home. K24, the Routing Inspector: `InspectorView` (the advanced Info tab's body) and `PhoneInspectorScreen` (the pushed screen) over `InspectorController`, an auto-disposed provider whose first listener switches the core's inspector on (once `vpnInitializationProvider` is Ok) and whose disposal, or the app's hiding, switches it off, so every way out of the screen — a tab change, a pop, the simple shell — is its widget leaving the tree. It keeps the newest `inspectorCapacity` events of the screen's own life and does not seed from `recentConnections`, so Clear stays cleared. A row draws the `VpnConnEvent` as it is. The toolbar's outcome tabs (`InspectorFilter`: All, direct, proxy, reject; the words the engine writes, only All translated, through the rules filter's key) and the search narrow `InspectorState.visible` together, and Share hands over exactly that; the tab is not kept, so a reopened screen starts at All. A reject is `BlockOutcome`, a proxy is the pool or any named server, group or chain, and the core's own plumbing (`InternalOutcome`) shows under All only. A tab nothing falls under keeps the table's head over one line, `inspector.noConnections`. Share goes through `VpnService.recordRedactor`. A rule's named outcome is read back through `InspectorTargets` into `RouteTargetLine(dense: true)`. Details of a selected row are the caller's: both screens take `onSelect` and `selected`.

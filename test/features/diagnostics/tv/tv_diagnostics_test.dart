@@ -127,8 +127,9 @@ void main() {
     });
   });
 
-  testWidgets('the way up from the run stops it and shows the result, and '
-      'Back from the result returns to About on its row', (tester) async {
+  testWidgets('the way up from the run stops it and shows the result', (
+    tester,
+  ) async {
     await underAndroid(() async {
       await open(tester);
       await startRun(tester);
@@ -141,12 +142,64 @@ void main() {
       expect(run.stops, 1);
       expect(find.text(_labels.diagnostics.title), findsOneWidget);
       expect(find.text(_labels.diagnostics.stop), findsNothing);
+    });
+  });
 
+  group('leaving a result that was not sent asks first', () {
+    final discard = _labels.diagnostics.discard;
+
+    Future<void> openResult(WidgetTester tester) async {
+      await open(tester);
+      await startRun(tester);
       await pressBack(tester);
       await settleTv(tester);
+    }
 
-      expect(find.text(_labels.diagnostics.title), findsNothing);
-      expect(focusedSpot(), _labels.settings.about.collectDiagnostics);
+    testWidgets('Back asks, Discard returns to About on its row', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openResult(tester);
+
+        await pressBack(tester);
+        await settleTv(tester);
+
+        expect(find.text(discard.title), findsOneWidget);
+        expect(find.text(_labels.diagnostics.title), findsOneWidget);
+
+        await tester.tap(find.text(discard.verb));
+        await settleTv(tester);
+
+        expect(find.text(discard.title), findsNothing);
+        expect(find.text(_labels.diagnostics.title), findsNothing);
+        expect(focusedSpot(), _labels.settings.about.collectDiagnostics);
+      });
+    });
+
+    testWidgets('Cancel keeps the result', (tester) async {
+      await underAndroid(() async {
+        await openResult(tester);
+
+        await pressBack(tester);
+        await settleTv(tester);
+        await tester.tap(find.text(_labels.common.cancel));
+        await settleTv(tester);
+
+        expect(find.text(discard.title), findsNothing);
+        expect(find.text(_labels.deviceLink.send), findsOneWidget);
+      });
+    });
+
+    testWidgets("the band's Settings asks as well", (tester) async {
+      await underAndroid(() async {
+        await openResult(tester);
+
+        await pressKeys(tester, [_left]);
+        await pressKeys(tester, [_select]);
+        await settleTv(tester);
+
+        expect(find.text(discard.title), findsOneWidget);
+      });
     });
   });
 

@@ -53,16 +53,17 @@ final class Refuse extends LinkHandOff {
   final LinkReason reason;
 }
 
-/// A payload left the TV and [peerName] took it: the screen says so (TV30).
+/// What the TV sent was taken: TV30 says [headline], who took it already named
+/// in it.
 final class Delivered extends LinkHandOff {
-  const Delivered(this.peerName);
+  const Delivered({required this.headline});
 
-  final String peerName;
+  final String headline;
 }
 
 /// What a sending screen puts on the left: the thing that goes, as a card.
-class LinkPayload {
-  const LinkPayload({
+class OutgoingItem {
+  const OutgoingItem({
     required this.icon,
     required this.name,
     required this.facts,
@@ -85,8 +86,8 @@ typedef LinkArrival<Outcome extends Object> =
 ///
 /// What the link moves and where it goes on from arrival are the caller's:
 /// [open] makes the listener, [onOutcome] takes its result. A sending screen
-/// names what goes in [payload], may hold a control in [extra], and ends in
-/// [deliveredLine] when [onOutcome] answers [Delivered].
+/// names what goes in [item] and may hold a control in [extra]; [onOutcome]
+/// answers [Delivered] once it was taken.
 class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   const TvLinkScreen({
     required this.backLabel,
@@ -96,9 +97,8 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.peerLine,
     required this.open,
     required this.onOutcome,
-    this.payload,
+    this.item,
     this.extra,
-    this.deliveredLine,
     super.key,
   });
 
@@ -117,13 +117,10 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   final ListeningLinkOpener<Outcome> open;
   final LinkArrival<Outcome> onOutcome;
 
-  final LinkPayload? payload;
+  final OutgoingItem? item;
 
   /// A control under the lines (TV33's «Hide app names»).
   final Widget? extra;
-
-  /// TV30's headline, given the peer's name already isolated.
-  final String Function(String isolatedName)? deliveredLine;
 
   @override
   State<TvLinkScreen<Outcome>> createState() => _TvLinkScreenState<Outcome>();
@@ -149,11 +146,11 @@ final class _Reading extends _Phase {
   const _Reading();
 }
 
-/// The payload has been taken (TV30).
-final class _Done extends _Phase {
-  const _Done(this.peerName);
+/// What was sent has been taken (TV30).
+final class _Delivered extends _Phase {
+  const _Delivered(this.headline);
 
-  final String peerName;
+  final String headline;
 }
 
 final class _Closed extends _Phase {
@@ -193,7 +190,7 @@ class _TvLinkScreenState<Outcome extends Object>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.paused) return;
     switch (_phase) {
-      case _Closed() || _Done():
+      case _Closed() || _Delivered():
         break;
       case _Opening() || _Listening() || _Reading():
         _closeWith((t) => t.deviceLink.closed);
@@ -257,8 +254,8 @@ class _TvLinkScreenState<Outcome extends Object>
             unawaited(Navigator.of(context).maybePop());
           case Refuse(:final reason):
             _closeWith(reason);
-          case Delivered(:final peerName):
-            setState(() => _phase = _Done(peerName));
+          case Delivered(:final headline):
+            setState(() => _phase = _Delivered(headline));
             // The control that held the ring is gone; the way back takes it.
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _back.requestFocus();
@@ -306,9 +303,9 @@ class _TvLinkScreenState<Outcome extends Object>
       main: false,
       backFocusNode: _back,
       child: switch (phase) {
-        _Done(:final peerName) => _DeliveredCard(
-          headline: widget.deliveredLine!(isolatedName(peerName)),
-          payloadName: widget.payload?.name,
+        _Delivered(:final headline) => _DeliveredCard(
+          headline: headline,
+          itemName: widget.item?.name,
         ),
         _Opening() || _Listening() || _Reading() || _Closed() => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +313,7 @@ class _TvLinkScreenState<Outcome extends Object>
           children: [
             Expanded(
               child: _LinkLines(
-                payload: widget.payload,
+                item: widget.item,
                 extra: widget.extra,
                 lines: widget.lines,
                 peerLine:
@@ -328,7 +325,7 @@ class _TvLinkScreenState<Outcome extends Object>
             SizedBox(
               width: _codeColumnWidth * scale,
               child: switch (_phase) {
-                _Opening() || _Reading() || _Done() => null,
+                _Opening() || _Reading() || _Delivered() => null,
                 _Listening(:final link) => _Code(
                   link: link,
                   caption: widget.qrCaption,
@@ -349,17 +346,21 @@ class _TvLinkScreenState<Outcome extends Object>
 /// The width of the code's column (K38).
 const _codeColumnWidth = 232.0;
 
-/// The left of a link screen: the headline and the lines under it, then the
+/// The glyph of a state that replaces the code: TV30's sent and TV22's closed.
+const _stateGlyphSize = 32.0;
+
+/// The left of a link screen: what goes, when something does, then the
+/// headline and the lines under it, the control of a sending screen and the
 /// proven peer's line, on one clipped line.
 class _LinkLines extends StatelessWidget {
   const _LinkLines({
-    required this.payload,
+    required this.item,
     required this.extra,
     required this.lines,
     required this.peerLine,
   });
 
-  final LinkPayload? payload;
+  final OutgoingItem? item;
   final Widget? extra;
   final List<String> lines;
   final String? peerLine;
@@ -369,14 +370,14 @@ class _LinkLines extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final peer = peerLine;
-    final payload = this.payload;
+    final item = this.item;
     final extra = this.extra;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingMd,
       children: [
-        if (payload != null) _PayloadCard(payload: payload),
+        if (item != null) _OutgoingItemCard(item: item),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: tokens.metrics.spacingXs,
@@ -406,15 +407,14 @@ class _LinkLines extends StatelessWidget {
   }
 }
 
-/// What leaves the TV, as a card (kit-tv.jsx `TvPayload`): its glyph on
-/// `surface2`, the name in label and the facts in body-s muted.
-class _PayloadCard extends StatelessWidget {
-  const _PayloadCard({required this.payload});
+/// What leaves the TV, as a card (kit-tv.jsx `TvPayload`).
+class _OutgoingItemCard extends StatelessWidget {
+  const _OutgoingItemCard({required this.item});
 
   static const _tile = 40.0;
   static const _glyph = 24.0;
 
-  final LinkPayload payload;
+  final OutgoingItem item;
 
   @override
   Widget build(BuildContext context) {
@@ -438,11 +438,7 @@ class _PayloadCard extends StatelessWidget {
               color: colors.surface2,
               borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             ),
-            child: GlyphSlot(
-              icon: payload.icon,
-              size: _glyph,
-              color: colors.fg,
-            ),
+            child: GlyphSlot(icon: item.icon, size: _glyph, color: colors.fg),
           ),
           Expanded(
             child: Column(
@@ -450,13 +446,13 @@ class _PayloadCard extends StatelessWidget {
               spacing: tokens.metrics.spacing2xs,
               children: [
                 Text(
-                  payload.name,
+                  item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.label.copyWith(color: colors.fg),
                 ),
                 Text(
-                  payload.facts,
+                  item.facts,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.bodyS.copyWith(
@@ -472,45 +468,46 @@ class _PayloadCard extends StatelessWidget {
   }
 }
 
-/// TV30: the glyph, who took it and what went, centred above the band's height.
+/// TV30: the glyph, who took it and what went, centred in what the band leaves.
 class _DeliveredCard extends StatelessWidget {
-  const _DeliveredCard({required this.headline, required this.payloadName});
-
-  static const _glyphSize = 32.0;
+  const _DeliveredCard({required this.headline, required this.itemName});
 
   final String headline;
-  final String? payloadName;
+  final String? itemName;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final payloadName = this.payloadName;
+    final itemName = this.itemName;
 
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: tokens.metrics.spacingSm,
-        children: [
-          GlyphSlot(
-            icon: tokens.icons.sent,
-            size: _glyphSize,
-            color: colors.accentGreenFg,
-          ),
-          Text(
-            headline,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: tokens.typography.headline.copyWith(color: colors.fg),
-          ),
-          if (payloadName != null)
-            Text(
-              payloadName,
-              textAlign: TextAlign.center,
-              style: tokens.typography.body.copyWith(color: colors.mutedFg),
+    return Padding(
+      padding: EdgeInsets.only(bottom: TvLayout.band * tokens.metrics.scale),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: tokens.metrics.spacingSm,
+          children: [
+            GlyphSlot(
+              icon: tokens.icons.sent,
+              size: _stateGlyphSize,
+              color: colors.accentGreenFg,
             ),
-        ],
+            Text(
+              headline,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: tokens.typography.headline.copyWith(color: colors.fg),
+            ),
+            if (itemName != null)
+              Text(
+                itemName,
+                textAlign: TextAlign.center,
+                style: tokens.typography.body.copyWith(color: colors.mutedFg),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -648,9 +645,8 @@ class _CountdownState extends State<_Countdown> {
 class _ClosedCode extends StatefulWidget {
   const _ClosedCode({required this.reason, required this.onNewCode});
 
-  /// The card's height and its glyph's size (kit-tv.jsx `TvLinkClosed`).
+  /// The card's height (kit-tv.jsx `TvLinkClosed`).
   static const _height = 300.0;
-  static const _glyphSize = 32.0;
 
   final String reason;
   final VoidCallback onNewCode;
@@ -697,7 +693,7 @@ class _ClosedCodeState extends State<_ClosedCode> {
         children: [
           GlyphSlot(
             icon: tokens.icons.linkClosed,
-            size: _ClosedCode._glyphSize,
+            size: _stateGlyphSize,
             color: colors.mutedFg,
           ),
           Text(

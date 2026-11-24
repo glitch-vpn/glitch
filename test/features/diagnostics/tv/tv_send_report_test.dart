@@ -2,15 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
+import 'package:glitch_vpn/features/diagnostics/application/diagnostics_controller.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
@@ -89,9 +89,15 @@ void main() {
 
       final envelope = sentEnvelope(sent);
       expect(envelope.kind, LinkPayloadKind.report);
-      final report =
-          jsonDecode(utf8.decode(envelope.body)) as Map<String, dynamic>;
-      expect(report['format'], 'glitch-vpn-diagnostics');
+      final held = ProviderScope.containerOf(
+        tester.element(find.byType(GlitchQrCode)),
+      ).read(diagnosticsControllerProvider);
+      expect(held, isA<DiagnosticsFinished>());
+      expect(
+        envelope.body,
+        (held as DiagnosticsFinished).report.bytes,
+        reason: 'the bytes are the ones Save writes',
+      );
       expect(sender.asked, 1);
     });
   });
@@ -117,6 +123,32 @@ void main() {
 
       expect(find.byType(GlitchQrCode), findsNothing);
       expect(focusedSpot(), _t.deviceLink.send);
+    });
+  });
+
+  testWidgets('a report that was sent closes without asking', (tester) async {
+    await underAndroid(() async {
+      final sender = await _openTv29(tester);
+      sender.peerTook('Pixel 8');
+      await pumpFrames(tester);
+      await pressKeys(tester, [_select]);
+
+      await pressBack(tester);
+
+      expect(find.text(_t.diagnostics.discard.title), findsNothing);
+      expect(find.text(_t.deviceLink.send), findsNothing);
+      expect(find.text(_t.diagnostics.title), findsNothing);
+    });
+  });
+
+  testWidgets('a report whose send was abandoned still asks', (tester) async {
+    await underAndroid(() async {
+      await _openTv29(tester);
+      await pressBack(tester);
+
+      await pressBack(tester);
+
+      expect(find.text(_t.diagnostics.discard.title), findsOneWidget);
     });
   });
 

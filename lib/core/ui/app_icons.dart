@@ -34,6 +34,9 @@ class AppIcons {
   /// K38's «Send to TV»: the step's link and its Send.
   IconData get sendToTv => GlitchIcons.send;
 
+  /// Send on a television's screen, which opens a link to a phone or computer.
+  IconData get sendToDevice => GlitchIcons.send;
+
   /// K38's sent state.
   IconData get sent => GlitchIcons.checkCircle;
 
@@ -245,6 +248,7 @@ class AppIcons {
     shareNetwork,
     device,
     sendToTv,
+    sendToDevice,
     sent,
   ];
 }

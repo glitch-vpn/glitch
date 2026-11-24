@@ -19,6 +19,13 @@ import '../../../data/vpn/diagnostics_report.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/report_files.dart';
 
+/// How many servers of [run] answered and how many have an outcome, the two
+/// numbers «28 of 30 servers answering» is made of.
+({int answering, int checked}) diagnosticsCounts(DiagnosticsProgress run) => (
+  answering: run.servers.whereType<ServerAnswered>().length,
+  checked: run.finished,
+);
+
 /// K28, the summary of step 3: «28 of 30 servers answering» in the title role,
 /// under it, for a run stopped part-way, how far it got, then each kind of
 /// failure with its count.
@@ -34,9 +41,8 @@ class DiagnosticsSummary extends StatelessWidget {
     final metrics = tokens.metrics;
     final texts = context.t.diagnostics;
 
-    final answering = run.servers.whereType<ServerAnswered>().length;
+    final (:answering, :checked) = diagnosticsCounts(run);
     final failed = run.servers.whereType<ServerFailed>().toList();
-    final checked = answering + failed.length;
     final stoppedEarly = run.stopped && checked < run.servers.length;
 
     final counts = <DiagnosticFailureKind, int>{};

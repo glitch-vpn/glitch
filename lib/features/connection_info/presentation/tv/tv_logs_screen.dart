@@ -11,7 +11,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/net/device_link/link_envelope.dart';
-import '../../../../core/ui/tv_link_screen.dart' show LinkPayload;
+import '../../../../core/ui/tv_link_screen.dart' show OutgoingItem;
 import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
@@ -55,7 +55,7 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
         context,
         kind: LinkPayloadKind.logs,
         backLabel: context.t.logs.title,
-        payload: LinkPayload(
+        item: OutgoingItem(
           icon: context.tokens.icons.logs,
           name: context.t.logs.title,
           facts: context.t.deviceLink.records(n: count),
