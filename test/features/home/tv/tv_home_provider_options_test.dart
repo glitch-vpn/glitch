@@ -425,6 +425,29 @@ void main() {
       );
     });
 
+    testWidgets('↑ back to Update brings the Updates title and the card top '
+        'into view with it', (tester) async {
+      await pumpTvProviders(tester);
+      await _openDetails(tester);
+
+      await pressKeys(tester, [_down, _down, _down]);
+      await settleTv(tester);
+      await pressKeys(tester, [_up, _up, _up]);
+      await settleTv(tester);
+
+      expect(_buttonInFocus(), _t.serverSelection.update);
+      final viewport = tester.getRect(find.byType(Scrollable).last);
+      final title = tester.getRect(
+        find.descendant(
+          of: find.byType(TvSubscriptionDetails),
+          matching: find.text(
+            _t.subscriptionDetails.section.updates.toUpperCase(),
+          ),
+        ),
+      );
+      expect(title.top, greaterThanOrEqualTo(viewport.top));
+    });
+
     testWidgets('OK on a reading stop does nothing', (tester) async {
       await pumpTvProviders(tester);
       await _openDetails(tester);

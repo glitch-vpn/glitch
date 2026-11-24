@@ -38,22 +38,33 @@ void ensureTvFocusVisible(BuildContext context, {double clearBelow = 0}) {
 }
 
 /// Scrolls [state]'s element into view once the frame that gave [node] focus
-/// has been laid out, if [node] still has focus and the element is mounted.
-void _revealOnceLaidOut(State state, FocusNode node, {double clearBelow = 0}) {
+/// has been laid out, if [node] still has focus and the element is mounted. With
+/// [revealWith], that element's box is the one shown.
+void _revealOnceLaidOut(
+  State state,
+  FocusNode node, {
+  double clearBelow = 0,
+  GlobalKey? revealWith,
+}) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (state.mounted && node.hasFocus) {
-      ensureTvFocusVisible(state.context, clearBelow: clearBelow);
-    }
+    if (!state.mounted || !node.hasFocus) return;
+    final target = revealWith?.currentContext ?? state.context;
+    ensureTvFocusVisible(target, clearBelow: clearBelow);
   });
 }
 
 /// Scrolls [child] into view, as [ensureTvFocusVisible] does, whenever the focus
 /// arrives inside it: for a control of its own, such as a button, which is not
 /// a `TvFocusBox` and so does not bring itself into view. It takes no focus.
+///
+/// [revealWith] names a larger element, such as the block the control stands
+/// in, which comes into view with it: a control that sits low in its block
+/// would otherwise leave the block's title and top edge under a pinned head.
 class TvRevealOnFocus extends StatefulWidget {
-  const TvRevealOnFocus({required this.child, super.key});
+  const TvRevealOnFocus({required this.child, this.revealWith, super.key});
 
   final Widget child;
+  final GlobalKey? revealWith;
 
   @override
   State<TvRevealOnFocus> createState() => _TvRevealOnFocusState();
@@ -73,7 +84,9 @@ class _TvRevealOnFocusState extends State<TvRevealOnFocus> {
   }
 
   void _onFocusChange(bool hasFocus) {
-    if (hasFocus) _revealOnceLaidOut(this, _focus);
+    if (hasFocus) {
+      _revealOnceLaidOut(this, _focus, revealWith: widget.revealWith);
+    }
   }
 
   @override

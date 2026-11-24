@@ -65,6 +65,9 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
   final _scroll = ScrollController();
   final _updateFocus = FocusNode(debugLabel: 'tv subscription update');
 
+  /// The Updates block, which comes into view whole with Update.
+  final _updatesKey = GlobalKey();
+
   /// The last update did not reach the subscription: the warning stands under
   /// Updates until the next one answers.
   bool _updateFailed = false;
@@ -156,6 +159,7 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                               providerId: widget.providerId,
                               details: details,
                               updateFocus: _updateFocus,
+                              blockKey: _updatesKey,
                               failed: _updateFailed,
                               onUpdate: _update,
                               onKeyEvent:
@@ -272,6 +276,7 @@ class _Updates extends ConsumerWidget {
     required this.providerId,
     required this.details,
     required this.updateFocus,
+    required this.blockKey,
     required this.failed,
     required this.onUpdate,
     required this.onKeyEvent,
@@ -283,6 +288,9 @@ class _Updates extends ConsumerWidget {
   final int providerId;
   final SubscriptionDetails details;
   final FocusNode updateFocus;
+
+  /// Names the block, so Update reveals it with its title and top.
+  final GlobalKey blockKey;
 
   /// The last update did not reach the subscription.
   final bool failed;
@@ -302,6 +310,7 @@ class _Updates extends ConsumerWidget {
         .contains(providerId);
 
     return GlitchSection(
+      key: blockKey,
       title: labels.section.updates,
       children: [
         GlitchSettingsGroup.unclipped(
@@ -319,6 +328,7 @@ class _Updates extends ConsumerWidget {
                         ? _absent
                         : '${formatTime(updatedAt)} ${formatDate(updatedAt)}',
                 control: TvRevealOnFocus(
+                  revealWith: blockKey,
                   child: GlitchButton.secondary(
                     label: translations.serverSelection.update,
                     icon: tokens.icons.refresh,
