@@ -877,3 +877,21 @@ the wrong-direction line after a scan, and the camera's first permission prompt.
 - **A peer that sends no name** reads «Receiving from another device» / «Sending to another device»
   (RU «Получение с другого устройства», «Отправка на другое устройство») on TV71 and TV72.
 
+## Scanner drawn and approved, 2026-11-24
+
+Branch `worktree-agent-ab0accce43f07d488` (designer, Opus, about 394k tokens, 135 calls over two runs
+split by a login outage, about 60 minutes), approved by the person:
+- **AM8, the «Scan QR code» sheet** from the top bar: F20's camera, one reserved line under it, no
+  buttons. AM32: «Not a Glitch code» (RU «Это не код Glitch», new) in danger-fg, the camera reading on.
+  AM33: a TV code connecting in the camera's place, the loader, «Connecting» (RU «Подключение», new)
+  and the host. AM27 and AM28 now stand in the camera's place with «Scan again»; AM9 and AM19 (access
+  off, no camera) in the same sheet.
+- **Routing:** the destination's sheet replaces the scanner, as from a link from outside, except that a
+  scan connects without Connect. A scan never fills Add configuration's field.
+- **AM24 and DM6** open on empty Address and Code with a «Scan QR code» link at the right of «Shown on
+  the TV under the QR code»; AM34 is the scanner opened from a form, a step deeper with ←. Add
+  configuration keeps its QR beside Paste, opening the same sheet.
+- **Deleted:** AM30, DM10 and K38's camera step. `deviceLink.wrongDirection`, `enterAddressAndCode`
+  and `addConfig.enterManually` are no longer drawn.
+- **TV pages** carry «the other device», «Send to another device» and the nameless peer's wording.
+
