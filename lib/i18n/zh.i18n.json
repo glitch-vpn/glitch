@@ -924,9 +924,9 @@
   "deviceLink": {
     "sendToTv": "发送到电视",
     "receiveFromTv": "从电视接收",
-    "sendToPhone": "发送到手机或电脑",
-    "chooseSendToTv": "在电脑上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码",
-    "chooseReceiveFromTv": "在电脑上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码",
+    "sendToAnotherDevice": "发送到其他设备",
+    "chooseSendToTv": "在另一台设备上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码",
+    "chooseReceiveFromTv": "在另一台设备上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码",
     "scanWithCamera": "用手机相机扫描",
     "sameNetwork": "两台设备在同一网络",
     "address": "地址",
@@ -957,6 +957,10 @@
     "closed": "连接已关闭",
     "to": "发送至：$name",
     "from": "来自：$name",
-    "receivingFrom": "正在从 $name 接收"
+    "receivingFrom": "正在从 $name 接收",
+    "tvName": "电视",
+    "noNetwork": "无网络连接",
+    "noNetworkHint": "将电视连接到 Wi-Fi 或以太网",
+    "sendingTo": "正在发送到 $name"
   }
 }

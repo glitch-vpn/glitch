@@ -925,9 +925,9 @@
   "deviceLink": {
     "sendToTv": "TV'ye gönder",
     "receiveFromTv": "TV'den al",
-    "sendToPhone": "Telefona veya bilgisayara gönder",
-    "chooseSendToTv": "Bilgisayardaki Glitch VPN'de “TV'ye gönder” seçin, ardından adresi ve kodu girin",
-    "chooseReceiveFromTv": "Bilgisayardaki Glitch VPN'de “TV'den al” seçin, ardından adresi ve kodu girin",
+    "sendToAnotherDevice": "Başka cihaza gönder",
+    "chooseSendToTv": "Diğer cihazdaki Glitch VPN'de “TV'ye gönder” seçin, ardından adresi ve kodu girin",
+    "chooseReceiveFromTv": "Diğer cihazdaki Glitch VPN'de “TV'den al” seçin, ardından adresi ve kodu girin",
     "scanWithCamera": "Telefonunuzun kamerasıyla tarayın",
     "sameNetwork": "İki cihaz da aynı ağda",
     "address": "Adres",
@@ -958,6 +958,10 @@
     "closed": "Bağlantı kapatıldı",
     "to": "Alıcı: $name",
     "from": "Gönderen: $name",
-    "receivingFrom": "$name cihazından alınıyor"
+    "receivingFrom": "$name cihazından alınıyor",
+    "tvName": "TV",
+    "noNetwork": "Ağ bağlantısı yok",
+    "noNetworkHint": "TV'yi Wi-Fi'a veya Ethernet'e bağlayın",
+    "sendingTo": "$name cihazına gönderiliyor"
   }
 }

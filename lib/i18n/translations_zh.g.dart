@@ -741,9 +741,9 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	// Translations
 	@override String get sendToTv => '发送到电视';
 	@override String get receiveFromTv => '从电视接收';
-	@override String get sendToPhone => '发送到手机或电脑';
-	@override String get chooseSendToTv => '在电脑上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码';
-	@override String get chooseReceiveFromTv => '在电脑上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码';
+	@override String get sendToAnotherDevice => '发送到其他设备';
+	@override String get chooseSendToTv => '在另一台设备上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码';
+	@override String get chooseReceiveFromTv => '在另一台设备上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码';
 	@override String get scanWithCamera => '用手机相机扫描';
 	@override String get sameNetwork => '两台设备在同一网络';
 	@override String get address => '地址';
@@ -775,6 +775,10 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String to({required Object name}) => '发送至：${name}';
 	@override String from({required Object name}) => '来自：${name}';
 	@override String receivingFrom({required Object name}) => '正在从 ${name} 接收';
+	@override String get tvName => '电视';
+	@override String get noNetwork => '无网络连接';
+	@override String get noNetworkHint => '将电视连接到 Wi-Fi 或以太网';
+	@override String sendingTo({required Object name}) => '正在发送到 ${name}';
 }
 
 // Path: connectionInfo.address
@@ -2643,9 +2647,9 @@ extension on TranslationsZh {
 			'hotspot.newPassword' => '新密码',
 			'deviceLink.sendToTv' => '发送到电视',
 			'deviceLink.receiveFromTv' => '从电视接收',
-			'deviceLink.sendToPhone' => '发送到手机或电脑',
-			'deviceLink.chooseSendToTv' => '在电脑上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码',
-			'deviceLink.chooseReceiveFromTv' => '在电脑上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码',
+			'deviceLink.sendToAnotherDevice' => '发送到其他设备',
+			'deviceLink.chooseSendToTv' => '在另一台设备上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码',
+			'deviceLink.chooseReceiveFromTv' => '在另一台设备上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码',
 			'deviceLink.scanWithCamera' => '用手机相机扫描',
 			'deviceLink.sameNetwork' => '两台设备在同一网络',
 			'deviceLink.address' => '地址',
@@ -2673,6 +2677,10 @@ extension on TranslationsZh {
 			'deviceLink.to' => ({required Object name}) => '发送至：${name}',
 			'deviceLink.from' => ({required Object name}) => '来自：${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => '正在从 ${name} 接收',
+			'deviceLink.tvName' => '电视',
+			'deviceLink.noNetwork' => '无网络连接',
+			'deviceLink.noNetworkHint' => '将电视连接到 Wi-Fi 或以太网',
+			'deviceLink.sendingTo' => ({required Object name}) => '正在发送到 ${name}',
 			_ => null,
 		};
 	}

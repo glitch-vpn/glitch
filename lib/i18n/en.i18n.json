@@ -940,9 +940,9 @@
   "deviceLink": {
     "sendToTv": "Send to TV",
     "receiveFromTv": "Receive from TV",
-    "sendToPhone": "Send to phone or computer",
-    "chooseSendToTv": "In Glitch VPN on a computer, choose Send to TV and enter the address and code",
-    "chooseReceiveFromTv": "In Glitch VPN on a computer, choose Receive from TV and enter the address and code",
+    "sendToAnotherDevice": "Send to another device",
+    "chooseSendToTv": "In Glitch VPN on the other device, choose Send to TV and enter the address and code",
+    "chooseReceiveFromTv": "In Glitch VPN on the other device, choose Receive from TV and enter the address and code",
     "scanWithCamera": "Scan with your phone's camera",
     "sameNetwork": "Same network on both devices",
     "address": "Address",
@@ -975,6 +975,10 @@
     "closed": "Connection closed",
     "to": "To $name",
     "from": "From $name",
-    "receivingFrom": "Receiving from $name"
+    "receivingFrom": "Receiving from $name",
+    "tvName": "TV",
+    "noNetwork": "No network connection",
+    "noNetworkHint": "Connect the TV to Wi-Fi or Ethernet",
+    "sendingTo": "Sending to $name"
   }
 }

@@ -80,7 +80,7 @@ void main() {
       final (sender, _) = await _openTv33(tester);
 
       expect(sender.opened, hasLength(1));
-      expect(find.text(_t.deviceLink.sendToPhone), findsOneWidget);
+      expect(find.text(_t.deviceLink.sendToAnotherDevice), findsOneWidget);
       expect(find.text(_t.deviceLink.chooseReceiveFromTv), findsOneWidget);
       expect(find.text(_t.logs.title), findsWidgets);
       expect(find.text(_t.shareSheet.hideAppNames), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(sender.opened, isEmpty);
-      expect(find.text(_t.deviceLink.sendToPhone), findsNothing);
+      expect(find.text(_t.deviceLink.sendToAnotherDevice), findsNothing);
     });
   });
 

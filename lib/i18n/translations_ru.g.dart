@@ -773,9 +773,9 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	// Translations
 	@override String get sendToTv => 'Отправить на ТВ';
 	@override String get receiveFromTv => 'Получить с ТВ';
-	@override String get sendToPhone => 'Отправить на телефон или компьютер';
-	@override String get chooseSendToTv => 'В Glitch VPN на компьютере выберите «Отправить на ТВ» и введите адрес и код';
-	@override String get chooseReceiveFromTv => 'В Glitch VPN на компьютере выберите «Получить с ТВ» и введите адрес и код';
+	@override String get sendToAnotherDevice => 'Отправить на другое устройство';
+	@override String get chooseSendToTv => 'В Glitch VPN на другом устройстве выберите «Отправить на ТВ» и введите адрес и код';
+	@override String get chooseReceiveFromTv => 'В Glitch VPN на другом устройстве выберите «Получить с ТВ» и введите адрес и код';
 	@override String get scanWithCamera => 'Отсканируйте камерой телефона';
 	@override String get sameNetwork => 'Оба устройства в одной сети';
 	@override String get address => 'Адрес';
@@ -815,6 +815,10 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String to({required Object name}) => 'Кому: ${name}';
 	@override String from({required Object name}) => 'От: ${name}';
 	@override String receivingFrom({required Object name}) => 'Получение с ${name}';
+	@override String get tvName => 'ТВ';
+	@override String get noNetwork => 'Нет подключения к сети';
+	@override String get noNetworkHint => 'Подключите ТВ к Wi-Fi или Ethernet';
+	@override String sendingTo({required Object name}) => 'Отправка на ${name}';
 }
 
 // Path: connectionInfo.address
@@ -2715,9 +2719,9 @@ extension on TranslationsRu {
 			'hotspot.newPassword' => 'Новый пароль',
 			'deviceLink.sendToTv' => 'Отправить на ТВ',
 			'deviceLink.receiveFromTv' => 'Получить с ТВ',
-			'deviceLink.sendToPhone' => 'Отправить на телефон или компьютер',
-			'deviceLink.chooseSendToTv' => 'В Glitch VPN на компьютере выберите «Отправить на ТВ» и введите адрес и код',
-			'deviceLink.chooseReceiveFromTv' => 'В Glitch VPN на компьютере выберите «Получить с ТВ» и введите адрес и код',
+			'deviceLink.sendToAnotherDevice' => 'Отправить на другое устройство',
+			'deviceLink.chooseSendToTv' => 'В Glitch VPN на другом устройстве выберите «Отправить на ТВ» и введите адрес и код',
+			'deviceLink.chooseReceiveFromTv' => 'В Glitch VPN на другом устройстве выберите «Получить с ТВ» и введите адрес и код',
 			'deviceLink.scanWithCamera' => 'Отсканируйте камерой телефона',
 			'deviceLink.sameNetwork' => 'Оба устройства в одной сети',
 			'deviceLink.address' => 'Адрес',
@@ -2745,6 +2749,10 @@ extension on TranslationsRu {
 			'deviceLink.to' => ({required Object name}) => 'Кому: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'От: ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => 'Получение с ${name}',
+			'deviceLink.tvName' => 'ТВ',
+			'deviceLink.noNetwork' => 'Нет подключения к сети',
+			'deviceLink.noNetworkHint' => 'Подключите ТВ к Wi-Fi или Ethernet',
+			'deviceLink.sendingTo' => ({required Object name}) => 'Отправка на ${name}',
 			_ => null,
 		};
 	}

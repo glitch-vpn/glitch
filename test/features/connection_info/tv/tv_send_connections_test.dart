@@ -75,7 +75,7 @@ void main() {
       final sender = await _openTv36Send(tester);
 
       expect(sender.opened, hasLength(1));
-      expect(find.text(_t.deviceLink.sendToPhone), findsOneWidget);
+      expect(find.text(_t.deviceLink.sendToAnotherDevice), findsOneWidget);
       expect(find.text(_t.inspector.connections), findsOneWidget);
       expect(find.text(_t.inspector.connectionCount(n: 10)), findsOneWidget);
       expect(find.text(_t.shareSheet.hideAppNames), findsOneWidget);

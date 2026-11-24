@@ -741,9 +741,9 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	// Translations
 	@override String get sendToTv => 'TV\'ye gönder';
 	@override String get receiveFromTv => 'TV\'den al';
-	@override String get sendToPhone => 'Telefona veya bilgisayara gönder';
-	@override String get chooseSendToTv => 'Bilgisayardaki Glitch VPN\'de “TV\'ye gönder” seçin, ardından adresi ve kodu girin';
-	@override String get chooseReceiveFromTv => 'Bilgisayardaki Glitch VPN\'de “TV\'den al” seçin, ardından adresi ve kodu girin';
+	@override String get sendToAnotherDevice => 'Başka cihaza gönder';
+	@override String get chooseSendToTv => 'Diğer cihazdaki Glitch VPN\'de “TV\'ye gönder” seçin, ardından adresi ve kodu girin';
+	@override String get chooseReceiveFromTv => 'Diğer cihazdaki Glitch VPN\'de “TV\'den al” seçin, ardından adresi ve kodu girin';
 	@override String get scanWithCamera => 'Telefonunuzun kamerasıyla tarayın';
 	@override String get sameNetwork => 'İki cihaz da aynı ağda';
 	@override String get address => 'Adres';
@@ -775,6 +775,10 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String to({required Object name}) => 'Alıcı: ${name}';
 	@override String from({required Object name}) => 'Gönderen: ${name}';
 	@override String receivingFrom({required Object name}) => '${name} cihazından alınıyor';
+	@override String get tvName => 'TV';
+	@override String get noNetwork => 'Ağ bağlantısı yok';
+	@override String get noNetworkHint => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın';
+	@override String sendingTo({required Object name}) => '${name} cihazına gönderiliyor';
 }
 
 // Path: connectionInfo.address
@@ -2644,9 +2648,9 @@ extension on TranslationsTr {
 			'hotspot.newPassword' => 'Yeni parola',
 			'deviceLink.sendToTv' => 'TV\'ye gönder',
 			'deviceLink.receiveFromTv' => 'TV\'den al',
-			'deviceLink.sendToPhone' => 'Telefona veya bilgisayara gönder',
-			'deviceLink.chooseSendToTv' => 'Bilgisayardaki Glitch VPN\'de “TV\'ye gönder” seçin, ardından adresi ve kodu girin',
-			'deviceLink.chooseReceiveFromTv' => 'Bilgisayardaki Glitch VPN\'de “TV\'den al” seçin, ardından adresi ve kodu girin',
+			'deviceLink.sendToAnotherDevice' => 'Başka cihaza gönder',
+			'deviceLink.chooseSendToTv' => 'Diğer cihazdaki Glitch VPN\'de “TV\'ye gönder” seçin, ardından adresi ve kodu girin',
+			'deviceLink.chooseReceiveFromTv' => 'Diğer cihazdaki Glitch VPN\'de “TV\'den al” seçin, ardından adresi ve kodu girin',
 			'deviceLink.scanWithCamera' => 'Telefonunuzun kamerasıyla tarayın',
 			'deviceLink.sameNetwork' => 'İki cihaz da aynı ağda',
 			'deviceLink.address' => 'Adres',
@@ -2674,6 +2678,10 @@ extension on TranslationsTr {
 			'deviceLink.to' => ({required Object name}) => 'Alıcı: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'Gönderen: ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => '${name} cihazından alınıyor',
+			'deviceLink.tvName' => 'TV',
+			'deviceLink.noNetwork' => 'Ağ bağlantısı yok',
+			'deviceLink.noNetworkHint' => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın',
+			'deviceLink.sendingTo' => ({required Object name}) => '${name} cihazına gönderiliyor',
 			_ => null,
 		};
 	}

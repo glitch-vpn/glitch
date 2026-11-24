@@ -152,7 +152,7 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
 
     return TvLinkScreen<LinkSent>.sending(
       backLabel: widget.backLabel,
-      title: t.deviceLink.sendToPhone,
+      title: t.deviceLink.sendToAnotherDevice,
       lines: [t.deviceLink.chooseReceiveFromTv, t.deviceLink.sameNetwork],
       qrCaption: t.deviceLink.scanWithCamera,
       peerLine: (name) => t.deviceLink.to(name: name),

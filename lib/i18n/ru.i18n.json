@@ -988,9 +988,9 @@
   "deviceLink": {
     "sendToTv": "Отправить на ТВ",
     "receiveFromTv": "Получить с ТВ",
-    "sendToPhone": "Отправить на телефон или компьютер",
-    "chooseSendToTv": "В Glitch VPN на компьютере выберите «Отправить на ТВ» и введите адрес и код",
-    "chooseReceiveFromTv": "В Glitch VPN на компьютере выберите «Получить с ТВ» и введите адрес и код",
+    "sendToAnotherDevice": "Отправить на другое устройство",
+    "chooseSendToTv": "В Glitch VPN на другом устройстве выберите «Отправить на ТВ» и введите адрес и код",
+    "chooseReceiveFromTv": "В Glitch VPN на другом устройстве выберите «Получить с ТВ» и введите адрес и код",
     "scanWithCamera": "Отсканируйте камерой телефона",
     "sameNetwork": "Оба устройства в одной сети",
     "address": "Адрес",
@@ -1029,6 +1029,10 @@
     "closed": "Соединение закрыто",
     "to": "Кому: $name",
     "from": "От: $name",
-    "receivingFrom": "Получение с $name"
+    "receivingFrom": "Получение с $name",
+    "tvName": "ТВ",
+    "noNetwork": "Нет подключения к сети",
+    "noNetworkHint": "Подключите ТВ к Wi-Fi или Ethernet",
+    "sendingTo": "Отправка на $name"
   }
 }

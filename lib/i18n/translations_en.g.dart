@@ -1320,14 +1320,14 @@ class Translations$deviceLink$en {
 	/// en: 'Receive from TV'
 	String get receiveFromTv => 'Receive from TV';
 
-	/// en: 'Send to phone or computer'
-	String get sendToPhone => 'Send to phone or computer';
+	/// en: 'Send to another device'
+	String get sendToAnotherDevice => 'Send to another device';
 
-	/// en: 'In Glitch VPN on a computer, choose Send to TV and enter the address and code'
-	String get chooseSendToTv => 'In Glitch VPN on a computer, choose Send to TV and enter the address and code';
+	/// en: 'In Glitch VPN on the other device, choose Send to TV and enter the address and code'
+	String get chooseSendToTv => 'In Glitch VPN on the other device, choose Send to TV and enter the address and code';
 
-	/// en: 'In Glitch VPN on a computer, choose Receive from TV and enter the address and code'
-	String get chooseReceiveFromTv => 'In Glitch VPN on a computer, choose Receive from TV and enter the address and code';
+	/// en: 'In Glitch VPN on the other device, choose Receive from TV and enter the address and code'
+	String get chooseReceiveFromTv => 'In Glitch VPN on the other device, choose Receive from TV and enter the address and code';
 
 	/// en: 'Scan with your phone's camera'
 	String get scanWithCamera => 'Scan with your phone\'s camera';
@@ -1415,6 +1415,18 @@ class Translations$deviceLink$en {
 
 	/// en: 'Receiving from $name'
 	String receivingFrom({required Object name}) => 'Receiving from ${name}';
+
+	/// en: 'TV'
+	String get tvName => 'TV';
+
+	/// en: 'No network connection'
+	String get noNetwork => 'No network connection';
+
+	/// en: 'Connect the TV to Wi-Fi or Ethernet'
+	String get noNetworkHint => 'Connect the TV to Wi-Fi or Ethernet';
+
+	/// en: 'Sending to $name'
+	String sendingTo({required Object name}) => 'Sending to ${name}';
 }
 
 // Path: connectionInfo.address
@@ -4055,9 +4067,9 @@ extension on Translations {
 			'hotspot.newPassword' => 'New password',
 			'deviceLink.sendToTv' => 'Send to TV',
 			'deviceLink.receiveFromTv' => 'Receive from TV',
-			'deviceLink.sendToPhone' => 'Send to phone or computer',
-			'deviceLink.chooseSendToTv' => 'In Glitch VPN on a computer, choose Send to TV and enter the address and code',
-			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN on a computer, choose Receive from TV and enter the address and code',
+			'deviceLink.sendToAnotherDevice' => 'Send to another device',
+			'deviceLink.chooseSendToTv' => 'In Glitch VPN on the other device, choose Send to TV and enter the address and code',
+			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN on the other device, choose Receive from TV and enter the address and code',
 			'deviceLink.scanWithCamera' => 'Scan with your phone\'s camera',
 			'deviceLink.sameNetwork' => 'Same network on both devices',
 			'deviceLink.address' => 'Address',
@@ -4085,6 +4097,10 @@ extension on Translations {
 			'deviceLink.to' => ({required Object name}) => 'To ${name}',
 			'deviceLink.from' => ({required Object name}) => 'From ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => 'Receiving from ${name}',
+			'deviceLink.tvName' => 'TV',
+			'deviceLink.noNetwork' => 'No network connection',
+			'deviceLink.noNetworkHint' => 'Connect the TV to Wi-Fi or Ethernet',
+			'deviceLink.sendingTo' => ({required Object name}) => 'Sending to ${name}',
 			_ => null,
 		};
 	}

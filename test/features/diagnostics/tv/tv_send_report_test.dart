@@ -66,7 +66,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(sender.opened, hasLength(1));
-      expect(find.text(_t.deviceLink.sendToPhone), findsOneWidget);
+      expect(find.text(_t.deviceLink.sendToAnotherDevice), findsOneWidget);
       expect(find.text(_t.deviceLink.chooseReceiveFromTv), findsOneWidget);
       expect(find.text(_t.diagnostics.reportTitle), findsOneWidget);
       expect(find.text(_t.shareSheet.hideAppNames), findsNothing);

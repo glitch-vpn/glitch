@@ -749,9 +749,9 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	// Translations
 	@override String get sendToTv => 'An TV senden';
 	@override String get receiveFromTv => 'Vom TV empfangen';
-	@override String get sendToPhone => 'An Telefon oder Computer senden';
-	@override String get chooseSendToTv => 'In Glitch VPN auf dem Computer „An TV senden“ wählen und Adresse und Code eingeben';
-	@override String get chooseReceiveFromTv => 'In Glitch VPN auf dem Computer „Vom TV empfangen“ wählen und Adresse und Code eingeben';
+	@override String get sendToAnotherDevice => 'An anderes Gerät senden';
+	@override String get chooseSendToTv => 'In Glitch VPN auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben';
+	@override String get chooseReceiveFromTv => 'In Glitch VPN auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben';
 	@override String get scanWithCamera => 'Mit der Telefonkamera scannen';
 	@override String get sameNetwork => 'Beide Geräte im selben Netzwerk';
 	@override String get address => 'Adresse';
@@ -785,6 +785,10 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	@override String to({required Object name}) => 'An: ${name}';
 	@override String from({required Object name}) => 'Von: ${name}';
 	@override String receivingFrom({required Object name}) => 'Empfang von ${name}';
+	@override String get tvName => 'TV';
+	@override String get noNetwork => 'Keine Netzwerkverbindung';
+	@override String get noNetworkHint => 'TV mit WLAN oder Ethernet verbinden';
+	@override String sendingTo({required Object name}) => 'Senden an ${name}';
 }
 
 // Path: connectionInfo.address
@@ -2661,9 +2665,9 @@ extension on TranslationsDe {
 			'hotspot.newPassword' => 'Neues Passwort',
 			'deviceLink.sendToTv' => 'An TV senden',
 			'deviceLink.receiveFromTv' => 'Vom TV empfangen',
-			'deviceLink.sendToPhone' => 'An Telefon oder Computer senden',
-			'deviceLink.chooseSendToTv' => 'In Glitch VPN auf dem Computer „An TV senden“ wählen und Adresse und Code eingeben',
-			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN auf dem Computer „Vom TV empfangen“ wählen und Adresse und Code eingeben',
+			'deviceLink.sendToAnotherDevice' => 'An anderes Gerät senden',
+			'deviceLink.chooseSendToTv' => 'In Glitch VPN auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben',
+			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben',
 			'deviceLink.scanWithCamera' => 'Mit der Telefonkamera scannen',
 			'deviceLink.sameNetwork' => 'Beide Geräte im selben Netzwerk',
 			'deviceLink.address' => 'Adresse',
@@ -2691,6 +2695,10 @@ extension on TranslationsDe {
 			'deviceLink.to' => ({required Object name}) => 'An: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'Von: ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => 'Empfang von ${name}',
+			'deviceLink.tvName' => 'TV',
+			'deviceLink.noNetwork' => 'Keine Netzwerkverbindung',
+			'deviceLink.noNetworkHint' => 'TV mit WLAN oder Ethernet verbinden',
+			'deviceLink.sendingTo' => ({required Object name}) => 'Senden an ${name}',
 			_ => null,
 		};
 	}
