@@ -857,3 +857,23 @@ the wrong-direction line after a scan, and the camera's first permission prompt.
 - **The wrong-direction line is redrawn** (AM30, DM10): the person wants a link button under the camera
   that goes to the right screen, «Go to …» (RU «Перейти в …»), not only a line saying what to choose.
 
+## Decided, 2026-11-24, third round (the person)
+
+- **One QR scanner.** The person asked why each flow has its own camera when a QR already says what it
+  is, and the phone's own camera goes straight where the link leads. Decided:
+  - the top bar's QR button opens one «Scan QR code» sheet, and what it reads goes through the same
+    reader as a link from outside;
+  - a config or subscription goes to Add configuration's confirmation, a TV code of either direction to
+    Send to TV or Receive from TV connected at once, a routing profile to its import, and anything else
+    reads «Not a Glitch code» under the camera;
+  - each destination keeps its own button: the scanner stores and sends nothing;
+  - Send to TV and Receive from TV open on their address and code, with a «Scan QR code» link to the
+    same scanner, and Add configuration's camera becomes it too;
+  - a code expired or a TV not reached after a scan shows in the scanner's camera place;
+  - the wrong direction cannot happen any more, so AM30, DM10 and `deviceLink.wrongDirection` go;
+  - a link from outside still waits for Connect.
+
+  The «Go to …» button drawn for AM30 and DM10 is dropped unmerged.
+- **A peer that sends no name** reads «Receiving from another device» / «Sending to another device»
+  (RU «Получение с другого устройства», «Отправка на другое устройство») on TV71 and TV72.
+
