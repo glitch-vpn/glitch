@@ -86,6 +86,10 @@ UIKIT.cards.F18 = () => (
               <glitch-icon name="info" size="16" style={{ color: 'var(--fg)' }} />
               <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Details</span>
             </div>
+            <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+              <glitch-icon name="send" size="16" style={{ color: 'var(--fg)' }} />
+              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Send to TV</span>
+            </div>
             <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
               <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
               <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
@@ -102,8 +106,8 @@ UIKIT.cards.F18 = () => (
             <circle cx="206" cy="116" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
             <line x1="206" y1="164" x2="480" y2="328" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="206" cy="164" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="206" y1="212" x2="480" y2="388" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-            <circle cx="206" cy="212" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="206" y1="308" x2="480" y2="388" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="206" cy="308" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
           </svg>
           <div style={{ position: 'absolute', left: 488, top: 16, width: 216, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>anchor</span>
@@ -398,7 +402,7 @@ UIKIT.cards.F18 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Виды</span>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 364, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
@@ -417,6 +421,10 @@ UIKIT.cards.F18 = () => (
                   <glitch-icon name="info" size="16" style={{ color: 'var(--fg)' }} />
                   <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Details</span>
                 </div>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <glitch-icon name="send" size="16" style={{ color: 'var(--fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Send to TV</span>
+                </div>
                 <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
                   <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
                   <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
@@ -424,10 +432,10 @@ UIKIT.cards.F18 = () => (
               </div>
             </div>
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Опции провайдера · приложение</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details — всегда</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details и Send to TV — всегда</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 364, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
@@ -448,7 +456,7 @@ UIKIT.cards.F18 = () => (
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10 · строка My own servers</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 364, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
@@ -471,6 +479,10 @@ UIKIT.cards.F18 = () => (
                   <glitch-icon name="share" size="16" style={{ color: 'var(--fg)' }} />
                   <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Share</span>
                 </div>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <glitch-icon name="send" size="16" style={{ color: 'var(--fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Send to TV</span>
+                </div>
                 <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
                   <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
                   <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
@@ -478,10 +490,10 @@ UIKIT.cards.F18 = () => (
               </div>
             </div>
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Опции сервера · приложение</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename, Share и Delete (последним) — только у своего</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename, Share, Send to TV и Delete (последним) — только у своего</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 364, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />

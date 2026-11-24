@@ -39,7 +39,7 @@ def anchor(open_=True):
             f'{glyph("more_vert", 16, "var(--muted-fg)" if open_ else "var(--fg)")}</div>')
 
 
-PROVIDER_ITEMS = [('account_circle', 'Account'), ('help_center', 'Support'), ('info', 'Details')]
+PROVIDER_ITEMS = [('account_circle', 'Account'), ('help_center', 'Support'), ('info', 'Details'), ('send', 'Send to TV')]
 
 
 def provider_row(name, meta, ping, open_=False, tone='var(--muted-fg)'):
@@ -61,7 +61,7 @@ def anatomy():
     ]
     body = ''.join(provider_row(n, m, p, open_=(i == 0), tone=t) for i, (n, m, p, t) in enumerate(rows))
     menu = panel([item(PROVIDER_ITEMS[0][0], PROVIDER_ITEMS[0][1]), item(PROVIDER_ITEMS[1][0], PROVIDER_ITEMS[1][1], 'hover'), item(PROVIDER_ITEMS[2][0], PROVIDER_ITEMS[2][1]),
-                  item('delete_forever', 'Delete', destructive=True)],
+                  item(PROVIDER_ITEMS[3][0], PROVIDER_ITEMS[3][1]), item('delete_forever', 'Delete', destructive=True)],
                  f'position:absolute;left:{40 + 12}px;top:{40 + 12 + ANCHOR + GAP}px;')
     frame = (f'<div style="position:absolute;left:24px;top:24px;width:432px;height:280px;box-sizing:border-box;padding:16px;border-radius:8px;'
              f'background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);display:flex;flex-direction:column;gap:8px;">{body}</div>{menu}')
@@ -71,7 +71,7 @@ def anatomy():
         (212, 100, 168, 'panel', 'surface2 · ring 1 border · радиус 12 · padding 4 · без тени · 160–280, по содержимому'),
         (206, 116, 248, 'item 48', 'телефон 48 · десктоп 32 · padding 0 12 · радиус 8 · иконка 16, gap 12 · label 14/20'),
         (206, 164, 312, 'hover', 'surface3 · pressed — border · focus — кольцо F1'),
-        (206, 212, 376, 'destructive', 'всегда последний · иконка и подпись danger · открывает F13'),
+        (206, 308, 376, 'destructive', 'всегда последний · иконка и подпись danger · открывает F13'),
     ], 488, 216, 456)
     stage = (f'<div style="position:relative;width:720px;height:456px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{frame}{marks}</div>')
@@ -156,19 +156,19 @@ def kind_thumb(items, height):
             + panel(items, f'position:absolute;left:16px;top:{16 + ANCHOR + GAP}px;') + '</div>')
 
 
-# Tall enough for the longest kind, a server of the user's own: five items under the anchor.
-KIND_HEIGHT = 316
+# Tall enough for the longest kind, a server of the user's own: six items under the anchor.
+KIND_HEIGHT = 364
 
 
 def kinds():
     provider = kind_thumb([item(i, l) for i, l in PROVIDER_ITEMS] + [item('delete_forever', 'Delete', destructive=True)], KIND_HEIGHT)
     my_config = kind_thumb([item('pencil', 'Rename'), item('share', 'Share')], KIND_HEIGHT)
-    server = kind_thumb([item('star_outline', 'Add to favourites'), item('pulse', 'Check ping'), item('pencil', 'Rename'), item('share', 'Share'), item('delete_forever', 'Delete', destructive=True)], KIND_HEIGHT)
+    server = kind_thumb([item('star_outline', 'Add to favourites'), item('pulse', 'Check ping'), item('pencil', 'Rename'), item('share', 'Share'), item('send', 'Send to TV'), item('delete_forever', 'Delete', destructive=True)], KIND_HEIGHT)
     device = kind_thumb([item('delete_forever', 'Удалить', destructive=True)], KIND_HEIGHT)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(provider, 'Опции провайдера · приложение', 'Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details — всегда', 260)
+            + kind(provider, 'Опции провайдера · приложение', 'Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details и Send to TV — всегда', 260)
             + kind(my_config, 'Опции своих конфигов · приложение', 'Cross-platform K10 · строка My own servers', 260)
-            + kind(server, 'Опции сервера · приложение', 'Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename, Share и Delete (последним) — только у своего', 260)
+            + kind(server, 'Опции сервера · приложение', 'Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename, Share, Send to TV и Delete (последним) — только у своего', 260)
             + kind(device, 'Опции устройства · расширение', 'Extension New «Мои устройства» · Удалить → E3b', 260)
             + '</div>')
     return section('Виды', grid)

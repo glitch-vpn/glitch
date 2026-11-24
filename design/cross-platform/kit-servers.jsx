@@ -166,11 +166,18 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
 
 // ── Rows ──
 
+// «Send to TV» (B-0559) opens K38's Send to TV with this config already chosen: a subscription's address goes, a
+// server of the user's own its link. In the provider's options it stands after Details, the other item that acts in
+// the app, and before Delete, last as always; Account and Support, which leave for the browser and come only with a
+// link, keep the top, so the item does not move with them.
+const SEND_TO_TV = { icon: 'send', label: 'Send to TV' };
+
 const MENUS = {
   provider: [
     { icon: 'account_circle', label: 'Account' },
     { icon: 'help_center', label: 'Support' },
     { icon: 'info', label: 'Details' },
+    SEND_TO_TV,
     { icon: 'delete_forever', label: 'Delete', danger: true },
   ],
   myConfig: [
@@ -180,24 +187,28 @@ const MENUS = {
 };
 
 // The options of one server (F18, B-0471, B-0472), the same on the phone, the desktop and the tablet: the favourite in
-// words, Check ping, and for a server of the user's own Rename, Share and Delete, last in danger-fg: it opens F13
-// «Delete server?», then the toast «Server deleted» with Undo. The row's star does the first in one step; the menu
-// says it in words, for a screen reader and for whoever does not read the glyph.
+// words, Check ping, and for a server of the user's own Rename, Share, Send to TV and Delete, last in danger-fg: it
+// opens F13 «Delete server?», then the toast «Server deleted» with Undo. The row's star does the first in one step;
+// the menu says it in words, for a screen reader and for whoever does not read the glyph. Send to TV follows Share:
+// both hand the server on, Share to anyone by QR code or link, Send to TV to one TV of one's own, which cannot scan
+// that code (B-0559); Share keeps the place it has had.
 const DELETE_SERVER = { icon: 'delete_forever', label: 'Delete', danger: true };
 
 function serverMenu({ favourite = false, own = false } = {}) {
   return [
     { icon: favourite ? 'star' : 'star_outline', label: favourite ? 'Remove from favourites' : 'Add to favourites' },
     { icon: 'pulse', label: 'Check ping' },
-    ...(own ? [...MENUS.myConfig, DELETE_SERVER] : []),
+    ...(own ? [...MENUS.myConfig, SEND_TO_TV, DELETE_SERVER] : []),
   ];
 }
 
 // The same options opened from the row itself — a long press on the phone and the tablet, a right click on the
-// desktop — rather than from a ⋮: the F18 panel 4 under the row, right-aligned on its buttons.
-function ServerMenu({ favourite = false, own = false }) {
+// desktop — rather than from a ⋮: the F18 panel 4 under the row, right-aligned on its buttons; `up` where the
+// container ends sooner than the panel (F18 place), 4 above the row.
+function ServerMenu({ favourite = false, own = false, up = false }) {
+  const place = up ? { bottom: 'calc(100% + 4px)', transformOrigin: 'bottom right' } : { top: 'calc(100% + 4px)', transformOrigin: 'top right' };
   return (
-    <MenuPanel style={{ position: 'absolute', zIndex: 10, top: 'calc(100% + 4px)', right: 8, transformOrigin: 'top right' }}>
+    <MenuPanel style={{ position: 'absolute', zIndex: 10, right: 8, ...place }}>
       {serverMenu({ favourite, own }).map((item) => (
         <MenuItem key={item.label} {...item} />
       ))}
@@ -427,13 +438,13 @@ const MENU_ANCHOR_BOX = 32;
 // desktop's star 28 and ⋮ 32 (the F18 anchor); the phone's star 32.
 const rowActionsWidth = (desktop) => (desktop ? 28 + ROW_ACTION_GAP + MENU_ANCHOR_BOX : 32);
 
-function RowActions({ favourite = false, own = false, desktop = false, lit = false, menuOpen = false }) {
+function RowActions({ favourite = false, own = false, desktop = false, lit = false, menuOpen = false, menuUp = false }) {
   const shown = !desktop || lit || menuOpen;
   const empty = (size) => <span style={{ width: size, height: size, flexShrink: 0 }} />;
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: ROW_ACTION_GAP, flexShrink: 0 }}>
       {shown || favourite ? <IconBtnToggle on={favourite} lit={desktop && (lit || menuOpen)} /> : empty('var(--icon-btn)')}
-      {desktop && (shown ? <Menu items={serverMenu({ favourite, own })} open={menuOpen} anchor={RIGHT_EDGE} /> : empty(MENU_ANCHOR_BOX))}
+      {desktop && (shown ? <Menu items={serverMenu({ favourite, own })} open={menuOpen} anchor={menuUp ? { ...RIGHT_EDGE, up: true } : RIGHT_EDGE} /> : empty(MENU_ANCHOR_BOX))}
     </span>
   );
 }
@@ -444,8 +455,9 @@ function RowActions({ favourite = false, own = false, desktop = false, lit = fal
 // On the phone (`touch`) a rename keeps the flag and takes the rest of the row: the ping and the actions step aside.
 // `provider` stands in the protocol line's place in Favourites, which gathers several providers' servers. `pinging`:
 // the one-server ping chosen from the options runs, and the F1 loader holds the ping's slot until its number comes.
-// `longPress`: the phone's long press, the row pressed and the server's options under it.
-function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, home = false, desktop = false, favourite = false, pinging = false, longPress = false }) {
+// `longPress`: the phone's long press, the row pressed and the server's options under it; `menuUp` opens the options
+// above the row where the container ends sooner (F18 place).
+function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, menuUp = false, home = false, desktop = false, favourite = false, pinging = false, longPress = false }) {
   if (rename && touch) {
     return (
       <ListRow state={state} selected={selected}>
@@ -461,11 +473,11 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
       {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={sub} />}
       {pinging ? <Loader bars={3} /> : <Ping ms={ping} />}
       {home ? (
-        <RowActions favourite={favourite} own={mine} desktop={desktop} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} />
+        <RowActions favourite={favourite} own={mine} desktop={desktop} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} menuUp={menuUp} />
       ) : (
         mine && <Menu items={MENUS.myConfig} open={menuOpen} anchor={RIGHT_EDGE} />
       )}
-      {longPress && <ServerMenu favourite={favourite} own={mine} />}
+      {longPress && <ServerMenu favourite={favourite} own={mine} up={menuUp} />}
     </ListRow>
   );
 }
@@ -645,8 +657,9 @@ const FAVOURITES = 'Favourites';
 // favourite and the options (RowActions) — always on the phone, under the pointer on the `desktop`; `favourites` names
 // the starred servers. The Favourites list (`provider` 'Favourites') starts with its Auto, as a provider's list does:
 // «Least ping across Favourites», over its servers. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
-// finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state.
-function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
+// finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state;
+// `menuUp` opens that row's options above it.
+function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
   return (
@@ -663,6 +676,7 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
             state={hover === s.name ? 'hover' : s.state}
             selected={selected === s.name}
             menuOpen={menu === s.name}
+            menuUp={menuUp}
             rename={renaming === s.name}
             touch={touch}
             home={home}
@@ -1173,7 +1187,7 @@ XP.specs.K10 = () => (
             'Двухстрочная строка: 56 на телефоне, 48 в дровере (LIST_ROW_TALL), padding 0 12, радиус 12, gap 12; имя row-title (Fira Sans 500 14/20), через 4 — мета body-s 12/16. Строки на телефоне через 8, в дровере без зазора — их делит собственный padding (LIST_GAP).',
             'Auto: vpn_lock 16 по центру колонки 32 — той же, что у ⋮ провайдеров, поэтому имена стоят ровно; «Least ping across all providers» — стратегия движка пула и пул, пинг. Меню у Auto нет: у каждого движка своя стратегия балансировщика, она задаётся в Settings (K14, K15), а подпись называет стратегию движка пула — Least ping у xray, URL test у mihomo («URL test across all providers»).',
             'Провайдер: ⋮ слева (опции провайдера, у My own servers — опции своих конфигов), имя над метой, лучший пинг провайдера, arrow_forward_ios 12 по центру слота 32 открывает K11.',
-            'Опции провайдера (F18): Account и Support — только если подписка дала ссылку; Details — всегда, открывает детали подписки (AS12, AP10, AM14); Delete — последним.',
+            'Опции провайдера (F18): Account и Support — только если подписка дала ссылку; Details — всегда, открывает детали подписки (AS12, AP10, AM14); Send to TV — всегда, после Details: открывает Send to TV K38 с этой подпиской уже выбранной, уходит её адрес (SS17, SS18, SM26); Delete — последним. Send to TV стоит после Details, а не первым: Account и Support уводят в браузер и бывают не у всех, Details и Send to TV работают в приложении — так пункт стоит на одном месте у любой подписки.',
             'За пингом у каждой строки слот 32: шеврон 12 у провайдеров, пустой у Auto и у серверов провайдера (K11) — пинги стоят по одному правому краю.',
             'choice — та же строка в одиночном выборе провайдера (диагностика, K26): без ⋮, пинга и шеврона; радио F3 на месте ⋮, и выбор отмечает только оно — без заливки выбора. Мета — тот же один факт.',
           ],
@@ -1266,7 +1280,7 @@ XP.specs.K11 = () => (
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList selected="Amsterdam 1 Amsterdam 2" home desktop hover="Sindre Germany" /></Stage>
       </Specimen>
       <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, долгое нажатие на Sindre Germany`}>
-        <Stage width={SHEET_BODY + 32} padding={16} height={528} style={SURFACE_STAGE}><ServerList provider="My own servers" mine longPress="Sindre Germany" home favourites={['Abred New York']} /></Stage>
+        <Stage width={SHEET_BODY + 32} padding={16} height={608} style={SURFACE_STAGE}><ServerList provider="My own servers" mine longPress="Sindre Germany" home favourites={['Abred New York']} /></Stage>
       </Specimen>
       <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · Auto избранного, провайдер вторым рядом`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList provider="Favourites" servers={FAVOURITE_SERVERS} home /></Stage>
@@ -1324,9 +1338,10 @@ XP.specs.K11 = () => (
           t: 'Избранное и опции (B-0471, B-0472)',
           items: [
             'Звезда — F1 icon-btn · toggle: контур star_outline — не в избранном, заливка star — в избранном; одно нажатие отмечает и снимает, без тоста. Положение несёт глиф, не цвет, как на TV и планшете (K33, K36).',
-            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете; у своего в ней ещё Rename, Share и Delete.',
+            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете; у своего в ней ещё Rename, Share, Send to TV и Delete.',
             'Десктоп: слоты звезды 28 и ⋮ 32 через 8 в каждой строке; заполняются под указателем, в фокусе клавиатуры и пока меню открыто — тогда и контур в fg; заливка избранного стоит всегда. Правый клик по строке открывает те же опции.',
-            'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
+            'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share, Send to TV и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
+            'Send to TV (B-0559) — сразу после Share: оба пункта передают сервер дальше, Share — кому угодно QR-кодом или ссылкой, Send to TV — своему ТВ, который этот QR прочесть не может. Открывает Send to TV K38 с этим сервером уже выбранным, шагом глубже в том же контейнере с ← к списку, как Share (SS16, SM23 → SM24, SM25); в advanced ⋮ строки таблицы открывает дровер без ← (SP13). Отвергнуто: Send to TV перед Share — Share сдвинулся бы с привычного места, а свой ТВ у человека один и пункт реже; кнопка «Send to TV» на экране Share K29 — Share это QR и ссылка, третий путь там прячется на шаг глубже, а человек решил: рядом с Share, в опциях.',
             'Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in Favourites», первой — Auto «Least ping across Favourites»: у избранного есть Auto, как у провайдера, по его серверам (просьба человека, 2026-11-17; заменяет «Auto нет — избранное не пул»); затем серверы всех провайдеров и свои по пингу, вторым рядом — провайдер на месте протокола. Снятая здесь звезда оставляет строку на месте с контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.',
             'Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки телефона (десятки глифов ради редкого действия); ⋮ только у своего сервера на телефоне (решение человека, 2026-11-17: слот ⋮ отнимал у всех строк списка 48, и подпись Auto в My own servers обрезалась; долгое нажатие и так открывает опции сервера провайдера, и один жест для всех серверов проще двух); видимый pulse в строке телефона, как на планшете (третий глиф в 334, пинг одного — редкое действие).',
           ],
@@ -1419,7 +1434,7 @@ XP.specs.K12 = () => (
           t: 'Строки',
           items: [
             'Строка 32 — сетка 32 десктопа, радиус 12, без кольца. Таблица лежит на bg, поэтому hover — surface, pressed — surface2, на ступень выше; selected — surface3 без кольца (surface2 в тёмной теме не отличить от hover), под курсором не меняется.',
-            'Действия (B-0471, B-0472): звезда — F1 icon-btn · toggle dense 24, контур — не в избранном, заливка — в избранном; ⋮ — опции сервера F18: «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Обе видны под указателем, в фокусе клавиатуры и пока меню открыто (тогда и контур в fg); заливка избранного стоит всегда. Правый клик по строке открывает то же меню. Check ping — лоадер F1 из 3 полос у правого края колонки ping, пока не придёт число; таблица не пересортировывается. Отвергнуто: ⋮ у своих серверов в покое (одно правило для всех строк: десятки ⋮ в покое шумят, а hover у мыши есть).',
+            'Действия (B-0471, B-0472): звезда — F1 icon-btn · toggle dense 24, контур — не в избранном, заливка — в избранном; ⋮ — опции сервера F18: «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share, Send to TV и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Обе видны под указателем, в фокусе клавиатуры и пока меню открыто (тогда и контур в fg); заливка избранного стоит всегда. Правый клик по строке открывает то же меню. Check ping — лоадер F1 из 3 полос у правого края колонки ping, пока не придёт число; таблица не пересортировывается. Отвергнуто: ⋮ у своих серверов в покое (одно правило для всех строк: десятки ⋮ в покое шумят, а hover у мыши есть).',
             'rename — поле F2 rename после флага на месте колонок Server…Updated (536), ячейка действий остаётся: имя правится не в колонке Server (F2, «Ширина и перенос»: имя — от 200).',
             'Auto 48: «Auto» над фразой «Least ping across all providers» body-s muted-fg — стратегия движка пула из Settings (на mihomo «URL test across all providers»), — пинг, протокол, «-», пустой слот ⋮: своего меню у Auto нет. Состояния те же, что в K10.',
           ],

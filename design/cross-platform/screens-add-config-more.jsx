@@ -467,8 +467,10 @@ const ProviderMenuDrawer = () => (
   </RightDrawer>
 );
 
+// On the phone the menu opens on Glitch VPN: its five items (Send to TV among them, B-0559) fit under that row before
+// the sheet's end, as they would not under SecureNet VPN's.
 const ProviderMenuSheet = () =>
-  sheetOn({ title: 'Choose a provider', actions: <ListHeadActions /> }, <ProviderList providers={[...PROVIDERS, ...MORE_PROVIDERS]} selected="Glitch VPN" menu="SecureNet VPN" favourites="some" />);
+  sheetOn({ title: 'Choose a provider', actions: <ListHeadActions /> }, <ProviderList providers={[...PROVIDERS, ...MORE_PROVIDERS]} selected="Glitch VPN" menu="Glitch VPN" favourites="some" />);
 
 // From the menu: in simple and on the phone the details replace the provider list, with ←; in advanced
 // the table's ⋮ opens them in a drawer of their own.

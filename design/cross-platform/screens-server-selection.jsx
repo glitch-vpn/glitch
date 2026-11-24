@@ -231,11 +231,14 @@ const FavouritesSheet = ({ servers = FAVOURITE_SERVERS, selected = null }) => (
 // My own servers with Home router among them, the one of them that is a favourite.
 const OWN_SERVERS = SERVERS.map((server, i) => (i === 3 ? { ...server, flag: null, name: 'Home router' } : server));
 const OWN_FAVOURITES = ['Home router'];
+// The server of the user's own whose options open Send to TV (SM23, SS16, then SM24, SM25 — K38's CHOSEN_OWN).
+const OWN_SENT = 'Abred New York';
 
 // SM10: My own servers: the head in the summary's place, with pulse.
-const OwnServersSheet = ({ longPress = null }) => (
+// longPress: the row held, its options (SM23); menuUp: they open above it, where the sheet ends sooner (F18 place).
+const OwnServersSheet = ({ longPress = null, menuUp = false }) => (
   <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} longPress={longPress} />
+    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} longPress={longPress} menuUp={menuUp} />
   </Sheet>
 );
 
@@ -244,6 +247,14 @@ const RenameSheet = () => (
   <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
     <ServerList provider="My own servers" mine touch renaming="Sindre Germany" home favourites={OWN_FAVOURITES} />
   </Sheet>
+);
+
+// SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). The last row's six
+// items do not fit under it before the drawer's end, so they open above it (F18 place).
+const OwnServersDrawer = ({ menu = null }) => (
+  <RightDrawer title="My own servers" back>
+    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home desktop favourites={OWN_FAVOURITES} hover={menu} menu={menu} menuUp />
+  </RightDrawer>
 );
 
 const SHARE_TITLE = 'Share';
@@ -278,6 +289,7 @@ Object.assign(XP.screens, {
   SS13: () => <SimpleServerHome drawer={<ProviderDrawer favourites="empty" />} />,
   SS14: () => <SimpleServerHome state="connected" selection={FAVOURITES_AUTO} drawer={<ProviderDrawer selected={FAVOURITES_TITLE} />} />,
   SS15: () => <SimpleServerHome state="connected" selection={FROM_FAVOURITES} drawer={<ProviderDrawer selected={FAVOURITES_TITLE} />} />,
+  SS16: () => <SimpleServerHome drawer={<OwnServersDrawer menu={OWN_SENT} />} />,
 
   SP1: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel'))} />,
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
@@ -292,6 +304,8 @@ Object.assign(XP.screens, {
   SP10: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites="empty" />,
   SP11: () => <AdvancedServerHome connected inUse={FAVOURITES_TITLE} />,
   SP12: () => <AdvancedServerHome favourites={PICKED_IN_FAVOURITES} />,
+  // SP13: My own servers at the table's top, Home router's ⋮ open: Send to TV after Share (B-0559).
+  SP13: () => <AdvancedServerHome groups={[hovering(OWN_TABLE_GROUP, 'Home router', { menuOpen: true }), ...TABLE_GROUPS]} />,
 
   SM1: () => <MobileServerHome />,
   SM2: () => <MobileServerHome state="connected" />,
@@ -315,8 +329,9 @@ Object.assign(XP.screens, {
   SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} />,
   SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} sheet={<FavouritesSheet selected="Auto" />} />,
   SM21: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<ProviderSheet selected={FAVOURITES_TITLE} />} />,
-  // SM23: a long press on a server of the user's own: its options end in Delete, danger-fg (F18, K11).
-  SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress="Amsterdam 1 Amsterdam 2" />} />,
+  // SM23: a long press on a server of the user's own: Send to TV after Share, the options end in Delete, danger-fg
+  // (F18, K11). Six items do not fit under the row before the sheet's end, so they open above it (F18 place).
+  SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress={OWN_SENT} menuUp />} />,
   SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
 });
 
