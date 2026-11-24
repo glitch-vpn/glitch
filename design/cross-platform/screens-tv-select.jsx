@@ -52,6 +52,17 @@ XP.screens.TV74 = () => (
   </TvHome>
 );
 
+// TV75 the D-pad on the last server of Glitch VPN (B-0564): the list has scrolled to its end, the fade has given way,
+// and Ankara 2 stands on the area's foot, its ring whole.
+XP.screens.TV75 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD()}
+    <TvListArea collapsed inView="Türkiye" end>
+      <TvServerList countries={[TV_LAST_COUNTRY]} connected="Amsterdam 1" focus={{ row: 'Ankara 2' }} end />
+    </TvListArea>
+  </TvHome>
+);
+
 // TV10 → on Amsterdam 3: the favourite button; OK stars it at once.
 XP.screens.TV10 = () => (
   <TvHome state="connected" scrolled>

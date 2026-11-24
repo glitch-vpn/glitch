@@ -834,6 +834,15 @@ const TV_MORE_COUNTRIES = [
   { code: 'tr', name: 'Türkiye', count: 12 },
 ];
 
+// The last country of Glitch VPN's list, its last rows: the list scrolled to its end (TV75).
+const TV_LAST_COUNTRY = { code: 'tr', name: 'Türkiye', count: 12, rows: [
+  { name: 'Istanbul 4', ping: 251, protocol: { transport: 'vless', network: 'xhttp' } },
+  { name: 'Istanbul 5', ping: 268, protocol: { transport: 'vless', network: 'xhttp' } },
+  { name: 'Izmir 1', ping: 281, protocol: { transport: 'trojan', network: 'ws' } },
+  { name: 'Ankara 1', ping: 296, protocol: { transport: 'hysteria2' }, favourite: true },
+  { name: 'Ankara 2', ping: 312, protocol: { transport: 'hysteria2' } },
+] };
+
 function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, inView = 'Netherlands', focus = null, collapsed = false, density }) {
   const d = useDensity(density);
   const all = [...countries, ...more];
@@ -872,7 +881,9 @@ function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, i
 // The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over
 // the area (TvListArea). `from` is the country the list has scrolled to; `focus` { row, part } is the row the D-pad
 // is on (part: row | star | ping), `selected` the choice in force (a name), `connected` the live node.
-function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, selected = null, connected = null, pending = [], pinging = null }) {
+// `end` draws the list scrolled to its end: the last country's head holds at the top, its rows stand on the area's foot
+// and the ones before them have gone up under the head (TvListArea's `end` takes the fade away).
+function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, selected = null, connected = null, pending = [], pinging = null, end = false }) {
   const start = from ? countries.findIndex((c) => c.name === from) : 0;
   const row = (c, r) => (
     <TvServerRow
@@ -886,6 +897,17 @@ function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, sel
       pinging={pinging === r.name}
     />
   );
+  if (end) {
+    const last = countries[countries.length - 1];
+    return (
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <TvCountryHead name={last.name} count={last.count} />
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 8, overflow: 'hidden', margin: -FOCUS_ROOM, padding: FOCUS_ROOM }}>
+          {last.rows.map((r) => row(last, r))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {countries.slice(start).map((c) => (
@@ -910,7 +932,15 @@ function MoreBelow({ height = 36 }) {
 // head, and the choice in force stays in sight when it is Auto. `auto` { focused, selected, pool, ping } draws it;
 // `collapsed` folds the countries to their flags while the D-pad is in the servers. `held` is the D-pad in the servers
 // of a list with no countries column (TvListHeld); a column's list holds it exactly while it is `collapsed`.
-function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, children }) {
+// `end`: the list is scrolled to its end, or fits whole — the fade gives way (B-0564). The fade says the list goes on
+// below; past its last row there is nothing to say, and a focused last row would stand under it. So the fade stands only
+// while rows hide below, and fades out (opacity, 150ms, as F14's scrim; reduced motion: at once) as the last row comes
+// into view, and back in as the list leaves its end. Above the end the list scrolls a focused row clear of the fade:
+// its bottom stays 36 over the area's foot. At the end the last row stands on the area's foot with FOCUS_ROOM under it,
+// so its ring is whole. Rejected: a trailing space the fade's height after the last row, which the list scrolls into
+// (the fade would lie on empty space and still say «more below» where nothing is, and the end of every list would lose
+// a row's height); a shorter fade at the end (a focused row still under a veil, only a thinner one).
+function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, children }) {
   const pinned = auto && (columns || auto.pool);
   return (
     <TvListHeld.Provider value={held}>
@@ -920,7 +950,7 @@ function TvListArea({ columns = true, auto = {}, countries, more, countryFocus =
           {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
           {children}
         </div>
-        <MoreBelow />
+        {!end && <MoreBelow />}
       </div>
     </TvListHeld.Provider>
   );
@@ -1090,6 +1120,7 @@ XP.specs.K33 = () => (
           tvMainCell('страны развёрнуты · D-pad в столбце', <TvListArea countryFocus="Germany" inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
           tvMainCell('страны свёрнуты · D-pad в серверах', <TvListArea collapsed inView="Netherlands"><TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} /></TvListArea>, TV_MAIN + 16, 300),
           tvMainCell('список без фокуса · пинг у края, слот ★', <TvListArea inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('конец списка · последняя строка, затухания нет', <TvListArea collapsed inView="Türkiye" end><TvServerList countries={[TV_LAST_COUNTRY]} focus={{ row: 'Ankara 2' }} end /></TvListArea>, TV_MAIN + 16, 300),
         ]}
       />
     </div>
@@ -1130,12 +1161,14 @@ XP.specs.K33 = () => (
           ],
         },
         {
-          t: 'Список без фокуса (B-0565; ревью человека 2026-11-24)',
+          t: 'Список без фокуса и конец списка (B-0565, B-0564; ревью человека 2026-11-24)',
           items: [
             'Было: когда D-pad уходил из серверов (на маскота, навигацию, полку, голову, Auto или страну), столбец стран разворачивался и строки сужались слева, а справа у каждой строки стояли пустые слоты двух кнопок, ★ и пинга, — 72 пустых у края списка, под Auto и Ping all, читалось как дыра, будто список обрезан (человек: «в списке серверов видна дыра с правого края»).',
             'Выбрано: на TV пинг стоит в конце строки, у правого края, в любом состоянии, а кнопки ★ и пинг — перед ним; пинги строк, пинг Auto и правый край Ping all в голове — одна линия, и у края никогда ничего не пустует. Пока список держит D-pad (строка, её ★ или пинг, открытое меню строки), у каждой строки оба слота кнопок: ★ стоят одной колонкой, пока D-pad идёт по строкам, у строки в фокусе обе кнопки. Пока не держит — слот кнопки пинга уходит, остаётся слот ★ (залитая ★ у избранного), ширину берут имена (TV73, TV74).',
             'Перестройка одна на весь список, вместе со сворачиванием столбца стран и на его кривой (200ms; при reduced motion — скачком), и пинги в ней не двигаются: движется только левая часть строки и ★ избранного, на ширину слота. Столбец стран, как и был, развёрнут без фокуса в серверах — страны в покое читаются по именам. Планшет (K36) не меняется: его кнопки стоят всегда, пустого слота нет, и пинг остаётся перед ними.',
             'Отвергнуто: прежний порядок «пинг, ★, кнопка пинга» с одним слотом ★ в покое — у не-избранных строк у края всё равно пусто 36, та же дыра, только меньше; кнопки только у строки в фокусе, без слотов у остальных — пинг строки в фокусе прыгал бы на ширину кнопок при каждом шаге D-pad; столбец стран не разворачивать, когда фокус уходит, — дыру справа это не закрывает, а страны в покое теряют имена; порядок «★, пинг, кнопка пинга» — кнопка пинга оторвана от числа, которое обновляет.',
+            'Конец списка: нижнее затухание говорит, что ниже ещё строки, поэтому стоит, только пока они есть, и гаснет (opacity 150ms, как скрим F14; при reduced motion — сразу), когда последняя строка входит в вид, и возвращается, когда список уходит от конца. Выше конца список держит строку в фокусе на 36 над затуханием; в конце последняя строка стоит на нижнем крае области, под ней FOCUS_ROOM, кольцо целое (TV75). Так же у списка, который помещается целиком: затухания нет.',
+            'Отвергнуто для конца: пустое место высотой затухания после последней строки, в которое список доезжает, — затухание легло бы на пустоту и говорило бы «ниже ещё», где ничего нет, а конец каждого списка терял бы строку; затухание короче у конца — строка в фокусе всё равно под пеленой.',
           ],
         },
         {
@@ -1999,6 +2032,7 @@ Object.assign(window, {
   TV_TILES,
   TV_MASCOT,
   TV_COUNTRIES,
+  TV_LAST_COUNTRY,
   TV_SCAN_WITH_PHONE,
   TvLinkCode,
   TvLinkClosed,
