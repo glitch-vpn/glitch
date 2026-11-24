@@ -689,8 +689,12 @@ The link opens as soon as the code is read, names both ends, and only then moves
     (`spellUnsafeCharacters`), and that is what the preview shows and Copy and Share hand over. The count of
     lines is held to `VpnService.logCapacity` for logs and `inspectorCapacity` for connections, and the drawing
     is bounded too, since a line with no place to break lays out in more than linear time: no line over
-    `maximumDocumentLine` (4096 code units, in `untrusted_input.dart`) and no text over `maximumDocumentText` (128 KiB) once spelled; the
-    worst body those allow draws its first frame in about 0.3 s. The TV writes within them
+    `maximumDocumentLine` (4096 code units, in `untrusted_input.dart`) and no text over `maximumDocumentText` (512 KiB) once spelled.
+    The preview lays out only the lines in view (`GlitchRecordPreview`), so the text cap guards memory and the link:
+    a log line the app writes is about 150 code units (14 sample lines of the design's share text, 126 to 191), so
+    2000 lines come to about 300 KB and arrive whole. Measured through `showReceiveFromTv` on the phone's shell,
+    a body at the caps (127 lines of 4096) drew its first frame in 124 ms when the lines alternate `a` and `א`, in
+    50 ms when they are ASCII, and 2000 short lines in 91 ms. The TV writes within them
     (`clippedToDocumentLimits`, in `pushTvTextSend`): each line clipped, the oldest lines dropped to fit.
   - **A report is rebuilt from the fields read, and written by the writer that owns its format.** Each decoded
     string is checked (`holdsUnsafeCharacter`, over the app's own format-character list), not the raw text, since

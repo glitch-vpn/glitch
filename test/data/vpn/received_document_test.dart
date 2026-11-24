@@ -353,6 +353,20 @@ void main() {
       expect(_read(LinkDocumentKind.logs, lines(fitting + 1)), isNull);
     });
 
+    test('arrive whole for the full log of the Logs list', () {
+      final text = [
+        for (var index = 0; index < VpnService.logCapacity; index++)
+          '2026-11-13T09:30:05.000Z info mihomo: [TCP] <ip>:50097(<app>) '
+              '--> api.example.org:443 match DomainSuffix(example.org) '
+              'using proxy $index',
+      ].join('\n');
+
+      final document = _read(LinkDocumentKind.logs, text);
+
+      expect(document, isA<ReceivedLogs>());
+      expect((document! as ReceivedLogs).text, text);
+    });
+
     test('are refused when spelling their characters out is too long', () {
       // Each one is six characters once spelled, and the lines stay short.
       final line = '\u202e' * (maximumDocumentLine ~/ 2);
