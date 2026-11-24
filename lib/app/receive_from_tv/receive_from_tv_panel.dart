@@ -12,7 +12,6 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_container_route.dart';
 import '../../core/ui/glitch_button_loader.dart';
 import '../../core/ui/link_form.dart';
-import '../../core/utils/isolated_name.dart';
 import '../../data/net/device_link/link_invitation.dart';
 import '../../data/vpn/received_document.dart';
 import '../../features/connection_info/presentation/record_share.dart';
@@ -172,7 +171,9 @@ class _Receiving extends StatelessWidget {
         spacing: tokens.metrics.spacing2xs,
         children: [
           Text(
-            context.t.deviceLink.receivingFrom(name: isolatedName(peer.name)),
+            context.t.deviceLink.receivingFrom(
+              name: linkPeerName(context.t, peer),
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

@@ -243,6 +243,29 @@ void main() {
         );
       });
 
+      testWidgets(
+        'a TV that sent no name reads TV, with its host once (DM11)',
+        (tester) async {
+          await open(
+            tester,
+            FakeLinkOpener.receiving(Ok(FakeReceivingLink(peerName: ''))),
+          );
+          await typeAddressAndCode(tester);
+          await connect(tester);
+
+          expect(
+            find.text(
+              _all.deviceLink.receivingFrom(
+                name: isolatedName(_all.deviceLink.tvName),
+              ),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text('192.168.1.24'), findsOneWidget);
+          expect(find.textContaining('41873'), findsNothing);
+        },
+      );
+
       testWidgets('a report opens as the diagnostics report from the TV', (
         tester,
       ) async {

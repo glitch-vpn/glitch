@@ -91,8 +91,8 @@ LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
   LinkPeerNotReached() || LinkCannotListen() => const TvNotReachedFailure(),
 };
 
-/// An open link and the TV it reaches: the name to show is the TV's own, or its
-/// address when it gave none.
+/// An open link and the TV it reaches: the name the TV gave itself, which is
+/// empty when it gave none, and the host it was reached at.
 typedef LinkedTv<Link extends ClosableLink> = ({Link link, LinkPeer peer});
 
 /// The state of K38's address and code: the typed values, the link opened from
@@ -165,13 +165,7 @@ class LinkFormController<Link extends ClosableLink> extends ChangeNotifier {
         notifyListeners();
         return (
           link: value,
-          peer: (
-            name:
-                value.peerName.isEmpty
-                    ? writeLinkEndpoint(endpoint)
-                    : value.peerName,
-            host: endpoint.address.address,
-          ),
+          peer: (name: value.peerName, host: endpoint.address.address),
         );
       case Err(:final failure):
         _failure = linkFormFailureOf(failure);
@@ -367,6 +361,11 @@ class _LabelledField extends StatelessWidget {
 /// reached at.
 typedef LinkPeer = ({String name, String host});
 
+/// The name that stands for [peer] wherever it is named, isolated for the line
+/// it stands in. A TV that sent none reads «TV»: the host under it says which.
+String linkPeerName(Translations t, LinkPeer peer) =>
+    isolatedName(peer.name.isEmpty ? t.deviceLink.tvName : peer.name);
+
 /// The TV at the other end, at the top of what follows the form: «To TV name»
 /// over the configs that may go, «From TV name» over what came, and under the
 /// name the host it was reached at. The name came from a device, so it stands
@@ -393,7 +392,7 @@ class LinkPeerLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.deviceLink;
-    final name = isolatedName(peer.name);
+    final name = linkPeerName(context.t, peer);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -16,7 +16,6 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/link_form.dart';
-import '../../../core/utils/isolated_name.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ProviderKind;
 import '../../../data/repositories/config_repository.dart';
@@ -207,7 +206,7 @@ class SendToTvSent extends StatelessWidget {
         spacing: metrics.spacing2xs,
         children: [
           Text(
-            labels.sentTo(name: isolatedName(flow.peer.name)),
+            labels.sentTo(name: linkPeerName(context.t, flow.peer)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

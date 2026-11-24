@@ -358,6 +358,31 @@ void main() {
     expect(find.text(_labels.to(name: isolatedName(_tvName))), findsOneWidget);
   });
 
+  testWidgets('a TV that sent no name reads TV, with its host once (AM31)', (
+    tester,
+  ) async {
+    final tv = FakeSendingLink(peerName: '');
+    await openForm(tester, _flow(FakeLinkOpener.sending(Ok(tv))));
+    await typeAddressAndCode(tester);
+    await connect(tester);
+
+    expect(
+      find.text(_labels.to(name: isolatedName(_labels.tvName))),
+      findsOneWidget,
+    );
+    expect(find.text('192.168.1.24'), findsOneWidget);
+    expect(find.textContaining('41873'), findsNothing);
+
+    await tester.tap(find.text('Home router'));
+    await tester.pump();
+    await tester.tap(find.text(_labels.send));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(_labels.sentTo(name: isolatedName(_labels.tvName))),
+      findsOneWidget,
+    );
+  });
+
   group('the choice', () {
     Future<FakeSendingLink> reachChoice(WidgetTester tester) async {
       final tv = FakeSendingLink();
