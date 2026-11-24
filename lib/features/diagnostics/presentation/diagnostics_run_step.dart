@@ -281,15 +281,13 @@ class _ChecksPassed extends StatelessWidget {
 /// line above stays. [visibleRows] fixes the list's height to that many rows
 /// (the phone's run step); without it the list takes the height its column
 /// gives and shows a whole number of rows, so both cuts fall between rows. The
-/// row being checked stays in view with two rows after it. [inBody] lays every
-/// row out in the host's own scrolling body, with no scroller of its own (the
-/// phone's result). [rowBuilder] draws each row in place of the plain one, and
-/// the list keeps [bottomInset] free under the last row for a fade it ends in.
+/// row being checked stays in view with two rows after it. [rowBuilder] draws
+/// each row in place of the plain one, and the list keeps [bottomInset] free
+/// under the last row for a fade it ends in.
 class DiagnosticsServerList extends StatefulWidget {
   const DiagnosticsServerList({
     required this.servers,
     this.visibleRows,
-    this.inBody = false,
     this.rowBuilder,
     this.bottomInset = 0,
     super.key,
@@ -297,7 +295,6 @@ class DiagnosticsServerList extends StatefulWidget {
 
   final List<ServerCheck> servers;
   final int? visibleRows;
-  final bool inBody;
   final Widget Function(BuildContext context, ServerCheck check)? rowBuilder;
   final double bottomInset;
 
@@ -374,18 +371,6 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
       );
     }
 
-    if (widget.inBody) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const DiagnosticsListHead(),
-          for (final check in widget.servers)
-            SizedBox(height: row, child: DiagnosticServerRow(check: check)),
-        ],
-      );
-    }
-
     final fixed = widget.visibleRows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -409,6 +394,32 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
                   ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// The head and the rows of a finished run as slivers of the host's own scroll,
+/// which builds only the rows in view (the phone's result).
+class DiagnosticsRowsSliver extends StatelessWidget {
+  const DiagnosticsRowsSliver({required this.servers, super.key});
+
+  final List<ServerCheck> servers;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = DiagnosticsRunLayout.rowHeight * context.tokens.metrics.scale;
+
+    return SliverMainAxisGroup(
+      slivers: [
+        const SliverToBoxAdapter(child: DiagnosticsListHead()),
+        SliverFixedExtentList(
+          itemExtent: row,
+          delegate: SliverChildBuilderDelegate(
+            childCount: servers.length,
+            (context, index) => DiagnosticServerRow(check: servers[index]),
+          ),
+        ),
       ],
     );
   }

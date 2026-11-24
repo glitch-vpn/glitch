@@ -20,7 +20,10 @@ import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/data/vpn/received_payload.dart'
+    show maximumReportServers;
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_run_step.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/copy_button.dart';
@@ -253,6 +256,31 @@ void main() {
         expect(find.text(_all.common.save), findsOneWidget);
         expect(find.text(_all.serverSelection.share), findsOneWidget);
         expect(find.text(_all.diagnostics.openProviderSupport), findsNothing);
+      });
+
+      testWidgets('a report of a thousand servers builds the rows in view', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          FakeTvPayload(
+            Ok(
+              FakeReceivingLink.of(
+                LinkPayloadKind.report,
+                sampleReport(sampleRun(count: maximumReportServers)).bytes,
+              ),
+            ),
+          ),
+        );
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
+
+        expect(find.byType(DiagnosticServerRow), findsWidgets);
+        expect(
+          find.byType(DiagnosticServerRow).evaluate().length,
+          lessThan(40),
+        );
       });
 
       testWidgets('logs open as Logs with Copy and Share and no Hide', (

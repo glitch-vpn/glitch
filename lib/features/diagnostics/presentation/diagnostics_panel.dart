@@ -286,19 +286,20 @@ GlitchPanelContent diagnosticsResultContent(
           ),
         ],
       )
-      : GlitchPanelContent(
+      : GlitchPanelContent.slivers(
         title: title,
         icon: icon,
         bodyKey: 'result',
         focusesField: false,
         footer: footer,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: metrics.spacingSm,
-          children: [
-            head,
-            DiagnosticsServerList(servers: checked, inBody: true),
-          ],
-        ),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: metrics.spacingSm),
+              child: head,
+            ),
+          ),
+          DiagnosticsRowsSliver(servers: checked),
+        ],
       );
 }

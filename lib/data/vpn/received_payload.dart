@@ -51,8 +51,7 @@ final class ReceivedConnections extends ReceivedPayload {
 
 /// The most servers a received report may hold. A run checks its provider's
 /// servers one after another, and the largest subscriptions list a few hundred;
-/// the report's rows are all built on the first frame, so a count no run
-/// reaches is refused rather than drawn.
+/// a count no run reaches is refused rather than held in memory and listed.
 const maximumReportServers = 1000;
 
 // The longest a name, host or any other word of a report is: the app's own cut
