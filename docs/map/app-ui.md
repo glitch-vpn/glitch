@@ -197,7 +197,7 @@ components and the containers, and this file does not repeat them.
   once that row is laid out, the list scrolling toward it a frame at a time; while it does, the ring is on the row
   the focus left, or on none (the focus waits at the anchor) and OK does nothing. ↑ from the first row is the one
   press the walk does not take, so it goes to what the screen puts above; `enter()` puts the focus on the row last
-  stood on if it is in view, else the first in view (→ from a neighbouring column, ↓ from the stop above). A
+  stood on if it is in view, else the first in view (→ from a neighbouring column, ↓ from the stop above). A move lands only while the focus is on the anchor, on one of the walk's rows or on no one: a press that went to the lead, a dialog or a toast drops it. A
   listing that changes keeps the focus on its item. A lazy sliver builds its first row even when out of view, so
   built rows are not a run: never read "built" from a `FocusNode`, whose `context` outlives its row. A focused stop that is not a `TvFocusBox` (a button) is wrapped in
   `TvRevealOnFocus`, or the column does not scroll it into view (its `revealWith` brings the control's block, title and top edge, in with it). On the television `GlitchSurface` changes its fill at once: a remote steps
