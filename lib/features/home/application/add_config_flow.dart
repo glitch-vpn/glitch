@@ -231,14 +231,14 @@ class AddConfigFlow extends ChangeNotifier {
   /// the person's.
   bool get _idle => _isIdle(sendToTvScanConnecting: false);
 
-  /// [_idle], where [sendToTvScanConnecting] allows a Send to TV step whose
-  /// scanner is opening a link: that link is the one being handed over.
+  /// [_idle], where [sendToTvScanConnecting] allows only a Send to TV step whose
+  /// own scanner is opening a link: that link is the one being handed over.
   bool _isIdle({required bool sendToTvScanConnecting}) =>
       _incoming == null &&
       (_sendToTv == null ||
           (_sendToTv!.scan != null &&
               (sendToTvScanConnecting
-                  ? _sendToTv!.form.isUntouched
+                  ? _sendToTv!.scanConnecting && _sendToTv!.form.isUntouched
                   : _sendToTv!.isUntouched))) &&
       !_submitting &&
       !_storing &&
