@@ -57,3 +57,19 @@ picker ends the link at once. Goldens: the menus are `server_favourites_options_
 `advanced_home_options_group_*` (AP9); the step is `send_to_tv_from_options_*` (SM24 to SM26, SS17 and SS18). The
 television's menus are unchanged; the tablet's take `onSendToTv` when B-0478 builds them
 (`backlog/B-0478-tablet-layout-code.md`, Notes).
+
+## Merged, 2026-11-24
+
+c75628c3..e4daf369. The whole suite passed (6812); every commit passes analyze and the areas check.
+- **Reviews:**
+  - domain-reviewer (Opus, high): one blocking (the options' step was invisible to the one router, because the
+    scan wrapper was a second mechanism; a camera link from outside lost the chosen config), with
+    goldens, an exit-helper repeated four times and untrue tablet text, all fixed;
+  - security-reviewer (Opus), three probe rounds: a link from outside could end a live options link
+    (fixed for device links in the router, then for every link kind: an import, several servers or a
+    routing profile is ignored while any device-link step is touched; Receive from TV had the same
+    hole). `adopt` replacing typed fields is reached only from the form's own scanner, accepted.
+- **Cost:** designer (Opus) 385k tokens, 123 calls, 14 minutes; domain-dev (Sonnet) 469k, 118, 24, its fix
+  round by a fresh domain-dev (high) 507k, 142, 31, and the router fix 116k, 28, 7; domain-reviewer
+  330k, 63, 10; security-reviewer rounds 252k, 13, 4 and 279k, 11, 3.
+

@@ -20,7 +20,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-    - [B-0559](backlog/B-0559-send-to-tv-from-options.md) `app-ui` `design` `copy` Send to TV from a server's or a subscription's options
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
   - [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked
   - [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired»
@@ -161,6 +160,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0559](backlog/B-0559-send-to-tv-from-options.md) `app-ui` Send to TV from a server's or a subscription's options
 - [B-0558](backlog/B-0558-scanner-hand-over-slides.md) `app-ui` The scanner hands over by sliding one sheet out and the next in, where the pages crossfade
 - [B-0553](backlog/B-0553-tv-countdown-jumps-while-peer-served.md) `app-ui` `design` While a proven peer is served, the TV's countdown jumps back to 2:00
 - [B-0552](backlog/B-0552-tv-link-titles-cut-in-russian.md) `app-ui` `copy` `design` The TV's device-link titles are cut in Russian at 1280×720
