@@ -38,6 +38,28 @@ void main() {
     );
   });
 
+  testWidgets('builds only the lines in view under a loose maximum height', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 358, maxHeight: 300),
+          child: GlitchRecordPreview(text: text),
+        ),
+      ),
+    );
+
+    expect(find.text('record 1'), findsOneWidget);
+    expect(find.text('record 2000'), findsNothing);
+    expect(
+      find.textContaining('record ', findRichText: true).evaluate().length,
+      lessThan(40),
+    );
+  });
+
   testWidgets('numbers each line and reaches the last by scrolling', (
     tester,
   ) async {

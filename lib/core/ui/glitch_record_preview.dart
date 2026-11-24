@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_tokens.dart';
 import 'config_editor/config_editor_body.dart';
 import 'glitch_field.dart';
+import 'glitch_field_box.dart';
 
 /// K31's preview: the lines of a log or of the Routing Inspector, numbered in
 /// the config editor's read-only field (F2) and drawn without colour. It
@@ -17,6 +18,7 @@ import 'glitch_field.dart';
 /// A selection stays inside one line. A long line wraps without taking another
 /// number. The field grows with its lines and then scrolls inside; lay it out
 /// under a `BudgetedColumn` to have it give way to what stands beside it.
+/// Under an unbounded height every line is laid out.
 class GlitchRecordPreview extends StatefulWidget {
   const GlitchRecordPreview({required this.text, super.key});
 
@@ -29,7 +31,6 @@ class GlitchRecordPreview extends StatefulWidget {
 class _GlitchRecordPreviewState extends State<GlitchRecordPreview> {
   final _scroll = ScrollController();
   late List<String> _lines = widget.text.split('\n');
-  bool _hovered = false;
 
   @override
   void didUpdateWidget(GlitchRecordPreview oldWidget) {
@@ -48,109 +49,97 @@ class _GlitchRecordPreviewState extends State<GlitchRecordPreview> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final scale = metrics.scale;
     final textStyle = tokens.typography.code.copyWith(color: colors.fg);
     final numberStyle = tokens.typography.codeS.copyWith(color: colors.mutedFg);
-    final lineHeight = textStyle.fontSize! * textStyle.height!;
     final textScaler = MediaQuery.textScalerOf(context);
-    final radius = BorderRadius.circular(metrics.roundControl);
     final numbered = _lines.length > 1;
     final numberWidth =
         numbered
-            ? _numberWidth('${_lines.length}', numberStyle, textScaler)
-            : 0;
+            ? lineNumberWidth(
+              '${_lines.length}'.length,
+              numberStyle,
+              textScaler,
+            )
+            : 0.0;
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      cursor: SystemMouseCursors.text,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: colors.bg, borderRadius: radius),
-        position: DecorationPosition.background,
-        child: Container(
-          constraints: BoxConstraints(
-            minHeight: GlitchField.regularHeight * scale,
+    return GlitchFieldBox(
+      minHeight: GlitchField.regularHeight * metrics.scale,
+      look:
+          (hovered) => (
+            fill: colors.bg,
+            ring: hovered ? colors.fg : colors.strongMuted,
           ),
-          foregroundDecoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(
-              color: _hovered ? colors.fg : colors.strongMuted,
-              width: scale,
-            ),
+      child: ConfigEditorBody.scrollbar(
+        context,
+        controller: _scroll,
+        child: ListView.builder(
+          controller: _scroll,
+          shrinkWrap: true,
+          padding: EdgeInsets.symmetric(
+            horizontal: metrics.spacingSm,
+            vertical: GlitchField.textVerticalPadding * metrics.scale,
           ),
-          child: RawScrollbar(
-            controller: _scroll,
-            thumbVisibility: true,
-            fadeDuration: Duration.zero,
-            timeToFade: Duration.zero,
-            thickness: ConfigEditorBody.thumbThickness * scale,
-            thumbColor: colors.divider,
-            radius: Radius.circular(metrics.roundPill),
-            crossAxisMargin: metrics.spacing2xs,
-            mainAxisMargin: metrics.spacing2xs,
-            child: ListView.builder(
-              controller: _scroll,
-              shrinkWrap: true,
-              padding: EdgeInsets.symmetric(
-                horizontal: metrics.spacingSm,
-                vertical: GlitchField.textVerticalPadding * scale,
+          itemCount: _lines.length,
+          itemBuilder:
+              (context, index) => _RecordLine(
+                text: _lines[index],
+                number: numbered ? index + 1 : null,
+                numberWidth: numberWidth,
+                textStyle: textStyle,
+                numberStyle: numberStyle,
+                textScaler: textScaler,
               ),
-              itemCount: _lines.length,
-              itemBuilder:
-                  (context, index) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (numbered) ...[
-                        ExcludeSemantics(
-                          child: SizedBox(
-                            width: numberWidth.toDouble(),
-                            child: Text(
-                              '${index + 1}',
-                              textAlign: TextAlign.right,
-                              softWrap: false,
-                              style: numberStyle,
-                              textScaler: textScaler,
-                              strutStyle: StrutStyle(
-                                fontSize: numberStyle.fontSize,
-                                fontFamily: numberStyle.fontFamily,
-                                height: lineHeight / numberStyle.fontSize!,
-                                forceStrutHeight: true,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: metrics.spacingSm),
-                      ],
-                      Expanded(
-                        child: SelectionArea(
-                          child: Text(
-                            _lines[index],
-                            style: textStyle,
-                            textScaler: textScaler,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-            ),
-          ),
         ),
       ),
     );
   }
+}
 
-  static double _numberWidth(
-    String digits,
-    TextStyle style,
-    TextScaler scaler,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: '0' * digits.length, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
+/// One line: its number, when the preview has more than one, and its text,
+/// wrapped under the number's column.
+class _RecordLine extends StatelessWidget {
+  const _RecordLine({
+    required this.text,
+    required this.number,
+    required this.numberWidth,
+    required this.textStyle,
+    required this.numberStyle,
+    required this.textScaler,
+  });
+
+  final String text;
+  final int? number;
+  final double numberWidth;
+  final TextStyle textStyle;
+  final TextStyle numberStyle;
+  final TextScaler textScaler;
+
+  @override
+  Widget build(BuildContext context) {
+    final number = this.number;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (number != null) ...[
+          ExcludeSemantics(
+            child: SizedBox(
+              width: numberWidth,
+              child: lineNumberText(
+                '$number',
+                style: numberStyle,
+                textScaler: textScaler,
+                lineHeight: textStyle.fontSize! * textStyle.height!,
+              ),
+            ),
+          ),
+          SizedBox(width: context.tokens.metrics.spacingSm),
+        ],
+        Expanded(
+          child: SelectionArea(
+            child: Text(text, style: textStyle, textScaler: textScaler),
+          ),
+        ),
+      ],
+    );
   }
 }

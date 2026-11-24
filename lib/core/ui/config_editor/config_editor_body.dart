@@ -56,6 +56,39 @@ String gutterText(List<int> counts, {List<int>? numbers}) {
   return rows.join('\n');
 }
 
+/// The width of the gutter's column for numbers of up to [digits] digits.
+double lineNumberWidth(int digits, TextStyle style, TextScaler scaler) {
+  final painter = TextPainter(
+    text: TextSpan(text: '0' * digits, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// A number, or the rows of numbers, of the gutter: right-aligned and held to
+/// the editor's [lineHeight] so each stands on the first row of its line.
+Widget lineNumberText(
+  String numbers, {
+  required TextStyle style,
+  required TextScaler textScaler,
+  required double lineHeight,
+}) => Text(
+  numbers,
+  textAlign: TextAlign.right,
+  softWrap: false,
+  style: style,
+  textScaler: textScaler,
+  strutStyle: StrutStyle(
+    fontSize: style.fontSize,
+    fontFamily: style.fontFamily,
+    height: lineHeight / style.fontSize!,
+    forceStrutHeight: true,
+  ),
+);
+
 /// The inside of the config editor's box: the text, with a column of line
 /// numbers beside it once there is more than one line, scrolling vertically
 /// when the box has a height to keep (F2, *Config editor*).
@@ -91,6 +124,31 @@ class ConfigEditorBody extends StatefulWidget {
   final bool editable;
   final TextStyle textStyle;
   final EdgeInsets padding;
+
+  /// The editor's vertical scrollbar over [child]: the thumb drawn at all
+  /// times, `spacing-2xs` from the ring.
+  static Widget scrollbar(
+    BuildContext context, {
+    required ScrollController controller,
+    required Widget child,
+  }) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    return RawScrollbar(
+      controller: controller,
+      thumbVisibility: true,
+      // The thumb is drawn, not faded in, so a renderer that holds its
+      // animations still shows it.
+      fadeDuration: Duration.zero,
+      timeToFade: Duration.zero,
+      thickness: thumbThickness * metrics.scale,
+      thumbColor: tokens.colors.divider,
+      radius: Radius.circular(metrics.roundPill),
+      crossAxisMargin: metrics.spacing2xs,
+      mainAxisMargin: metrics.spacing2xs,
+      child: child,
+    );
+  }
 
   @override
   State<ConfigEditorBody> createState() => _ConfigEditorBodyState();
@@ -200,7 +258,11 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
 
             // The widest number is the last.
             final digits = '$lineCount'.length;
-            final numberWidth = _numberWidth(digits, numberStyle, textScaler);
+            final numberWidth = lineNumberWidth(
+              digits,
+              numberStyle,
+              textScaler,
+            );
             final chevronWidth = foldable ? _Gutter.chevronWidth(metrics) : 0.0;
             final gap = metrics.spacingSm;
             final textWidth =
@@ -298,18 +360,9 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
         if (!scrolls) {
           return Padding(padding: widget.padding, child: content);
         }
-        return RawScrollbar(
+        return ConfigEditorBody.scrollbar(
+          context,
           controller: _scroll,
-          thumbVisibility: true,
-          // The thumb is drawn, not faded in, so a renderer that holds its
-          // animations still shows it.
-          fadeDuration: Duration.zero,
-          timeToFade: Duration.zero,
-          thickness: ConfigEditorBody.thumbThickness * metrics.scale,
-          thumbColor: colors.divider,
-          radius: Radius.circular(metrics.roundPill),
-          crossAxisMargin: metrics.spacing2xs,
-          mainAxisMargin: metrics.spacing2xs,
           child: SingleChildScrollView(
             controller: _scroll,
             padding: widget.padding,
@@ -318,17 +371,6 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
         );
       },
     );
-  }
-
-  static double _numberWidth(int digits, TextStyle style, TextScaler scaler) {
-    final painter = TextPainter(
-      text: TextSpan(text: '0' * digits, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
   }
 }
 
@@ -431,18 +473,11 @@ class _Gutter extends StatelessWidget {
           ExcludeSemantics(
             child: SizedBox(
               width: numberWidth,
-              child: Text(
+              child: lineNumberText(
                 numbers,
-                textAlign: TextAlign.right,
-                softWrap: false,
                 style: numberStyle,
                 textScaler: textScaler,
-                strutStyle: StrutStyle(
-                  fontSize: numberStyle.fontSize,
-                  fontFamily: numberStyle.fontFamily,
-                  height: lineHeight / numberStyle.fontSize!,
-                  forceStrutHeight: true,
-                ),
+                lineHeight: lineHeight,
               ),
             ),
           ),

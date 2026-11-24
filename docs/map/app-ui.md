@@ -370,8 +370,7 @@ components and the containers, and this file does not repeat them.
   line wraps and grows it rather than being cut. A resolver or a record that does not read is flagged
   and not stored. A value that is one line of text wrapped (a rule's value) sets `singleValue`: typed and pasted
   line breaks are filtered out and Enter calls `onSubmitted`, where the field has one, instead of starting a line.
-- The one field that scrolls is the config editor (`GlitchField.configEditor`, K7; read-only as
-  `GlitchConfigPreview`): it numbers its lines once there is a second (a wrapped line takes no number;
+- The one field that scrolls is the config editor (`GlitchField.configEditor`, K7): it numbers its lines once there is a second (a wrapped line takes no number;
   `config_editor_body.dart` measures the gutter with the editor's own text style and width) and scrolls
   vertically inside once its parent bounds its height. The bound comes from the container:
   `GlitchSheet` and `GlitchDrawer` hand their body's room down as `GlitchPanelBodyBudget`, and a body

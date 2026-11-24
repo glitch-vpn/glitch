@@ -1000,6 +1000,27 @@ Where it lives: `RemoteControls` in `core/ui/remote_controls.dart`, `TvRemoteCon
 `core/ui/tv_remote_controls.dart`, taken by `LeftOutLine`, `AddConfigStepperBody` and the diagnostics
 steps; `FakeRemoteControls` in `test/support/` stands in for it in tests.
 
+
+### 3.20 A read-only text of many lines is a list of lines, not one paragraph
+
+Text the user only reads, a log or a list of connections, is not laid out as one `Text` or one read-only
+`TextField`: laying out one paragraph grows with the square of its text-direction changes, so text
+alternating Latin and Hebrew letters freezes the frame within any length cap. It is a `ListView.builder` with
+one `Text` per line, each in its own `SelectionArea` (a selection stays in one line, and what the user copies
+as a whole is the caller's text, not what is built), so only the lines in view are laid out. The field box
+around it is `GlitchFieldBox` and its scrollbar and numbers are `ConfigEditorBody`'s.
+
+Where it lives: `GlitchRecordPreview` in `core/ui/glitch_record_preview.dart`, K31's preview. A new read-only
+text view takes it rather than copying it.
+
+### 3.21 A `shrinkWrap` list is lazy only under a bounded height
+
+A list that grows with its content up to a limit is a `ListView.builder` with `shrinkWrap: true` under a
+maximum height, which may be loose: it builds the lines in view and estimates the rest. Under an unbounded
+height it builds every line, so the widget that owns such a list says so in its dartdoc and its caller lays it
+out under a bound (`BudgetedColumn`'s budget). A test pumps it under a loose maximum, the way the container
+gives it, and counts the lines built.
+
 ---
 
 ## 4. Results, state and policy across layers
