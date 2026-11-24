@@ -8,7 +8,11 @@ import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../core/utils/untrusted_input.dart'
-    show clippedToLength, maximumDisplayedText, maximumDocumentLine;
+    show
+        clippedToLength,
+        maximumDisplayedText,
+        maximumDocumentLine,
+        spellUnsafeCharacters;
 import 'route_targets.dart';
 import 'session_records.dart';
 
@@ -35,17 +39,12 @@ final class RedactedText {
 /// A log line as it may leave the device, redacted here or received from a
 /// device that redacted it.
 sealed class SharedLogLine {
-  const SharedLogLine({
-    required this.at,
-    required this.level,
-    required this.componentText,
-    required this.messageText,
-  });
+  const SharedLogLine({required this.at, required this.level});
 
   final DateTime at;
   final VpnLogLevel level;
-  final String componentText;
-  final String messageText;
+  String get componentText;
+  String get messageText;
 
   Map<String, Object?> toJson() => {
     'at': at.toUtc().toIso8601String(),
@@ -63,7 +62,7 @@ final class RedactedLogLine extends SharedLogLine {
     required super.level,
     required this.component,
     required this.message,
-  }) : super(componentText: '', messageText: '');
+  });
 
   final RedactedText component;
   final RedactedText message;
@@ -76,14 +75,23 @@ final class RedactedLogLine extends SharedLogLine {
 }
 
 /// A line another device shared, as that device wrote it: the redaction was
-/// that device's, and nothing here redacts the text a second time.
+/// that device's, and nothing here redacts the text a second time. Each unsafe
+/// character of the received text is spelled out on the way in, so no instance
+/// holds text that was not.
 final class ReceivedLogLine extends SharedLogLine {
-  const ReceivedLogLine({
+  ReceivedLogLine({
     required super.at,
     required super.level,
-    required super.componentText,
-    required super.messageText,
-  });
+    required String component,
+    required String message,
+  }) : componentText = spellUnsafeCharacters(component),
+       messageText = spellUnsafeCharacters(message);
+
+  @override
+  final String componentText;
+
+  @override
+  final String messageText;
 }
 
 /// A connection record as it may leave the device: the source address is not a

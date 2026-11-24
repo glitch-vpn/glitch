@@ -425,8 +425,8 @@ List<SharedLogLine>? _readLog(Object? value) {
       ReceivedLogLine(
         at: at,
         level: level,
-        componentText: spellUnsafeCharacters(component),
-        messageText: spellUnsafeCharacters(message),
+        component: component,
+        message: message,
       ),
     );
   }
