@@ -148,7 +148,7 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
     final t = context.t;
     final opener = ref.read(sendingListenerOpenerProvider);
 
-    return TvLinkScreen<LinkSent>(
+    return TvLinkScreen<LinkSent>.sending(
       backLabel: widget.backLabel,
       title: t.deviceLink.sendToPhone,
       lines: [t.deviceLink.chooseReceiveFromTv, t.deviceLink.sameNetwork],

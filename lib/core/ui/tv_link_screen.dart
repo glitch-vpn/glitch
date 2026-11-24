@@ -87,7 +87,8 @@ typedef LinkArrival<Outcome extends Object> =
 /// What the link moves and where it goes on from arrival are the caller's:
 /// [open] makes the listener, [onOutcome] takes its result. A sending screen
 /// names what goes in [item] and may hold a control in [extra]; [onOutcome]
-/// answers [Delivered] once it was taken.
+/// answers [Delivered] once it was taken; a receiving screen has no item and
+/// never answers it.
 class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   const TvLinkScreen({
     required this.backLabel,
@@ -97,7 +98,19 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.peerLine,
     required this.open,
     required this.onOutcome,
-    this.item,
+    this.extra,
+    super.key,
+  }) : item = null;
+
+  const TvLinkScreen.sending({
+    required this.backLabel,
+    required this.title,
+    required this.lines,
+    required this.qrCaption,
+    required this.peerLine,
+    required this.open,
+    required this.onOutcome,
+    required OutgoingItem this.item,
     this.extra,
     super.key,
   });
@@ -148,9 +161,10 @@ final class _Reading extends _Phase {
 
 /// What was sent has been taken (TV30).
 final class _Delivered extends _Phase {
-  const _Delivered(this.headline);
+  const _Delivered(this.headline, this.itemName);
 
   final String headline;
+  final String itemName;
 }
 
 final class _Closed extends _Phase {
@@ -255,7 +269,9 @@ class _TvLinkScreenState<Outcome extends Object>
           case Refuse(:final reason):
             _closeWith(reason);
           case Delivered(:final headline):
-            setState(() => _phase = _Delivered(headline));
+            final item = widget.item;
+            assert(item != null, 'only a sending screen answers Delivered');
+            setState(() => _phase = _Delivered(headline, item!.name));
             // The control that held the ring is gone; the way back takes it.
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _back.requestFocus();
@@ -303,9 +319,9 @@ class _TvLinkScreenState<Outcome extends Object>
       main: false,
       backFocusNode: _back,
       child: switch (phase) {
-        _Delivered(:final headline) => _DeliveredCard(
+        _Delivered(:final headline, :final itemName) => _DeliveredCard(
           headline: headline,
-          itemName: widget.item?.name,
+          itemName: itemName,
         ),
         _Opening() || _Listening() || _Reading() || _Closed() => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,13 +489,12 @@ class _DeliveredCard extends StatelessWidget {
   const _DeliveredCard({required this.headline, required this.itemName});
 
   final String headline;
-  final String? itemName;
+  final String itemName;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final itemName = this.itemName;
 
     return Padding(
       padding: EdgeInsets.only(bottom: TvLayout.band * tokens.metrics.scale),
@@ -500,12 +515,11 @@ class _DeliveredCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: tokens.typography.headline.copyWith(color: colors.fg),
             ),
-            if (itemName != null)
-              Text(
-                itemName,
-                textAlign: TextAlign.center,
-                style: tokens.typography.body.copyWith(color: colors.mutedFg),
-              ),
+            Text(
+              itemName,
+              textAlign: TextAlign.center,
+              style: tokens.typography.body.copyWith(color: colors.mutedFg),
+            ),
           ],
         ),
       ),
