@@ -937,3 +937,22 @@ The whole suite passed (6754). Every commit passes analyze and the areas check.
   128k, 27, 7, then re-checks of 154k, 5, 2; 167k, 6, 2; 214k, 14, 5; S2 domain-dev 497k, 139, 28, fix
   round 187k, 70, 14; S2 domain-reviewer 216k, 73, 12.
 
+## The scanner walked live, 2026-11-24
+
+qa (Opus, medium), oss 9a102214, the phone and Windows, the stick for its codes. Every step passed:
+- the top bar's QR opens «Scan QR code» with the camera live and no buttons; K7's QR opens it a step
+  deeper with ←, and stays, disabled, while a subscription fetches;
+- Send to TV and Receive from TV open on empty fields with focus in Address and «Scan QR code» at the
+  right; the link opens the scanner a step deeper and ← returns; TV19's code reached «To example-pc» in
+  about 9 s, TV29's report arrived in 6.4 s;
+- a `to-listener` link from outside fills Send to TV with nothing connected; a link of several servers
+  over typed text leaves it, and fills an empty field; a typed Send to TV ignores links both ways;
+- Windows shows no QR anywhere, and links from outside open the forms filled;
+- twenty open-and-close cycles of the scanner left no exception and the camera released.
+
+Filed: B-0561 (the Address field's letter keyboard). Not seen: «Receiving from» passed too fast. The
+camera's own reads wait on the person: a TV's QR from the top bar and from each form, the system
+camera, a config QR, a QR that is not Glitch's, leaving during «Connecting», the first permission
+prompt.
+- Cost: qa (Opus, medium), about 230k tokens, about 135 calls, 36 minutes.
+
