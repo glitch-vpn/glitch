@@ -441,12 +441,12 @@ final class LinkListener<Outcome extends Object>
     try {
       // A deadline can land while a worker runs. A connection that is no
       // longer the one served has no say in the lifetime or the count.
-      _requireServed(wire);
+      _requireActive(wire);
       final initiatorTag = await wire.read(tagBytes).within(_tagDeadline);
       final proven =
           session != null &&
           await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
-      _requireServed(wire);
+      _requireActive(wire);
       // From here the peer has made a guess at the code, and a wrong one is
       // counted. The count and the decision to close are taken with no await
       // since the last check, so a deadline cannot land between a refusal and
@@ -470,7 +470,7 @@ final class LinkListener<Outcome extends Object>
         session,
         LinkKeyPurpose.initiatorName,
       );
-      _requireServed(wire);
+      _requireActive(wire);
       return (session: session, name: name);
     } on Object {
       session?.wipe();
@@ -478,14 +478,14 @@ final class LinkListener<Outcome extends Object>
     }
   }
 
-  void _requireServed(LinkWire wire) {
+  void _requireActive(LinkWire wire) {
     if (!identical(_active, wire)) throw const LinkClosed();
   }
 
-  /// [_requireServed], and the listener has not ended: a close cuts the wire
+  /// [_requireActive], and the listener has not ended: a close cuts the wire
   /// but leaves it the one served until its transfer unwinds.
   void _requireOpen(LinkWire wire) {
-    _requireServed(wire);
+    _requireActive(wire);
     if (_outcome.isCompleted) throw const LinkClosed();
   }
 
