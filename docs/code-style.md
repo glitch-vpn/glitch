@@ -1322,6 +1322,57 @@ if (opened case Ok(:final value)) {
 
 Where it lives: `lib/data/net/device_link/link_client.dart`.
 
+### 4.11 What one device sends another is a typed envelope, written and read in one file
+
+A document that crosses the device link is the kind's name, a line feed, then the body, and only
+`link_envelope.dart` writes or reads that frame: a sender calls `writeLinkEnvelope`, a receiver
+`readLinkEnvelope`, and nothing tells one kind from another by what the body looks like. A test fake builds
+its bytes through the same two functions. The word «payload» names these bytes on the wire and nothing else.
+
+```dart
+// Good — the kind is in the frame, so a log-shaped body inside a report is no logs.
+final bytes = writeLinkEnvelope(LinkDocumentKind.logs, utf8.encode(text));
+final read = readLinkEnvelope(bytes); // (kind: logs, body: ...)
+```
+
+Where it lives: `lib/data/net/device_link/link_envelope.dart`.
+
+### 4.12 A document received from another device is rebuilt from the fields read, and the writer owns its format
+
+The fourth shape of §4.6 applies to a whole document: what another device sent is never passed on as it
+arrived. The reader checks each field it takes, builds the domain values from them, and has the same writer
+that writes the app's own file write the received one. The format (its name and version, its keys and their
+order) then exists once, in the writer, and a field added there reaches a received document with no change to
+the reader. What the reader must not do is rebuild the writer's maps beside it.
+
+```dart
+// Good — read into domain values, then written by the writer that owns the format.
+final run = DiagnosticsProgress(servers: checks, stopped: stopped);
+return ReceivedReport(report: DiagnosticsReport.of(run, context), run: run);
+```
+
+Where it lives: `lib/data/vpn/received_document.dart`, `lib/data/vpn/diagnostics_report.dart`.
+
+### 4.13 A share that waits for a peer closes over the rows shown when Send is pressed
+
+What is written for a peer that has not yet asked is a function the controller returns, closed over the rows
+on screen at that moment (`shareSnapshot()`), and not the controller's state read when the peer asks. Lines
+that arrive or leave in between do not change what the later send writes, and the card the person pressed
+Send on counts what will go.
+
+```dart
+// Good — the rows are copied now; the writer runs when a proven peer asks.
+String Function({required bool hideAppNames}) shareSnapshot() {
+  final redactor = ref.read(vpnServiceProvider).recordRedactor;
+  final lines = List.of(state.visible);
+  return ({required hideAppNames}) =>
+      shareText([for (final line in lines) redactor.log(line, hideAppNames: hideAppNames)]);
+}
+```
+
+Where it lives: `logs_controller.dart` and `inspector_controller.dart` (`shareSnapshot`), `tv_link_send.dart`
+(`pushTvTextSend`).
+
 ---
 
 ## 5. Tests

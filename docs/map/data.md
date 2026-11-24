@@ -672,11 +672,11 @@ The link opens as soon as the code is read, names both ends, and only then moves
   |---|---|---|---|
   | a listener that receives (the TV, a config in) | `ListeningLinkOpener<LinkReceived>`, as `ConfigReceiverOpener` | `configReceiverOpenerProvider` (finds the LAN address and the device's name) | `FakeConfigReceiver` |
   | a listener that sends (the TV, a report, logs or rows out) | `SendingListenerOpener` (`link_listener.dart`) | `sendingListenerOpenerProvider` (`core/ui/sending_listener_opener.dart`) | `FakeSendingListener` |
-  | a connection that sends (the phone or desktop, a config out) | `SendingLinkOpener`, as `ConfigSenderOpener` | `configSenderOpenerProvider` | `FakeConfigSender` |
-  | a connection that receives (the phone or desktop, from a TV) | `ReceivingLinkOpener`, as `ReceivingLinkOpener` | `receivingLinkOpenerProvider` | `FakeTvPayload` |
+  | a connection that sends (the phone or desktop, a config out) | `SendingLinkOpener`, as `ConfigSenderOpener` | `configSenderOpenerProvider` | `FakeLinkOpener.sending` |
+  | a connection that receives (the phone or desktop, from a TV) | `ReceivingLinkOpener` | `receivingLinkOpenerProvider` (`app/receive_from_tv/receiving_link_opener.dart`) | `FakeLinkOpener.receiving` |
 
   The listener fakes hand the screen a `FakeListeningLink`, the connection fakes a `FakeSendingLink` or
-  `FakeReceivingLink`.
+  `FakeReceivingLink`; the two connection openers are one `FakeLinkOpener<Link>`.
 - **What a TV sends is an envelope** (`link_envelope.dart`): the kind's name (`report`, `logs` or `connections`),
   a line feed, then the body, which is exactly what the phone's own Save or Share of the same thing writes: the
   report's file, the shared log text, the shared connections text. Every sender writes through
@@ -687,13 +687,18 @@ The link opens as soon as the code is read, names both ends, and only then moves
   - **Logs and connections are text, never read as lines.** A message may hold a line break, a control character
     or an empty field, so the body is kept whole, with each unsafe character spelled `\uXXXX`
     (`spellUnsafeCharacters`), and that is what the preview shows and Copy and Share hand over. The count of
-    lines is held to `VpnService.logCapacity` for logs and `inspectorCapacity` for connections.
-  - **A report is rebuilt from the fields read.** Each decoded string is checked (`holdsUnsafeCharacter`, over the
-    app's own format-character list), not the raw text, since a JSON escape only becomes the character once it
-    is decoded; a port is 1 to 65535 and a time is not negative; at most `maximumReportServers` servers, since a
-    run checks its provider's servers one after another and the report's rows are all built on the first frame.
-    What Save and Share write is the rebuilt document, so a key the TV added, however deeply nested, never goes
-    out.
+    lines is held to `VpnService.logCapacity` for logs and `inspectorCapacity` for connections, and the drawing
+    is bounded too, since a line with no place to break lays out in more than linear time: no line over
+    `maximumDocumentLine` (4096 code units) and no text over `maximumDocumentText` (128 KiB) once spelled; the
+    worst body those allow draws its first frame in about 0.3 s. The TV writes within them
+    (`clippedToDocumentLimits`, in `pushTvTextSend`): each line clipped, the oldest lines dropped to fit.
+  - **A report is rebuilt from the fields read, and written by the writer that owns its format.** Each decoded
+    string is checked (`holdsUnsafeCharacter`, over the app's own format-character list), not the raw text, since
+    a JSON escape only becomes the character once it is decoded; a port is 1 to 65535 and a time is not
+    negative; at most `maximumReportServers` servers, a number chosen for the panel's first frame, which builds
+    all the report's rows. The reader builds the run's `ServerCheck`s with their log lines and the
+    `ReportContext`, and `DiagnosticsReport.of` writes the file, so what Save and Share write is that document:
+    a key the TV added, however deeply nested, never goes out, and the format exists once, in the writer.
 - **The phone or desktop connects** (`openLinkToSend`, `openLinkToReceive`), each yielding a
   `LinkSendConnection` or `LinkReceiveConnection` with the peer's name. The code is proven and both names are
   known before anything is chosen; `send` or `receive` then moves the one payload, and `close` at any point
