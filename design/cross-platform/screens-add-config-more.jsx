@@ -1,4 +1,4 @@
-// Cross-platform app — the Add Config flow's frames around the stepper (K7): the phone's QR scanner,
+// Cross-platform app — the Add Config flow's frames around the stepper (K7): the phone's «Scan QR code» sheet,
 // a glitchvpn:// link opened from outside, a routing link that adds a rule group of the user's own, and
 // a subscription's details — after the stepper's summary and behind Details in the provider's menu.
 // Containers as in screens-add-config.jsx: the F12 drawer on the desktop in both modes, the F6 sheet
@@ -45,23 +45,13 @@ function DetailsSection({ title, groupStyle, children }) {
   );
 }
 
-// ── B-0024: the QR scanner, phone only ──
+// ── B-0024, B-0473: the «Scan QR code» sheet, phone only ──
 
-// The stepper's step 1 with its input swapped: the F20 camera view where the field was, and 16 under it
-// «Enter manually», the F1 primary across the row, which brings the field back, with Paste beside it as
-// the F1 secondary-icon, gap 12. The row is inset 3 at the left so the primary's aberration stays in the
-// column. Nothing to add until a code is read.
-function ScannerStep({ camera = 'scanning' }) {
-  return (
-    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-      <CameraView state={camera} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', paddingLeft: 3 }}>
-        <BtnPrimary label="Enter manually" style={{ flex: '1 0 0', minWidth: 0 }} />
-        <BtnSecondaryIcon icon="content_paste" />
-      </div>
-    </div>
-  );
-}
+// The one scanner (F20's QrScanSheet), opened by the home's top-bar QR: a config or a subscription goes on to Add
+// configuration's confirmation, a TV's code to Send to TV or Receive from TV connected, a routing profile to its
+// import; anything else reads «Not a Glitch code» under the camera, which keeps reading.
+const NOT_GLITCH = 'Not a Glitch code';
+const scanHome = (scanner) => <MobileServerHome sheet={<QrScanSheet {...scanner} />} />;
 
 // ── B-0114: a link opened from outside ──
 
@@ -521,9 +511,10 @@ Object.assign(XP.screens, {
   AP9: () => <AdvancedServerHome groups={advancedGroups(true)} />,
   AP10: () => <AdvancedServerHome groups={advancedGroups(false)} drawer={<DetailsDrawer />} />,
 
-  AM8: () => <MobileHome sheet={<AddSheet><ScannerStep /></AddSheet>} />,
-  AM9: () => <MobileHome sheet={<AddSheet><ScannerStep camera="denied" /></AddSheet>} />,
-  AM19: () => <MobileHome sheet={<AddSheet><ScannerStep camera="unavailable" /></AddSheet>} />,
+  AM8: () => scanHome({}),
+  AM32: () => scanHome({ message: NOT_GLITCH }),
+  AM9: () => scanHome({ camera: 'denied' }),
+  AM19: () => scanHome({ camera: 'unavailable' }),
   AM10: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="subscription" /></AddSheet>} />,
   AM11: () => <MobileHome sheet={<ImportSheet />} />,
   AM12: () => <MobileHome sheet={<StepFourSheet />} />,

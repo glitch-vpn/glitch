@@ -242,7 +242,7 @@ function FetchFailure({ reason = 'Server unavailable (503)' }) {
 
 // step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link,
 //       a warning · '3' fetching · '3.1' the fetch failed · '4' added.
-// qr: the square QR button beside Paste — the phone's sheet only.
+// qr: the square QR button beside Paste — the phone's sheet only; it opens the «Scan QR code» sheet (F20) a step deeper.
 // formats: 'collapsed' | 'open' — the supported-formats block on steps 1 and 2.x.
 // width / height: 358 wide and at least 308 tall in the mobile sheet; the drawer passes '100%'.
 // maxHeight: the most the container gives the stepper — the phone's sheet body under its cap
@@ -440,7 +440,7 @@ XP.specs.K7 = () => (
           t: 'Шаги 1 – 2.3',
           items: [
             'Поле, под ним btn-secondary Paste (content_paste), затем Supported formats (K6).',
-            'QR (secondary-icon qr_scan) — только на телефоне, и Paste тянется до него. На десктопе QR нет ни в simple, ни в advanced: Paste по ширине подписи.',
+            'QR (secondary-icon qr_scan) — только на телефоне, и Paste тянется до него. Он открывает шторку «Scan QR code» (F20) шагом глубже, с ← обратно к полю (AM34): та же камера, что у QR верхней панели, и прочитанное идёт туда же, куда по ссылке извне, — подписка в подтверждение (AM10), код ТВ в Send to TV; поле сканер не заполняет. QR остаётся здесь, а не только в верхней панели: Paste и QR — строка ввода, и человек с QR в руках ищет камеру там, где вводит; шапка главной в это время под скримом шторки. На десктопе QR нет ни в simple, ни в advanced: Paste по ширине подписи.',
             'Шаг 1, пока поле пустое: в правом конце строки Supported formats — F1 ссылка с иконкой «Send to TV» (send 12): путь отправить свой конфиг на ТВ (K38). Ссылка, а не третья кнопка рядом с Paste и QR: Paste и QR вносят конфиг сюда, а эта уводит его отсюда, и строка кнопок остаётся строкой ввода. С значением в поле ссылки нет: человек добавляет его здесь.',
             'Шаг 1: поле пустое, Add — btn-secondary во всю ширину в disabled. 2.1 — вставлен конфиг AmneziaWG на 16 строк, 2.2 — ссылка подписки; оба прочитаны — рамка поля остаётся strong-muted (цвет у рамки только у предупреждения и ошибки), внутри поля статуса нет. Поле — редактор конфига (F2 config, см. «Редактор конфига»): набрано code 14/20 (JetBrains Mono) — и плейсхолдер, и значение; значение переносится на границе токена (/ . : ,), не посреди слова, и поле растёт строками по 20: 32, 52, 72 и дальше, сколько нужно значению.',
             '2.3 — ссылка по http: предупреждение — рамка accent-yellow, под полем «insecure http link» body-s warning-fg; Add остаётся доступной.',

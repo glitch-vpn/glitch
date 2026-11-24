@@ -1,12 +1,16 @@
 // Cross-platform app — the phone's and the desktop's end of the device link (K38, B-0473). Send to TV is a step of
 // the add-config container (flow A: AS21–AS26, AP16, AM24–AM29); Receive from TV opens from Settings › About (flow D:
-// DS6–DS8, DP4, DM6–DM9). The TV's end is TV18–TV22, TV29, TV30, TV33 (K34).
+// DS6–DS8, DP4, DM6–DM9). The TV's end is TV18–TV22, TV29, TV30, TV33 (K34). A TV's QR is read in the one «Scan QR
+// code» sheet (F20): its connecting and its failures are here too (AM33, AM27, AM28), the sheet itself with flow A's
+// scanner (AM8).
 
 // ── Send to TV ──
 
 // The home under the container has servers: what goes to the TV is a config this device already holds.
 const sendSimple = (props) => <SimpleServerHome drawer={<SendToTv {...props} />} />;
 const sendPhone = (props, state = 'disconnected') => <MobileServerHome state={state} sheet={<SendToTv container="sheet" {...props} />} />;
+// The «Scan QR code» sheet after it read a TV's code, over the home it was opened from by the top bar's QR.
+const scanPhone = (inCamera) => <MobileServerHome sheet={<QrScanSheet>{inCamera}</QrScanSheet>} />;
 
 Object.assign(XP.screens, {
   AS21: () => sendSimple({ step: 'form', form: { focus: 'code' } }),
@@ -24,8 +28,9 @@ Object.assign(XP.screens, {
   AM25: () => sendPhone({ step: 'choose', selected: 'router' }),
   AM31: () => sendPhone({ step: 'choose', selected: 'router', tv: NAMELESS_TV }),
   AM26: () => sendPhone({ step: 'sent', what: 'Home router' }),
-  AM27: () => sendPhone({ step: 'failure', failure: { kind: 'expired' } }),
-  AM28: () => sendPhone({ step: 'failure', failure: { kind: 'unreached' } }),
+  AM33: () => scanPhone(<LinkConnecting />),
+  AM27: () => scanPhone(<LinkFailure kind="expired" />),
+  AM28: () => scanPhone(<LinkFailure kind="unreached" />),
   AM29: () => sendPhone({ step: 'form', form: { code: 'K7Q-M2B', codeError: LINK_ERROR.wrongCode } }),
 });
 

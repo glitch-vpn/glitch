@@ -17,7 +17,7 @@ const LINK_TITLE = { send: 'Send to TV', receive: 'Receive from TV' };
 const LINK_MUTED = { ...T.body, color: 'var(--muted-fg)' };
 const LINK_STATE_TITLE = { ...T.title, color: 'var(--fg)' };
 const LINK_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
-// A state in the container's body — failed, sent, receiving — laid out as K3's empty state: centred, 48 above and
+// A state in the container's body — scan, sent, receiving — laid out as K3's empty state: centred, 48 above and
 // below at the least; in the drawer, whose body is the window's height, in the middle of it.
 const LINK_STATE = { flex: '1 0 auto', padding: 'var(--spacing-2xl) var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-sm)', textAlign: 'center' };
 
@@ -91,23 +91,46 @@ const LINK_NOTES = {
   network: 'Same network on both devices',
 };
 
-// A link that did not open after the camera read the code, in the camera's place: the glyph 32 muted-fg, 12, what
-// happened in title, 4, what to do in body muted-fg, centred and balanced (LINK_STATE). expired: the TV's listener has closed (the time ran out, or three wrong codes); unreached: nothing
-// answered at the address.
+// A link that did not open after the «Scan QR code» sheet read the code, in the camera's place (F20 children), laid
+// out as the camera's denied state: the glyph 32 muted-fg, 12, what happened in title, 4, what to do in body
+// muted-fg, centred and balanced, then 24 under them the F1 secondary «Scan again», which brings the camera back.
+// expired: the TV's listener has closed (the time ran out, or three wrong codes); unreached: nothing answered at the
+// address.
 const LINK_FAILURE = {
   expired: { icon: 'timer_off', title: 'Code expired', lines: ['Press New code on the TV'] },
   unreached: { icon: 'lan', title: 'TV not reached', lines: [LINK_NOTES.network] },
 };
 
+const LINK_IN_CAMERA = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)', padding: '0 var(--spacing-lg)', textAlign: 'center' };
+
 function LinkFailure({ kind = 'expired' }) {
   const f = LINK_FAILURE[kind];
-  const lines = f.lines;
   return (
-    <div style={LINK_STATE}>
-      <Icon name={f.icon} size={32} color="var(--muted-fg)" />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)', maxWidth: 300 }}>
-        <span style={LINK_STATE_TITLE}>{f.title}</span>
-        {lines.map((l) => <span key={l} style={{ ...LINK_MUTED, textWrap: 'balance' }}>{l}</span>)}
+    <div style={LINK_IN_CAMERA}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
+        <Icon name={f.icon} size={32} color="var(--muted-fg)" />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)', maxWidth: 300 }}>
+          <span style={LINK_STATE_TITLE}>{f.title}</span>
+          {f.lines.map((l) => <span key={l} style={{ ...LINK_MUTED, textWrap: 'balance' }}>{l}</span>)}
+        </div>
+      </div>
+      <BtnSecondary label="Scan again" icon="qr_scan" />
+    </div>
+  );
+}
+
+// The link opening after a scan, in the camera's place: the code read is a TV's, and the sheet connects to it at
+// once — the scan is the person's action, there is nothing to confirm. The F1 loader, 12, «Connecting» in body
+// strong-muted and 4 under it the host the code named, in code-s muted-fg: the TV has not named itself yet, so the
+// address alone says where. Then the sheet hands over to Send to TV's choice (AM25) or Receive from TV's receiving
+// (DM7); a failure stays in the camera's place (AM27, AM28).
+function LinkConnecting({ tv = LINKED_TV }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
+      <Loader />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)' }}>
+        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Connecting</span>
+        <LinkPeerAddress tv={tv} />
       </div>
     </div>
   );
@@ -216,15 +239,14 @@ const linkAction = (label, state = 'calm', icon) => <BtnSecondary label={label} 
 
 // Send to TV, step by step. scan (phone) — the camera; form — the two fields and Connect, disabled until both hold a
 // value, loading while the link opens; choose — the TV and the configs, Send disabled until one is picked, loading
-// while it goes; sent; failure — after a scan, LinkFailure and «Scan again».
-// form: LinkCodeForm's props; failure: { kind }; connect / send: the button's state.
-function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what, refused, tv = LINKED_TV }) {
+// while it goes; sent. A scan's connecting and failures are the «Scan QR code» sheet's (AM33, AM27, AM28).
+// form: LinkCodeForm's props; connect / send: the button's state.
+function SendToTv({ container = 'drawer', step = 'form', form = {}, selected = null, connect = 'calm', send = 'calm', what, refused, tv = LINKED_TV }) {
   const steps = {
     scan: { body: <LinkScanner refused={refused} /> },
     form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
     choose: { body: <LinkConfigChoice selected={selected} tv={tv} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
     sent: { body: <LinkSent what={what} tv={tv} />, footer: linkAction('Done', 'calm', 'check') },
-    failure: { body: <LinkFailure {...failure} />, footer: linkAction('Scan again', 'calm', 'qr_scan') },
   };
   const { body, footer } = steps[step];
   return (
@@ -304,8 +326,9 @@ XP.specs.K38 = () => (
       <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q-M2B" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
       <Specimen caption="код истёк — на поле Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
       <Specimen caption="ТВ не ответил — на поле Address, под полями что проверить">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network]} />)}</Specimen>
-      <Specimen caption="телефон после камеры · код истёк">{linkSheetStage(<LinkFailure kind="expired" />)}</Specimen>
-      <Specimen caption="телефон после камеры · ТВ не ответил">{linkSheetStage(<LinkFailure kind="unreached" />)}</Specimen>
+      <Specimen caption="шторка «Scan QR code» прочла код ТВ · связь открывается на месте камеры">{linkSheetStage(<QrScanner><LinkConnecting /></QrScanner>)}</Specimen>
+      <Specimen caption="после скана · код истёк — на месте камеры, «Scan again»">{linkSheetStage(<QrScanner><LinkFailure kind="expired" /></QrScanner>)}</Specimen>
+      <Specimen caption="после скана · ТВ не ответил">{linkSheetStage(<QrScanner><LinkFailure kind="unreached" /></QrScanner>)}</Specimen>
       <Specimen caption="связь открыта · что отправить">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
       <Specimen caption="отправлено">{linkSheetStage(<LinkSent />)}</Specimen>
       <Specimen caption="приём">{linkSheetStage(<LinkReceiving />)}</Specimen>
@@ -376,10 +399,10 @@ XP.specs.K38 = () => (
           t: 'Сбои',
           items: [
             'Неверный код — только набранный: ошибка на поле Code, «Wrong code, 2 tries left»; третья неверная попытка закрывает слушатель ТВ, дальше — «Code expired». Код из QR тот же, но камера в нём не ошибается.',
-            'Код истёк — ТВ ответил по адресу, но его слушатель закрыт (время вышло или три неверных кода): соединение отклонено. В форме — на поле Code «Code expired. Press New code on the TV»; после камеры — timer_off на месте камеры и «Scan again».',
-            'ТВ не ответил — по адресу никто не отвечает: другая сеть, чужой VPN или изоляция клиентов Wi-Fi. В форме — на поле Address «TV not reached», под полями «Same network on both devices» (deviceLink.sameNetwork, те же слова, что на экране ТВ, K34); после камеры — lan на месте камеры. Строки про VPN нет: свой туннель локальную сеть не забирает (на Android приложение вне туннеля, на Windows частные сети идут мимо TUN), так что поднятый VPN причиной не бывает; отвергнуто — подсказка про VPN при поднятом туннеле: она неправдива и уводит от настоящей причины.',
+            'Код истёк — ТВ ответил по адресу, но его слушатель закрыт (время вышло или три неверных кода): соединение отклонено. В форме — на поле Code «Code expired. Press New code on the TV»; после скана — в шторке «Scan QR code» на месте камеры timer_off, «Code expired», «Press New code on the TV» и «Scan again» (AM27).',
+            'ТВ не ответил — по адресу никто не отвечает: другая сеть, чужой VPN или изоляция клиентов Wi-Fi. В форме — на поле Address «TV not reached», под полями «Same network on both devices» (deviceLink.sameNetwork, те же слова, что на экране ТВ, K34); после скана — lan и те же слова на месте камеры (AM28). Строки про VPN нет: свой туннель локальную сеть не забирает (на Android приложение вне туннеля, на Windows частные сети идут мимо TUN), так что поднятый VPN причиной не бывает; отвергнуто — подсказка про VPN при поднятом туннеле: она неправдива и уводит от настоящей причины.',
             'Код другого направления — камера прочла код ТВ, который ждёт не этого потока: в Send to TV — ТВ, который отправляет (TV29, TV33), в Receive from TV — ТВ, который принимает (TV19). Направление в ссылке QR, и код отклоняется до подключения: связи нет, камера остаётся включённой. 8 под квадратом — одна строка body-s danger-fg: «Choose Receive from TV on this device» (в Receive from TV — «Choose Send to TV on this device»; deviceLink.wrongDirection). Глагол тот же, что в строке ТВ «…choose Send to TV and enter the address and code» (K34): человек видит одно слово на обоих экранах. Строка приходит с отказом и сдвигает строку кнопки вниз на свою высоту, переносится и не обрезается; уходит, когда камера закрывается или прочитан код этого направления (AM30, DM10). Почему danger: код отклонён, а не предупреждение, после которого действие остаётся. Отвергнуто: сбой на месте камеры, как AM27, — камера нужна, чтобы навести её на нужный код или уйти в другой поток, а «Scan again» здесь ничего не возвращает; строка поверх изображения камеры — F20 ничего не рисует поверх картинки; тост F8 — уйдёт, пока человек ищет, что не так; заранее оставленная пустая строка под квадратом — пустые 24 под каждой камерой (AM8 тоже) ради редкого случая, а палец в этот момент на кнопке не лежит; «This code is for Receive from TV» — объясняет, но не говорит, что делать, и расходится со словом ТВ.',
-            'Ошибка формы стоит в строке сообщения своего поля (F2), значения остаются — исправить и нажать Connect снова. После камеры сбой встаёт на место камеры, как пустое состояние K3; «Scan again» возвращает камеру. Отвергнуто: сбой тостом F8 — он уходит, а человеку нужно прочитать, что проверить; диалог F13 — он для разрушительного.',
+            'Ошибка формы стоит в строке сообщения своего поля (F2), значения остаются — исправить и нажать Connect снова. После скана связь открывается в шторке «Scan QR code» на месте камеры: лоадер F1, «Connecting» body strong-muted и под ним хост из кода (AM33); сбой встаёт туда же, разложенный как denied у F20 — глиф 32, что случилось в title, что делать в body muted-fg и через 24 F1 secondary «Scan again», который возвращает камеру (AM27, AM28). Квадрат держит свой размер, и шторка не прыгает. Отвергнуто: сбой отдельным шагом формы — человек сканировал, полей он не видел; передать шторку форме с Connect в загрузке — тогда сбой встал бы на поле, которого человек не набирал. Отвергнуто: сбой тостом F8 — он уходит, а человеку нужно прочитать, что проверить; диалог F13 — он для разрушительного.',
             'Строки — ЧЕРНОВИКИ до копирайтера; термины B-0469: Send to TV, Receive from TV, Address, Code, Code expired, Sent to ….',
           ],
         },
@@ -396,6 +419,7 @@ Object.assign(window, {
   LinkScanner,
   LinkCodeForm,
   LinkFailure,
+  LinkConnecting,
   LinkPeer,
   LinkPeerAddress,
   LinkConfigChoice,
