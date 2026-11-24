@@ -44,3 +44,19 @@ and without) and diagnostics' list, fail on today's code where the list loses th
 all of Home's existing TV tests pass; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
 `tv_arrows_test.dart` too; `--check` passes; the style-reviewer run.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Done
+
+2026-11-24, b72bf827..d384fccf.
+- **Home's server list does not lose the focus:** 300 servers with 8 countries or one, held ↓ and ↑ at
+  1–40 repeats per frame and all before the first frame. Its focus lives in `TvFocusHub`, one node per
+  spot that outlives its row, and `_go` scrolls to a fixed-height row's offset before it focuses, so it
+  stays as it is. A test holds the property, and `app-ui.md` says why Home needs no walk.
+- **Presses are lost in a burst.** After 100 held ↓ the row reached is 102 at one repeat per frame but
+  21 at forty. Those are lost presses, not a lost focus.
+- **The diagnostics result's list lost it:** a held ↑ left for the way back at every burst size. It now
+  walks through `TvLazyWalk`, keyed by server, and its test asserts the exact row.
+
+The whole suite passed (6422). Style review: nothing blocking, and its notes fixed.
+- Cost: domain-dev (Sonnet), about 166k tokens, 57 tool calls over two rounds, about 14 minutes;
+  style-reviewer, about 76k, 11 calls, 1 minute.
