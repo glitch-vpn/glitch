@@ -210,8 +210,8 @@ Future<bool> confirmDiscardReport(BuildContext context) {
 }
 
 /// Takes every way out of a report that was neither saved nor shared and asks
-/// whether to discard it first, since it is the only copy there is. [onClose]
-/// closes the surface once Discard is chosen.
+/// whether to discard it first, since nothing else on this device keeps it.
+/// [onClose] closes the surface once Discard is chosen.
 class ReportDiscardGuard extends StatelessWidget {
   const ReportDiscardGuard({
     super.key,
