@@ -1561,3 +1561,32 @@ c72c6afd..d3be1248: the TV's Settings gain Connection, after Interface, holding 
 The whole suite passed (6337).
 - Review: the builder ran the style-reviewer; its note on the arrow runs went to B-0544.
 - Cost: fullstack (Sonnet), about 170k tokens, 71 tool calls, about 15 minutes.
+
+## Slices 13–16 walked on the stick, 2026-11-24
+
+qa, oss adee2b8f, with a made-up subscription served from this machine through `adb reverse` (three
+servers in a documentation range, long names).
+- **Passed:**
+  - slice 14:
+    - a held OK and the Menu key open the tile's menu, and a short OK opens the tile;
+    - Details opens on Update, and Update refetches;
+    - Interval and the reading stops work;
+    - a failed update shows TV16's line with the focus kept;
+    - Back returns to the tile;
+    - Delete's Cancel keeps it;
+  - slice 13: the tile's name, a long row and the head's second line run;
+  - slice 15:
+    - it opens on the useful list in both modes, and the rule type changes only on OK;
+    - a tick stays in place;
+    - no toast with the tunnel down;
+  - slice 16: the fingerprint list opens on the value in force, a pick shows on the row, and Back does
+    not write.
+- **Failed, sent to a fix run:**
+  - after scrolling to DNS and back, Update takes the focus under the title, out of view;
+  - the app list is in the package manager's order, not by name;
+  - «Hide system apps» off (76 rows) froze the UI about 6 s and tripled each step's cost, so the list
+    goes lazy;
+  - a stale hash in `tv_settings_section.g.dart`.
+- **By eye:** the Updates card's top corners look square beside the rounded lead card, and a light band
+  shows under the foot's fade.
+- Cost: qa (Opus, medium), about 267k tokens, 193 tool calls, 37 minutes.
