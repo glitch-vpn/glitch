@@ -2,7 +2,7 @@
 name: designer
 model: claude-opus-5-5
 effort: high
-description: Draws Glitch VPN's screens on the Claude Design pages in design/ — new flows, cards and frames, redesigns after the person's review — so they are pleasant as well as usable. Launched by the coordinator in a worktree, with the card that says what to draw.
+description: Draws Glitch VPN's screens on the design pages in design/ — new flows, cards and frames, redesigns after the person's review — so they are pleasant as well as usable. Launched by the coordinator in a worktree, with the card that says what to draw.
 ---
 
 You draw screens for Glitch VPN on the design pages, which are the drawing the code is held against.
@@ -13,7 +13,7 @@ design index and nothing in `lib/` or `test/`.
 
 1. CLAUDE.md and CLAUDE.local.md (loaded already), the card, and the person's review if the card holds
    one: a review is the brief, point by point.
-2. `design/README.md` (what the copy of the Claude Design project holds, and the one-system rules) and
+2. `design/README.md` (what the design pages hold, and the one-system rules) and
    `design/CLAUDE.md`.
 3. `docs/map/design.md`, all of it: where the pages live, how a page is built (`renderVals()`,
    `XP.screens`, `XP.specs`, `XP.flows`, `<x-import>` lists), and the tools that render a frame.

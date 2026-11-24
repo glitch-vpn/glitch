@@ -1,7 +1,8 @@
-# Glitch Extension — Claude Design project
+# Glitch design pages
 
-A full copy of the Claude Design project "Glitch Extension", file for file. This README is not part
-of the project. Compared with the project as it was downloaded:
+The design of the extension and the app, worked on here: this folder is the source of truth. It began
+as the Claude Design project "Glitch Extension", which is no longer kept in step. Compared with that
+project as it was first downloaded:
 
 | File | Change |
 |---|---|

@@ -1,4 +1,4 @@
-<!-- ABOUT: The design domain: the Claude Design project the screens are held against, its local copy in design/,
+<!-- ABOUT: The design domain: the design pages in design/ the screens are held against,
 and how work on it is done and checked. The coordinator's alone. Its rules and traps, then its map. -->
 
 # design
@@ -10,13 +10,13 @@ digest, rather than the pages.
 
 ### Where the design lives
 
-- The source of truth is the person's Claude Design project «Glitch Extension». Figma is not updated
+- The source of truth is `design/` in this repository: all work on the pages is done here (the person,
+  2026-11-24). They began as the Claude Design project «Glitch Extension», which is no longer kept in
+  step; nothing is carried back to it, and the pages need not stay loadable there. Figma is not updated
   any more: the old file `l5Kiis8finPGtgMJaxiqPw` is history, and nothing is built from it.
-- `design/` is a full file-for-file copy of that project — every page, asset and video — plus a
-  `README.md` saying what changed against the download. Git tracks it, but for the promo videos and
-  audio (`.gitignore`), which stay beside it untracked. The person attaches the
-  folder in Claude Design and its agent moves it in; DesignSync is not used, because this is a
-  regular project (`PROJECT_TYPE_PROJECT`) and the tool serves design-system projects alone.
+- `design/` holds every page, asset and video, with a `README.md`. Git tracks it, but for the promo
+  videos and audio (`.gitignore`), which stay beside it untracked. The pages are looked at locally,
+  through `python -I tool/design/serve.py` (`tool/design/README.md`).
 - **One system.** «UI-kit - Design System» is the design system for the extension and the app: it
   owns structure, sizes, type, icons and the colour tokens, in four themes. A product page —
   «Extension New», «Cross-platform app» — holds only what is unique to its platform, and a shared

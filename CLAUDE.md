@@ -159,7 +159,7 @@ They are committed, and an edit to one is lost the next time its command runs.
 
 ## The design is upstream of the screens
 
-The Claude Design pages are the drawing the code is held against, frame by frame: a screen, a card or a
+The design pages in `design/` are the drawing the code is held against, frame by frame: a screen, a card or a
 state is named by its id on the pages (`K10`, `SM1`, `F12`) in comments, in code and in conversation. A
 frame named anywhere has to exist on the pages; check the id before writing it. Load the
 `glitch-design-system` skill before designing, building or reviewing any screen — it is the digest of
