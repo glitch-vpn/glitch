@@ -41,14 +41,22 @@ List<PickableApp> withoutOwnBuilds(Iterable<PickableApp> apps) => [
       app,
 ];
 
-/// [apps] by label, case aside, by code point; the value breaks a tie. A
-/// listing comes in the package manager's order, so every shell reads it
-/// through this.
-List<PickableApp> byLabel(Iterable<PickableApp> apps) =>
-    apps.toList()..sort((a, b) {
-      final labelOrder = a.label.toLowerCase().compareTo(b.label.toLowerCase());
-      return labelOrder != 0 ? labelOrder : a.value.compareTo(b.value);
-    });
+/// [apps] by label, case and whitespace aside (a no-break space sorts as a
+/// space), by UTF-16 code unit; the value breaks a tie. A listing comes in the
+/// package manager's order, so every shell reads it through this.
+List<PickableApp> byLabel(Iterable<PickableApp> apps) {
+  final keyed = [for (final app in apps) (key: _sortKey(app.label), app: app)];
+  keyed.sort((a, b) {
+    final labelOrder = a.key.compareTo(b.key);
+    return labelOrder != 0 ? labelOrder : a.app.value.compareTo(b.app.value);
+  });
+  return [for (final entry in keyed) entry.app];
+}
+
+String _sortKey(String label) =>
+    label.toLowerCase().replaceAll(_whitespaceRun, ' ').trim();
+
+final _whitespaceRun = RegExp(r'\s+');
 
 sealed class InstalledAppsFailure {
   const InstalledAppsFailure();

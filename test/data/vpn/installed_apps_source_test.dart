@@ -18,6 +18,29 @@ void main() {
 
   late _FakeCore core;
 
+  group('byLabel', () {
+    PickableApp app(String label, String value) => PickableApp(
+      value: value,
+      label: label,
+      subtitle: value,
+      iconKey: value,
+    );
+
+    test('sorts a no-break space as a space, and shows the label as given', () {
+      final sorted = byLabel([
+        app('Android TV Remote Service', 'remote'),
+        app('Android\u00A0TV Home', 'home'),
+        app('Android TV Core Services', 'core'),
+      ]);
+
+      expect(
+        [for (final entry in sorted) entry.value],
+        ['core', 'home', 'remote'],
+      );
+      expect(sorted[1].label, 'Android\u00A0TV Home');
+    });
+  });
+
   setUp(() => core = _FakeCore());
 
   void answerAndroidListing(List<AndroidAppInfo> items) {
