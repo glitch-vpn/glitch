@@ -214,10 +214,10 @@ Future<bool> confirmDiscardReport(BuildContext context) {
 /// [onClose] closes the surface once Discard is chosen.
 class ReportDiscardGuard extends StatelessWidget {
   const ReportDiscardGuard({
-    super.key,
     required this.handedOver,
     required this.onClose,
     required this.child,
+    super.key,
   });
 
   final bool handedOver;
