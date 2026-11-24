@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/utils/untrusted_input.dart'
+    show holdsUnsafeCharacter;
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/data/vpn/received_document.dart';
@@ -324,6 +326,39 @@ void main() {
     test('are refused when empty', () {
       expect(_read(LinkDocumentKind.logs, ''), isNull);
     });
+
+    test('are refused for a line over the longest one', () {
+      expect(
+        _read(LinkDocumentKind.logs, 'a' * maximumDocumentLine),
+        isNotNull,
+      );
+      expect(
+        _read(LinkDocumentKind.logs, 'a' * (maximumDocumentLine + 1)),
+        isNull,
+      );
+      expect(
+        _read(LinkDocumentKind.logs, '$_logs\n${'a' * 200000}\n$_logs'),
+        isNull,
+      );
+    });
+
+    test('are refused for a text over the longest one', () {
+      final line = 'a' * maximumDocumentLine;
+      String lines(int count) => List.filled(count, line).join('\n');
+      final fitting = maximumDocumentText ~/ (maximumDocumentLine + 1);
+
+      expect(_read(LinkDocumentKind.logs, lines(fitting)), isNotNull);
+      expect(_read(LinkDocumentKind.logs, lines(fitting + 1)), isNull);
+    });
+
+    test('are refused when spelling their characters out is too long', () {
+      // Each one is six characters once spelled, and the lines stay short.
+      final line = '\u202e' * (maximumDocumentLine ~/ 2);
+      final text = List.filled(60, line).join('\n');
+      expect(text.length, lessThan(maximumDocumentText));
+
+      expect(_read(LinkDocumentKind.logs, text), isNull);
+    });
   });
 
   group('connections', () {
@@ -340,6 +375,13 @@ void main() {
       expect(_read(LinkDocumentKind.connections, row), isNotNull);
     });
 
+    test('are refused for a line over the longest one', () {
+      expect(
+        _read(LinkDocumentKind.connections, 'a' * (maximumDocumentLine + 1)),
+        isNull,
+      );
+    });
+
     test('are refused above what the inspector keeps', () {
       final row = _connections.split('\n').first;
       String rows(int count) => List.filled(count, row).join('\n');
@@ -351,6 +393,68 @@ void main() {
       expect(
         _read(LinkDocumentKind.connections, rows(inspectorCapacity + 1)),
         isNull,
+      );
+    });
+  });
+
+  group('what a TV writes for a phone to read', () {
+    test('is left as it is when it fits', () {
+      expect(clippedToDocumentLimits(_logs), _logs);
+    });
+
+    test('has each line clipped to the longest one', () {
+      final clipped = clippedToDocumentLimits(
+        '$_logs\n${'a' * 200000}\n$_logs',
+      ).split('\n');
+
+      expect(clipped, hasLength(5));
+      expect(clipped[2], hasLength(maximumDocumentLine));
+      expect(clipped[2], endsWith('…'));
+      expect(clipped[4], _logs.split('\n').last);
+    });
+
+    test('is not cut between the halves of a surrogate pair', () {
+      final line = '${'a' * (maximumDocumentLine - 2)}\u{1f600}\u{1f600}';
+
+      final clipped = clippedToDocumentLimits(line);
+
+      expect(clipped, hasLength(maximumDocumentLine - 1));
+      expect(clipped, endsWith('…'));
+      expect(holdsUnsafeCharacter(clipped), isFalse);
+    });
+
+    test('loses its oldest lines first when it is too long', () {
+      final lines = [for (var i = 0; i < 400; i++) '$i ${'a' * 2000}'];
+
+      final clipped = clippedToDocumentLimits(lines.join('\n')).split('\n');
+
+      expect(clipped.last, lines.last);
+      expect(clipped.first, lines[lines.length - clipped.length]);
+      expect(clipped.length, lessThan(lines.length));
+      expect(
+        _read(LinkDocumentKind.logs, clipped.join('\n')),
+        isA<ReceivedLogs>(),
+      );
+    });
+
+    test('counts the characters as they are spelled out', () {
+      final lines = List.filled(100, '\u202e' * 1000);
+
+      final clipped = clippedToDocumentLimits(lines.join('\n'));
+
+      expect(_read(LinkDocumentKind.logs, clipped), isA<ReceivedLogs>());
+      expect(clipped.split('\n').length, lessThan(lines.length));
+    });
+
+    test('is never refused, whatever it holds', () {
+      final text = List.filled(
+        VpnService.logCapacity,
+        'b' * maximumDocumentLine * 3,
+      ).join('\n');
+
+      expect(
+        _read(LinkDocumentKind.logs, clippedToDocumentLimits(text)),
+        isA<ReceivedLogs>(),
       );
     });
   });

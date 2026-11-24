@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/net/device_link/link_envelope.dart';
 import '../../data/net/device_link/link_listener.dart';
+import '../../data/vpn/received_document.dart' show clippedToDocumentLimits;
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
@@ -56,7 +57,8 @@ Future<void> pushTvLinkSend(
 
 /// [pushTvLinkSend] for a screen that shares text as the phone's Share does:
 /// [textFor] is the same writer, called when a proven peer asks, over what was
-/// on screen when Send was pressed.
+/// on screen when Send was pressed. The text is clipped to what the receiver
+/// accepts ([clippedToDocumentLimits]): the oldest lines go first.
 Future<void> pushTvTextSend(
   BuildContext context, {
   required LinkDocumentKind kind,
@@ -70,8 +72,11 @@ Future<void> pushTvTextSend(
   item: item,
   offersHideAppNames: true,
   write:
-      ({required hideAppNames}) =>
-          Uint8List.fromList(utf8.encode(textFor(hideAppNames: hideAppNames))),
+      ({required hideAppNames}) => Uint8List.fromList(
+        utf8.encode(
+          clippedToDocumentLimits(textFor(hideAppNames: hideAppNames)),
+        ),
+      ),
 );
 
 /// Send, the band's action on a screen that opens [pushTvLinkSend]: the

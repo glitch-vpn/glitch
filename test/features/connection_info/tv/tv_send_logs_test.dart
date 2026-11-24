@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -13,6 +14,8 @@ import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/data/vpn/received_document.dart'
+    show maximumDocumentLine, readReceivedText;
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -34,8 +37,9 @@ const _up = LogicalKeyboardKey.arrowUp;
 const _back = 'tv screen back';
 
 Future<(FakeSendingListener, FakeVpnService)> _openTv33(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  String message = 'match ProcessName(chrome.exe) using proxy',
+}) async {
   final sender = FakeSendingListener();
   final vpn = await pumpTvInfo(
     tester,
@@ -43,7 +47,7 @@ Future<(FakeSendingListener, FakeVpnService)> _openTv33(
       sendingListenerOpenerProvider.overrideWithValue(sender.opener),
     ],
   );
-  vpn.emitLog(_line('match ProcessName(chrome.exe) using proxy'));
+  vpn.emitLog(_line(message));
   await pressKeys(tester, [_select]);
   // The level holds the D-pad; the way up, then → to Send.
   await pressKeys(tester, [_up, _right, _select]);
@@ -130,6 +134,18 @@ void main() {
 
       expect(sent, isNot(contains('came after Send')));
       expect(sent.split('\n'), hasLength(count));
+    });
+  });
+
+  testWidgets('a line longer than the phone reads is clipped', (tester) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester, message: '.' * 10000);
+
+      final text = _text(await sender.peerAsks('Pixel 8'));
+
+      final lengths = text.split('\n').map((line) => line.length);
+      expect(lengths.reduce(max), maximumDocumentLine);
+      expect(readReceivedText(LinkDocumentKind.logs, text), isNotNull);
     });
   });
 

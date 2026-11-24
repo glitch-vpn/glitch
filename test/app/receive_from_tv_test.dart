@@ -337,6 +337,15 @@ void main() {
         expect(find.text(_labels.connect), findsOneWidget);
       });
 
+      testWidgets('a line too long to draw returns to the form', (
+        tester,
+      ) async {
+        await receive(tester, LinkDocumentKind.logs, 'a' * 200000);
+
+        expect(find.text(_labels.unreadableData), findsOneWidget);
+        expect(find.text(_labels.connect), findsOneWidget);
+      });
+
       testWidgets('a payload over what the link carries says so', (
         tester,
       ) async {

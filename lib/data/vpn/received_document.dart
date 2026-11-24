@@ -62,8 +62,45 @@ const _maximumWord = maximumDisplayedText;
 // A failure's own code (an error name) and an exit address are short.
 const _maximumCode = 64;
 
-// One log line's message is bounded as one server's log is.
-const _maximumLogMessage = 4096;
+/// The longest one line of a document is, in code units: a log line's message
+/// in a report as much as a line of logs or connections. A TV clips to it
+/// before it sends ([clippedToDocumentLimits]), and a line over it is refused
+/// on arrival. Laying out a line with no place to break grows faster than its
+/// length, so it is bounded where the document is drawn as text.
+const maximumDocumentLine = 4096;
+
+/// The longest the text of logs or connections is, in code units, as it is
+/// shown, with each unsafe character spelled out. It is what the panel draws
+/// at once: a body of unbroken lines at [maximumDocumentLine] each, at this
+/// length, draws its first frame in a fraction of a second.
+const maximumDocumentText = 128 * 1024;
+
+/// [text] as a TV may send it as logs or connections: each line clipped to
+/// [maximumDocumentLine], and the oldest lines (the first) dropped until what
+/// the reader will draw fits [maximumDocumentText], so a send is never refused
+/// for its size.
+String clippedToDocumentLimits(String text) {
+  final lines = [for (final line in text.split('\n')) _clipped(line)];
+  final spelledLengths = [
+    for (final line in lines) spellUnsafeCharacters(line).length + 1,
+  ];
+  var total = spelledLengths.fold(-1, (sum, length) => sum + length);
+  var first = 0;
+  while (total > maximumDocumentText && first < lines.length - 1) {
+    total -= spelledLengths[first++];
+  }
+  return lines.sublist(first).join('\n');
+}
+
+String _clipped(String line) {
+  if (line.length <= maximumDocumentLine) return line;
+  var end = maximumDocumentLine - 1;
+  // A cut between the halves of a surrogate pair leaves a code unit that is
+  // not a character.
+  final last = line.codeUnitAt(end - 1);
+  if (last >= 0xd800 && last <= 0xdbff) end--;
+  return '${line.substring(0, end)}…';
+}
 
 /// Reads what a link delivered, off the interface's isolate; null for bytes
 /// that are not what a TV sends: no kind in the envelope, a body that is not
@@ -90,23 +127,40 @@ Future<ReceivedDocument?> readReceivedBytes(Uint8List bytes) async {
 ///
 /// Logs and connections are shown as text, never read as lines: a message may
 /// hold a line break, a control character or an empty field. They are bounded
-/// by what the TV keeps, counted in lines.
+/// by what the TV keeps, counted in lines, and by what is drawn: no line over
+/// [maximumDocumentLine], and no text over [maximumDocumentText] once spelled.
 ReceivedDocument? readReceivedText(LinkDocumentKind kind, String text) {
   if (text.isEmpty) return null;
   return switch (kind) {
     LinkDocumentKind.report => _readReport(text),
-    LinkDocumentKind.logs =>
-      _lineCount(text) > VpnService.logCapacity
-          ? null
-          : ReceivedLogs(spellUnsafeCharacters(text)),
-    LinkDocumentKind.connections =>
-      _lineCount(text) > inspectorCapacity
-          ? null
-          : ReceivedConnections(spellUnsafeCharacters(text)),
+    LinkDocumentKind.logs => _readShownText(
+      text,
+      maximumLines: VpnService.logCapacity,
+      build: ReceivedLogs.new,
+    ),
+    LinkDocumentKind.connections => _readShownText(
+      text,
+      maximumLines: inspectorCapacity,
+      build: ReceivedConnections.new,
+    ),
   };
 }
 
-int _lineCount(String text) => '\n'.allMatches(text).length + 1;
+ReceivedDocument? _readShownText(
+  String text, {
+  required int maximumLines,
+  required ReceivedDocument Function(String text) build,
+}) {
+  // Spelling only lengthens a text, so one already over is refused unspelled.
+  if (text.length > maximumDocumentText) return null;
+  final lines = text.split('\n');
+  if (lines.length > maximumLines ||
+      lines.any((line) => line.length > maximumDocumentLine)) {
+    return null;
+  }
+  final spelled = spellUnsafeCharacters(text);
+  return spelled.length > maximumDocumentText ? null : build(spelled);
+}
 
 ReceivedDocument? _readReport(String text) {
   final Object? decoded;
@@ -381,7 +435,7 @@ List<SharedLogLine>? _readLog(Object? value) {
         component is! String ||
         component.length > _maximumWord ||
         message is! String ||
-        message.length > _maximumLogMessage) {
+        message.length > maximumDocumentLine) {
       return null;
     }
     lines.add(
