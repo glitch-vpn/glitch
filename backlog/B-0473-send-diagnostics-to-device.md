@@ -767,3 +767,42 @@ The whole suite passed (6637). Every commit passes analyze and the areas check.
   camera, one wording for the network hint («Same network on both devices»), and a TV with no name.
 - Send to TV with no configs: B-0550.
 
+## Part 3a-ii run B merged: links from outside, 2026-11-24
+
+0bb952e0..9e78f631, which makes part 3a-ii complete in code.
+- **The address rule (B-0540).** The client refuses this device's own interface addresses, under the
+  connection deadline.
+- **A link from outside.** `glitchvpn://link/<direction>/<ip>:<port>/<code>` opens Send to TV or Receive
+  from TV filled, on the phone and both desktop shells, with the camera closed and nothing connected
+  until Connect. The television ignores it. One rule (`routeDeviceLink`,
+  `device_link_steps.dart`):
+  - an untouched step of the link's direction (on its camera or with empty fields, no link open)
+    takes it;
+  - while any device-link step is connecting, holds a link or has typed fields, the link is ignored and
+    nothing closes;
+  - otherwise it opens its step.
+- **The input hold.** A step opened or filled from outside takes no pointer or key input for
+  `sheetIn` plus 500 ms (`ExternalInputHold`), so a link timed against a tap cannot turn the tap into
+  Connect. It covers the add stepper's confirmation of an incoming import too.
+- **Names.** A device's name keeps at most two combining marks after each character.
+- **The address under the name.** The TV's host stands under «To <TV>», «From <TV>» and «Receiving from
+  <TV>» (K38, AM25, DM7, DM8, DS7, DP4), approved by the person.
+
+The whole suite passed (6673). Every commit passes analyze and the areas check. The milestone's goldens
+were all read: AM24, AM27, AM28 and DM6 in four themes by the coordinator, the 30 address-line images
+by the domain reviewer.
+- Reviews:
+  - security-reviewer (Opus): nothing blocking; three to fix, all fixed and re-checked by probe:
+    - a link that arrives just before a tap turned the tap meant for Add into Connect;
+    - a link of the other direction covered a busy step;
+    - combining marks in a TV's name drew over the host line;
+    - and the interface list read outside the deadline. B-0555 (private) and B-0556 filed;
+  - domain-reviewer (Opus, xhigh): nothing blocking; three to fix (a link of the other direction closed
+    an open link, an untouched step dropped a same-direction link, the domain file untouched) and four
+    nits, fixed.
+- Left as they are: test helpers repeated across two test files, and `_Receiving`'s centred name over
+  host, which K38 draws apart from `LinkPeerLine`.
+- Cost: domain-dev (Sonnet) 190k tokens, 76 calls, 19 minutes, then its fix round 335k, 95, 40;
+  security-reviewer (Opus) 155k, 54, 12, then a re-check 199k, 15, 5; domain-reviewer (Opus, xhigh)
+  230k, 78, 13.
+

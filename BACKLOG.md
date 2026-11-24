@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
-    - B-0540 private
     - B-0555 private
     - [B-0550](backlog/B-0550-send-to-tv-empty-without-configs.md) `app-ui` `design` `copy` Send to TV with no configs shows an empty list and a disabled Send, and says nothing
     - [B-0551](backlog/B-0551-tv-without-lan-reads-connection-closed.md) `app-ui` `design` `copy` A TV with no network address reads «Connection closed» on the device link
@@ -151,6 +150,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0540](backlog/B-0540-link-reaches-own-lan-address.md) `data` The device link's client accepts the device's own LAN addresses
 - [B-0548](backlog/B-0548-tv-banner-pixelated.md) `platform` The app's tile on Android TV Home looks pixelated
 - [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
 - [B-0546](backlog/B-0546-home-list-held-arrow.md) `app-ui` TV Home's server list and diagnostics' list may lose the focus on a held arrow
