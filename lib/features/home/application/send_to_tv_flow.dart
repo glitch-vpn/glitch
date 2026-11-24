@@ -9,10 +9,9 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/result.dart';
+import '../../../core/ui/link_form.dart';
 import '../../../data/net/device_link/link_client.dart';
-import '../../../data/net/device_link/link_code.dart';
 import '../../../data/net/device_link/link_failure.dart';
-import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import 'config_sender.dart';
 
@@ -39,121 +38,52 @@ class SendChoice {
   int get hashCode => key.hashCode;
 }
 
-/// Where the field a failure sits on is.
-enum SendToTvField { address, code }
-
-/// A failure of the form, on the field it concerns: a wrong code with the tries
-/// the TV says are left, an expired code, a TV that did not answer.
-sealed class SendToTvFailure {
-  const SendToTvFailure();
-
-  SendToTvField get field;
-}
-
-final class WrongCodeFailure extends SendToTvFailure {
-  const WrongCodeFailure(this.triesLeft);
-
-  final int triesLeft;
-
-  @override
-  SendToTvField get field => SendToTvField.code;
-}
-
-final class ExpiredCodeFailure extends SendToTvFailure {
-  const ExpiredCodeFailure();
-
-  @override
-  SendToTvField get field => SendToTvField.code;
-}
-
-final class TvNotReachedFailure extends SendToTvFailure {
-  const TvNotReachedFailure();
-
-  @override
-  SendToTvField get field => SendToTvField.address;
-}
-
 enum SendToTvPhase { form, choose, sent }
 
 /// The state of K38's Send to TV step: the address and code, the link opened
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
 class SendToTvFlow extends ChangeNotifier {
-  SendToTvFlow({required ConfigSenderOpener open}) : _open = open {
-    address.addListener(_onAddressEdited);
-    code.addListener(_onCodeEdited);
+  SendToTvFlow({required ConfigSenderOpener open})
+    : form = LinkFormController<SendingLink>(open: open) {
+    form.addListener(notifyListeners);
   }
 
-  final ConfigSenderOpener _open;
-
-  final TextEditingController address = TextEditingController();
-  final TextEditingController code = TextEditingController();
+  /// The address and code, and the failure on either.
+  final LinkFormController<SendingLink> form;
 
   SendingLink? _link;
   SendToTvPhase _phase = SendToTvPhase.form;
-  SendToTvFailure? _failure;
   SendChoice? _choice;
   String _peerName = '';
   String _sentName = '';
-  bool _connecting = false;
   bool _sending = false;
   bool _tooLarge = false;
   bool _left = false;
 
   SendToTvPhase get phase => _phase;
-  SendToTvFailure? get failure => _failure;
   SendChoice? get choice => _choice;
   String get peerName => _peerName;
 
   /// The name of what went, once [phase] is [SendToTvPhase.sent].
   String get sentName => _sentName;
-  bool get connecting => _connecting;
   bool get sending => _sending;
 
   /// The chosen config is over what the link carries.
   bool get tooLarge => _tooLarge;
 
-  /// Connect waits for an address and a code that both read, so a failure
-  /// after it is a link that was tried.
-  bool get canConnect =>
-      !_connecting &&
-      readLinkEndpoint(address.text) != null &&
-      normalizeLinkCode(code.text) != null;
-
   bool get canSend => _choice != null && !_sending && !_tooLarge;
 
-  /// Opens the link from the typed address and code. A failure is [failure], on
-  /// its field, and the typed values stay.
+  /// Opens the link from the typed address and code. A failure is the form's,
+  /// on its field.
   Future<void> connect() async {
-    if (!canConnect) return;
-    final endpoint = readLinkEndpoint(address.text)!;
-    final symbols = normalizeLinkCode(code.text)!;
-    _failure = null;
-    _connecting = true;
-    notifyListeners();
-
-    final opened = await _open(
-      address: endpoint.address,
-      port: endpoint.port,
-      code: symbols,
-    );
-    if (_left) {
-      if (opened case Ok(:final value)) unawaited(value.close());
-      return;
-    }
-    _connecting = false;
-    switch (opened) {
-      case Ok(:final value):
-        _link = value;
-        _peerName =
-            value.peerName.isEmpty
-                ? writeLinkEndpoint(endpoint)
-                : value.peerName;
-        _phase = SendToTvPhase.choose;
-        unawaited(value.listenerEnded.then((_) => _listenerEnded(value)));
-      case Err(:final failure):
-        _failure = _failureOf(failure);
-    }
+    final opened = await form.connect();
+    if (opened == null || _left) return;
+    final link = opened.link;
+    _link = link;
+    _peerName = opened.peerName;
+    _phase = SendToTvPhase.choose;
+    unawaited(link.listenerEnded.then((_) => _listenerEnded(link)));
     notifyListeners();
   }
 
@@ -208,7 +138,7 @@ class SendToTvFlow extends ChangeNotifier {
         _tooLarge = true;
       case Err(:final failure):
         _link = null;
-        _endedWith(_failureOf(failure));
+        _endedWith(linkFormFailureOf(failure));
     }
     notifyListeners();
     return const Ok(null);
@@ -218,6 +148,7 @@ class SendToTvFlow extends ChangeNotifier {
   /// body that holds them is still on screen while it leaves.
   Future<void> leave() async {
     _left = true;
+    form.leave();
     final link = _link;
     _link = null;
     await link?.close();
@@ -228,47 +159,20 @@ class SendToTvFlow extends ChangeNotifier {
     _link = null;
     unawaited(link.close());
     _endedWith(const ExpiredCodeFailure());
-    notifyListeners();
   }
 
-  void _endedWith(SendToTvFailure failure) {
-    _failure = failure;
+  void _endedWith(LinkFormFailure failure) {
     _phase = SendToTvPhase.form;
     _choice = null;
     _tooLarge = false;
-  }
-
-  SendToTvFailure _failureOf(LinkFailure failure) => switch (failure) {
-    // The third wrong code closes the TV's listener.
-    LinkWrongCode(:final triesLeft) when triesLeft > 0 => WrongCodeFailure(
-      triesLeft,
-    ),
-    LinkWrongCode() ||
-    LinkCodeExpired() ||
-    LinkAttemptsExhausted() ||
-    LinkClosed() => const ExpiredCodeFailure(),
-    LinkPeerNotReached() ||
-    LinkCannotListen() ||
-    LinkPayloadTooLarge() => const TvNotReachedFailure(),
-  };
-
-  void _onAddressEdited() => _clearFailure(SendToTvField.address);
-
-  void _onCodeEdited() => _clearFailure(SendToTvField.code);
-
-  void _clearFailure(SendToTvField field) {
-    if (_failure?.field == field) _failure = null;
-    notifyListeners();
+    form.fail(failure);
   }
 
   @override
   void dispose() {
     unawaited(leave());
-    address
-      ..removeListener(_onAddressEdited)
-      ..dispose();
-    code
-      ..removeListener(_onCodeEdited)
+    form
+      ..removeListener(notifyListeners)
       ..dispose();
     super.dispose();
   }

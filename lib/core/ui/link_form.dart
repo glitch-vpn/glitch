@@ -1,0 +1,298 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import '../../data/net/device_link/link_client.dart';
+import '../../data/net/device_link/link_code.dart';
+import '../../data/net/device_link/link_failure.dart';
+import '../../data/net/device_link/link_invitation.dart';
+import '../../i18n/translations.g.dart';
+import '../result.dart';
+import '../theme/glitch_tokens.dart';
+import 'glitch_field.dart';
+
+/// Where the field a failure sits on is.
+enum LinkFormField { address, code }
+
+/// A failure of the form, on the field it concerns: a wrong code with the tries
+/// the TV says are left, an expired code, a TV that did not answer.
+sealed class LinkFormFailure {
+  const LinkFormFailure();
+
+  LinkFormField get field;
+}
+
+final class WrongCodeFailure extends LinkFormFailure {
+  const WrongCodeFailure(this.triesLeft);
+
+  final int triesLeft;
+
+  @override
+  LinkFormField get field => LinkFormField.code;
+}
+
+final class ExpiredCodeFailure extends LinkFormFailure {
+  const ExpiredCodeFailure();
+
+  @override
+  LinkFormField get field => LinkFormField.code;
+}
+
+final class TvNotReachedFailure extends LinkFormFailure {
+  const TvNotReachedFailure();
+
+  @override
+  LinkFormField get field => LinkFormField.address;
+}
+
+/// What a link's failure reads as on the form.
+LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
+  // The third wrong code closes the TV's listener.
+  LinkWrongCode(:final triesLeft) when triesLeft > 0 => WrongCodeFailure(
+    triesLeft,
+  ),
+  LinkWrongCode() ||
+  LinkCodeExpired() ||
+  LinkAttemptsExhausted() ||
+  LinkClosed() => const ExpiredCodeFailure(),
+  LinkPeerNotReached() ||
+  LinkCannotListen() ||
+  LinkPayloadTooLarge() => const TvNotReachedFailure(),
+};
+
+/// Opens the link a form's address and code name.
+typedef LinkFormOpener<Peer extends OpenLink> =
+    Future<Result<Peer, LinkFailure>> Function({
+      required InternetAddress address,
+      required int port,
+      required String code,
+    });
+
+/// An open link and the name to show for its TV: the TV's own, or its address
+/// when it gave none.
+typedef LinkedTv<Peer extends OpenLink> = ({Peer link, String peerName});
+
+/// The state of K38's address and code: the typed values, the link opened from
+/// them and the failure sitting on a field. A failure goes with the edit of its
+/// field, and the typed values stay.
+class LinkFormController<Peer extends OpenLink> extends ChangeNotifier {
+  LinkFormController({required LinkFormOpener<Peer> open}) : _open = open {
+    address.addListener(_onAddressEdited);
+    code.addListener(_onCodeEdited);
+  }
+
+  final LinkFormOpener<Peer> _open;
+
+  final TextEditingController address = TextEditingController();
+  final TextEditingController code = TextEditingController();
+
+  LinkFormFailure? _failure;
+  bool _connecting = false;
+  bool _left = false;
+
+  LinkFormFailure? get failure => _failure;
+  bool get connecting => _connecting;
+
+  /// Connect waits for an address and a code that both read, so a failure after
+  /// it is a link that was tried.
+  bool get canConnect =>
+      !_connecting &&
+      readLinkEndpoint(address.text) != null &&
+      normalizeLinkCode(code.text) != null;
+
+  /// Opens the link from the typed address and code: null for a failure, which
+  /// is [failure] on its field, and for a form left meanwhile, whose link is
+  /// closed.
+  Future<LinkedTv<Peer>?> connect() async {
+    if (!canConnect) return null;
+    final endpoint = readLinkEndpoint(address.text)!;
+    final symbols = normalizeLinkCode(code.text)!;
+    _failure = null;
+    _connecting = true;
+    notifyListeners();
+
+    final opened = await _open(
+      address: endpoint.address,
+      port: endpoint.port,
+      code: symbols,
+    );
+    if (_left) {
+      if (opened case Ok(:final value)) unawaited(value.close());
+      return null;
+    }
+    _connecting = false;
+    switch (opened) {
+      case Ok(:final value):
+        notifyListeners();
+        return (
+          link: value,
+          peerName:
+              value.peerName.isEmpty
+                  ? writeLinkEndpoint(endpoint)
+                  : value.peerName,
+        );
+      case Err(:final failure):
+        _failure = linkFormFailureOf(failure);
+        notifyListeners();
+        return null;
+    }
+  }
+
+  /// Puts a failure of the link on its field, as an expired code after the TV
+  /// ended the link.
+  void fail(LinkFormFailure failure) {
+    _failure = failure;
+    notifyListeners();
+  }
+
+  /// Stops the form acting on an answer that is still on its way. The
+  /// controllers stay until [dispose]: the body that holds them is still on
+  /// screen while it leaves.
+  void leave() => _left = true;
+
+  void _onAddressEdited() => _clearFailure(LinkFormField.address);
+
+  void _onCodeEdited() => _clearFailure(LinkFormField.code);
+
+  void _clearFailure(LinkFormField field) {
+    if (_failure?.field == field) _failure = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    leave();
+    address
+      ..removeListener(_onAddressEdited)
+      ..dispose();
+    code
+      ..removeListener(_onCodeEdited)
+      ..dispose();
+    super.dispose();
+  }
+}
+
+/// K38's Address and Code fields, each with the message of a failure on it, and
+/// the note under them for a TV that was not reached.
+class LinkForm extends StatelessWidget {
+  const LinkForm({
+    required this.controller,
+    required this.onConnect,
+    super.key,
+  });
+
+  final LinkFormController<OpenLink> controller;
+
+  /// Runs when the code field is submitted, as Connect does: the owner of the
+  /// link takes what the controller opens.
+  final VoidCallback onConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final labels = context.t.deviceLink;
+    final failure = controller.failure;
+
+    String? messageOn(LinkFormField field) =>
+        failure == null || failure.field != field
+            ? null
+            : switch (failure) {
+              WrongCodeFailure(:final triesLeft) => labels.wrongCode(
+                n: triesLeft,
+              ),
+              ExpiredCodeFailure() => labels.codeExpiredHint,
+              TvNotReachedFailure() => labels.tvNotReached,
+            };
+    final networkNote = switch (failure) {
+      TvNotReachedFailure() => labels.sameNetwork,
+      WrongCodeFailure() || ExpiredCodeFailure() || null => null,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingMd,
+      children: [
+        Text(
+          labels.codeSource,
+          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
+        ),
+        _LabelledField(
+          label: labels.address,
+          controller: controller.address,
+          message: messageOn(LinkFormField.address),
+          enabled: !controller.connecting,
+          keyboardType: TextInputType.url,
+          textInputAction: TextInputAction.next,
+        ),
+        _LabelledField(
+          label: labels.code,
+          controller: controller.code,
+          message: messageOn(LinkFormField.code),
+          enabled: !controller.connecting,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => onConnect(),
+        ),
+        if (networkNote != null)
+          Text(
+            networkNote,
+            style: tokens.typography.body.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _LabelledField extends StatelessWidget {
+  const _LabelledField({
+    required this.label,
+    required this.controller,
+    required this.message,
+    required this.enabled,
+    this.keyboardType,
+    this.textInputAction,
+    this.onSubmitted,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? message;
+  final bool enabled;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        Text(
+          label,
+          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+        ),
+        GlitchField(
+          type: GlitchFieldType.config,
+          singleValue: true,
+          minLines: 1,
+          controller: controller,
+          tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
+          message: message,
+          enabled: enabled,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          onSubmitted: onSubmitted,
+        ),
+      ],
+    );
+  }
+}

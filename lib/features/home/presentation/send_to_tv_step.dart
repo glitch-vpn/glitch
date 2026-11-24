@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,7 +13,7 @@ import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/link_form.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/result.dart';
@@ -37,120 +39,13 @@ class SendToTvBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (flow.phase) {
-    SendToTvPhase.form => _LinkForm(flow: flow),
+    SendToTvPhase.form => LinkForm(
+      controller: flow.form,
+      onConnect: () => unawaited(flow.connect()),
+    ),
     SendToTvPhase.choose => _ConfigChoice(flow: flow),
     SendToTvPhase.sent => SendToTvSent(flow: flow),
   };
-}
-
-class _LinkForm extends StatelessWidget {
-  const _LinkForm({required this.flow});
-
-  final SendToTvFlow flow;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final labels = context.t.deviceLink;
-    final failure = flow.failure;
-
-    String? messageOn(SendToTvField field) =>
-        failure == null || failure.field != field
-            ? null
-            : switch (failure) {
-              WrongCodeFailure(:final triesLeft) => labels.wrongCode(
-                n: triesLeft,
-              ),
-              ExpiredCodeFailure() => labels.codeExpiredHint,
-              TvNotReachedFailure() => labels.tvNotReached,
-            };
-    final networkNote = switch (failure) {
-      TvNotReachedFailure() => labels.sameNetwork,
-      WrongCodeFailure() || ExpiredCodeFailure() || null => null,
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingMd,
-      children: [
-        Text(
-          labels.codeSource,
-          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
-        ),
-        _LabelledField(
-          label: labels.address,
-          controller: flow.address,
-          message: messageOn(SendToTvField.address),
-          enabled: !flow.connecting,
-          keyboardType: TextInputType.url,
-          textInputAction: TextInputAction.next,
-        ),
-        _LabelledField(
-          label: labels.code,
-          controller: flow.code,
-          message: messageOn(SendToTvField.code),
-          enabled: !flow.connecting,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => flow.connect(),
-        ),
-        if (networkNote != null)
-          Text(
-            networkNote,
-            style: tokens.typography.body.copyWith(
-              color: tokens.colors.mutedFg,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _LabelledField extends StatelessWidget {
-  const _LabelledField({
-    required this.label,
-    required this.controller,
-    required this.message,
-    required this.enabled,
-    this.keyboardType,
-    this.textInputAction,
-    this.onSubmitted,
-  });
-
-  final String label;
-  final TextEditingController controller;
-  final String? message;
-  final bool enabled;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final ValueChanged<String>? onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingXs,
-      children: [
-        Text(
-          label,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
-        ),
-        GlitchField(
-          type: GlitchFieldType.config,
-          singleValue: true,
-          minLines: 1,
-          controller: controller,
-          tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
-          message: message,
-          enabled: enabled,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          onSubmitted: onSubmitted,
-        ),
-      ],
-    );
-  }
 }
 
 class _ConfigChoice extends ConsumerWidget {
@@ -385,8 +280,8 @@ class SendToTvActions extends StatelessWidget {
       SendToTvPhase.form => GlitchButton.secondary(
         label: labels.connect,
         block: true,
-        loading: flow.connecting,
-        onPressed: flow.canConnect ? flow.connect : null,
+        loading: flow.form.connecting,
+        onPressed: flow.form.canConnect ? flow.connect : null,
       ),
       SendToTvPhase.choose => GlitchButton.secondary(
         label: labels.send,

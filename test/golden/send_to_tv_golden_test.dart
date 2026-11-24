@@ -133,11 +133,11 @@ void main() {
           final sendToTv = flow.sendToTv!;
           // The frames' own values: AS25 types an address that is not the TV's,
           // AS22 and AM29 a code that is not its code.
-          sendToTv.address.text =
+          sendToTv.form.address.text =
               state == _State.unreached
                   ? '192.168.0.24:41873'
                   : '192.168.1.24:41873';
-          sendToTv.code.text =
+          sendToTv.form.code.text =
               state == _State.wrongCode ? 'K7Q-M2B' : 'K7Q-M2X';
           await _pumpSteps(tester);
           if (state != _State.form) {

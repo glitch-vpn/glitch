@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/core/ui/link_form.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
@@ -171,7 +172,7 @@ void main() {
     Future<void> expectOnField(
       WidgetTester tester, {
       required Result<SendingLink, LinkFailure> answer,
-      required SendToTvField field,
+      required LinkFormField field,
       required String message,
     }) async {
       final sender = FakeConfigSender(answer);
@@ -179,14 +180,14 @@ void main() {
       await typeAddressAndCode(tester);
       await connect(tester);
 
-      GlitchField fieldOf(SendToTvField which) => tester.widget<GlitchField>(
+      GlitchField fieldOf(LinkFormField which) => tester.widget<GlitchField>(
         find.descendant(
           of:
               find
                   .ancestor(
                     of: find.text(switch (which) {
-                      SendToTvField.address => _labels.address,
-                      SendToTvField.code => _labels.code,
+                      LinkFormField.address => _labels.address,
+                      LinkFormField.code => _labels.code,
                     }),
                     matching: find.byType(Column),
                   )
@@ -194,7 +195,7 @@ void main() {
           matching: find.byType(GlitchField),
         ),
       );
-      final other = SendToTvField.values.singleWhere((one) => one != field);
+      final other = LinkFormField.values.singleWhere((one) => one != field);
       expect(fieldOf(field).message, message);
       expect(fieldOf(field).tone, GlitchFieldTone.error);
       expect(fieldOf(other).message, isNull);
@@ -215,7 +216,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkWrongCode(triesLeft: 2)),
-        field: SendToTvField.code,
+        field: LinkFormField.code,
         message: _labels.wrongCode(n: 2),
       );
     });
@@ -224,7 +225,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkCodeExpired()),
-        field: SendToTvField.code,
+        field: LinkFormField.code,
         message: _labels.codeExpiredHint,
       );
     });
@@ -233,7 +234,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkPeerNotReached()),
-        field: SendToTvField.address,
+        field: LinkFormField.address,
         message: _labels.tvNotReached,
       );
       expect(find.text(_labels.sameNetwork), findsOneWidget);
@@ -257,7 +258,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkWrongCode(triesLeft: 0)),
-        field: SendToTvField.code,
+        field: LinkFormField.code,
         message: _labels.codeExpiredHint,
       );
     });
