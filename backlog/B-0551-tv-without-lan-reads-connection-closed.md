@@ -29,3 +29,10 @@ phone or computer, or Send on a diagnostics result. Switch it back on after.
 
 2026-11-24: wlan0 had no IPv4 mid-walk, and TV36's Send showed «Соединение закрыто» at once. After
 `svc wifi disable` and `enable`, New code listened normally.
+
+## Done
+
+2026-11-24, `a00688a8` (the `wifi_off` glyph, from Material Symbols Rounded filled, in the icon font and the design
+pages' copy), `4d0c583a` (the card), `025c56fa` (TV69 and TV70 goldens, four themes). `LinkCannotListen` shows TV22's card
+with the glyph, `deviceLink.noNetwork` and `noNetworkHint`, New code in focus, on the receiving and every sending screen.
+Checked by `tv_receive_config_test.dart` and `tv_link_send_test.dart`, and by looking at the goldens beside the design's renders.

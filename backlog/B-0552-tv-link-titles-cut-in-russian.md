@@ -21,3 +21,9 @@ call.
 ## How to see it
 
 The stick in Russian: a diagnostics result, Logs or the Inspector › Send.
+
+## Done
+
+2026-11-24: the title is `deviceLink.sendToAnotherDevice` (copy commit `093b6e1a`). In ru, de, tr, es and zh it shows on one
+line with no ellipsis at the television's 960x540 frame (1280x720 at 213 dpi), read off the paragraph's `didExceedMaxLines` in a
+throwaway test, deleted. The English and the other goldens moved with it in `025c56fa`.

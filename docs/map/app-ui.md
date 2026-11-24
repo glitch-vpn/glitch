@@ -271,7 +271,13 @@ components and the containers, and this file does not repeat them.
   An arrival leaves the code at once, is read by `AddConfigFlow.load` (blank text and text that does not read close
   the code with `configImport.malformedLink`, a crypt link with `addConfig.cryptUnsupported`), and goes to TV21 only
   while TV19 is still shown; a routing link returns to TV18 and the routing import asks for itself. A closed code
-  offers New code, in focus, and a new code opens a new listener. A picked file goes through `ConfigFilePicker` (`pickTextFile`, which offers text types, reads UTF-8 and
+  offers New code, in focus, and a new code opens a new listener. A TV that cannot listen (`LinkCannotListen`) shows the same card with the
+  `wifi_off` glyph and `deviceLink.noNetworkHint` under the reason (TV69, TV70; every sending screen too). While a proven
+  peer is served (`peerNames`) a card with the loader and `deviceLink.receivingFrom` or `sendingTo` stands in the QR's
+  square, through the reading of what arrived too; the line under it, the address and the code dim to 0.4 and leave
+  the semantics tree, a sending screen's «Hide app names» dims and cannot be reached or flipped (the payload is written
+  once, when the peer asks; the ring waits on the way back and returns with the code), the time's line keeps its height
+  empty, and the code returns if the peer goes without a transfer (TV71, TV72); a peer with no name shows the loader alone. A picked file goes through `ConfigFilePicker` (`pickTextFile`, which offers text types, reads UTF-8 and
   deletes the copy Android's picker leaves in the cache) and into the flow by `AddConfigFlow.load`, which answers
   once the text is read, so a routing link or text the flow does not act on never leaves it waiting: a text that
   reads goes to TV21, one that does not (or a file over the cap or not UTF-8, `rejectUnreadable`) stays on TV18

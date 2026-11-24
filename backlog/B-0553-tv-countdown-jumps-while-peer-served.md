@@ -24,3 +24,12 @@ design when part 2b-i merged, and TV29 needs the same.
 
 The stick on TV29 after a diagnostics run, the phone at Settings › About › Receive from TV; Connect.
 Watch the TV's countdown as the phone connects.
+
+## Done
+
+2026-11-24, `4d0c583a` (the card) and `025c56fa` (TV71 and TV72 goldens). While a proven peer is served the QR's square holds a
+card with the loader and «Receiving from <name>» or «Sending to <name>»; the line under it, the address and the code stay at
+0.4, the countdown's line keeps its height empty, and the code and time return when the peer goes without a transfer.
+`tv_receive_config_test.dart` and `tv_link_send_test.dart` check each, and TV30 and TV21 still follow a transfer. A peer that
+sends an empty name shows the loader alone: `ListeningLink` does not expose the peer's address, and the TV's own address would
+mislead.
