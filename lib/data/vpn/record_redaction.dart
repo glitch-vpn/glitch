@@ -30,36 +30,58 @@ final class RedactedText {
   String toString() => value;
 }
 
-/// A log line as it may leave the device.
-final class SharedLogLine {
-  const SharedLogLine._({
+/// A log line as it may leave the device, redacted here or received from a
+/// device that redacted it.
+sealed class SharedLogLine {
+  const SharedLogLine({
     required this.at,
     required this.level,
-    required this.component,
-    required this.message,
+    required this.componentText,
+    required this.messageText,
   });
-
-  /// A line another device shared, as that device wrote it: the redaction was
-  /// that device's, and nothing here redacts the text a second time.
-  SharedLogLine.received({
-    required this.at,
-    required this.level,
-    required String component,
-    required String message,
-  }) : component = RedactedText._(component),
-       message = RedactedText._(message);
 
   final DateTime at;
   final VpnLogLevel level;
-  final RedactedText component;
-  final RedactedText message;
+  final String componentText;
+  final String messageText;
 
   Map<String, Object?> toJson() => {
     'at': at.toUtc().toIso8601String(),
     'level': level.name,
-    'component': component.value,
-    'message': message.value,
+    'component': componentText,
+    'message': messageText,
   };
+}
+
+/// A log line this device redacted: its text is [RedactedText], which only
+/// [RecordRedactor] makes.
+final class RedactedLogLine extends SharedLogLine {
+  const RedactedLogLine._({
+    required super.at,
+    required super.level,
+    required this.component,
+    required this.message,
+  }) : super(componentText: '', messageText: '');
+
+  final RedactedText component;
+  final RedactedText message;
+
+  @override
+  String get componentText => component.value;
+
+  @override
+  String get messageText => message.value;
+}
+
+/// A line another device shared, as that device wrote it: the redaction was
+/// that device's, and nothing here redacts the text a second time.
+final class ReceivedLogLine extends SharedLogLine {
+  const ReceivedLogLine({
+    required super.at,
+    required super.level,
+    required super.componentText,
+    required super.messageText,
+  });
 }
 
 /// A connection record as it may leave the device: the source address is not a
@@ -242,19 +264,20 @@ class RecordRedactor {
   /// A log line as it may leave the device. [hideAppNames] false lets the
   /// process or package behind a line leave as the screen shows it; every
   /// other redaction acts either way.
-  SharedLogLine log(VpnLog line, {bool hideAppNames = true}) => SharedLogLine._(
-    at: line.at,
-    level: line.level,
-    component: text(line.component, hideAppNames: hideAppNames),
-    message: text(line.message, hideAppNames: hideAppNames),
-  );
+  RedactedLogLine log(VpnLog line, {bool hideAppNames = true}) =>
+      RedactedLogLine._(
+        at: line.at,
+        level: line.level,
+        component: text(line.component, hideAppNames: hideAppNames),
+        message: text(line.message, hideAppNames: hideAppNames),
+      );
 
   /// A log line for a file handed to a third party. [log] keeps destination
   /// hosts, which is the user's own log; here every host name is masked except
   /// [keepHosts], the ones the run itself asked for, since a full-device
   /// tunnel logs every app's connections.
-  SharedLogLine reportLog(VpnLog line, {required Set<String> keepHosts}) =>
-      SharedLogLine._(
+  RedactedLogLine reportLog(VpnLog line, {required Set<String> keepHosts}) =>
+      RedactedLogLine._(
         at: line.at,
         level: line.level,
         component: reportForm(line.component, keepHosts: keepHosts),
@@ -403,9 +426,9 @@ RegExp? _storedHostPattern(Set<String> hosts) {
 String shareText(Iterable<SharedLogLine> lines) => lines
     .map((line) {
       final source =
-          line.component.value.isEmpty ? '' : '${line.component.value}: ';
+          line.componentText.isEmpty ? '' : '${line.componentText}: ';
       return '${line.at.toUtc().toIso8601String()} ${line.level.name} '
-          '$source${line.message.value}';
+          '$source${line.messageText}';
     })
     .join('\n');
 

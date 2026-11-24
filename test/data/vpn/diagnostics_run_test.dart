@@ -363,8 +363,8 @@ void main() {
       final first = (harness.latest.servers[0] as ServerAnswered).log;
       final second = (harness.latest.servers[1] as ServerAnswered).log;
       expect(first, hasLength(1));
-      expect(first.single.message.value, contains('s1.example.com'));
-      expect(first.single.message.value, isNot(contains('0b1e8d52')));
+      expect(first.single.messageText, contains('s1.example.com'));
+      expect(first.single.messageText, isNot(contains('0b1e8d52')));
       expect(second, isEmpty);
     });
   });
@@ -382,7 +382,7 @@ void main() {
       harness.client.holding!.complete();
       _settle(async);
       final log = (harness.latest.servers.single as ServerAnswered).log;
-      expect(log.map((l) => l.message.value), [
+      expect(log.map((l) => l.messageText), [
         'route one.example:443 via <host>',
       ]);
     });
@@ -402,8 +402,8 @@ void main() {
       _settle(async);
       final log = (harness.latest.servers.single as ServerAnswered).log;
       expect(log, hasLength(300));
-      expect(log.first.message.value, 's1.example.com line 50');
-      expect(log.last.message.value, 's1.example.com line 349');
+      expect(log.first.messageText, 's1.example.com line 50');
+      expect(log.last.messageText, 's1.example.com line 349');
     });
   });
 

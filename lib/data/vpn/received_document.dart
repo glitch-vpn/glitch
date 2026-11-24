@@ -16,7 +16,8 @@ import 'diagnostics.dart';
 import 'diagnostics_report.dart';
 import 'diagnostics_run.dart' show diagnosticsLogLimit;
 import 'engine_support.dart' show EngineMode;
-import 'record_redaction.dart' show SharedLogLine, inspectorCapacity;
+import 'record_redaction.dart'
+    show ReceivedLogLine, SharedLogLine, inspectorCapacity;
 import 'routing_plan.dart' show RoutingDepth;
 import 'vpn_service.dart';
 
@@ -439,11 +440,11 @@ List<SharedLogLine>? _readLog(Object? value) {
       return null;
     }
     lines.add(
-      SharedLogLine.received(
+      ReceivedLogLine(
         at: at,
         level: level,
-        component: spellUnsafeCharacters(component),
-        message: spellUnsafeCharacters(message),
+        componentText: spellUnsafeCharacters(component),
+        messageText: spellUnsafeCharacters(message),
       ),
     );
   }
