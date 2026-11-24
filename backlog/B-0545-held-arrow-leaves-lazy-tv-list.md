@@ -57,3 +57,27 @@ code; a tick or OK during a burst acts on the row drawn ringed; a listing that c
 keeps it on the same item; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
 `tv_arrows_test.dart` too; `--check` passes; the style-reviewer run.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Merged, 2026-11-24
+
+3468fc97..46fcfca9.
+- **The walk.** `TvLazyWalk` (`lib/core/ui/tv_lazy_list.dart`) walks every lazy TV list by the item's
+  identity. A press moves a heading; the focus follows once the row is laid out, read from the render
+  object. `TvLazyAnchor` holds the focus while the list catches up and is out of the semantics tree. One
+  reveal runs at a time.
+- **Rows.** `TvLazyRow` swallows OK until its ring is drawn, and `TvSettingsRow.lazy` is the one row look
+  for a settings list. `TvLayout.lazyClearBelow` is the one clearance above the fade.
+- **`TvScreen`** counts a walk as one stop and enters it at the row last stood on if it is in view, else
+  the first row in view.
+- **When a move is dropped.** A pending move is dropped once the focus goes elsewhere: ←, a dialog or a
+  toast.
+- **Where it runs.** Split tunnelling, Logs, the Routing Inspector and Licences.
+
+Tests pump frames between repeats, bursts of 1–40, with rows of two heights; each list's test failed on
+the old code, and so did those for ← mid-chase, a dialog, a toast and the anchor's semantics. The earlier
+reviewer's 123 probes pass. The whole suite passed (6400).
+- Left: TV Home's server list and diagnostics' list use lazy rows with tree-order stepping too, and were
+  not checked (B-0546).
+- Cost: domain-dev (Sonnet), about 381k tokens, 162 tool calls, 44 minutes; domain-reviewer (Opus, high),
+  about 335k, 57 calls, 12 minutes, two blocking findings; fullstack (Sonnet, the fix round in a fresh
+  agent), about 164k, 65 calls, 14 minutes.
