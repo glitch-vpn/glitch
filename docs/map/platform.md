@@ -55,9 +55,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   the answer reads metered while connected.
 - **Android TV lists and launches the same APK.** Each launcher alias carries `LEANBACK_LAUNCHER` beside
   `LAUNCHER`, so a disguised launcher shows on a television too, and its own `android:banner`
-  (`drawable-nodpi/tv_banner_glitch.png`, `tv_banner_weather.png`, `tv_banner_camera.png`, 320x180): the
-  alias's mimic SVG centred on that icon's background colour from `res/values/launcher_disguise.xml`, with
-  no text. `python -I tool/android/tv_banners.py` renders them from `design/assets/images/mimic/`.
+  (`drawable/tv_banner_glitch.xml`, `tv_banner_weather.xml`, `tv_banner_camera.xml`): a layer list of that
+  icon's background colour from `res/values/launcher_disguise.xml` and a `_pictogram` VectorDrawable of
+  the alias's mimic SVG, centred with the SVG's 32 canvas at the banner's height and no text. A vector,
+  so the launcher draws it at its tile's size on any density, where a raster shrunk by the launcher went
+  jagged; the SVG's drop shadow is a copy of the pictogram offset beneath it.
+  `python -I tool/android/tv_banners.py` writes them from `design/assets/images/mimic/`.
   `touchscreen` and `leanback` are `uses-feature` with `required="false"`.
   `MainActivity`'s channel `io.github.glitchvpn/television` answers `isTelevision`
   (`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` or the leanback feature); Dart reads it once as
