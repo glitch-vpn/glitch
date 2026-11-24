@@ -19,10 +19,22 @@ const LINK_STATE = { flex: '1 0 auto', padding: 'var(--spacing-2xl) var(--spacin
 // across the row, which swaps the camera for LinkCodeForm — the same two fields the desktop has, for a phone whose
 // camera is off or unavailable. The row is inset 3 at the left so the primary's aberration stays in the column, as
 // the add-config scanner's (AM8). A code is read as soon as it is in the square: there is nothing to press.
-function LinkScanner({ camera = 'scanning' }) {
+// refused: the other flow's name, when the camera read a TV code of the other direction — a TV that sends while this
+// is Send to TV, or one that receives while this is Receive from TV. The code is refused before any connection and the
+// camera stays on; 8 under the square one body-s danger-fg line says which flow takes it, «Choose Receive from TV on
+// this device» (deviceLink.wrongDirection, the verb of the TV's own line, K34). It wraps and is never cut; it comes
+// with the refusal and moves the row under it down, and goes when the camera closes or a code of this direction is
+// read.
+const LINK_REFUSED = { ...T.bodyS, color: 'var(--danger-fg)' };
+const linkWrongDirection = (flow) => `Choose ${flow} on this device`;
+
+function LinkScanner({ camera = 'scanning', refused = null }) {
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-      <CameraView state={camera} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
+        <CameraView state={camera} />
+        {refused && <span style={LINK_REFUSED}>{linkWrongDirection(refused)}</span>}
+      </div>
       <div style={{ display: 'flex', paddingLeft: 3 }}>
         <BtnPrimary label="Enter address and code" style={{ flex: '1 0 0', minWidth: 0 }} />
       </div>
@@ -200,9 +212,9 @@ const linkAction = (label, state = 'calm', icon) => <BtnSecondary label={label} 
 // value, loading while the link opens; choose — the TV and the configs, Send disabled until one is picked, loading
 // while it goes; sent; failure — after a scan, LinkFailure and «Scan again».
 // form: LinkCodeForm's props; failure: { kind }; connect / send: the button's state.
-function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what }) {
+function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what, refused }) {
   const steps = {
-    scan: { body: <LinkScanner /> },
+    scan: { body: <LinkScanner refused={refused} /> },
     form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
     choose: { body: <LinkConfigChoice selected={selected} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
     sent: { body: <LinkSent what={what} />, footer: linkAction('Done', 'calm', 'check') },
@@ -223,7 +235,7 @@ function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}
 // Share; closing drops it, and the TV still holds it to send again.
 const RECEIVED_RUN = sampleRun({ count: 30, done: 30, failures: RUN_FAILURES });
 
-function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect = 'calm' }) {
+function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect = 'calm', refused }) {
   const phone = container === 'sheet';
   if (step === 'report') {
     const checked = RECEIVED_RUN;
@@ -255,7 +267,7 @@ function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect
     return <RecordShare container={container} title="Connections" icon="category_search" head={<LinkPeer />} textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />;
   }
   const steps = {
-    scan: { body: <LinkScanner /> },
+    scan: { body: <LinkScanner refused={refused} /> },
     form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
     receiving: { body: <LinkReceiving /> },
   };
@@ -281,6 +293,7 @@ XP.specs.K38 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="телефон · камера F20 и путь без неё">{linkSheetStage(<LinkScanner />)}</Specimen>
+      <Specimen caption="камера прочла код другого направления — отказ под квадратом, камера работает">{linkSheetStage(<LinkScanner refused={LINK_TITLE.receive} />)}</Specimen>
       <Specimen caption="desktop · адрес и код, как их подписывает ТВ">{linkDrawerStage(<LinkCodeForm />)}</Specimen>
       <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q-M2B" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
       <Specimen caption="код истёк — на поле Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
@@ -349,6 +362,7 @@ XP.specs.K38 = () => (
             'Неверный код — только набранный: ошибка на поле Code, «Wrong code, 2 tries left»; третья неверная попытка закрывает слушатель ТВ, дальше — «Code expired». Код из QR тот же, но камера в нём не ошибается.',
             'Код истёк — ТВ ответил по адресу, но его слушатель закрыт (время вышло или три неверных кода): соединение отклонено. В форме — на поле Code «Code expired. Press New code on the TV»; после камеры — timer_off на месте камеры и «Scan again».',
             'ТВ не ответил — по адресу никто не отвечает: другая сеть, чужой VPN или изоляция клиентов Wi-Fi. В форме — на поле Address «TV not reached», под полями «Same network on both devices» (deviceLink.sameNetwork, те же слова, что на экране ТВ, K34); после камеры — lan на месте камеры. Строки про VPN нет: свой туннель локальную сеть не забирает (на Android приложение вне туннеля, на Windows частные сети идут мимо TUN), так что поднятый VPN причиной не бывает; отвергнуто — подсказка про VPN при поднятом туннеле: она неправдива и уводит от настоящей причины.',
+            'Код другого направления — камера прочла код ТВ, который ждёт не этого потока: в Send to TV — ТВ, который отправляет (TV29, TV33), в Receive from TV — ТВ, который принимает (TV19). Направление в ссылке QR, и код отклоняется до подключения: связи нет, камера остаётся включённой. 8 под квадратом — одна строка body-s danger-fg: «Choose Receive from TV on this device» (в Receive from TV — «Choose Send to TV on this device»; deviceLink.wrongDirection). Глагол тот же, что в строке ТВ «…choose Send to TV and enter the address and code» (K34): человек видит одно слово на обоих экранах. Строка приходит с отказом и сдвигает строку кнопки вниз на свою высоту, переносится и не обрезается; уходит, когда камера закрывается или прочитан код этого направления (AM30, DM10). Почему danger: код отклонён, а не предупреждение, после которого действие остаётся. Отвергнуто: сбой на месте камеры, как AM27, — камера нужна, чтобы навести её на нужный код или уйти в другой поток, а «Scan again» здесь ничего не возвращает; строка поверх изображения камеры — F20 ничего не рисует поверх картинки; тост F8 — уйдёт, пока человек ищет, что не так; заранее оставленная пустая строка под квадратом — пустые 24 под каждой камерой (AM8 тоже) ради редкого случая, а палец в этот момент на кнопке не лежит; «This code is for Receive from TV» — объясняет, но не говорит, что делать, и расходится со словом ТВ.',
             'Ошибка формы стоит в строке сообщения своего поля (F2), значения остаются — исправить и нажать Connect снова. После камеры сбой встаёт на место камеры, как пустое состояние K3; «Scan again» возвращает камеру. Отвергнуто: сбой тостом F8 — он уходит, а человеку нужно прочитать, что проверить; диалог F13 — он для разрушительного.',
             'Строки — ЧЕРНОВИКИ до копирайтера; термины B-0469: Send to TV, Receive from TV, Address, Code, Code expired, Sent to ….',
           ],
