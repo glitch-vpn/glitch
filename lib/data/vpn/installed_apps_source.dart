@@ -41,9 +41,9 @@ List<PickableApp> withoutOwnBuilds(Iterable<PickableApp> apps) => [
       app,
 ];
 
-/// [apps] by the label as a person reads it, case aside; the value breaks a
-/// tie. A listing comes in the package manager's order, so the phone and the
-/// television both read it through this.
+/// [apps] by label, case aside, by code point; the value breaks a tie. A
+/// listing comes in the package manager's order, so every shell reads it
+/// through this.
 List<PickableApp> byLabel(Iterable<PickableApp> apps) =>
     apps.toList()..sort((a, b) {
       final labelOrder = a.label.toLowerCase().compareTo(b.label.toLowerCase());
