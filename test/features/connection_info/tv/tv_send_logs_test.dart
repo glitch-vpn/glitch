@@ -216,7 +216,7 @@ void main() {
       sender.latest.peerArrives('Pixel 8');
       await pumpFrames(tester);
       expect(
-        find.text(_t.deviceLink.to(name: isolatedName('Pixel 8'))),
+        find.text(_t.deviceLink.sendingTo(name: isolatedName('Pixel 8'))),
         findsOneWidget,
       );
 

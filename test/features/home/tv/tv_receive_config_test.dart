@@ -9,13 +9,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fake_listening_link.dart';
 import '../../../support/pump_screen.dart';
+import '../../../support/semantics_expectations.dart';
 import '../../../support/tv_add_harness.dart';
 import '../../../support/tv_harness.dart';
 
@@ -223,7 +226,7 @@ void main() {
   });
 
   group('an arrival that is read after the person left', () {
-    testWidgets('opens nothing, and the code is gone while it is read', (
+    testWidgets('opens nothing, and the card stays while it is read', (
       tester,
     ) async {
       await underAndroid(() async {
@@ -244,7 +247,12 @@ void main() {
         await pumpFrames(tester);
 
         expect(find.byType(GlitchQrCode), findsNothing);
-        expect(find.text('Receiving from'), findsNothing);
+        expect(find.byType(GlitchButtonLoader), findsOneWidget);
+        expect(
+          find.text(_t.deviceLink.receivingFrom(name: isolatedName('Pixel 8'))),
+          findsOneWidget,
+        );
+        expect(find.text('K7Q-M2X'), findsOneWidget);
 
         await pressBack(tester);
         gate.complete();
@@ -371,7 +379,7 @@ void main() {
       });
     });
 
-    testWidgets('a listener that cannot open shows the same card', (
+    testWidgets('a listener that cannot open says the TV has no network', (
       tester,
     ) async {
       await underAndroid(() async {
@@ -381,8 +389,30 @@ void main() {
         await openReceive(tester);
         await pumpFrames(tester);
 
-        expect(find.text(_t.deviceLink.closed), findsOneWidget);
+        expect(find.text(_t.deviceLink.noNetwork), findsOneWidget);
+        expect(find.text(_t.deviceLink.noNetworkHint), findsOneWidget);
+        expect(find.text(_t.deviceLink.closed), findsNothing);
+        expect(find.byType(GlitchQrCode), findsNothing);
         expect(focusedSpot(), 'tv link new code');
+      });
+    });
+
+    testWidgets('New code on the no-network card tries to listen again', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver =
+            FakeConfigReceiver()..failToOpen = const LinkCannotListen();
+        await pumpTvAdd(tester, receiver: receiver);
+        await openReceive(tester);
+        await pumpFrames(tester);
+
+        receiver.failToOpen = null;
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await pumpFrames(tester);
+
+        expect(find.text(_t.deviceLink.noNetwork), findsNothing);
+        expect(find.byType(GlitchQrCode), findsOneWidget);
       });
     });
 
@@ -408,7 +438,7 @@ void main() {
   });
 
   group('the peer that proved the code', () {
-    testWidgets('is named in an isolate of its own, on one clipped line', (
+    testWidgets('is named on a card in the place of the QR, in an isolate', (
       tester,
     ) async {
       await underAndroid(() async {
@@ -426,22 +456,183 @@ void main() {
           startsWith(_t.deviceLink.receivingFrom(name: '\u2068')),
         );
         expect(line.data, contains('\u2068$name\u2069'));
-        expect(line.maxLines, 1);
         expect(line.overflow, TextOverflow.ellipsis);
-
-        receiver.latest.peerArrives(null);
-        await pumpFrames(tester);
-        expect(find.textContaining('Pixel 8'), findsNothing);
+        expect(find.byType(GlitchQrCode), findsNothing);
+        expect(find.byType(GlitchButtonLoader), findsOneWidget);
       });
     });
 
-    testWidgets('an empty name leaves the line out', (tester) async {
+    testWidgets('keeps the address and code in place and drops the time', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+        final addressAt = tester.getTopLeft(find.text('192.168.1.24:41873'));
+        final timeBox = tester.getSize(
+          find.textContaining(_t.deviceLink.closesIn(time: '').trim()),
+        );
+
+        receiver.latest.peerArrives('Pixel 8');
+        await pumpFrames(tester);
+
+        expect(tester.getTopLeft(find.text('192.168.1.24:41873')), addressAt);
+        final time = find.textContaining(
+          _t.deviceLink.closesIn(time: '').trim(),
+          skipOffstage: false,
+        );
+        expect(time, findsOneWidget);
+        expect(tester.getSize(time), timeBox);
+        expect(find.byType(Visibility), findsOneWidget);
+        expect(
+          tester.widget<Visibility>(find.byType(Visibility)).visible,
+          isFalse,
+        );
+        // The way back holds the ring: nothing else on the screen can.
+        expect(focusedSpot(), 'tv screen back');
+      });
+    });
+
+    testWidgets('dims the line under the card, the address and the code', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+        double dimOf(Finder of) =>
+            tester
+                .widget<Opacity>(
+                  find.ancestor(of: of, matching: find.byType(Opacity)).first,
+                )
+                .opacity;
+        final caption = find.text(_t.deviceLink.scanWithCamera);
+        final address = find.text('192.168.1.24:41873');
+        final code = find.text('K7Q-M2X');
+        expect([dimOf(caption), dimOf(address), dimOf(code)], everyElement(1));
+
+        receiver.latest.peerArrives('Pixel 8');
+        await pumpFrames(tester);
+
+        // 0.4 is what the screen dims a spent code to.
+        expect([
+          dimOf(caption),
+          dimOf(address),
+          dimOf(code),
+        ], everyElement(0.4));
+      });
+    });
+
+    testWidgets('does not read the spent code out', (tester) async {
+      await underAndroid(() async {
+        final semantics = tester.ensureSemantics();
+        final receiver = await _openTv19(tester);
+        bool read(String text) => semanticsRead(tester, text);
+        for (final text in [
+          'K7Q-M2X',
+          _t.deviceLink.code,
+          '192.168.1.24:41873',
+          _t.deviceLink.scanWithCamera,
+        ]) {
+          expect(read(text), isTrue, reason: text);
+        }
+
+        receiver.latest.peerArrives('Pixel 8');
+        await pumpFrames(tester);
+
+        for (final text in [
+          'K7Q-M2X',
+          '192.168.1.24:41873',
+          _t.deviceLink.scanWithCamera,
+        ]) {
+          expect(read(text), isFalse, reason: text);
+        }
+        expect(
+          semanticsLabels(tester),
+          isNot(contains(_t.deviceLink.code)),
+          reason: 'the Code label',
+        );
+        expect(
+          read(_t.deviceLink.receivingFrom(name: '').trim()),
+          isTrue,
+          reason: 'the card is still read',
+        );
+        semantics.dispose();
+      });
+    });
+
+    testWidgets('the code running out ends on TV22 with New code in focus', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+        receiver.latest.peerArrives('Pixel 8');
+        await pumpFrames(tester);
+
+        await _settle(tester, receiver.latest, const Err(LinkCodeExpired()));
+
+        expect(find.text(_t.deviceLink.codeExpired), findsOneWidget);
+        expect(find.byType(GlitchButtonLoader), findsNothing);
+        expect(focusedSpot(), 'tv link new code');
+      });
+    });
+
+    testWidgets(
+      'the app going to the background ends on TV22 with New code in focus',
+      (tester) async {
+        await underAndroid(() async {
+          final receiver = await _openTv19(tester);
+          receiver.latest.peerArrives('Pixel 8');
+          await pumpFrames(tester);
+
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.paused,
+          );
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.resumed,
+          );
+          await pumpFrames(tester);
+
+          expect(receiver.latest.closed, isTrue);
+          expect(find.text(_t.deviceLink.closed), findsOneWidget);
+          expect(find.byType(GlitchButtonLoader), findsNothing);
+          expect(focusedSpot(), 'tv link new code');
+        });
+      },
+    );
+
+    testWidgets('leaving without a transfer brings the code and time back', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = await _openTv19(tester);
+
+        receiver.latest.peerArrives('Pixel 8');
+        await pumpFrames(tester);
+        receiver.latest.peerArrives(null);
+        await pumpFrames(tester);
+
+        expect(find.textContaining('Pixel 8'), findsNothing);
+        expect(find.byType(GlitchQrCode), findsOneWidget);
+        expect(
+          tester.widget<Visibility>(find.byType(Visibility)).visible,
+          isTrue,
+        );
+        expect(
+          find.textContaining(_t.deviceLink.closesIn(time: '').trim()),
+          findsOneWidget,
+        );
+      });
+    });
+
+    testWidgets('an empty name still shows that the TV is serving', (
+      tester,
+    ) async {
       await underAndroid(() async {
         final receiver = await _openTv19(tester);
 
         receiver.latest.peerArrives('');
         await pumpFrames(tester);
 
+        expect(find.byType(GlitchQrCode), findsNothing);
+        expect(find.byType(GlitchButtonLoader), findsOneWidget);
         expect(
           find.textContaining(_t.deviceLink.receivingFrom(name: '').trim()),
           findsNothing,

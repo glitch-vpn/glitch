@@ -188,6 +188,9 @@ void main() {
       expect(hidden, isNot(contains('chrome.exe')));
       expect(hidden, isNot(contains('telegram.exe')));
       expect(hidden, contains('<app>'));
+      // The peers go without taking it, so the code returns as it was.
+      sender.latest.peerArrives(null);
+      await pumpFrames(tester);
       expect(qr(), code);
       expect(sender.opened, hasLength(1));
     });

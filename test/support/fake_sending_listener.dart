@@ -19,6 +19,9 @@ class FakeSendingListener {
   FakeSendingListener({this.remaining = const Duration(minutes: 2)});
 
   final Duration remaining;
+
+  /// The failure to open with instead of a listener, when one is set.
+  LinkFailure? failToOpen;
   final opened = <FakeListeningLink<LinkSent>>[];
   final _outgoings = <LinkOutgoing>[];
 
@@ -27,6 +30,7 @@ class FakeSendingListener {
   static const _codes = ['K7QM2X', 'P3R9TV'];
 
   SendingListenerOpener get opener => (outgoing) async {
+    if (failToOpen case final failure?) return Err(failure);
     final link = FakeListeningLink<LinkSent>(
       code: _codes[opened.length % _codes.length],
       direction: LinkDirection.fromListener,

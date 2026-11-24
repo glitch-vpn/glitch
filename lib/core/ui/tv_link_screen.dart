@@ -15,7 +15,9 @@ import '../layout/tv_layout.dart';
 import '../result.dart';
 import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
+import 'app_icons.dart';
 import 'glitch_button.dart';
+import 'glitch_button_loader.dart';
 import 'glitch_qr_code.dart';
 import 'glyph_slot.dart';
 import 'tv_remote_controls.dart';
@@ -95,7 +97,7 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.title,
     required this.lines,
     required this.qrCaption,
-    required this.peerLine,
+    required this.servingLine,
     required this.open,
     required this.onOutcome,
     super.key,
@@ -107,7 +109,7 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.title,
     required this.lines,
     required this.qrCaption,
-    required this.peerLine,
+    required this.servingLine,
     required this.open,
     required this.onOutcome,
     required OutgoingItem this.item,
@@ -124,8 +126,9 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   /// What the code's QR is read with, under it.
   final String qrCaption;
 
-  /// The line naming the proven peer, given its name already isolated.
-  final String Function(String isolatedName) peerLine;
+  /// The line on the card that stands where the QR was while a proven peer is
+  /// served, given the peer's name already isolated.
+  final String Function(String isolatedName) servingLine;
 
   final ListeningLinkOpener<Outcome> open;
   final LinkArrival<Outcome> onOutcome;
@@ -153,10 +156,12 @@ final class _Listening extends _Phase {
   final ListeningLink<Object> link;
 }
 
-/// A payload has arrived and is being read: the link is done, so no code is
-/// shown.
+/// A payload has arrived and is being read: the link is done, but the card of
+/// the peer that sent it stays where it was until what comes next is known.
 final class _Reading extends _Phase {
-  const _Reading();
+  const _Reading(this.link);
+
+  final ListeningLink<Object> link;
 }
 
 /// What was sent has been taken (TV30).
@@ -168,10 +173,26 @@ final class _Delivered extends _Phase {
 }
 
 final class _Closed extends _Phase {
-  const _Closed(this.reason);
+  const _Closed(this.reason) : glyph = _expiredGlyph, hint = null;
+
+  /// A TV with no address to listen on: its own glyph, and a hint under the
+  /// reason (TV69, TV70).
+  const _Closed.noNetwork()
+    : reason = _noNetworkReason,
+      glyph = _noNetworkGlyph,
+      hint = _noNetworkHint;
 
   final LinkReason reason;
+  final IconData Function(AppIcons icons) glyph;
+
+  /// What to do about it, under the reason, when the reason alone does not say.
+  final LinkReason? hint;
 }
+
+String _noNetworkReason(Translations t) => t.deviceLink.noNetwork;
+String _noNetworkHint(Translations t) => t.deviceLink.noNetworkHint;
+IconData _expiredGlyph(AppIcons icons) => icons.linkClosed;
+IconData _noNetworkGlyph(AppIcons icons) => icons.tvNoNetwork;
 
 class _TvLinkScreenState<Outcome extends Object>
     extends State<TvLinkScreen<Outcome>>
@@ -181,6 +202,7 @@ class _TvLinkScreenState<Outcome extends Object>
   StreamSubscription<String?>? _peerNamesSubscription;
   String? _peer;
   int _generation = 0;
+  FocusNode? _ringBeforeServing;
   final _back = FocusNode(debugLabel: 'tv screen back');
 
   @override
@@ -230,16 +252,41 @@ class _TvLinkScreenState<Outcome extends Object>
     }
     switch (opened) {
       case Err(:final failure):
-        setState(() => _phase = _Closed(_reasonOf(failure)));
+        setState(() => _phase = _closedBy(failure));
       case Ok(:final value):
         _link = value;
         _peer = null;
         _peerNamesSubscription = value.peerNames.listen((name) {
-          if (mounted) setState(() => _peer = name);
+          if (!mounted) return;
+          if (name != null) {
+            _holdRingOnTheWayBack();
+          } else {
+            _returnRing();
+          }
+          setState(() => _peer = name);
         });
         setState(() => _phase = _Listening(value));
         unawaited(_awaitOutcome(value, generation));
     }
+  }
+
+  /// What a peer being served locks may hold the ring: it goes to the way
+  /// back before the lock lands, and is remembered for when the code returns.
+  void _holdRingOnTheWayBack() {
+    final held = FocusManager.instance.primaryFocus;
+    if (held != null && held != _back) _ringBeforeServing = held;
+    _back.requestFocus();
+  }
+
+  void _returnRing() {
+    final held = _ringBeforeServing;
+    _ringBeforeServing = null;
+    if (held == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && held.context != null && _back.hasFocus) {
+        held.requestFocus();
+      }
+    });
   }
 
   Future<void> _awaitOutcome(
@@ -252,10 +299,7 @@ class _TvLinkScreenState<Outcome extends Object>
       case Ok(:final value):
         _release();
         final reading = _generation;
-        setState(() {
-          _phase = const _Reading();
-          _peer = null;
-        });
+        setState(() => _phase = _Reading(link));
         final handOff = await widget.onOutcome(value);
         if (!mounted || reading != _generation) {
           if (handOff case GoOn(:final discard)) discard();
@@ -278,26 +322,28 @@ class _TvLinkScreenState<Outcome extends Object>
             });
         }
       case Err(:final failure):
-        _closeWith(_reasonOf(failure));
+        _close(_closedBy(failure));
     }
   }
 
-  void _closeWith(LinkReason reason) {
+  void _closeWith(LinkReason reason) => _close(_Closed(reason));
+
+  void _close(_Closed closed) {
     _release();
     setState(() {
-      _phase = _Closed(reason);
+      _phase = closed;
       _peer = null;
     });
   }
 
-  LinkReason _reasonOf(LinkFailure failure) => switch (failure) {
+  _Closed _closedBy(LinkFailure failure) => switch (failure) {
     LinkCodeExpired() ||
-    LinkAttemptsExhausted() => (t) => t.deviceLink.codeExpired,
-    LinkPayloadTooLarge() => (t) => t.deviceLink.tooLarge,
-    LinkCannotListen() ||
+    LinkAttemptsExhausted() => _Closed((t) => t.deviceLink.codeExpired),
+    LinkPayloadTooLarge() => _Closed((t) => t.deviceLink.tooLarge),
+    LinkCannotListen() => const _Closed.noNetwork(),
     LinkClosed() ||
     LinkWrongCode() ||
-    LinkPeerNotReached() => (t) => t.deviceLink.closed,
+    LinkPeerNotReached() => _Closed((t) => t.deviceLink.closed),
   };
 
   void _newCode() {
@@ -308,10 +354,17 @@ class _TvLinkScreenState<Outcome extends Object>
 
   @override
   Widget build(BuildContext context) {
-    final scale = context.tokens.metrics.scale;
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
     final translations = context.t;
     final peer = _peer;
     final phase = _phase;
+    final serving =
+        peer != null &&
+        switch (phase) {
+          _Listening() || _Reading() => true,
+          _Opening() || _Delivered() || _Closed() => false,
+        };
 
     return TvScreen(
       backLabel: widget.backLabel,
@@ -332,24 +385,34 @@ class _TvLinkScreenState<Outcome extends Object>
                 item: widget.item,
                 extra: widget.extra,
                 lines: widget.lines,
-                peerLine:
-                    peer == null || peer.isEmpty
-                        ? null
-                        : widget.peerLine(isolatedName(peer)),
+                locked: serving,
               ),
             ),
             SizedBox(
               width: _codeColumnWidth * scale,
               child: switch (_phase) {
-                _Opening() || _Reading() || _Delivered() => null,
-                _Listening(:final link) => _Code(
+                _Opening() || _Delivered() => null,
+                _Reading() when peer == null => null,
+                _Listening(:final link) || _Reading(:final link) => _Code(
                   link: link,
                   caption: widget.qrCaption,
+                  serving:
+                      peer == null
+                          ? null
+                          : _Serving(
+                            line:
+                                peer.isEmpty
+                                    ? null
+                                    : widget.servingLine(isolatedName(peer)),
+                          ),
                 ),
-                _Closed(:final reason) => _ClosedCode(
-                  reason: reason(translations),
-                  onNewCode: _newCode,
-                ),
+                _Closed(:final reason, :final glyph, :final hint) =>
+                  _ClosedCode(
+                    glyph: glyph(tokens.icons),
+                    reason: reason(translations),
+                    hint: hint?.call(translations),
+                    onNewCode: _newCode,
+                  ),
               },
             ),
           ],
@@ -362,30 +425,35 @@ class _TvLinkScreenState<Outcome extends Object>
 /// The width of the code's column (K38).
 const _codeColumnWidth = 232.0;
 
+/// How much of the code's words and facts show once the code is spent. The
+/// serving tests state the same 0.4.
+const _spentOpacity = 0.4;
+
 /// The glyph of a state that replaces the code: TV30's sent and TV22's closed.
 const _stateGlyphSize = 32.0;
 
 /// The left of a link screen: what goes, when something does, then the
-/// headline and the lines under it, the control of a sending screen and the
-/// proven peer's line, on one clipped line.
+/// headline and the lines under it, and the control of a sending screen.
 class _LinkLines extends StatelessWidget {
   const _LinkLines({
     required this.item,
     required this.extra,
     required this.lines,
-    required this.peerLine,
+    required this.locked,
   });
 
   final OutgoingItem? item;
   final Widget? extra;
   final List<String> lines;
-  final String? peerLine;
+
+  /// The code is spent on a peer being served: the control is shown as the
+  /// code is, and cannot be reached or changed.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final peer = peerLine;
     final item = this.item;
     final extra = this.extra;
 
@@ -410,13 +478,13 @@ class _LinkLines extends StatelessWidget {
               ),
           ],
         ),
-        if (extra != null) extra,
-        if (peer != null)
-          Text(
-            peer,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.body.copyWith(color: colors.mutedFg),
+        if (extra != null)
+          _Spent(
+            spent: locked,
+            child: ExcludeFocus(
+              excluding: locked,
+              child: IgnorePointer(ignoring: locked, child: extra),
+            ),
           ),
       ],
     );
@@ -527,16 +595,31 @@ class _DeliveredCard extends StatelessWidget {
   }
 }
 
+/// A proven peer being served: the card that takes the QR's place says who,
+/// or only that the TV is busy when the peer gave no name.
+class _Serving {
+  const _Serving({required this.line});
+
+  final String? line;
+}
+
 /// K38's code: the QR, and the address and the code, then the time the
-/// listener stays open.
+/// listener stays open. While a proven peer is served ([serving], TV71 and
+/// TV72) a card stands in the QR's square, the rest stays where it is, dimmed,
+/// and the time's line keeps its height with nothing in it.
 class _Code extends StatelessWidget {
-  const _Code({required this.link, required this.caption});
+  const _Code({
+    required this.link,
+    required this.caption,
+    required this.serving,
+  });
 
   /// The QR's side in design pixels.
   static const _qrSide = 200.0;
 
   final ListeningLink<Object> link;
   final String caption;
+  final _Serving? serving;
 
   @override
   Widget build(BuildContext context) {
@@ -557,50 +640,91 @@ class _Code extends StatelessWidget {
       (translations.deviceLink.code, displayLinkCode(link.code)),
     ];
 
+    final serving = this.serving;
+    final spent = serving != null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: tokens.metrics.spacingSm,
       children: [
-        GlitchQrCode(data: invitation, side: _qrSide),
-        Text(
-          caption,
-          textAlign: TextAlign.center,
-          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
-        ),
-        Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
-          defaultColumnWidth: const IntrinsicColumnWidth(),
-          textBaseline: TextBaseline.alphabetic,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: tokens.metrics.spacingXs,
           children: [
-            for (final (label, value) in facts)
-              TableRow(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(
-                      right: tokens.metrics.spacingSm,
-                      bottom: tokens.metrics.spacing2xs,
-                    ),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.right,
-                      style: tokens.typography.labelS.copyWith(
-                        color: colors.mutedFg,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    value,
-                    softWrap: false,
-                    style: tokens.typography.code.copyWith(color: colors.fg),
-                  ),
-                ],
+            if (serving != null)
+              _ServingCard(line: serving.line, side: _qrSide)
+            else
+              GlitchQrCode(data: invitation, side: _qrSide),
+            _Spent(
+              spent: spent,
+              child: Text(
+                caption,
+                textAlign: TextAlign.center,
+                style: tokens.typography.body.copyWith(
+                  color: colors.strongMuted,
+                ),
               ),
+            ),
           ],
         ),
-        _Countdown(link: link),
+        _Spent(
+          spent: spent,
+          child: Table(
+            defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
+            defaultColumnWidth: const IntrinsicColumnWidth(),
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              for (final (label, value) in facts)
+                TableRow(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(
+                        right: tokens.metrics.spacingSm,
+                        bottom: tokens.metrics.spacing2xs,
+                      ),
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.right,
+                        style: tokens.typography.labelS.copyWith(
+                          color: colors.mutedFg,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      value,
+                      softWrap: false,
+                      style: tokens.typography.code.copyWith(color: colors.fg),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+        Visibility(
+          visible: !spent,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: _Countdown(link: link),
+        ),
       ],
     );
   }
+}
+
+/// What of the code stays on screen once it is spent: dimmed, and said to no
+/// screen reader, since nobody can use it any more.
+class _Spent extends StatelessWidget {
+  const _Spent({required this.spent, required this.child});
+
+  final bool spent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    excluding: spent,
+    child: Opacity(opacity: spent ? _spentOpacity : 1, child: child),
+  );
 }
 
 /// How long the code has left, redrawn each second on its own so the QR beside
@@ -657,12 +781,21 @@ class _CountdownState extends State<_Countdown> {
 /// TV22's card: the glyph and the reason where the QR stood, and New code,
 /// which holds the ring.
 class _ClosedCode extends StatefulWidget {
-  const _ClosedCode({required this.reason, required this.onNewCode});
+  const _ClosedCode({
+    required this.glyph,
+    required this.reason,
+    required this.hint,
+    required this.onNewCode,
+  });
 
   /// The card's height (kit-tv.jsx `TvLinkClosed`).
   static const _height = 300.0;
 
+  final IconData glyph;
   final String reason;
+
+  /// What to do about it, under the reason, when the reason is not self-evident.
+  final String? hint;
   final VoidCallback onNewCode;
 
   @override
@@ -694,9 +827,11 @@ class _ClosedCodeState extends State<_ClosedCode> {
     final colors = tokens.colors;
     final translations = context.t;
     final scale = tokens.metrics.scale;
+    final hint = widget.hint;
 
     return Container(
       height: _ClosedCode._height * scale,
+      padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingMd),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(TvLayout.rowRadius * scale),
@@ -706,28 +841,89 @@ class _ClosedCodeState extends State<_ClosedCode> {
         spacing: tokens.metrics.spacingSm,
         children: [
           GlyphSlot(
-            icon: tokens.icons.linkClosed,
+            icon: widget.glyph,
             size: _stateGlyphSize,
             color: colors.mutedFg,
           ),
-          Text(
-            widget.reason,
-            textAlign: TextAlign.center,
-            style: tokens.typography.body.copyWith(color: colors.strongMuted),
-          ),
-          SizedBox(height: tokens.metrics.spacingSm),
-          _remote.stop(
-            label: translations.deviceLink.newCode,
-            radius: tokens.metrics.roundControl,
-            focusNode: _newCodeButton,
-            onSelect: widget.onNewCode,
-            builder:
-                (focused) => GlitchButton.secondary(
-                  label: translations.deviceLink.newCode,
-                  icon: tokens.icons.refresh,
-                  onPressed: widget.onNewCode,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: tokens.metrics.spacing2xs,
+            children: [
+              Text(
+                widget.reason,
+                textAlign: TextAlign.center,
+                style: tokens.typography.body.copyWith(
+                  color: colors.strongMuted,
                 ),
+              ),
+              if (hint != null)
+                Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: tokens.typography.body.copyWith(color: colors.mutedFg),
+                ),
+            ],
           ),
+          Padding(
+            padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+            child: _remote.stop(
+              label: translations.deviceLink.newCode,
+              radius: tokens.metrics.roundControl,
+              focusNode: _newCodeButton,
+              onSelect: widget.onNewCode,
+              builder:
+                  (focused) => GlitchButton.secondary(
+                    label: translations.deviceLink.newCode,
+                    icon: tokens.icons.refresh,
+                    onPressed: widget.onNewCode,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// TV71 and TV72: the loader and who the TV is receiving from or sending to,
+/// on a card the QR's size.
+class _ServingCard extends StatelessWidget {
+  const _ServingCard({required this.line, required this.side});
+
+  static const _maxLines = 3;
+
+  final String? line;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    final line = this.line;
+
+    return Container(
+      width: side * scale,
+      height: side * scale,
+      padding: EdgeInsets.all(tokens.metrics.spacingMd),
+      decoration: BoxDecoration(
+        color: tokens.colors.surface,
+        borderRadius: BorderRadius.circular(TvLayout.rowRadius * scale),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: tokens.metrics.spacingSm,
+        children: [
+          const GlitchButtonLoader(),
+          if (line != null)
+            Text(
+              line,
+              maxLines: _maxLines,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: tokens.typography.body.copyWith(
+                color: tokens.colors.strongMuted,
+              ),
+            ),
         ],
       ),
     );
