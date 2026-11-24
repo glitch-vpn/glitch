@@ -11,14 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
-import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/core/utils/untrusted_input.dart'
     show maximumDocumentLine;
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/vpn/received_document.dart'
     show readReceivedText;
-import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 

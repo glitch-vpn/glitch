@@ -16,8 +16,8 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 
-import '../support/fake_sending_link.dart';
 import '../support/fake_link_opener.dart';
+import '../support/fake_sending_link.dart';
 import '../support/fixtures.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
