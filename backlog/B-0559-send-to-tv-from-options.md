@@ -29,3 +29,16 @@ Phone: Home › the server list › an own server's options, or a subscription's
 ## Notes
 
 Builds on B-0473's Send to TV step (AM24, AM25) and the one QR scanner. Design first, then code.
+
+## Design drawn and approved, 2026-11-24
+
+731c757b..8cdd905d (designer, Opus, about 385k tokens, 123 calls, 14 minutes), approved by the person:
+- **Where:** an own server's menu reads Rename, Share, Send to TV, Delete (SM23, SS16, SP13); a
+  subscription's reads Account, Support, Details, Send to TV, Delete (AM13, AS11, AP9). F18's provider
+  and server kinds carry it, and the tablet's shared menu picks it up.
+- **What it opens:** Send to TV a step deeper with ← to the list (in advanced, a drawer without ←, as
+  SP3). The chosen config stands at the top as its list row reads (name, then protocol or server count),
+  with no radio; under it the address and code with «Scan QR code» (SM24, SM26, SS17). After Connect or
+  a scan: the config, «To <TV>» with the host, Send enabled (SM25, SS18). No list to choose from.
+- **Copy:** none new.
+
