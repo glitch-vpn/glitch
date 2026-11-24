@@ -28,6 +28,30 @@ XP.screens.TV9 = () => (
   </TvHome>
 );
 
+// The list without the D-pad and with it again (B-0565). TV73: the D-pad went ← ← from Frankfurt 2 to the mascot.
+// The shelf has unfolded, the countries have unfolded with Germany in view, and the list stands where it was left;
+// no row holds the D-pad, so the rows keep the ★'s slot alone and their pings stand at the edge, under Auto's.
+XP.screens.TV73 = () => (
+  <TvHome state="connected" focus="mascot">
+    {GLITCH_HEAD()}
+    <TvListArea inView="Germany">
+      <TvServerList countries={TV_GERMANY_ON} connected="Amsterdam 1" />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV74 back in the list: ↓ from the mascot to Auto, the choice in force, and ↓ again to the first row of the country
+// in view. The shelf folds into its strip, the countries into their flags, and every row opens its ping button's slot
+// at once, so the pings stand one column as the D-pad walks; the focused row fills its two.
+XP.screens.TV74 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD()}
+    <TvListArea collapsed inView="Germany">
+      <TvServerList countries={TV_GERMANY_ON} connected="Amsterdam 1" focus={{ row: 'Frankfurt 1' }} />
+    </TvListArea>
+  </TvHome>
+);
+
 // TV10 → on Amsterdam 3: the favourite button; OK stars it at once.
 XP.screens.TV10 = () => (
   <TvHome state="connected" scrolled>
@@ -95,7 +119,7 @@ const TV_FAVOURITES = [
 XP.screens.TV14 = () => (
   <TvHome state="connected" scrolled open="favourites">
     <TvPaneHead name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} />
-    <TvListArea columns={false} auto={TV_FAVOURITES_AUTO}>
+    <TvListArea held columns={false} auto={TV_FAVOURITES_AUTO}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TV_FAVOURITES.map((s) => (
           <TvServerRow key={s.name} {...s} focus={s.name === 'Frankfurt 1' ? 'row' : null} />
@@ -212,7 +236,7 @@ function TvOwnList({ servers = TV_OWN_SERVERS, focus = null, part = 'row', menu 
 XP.screens.TV50 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD()}
-    <TvListArea columns={false} auto={OWN_AUTO}>
+    <TvListArea held columns={false} auto={OWN_AUTO}>
       <TvOwnList focus="Office" />
     </TvListArea>
   </TvHome>
@@ -223,7 +247,7 @@ XP.screens.TV50 = () => (
 XP.screens.TV51 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD()}
-    <TvListArea columns={false} auto={OWN_AUTO}>
+    <TvListArea held columns={false} auto={OWN_AUTO}>
       <TvOwnList focus="Office" part="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} />
     </TvListArea>
   </TvHome>
@@ -239,7 +263,7 @@ XP.screens.TV52 = () => (
     overlay={<Dialog desktop icon="delete_forever" title="Delete server?" scope="Office" verb="Delete" focus="cancel" />}
   >
     {OWN_HEAD()}
-    <TvListArea columns={false} auto={OWN_AUTO}>
+    <TvListArea held columns={false} auto={OWN_AUTO}>
       <TvOwnList focus="Office" part="menu" />
     </TvListArea>
   </TvHome>
@@ -250,7 +274,7 @@ XP.screens.TV52 = () => (
 XP.screens.TV53 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD({ count: '4 servers' })}
-    <TvListArea columns={false} auto={OWN_AUTO}>
+    <TvListArea held columns={false} auto={OWN_AUTO}>
       <TvOwnList servers={TV_OWN_SERVERS.filter((s) => s.name !== 'Office')} focus="Helsinki VPS" />
     </TvListArea>
   </TvHome>
@@ -374,7 +398,7 @@ XP.screens.TV65 = () => (
 XP.screens.TV59 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD()}
-    <TvListArea columns={false} auto={OWN_AUTO}>
+    <TvListArea held columns={false} auto={OWN_AUTO}>
       <TvOwnList servers={TV_OWN_SERVERS.map((s) => (s.name === 'Office' ? TV_LONG_OWN : s))} focus={TV_LONG_OWN.name} run="mid" mark />
     </TvListArea>
   </TvHome>

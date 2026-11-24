@@ -555,6 +555,18 @@ function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', up
 // keeps its surface3 under the finger. `menu` stands the long press's F18 menu over the row.
 const BUTTON_SLOT = { width: 'var(--icon-btn)', height: 'var(--icon-btn)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
 
+// Whether the list holds the D-pad (B-0565): a row, its ★ or its ping, or a row's open menu. TvListArea sets it for the
+// rows under it. On the TV the ping stands at the row's right end, in every state, and the row's two buttons before it,
+// ★ then ping, so the pings make one column at the list's edge, under Auto's and the head's Ping all, whether the list
+// holds the D-pad or not, and nothing ever stands empty at that edge. While the list holds the D-pad every row keeps
+// the slots of both buttons, so the ★ marks stand in one column as the D-pad walks the rows and the focused row fills
+// its two. While it does not (the D-pad on the mascot, the navigation, the shelf, the head, Auto or a country), the ping
+// button's slot goes and the ★'s alone stays, the filled ★ of a favourite in it; the names take the width. The change
+// runs once, as the D-pad enters or leaves the servers, with the countries column's fold and on its curve (200ms;
+// reduced motion jumps): one reflow of the list, never a row at a time, and the pings do not move in it. The tablet
+// (touch) keeps the ping before its buttons, which always stand there, so it has no empty slot to close.
+const TvListHeld = React.createContext(false);
+
 const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };
 
 // On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Share,
@@ -565,6 +577,7 @@ const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed:
 function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density }) {
   const d = useDensity(density);
   const live = focus != null || d.touch;
+  const held = React.useContext(TvListHeld) || live;
   const quiet = d.touch ? 'var(--muted-fg)' : undefined;
   const look = d.touch
     ? { background: selected ? SELECTED_ROW : TOUCH_ROW_LOOK[state] }
@@ -584,27 +597,30 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
       )}
     </span>
   );
+  const pingSlot = pending || (pinging && !held) ? <span style={{ minWidth: 40, display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}><Loader bars={3} /></span> : <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />;
+  const buttons = (
+    <span style={{ display: 'flex', gap: d.buttonGap, flexShrink: 0 }}>
+      {live ? (
+        <>
+          <IconBtnToggle on={favourite} state={focus === 'star' ? 'focus' : 'calm'} lit={!d.touch} />
+          <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
+        </>
+      ) : (
+        <>
+          <span style={BUTTON_SLOT}>{favourite && <Icon name="star" size={16} />}</span>
+          {held && <span style={BUTTON_SLOT}>{pinging && <Loader bars={3} />}</span>}
+        </>
+      )}
+    </span>
+  );
   return (
-    <div style={{ position: 'relative', height: LIST_ROW_TALL, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
+    <div style={{ position: 'relative', height: LIST_ROW_TALL, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <Flag code={flag} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {run ? <TvMarquee text={name} run={run} mark={mark} /> : <span style={ROW_TEXT}>{name}</span>}
         {sub}
       </div>
-      {pending ? <Loader bars={3} /> : <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />}
-      <span style={{ display: 'flex', gap: d.buttonGap, flexShrink: 0 }}>
-        {live ? (
-          <>
-            <IconBtnToggle on={favourite} state={focus === 'star' ? 'focus' : 'calm'} lit={!d.touch} />
-            <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
-          </>
-        ) : (
-          <>
-            <span style={BUTTON_SLOT}>{favourite && <Icon name="star" size={16} />}</span>
-            <span style={BUTTON_SLOT}>{pinging && <Loader bars={3} />}</span>
-          </>
-        )}
-      </span>
+      {d.touch ? <>{pingSlot}{buttons}</> : <>{buttons}{pingSlot}</>}
       {menu}
     </div>
   );
@@ -739,14 +755,15 @@ const TV_SHARED_OWN = {
 };
 
 // Auto of the open provider, as K11's: vpn_lock in the flag's slot, «Auto» over the strategy and the pool it runs
-// across — the provider, named, so the row never reads as the Auto of the country under it — and the ping; its
-// button slots stay empty, Auto is not a favourite and is pinged with the pool. TvListArea pins it over the
-// countries and the servers both.
+// across — the provider, named, so the row never reads as the Auto of the country under it — and the ping at the
+// row's end, over the servers' pings (TvListHeld); Auto has no buttons: it is not a favourite and is pinged with the
+// pool. At touch density its button slots stay after the ping, empty, as the rows' buttons stand there. TvListArea
+// pins it over the countries and the servers both.
 function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87, focused = false, selected = false, density }) {
   const d = useDensity(density);
   const look = focused ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : { background: selected ? SELECTED_ROW : 'transparent' };
   return (
-    <div style={{ height: LIST_ROW_TALL, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
+    <div style={{ height: LIST_ROW_TALL, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="vpn_lock" size={16} />
       </span>
@@ -755,7 +772,7 @@ function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87,
         <span style={ROW_META}>{caption}</span>
       </div>
       <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />
-      <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />
+      {d.touch && <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />}
     </div>
   );
 }
@@ -857,23 +874,24 @@ function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, i
 // is on (part: row | star | ping), `selected` the choice in force (a name), `connected` the live node.
 function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, selected = null, connected = null, pending = [], pinging = null }) {
   const start = from ? countries.findIndex((c) => c.name === from) : 0;
+  const row = (c, r) => (
+    <TvServerRow
+      key={r.name}
+      flag={c.code}
+      {...r}
+      focus={focus?.row === r.name ? focus.part || 'row' : null}
+      selected={selected === r.name}
+      connected={connected === r.name}
+      pending={pending.includes(r.name)}
+      pinging={pinging === r.name}
+    />
+  );
   return (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {countries.slice(start).map((c) => (
         <React.Fragment key={c.code}>
           <TvCountryHead name={c.name} count={c.count} />
-          {c.rows.map((r) => (
-            <TvServerRow
-              key={r.name}
-              flag={c.code}
-              {...r}
-              focus={focus?.row === r.name ? focus.part || 'row' : null}
-              selected={selected === r.name}
-              connected={connected === r.name}
-              pending={pending.includes(r.name)}
-              pinging={pinging === r.name}
-            />
-          ))}
+          {c.rows.map((r) => row(c, r))}
         </React.Fragment>
       ))}
     </div>
@@ -890,18 +908,21 @@ function MoreBelow({ height = 36 }) {
 // over its servers, pinned the same way when `auto` names its `pool`; Auto's tile pins none. The Auto row does
 // not scroll with the list: whichever country is in view, the pool of the whole provider is the first row under the
 // head, and the choice in force stays in sight when it is Auto. `auto` { focused, selected, pool, ping } draws it;
-// `collapsed` folds the countries to their flags while the D-pad is in the servers.
-function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, children }) {
+// `collapsed` folds the countries to their flags while the D-pad is in the servers. `held` is the D-pad in the servers
+// of a list with no countries column (TvListHeld); a column's list holds it exactly while it is `collapsed`.
+function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, children }) {
   const pinned = auto && (columns || auto.pool);
   return (
-    <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
-      {pinned && <TvAutoRow selected {...auto} />}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>
-        {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
-        {children}
+    <TvListHeld.Provider value={held}>
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
+        {pinned && <TvAutoRow selected {...auto} />}
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>
+          {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
+          {children}
+        </div>
+        <MoreBelow />
       </div>
-      <MoreBelow />
-    </div>
+    </TvListHeld.Provider>
   );
 }
 
@@ -1068,6 +1089,7 @@ XP.specs.K33 = () => (
           tvMainCell('Auto провайдера · закреплён, фокус', <TvAutoRow focused selected />),
           tvMainCell('страны развёрнуты · D-pad в столбце', <TvListArea countryFocus="Germany" inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
           tvMainCell('страны свёрнуты · D-pad в серверах', <TvListArea collapsed inView="Netherlands"><TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('список без фокуса · пинг у края, слот ★', <TvListArea inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
         ]}
       />
     </div>
@@ -1103,8 +1125,17 @@ XP.specs.K33 = () => (
           t: 'Голова, строка, избранное и пинг',
           items: [
             'Голова открытой плитки — две строки. Первая: имя в title и справа «Update» и «Ping all», F1 secondary с подписью. Вторая — подписка одной строкой, факты слотами через 24 без разделителей: шкала K4 с цифрами, «Expires: …», «Updated at …». Она не переносится: что не влезло — уходит с конца. У Auto — «Update all», у Favourites — только «Ping all».',
-            'Строка сервера — строка K11 48: флаг, имя над протоколом K8, пинг и две F1 ghost icon-btn — ★ избранное и pulse — пинг этого сервера (B-0471, B-0472). В покое их слоты пусты, только у избранного стоит ★ fg; строка под D-pad показывает обе кнопки в fg. Значок ★ и есть состояние: не избранный — контурная star_outline, избранный — залитая star; цвет его не несёт. → со строки — на ★, ещё → — на пинг; OK на строке выбирает сервер (при поднятом туннеле — переподключает), OK на ★ — в избранное и обратно, сразу, без тоста; OK на пинге — лоадер в кнопке, число в слоте пинга обновится.',
+            'Строка сервера — строка K11 48: флаг, имя над протоколом K8, две F1 ghost icon-btn — ★ избранное и pulse — пинг этого сервера (B-0471, B-0472) — и пинг в конце строки, у правого края списка (B-0565, правило «Список без фокуса»). В покое их слоты пусты, только у избранного стоит ★ fg; строка под D-pad показывает обе кнопки в fg. Значок ★ и есть состояние: не избранный — контурная star_outline, избранный — залитая star; цвет его не несёт. → со строки — на ★, ещё → — на пинг; OK на строке выбирает сервер (при поднятом туннеле — переподключает), OK на ★ — в избранное и обратно, сразу, без тоста; OK на пинге — лоадер в кнопке, число в слоте пинга обновится.',
             'Контур и заливка, а не цвет: с трёх метров «тот же star в muted-fg» не отличить от неактивной кнопки, а контур против заливки читается и без цвета (решение человека; глиф star_outline в шрифте рядом со star). OK на ★ меняет контур на заливку и обратно, сразу.',
+          ],
+        },
+        {
+          t: 'Список без фокуса (B-0565; ревью человека 2026-11-24)',
+          items: [
+            'Было: когда D-pad уходил из серверов (на маскота, навигацию, полку, голову, Auto или страну), столбец стран разворачивался и строки сужались слева, а справа у каждой строки стояли пустые слоты двух кнопок, ★ и пинга, — 72 пустых у края списка, под Auto и Ping all, читалось как дыра, будто список обрезан (человек: «в списке серверов видна дыра с правого края»).',
+            'Выбрано: на TV пинг стоит в конце строки, у правого края, в любом состоянии, а кнопки ★ и пинг — перед ним; пинги строк, пинг Auto и правый край Ping all в голове — одна линия, и у края никогда ничего не пустует. Пока список держит D-pad (строка, её ★ или пинг, открытое меню строки), у каждой строки оба слота кнопок: ★ стоят одной колонкой, пока D-pad идёт по строкам, у строки в фокусе обе кнопки. Пока не держит — слот кнопки пинга уходит, остаётся слот ★ (залитая ★ у избранного), ширину берут имена (TV73, TV74).',
+            'Перестройка одна на весь список, вместе со сворачиванием столбца стран и на его кривой (200ms; при reduced motion — скачком), и пинги в ней не двигаются: движется только левая часть строки и ★ избранного, на ширину слота. Столбец стран, как и был, развёрнут без фокуса в серверах — страны в покое читаются по именам. Планшет (K36) не меняется: его кнопки стоят всегда, пустого слота нет, и пинг остаётся перед ними.',
+            'Отвергнуто: прежний порядок «пинг, ★, кнопка пинга» с одним слотом ★ в покое — у не-избранных строк у края всё равно пусто 36, та же дыра, только меньше; кнопки только у строки в фокусе, без слотов у остальных — пинг строки в фокусе прыгал бы на ширину кнопок при каждом шаге D-pad; столбец стран не разворачивать, когда фокус уходит, — дыру справа это не закрывает, а страны в покое теряют имена; порядок «★, пинг, кнопка пинга» — кнопка пинга оторвана от числа, которое обновляет.',
           ],
         },
         {
