@@ -49,6 +49,26 @@ void main() {
   setUp(() => db = AppDatabase.inMemory());
   tearDown(() => db.close());
 
+  test('a link that opens after the step was left is closed', () async {
+    final opening = Completer<Result<SendingLink, LinkFailure>>();
+    final link = FakeSendingLink();
+    final flow = SendToTvFlow(
+      open:
+          ({required address, required port, required code}) => opening.future,
+    );
+    flow.form.address.text = '192.168.1.24:41873';
+    flow.form.code.text = 'K7Q-M2X';
+    final connecting = flow.connect();
+
+    await flow.leave();
+    opening.complete(Ok(link));
+    await connecting;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(link.closed, isTrue);
+    flow.dispose();
+  });
+
   Future<void> seed() => seedSubscription(
     db,
     id: 2,

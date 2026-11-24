@@ -433,6 +433,24 @@ void main() {
         expect(link.closed, isTrue);
       });
 
+      testWidgets('closing the form leaves no controller used after disposal', (
+        tester,
+      ) async {
+        await open(tester, FakeTvPayload());
+        await typeAddressAndCode(tester);
+
+        unawaited(
+          tester.state<NavigatorState>(find.byType(Navigator).first).maybePop(),
+        );
+        // Frames while the sheet or the drawer still animates out.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(TextField), findsNothing);
+      });
+
       testWidgets('a link that fails while the TV sends returns to the form', (
         tester,
       ) async {
@@ -450,6 +468,27 @@ void main() {
       });
     });
   }
+
+  test('a link that opens after the flow was left is closed', () async {
+    final opening = Completer<Result<ReceivingLink, LinkFailure>>();
+    final link = FakeReceivingLink();
+    final flow = ReceiveFromTvFlow(
+      open:
+          ({required address, required port, required code}) => opening.future,
+    );
+    flow.form.address.text = '192.168.1.24:41873';
+    flow.form.code.text = 'K7Q-M2X';
+    final connecting = flow.connect();
+
+    await flow.leave();
+    opening.complete(Ok(link));
+    await connecting;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(link.closed, isTrue);
+    expect(link.received, 0);
+    flow.dispose();
+  });
 
   group('the failure a link ends with', () {
     Future<LinkFormFailure?> endedBy(

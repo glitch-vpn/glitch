@@ -32,15 +32,22 @@ Future<void> showReceiveFromTv(BuildContext context) async {
   final flow = ReceiveFromTvFlow(open: container.read(tvPayloadOpenerProvider));
   final mode = context.shellMode;
 
+  // The form's fields stay on screen while the container animates out, so the
+  // flow goes when the route has finished leaving.
+  Future<void>? gone;
   try {
     await showGlitchPanel<void>(
       context,
       mode: mode,
       rebuildOn: flow,
-      builder: (panelContext) => receiveFromTvContent(panelContext, flow, mode),
+      builder: (panelContext) {
+        gone ??= ModalRoute.of(panelContext)?.completed;
+        return receiveFromTvContent(panelContext, flow, mode);
+      },
     );
   } finally {
-    flow.dispose();
+    unawaited(flow.leave());
+    unawaited((gone ?? Future<void>.value()).whenComplete(flow.dispose));
   }
 }
 

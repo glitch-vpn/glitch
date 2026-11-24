@@ -47,8 +47,12 @@ class ReceiveFromTvFlow extends ChangeNotifier {
 
   Future<void> connect() async {
     final opened = await form.connect();
-    if (opened == null || _left) return;
+    if (opened == null) return;
     final link = opened.link;
+    if (_left) {
+      unawaited(link.close());
+      return;
+    }
     _link = link;
     _peerName = opened.peerName;
     _phase = ReceiveFromTvPhase.receiving;
