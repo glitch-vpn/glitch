@@ -70,15 +70,11 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   final moment = now ?? DateTime.now();
   final title = context.t.serverSelection.chooseProvider;
 
-  // The form's fields stay on screen while the container animates out, so a
-  // Send to TV step goes when the route has finished leaving.
-  Future<void>? gone;
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
     rebuildOn: Listenable.merge([chosen, sharing, detailed, sendingToTv]),
     builder: (panelContext) {
-      gone ??= ModalRoute.of(panelContext)?.completed;
       final group = chosen.value;
       Future<void> refresh() => refreshEverySubscription(
         panelContext,
@@ -144,12 +140,13 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                 ),
       );
     },
-  ).whenComplete(() {
-    chosen.dispose();
-    sharing.dispose();
-    detailed.dispose();
-    unawaited((gone ?? Future<void>.value()).whenComplete(sendingToTv.dispose));
-  });
+    onGone: () {
+      chosen.dispose();
+      sharing.dispose();
+      detailed.dispose();
+      sendingToTv.dispose();
+    },
+  );
 }
 
 /// The Send to TV step the panel shows in place of its list, opened from a

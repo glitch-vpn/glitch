@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -129,15 +130,35 @@ typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
 /// A panel whose title, body or footer follow state of the caller's own, such as
 /// a stepper, passes it as [rebuildOn]: the builder runs again whenever it
 /// notifies.
+///
+/// A panel's content stays on screen while the route animates out, so what it
+/// holds goes in two steps. [onClosed] runs when the panel closes, or at once
+/// when it never opened: it ends what must not outlast the close, such as an
+/// open link. [onGone] runs after [onClosed], once the route has finished
+/// leaving: it frees what the content was still drawing.
 Future<T?> showGlitchPanel<T>(
   BuildContext context, {
   required ShellMode mode,
   required GlitchPanelBuilder builder,
   Listenable? rebuildOn,
+  VoidCallback? onClosed,
+  VoidCallback? onGone,
 }) =>
     mode.isDesktop
-        ? showGlitchDrawer<T>(context, builder: builder, rebuildOn: rebuildOn)
-        : showGlitchSheet<T>(context, builder: builder, rebuildOn: rebuildOn);
+        ? showGlitchDrawer<T>(
+          context,
+          builder: builder,
+          rebuildOn: rebuildOn,
+          onClosed: onClosed,
+          onGone: onGone,
+        )
+        : showGlitchSheet<T>(
+          context,
+          builder: builder,
+          rebuildOn: rebuildOn,
+          onClosed: onClosed,
+          onGone: onGone,
+        );
 
 /// F6. A phone's sheet has no ×: it closes by swipe, back or the scrim.
 Future<T?> showGlitchSheet<T>(
@@ -145,6 +166,8 @@ Future<T?> showGlitchSheet<T>(
   required GlitchPanelBuilder builder,
   bool showClose = false,
   Listenable? rebuildOn,
+  VoidCallback? onClosed,
+  VoidCallback? onGone,
 }) => _pushPanel(
   context,
   _SheetRoute<T>(
@@ -153,6 +176,8 @@ Future<T?> showGlitchSheet<T>(
     showClose: showClose,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
   ),
+  onClosed: onClosed,
+  onGone: onGone,
 );
 
 /// F12.
@@ -160,6 +185,8 @@ Future<T?> showGlitchDrawer<T>(
   BuildContext context, {
   required GlitchPanelBuilder builder,
   Listenable? rebuildOn,
+  VoidCallback? onClosed,
+  VoidCallback? onGone,
 }) => _pushPanel(
   context,
   _DrawerRoute<T>(
@@ -168,6 +195,8 @@ Future<T?> showGlitchDrawer<T>(
     reducedMotion: MediaQuery.disableAnimationsOf(context),
     regions: ContainerRegions.maybeOf(context),
   ),
+  onClosed: onClosed,
+  onGone: onGone,
 );
 
 /// F13: resolves true when the verb was chosen, false for Cancel, Esc and back.
@@ -206,8 +235,14 @@ Future<bool> showGlitchDialog(
 
 /// One sheet or drawer at a time: opening one while another is up asks the
 /// first to close, through its own guard, and goes ahead only when it does.
-/// Resolves null when the first one stays.
-Future<T?> _pushPanel<T>(BuildContext context, _PanelRoute<T> route) async {
+/// Resolves null when the first one stays, after [onClosed] and [onGone] have
+/// run for a panel that never opened.
+Future<T?> _pushPanel<T>(
+  BuildContext context,
+  _PanelRoute<T> route, {
+  VoidCallback? onClosed,
+  VoidCallback? onGone,
+}) async {
   final navigator = Navigator.of(context);
   Route<dynamic>? top;
   navigator.popUntil((candidate) {
@@ -219,9 +254,17 @@ Future<T?> _pushPanel<T>(BuildContext context, _PanelRoute<T> route) async {
     // `maybePop` answers true for a close a `PopScope` took over, so the route
     // having left is what says whether it went.
     await navigator.maybePop();
-    if (open.isActive) return null;
+    if (open.isActive) {
+      onClosed?.call();
+      onGone?.call();
+      return null;
+    }
   }
-  return navigator.push<T>(route);
+  final closed = navigator.push<T>(route).whenComplete(() => onClosed?.call());
+  if (onGone != null) {
+    unawaited(Future.wait<T?>([closed, route.completed]).whenComplete(onGone));
+  }
+  return closed;
 }
 
 /// Closes the panel [panelContext] belongs to, unless it is already on its way

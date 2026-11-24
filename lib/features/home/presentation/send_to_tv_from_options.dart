@@ -42,27 +42,19 @@ Future<void> showSendToTv(BuildContext context, SendChoice choice) async {
   final options = newSendToTvFromOptions(context, choice);
   final mode = context.shellMode;
 
-  // The form's fields stay on screen while the container animates out, so the
-  // step goes when the route has finished leaving.
-  Future<void>? gone;
-  try {
-    await showGlitchPanel<void>(
-      context,
-      mode: mode,
-      rebuildOn: options,
-      builder: (panelContext) {
-        gone ??= ModalRoute.of(panelContext)?.completed;
-        return sendToTvFromOptionsContent(
+  await showGlitchPanel<void>(
+    context,
+    mode: mode,
+    rebuildOn: options,
+    builder:
+        (panelContext) => sendToTvFromOptionsContent(
           panelContext,
           options,
           onClose: () => closeGlitchPanel(panelContext),
-        );
-      },
-    );
-  } finally {
-    unawaited(options.leave());
-    unawaited((gone ?? Future<void>.value()).whenComplete(options.dispose));
-  }
+        ),
+    onClosed: () => unawaited(options.leave()),
+    onGone: options.dispose,
+  );
 }
 
 /// K38's Send to TV for the config in [options]: the form, the TV it will go to and what

@@ -206,6 +206,60 @@ void main() {
     }
   });
 
+  group('a panel that frees what its content holds', () {
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      testWidgets('closes at the pop and is gone after the exit on '
+          '${mode.name}', (tester) async {
+        final events = <String>[];
+        await _pumpHome(tester, mode: mode);
+        await _open(
+          tester,
+          () => showGlitchPanel<void>(
+            _homeContext(tester),
+            mode: mode,
+            builder: _content,
+            onClosed: () => events.add('closed'),
+            onGone: () => events.add('gone'),
+          ),
+        );
+        expect(events, isEmpty);
+
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.text(_bodyText), findsOneWidget);
+        expect(events, ['closed']);
+
+        await tester.pumpAndSettle();
+
+        expect(find.text(_bodyText), findsNothing);
+        expect(events, ['closed', 'gone']);
+      });
+    }
+
+    testWidgets('both run at once, closed first, when a held panel stays', (
+      tester,
+    ) async {
+      final events = <String>[];
+      await _pumpHome(tester);
+      await _openSheet(tester, builder: _guardedContent);
+
+      final shown = showGlitchPanel<Object>(
+        _homeContext(tester),
+        mode: ShellMode.mobile,
+        builder: _content,
+        onClosed: () => events.add('closed'),
+        onGone: () => events.add('gone'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(await shown, isNull);
+      expect(events, ['closed', 'gone']);
+      expect(find.text(_bodyText), findsOneWidget);
+    });
+  });
+
   group('sheet', () {
     testWidgets('fades the last 36 of the content, not of the ring room', (
       tester,

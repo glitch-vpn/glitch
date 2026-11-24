@@ -26,23 +26,14 @@ Future<void> showQrScanner(BuildContext context, WidgetRef ref) async {
   );
   unawaited(flow.start());
 
-  // The camera's view stays on screen while the sheet animates out, so the
-  // flow goes when the route has finished leaving.
-  Future<void>? gone;
-  try {
-    await showGlitchPanel<void>(
-      context,
-      mode: mode,
-      rebuildOn: flow,
-      builder: (panelContext) {
-        gone ??= ModalRoute.of(panelContext)?.completed;
-        return qrScanContent(panelContext, flow);
-      },
-    );
-  } finally {
+  await showGlitchPanel<void>(
+    context,
+    mode: mode,
+    rebuildOn: flow,
+    builder: (panelContext) => qrScanContent(panelContext, flow),
     // A TV link still opening ends now, not when the sheet is gone: a link
     // landing while the sheet animates out must not open a screen.
-    flow.cancel();
-    unawaited((gone ?? Future<void>.value()).whenComplete(flow.dispose));
-  }
+    onClosed: flow.cancel,
+    onGone: flow.dispose,
+  );
 }

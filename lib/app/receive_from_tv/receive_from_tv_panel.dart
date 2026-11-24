@@ -63,28 +63,22 @@ Future<void> showReceiveFromTv(
   open.flow = receiving;
   if (flow == null && invitation != null) receiving.fillFromLink(invitation);
 
-  // The form's fields stay on screen while the container animates out, so the
-  // flow goes when the route has finished leaving.
-  Future<void>? gone;
-  try {
-    await showGlitchPanel<void>(
-      context,
-      mode: mode,
-      rebuildOn: receiving,
-      builder: (panelContext) {
-        gone ??= ModalRoute.of(panelContext)?.completed;
-        return receiveFromTvContent(
+  await showGlitchPanel<void>(
+    context,
+    mode: mode,
+    rebuildOn: receiving,
+    builder:
+        (panelContext) => receiveFromTvContent(
           panelContext,
           receiving,
           mode,
-        ).withInputHeld(receiving.inputHeld);
-      },
-    );
-  } finally {
-    if (identical(open.flow, receiving)) open.flow = null;
-    unawaited(receiving.leave());
-    unawaited((gone ?? Future<void>.value()).whenComplete(receiving.dispose));
-  }
+        ).withInputHeld(receiving.inputHeld),
+    onClosed: () {
+      if (identical(open.flow, receiving)) open.flow = null;
+      unawaited(receiving.leave());
+    },
+    onGone: receiving.dispose,
+  );
 }
 
 @visibleForTesting
