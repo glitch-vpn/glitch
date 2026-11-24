@@ -11,6 +11,8 @@ const sendSimple = (props) => <SimpleServerHome drawer={<SendToTv {...props} />}
 const sendPhone = (props, state = 'disconnected') => <MobileServerHome state={state} sheet={<SendToTv container="sheet" {...props} />} />;
 // The «Scan QR code» sheet after it read a TV's code, over the home it was opened from by the top bar's QR.
 const scanPhone = (inCamera) => <MobileServerHome sheet={<QrScanSheet>{inCamera}</QrScanSheet>} />;
+// Nothing typed yet: the focus in Address, Connect disabled until both fields hold a value.
+const EMPTY_FORM = { address: '', code: '', focus: 'address' };
 
 Object.assign(XP.screens, {
   AS21: () => sendSimple({ step: 'form', form: { focus: 'code' } }),
@@ -22,9 +24,9 @@ Object.assign(XP.screens, {
 
   AP16: () => <AdvancedServerHome groups={TABLE_GROUPS} drawer={<SendToTv step="choose" selected="router" />} />,
 
-  AM24: () => sendPhone({ step: 'scan' }),
-  // The camera read TV29's code: that TV sends, so it is for Receive from TV.
-  AM30: () => sendPhone({ step: 'scan', refused: 'Receive from TV' }),
+  AM24: () => sendPhone({ step: 'form', form: EMPTY_FORM, connect: 'disabled' }),
+  // «Scan QR code» on AM24 opened the sheet a step deeper; with the camera off, ← goes back to the fields.
+  AM34: () => <MobileServerHome sheet={<QrScanSheet back camera="denied" />} />,
   AM25: () => sendPhone({ step: 'choose', selected: 'router' }),
   AM31: () => sendPhone({ step: 'choose', selected: 'router', tv: NAMELESS_TV }),
   AM26: () => sendPhone({ step: 'sent', what: 'Home router' }),
@@ -53,9 +55,7 @@ Object.assign(XP.screens, {
 
   DP4: () => <DesktopReceive advanced step="logs" />,
 
-  DM6: () => <PhoneReceive step="scan" />,
-  // The camera read TV19's code: that TV receives, so it is for Send to TV.
-  DM10: () => <PhoneReceive step="scan" refused="Send to TV" />,
+  DM6: () => <PhoneReceive step="form" form={EMPTY_FORM} connect="disabled" />,
   DM7: () => <PhoneReceive step="receiving" />,
   DM11: () => <PhoneReceive step="receiving" tv={NAMELESS_TV} />,
   DM8: () => <PhoneReceive step="report" />,
