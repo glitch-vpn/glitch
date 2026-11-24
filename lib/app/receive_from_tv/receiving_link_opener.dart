@@ -7,14 +7,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/net/device_link/link_client.dart';
 import '../../data/net/device_link/link_name.dart';
 
-part 'tv_payload_opener.g.dart';
+part 'receiving_link_opener.g.dart';
 
 /// Opens the link to a TV that sends, naming this device to it. It is the seam
 /// a test overrides, since opening a link connects a socket.
-typedef TvPayloadOpener = ReceivingLinkOpener;
-
 @Riverpod(keepAlive: true)
-TvPayloadOpener tvPayloadOpener(Ref ref) =>
+ReceivingLinkOpener receivingLinkOpener(Ref ref) =>
     ({required address, required port, required code}) async =>
         openLinkToReceive(
           address: address,

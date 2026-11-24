@@ -28,6 +28,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 
 import '../../support/fake_sending_link.dart';
+import '../../support/fake_link_opener.dart';
 import '../../support/fixtures.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
@@ -37,9 +38,9 @@ final _labels = AppLocale.en.translations.deviceLink;
 const _icons = AppIcons();
 
 const _subscriptionAddress = 'https://spellbox.io/sub/8f3ac91e2b7d';
-const _tvName = FakeSendingLink.defaultPeerName;
+const _tvName = defaultPeerName;
 
-AddConfigFlow _flow(FakeConfigSender sender) =>
+AddConfigFlow _flow(FakeLinkOpener<SendingLink> sender) =>
     stubFlow(openSender: sender.opener);
 
 void main() {
@@ -146,7 +147,7 @@ void main() {
       null;
 
   testWidgets('the link shows only while the field is empty', (tester) async {
-    await open(tester, _flow(FakeConfigSender()));
+    await open(tester, _flow(FakeLinkOpener.sending()));
     expect(find.text(_labels.sendToTv), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), _subscriptionAddress);
@@ -163,7 +164,7 @@ void main() {
       testWidgets('step 1 fits with the link (${locale.name}, $scale)', (
         tester,
       ) async {
-        final flow = _flow(FakeConfigSender());
+        final flow = _flow(FakeLinkOpener.sending());
         await seed();
         final host = await pumpPanelHost(
           tester,
@@ -195,7 +196,7 @@ void main() {
       required LinkFormField field,
       required String message,
     }) async {
-      final sender = FakeConfigSender(answer);
+      final sender = FakeLinkOpener.sending(answer);
       await openForm(tester, _flow(sender));
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -265,7 +266,7 @@ void main() {
     ) async {
       await openForm(
         tester,
-        _flow(FakeConfigSender(const Err(LinkWrongCode(triesLeft: 2)))),
+        _flow(FakeLinkOpener.sending(const Err(LinkWrongCode(triesLeft: 2)))),
       );
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -286,7 +287,7 @@ void main() {
     testWidgets('editing the field clears its message', (tester) async {
       await openForm(
         tester,
-        _flow(FakeConfigSender(const Err(LinkWrongCode(triesLeft: 1)))),
+        _flow(FakeLinkOpener.sending(const Err(LinkWrongCode(triesLeft: 1)))),
       );
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -299,7 +300,7 @@ void main() {
   });
 
   testWidgets('Connect waits for an address that reads', (tester) async {
-    final sender = FakeConfigSender();
+    final sender = FakeLinkOpener.sending();
     await openForm(tester, _flow(sender));
 
     await typeAddressAndCode(tester, address: '192.168.1.24');
@@ -314,7 +315,7 @@ void main() {
   testWidgets('Connect opens the link with the typed address and the code', (
     tester,
   ) async {
-    final sender = FakeConfigSender();
+    final sender = FakeLinkOpener.sending();
     await openForm(tester, _flow(sender));
     expect(enabled(tester, _labels.connect), isFalse);
 
@@ -331,7 +332,7 @@ void main() {
   group('the choice', () {
     Future<FakeSendingLink> reachChoice(WidgetTester tester) async {
       final tv = FakeSendingLink();
-      await openForm(tester, _flow(FakeConfigSender(Ok(tv))));
+      await openForm(tester, _flow(FakeLinkOpener.sending(Ok(tv))));
       await typeAddressAndCode(tester);
       await connect(tester);
       return tv;
@@ -427,7 +428,7 @@ void main() {
 
     testWidgets('a config whose row went is no longer chosen', (tester) async {
       final tv = FakeSendingLink();
-      final flow = _flow(FakeConfigSender(Ok(tv)));
+      final flow = _flow(FakeLinkOpener.sending(Ok(tv)));
       await openForm(tester, flow);
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -445,7 +446,7 @@ void main() {
       tester,
     ) async {
       final tv = FakeSendingLink(sendResult: const Err(LinkPayloadTooLarge()));
-      await openForm(tester, _flow(FakeConfigSender(Ok(tv))));
+      await openForm(tester, _flow(FakeLinkOpener.sending(Ok(tv))));
       await typeAddressAndCode(tester);
       await connect(tester);
       await tester.tap(find.text('Home router'));
@@ -461,7 +462,7 @@ void main() {
 
   testWidgets('going back to step 1 closes the connection', (tester) async {
     final tv = FakeSendingLink();
-    await openForm(tester, _flow(FakeConfigSender(Ok(tv))));
+    await openForm(tester, _flow(FakeLinkOpener.sending(Ok(tv))));
     await typeAddressAndCode(tester);
     await connect(tester);
     expect(tv.closed, isFalse);
@@ -477,7 +478,7 @@ void main() {
     testWidgets(
       'going back with a field focused returns to step 1 (${mode.name})',
       (tester) async {
-        final flow = _flow(FakeConfigSender());
+        final flow = _flow(FakeLinkOpener.sending());
         await open(tester, flow, mode: mode);
         await tester.tap(find.text(_labels.sendToTv));
         await tester.pumpAndSettle();
@@ -522,7 +523,7 @@ void main() {
   testWidgets('a link from outside does not interrupt the step', (
     tester,
   ) async {
-    final flow = _flow(FakeConfigSender());
+    final flow = _flow(FakeLinkOpener.sending());
     await openForm(tester, flow);
     flow.confirmIncoming(
       const IncomingSubscription(
@@ -537,7 +538,7 @@ void main() {
 
   testWidgets('closing the container closes the connection', (tester) async {
     final tv = FakeSendingLink();
-    final flow = _flow(FakeConfigSender(Ok(tv)));
+    final flow = _flow(FakeLinkOpener.sending(Ok(tv)));
     await openForm(tester, flow);
     await typeAddressAndCode(tester);
     await connect(tester);
@@ -552,7 +553,7 @@ void main() {
     final tv = FakeSendingLink();
     await open(
       tester,
-      _flow(FakeConfigSender(Ok(tv))),
+      _flow(FakeLinkOpener.sending(Ok(tv))),
       mode: ShellMode.desktopSimple,
     );
     await tester.tap(find.text(_labels.sendToTv));

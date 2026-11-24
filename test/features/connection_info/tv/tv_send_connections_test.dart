@@ -153,7 +153,7 @@ void main() {
 
       await pressKeys(tester, [_select]);
       final envelope = sentEnvelope(await sender.peerAsks('Pixel 8'));
-      expect(envelope.kind, LinkPayloadKind.connections);
+      expect(envelope.kind, LinkDocumentKind.connections);
       final sent = utf8.decode(envelope.body);
 
       expect(sender.asked, 1);

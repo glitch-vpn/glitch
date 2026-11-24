@@ -79,6 +79,7 @@ areas:
       - test/features/home/send_to_tv_test.dart
       - test/golden/send_to_tv_golden_test.dart
       - test/golden/goldens/send_to_tv_*
+      - test/support/fake_link_opener.dart
       - test/support/fake_qr_scanner.dart
       - test/support/fake_sending_link.dart
       - test/support/scan_flow.dart
@@ -625,11 +626,12 @@ areas:
     paths:
       - lib/app/receive_from_tv/**
       - test/app/receive_from_tv_test.dart
+      - test/support/fake_link_opener.dart
       - test/support/fake_receiving_link.dart
       - test/golden/receive_from_tv_golden_test.dart
       - test/golden/goldens/receive_from_tv_*
     tests:
-      - flutter test test/app/receive_from_tv_test.dart test/features/settings/about_tab_test.dart test/data/vpn/received_payload_test.dart
+      - flutter test test/app/receive_from_tv_test.dart test/features/settings/about_tab_test.dart test/data/vpn/received_document_test.dart
       - flutter test test/golden/receive_from_tv_golden_test.dart
     checks: []
     checklists: []

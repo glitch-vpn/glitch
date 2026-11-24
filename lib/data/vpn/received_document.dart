@@ -22,11 +22,11 @@ import 'vpn_service.dart';
 
 /// What a TV sent, read: the report it ran, or the text of its logs or of its
 /// connections, which are what its own Share would hand a system.
-sealed class ReceivedPayload {
-  const ReceivedPayload();
+sealed class ReceivedDocument {
+  const ReceivedDocument();
 }
 
-final class ReceivedReport extends ReceivedPayload {
+final class ReceivedReport extends ReceivedDocument {
   const ReceivedReport({required this.report, required this.run});
 
   /// Rebuilt from the fields that were read, so it holds nothing the TV added.
@@ -34,7 +34,7 @@ final class ReceivedReport extends ReceivedPayload {
   final DiagnosticsProgress run;
 }
 
-final class ReceivedLogs extends ReceivedPayload {
+final class ReceivedLogs extends ReceivedDocument {
   const ReceivedLogs(this.text);
 
   /// The TV's text with each unsafe character spelled out: shown, copied and
@@ -42,7 +42,7 @@ final class ReceivedLogs extends ReceivedPayload {
   final String text;
 }
 
-final class ReceivedConnections extends ReceivedPayload {
+final class ReceivedConnections extends ReceivedDocument {
   const ReceivedConnections(this.text);
 
   /// As [ReceivedLogs.text].
@@ -68,7 +68,7 @@ const _maximumLogMessage = 4096;
 /// that are not what a TV sends: no kind in the envelope, a body that is not
 /// UTF-8 or not the kind's, or one over what a TV can make. Nothing of it is
 /// trusted until it has been read whole.
-Future<ReceivedPayload?> readReceivedBytes(Uint8List bytes) async {
+Future<ReceivedDocument?> readReceivedBytes(Uint8List bytes) async {
   final envelope = readLinkEnvelope(bytes);
   if (envelope == null) return null;
   final String text;
@@ -78,7 +78,7 @@ Future<ReceivedPayload?> readReceivedBytes(Uint8List bytes) async {
     return null;
   }
   final kind = envelope.kind;
-  return parseOnWorker<ReceivedPayload?>(
+  return parseOnWorker<ReceivedDocument?>(
     text,
     (text) => readReceivedText(kind, text),
   );
@@ -90,15 +90,15 @@ Future<ReceivedPayload?> readReceivedBytes(Uint8List bytes) async {
 /// Logs and connections are shown as text, never read as lines: a message may
 /// hold a line break, a control character or an empty field. They are bounded
 /// by what the TV keeps, counted in lines.
-ReceivedPayload? readReceivedText(LinkPayloadKind kind, String text) {
+ReceivedDocument? readReceivedText(LinkDocumentKind kind, String text) {
   if (text.isEmpty) return null;
   return switch (kind) {
-    LinkPayloadKind.report => _readReport(text),
-    LinkPayloadKind.logs =>
+    LinkDocumentKind.report => _readReport(text),
+    LinkDocumentKind.logs =>
       _lineCount(text) > VpnService.logCapacity
           ? null
           : ReceivedLogs(spellUnsafeCharacters(text)),
-    LinkPayloadKind.connections =>
+    LinkDocumentKind.connections =>
       _lineCount(text) > inspectorCapacity
           ? null
           : ReceivedConnections(spellUnsafeCharacters(text)),
@@ -107,7 +107,7 @@ ReceivedPayload? readReceivedText(LinkPayloadKind kind, String text) {
 
 int _lineCount(String text) => '\n'.allMatches(text).length + 1;
 
-ReceivedPayload? _readReport(String text) {
+ReceivedDocument? _readReport(String text) {
   final Object? decoded;
   try {
     decoded = jsonDecode(text);

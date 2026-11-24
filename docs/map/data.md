@@ -673,7 +673,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   | a listener that receives (the TV, a config in) | `ListeningLinkOpener<LinkReceived>`, as `ConfigReceiverOpener` | `configReceiverOpenerProvider` (finds the LAN address and the device's name) | `FakeConfigReceiver` |
   | a listener that sends (the TV, a report, logs or rows out) | `SendingListenerOpener` (`link_listener.dart`) | `sendingListenerOpenerProvider` (`core/ui/sending_listener_opener.dart`) | `FakeSendingListener` |
   | a connection that sends (the phone or desktop, a config out) | `SendingLinkOpener`, as `ConfigSenderOpener` | `configSenderOpenerProvider` | `FakeConfigSender` |
-  | a connection that receives (the phone or desktop, from a TV) | `ReceivingLinkOpener`, as `TvPayloadOpener` | `tvPayloadOpenerProvider` | `FakeTvPayload` |
+  | a connection that receives (the phone or desktop, from a TV) | `ReceivingLinkOpener`, as `ReceivingLinkOpener` | `receivingLinkOpenerProvider` | `FakeTvPayload` |
 
   The listener fakes hand the screen a `FakeListeningLink`, the connection fakes a `FakeSendingLink` or
   `FakeReceivingLink`.
@@ -682,7 +682,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   report's file, the shared log text, the shared connections text. Every sender writes through
   `writeLinkEnvelope` (`pushTvLinkSend` does, for the report's Send and for `pushTvTextSend`), and the receiver
   reads through `readLinkEnvelope`: nothing is told apart by what a body looks like. `readReceivedBytes`
-  (`data/vpn/received_payload.dart`) then reads the body on a worker, strictly, and refuses what is not the kind
+  (`data/vpn/received_document.dart`) then reads the body on a worker, strictly, and refuses what is not the kind
   it says or is more than a TV can make:
   - **Logs and connections are text, never read as lines.** A message may hold a line break, a control character
     or an empty field, so the body is kept whole, with each unsafe character spelled `\uXXXX`

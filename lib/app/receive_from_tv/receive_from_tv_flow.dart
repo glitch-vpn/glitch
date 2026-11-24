@@ -10,18 +10,17 @@ import '../../core/result.dart';
 import '../../core/ui/link_form.dart';
 import '../../data/net/device_link/link_client.dart';
 import '../../data/net/device_link/link_failure.dart';
-import '../../data/vpn/received_payload.dart';
-import 'tv_payload_opener.dart';
+import '../../data/vpn/received_document.dart';
 
 enum ReceiveFromTvPhase { form, receiving, arrived }
 
 /// The state of K38's Receive from TV: the address and code, the link opened
 /// from them, the wait while the TV sends and what arrived. The link opens from
-/// the form and asks for the payload at once; whatever fails, or arrives
+/// the form and asks for the document at once; whatever fails, or arrives
 /// unreadable, returns to the form with the typed values, and leaving closes the
 /// link. Nothing of what arrived is written anywhere by this class.
 class ReceiveFromTvFlow extends ChangeNotifier {
-  ReceiveFromTvFlow({required TvPayloadOpener open})
+  ReceiveFromTvFlow({required ReceivingLinkOpener open})
     : form = LinkFormController<ReceivingLink>(open: open) {
     form.addListener(notifyListeners);
   }
@@ -32,7 +31,7 @@ class ReceiveFromTvFlow extends ChangeNotifier {
   ReceivingLink? _link;
   ReceiveFromTvPhase _phase = ReceiveFromTvPhase.form;
   String _peerName = '';
-  ReceivedPayload? _payload;
+  ReceivedDocument? _received;
   bool _handedOver = false;
   bool _left = false;
 
@@ -40,7 +39,7 @@ class ReceiveFromTvFlow extends ChangeNotifier {
   String get peerName => _peerName;
 
   /// What arrived, once [phase] is [ReceiveFromTvPhase.arrived].
-  ReceivedPayload? get payload => _payload;
+  ReceivedDocument? get received => _received;
 
   /// A report that was saved or shared: closing it then asks nothing.
   bool get handedOver => _handedOver;
@@ -58,18 +57,18 @@ class ReceiveFromTvFlow extends ChangeNotifier {
     _phase = ReceiveFromTvPhase.receiving;
     notifyListeners();
 
-    final received = await link.receive();
+    final transfer = await link.receive();
     if (_left) return;
     _link = null;
-    switch (received) {
+    switch (transfer) {
       case Ok(:final value):
-        final payload = await readReceivedBytes(value);
+        final document = await readReceivedBytes(value);
         if (_left) return;
-        if (payload == null) {
+        if (document == null) {
           _returnToForm(const UnreadablePayloadFailure());
           return;
         }
-        _payload = payload;
+        _received = document;
         _phase = ReceiveFromTvPhase.arrived;
         notifyListeners();
       case Err(:final failure):
@@ -92,7 +91,7 @@ class ReceiveFromTvFlow extends ChangeNotifier {
   Future<void> leave() async {
     _left = true;
     form.leave();
-    _payload = null;
+    _received = null;
     final link = _link;
     _link = null;
     await link?.close();

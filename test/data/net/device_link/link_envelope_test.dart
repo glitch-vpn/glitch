@@ -11,7 +11,7 @@ void main() {
   test('each kind reads back with the body as it was written', () {
     final body = Uint8List.fromList([0, 10, 255, 10, 7]);
 
-    for (final kind in LinkPayloadKind.values) {
+    for (final kind in LinkDocumentKind.values) {
       final read = readLinkEnvelope(writeLinkEnvelope(kind, body));
 
       expect(read?.kind, kind);
@@ -21,10 +21,10 @@ void main() {
 
   test('an empty body reads as an empty body', () {
     final read = readLinkEnvelope(
-      writeLinkEnvelope(LinkPayloadKind.logs, const []),
+      writeLinkEnvelope(LinkDocumentKind.logs, const []),
     );
 
-    expect(read?.kind, LinkPayloadKind.logs);
+    expect(read?.kind, LinkDocumentKind.logs);
     expect(read?.body, isEmpty);
   });
 

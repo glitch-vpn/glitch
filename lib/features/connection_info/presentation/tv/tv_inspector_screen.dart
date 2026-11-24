@@ -53,7 +53,7 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
     unawaited(
       pushTvTextSend(
         context,
-        kind: LinkPayloadKind.connections,
+        kind: LinkDocumentKind.connections,
         backLabel: context.t.inspector.title,
         item: OutgoingItem(
           icon: context.tokens.icons.inspector,

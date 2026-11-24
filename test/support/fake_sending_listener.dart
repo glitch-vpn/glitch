@@ -57,7 +57,7 @@ class FakeSendingListener {
 
 /// The body of what a sending listener put on the link, read back through the
 /// codec every sender writes with, and the kind it said.
-({LinkPayloadKind kind, Uint8List body}) sentEnvelope(Uint8List sent) {
+({LinkDocumentKind kind, Uint8List body}) sentEnvelope(Uint8List sent) {
   final envelope = readLinkEnvelope(sent);
   if (envelope == null) throw StateError('what was sent has no envelope');
   return envelope;

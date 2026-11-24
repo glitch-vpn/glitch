@@ -6,11 +6,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+
+import 'fake_link_opener.dart' show defaultPeerName;
 
 /// A link to a TV that opens no socket: a test scripts what the TV sends. With
 /// no [payload] the transfer stays unanswered until [deliver] settles it.
@@ -27,18 +28,16 @@ class FakeReceivingLink implements ReceivingLink {
   /// A TV that sends [body] as its [kind], through the codec every sender
   /// writes with.
   FakeReceivingLink.of(
-    LinkPayloadKind kind,
+    LinkDocumentKind kind,
     List<int> body, {
     String peerName = defaultPeerName,
   }) : this(peerName: peerName, payload: writeLinkEnvelope(kind, body));
 
   FakeReceivingLink.text(
-    LinkPayloadKind kind,
+    LinkDocumentKind kind,
     String text, {
     String peerName = defaultPeerName,
   }) : this.of(kind, utf8.encode(text), peerName: peerName);
-
-  static const defaultPeerName = 'Mi TV Stick';
 
   @override
   final String peerName;
@@ -62,23 +61,4 @@ class FakeReceivingLink implements ReceivingLink {
 
   @override
   Future<void> close() async => closed = true;
-}
-
-/// The links a screen asked to open, with the address, port and code each was
-/// asked for, and what opening answers: a link of its own, or the failure set.
-class FakeTvPayload {
-  FakeTvPayload([Result<ReceivingLink, LinkFailure>? answer])
-    : answer = answer ?? Ok(FakeReceivingLink());
-
-  Result<ReceivingLink, LinkFailure> answer;
-  final opened = <({String host, int port, String code})>[];
-
-  TvPayloadOpener get opener => ({
-    required address,
-    required port,
-    required code,
-  }) async {
-    opened.add((host: address.address, port: port, code: code));
-    return answer;
-  };
 }

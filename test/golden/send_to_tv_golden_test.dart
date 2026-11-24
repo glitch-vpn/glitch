@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 
 import '../support/fake_sending_link.dart';
+import '../support/fake_link_opener.dart';
 import '../support/fixtures.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
@@ -124,7 +125,9 @@ void main() {
               FakeSendingLink(hangs: state == _State.sending),
             ),
           };
-          final flow = stubFlow(openSender: FakeConfigSender(outcome).opener);
+          final flow = stubFlow(
+            openSender: FakeLinkOpener.sending(outcome).opener,
+          );
           unawaited(showAddConfigPanel(host.context, flow: flow));
           await _pumpSteps(tester);
           flow.openSendToTv();

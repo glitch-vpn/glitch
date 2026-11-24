@@ -88,7 +88,7 @@ void main() {
       final sent = await sender.peerAsks('Pixel 8');
 
       final envelope = sentEnvelope(sent);
-      expect(envelope.kind, LinkPayloadKind.report);
+      expect(envelope.kind, LinkDocumentKind.report);
       final held = ProviderScope.containerOf(
         tester.element(find.byType(GlitchQrCode)),
       ).read(diagnosticsControllerProvider);

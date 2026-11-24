@@ -28,7 +28,7 @@ import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fake_qr_scanner.dart';
-import '../support/fake_sending_link.dart';
+import '../support/fake_link_opener.dart';
 import '../support/pump_screen.dart';
 import '../support/scan_flow.dart';
 import '../support/subscription_details_fixture.dart';
@@ -205,7 +205,7 @@ Future<void> _drive(
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
-    openSender: FakeConfigSender(const Err(LinkPeerNotReached())).opener,
+    openSender: FakeLinkOpener.sending(const Err(LinkPeerNotReached())).opener,
   );
 
   final host = tester.element(find.byKey(_hostBodyKey));

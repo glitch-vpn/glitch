@@ -173,7 +173,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     unawaited(
       pushTvLinkSend(
         context,
-        kind: LinkPayloadKind.report,
+        kind: LinkDocumentKind.report,
         backLabel: t.diagnostics.title,
         item: OutgoingItem(
           icon: context.tokens.icons.supportAgent,

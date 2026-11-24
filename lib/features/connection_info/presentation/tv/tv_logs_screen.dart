@@ -53,7 +53,7 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
     unawaited(
       pushTvTextSend(
         context,
-        kind: LinkPayloadKind.logs,
+        kind: LinkDocumentKind.logs,
         backLabel: context.t.logs.title,
         item: OutgoingItem(
           icon: context.tokens.icons.logs,

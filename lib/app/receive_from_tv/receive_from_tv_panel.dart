@@ -13,13 +13,13 @@ import '../../core/ui/glitch_container_route.dart';
 import '../../core/ui/glitch_button_loader.dart';
 import '../../core/ui/link_form.dart';
 import '../../core/utils/isolated_name.dart';
-import '../../data/vpn/received_payload.dart';
+import '../../data/vpn/received_document.dart';
 import '../../features/connection_info/presentation/record_share.dart';
 import '../../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../../features/diagnostics/presentation/diagnostics_result.dart';
 import '../../i18n/translations.g.dart';
 import 'receive_from_tv_flow.dart';
-import 'tv_payload_opener.dart';
+import 'receiving_link_opener.dart';
 
 /// Opens K38's Receive from TV from Settings › About (DS6, DM6, DM7): the F12
 /// drawer on the desktop, the F6 sheet without × on the phone. It asks for the
@@ -28,7 +28,9 @@ import 'tv_payload_opener.dart';
 /// closes the link and drops what arrived.
 Future<void> showReceiveFromTv(BuildContext context) async {
   final container = ProviderScope.containerOf(context);
-  final flow = ReceiveFromTvFlow(open: container.read(tvPayloadOpenerProvider));
+  final flow = ReceiveFromTvFlow(
+    open: container.read(receivingLinkOpenerProvider),
+  );
   final mode = context.shellMode;
 
   // The form's fields stay on screen while the container animates out, so the
@@ -80,7 +82,7 @@ GlitchPanelContent receiveFromTvContent(
       focusesField: false,
       body: _Receiving(peerName: flow.peerName),
     ),
-    ReceiveFromTvPhase.arrived => switch (flow.payload!) {
+    ReceiveFromTvPhase.arrived => switch (flow.received!) {
       ReceivedReport(:final report, :final run) => diagnosticsResultContent(
         context,
         mode: mode,

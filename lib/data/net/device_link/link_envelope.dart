@@ -5,13 +5,13 @@
 import 'dart:typed_data';
 
 /// What a TV puts on the link: a report, its logs or its connections.
-enum LinkPayloadKind { report, logs, connections }
+enum LinkDocumentKind { report, logs, connections }
 
 /// Writes what a TV sends: the kind's name, a line feed, then the body, which is
 /// exactly what the phone's Save or Share of the same thing writes. Every
 /// sender writes through here and the receiver reads through [readLinkEnvelope],
 /// so neither tells one kind from another by what the body looks like.
-Uint8List writeLinkEnvelope(LinkPayloadKind kind, List<int> body) {
+Uint8List writeLinkEnvelope(LinkDocumentKind kind, List<int> body) {
   final head = kind.name.codeUnits;
   final bytes =
       Uint8List(head.length + 1 + body.length)
@@ -24,7 +24,7 @@ Uint8List writeLinkEnvelope(LinkPayloadKind kind, List<int> body) {
 /// The kind and the body of what [writeLinkEnvelope] wrote, or null for bytes
 /// that do not start with a kind's name and a line feed. The body is returned
 /// as it came: nothing of it is read here.
-({LinkPayloadKind kind, Uint8List body})? readLinkEnvelope(Uint8List bytes) {
+({LinkDocumentKind kind, Uint8List body})? readLinkEnvelope(Uint8List bytes) {
   final longestName = _kindsByName.keys.fold(
     0,
     (longest, name) => name.length > longest ? name.length : longest,
@@ -38,4 +38,4 @@ Uint8List writeLinkEnvelope(LinkPayloadKind kind, List<int> body) {
 
 const _lineFeed = 0x0a;
 
-final _kindsByName = LinkPayloadKind.values.asNameMap();
+final _kindsByName = LinkDocumentKind.values.asNameMap();

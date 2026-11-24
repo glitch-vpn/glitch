@@ -8,7 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/received_payload.dart';
+import 'package:glitch_vpn/data/vpn/received_document.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
@@ -23,16 +23,16 @@ const _connections =
     '-> <server> [Proxy]\n'
     '2026-11-13T09:30:06.000Z closed xray udp <host>:53 (tun) -> direct';
 
-Uint8List _on(LinkPayloadKind kind, String text) =>
+Uint8List _on(LinkDocumentKind kind, String text) =>
     writeLinkEnvelope(kind, utf8.encode(text));
 
-ReceivedPayload? _read(LinkPayloadKind kind, String text) =>
+ReceivedDocument? _read(LinkDocumentKind kind, String text) =>
     readReceivedText(kind, text);
 
-ReceivedPayload? _readReport(Map<String, Object?> json) =>
-    _read(LinkPayloadKind.report, jsonEncode(json));
+ReceivedDocument? _readReport(Map<String, Object?> json) =>
+    _read(LinkDocumentKind.report, jsonEncode(json));
 
-String _bytesOf(ReceivedPayload? payload) =>
+String _bytesOf(ReceivedDocument? payload) =>
     utf8.decode((payload! as ReceivedReport).report.bytes);
 
 void main() {
@@ -42,7 +42,7 @@ void main() {
       final body = sampleReport(run).bytes;
 
       final payload = await readReceivedBytes(
-        writeLinkEnvelope(LinkPayloadKind.report, body),
+        writeLinkEnvelope(LinkDocumentKind.report, body),
       );
 
       expect(payload, isA<ReceivedReport>());
@@ -98,7 +98,7 @@ void main() {
     test('keeps a run stopped part-way', () async {
       final payload = await readReceivedBytes(
         writeLinkEnvelope(
-          LinkPayloadKind.report,
+          LinkDocumentKind.report,
           sampleReport(sampleRun(count: 4, checked: 2, stopped: true)).bytes,
         ),
       );
@@ -159,7 +159,7 @@ void main() {
         ).replaceFirst('"stopped"', '"deep":$nested,"stopped"');
         expect(text, contains('"deep"'));
 
-        final payload = _read(LinkPayloadKind.report, text);
+        final payload = _read(LinkDocumentKind.report, text);
 
         expect(payload, isA<ReceivedReport>());
         expect(_bytesOf(payload), isNot(contains('deep')));
@@ -186,7 +186,7 @@ void main() {
           final text = _escaped(_withServer({'name': 'a${character}b'}));
           expect(text, isNot(contains(character)), reason: 'it is escaped');
 
-          expect(_read(LinkPayloadKind.report, text), isNull);
+          expect(_read(LinkDocumentKind.report, text), isNull);
         });
       }
 
@@ -256,7 +256,7 @@ void main() {
 
   group('logs', () {
     test('are the body as it was written', () {
-      final payload = _read(LinkPayloadKind.logs, _logs);
+      final payload = _read(LinkDocumentKind.logs, _logs);
 
       expect(payload, isA<ReceivedLogs>());
       expect((payload! as ReceivedLogs).text, _logs);
@@ -268,7 +268,7 @@ void main() {
           'continued after a break\n'
           '2026-11-13T09:30:06.000Z warn x';
 
-      final payload = _read(LinkPayloadKind.logs, lines);
+      final payload = _read(LinkDocumentKind.logs, lines);
 
       expect(payload, isA<ReceivedLogs>());
       expect(
@@ -284,23 +284,23 @@ void main() {
       String lines(int count) => List.filled(count, line).join('\n');
 
       expect(
-        _read(LinkPayloadKind.logs, lines(VpnService.logCapacity)),
+        _read(LinkDocumentKind.logs, lines(VpnService.logCapacity)),
         isNotNull,
       );
       expect(
-        _read(LinkPayloadKind.logs, lines(VpnService.logCapacity + 1)),
+        _read(LinkDocumentKind.logs, lines(VpnService.logCapacity + 1)),
         isNull,
       );
     });
 
     test('are refused when empty', () {
-      expect(_read(LinkPayloadKind.logs, ''), isNull);
+      expect(_read(LinkDocumentKind.logs, ''), isNull);
     });
   });
 
   group('connections', () {
     test('are the body as it was written', () {
-      final payload = _read(LinkPayloadKind.connections, _connections);
+      final payload = _read(LinkDocumentKind.connections, _connections);
 
       expect(payload, isA<ReceivedConnections>());
       expect((payload! as ReceivedConnections).text, _connections);
@@ -309,7 +309,7 @@ void main() {
     test('read a row with empty fields', () {
       const row = '2026-11-13T09:30:05.000Z opened xray tcp :0 () -> ';
 
-      expect(_read(LinkPayloadKind.connections, row), isNotNull);
+      expect(_read(LinkDocumentKind.connections, row), isNotNull);
     });
 
     test('are refused above what the inspector keeps', () {
@@ -317,11 +317,11 @@ void main() {
       String rows(int count) => List.filled(count, row).join('\n');
 
       expect(
-        _read(LinkPayloadKind.connections, rows(inspectorCapacity)),
+        _read(LinkDocumentKind.connections, rows(inspectorCapacity)),
         isNotNull,
       );
       expect(
-        _read(LinkPayloadKind.connections, rows(inspectorCapacity + 1)),
+        _read(LinkDocumentKind.connections, rows(inspectorCapacity + 1)),
         isNull,
       );
     });
@@ -329,7 +329,7 @@ void main() {
 
   group('the envelope', () {
     test('names the kind, so a log-shaped body in a report is no logs', () {
-      expect(_read(LinkPayloadKind.report, _logs), isNull);
+      expect(_read(LinkDocumentKind.report, _logs), isNull);
     });
 
     test('is refused without a known kind', () async {
@@ -346,11 +346,13 @@ void main() {
 
     test('carries the kind each sender wrote', () async {
       expect(
-        await readReceivedBytes(_on(LinkPayloadKind.logs, _logs)),
+        await readReceivedBytes(_on(LinkDocumentKind.logs, _logs)),
         isA<ReceivedLogs>(),
       );
       expect(
-        await readReceivedBytes(_on(LinkPayloadKind.connections, _connections)),
+        await readReceivedBytes(
+          _on(LinkDocumentKind.connections, _connections),
+        ),
         isA<ReceivedConnections>(),
       );
     });
@@ -359,7 +361,7 @@ void main() {
   test('a body that is not UTF-8 is refused', () async {
     expect(
       await readReceivedBytes(
-        writeLinkEnvelope(LinkPayloadKind.logs, [0xff, 0xfe]),
+        writeLinkEnvelope(LinkDocumentKind.logs, [0xff, 0xfe]),
       ),
       isNull,
     );
@@ -369,7 +371,7 @@ void main() {
     final nested = '${'[' * 200000}${']' * 200000}';
 
     expect(
-      await readReceivedBytes(_on(LinkPayloadKind.report, nested)),
+      await readReceivedBytes(_on(LinkDocumentKind.report, nested)),
       isNull,
     );
   });

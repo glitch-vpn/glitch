@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
-import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -15,6 +15,7 @@ import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
+import '../support/fake_link_opener.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
@@ -55,12 +56,12 @@ const _connections =
 FakeReceivingLink _link(_Frame frame) => switch (frame) {
   _Frame.form || _Frame.receiving => FakeReceivingLink(),
   _Frame.report => FakeReceivingLink.of(
-    LinkPayloadKind.report,
+    LinkDocumentKind.report,
     sampleReport(sampleMixedRun()).bytes,
   ),
-  _Frame.logs => FakeReceivingLink.text(LinkPayloadKind.logs, _logs),
+  _Frame.logs => FakeReceivingLink.text(LinkDocumentKind.logs, _logs),
   _Frame.connections => FakeReceivingLink.text(
-    LinkPayloadKind.connections,
+    LinkDocumentKind.connections,
     _connections,
   ),
 };
@@ -79,13 +80,13 @@ void main() {
           tester,
         ) async {
           final name = '${id.toLowerCase()}_${shellName}_${variant.key}';
-          final tv = FakeTvPayload(Ok(_link(frame)));
+          final tv = FakeLinkOpener.receiving(Ok(_link(frame)));
           final host = await pumpPanelHost(
             tester,
             mode: shell.key,
             variant: variant.value,
             overrides: [
-              tvPayloadOpenerProvider.overrideWithValue(tv.opener),
+              receivingLinkOpenerProvider.overrideWithValue(tv.opener),
               reportFilesProvider.overrideWithValue(FakeReportFiles()),
             ],
           );

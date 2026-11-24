@@ -9,7 +9,8 @@ import 'dart:typed_data';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/features/home/application/config_sender.dart';
+
+import 'fake_link_opener.dart' show defaultPeerName;
 
 /// A link to a TV that opens no socket: a test scripts what the TV answers
 /// and reads what it received. [hangs] leaves the transfer unanswered.
@@ -19,8 +20,6 @@ class FakeSendingLink implements SendingLink {
     this.sendResult = const Ok(null),
     this.hangs = false,
   });
-
-  static const defaultPeerName = 'Mi TV Stick';
 
   @override
   final String peerName;
@@ -45,23 +44,4 @@ class FakeSendingLink implements SendingLink {
 
   @override
   Future<void> close() async => closed = true;
-}
-
-/// The links a screen asked to open, with the address, port and code each was
-/// asked for, and what opening answers: a link of its own, or the failure set.
-class FakeConfigSender {
-  FakeConfigSender([Result<SendingLink, LinkFailure>? answer])
-    : answer = answer ?? Ok(FakeSendingLink());
-
-  Result<SendingLink, LinkFailure> answer;
-  final opened = <({String host, int port, String code})>[];
-
-  ConfigSenderOpener get opener => ({
-    required address,
-    required port,
-    required code,
-  }) async {
-    opened.add((host: address.address, port: port, code: code));
-    return answer;
-  };
 }

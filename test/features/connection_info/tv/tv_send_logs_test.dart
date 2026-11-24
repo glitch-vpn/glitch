@@ -60,7 +60,7 @@ VpnLog _line(String message) => VpnLog(
 
 String _text(Uint8List sent) {
   final envelope = sentEnvelope(sent);
-  expect(envelope.kind, LinkPayloadKind.logs);
+  expect(envelope.kind, LinkDocumentKind.logs);
   return utf8.decode(envelope.body);
 }
 
@@ -141,7 +141,7 @@ void main() {
 
       final sent = await sender.peerAsks('Pixel 8');
 
-      expect(sentEnvelope(sent).kind, LinkPayloadKind.logs);
+      expect(sentEnvelope(sent).kind, LinkDocumentKind.logs);
     });
   });
 

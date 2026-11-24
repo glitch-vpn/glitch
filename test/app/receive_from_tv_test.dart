@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_flow.dart';
 import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
-import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -20,7 +20,7 @@ import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/data/vpn/received_payload.dart'
+import 'package:glitch_vpn/data/vpn/received_document.dart'
     show maximumReportServers;
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_run_step.dart';
@@ -28,6 +28,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/copy_button.dart';
 import '../support/diagnostics_run.dart';
+import '../support/fake_link_opener.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
@@ -49,13 +50,16 @@ void main() {
     group('$mode', () {
       late FakeReportFiles files;
 
-      Future<void> open(WidgetTester tester, FakeTvPayload tv) async {
+      Future<void> open(
+        WidgetTester tester,
+        FakeLinkOpener<ReceivingLink> tv,
+      ) async {
         files = FakeReportFiles();
         final host = await pumpPanelHost(
           tester,
           mode: mode,
           overrides: [
-            tvPayloadOpenerProvider.overrideWithValue(tv.opener),
+            receivingLinkOpenerProvider.overrideWithValue(tv.opener),
             reportFilesProvider.overrideWithValue(files),
           ],
         );
@@ -90,12 +94,12 @@ void main() {
 
       Future<void> receive(
         WidgetTester tester,
-        LinkPayloadKind kind,
+        LinkDocumentKind kind,
         String text,
       ) async {
         await open(
           tester,
-          FakeTvPayload(Ok(FakeReceivingLink.text(kind, text))),
+          FakeLinkOpener.receiving(Ok(FakeReceivingLink.text(kind, text))),
         );
         await typeAddressAndCode(tester);
         await connect(tester);
@@ -110,7 +114,7 @@ void main() {
       }
 
       testWidgets('opens on the address and the code', (tester) async {
-        await open(tester, FakeTvPayload());
+        await open(tester, FakeLinkOpener.receiving());
 
         expect(find.text(_labels.receiveFromTv), findsOneWidget);
         expect(find.text(_labels.address), findsOneWidget);
@@ -134,7 +138,7 @@ void main() {
         required LinkFormField field,
         required String message,
       }) async {
-        await open(tester, FakeTvPayload(answer));
+        await open(tester, FakeLinkOpener.receiving(answer));
         await typeAddressAndCode(tester);
         await connect(tester);
 
@@ -201,7 +205,7 @@ void main() {
       });
 
       testWidgets('the link is asked for what was typed', (tester) async {
-        final tv = FakeTvPayload();
+        final tv = FakeLinkOpener.receiving();
         await open(tester, tv);
         await typeAddressAndCode(tester, code: 'k7q m2x');
         await connect(tester);
@@ -215,7 +219,7 @@ void main() {
         tester,
       ) async {
         final link = FakeReceivingLink(peerName: 'Living room');
-        await open(tester, FakeTvPayload(Ok(link)));
+        await open(tester, FakeLinkOpener.receiving(Ok(link)));
         await typeAddressAndCode(tester);
         await connect(tester);
 
@@ -233,10 +237,10 @@ void main() {
       ) async {
         await open(
           tester,
-          FakeTvPayload(
+          FakeLinkOpener.receiving(
             Ok(
               FakeReceivingLink.of(
-                LinkPayloadKind.report,
+                LinkDocumentKind.report,
                 sampleReport(sampleMixedRun()).bytes,
               ),
             ),
@@ -248,9 +252,7 @@ void main() {
 
         expect(find.text(_all.diagnostics.reportTitle), findsOneWidget);
         expect(
-          find.text(
-            _labels.from(name: isolatedName(FakeReceivingLink.defaultPeerName)),
-          ),
+          find.text(_labels.from(name: isolatedName(defaultPeerName))),
           findsOneWidget,
         );
         expect(find.text(_all.common.save), findsOneWidget);
@@ -263,10 +265,10 @@ void main() {
       ) async {
         await open(
           tester,
-          FakeTvPayload(
+          FakeLinkOpener.receiving(
             Ok(
               FakeReceivingLink.of(
-                LinkPayloadKind.report,
+                LinkDocumentKind.report,
                 sampleReport(sampleRun(count: maximumReportServers)).bytes,
               ),
             ),
@@ -286,7 +288,7 @@ void main() {
       testWidgets('logs open as Logs with Copy and Share and no Hide', (
         tester,
       ) async {
-        await receive(tester, LinkPayloadKind.logs, _logs);
+        await receive(tester, LinkDocumentKind.logs, _logs);
 
         expect(find.text(_all.logs.title), findsOneWidget);
         expect(find.text(_all.shareSheet.copy), findsOneWidget);
@@ -294,15 +296,13 @@ void main() {
         expect(find.text(_all.shareSheet.hideAppNames), findsNothing);
         expect(find.textContaining('xray: handshake failed'), findsOneWidget);
         expect(
-          find.text(
-            _labels.from(name: isolatedName(FakeReceivingLink.defaultPeerName)),
-          ),
+          find.text(_labels.from(name: isolatedName(defaultPeerName))),
           findsOneWidget,
         );
       });
 
       testWidgets('connections open as Connections', (tester) async {
-        await receive(tester, LinkPayloadKind.connections, _connections);
+        await receive(tester, LinkDocumentKind.connections, _connections);
 
         expect(find.text(_all.inspector.connections), findsOneWidget);
         expect(find.text(_all.shareSheet.hideAppNames), findsNothing);
@@ -311,7 +311,7 @@ void main() {
       testWidgets('copying takes exactly what arrived', (tester) async {
         final copied = <String?>[];
         captureClipboard(copied.add);
-        await receive(tester, LinkPayloadKind.logs, _logs);
+        await receive(tester, LinkDocumentKind.logs, _logs);
 
         await tester.tap(find.text(_all.shareSheet.copy));
         await tester.pump();
@@ -324,7 +324,7 @@ void main() {
       ) async {
         await open(
           tester,
-          FakeTvPayload(
+          FakeLinkOpener.receiving(
             Ok(FakeReceivingLink(payload: utf8.encode('hello there').asBytes)),
           ),
         );
@@ -341,7 +341,7 @@ void main() {
         tester,
       ) async {
         final link = FakeReceivingLink();
-        await open(tester, FakeTvPayload(Ok(link)));
+        await open(tester, FakeLinkOpener.receiving(Ok(link)));
         await typeAddressAndCode(tester);
         await connect(tester);
 
@@ -360,10 +360,10 @@ void main() {
         captureClipboard(copied.add);
         await open(
           tester,
-          FakeTvPayload(
+          FakeLinkOpener.receiving(
             Ok(
               FakeReceivingLink.of(
-                LinkPayloadKind.report,
+                LinkDocumentKind.report,
                 sampleReport(sampleRun()).bytes,
               ),
             ),
@@ -383,10 +383,10 @@ void main() {
       ) async {
         await open(
           tester,
-          FakeTvPayload(
+          FakeLinkOpener.receiving(
             Ok(
               FakeReceivingLink.of(
-                LinkPayloadKind.report,
+                LinkDocumentKind.report,
                 sampleReport(sampleRun()).bytes,
               ),
             ),
@@ -414,10 +414,10 @@ void main() {
       testWidgets('a saved report closes without asking', (tester) async {
         await open(
           tester,
-          FakeTvPayload(
+          FakeLinkOpener.receiving(
             Ok(
               FakeReceivingLink.of(
-                LinkPayloadKind.report,
+                LinkDocumentKind.report,
                 sampleReport(sampleRun()).bytes,
               ),
             ),
@@ -438,7 +438,7 @@ void main() {
       });
 
       testWidgets('logs close without asking', (tester) async {
-        await receive(tester, LinkPayloadKind.logs, _logs);
+        await receive(tester, LinkDocumentKind.logs, _logs);
 
         await pop(tester);
 
@@ -448,7 +448,7 @@ void main() {
 
       testWidgets('leaving while the TV sends closes the link', (tester) async {
         final link = FakeReceivingLink();
-        await open(tester, FakeTvPayload(Ok(link)));
+        await open(tester, FakeLinkOpener.receiving(Ok(link)));
         await typeAddressAndCode(tester);
         await connect(tester);
         expect(link.closed, isFalse);
@@ -463,7 +463,7 @@ void main() {
       testWidgets('closing the form leaves no controller used after disposal', (
         tester,
       ) async {
-        await open(tester, FakeTvPayload());
+        await open(tester, FakeLinkOpener.receiving());
         await typeAddressAndCode(tester);
 
         unawaited(
@@ -482,7 +482,7 @@ void main() {
         tester,
       ) async {
         final link = FakeReceivingLink();
-        await open(tester, FakeTvPayload(Ok(link)));
+        await open(tester, FakeLinkOpener.receiving(Ok(link)));
         await typeAddressAndCode(tester);
         await connect(tester);
 
@@ -522,7 +522,10 @@ void main() {
       Result<Uint8List, LinkFailure> answer,
     ) async {
       final flow = ReceiveFromTvFlow(
-        open: FakeTvPayload(Ok(FakeReceivingLink(answer: answer))).opener,
+        open:
+            FakeLinkOpener.receiving(
+              Ok(FakeReceivingLink(answer: answer)),
+            ).opener,
       );
       addTearDown(flow.dispose);
       flow.form.address.text = '192.168.1.24:41873';

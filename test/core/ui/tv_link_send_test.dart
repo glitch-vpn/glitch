@@ -29,7 +29,7 @@ const _select = LogicalKeyboardKey.select;
 
 Future<FakeSendingListener> _open(
   WidgetTester tester, {
-  required LinkPayloadWriter write,
+  required LinkBodyWriter write,
   bool offersHideAppNames = false,
   VoidCallback? onDelivered,
 }) async {
@@ -43,7 +43,7 @@ Future<FakeSendingListener> _open(
               onPressed:
                   () => pushTvLinkSend(
                     context,
-                    kind: LinkPayloadKind.logs,
+                    kind: LinkDocumentKind.logs,
                     backLabel: 'Logs',
                     item: OutgoingItem(
                       icon: Icons.notes,

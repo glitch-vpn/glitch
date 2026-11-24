@@ -24,7 +24,7 @@ import 'tv_settings_rows.dart';
 /// What a sending screen hands over: the body, the bytes the phone's own Save or
 /// Share of the same thing writes, for either position of «Hide app names»
 /// (which a payload with no names ignores).
-typedef LinkPayloadWriter = Uint8List Function({required bool hideAppNames});
+typedef LinkBodyWriter = Uint8List Function({required bool hideAppNames});
 
 /// TV29, TV30 and TV33: the television sends [item] to a phone or computer that
 /// proves the code. [backLabel] names the screen it returns to.
@@ -36,10 +36,10 @@ typedef LinkPayloadWriter = Uint8List Function({required bool hideAppNames});
 /// [onDelivered] runs when a peer has taken it.
 Future<void> pushTvLinkSend(
   BuildContext context, {
-  required LinkPayloadKind kind,
+  required LinkDocumentKind kind,
   required String backLabel,
   required OutgoingItem item,
-  required LinkPayloadWriter write,
+  required LinkBodyWriter write,
   bool offersHideAppNames = false,
   VoidCallback? onDelivered,
 }) => pushTvScreen<void>(
@@ -59,7 +59,7 @@ Future<void> pushTvLinkSend(
 /// on screen when Send was pressed.
 Future<void> pushTvTextSend(
   BuildContext context, {
-  required LinkPayloadKind kind,
+  required LinkDocumentKind kind,
   required String backLabel,
   required OutgoingItem item,
   required String Function({required bool hideAppNames}) textFor,
@@ -116,10 +116,10 @@ class _TvLinkSend extends ConsumerStatefulWidget {
     required this.onDelivered,
   });
 
-  final LinkPayloadKind kind;
+  final LinkDocumentKind kind;
   final String backLabel;
   final OutgoingItem item;
-  final LinkPayloadWriter write;
+  final LinkBodyWriter write;
   final bool offersHideAppNames;
   final VoidCallback? onDelivered;
 
