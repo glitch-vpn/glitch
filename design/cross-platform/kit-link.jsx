@@ -165,6 +165,28 @@ function LinkConfigChoice({ selected = null, tv = LINKED_TV }) {
   );
 }
 
+// The config already chosen, when Send to TV opens from its own options (B-0559: «Send to TV» in a server's of the
+// user's own or a subscription's F18 options): at the top of the body, before the form and then before «To <TV>», the
+// same text its choice row has — the name in row-title fg, 4 under it the subscription's server count in body-s
+// muted-fg or the server's K8 protocol — with no radio, fill or ring, and no label: under the title «Send to TV» the
+// name reads as what goes, as the item at the top of a phone's share sheet does. It stays in its place through the
+// steps, so after Connect only what is under it changes: the form gives way to the TV.
+const LINK_CHOSEN_NAME = { ...T.rowTitle, color: 'var(--fg)', ...LINK_LINE };
+const LINK_CHOSEN_META = { ...T.bodyS, color: 'var(--muted-fg)', ...LINK_LINE };
+
+function LinkChosenConfig({ config }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)', minWidth: 0, flexShrink: 0 }}>
+      <span style={LINK_CHOSEN_NAME}>{config.label}</span>
+      {typeof config.description === 'string' ? <span style={LINK_CHOSEN_META}>{config.description}</span> : config.description}
+    </div>
+  );
+}
+
+// The configs a frame opens Send to TV from: a subscription, and the server of the user's own SM23 holds.
+const CHOSEN_SUBSCRIPTION = LINK_SUBSCRIPTIONS[0];
+const CHOSEN_OWN = { id: 'new-york', label: 'Abred New York', description: <ProtocolLine transport="awg" /> };
+
 // Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body
 // muted-fg — the config waits at the TV's K7 step 2.2 until Add there (TV21), so nothing is stored before it.
 function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
@@ -220,15 +242,21 @@ const linkAction = (label, state = 'calm', icon) => <BtnSecondary label={label} 
 // link opens, with «Scan QR code» on the phone; choose — the TV and the configs, Send disabled until one is picked,
 // loading while it goes; sent. A scan's connecting and failures are the «Scan QR code» sheet's (AM33, AM27, AM28).
 // form: LinkCodeForm's props; connect / send: the button's state.
-function SendToTv({ container = 'drawer', step = 'form', form = {}, selected = null, connect = 'calm', send = 'calm', what, tv = LINKED_TV }) {
+// chosen (B-0559): the config whose options opened Send to TV — it stands over the form and then over «To <TV>»
+// (LinkChosenConfig), the list of configs is not shown and Send is enabled at once. back: false where the container
+// opened at once, with nothing to go back to (the advanced table's ⋮); elsewhere ← returns to where it was opened from.
+function SendToTv({ container = 'drawer', step = 'form', form = {}, selected = null, chosen = null, connect = 'calm', send = 'calm', what = chosen?.label, tv = LINKED_TV, back = true }) {
+  const withChosen = (body) => (chosen ? <Sections><LinkChosenConfig config={chosen} />{body}</Sections> : body);
   const steps = {
-    form: { body: <LinkCodeForm scan={container === 'sheet'} {...form} />, footer: linkAction('Connect', connect) },
-    choose: { body: <LinkConfigChoice selected={selected} tv={tv} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
+    form: { body: withChosen(<LinkCodeForm scan={container === 'sheet'} {...form} />), footer: linkAction('Connect', connect) },
+    choose: chosen
+      ? { body: withChosen(<LinkPeer direction="to" tv={tv} />), footer: linkAction('Send', send, 'send') }
+      : { body: <LinkConfigChoice selected={selected} tv={tv} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
     sent: { body: <LinkSent what={what} tv={tv} />, footer: linkAction('Done', 'calm', 'check') },
   };
   const { body, footer } = steps[step];
   return (
-    <LinkContainer container={container} direction="send" footer={footer}>
+    <LinkContainer container={container} direction="send" back={back} footer={footer}>
       {body}
     </LinkContainer>
   );
@@ -306,6 +334,8 @@ XP.specs.K38 = () => (
       <Specimen caption="после скана · код истёк — на месте камеры, «Scan again»">{linkSheetStage(<QrScanner><LinkFailure kind="expired" /></QrScanner>)}</Specimen>
       <Specimen caption="после скана · ТВ не ответил">{linkSheetStage(<QrScanner><LinkFailure kind="unreached" /></QrScanner>)}</Specimen>
       <Specimen caption="связь открыта · что отправить">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
+      <Specimen caption="из опций конфига · он выбран, над формой (B-0559)">{linkSheetStage(<Sections><LinkChosenConfig config={CHOSEN_SUBSCRIPTION} /><LinkCodeForm scan address="" code="" /></Sections>)}</Specimen>
+      <Specimen caption="из опций конфига · связь открыта, списка нет">{linkSheetStage(<Sections><LinkChosenConfig config={CHOSEN_OWN} /><LinkPeer direction="to" /></Sections>)}</Specimen>
       <Specimen caption="отправлено">{linkSheetStage(<LinkSent />)}</Specimen>
       <Specimen caption="приём">{linkSheetStage(<LinkReceiving />)}</Specimen>
       <Specimen caption="RU · имя ТВ в 25 знаков и адрес — в колонке шторки 358">
@@ -360,6 +390,7 @@ XP.specs.K38 = () => (
           items: [
             'Вход — в добавлении конфига (K7): шаг 1, пока поле пустое, ссылка F1 с иконкой «Send to TV» (send 12) в правом конце строки Supported formats; на телефоне и на desktop одинаково. Контейнер тот же — шторка F6 без × или дровер F12; «Send to TV» — шаг глубже с ←, назад к шагу 1.',
             'Телефон и desktop: поля Address и Code и Connect (AM24, AS21); на телефоне в конце строки «Shown on the TV under the QR code» — ссылка F1 с иконкой «Scan QR code» (qr_scan 12), она открывает шторку «Scan QR code» шагом глубже с ← обратно к полям (AM34). Почему там: строка называет QR-код, а ссылка — другой способ прочесть то же самое, и она видна первой, до того как человек начнёт набирать; как «Send to TV» в K7, это ссылка в конце строки, а не третья кнопка. Не помещаются целиком оба — ссылка уходит под строку, влево, ничего не обрезается. Отвергнуто: ссылка под Code перед Connect — до неё доходят, уже решив набирать, и у низа встают два действия; F1 primary «Scan QR code» над полями — снова камера первой, а решено открывать на полях; icon-btn в шапке шторки — глиф без слова рядом с ←, и это не действие контейнера, а другой способ ввода. Камера, прочитав код ТВ, который принимает, открывает связь сразу и встаёт на выбор (AM25). Затем выбор: одна подписка или один свой сервер строками выбора K16 под overline SUBSCRIPTIONS и MY OWN SERVERS; ничего не выбрано, Send неактивна. Send — лоадер в кнопке, затем «Sent to Mi TV Stick», что ушло и «Press Add on the TV»: на ТВ конфиг ждёт на шаге 2.2 K7 (TV21) и сохраняется только по Add. Done закрывает контейнер.',
+            'Из опций конфига (B-0559, решение человека 2026-11-24): «Send to TV» (send) в опциях своего сервера — после Share, перед Delete — и в опциях подписки — после Details, перед Delete; на телефоне, на desktop simple и advanced, на планшете; ТВ не меняется. Уходит этот конфиг: адрес подписки, ссылка или конфиг своего сервера. Контейнер — тот, где открыты опции: шагом глубже с ← к списку, как Share (SS17, SM24, SM26); ⋮ таблицы advanced открывает дровер без ←, как SP3. Наверху тела — выбранный конфиг тем же текстом, что у его строки выбора: имя row-title fg и через 4 число серверов (body-s muted-fg) или протокол K8, без радио, заливки, кольца и подписи. Через 24 под ним форма; после Connect или скана — «To <TV>» и адрес под ним, конфиг на своём месте, списка нет, Send сразу активна (SS18, SM25). Последнее нажатие остаётся: там человек видит, на какой ТВ уйдёт конфиг. Новых строк нет. Отвергнуто: список с отмеченным конфигом (повтор выбора, Send уезжает вниз); строка «Sending <name>» (новая строка повторяет заголовок); имя в заголовке (подстановка в шести языках, длинное имя — две строки); конфиг блоком F19 (не виден на surface); конфиг под «To <TV>» (тогда он прыгал бы между шагами).',
             'Один конфиг за раз: протокол знает одно сообщение «вот конфиг». Отвергнуто: «все свои серверы» одной строкой — несколько ссылок сразу ТВ прочтёт (B-0278), но человек отправляет один сервер чаще, а лишняя строка удлиняет и без того длинный список; позже, если попросят.',
           ],
         },
@@ -397,6 +428,9 @@ Object.assign(window, {
   LinkPeer,
   LinkPeerAddress,
   LinkConfigChoice,
+  LinkChosenConfig,
+  CHOSEN_SUBSCRIPTION,
+  CHOSEN_OWN,
   LinkSent,
   LinkReceiving,
   SendToTv,
