@@ -14,6 +14,7 @@ import '../../i18n/translations.g.dart';
 import '../result.dart';
 import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
+import 'glitch_button.dart';
 import 'glitch_field.dart';
 
 enum LinkFormField { address, code }
@@ -92,18 +93,18 @@ LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
 
 /// An open link and the name to show for its TV: the TV's own, or its address
 /// when it gave none.
-typedef LinkedTv<Peer extends OpenLink> = ({Peer link, String peerName});
+typedef LinkedTv<Link extends ClosableLink> = ({Link link, String peerName});
 
 /// The state of K38's address and code: the typed values, the link opened from
 /// them and the failure sitting on a field. A failure goes with the edit of its
 /// field, and the typed values stay.
-class LinkFormController<Peer extends OpenLink> extends ChangeNotifier {
-  LinkFormController({required LinkOpener<Peer> open}) : _open = open {
+class LinkFormController<Link extends ClosableLink> extends ChangeNotifier {
+  LinkFormController({required LinkOpener<Link> open}) : _open = open {
     address.addListener(_onAddressEdited);
     code.addListener(_onCodeEdited);
   }
 
-  final LinkOpener<Peer> _open;
+  final LinkOpener<Link> _open;
 
   final TextEditingController address = TextEditingController();
   final TextEditingController code = TextEditingController();
@@ -125,7 +126,7 @@ class LinkFormController<Peer extends OpenLink> extends ChangeNotifier {
   /// Opens the link from the typed address and code: null for a failure, which
   /// is [failure] on its field, and for a form left meanwhile, whose link is
   /// closed.
-  Future<LinkedTv<Peer>?> connect() async {
+  Future<LinkedTv<Link>?> connect() async {
     if (!canConnect) return null;
     final endpoint = readLinkEndpoint(address.text)!;
     final symbols = normalizeLinkCode(code.text)!;
@@ -194,6 +195,27 @@ class LinkFormController<Peer extends OpenLink> extends ChangeNotifier {
   }
 }
 
+/// K38's Connect: off until [form] has an address and a code that read, a
+/// loader while it opens the link.
+class LinkConnectButton extends StatelessWidget {
+  const LinkConnectButton({
+    required this.form,
+    required this.onConnect,
+    super.key,
+  });
+
+  final LinkFormController<ClosableLink> form;
+  final VoidCallback onConnect;
+
+  @override
+  Widget build(BuildContext context) => GlitchButton.secondary(
+    label: context.t.deviceLink.connect,
+    block: true,
+    loading: form.connecting,
+    onPressed: form.canConnect ? onConnect : null,
+  );
+}
+
 /// K38's Address and Code fields, each with the message of a failure on it, and
 /// the note under them for a TV that was not reached.
 class LinkForm extends StatelessWidget {
@@ -203,7 +225,7 @@ class LinkForm extends StatelessWidget {
     super.key,
   });
 
-  final LinkFormController<OpenLink> controller;
+  final LinkFormController<ClosableLink> controller;
 
   /// Runs when the code field is submitted, as Connect does: the owner of the
   /// link takes what the controller opens.

@@ -664,7 +664,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   which a test stands in for without a socket. The convention for a screen that holds a link, at either end: the
   interface and its opener type sit beside the class in `device_link/` (`ListeningLink` with `ListeningLinkOpener`
   beside `LinkListener`; `SendingLink` with `SendingLinkOpener` beside `LinkSendConnection`, `ReceivingLink` with
-  `ReceivingLinkOpener` beside `LinkReceiveConnection`; both client interfaces extend `OpenLink`, the peer's name,
+  `ReceivingLinkOpener` beside `LinkReceiveConnection`; both client interfaces extend `ClosableLink`, the peer's name,
   the listener's end and `close`), a generated provider hands the screen the real opener, and a test overrides that
   provider with a fake that settles its link by hand; no test opens a socket. The four, by who opens what:
 

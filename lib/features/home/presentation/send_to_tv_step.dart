@@ -272,11 +272,9 @@ class SendToTvActions extends StatelessWidget {
     final labels = context.t.deviceLink;
 
     return switch (flow.phase) {
-      SendToTvPhase.form => GlitchButton.secondary(
-        label: labels.connect,
-        block: true,
-        loading: flow.form.connecting,
-        onPressed: flow.form.canConnect ? flow.connect : null,
+      SendToTvPhase.form => LinkConnectButton(
+        form: flow.form,
+        onConnect: () => unawaited(flow.connect()),
       ),
       SendToTvPhase.choose => GlitchButton.secondary(
         label: labels.send,

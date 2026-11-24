@@ -92,7 +92,7 @@ abstract class LinkConnection {
 
 /// What a screen holds of an open link to a listener, whichever way the one
 /// transfer goes.
-abstract interface class OpenLink {
+abstract interface class ClosableLink {
   /// The listener's name for itself, cleaned. May be empty.
   String get peerName;
 
@@ -104,13 +104,13 @@ abstract interface class OpenLink {
 
 /// What a screen holds of an open link to a listener that receives, so a test
 /// can hand it a stand-in that opens no socket.
-abstract interface class SendingLink implements OpenLink {
+abstract interface class SendingLink implements ClosableLink {
   Future<Result<void, LinkFailure>> send(Uint8List payload);
 }
 
 /// Opens a link to a listener for a screen, which is the seam a test fills.
-typedef LinkOpener<Peer extends OpenLink> =
-    Future<Result<Peer, LinkFailure>> Function({
+typedef LinkOpener<Link extends ClosableLink> =
+    Future<Result<Link, LinkFailure>> Function({
       required InternetAddress address,
       required int port,
       required String code,
@@ -158,7 +158,7 @@ final class LinkSendConnection extends LinkConnection implements SendingLink {
 
 /// What a screen holds of an open link to a listener that sends, so a test can
 /// hand it a stand-in that opens no socket.
-abstract interface class ReceivingLink implements OpenLink {
+abstract interface class ReceivingLink implements ClosableLink {
   Future<Result<Uint8List, LinkFailure>> receive();
 }
 

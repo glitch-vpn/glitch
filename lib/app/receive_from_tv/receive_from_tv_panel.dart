@@ -9,9 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
-import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glitch_container_route.dart';
-import '../../core/ui/glitch_loader.dart';
+import '../../core/ui/glitch_button_loader.dart';
 import '../../core/ui/link_form.dart';
 import '../../core/utils/isolated_name.dart';
 import '../../data/vpn/received_payload.dart';
@@ -69,11 +68,9 @@ GlitchPanelContent receiveFromTvContent(
         controller: flow.form,
         onConnect: () => unawaited(flow.connect()),
       ),
-      footer: GlitchButton.secondary(
-        label: t.deviceLink.connect,
-        block: true,
-        loading: flow.form.connecting,
-        onPressed: flow.form.canConnect ? flow.connect : null,
+      footer: LinkConnectButton(
+        form: flow.form,
+        onConnect: () => unawaited(flow.connect()),
       ),
     ),
     ReceiveFromTvPhase.receiving => GlitchPanelContent(
@@ -98,14 +95,12 @@ GlitchPanelContent receiveFromTvContent(
         ),
       ),
       ReceivedLogs(:final text) => receivedRecordsContent(
-        context,
         title: t.logs.title,
         icon: tokens.icons.logs,
         peerName: flow.peerName,
         text: text,
       ),
       ReceivedConnections(:final text) => receivedRecordsContent(
-        context,
         title: t.inspector.connections,
         icon: tokens.icons.inspector,
         peerName: flow.peerName,
@@ -136,7 +131,7 @@ class _Receiving extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: metrics.spacingSm,
         children: [
-          const GlitchLoader(),
+          const GlitchButtonLoader(),
           Text(
             context.t.deviceLink.receivingFrom(name: isolatedName(peerName)),
             maxLines: 1,

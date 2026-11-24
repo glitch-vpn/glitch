@@ -56,8 +56,7 @@ Future<void> showRecordShare(
 /// titled by [title] and [icon], with who sent it over the preview and no «Hide
 /// app names» row, since the TV applied it before sending. Copy and Share take
 /// exactly [text]; nothing is written before either.
-GlitchPanelContent receivedRecordsContent(
-  BuildContext context, {
+GlitchPanelContent receivedRecordsContent({
   required String title,
   required IconData icon,
   required String peerName,
