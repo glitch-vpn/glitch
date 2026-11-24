@@ -1214,7 +1214,7 @@ App-only components on `design/Cross-platform app.dc.html`, registered as `XP.sp
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
 info), D (Diagnostics for support), H (Wi-Fi hotspot), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
-two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV65`, B (the tablet) `TB1`–`TB17`.
+two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV68`, B (the tablet) `TB1`–`TB17`.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
@@ -1254,11 +1254,11 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K31 | Share logs and connections — the preview of what leaves, Hide app names, Copy and Share; a drawer and a sheet; the same container for what a TV sent (K38), titled by what came | `design/cross-platform/kit-info.jsx` | `RecordShare({ container, textFor, hideApps, copied, title, head, icon })` (`title` names what came, «Logs» or «Connections»; `head` stands in the switch's place, the line naming the TV; the TV set Hide app names before it sent, so the row is not offered again), `HideAppNamesRow`, `SharePreview`, `ShareActions`, `logsShareText`, `connectionsShareText`, `SHARE_LOGS`, `SHARE_CONNECTIONS`, `logsOnScreen`, `connectionsOnScreen` |
 | K32 | Android TV: the shell and the language of focus — the canvas and the grid, the F5 navigation on top, focus outside and in the visor's shape, Back | `design/cross-platform/kit-tv.jsx` | `TV_SCALE`, `TV_CANVAS`, `TV_SAFE`, `TV_BOX`, `TV_MAIN`, `TV_LEAD`, `TV_GUTTER`, `TV_BAND`, `TV_FOCUS`, `FOCUS_ROOM`, `TvZoom`, `TvStage`, `TvPage`, `TvScreen`, `TvDensity` (the density context K36 shares: `tv` or `touch`), `TvMarquee({ text, run, mark })` (the long name's run; `mark` is the pages' dashed motion marker, not product) |
 | K33 | Android TV: Home — the hero with the mascot, the providers' tiles, the open tile's servers, ★ and ping in the row, the countries column | `design/cross-platform/kit-tv.jsx` | `TvHome`, `TvHero`, `TvShelf`, `TvShelfStrip`, `TvPaneHead`, `SubscriptionFacts`, `TvServerRow`, `TvAutoRow`, `TvServerList`, `TvListArea`, `TvCountryColumn`, `TvTile`, `TV_TILES`, `TV_MANY_TILES`, `TV_MASCOT`, `TV_COUNTRIES`, `MoreBelow`, `TvOptionsMenu` (the F18 panel a long OK opens), `TV_OWN_SERVER_OPTIONS`, `TV_PROVIDER_OPTIONS`, `TV_OWN_SERVERS`, `TV_LONG_OWN`, `TV_SHARED_OWN`, `TvSubscriptionDetails`, `TV_SPEEDY_SUBSCRIPTION` |
-| K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add; the typing overlay | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays({ focus, failed })`, `TV_FILE_UNREADABLE`, `TvSystemKeyboard`, `TV_KEYBOARD`, `TvTypingPanel`, `TvTypingOverlay({ keyboard, wide })`, `TV_TYPING_WIDTH`, `TV_TYPING_WIDE`, `TV_TYPING_ADDRESS`, `TV_CHECK_ADDRESS_LABEL`, `TV_DNS_LABEL`, `TV_LINK_LABEL`, `TV_TYPED` |
-| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus`, `TV_APPS`, `TV_ALL_PACKAGES`, `TvSplitTunnelingLead`, `TvSplitTunnelingList` |
+| K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add; the typing overlay | `design/cross-platform/kit-tv.jsx` | `TV_SCAN_WITH_PHONE`, `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays({ focus, failed })`, `TV_FILE_UNREADABLE`, `TvSystemKeyboard`, `TV_KEYBOARD`, `TvTypingPanel`, `TvTypingOverlay({ keyboard, wide })`, `TV_TYPING_WIDTH`, `TV_TYPING_WIDE`, `TV_TYPING_ADDRESS`, `TV_CHECK_ADDRESS_LABEL`, `TV_DNS_LABEL`, `TV_LINK_LABEL`, `TV_TYPED` |
+| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode, TLS fingerprint and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvMenuChoices` (a setting's choice on a screen of its own), `TvLanguageChoices`, `TvFingerprintChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus`, `TV_APPS`, `TV_ALL_PACKAGES`, `tvRuleTypeFor`, `TvSplitTunnelingLead`, `TvSplitTunnelingList` |
 | K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
 | K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: the state row and its action, the network as one F19 facts row, the «Block connections without VPN» switch, the «Wi-Fi network» and «Share Wi-Fi» drawers, devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `wifiQrText`, `HOTSPOT_ON_AIR`, `hotspotState`, `HotspotStateAction`, `HotspotStateRow`, `HotspotNetworkRow`, `BlockWithoutVpnRow`, `HotspotBlock`, `HotspotNetworkSettings`, `HotspotNetworkDrawer`, `HotspotShare`, `HotspotShareDrawer`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
-| K38 | The device link on the phone and the computer — Send to TV and Receive from TV: the camera or the address and the code, what to send, sent, receiving, the failures | `design/cross-platform/kit-link.jsx` | `LINKED_TV`, `LINK_ERROR`, `LINK_NOTES`, `LinkScanner`, `LinkCodeForm`, `LinkFailure`, `LinkPeer`, `LinkConfigChoice`, `LinkSent`, `LinkReceiving`, `SendToTv({ container, step, form, failure, selected, connect, send, what })`, `ReceiveFromTv({ container, step, form, connect })` |
+| K38 | The device link on the phone and the computer — Send to TV and Receive from TV: the camera or the address and the code, what to send, sent, receiving, the failures | `design/cross-platform/kit-link.jsx` | `LINKED_TV`, `LINK_ERROR`, `LINK_NOTES`, `LinkScanner`, `LinkCodeForm`, `LinkFailure`, `LinkPeer` (the TV's name and under it its address), `LinkPeerAddress`, `LinkConfigChoice`, `LinkSent`, `LinkReceiving`, `SendToTv({ container, step, form, failure, selected, connect, send, what })`, `ReceiveFromTv({ container, step, form, connect })` |
 
 K16 exports, by the file's sections:
 
@@ -1358,7 +1358,7 @@ UI-kit component goes into its card and its replica together.
 | D | Diagnostics for support («Диагностика для поддержки»), and Receive from TV | DS1–DS8 | DP1–DP4 | DM1–DM9 |
 | H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS7 | HP1, HP2 | — |
 
-The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV65` at 960 × 540,
+The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV68` at 960 × 540,
 and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). The
 frames of the licences and the proxy panel on those two platforms — `TV40`–`TV43`, `TB18`, `TB19` — are drawn in
 flow N's own rows «Android TV» and «Планшет» (`flow-N.js`), not in `flow-T.js` or `flow-B.js`. Both are
@@ -1451,7 +1451,8 @@ the F6 sheet without × on the phone.
   the phone and the computer only connect. Phone: the F20 camera reads the TV's QR and under it an F1 primary
   «Enter address and code» — the fields, as on the desktop (AM24). Desktop: «Shown on the TV under the QR code»,
   the fields Address and Code (F2 config on one line, code 14/20) and Connect across the width (AS21). The link
-  opens before anything is chosen, so an error shows at once. Then «To Mi TV Stick» and the choice of one config
+  opens before anything is chosen, so an error shows at once. Then «To Mi TV Stick» with the TV's address under the
+  name (the TV names itself, so the name never stands without the address, K38) and the choice of one config
   as K16 rows: SUBSCRIPTIONS (the number of servers) and MY OWN SERVERS (the K8 protocol); with nothing chosen
   Send is disabled (AS23 — sending, the loader in the button; AP16, AM25). Sent: `check_circle`, «Sent to Mi
   TV Stick», what went, «Press Add on the TV» — the config waits at K7 step 2.2 on the TV (TV21) and is saved
@@ -2120,7 +2121,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   Both take exactly the text of the preview.
 - **K31 what a TV sent (K38):** the same container opens for logs and connections that came from a TV: the
   title names what came — «Logs» or «Connections» in place of «Share» (the phone sheet takes an icon,
-  `clarify` and `category_search`) — and the line naming the TV, «From Mi TV Stick», stands in the switch's
+  `clarify` and `category_search`) — and the lines naming the TV, «From Mi TV Stick» and under it the TV's address
+  (K38), stand in the switch's
   place: the TV set «Hide app names» before it sent, so the row is not offered again.
 - **K31 preview:** the F2 config editor field, the same as in K7's add step (AS2): exactly the text that
   leaves, already after RecordRedactor and in the form the switch sets. Read-only: the filled look
@@ -2227,9 +2229,9 @@ Step rules:
    most expensive place). Phone: the F6 sheet without × «Receive from TV», the F20 camera and «Enter address
    and code» (DM6). Desktop: the F12 drawer, Address and Code, Connect (DS6). The TV listens, the phone and
    the computer only connect; failures as in Send to TV (flow A). As soon as the link is open the TV sends:
-   the loader and «Receiving from Mi TV Stick» (DM7).
-6. **Arrived from the TV.** What arrived opens in a container of its own, with «From Mi TV Stick» above the
-   content. The report is step 3 of K28: «Diagnostics report», the summary and the rows, Save and Share
+   the loader, «Receiving from Mi TV Stick» and under the name the TV's address (DM7).
+6. **Arrived from the TV.** What arrived opens in a container of its own, with «From Mi TV Stick» and the TV's address
+   under the name above the content: the TV names itself, so the name never stands without the address (K38). The report is step 3 of K28: «Diagnostics report», the summary and the rows, Save and Share
    (desktop: Save primary; phone: Share primary); closing before them — «Discard the report?»; no support
    link (DS7, DM8). Logs and connections are K31's preview with Copy and Share, the title «Logs» or
    «Connections», without «Hide app names»: the TV applied it before sending (DS8, DP4, DM9). Nothing is
@@ -2334,16 +2336,35 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   Settings › About, K20; steps 5 and 6 above), to open in K28's Save and Share or K31's preview. The phone and
   the desktop never listen.
 - **K38 who listens, who connects:** the TV always listens (K34): its code is the QR, the address and a code
-  of 6 characters. The phone and the computer only connect and never listen. The phone reads the QR with the
+  of 6 characters. The QR carries a `glitchvpn://link/…` link with the direction, the address, the port and the same
+  code (`glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`): the camera opens it in the app, the path `link/`
+  tells it from a config's link, and the direction lets a code scanned in the wrong flow be refused before any
+  connection. The phone and the computer only connect and never listen. The phone reads the QR with the
   F20 camera; the computer — and a phone with no camera or a denied one — types the address and the code into
   two fields labelled as on the TV: Address and Code. The link opens as soon as the code is read or Connect
   is pressed, before the choice of what goes: so an error (wrong code, expired code, TV not reached) shows
   right after the code, not after the choice, and both sides name each other before anything goes — above the
-  choice, «To Mi TV Stick» (body `muted-fg`, one line). Rejected: an F19 block with a TV row (`devices`, the
+  choice, «To Mi TV Stick» (body `muted-fg`, one line) and under it the TV's address. Rejected: an F19 block with a TV row (`devices`, the
   name, the address) — a `surface` block is not visible in the drawer and the sheet, which are `surface`, and
   the person has just typed the address or pointed the camera at it. Rejected: choosing the config first and
   the code after — the person spends a choice on a link that may not open, while the TV's two-minute window
   runs as they read the list. A typed code ignores case and the hyphen: «k7qm2x» is the same «K7Q-M2X».
+- **K38 the TV's name and its address:** the name is what the TV says of itself, and anybody on the network can call
+  itself «Mi TV Stick» (and any app or page can open a `glitchvpn://link/…` link). So wherever the TV's name stands —
+  «To …» over the choice (AS23, AP16, AM25), «Receiving from …» (DM7), «From …» over what arrived (DS7, DS8, DP4, DM8,
+  DM9) — under it stands the address the TV was reached at, and never a name without an address. Always: after the
+  camera as after a link from outside and a typed address, one look. The name line is body (`muted-fg` over the
+  content, `strong-muted` in «Receiving from …»), one line, a long name cut with an ellipsis. 4 under it the address:
+  code-s `muted-fg`, the host only, no port (the port tells the person nothing, and the host is on the TV's screen).
+  The address is never cut: it is a value checked by eye (F2), so a full IPv6 address of 39 characters (≈ 281) stands
+  whole in the sheet's 358, and where a column is narrower it wraps at its tokens. In «Receiving from …» both lines
+  are centred. There is no new line of copy: the address is a value. Budget: the Russian «Получение с » and a name
+  of 24–25 characters are about 37 characters of body, ≈ 270 of the sheet's 358; the address under it shares no
+  width. Rejected: the address on the name's line, after a space with no separator — «Получение с <name>» with the
+  address (≈ 87 of code-s and a gap of 8) is wider than 358, so the name or the address would have to be cut, and
+  the address cannot be; IPv6 does not fit a line at all. Rejected: the address in brackets after the name — the same
+  width, and the brackets read as part of the name. Rejected: the address in place of the name — the name helps to
+  recognise one's own TV among several; the rule is the name beside the address, not instead of it.
 - **K38 Send to TV:** the entry is in adding a config (K7): step 1, while the field is empty, the F1 link
   with an icon «Send to TV» (`send` 12) at the right end of the Supported formats line; the same on the phone
   and the desktop. The container is the same — the F6 sheet without × or the F12 drawer; «Send to TV» is a
@@ -2358,8 +2379,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   often, and an extra row lengthens an already long list; later, if asked.
 - **K38 Receive from TV:** the entry is Settings › About, a «Receive from TV» row of its own under Support
   (K20); one place on every shell. Phone: the F6 sheet without ×, the camera. Desktop: the F12 drawer, the
-  fields and Connect. The TV sends as soon as the link is open: «Receiving from Mi TV Stick» and the loader,
-  then what arrived, in its own container. The phone sheet's icons (`LinkContainer`, `RecordShare`): `devices`
+  fields and Connect. The TV sends as soon as the link is open: «Receiving from Mi TV Stick», the TV's address
+  under the name and the loader, then what arrived, in its own container. The phone sheet's icons (`LinkContainer`, `RecordShare`): `devices`
   for «Receive from TV» (Send to TV has ← instead), `support_agent` for the report, `clarify` for Logs,
   `category_search` for Connections.
 - **K38 what arrived:** the report is step 3 of K28: «Diagnostics report», the summary and the rows, Save and
@@ -2367,8 +2388,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   no provider support link: the report holds no subscription data. Logs and connections are K31's preview with
   Copy and Share, the title «Logs» or «Connections»; there is no «Hide app names» row — the TV applied it
   before sending (TV33). Rejected: showing it again — `RecordRedactor` works on records, and text arrived.
-  Above the content, «From Mi TV Stick» (body `muted-fg`, one line, an ellipsis): the report and the records
-  are another device's, not this one's. Nothing is written to the device before Save, Copy or Share; closing
+  Above the content, «From Mi TV Stick» (body `muted-fg`, one line, an ellipsis) and under it the TV's address: the
+  report and the records are another device's, not this one's. Nothing is written to the device before Save, Copy or Share; closing
   throws it away, and the TV will send again.
 - **K38 failures:** a wrong code — only a typed one: the error on the Code field, «Wrong code, 2 tries left»;
   the third wrong attempt closes the TV's listener, after that «Code expired». The code from the QR is the
@@ -2388,7 +2409,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   again» returns the camera. A state in the container's body (failed, sent, receiving) is laid out as K3's:
   centred, 48 above and below at the least; in the drawer, whose body is the window's height, in the middle
   of it. Sent: `check_circle` 32 in `accent-green-fg`, «Sent to <TV>» in title, what went and what the TV asks
-  next in body `muted-fg`. Receiving: the F1 loader and «Receiving from <TV>» in body `strong-muted`.
+  next in body `muted-fg`. Receiving: the F1 loader and «Receiving from <TV>» in body `strong-muted`, and 4 under
+  the name the TV's address, both lines centred.
   Rejected: a failure as an F8 toast — it leaves, and the person has to read what to check; an F13 dialog —
   it is for the destructive.
 - **K38 form and scanner:** Address and Code are labelled in label, 8, the F2 config field on one line (code
@@ -2427,7 +2449,7 @@ for the copywriter.
 | desktop simple (rail of two, tabs General, Connection (the connection mode alone), Routing, About, the status bar below; each tab one 640 column at the left padding 24, its sections F19 blocks; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About, NS10 About Open-source licences, NS11 a licence's text, NS12 Connection mode Proxy, NS13 the Proxy panel, NS14 Wi-Fi hotspot switch, NS15 Wi-Fi hotspot unavailable |
 | desktop advanced (four tabs, no status bar, each tab one 640 column at the left padding 24 with its sections F19 blocks; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP35 Connection mode System proxy with the panel, NP36 Wi-Fi hotspot unavailable, NP19 TLS fingerprint, NP30 Balancer strategy, NP27 Ping address, NP28 Ping address with an own address, NP29 Ping address with an address that does not read, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules, the DNS drawer, NP8 Routing Geo files drawer, NP33 Routing Applies to drawer, NP34 Routing DNS drawer of a provider's group, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP31 Routing Add rule drawer, NP32 Routing Edit rule drawer, NP7 About |
 | mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects; a group's Applies to, Geo files and DNS rows open sheets) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM40 Balancer strategy, NM28 TLS fingerprint, NM37 Ping address, NM38 Ping address with an own address, NM39 Ping address with an address that does not read, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules, the DNS sheet, NM41 Applies to sheet, NM42 DNS sheet of a provider's group, NM43 Geo files sheet, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly, NM44 Open-source licences, NM45 the licences scrolled, NM46 a licence's text, NM47 Connection mode Proxy, NM49 the Proxy panel, NM48 Turn off auth, NM50 Android blocks connections without VPN |
-| Android TV (960 × 540; K32, K35, screens under Settings) | TV42 Settings › Connection, Proxy, TV43 the Proxy screen, TV40 Open-source licences, TV41 a licence's text |
+| Android TV (960 × 540; K32, K35, screens under Settings) | TV42 Settings › Connection, Proxy and the TLS fingerprint block (TV66 its choice screen), TV43 the Proxy screen, TV40 Open-source licences, TV41 a licence's text |
 | tablet (1280 × 800; K36, the drawer touch in place of the sheet) | TB19 Settings › Connection, Proxy panel, TB18 About, Open-source licences |
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
@@ -2739,7 +2761,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   8 apart, in the sheet. Step 1 — four choice rows: Site (`public`), App (`grid_view`), Country
   (`language`), IP address (`lan`); a tap goes to step 2, where ← returns. Step 2: Site — the label «Domain»
   over the F2 app-input (example.com), validation in its message line; a domain the opposite list
-  holds warns «In Through VPN, moves here» in the same line, Add stays available and moves it. App — the
+  holds warns «Moves from Through VPN» in the same line, Add stays available and moves it. App — the
   K18 body (search and rows with checkboxes, several can be ticked). Country — the F2 search and the
   countries as choice rows with a flag or a code, the device's region first, one picked, marked by the
   radio. IP address — the app-input «IP address or range». Pinned at the bottom: the segments «Bypass VPN |
@@ -2932,8 +2954,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   ring at rest, hover `surface2`, pressed `surface3`; the app's icon 32 (`AppIcon`: its own icon in a circle, a
   `grid_view` stand-in without one), the name in row-title,
   the exe or package in code-s `muted-fg`, the F3 checkbox in a 32 slot. A site or an app lives in one
-  list: an app of the opposite list grows its row by one body-s `warning-fg` line «In Through VPN,
-  moves here» (or «In Bypass VPN, moves here»), and ticking it moves it; in the Site step the same
+  list: an app of the opposite list grows its row by one body-s `warning-fg` line «Moves from Through
+  VPN» (or «Moves from Bypass VPN»), and ticking it moves it; in the Site step the same
   warning stands in the field's message line.
 - **K18 Windows: not only installed** (NP5, NP25, NP26; flow N steps 11, 54, 55). A process is picked
   three ways — from the list, by a typed name, or by a file. On the search's line stand the K14 segments
@@ -3222,7 +3244,7 @@ Step rules:
    it; 24 under it one F19 block — Network name (body) and Password whole (code 14/20, typed with a remote), each with
    copy; the button itself confirms the copy, no toast. HS7 — the password just copied.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV65` in
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV68` in
 `screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flow-T.js`. TV is a v1 target (B-0469). Everything is
 drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
@@ -3240,7 +3262,7 @@ named in the rules of K32–K35.
 | options and delete | TV50–TV58 | K33 |
 | a subscription's details | TV63–TV65 | K33 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33 | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62 (split tunnelling) | K35 (the back band: K32; the overlay: K34) |
+| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -3499,8 +3521,9 @@ named in the rules of K32–K35.
   scrolls to hold it whole (TV64), OK does nothing — as the licence's block of text (TV41).
 - **K33 details, address and fingerprint:** the subscription's address is under the mask, with no show and no copy:
   a TV is a screen across a room and the address is the key to the subscription; there is nowhere to copy to.
-  CONNECTION (the provider's TLS fingerprint) does not carry over: TLS fingerprint in Settings › Connection on the
-  TV is Advanced (K35); the one chosen on the phone does not move to the TV, the default is «From the settings».
+  CONNECTION (the provider's TLS fingerprint) does not carry over: on the TV TLS fingerprint is the general setting
+  alone, a row in Settings › Connection (K35, TV42, the choice screen TV66), with no choice per provider (the
+  person, 2026-11-23); the one chosen for a provider on the phone does not move to the TV.
   Rejected: one column in main in the phone's order (Subscription, Updates, …) — the screen would open with the focus
   mid-page and an empty lead would stand under the back button; everything on one screen with no scroll — five
   sections of value rows at ×1.25 are taller than the safe area already with short addresses, and a long geo-file
@@ -3514,8 +3537,11 @@ named in the rules of K32–K35.
   it: a config to the TV («Receive from phone or computer», K7 step 2.2 on the TV) or, from the TV, the
   diagnostics report (About), the logs or the Routing Inspector's connections (the «Send» button, the screen
   «Send to phone or computer»). The code is a QR (K29, 200 → 250 dp, readable across a room) for the phone's
-  camera and under it the address and a code of 6 characters for a computer that types them. Below, how long
-  is left: «Closes in 1:42». There is no Cancel of its own: the back button in the screen's band closes the
+  camera, 8 under it «Scan with your phone's camera» (body `strong-muted`), and below that the address and a
+  code of 6 characters for a computer that types them. The computer's step is the screen's own line at the left:
+  «In Glitch VPN on a computer, choose Send to TV and enter the address and code» when receiving (TV19, TV22),
+  «…choose Receive from TV and enter the address and code» when sending (TV29, TV33), and under it «Same network
+  on both devices». Below the code, how long is left: «Closes in 1:42». There is no Cancel of its own: the back button in the screen's band closes the
   link (K32), as Back does; while nothing is left to choose the focus stands on it. What arrives goes on by
   itself: a config to K7 step 2.2, a send to «Sent to …», focus on the back button. When the time runs out or
   three wrong codes are entered the code goes out: `timer_off` in the QR's place, the reason and «New code»
@@ -3525,8 +3551,10 @@ named in the rules of K32–K35.
   0.0.0.0 and not the tunnel's interface: its 10.0.0.2 is private too), 2 minutes. Connections are accepted
   one at a time, about 10 s for the handshake. Nothing listens in the background. No first-party address,
   cloud or relay; no mDNS announcement (rejected: it tells the whole network that a VPN client stands on
-  the TV). One CPace (X25519) handshake, for the QR and for a typed code alike. The QR carries the address,
-  the port and the same 6-character code, with no separate key. The code can be brute-forced only online:
+  the TV). One CPace (X25519) handshake, for the QR and for a typed code alike. The QR carries a `glitchvpn://link/…` link — the
+  direction, the address, the port and the same 6-character code
+  (`glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`), with no separate key; the phone's camera opens it
+  in the app, and the path `link/` tells it from a config's link. The code can be brute-forced only online:
   three wrong attempts close the listener. The code lives in memory until closing and is written nowhere.
   The link lives in the app, not in the core. The direction (a config here or a report from here) is part
   of the handshake, so the link has no commands. The length is checked by its prefix before the body is
@@ -3549,9 +3577,12 @@ named in the rules of K32–K35.
   file (the system file picker: storage or USB, a .txt with a link, .json, .conf, YAML; no network), Type a
   link (the typing overlay over TV18 with the F2 field «Config or subscription link» across the safe area's width,
   multi-line, and the system keyboard: TV20). A file that did not read is the second line of Import from file in `danger-fg` (TV49).
-  The instruction on the link screen is one line «In Glitch VPN on your phone or computer, choose
-  Send to TV» (when sending from the TV, «…choose Receive from TV») and under it «Same network on both
-  devices»; a dead code reads «Code expired». Rejected: a page over http from the TV for the phone's
+  The instruction on the link screen: under the QR «Scan with your phone's camera»; at the left the computer's
+  step «In Glitch VPN on a computer, choose Send to TV and enter the address and code» (when sending from the
+  TV, «…choose Receive from TV and enter the address and code») and under it «Same network on both devices»; a
+  dead code reads «Code expired». Rejected: the computer's step under the address and the code — in the column of
+  232 it stands in four lines and pushes «Closes in» below the safe area; both steps at the left with no line
+  under the QR — the camera and the QR are then far from the words about them. Rejected: a page over http from the TV for the phone's
   browser (no WebCrypto outside a secure context, the key would travel in the open); a cloud queue and a
   «code on a page» (a first-party endpoint); voice input (Google's service recognises the speech).
 - **K34 the typing overlay (the person, 2026-11-19; TV45–TV48, TV20):** a text field on the TV is typed in an
@@ -3616,21 +3647,32 @@ named in the rules of K32–K35.
   The next OK on the row, or another way, clears it. Rejected: an F5 warning under the rows — it is yellow, and this is
   an error, and it stands under the list, far from the row in focus; a toast — it goes by itself while the person looks
   for what is wrong.
-- **K35 what stays on the TV:** the sections: Interface (Language, App theme), Routing in Standard (Routing
+- **K35 what stays on the TV:** the sections: Interface (Language, App theme), Connection (the connection mode and
+  TLS fingerprint), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
-  copying, and Support, then the licences' row). Connection holds the connection mode alone (K15): VPN and Proxy, and
-  in Proxy the Proxy row, which opens the proxy's panel as a screen under Settings (TV42, TV43); the Kill switch cannot
+  copying, and Support, then the licences' row). Connection holds the connection mode and TLS fingerprint (below): VPN
+  and Proxy (K15), and in Proxy the Proxy row, which opens the proxy's panel as a screen under Settings (TV42, TV43);
+  the Kill switch cannot
   be opened on a TV (a stick has no `ACTION_VPN_SETTINGS`), the rest of it is Advanced. Rejected on the TV: Mode Advanced and all of it (rules,
   Geo files, Ping address, Download updates: all of it is typed), the scale (the TV is fixed, K32), Mimic
   (the phone app's).
 - **K35 two columns, as on Home:** the sections in the lead column under the logo and the navigation; the
   section in main from the top, as F19 blocks of 40 rows (×1.25). ↑↓ along the sections change main at once,
   → goes into it; on a toggler OK toggles; a row with › opens a choice screen (K32: «Settings» in the logo's
-  place, the title at the start of main, the list in main) with focus on the current — Language (TV24), DNS
+  place, the title at the start of main, the list in main) with focus on the current — Language (TV24), TLS fingerprint (TV66), DNS
   server (TV39: the ready ones and Custom; an own address is typed in K34's overlay, TV46, TV47); a choice applies and returns to
   the row. Back: choice → row → section → navigation. The row's ring is outside the F19 block, over its
   edge: the block does not cut it; the row under focus has the hover fill.
+- **K35 TLS fingerprint (the person, 2026-11-23):** a general setting with no choice per provider: a subscription's
+  details on the TV do not have it (TV63). It is a block of its own under the mode block, since it holds in either
+  mode: the phone's K15 row (`shield_lock`, «TLS fingerprint», the value as the second line, ›), as Language is. OK
+  opens a choice screen under Settings (TV66), as for the language (TV24): «From the server» and K15's names under
+  Engine Auto (`tlsFingerprintsFor('auto')`: the TV has no Engine row), F18 items, the current one marked with
+  `check` and in focus on entry; a list longer than the column runs under its foot into a fade, and the D-pad
+  scrolls it. A pick applies and returns to the row; Back returns to the row with no change. Rejected: K14's select
+  in the row, as on the desktop — an opened panel of eleven items on a remote is the same sheet with no place of its
+  own; segments — eleven names do not stand in a row.
 - **K35 diagnostics, Logs, Inspector:** About › Support › Collect diagnostics runs the K26–K28 wizard as
   three TV screens under «Settings», with the step indicator: step 1 (TV37) — the providers as K10 choice
   rows and Check addresses in main, Run under them, where the D-pad ends; OK on a provider sets the radio
@@ -3645,26 +3687,37 @@ named in the rules of K32–K35.
   Xray-Core session with no Rule column; it works while the screen is open. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
 - **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode, Ads and trackers, DNS server, Split tunneling (on leaving its screen, TV62) — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
-- **K35 split tunnelling (B-0469, 2026-11-23; TV60–TV62):** OK on the Split tunneling row in Routing (TV25) opens a
-  screen under Settings (TV60), not the phone's sheet: a TV has no touch, the D-pad goes a row a press, and typing is
-  only through K34's overlay. There is no rule type (direct / proxy): the TV is Standard, and the list the apps join
-  is set by the routing mode, as Standard's lists on the phone: in All through VPN the ticked apps bypass the VPN, in
-  Selected only they go through it. The overline over the list is its name (`LIST_TITLE`: «Bypass VPN», «Through VPN»).
-- **K35 split tunnelling, two columns:** the lead holds what shapes the list and is in view while it scrolls: «Hide
-  system apps», the phone's F3 checkbox, on by default and not remembered. On, it is what can be launched from the TV's
-  home (a Leanback entry), the preinstalled among them (YouTube); off, every package (TV61): that is how the system's
-  own are reached, for example Chromecast built-in, through which a cast from a phone goes. Main has K18's rows (icon
-  32, name, package, checkbox) in one F19 block; the row under the D-pad has the hover fill and the ring outside;
-  OK ticks or unticks, the row stays where it is. The ticked come first, then the rest by name — the order is set
-  when the screen opens, so what is already chosen shows and the row under the ring does not move. An app of the other
-  mode's list is K18's row «In Through VPN, moves here»; ticking it moves it.
+- **K35 split tunnelling (B-0469, 2026-11-23; TV60–TV62, TV67, TV68):** OK on the Split tunneling row in Routing
+  (TV25) opens a screen under Settings (TV60), not the phone's sheet: a TV has no touch, the D-pad goes a row a press,
+  and typing is only through K34's overlay.
+- **K35 split tunnelling, two columns:** the lead holds what shapes the list and is in view while it scrolls. At the top
+  «Hide system apps», the phone's F3 checkbox, on by default and not remembered. On, it is what can be launched from the
+  TV's home (a Leanback entry), the preinstalled among them (YouTube); off, every package (TV61): that is how the
+  system's own are reached, for example Chromecast built-in, through which a cast from a phone goes. Under it, 24
+  below, the rule type (the person, 2026-11-23): the overline «Rule type» and K16's choice rows in one F19 block —
+  «Bypass VPN» and «Through VPN», as Standard's lists are named on the phone (`routing.list`), not Advanced's direct /
+  proxy. The type is the list the ticked apps join: a row is ticked when the app is in the chosen list; an app of the
+  other list is K18's row «Moves from Through VPN» (or «Moves from Bypass VPN»), and ticking it moves it.
+- **K35 split tunnelling, the D-pad and the rule type:** ↑↓ walk the rows and change nothing: the ring stands on
+  «Through VPN», the radio and the list stay with «Bypass VPN» (TV67). OK picks: the radio moves, the list is read again
+  — the same rows in the same order, the ticks and the «Moves from …» lines change (TV68); the focus stays on the pressed
+  row. → from the lead goes to the first row of the list; ← from the list to the lead row the D-pad left (the first
+  time, the type in force). The screen opens on the list the routing mode makes the useful one — in All through VPN
+  Bypass VPN, in Selected only Through VPN — and does not remember a pick. Rejected: K14's or K16's segments — the
+  arrows along segments change the choice, and → towards the list would pass through the second segment and switch it
+  on the way; a row with a value and ›, opening a choice screen as TLS fingerprint does — an extra screen for two
+  values that are better seen beside the list they set; always Bypass VPN on opening, as on the phone — in Selected
+  only the useful list is Through VPN, and it would have to be chosen every time.
+- **K35 split tunnelling, the list:** main has K18's rows (icon 32, name, package, checkbox) in one F19 block under the
+  overline «Choose apps» (`routing.chooseApps`, as on the phone); the row under the D-pad has the hover fill and the
+  ring outside; OK ticks or unticks, the row stays where it is. The order is by name, and the ticked do not rise (the
+  person, 2026-11-23): the row does not leave after an OK or after a change of type.
 - **K35 split tunnelling, the toast:** K16's toast «Applies on next connection» with «Reconnect», with the tunnel up,
   is raised once — when the screen is left for Routing after an edit (TV62), the focus on «Reconnect», afterwards on the
-  Split tunneling row. Not on every tick: a toast on a TV takes the focus, and every tick would cost a Back.
+  Split tunneling row. Not on every tick or change of type: a toast on a TV takes the focus, and every tick would cost a Back.
   Rejected: the phone's sheet as it is — a search field that cannot be typed into from a remote without the overlay, and
-  a sheet by touch; a search as a row that opens K34's overlay — a TV has a screen or two of launchable apps, and typing
-  from a remote costs more than scrolling (a question to the person); the rule-type segments in the lead — Standard does not know them, and the D-pad passing
-  through segments would change the choice; a re-sort right after OK — the row would leave from under the ring; «Hide
+  a sheet by touch; a search — a TV has few launchable apps (the person, 2026-11-23); the ticked first — the person: the
+  list goes by name; a re-sort right after OK — the row would leave from under the ring; «Hide
   system apps» as a switch — it is a filter of the view, not a setting, as on the phone.
 - **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
   with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35, TV50–TV59,
@@ -3684,22 +3737,26 @@ named in the rules of K32–K35.
   in the lead the masked address and the number of servers, in main first what acts (Update, Interval), then the
   routing profile and the DNS — each block one D-pad stop for reading, the column scrolls under it;
   4 link with a device, TV18–TV22, TV49, TV29, TV30, TV33 (K34): one link in both directions: the TV shows a QR and
-  under it the address and a code of 6 characters for a computer; the QR carries the same code, one handshake
-  (CPace). The TV listens in the LAN for 2 minutes, one connection at a time. A config comes here (Receive from phone
+  under it «Scan with your phone's camera» and the address and a code of 6 characters for a computer; the computer's
+  step is a line at the left («In Glitch VPN on a computer, choose Send to TV and enter the address and code», when
+  sending «…Receive from TV…»). The QR carries a `glitchvpn://link/…` link with the direction, the address, the port
+  and the same code, one handshake (CPace). The TV listens in the LAN for 2 minutes, one connection at a time. A config comes here (Receive from phone
   or computer, then K7 step 2.2); a diagnostics report, the logs and the connections go from here. More ways to add:
   a file (one that did not read is the message as a second line of Import from file, TV49) and typing a link in
   K34's overlay over TV18 (TV20). The link screens have no Cancel of their own: its place is the back button in the band.
-  5 Settings, diagnostics and Info, TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62 (K35): sections in the
-  lead, a section in main (Interface, Routing in Standard, Announcements, About with Support). A row with › opens a
-  choice screen (the language; DNS server, and Custom with an own address). A text field is typed in K34's overlay:
+  5 Settings, diagnostics and Info, TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 (K35): sections
+  in the lead, a section in main (Interface, Connection with the mode and TLS fingerprint, Routing in Standard,
+  Announcements, About with Support). A row with › opens a choice screen (the language; TLS fingerprint, a general
+  setting with no choice per provider, TV66; DNS server, and Custom with an own address). A text field is typed in K34's overlay:
   the screen goes dim, the panel with the field and its label stands on the system keyboard and grows upward; Done
   writes; the first Back hides the keyboard — under the field Cancel and Save, the focus on Save; the second Back or
   Cancel close without a write; the focus is on the field's row (TV45 a check address, TV48 the keyboard hidden,
   TV46 an empty Custom, TV47 an address that does not read). Diagnostics is three screens: the provider and Run, the
   run with Stop, the result with «Send» (the screen «Send to phone or computer»); Info is K22's card and the Logs and
-  Routing Inspector rows, with «Send» on Logs and Inspector. Split tunneling (TV60–TV62) is a screen under Settings: in
-  the lead «Hide system apps», in main the apps of the routing mode's list (Bypass VPN or Through VPN, as Standard's
-  lists), the ticked first; OK ticks, the row stays; there is no search and no rule type. A change that applies on the
+  Routing Inspector rows, with «Send» on Logs and Inspector. Split tunneling (TV60–TV62, TV67, TV68) is a screen under Settings: in
+  the lead «Hide system apps» and the rule type — «Bypass VPN» or «Through VPN», as Standard's lists (↑↓ along it
+  change nothing, OK picks); in main the apps by name, the ticked do not rise; OK ticks, the row stays; there is no
+  search. A change that applies on the
   next connection (Routing mode, Ads and trackers, DNS server, Split tunneling — the toast is raised once, on leaving the
   screen) raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44): the focus
   at once on «Reconnect», the toast stands until OK reconnects or Back closes it; afterwards the focus is on the row
