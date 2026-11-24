@@ -723,3 +723,34 @@ from outside per direction, the wrong direction and both failures after the came
 client refuses its own interface addresses; `flutter analyze` clean; the areas' tests pass; `--check`
 passes; a security-reviewer before it merges (a link from outside, an address rule).
 Base: oss at the commit this card lands on.
+
+## Part 3a-ii run A merged: the camera, 2026-11-24
+
+727b38b8..0e6abb42. Send to TV and Receive from TV open on F20's camera on the phone (AM24, DM6), with
+«Enter address and code» to the fields; the desktop keeps the fields.
+- **A scan** goes through `readLinkInvitation`, fills the same `LinkFormController` that typing fills, and
+  connects (`LinkScanFlow`). A code of the other direction keeps the camera on with
+  `deviceLink.wrongDirection` under it; text that is no TV code is ignored; a second scan while one
+  connects is dropped.
+- **After the camera** an expired code shows AM27 and a TV not reached AM28 in the camera's place, with
+  «Scan again». Any other failure, and every failure of a link typed after a scan, stands on its field.
+- **One camera.** `QrCamera` (state, permission, the joined opening, close) and `QrCameraView` are shared
+  by Add configuration and the device link, and `LinkStateLayout` lays out the sent, receiving and failed
+  states once. Which shell has a camera is one predicate, `ShellMode.hasCamera`. A second start while one
+  opens joins it, so a resume during the permission dialog no longer starts the camera twice.
+- **Not drawn on the pages:** the wrong-direction line (`bodyS` in `dangerFg` under the camera) goes to
+  the design. AM28's hint is `deviceLink.sameNetwork`, as the form's: the pages' AS25 and AM28 still say
+  «Both devices must be on the same network».
+
+The whole suite passed (6637). Every commit passes analyze and the areas check.
+- Reviews:
+  - domain-reviewer (Opus, xhigh): one blocking (the icon test of shared glyphs failed), three to fix
+    (a typed failure after a scan landed in the camera's place; the camera golden missing from the
+    area's tests; the camera duplicated from Add configuration), one question for the person;
+  - style-reviewer over the whole branch: nothing blocking, ten fixed (the camera predicate decided twice,
+    the scan block repeated in both flows, a view asserted back with `!`, names).
+- Waiting on the person: after a scan, a failure other than expired or not reached offers no way back to
+  the camera (proposed: leave it; the screen opens on the camera again).
+- Cost: domain-dev (Sonnet) 391k tokens, 106 calls, 17 minutes; domain-reviewer (Opus, xhigh) 362k, 68,
+  12; fix rounds by a fresh domain-dev (Sonnet) 184k, 69, 20 and then 238k, 38, 13; style-reviewer 110k,
+  10, 2.
