@@ -56,19 +56,8 @@ final class ReceivedConnections extends ReceivedDocument {
 /// received report cannot make the panel hold and list servers without bound.
 const maximumReportServers = 1000;
 
-// The longest a name, host or any other word of a report is: the app's own cut
-// for text drawn from a link.
-const _maximumWord = maximumDisplayedText;
-
 // A failure's own code (an error name) and an exit address are short.
 const _maximumCode = 64;
-
-/// The longest one line of a document is, in code units: a log line's message
-/// in a report as much as a line of logs or connections. A TV clips to it
-/// before it sends ([clippedToDocumentLimits]), and a line over it is refused
-/// on arrival. Laying out a line with no place to break grows faster than its
-/// length, so it is bounded where the document is drawn as text.
-const maximumDocumentLine = 4096;
 
 /// The longest the text of logs or connections is, in code units, as it is
 /// shown, with each unsafe character spelled out. It is what the panel draws
@@ -81,7 +70,10 @@ const maximumDocumentText = 128 * 1024;
 /// the reader will draw fits [maximumDocumentText], so a send is never refused
 /// for its size.
 String clippedToDocumentLimits(String text) {
-  final lines = [for (final line in text.split('\n')) _clipped(line)];
+  final lines = [
+    for (final line in text.split('\n'))
+      clippedToLength(line, maximum: maximumDocumentLine),
+  ];
   final spelledLengths = [
     for (final line in lines) spellUnsafeCharacters(line).length + 1,
   ];
@@ -91,16 +83,6 @@ String clippedToDocumentLimits(String text) {
     total -= spelledLengths[first++];
   }
   return lines.sublist(first).join('\n');
-}
-
-String _clipped(String line) {
-  if (line.length <= maximumDocumentLine) return line;
-  var end = maximumDocumentLine - 1;
-  // A cut between the halves of a surrogate pair leaves a code unit that is
-  // not a character.
-  final last = line.codeUnitAt(end - 1);
-  if (last >= 0xd800 && last <= 0xdbff) end--;
-  return '${line.substring(0, end)}…';
 }
 
 /// Reads what a link delivered, off the interface's isolate; null for bytes
@@ -269,7 +251,7 @@ List<String>? _readWords(Object? value, {required int maximumCount}) {
 /// A string with nothing in it that acts on a screen or a file, of a bounded
 /// length; null for any other value. Read from the decoded value, since a JSON
 /// escape only becomes the character once it is decoded.
-String? _word(Object? value, {int maximum = _maximumWord}) =>
+String? _word(Object? value, {int maximum = maximumDisplayedText}) =>
     value is String && value.length <= maximum && !holdsUnsafeCharacter(value)
         ? value
         : null;
@@ -434,7 +416,7 @@ List<SharedLogLine>? _readLog(Object? value) {
     if (at == null ||
         level == null ||
         component is! String ||
-        component.length > _maximumWord ||
+        component.length > maximumDisplayedText ||
         message is! String ||
         message.length > maximumDocumentLine) {
       return null;

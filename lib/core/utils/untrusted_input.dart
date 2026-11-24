@@ -342,15 +342,29 @@ String clampedForDisplay(String value, {required int maximum}) {
     buffer.writeCharCode(_isControl(rune) ? _space : rune);
   }
 
-  final line = buffer.toString().replaceAll(_whitespaceRun, ' ').trim();
-  if (line.length <= maximum) return line;
-
-  // A cut between the halves of a surrogate pair leaves behind a code unit that
-  // is not a character.
-  final end = maximum - 1;
-  final kept = _isHighSurrogate(line.codeUnitAt(end - 1)) ? end - 1 : end;
-  return '${line.substring(0, kept)}…';
+  return clippedToLength(
+    buffer.toString().replaceAll(_whitespaceRun, ' ').trim(),
+    maximum: maximum,
+  );
 }
+
+/// [value] cut to at most [maximum] code units, ending in `…` when it was cut.
+/// A cut between the halves of a surrogate pair leaves behind a code unit that
+/// is not a character, so the pair goes whole.
+String clippedToLength(String value, {required int maximum}) {
+  if (value.length <= maximum) return value;
+  final end = maximum - 1;
+  final kept = _isHighSurrogate(value.codeUnitAt(end - 1)) ? end - 1 : end;
+  return '${value.substring(0, kept)}…';
+}
+
+/// The longest one line of a shared document is, in code units: a log line's
+/// message in a report as much as a line of logs or connections. A report's
+/// writer clips to it and its reader refuses a line over it. Laying out a line
+/// with no place to break grows faster than its length, so it is bounded where
+/// the document is drawn as text. A component is held to
+/// [maximumDisplayedText] by both.
+const maximumDocumentLine = 4096;
 
 /// The longest a name, a host or a field of a link is drawn. One cut for all of
 /// them, wider than a provider's stored name (`Providers.nameLimit`), so a value

@@ -7,12 +7,17 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/utils/untrusted_input.dart'
-    show holdsUnsafeCharacter;
+    show holdsUnsafeCharacter, maximumDisplayedText, maximumDocumentLine;
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
+import 'package:glitch_vpn/data/vpn/diagnostics_report.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/data/vpn/received_document.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
+import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/diagnostics_run.dart';
 
@@ -444,6 +449,68 @@ void main() {
 
       expect(_read(LinkDocumentKind.logs, clipped), isA<ReceivedLogs>());
       expect(clipped.split('\n').length, lessThan(lines.length));
+    });
+
+    test('has a report written for it read back with a long log line', () {
+      final redactor = RecordRedactor(
+        serverHosts: const {},
+        subscriptionHosts: const {},
+        proxyNames: const {},
+        poolProxyNames: const {},
+      );
+      final line = redactor.reportLog(
+        VpnLog(
+          at: DateTime.utc(2026, 11, 13, 9, 30, 5),
+          level: VpnLogLevel.info,
+          component: 'core ' * 60,
+          message: 'line ' * 2000,
+        ),
+        keepHosts: const {},
+      );
+      final report = DiagnosticsReport.of(
+        DiagnosticsProgress(
+          servers: [
+            ServerFailed(
+              server: const DiagnosticsServer(
+                id: 1,
+                name: 'Frankfurt 1',
+                protocol: 'vless',
+                host: 'node1.vpn-example.net',
+                port: 443,
+              ),
+              failure: const DiagnosticFailure(
+                kind: DiagnosticFailureKind.engineRefused,
+                code: 'config',
+              ),
+              engine: VpnEngine.xray,
+              log: [line],
+            ),
+          ],
+        ),
+        ReportContext(
+          createdAt: DateTime.utc(2026, 11, 13, 9, 30, 5),
+          appVersion: '0.4.2',
+          coreVersion: null,
+          engines: const {},
+          os: 'Android 13',
+          engineMode: EngineMode.auto,
+          routingMode: RoutingDepth.standard,
+          providerName: 'Example Provider',
+          checkAddresses: const [],
+        ),
+      );
+
+      final payload = _read(LinkDocumentKind.report, utf8.decode(report.bytes));
+
+      expect(payload, isA<ReceivedReport>());
+      final logged =
+          ((payload! as ReceivedReport).run.servers.single as ServerFailed)
+              .log
+              .single;
+      expect(logged.messageText, hasLength(maximumDocumentLine));
+      expect(logged.messageText, endsWith('…'));
+      expect(logged.componentText, hasLength(maximumDisplayedText));
+      expect(logged.componentText, endsWith('…'));
     });
 
     test('is never refused, whatever it holds', () {

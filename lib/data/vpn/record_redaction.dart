@@ -7,6 +7,8 @@ import 'dart:convert';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
+import '../../core/utils/untrusted_input.dart'
+    show clippedToLength, maximumDisplayedText, maximumDocumentLine;
 import 'route_targets.dart';
 import 'session_records.dart';
 
@@ -280,9 +282,20 @@ class RecordRedactor {
       RedactedLogLine._(
         at: line.at,
         level: line.level,
-        component: reportForm(line.component, keepHosts: keepHosts),
-        message: reportForm(line.message, keepHosts: keepHosts),
+        component: _clippedReportText(
+          reportForm(line.component, keepHosts: keepHosts),
+          maximumDisplayedText,
+        ),
+        message: _clippedReportText(
+          reportForm(line.message, keepHosts: keepHosts),
+          maximumDocumentLine,
+        ),
       );
+
+  /// Clipped after the redaction, so a cut never leaves half of a secret for
+  /// the patterns to miss.
+  RedactedText _clippedReportText(RedactedText redacted, int maximum) =>
+      RedactedText._(clippedToLength(redacted.value, maximum: maximum));
 
   /// Free text for a file handed to a third party: [text], then every host
   /// name masked except [keepHosts].
