@@ -1416,6 +1416,9 @@ class Translations$deviceLink$en {
 	/// en: 'Receiving from $name'
 	String receivingFrom({required Object name}) => 'Receiving from ${name}';
 
+	/// en: 'Receiving from another device'
+	String get receivingFromAnotherDevice => 'Receiving from another device';
+
 	/// en: 'TV'
 	String get tvName => 'TV';
 
@@ -1427,6 +1430,9 @@ class Translations$deviceLink$en {
 
 	/// en: 'Sending to $name'
 	String sendingTo({required Object name}) => 'Sending to ${name}';
+
+	/// en: 'Sending to another device'
+	String get sendingToAnotherDevice => 'Sending to another device';
 }
 
 // Path: connectionInfo.address
@@ -4097,10 +4103,12 @@ extension on Translations {
 			'deviceLink.to' => ({required Object name}) => 'To ${name}',
 			'deviceLink.from' => ({required Object name}) => 'From ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => 'Receiving from ${name}',
+			'deviceLink.receivingFromAnotherDevice' => 'Receiving from another device',
 			'deviceLink.tvName' => 'TV',
 			'deviceLink.noNetwork' => 'No network connection',
 			'deviceLink.noNetworkHint' => 'Connect the TV to Wi-Fi or Ethernet',
 			'deviceLink.sendingTo' => ({required Object name}) => 'Sending to ${name}',
+			'deviceLink.sendingToAnotherDevice' => 'Sending to another device',
 			_ => null,
 		};
 	}

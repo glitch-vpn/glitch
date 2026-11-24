@@ -785,10 +785,12 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	@override String to({required Object name}) => 'An: ${name}';
 	@override String from({required Object name}) => 'Von: ${name}';
 	@override String receivingFrom({required Object name}) => 'Empfang von ${name}';
+	@override String get receivingFromAnotherDevice => 'Empfang von einem anderen Gerät';
 	@override String get tvName => 'TV';
 	@override String get noNetwork => 'Keine Netzwerkverbindung';
 	@override String get noNetworkHint => 'TV mit WLAN oder Ethernet verbinden';
 	@override String sendingTo({required Object name}) => 'Senden an ${name}';
+	@override String get sendingToAnotherDevice => 'Senden an ein anderes Gerät';
 }
 
 // Path: connectionInfo.address
@@ -2695,10 +2697,12 @@ extension on TranslationsDe {
 			'deviceLink.to' => ({required Object name}) => 'An: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'Von: ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => 'Empfang von ${name}',
+			'deviceLink.receivingFromAnotherDevice' => 'Empfang von einem anderen Gerät',
 			'deviceLink.tvName' => 'TV',
 			'deviceLink.noNetwork' => 'Keine Netzwerkverbindung',
 			'deviceLink.noNetworkHint' => 'TV mit WLAN oder Ethernet verbinden',
 			'deviceLink.sendingTo' => ({required Object name}) => 'Senden an ${name}',
+			'deviceLink.sendingToAnotherDevice' => 'Senden an ein anderes Gerät',
 			_ => null,
 		};
 	}

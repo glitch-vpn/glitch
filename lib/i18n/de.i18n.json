@@ -976,9 +976,11 @@
     "to": "An: $name",
     "from": "Von: $name",
     "receivingFrom": "Empfang von $name",
+    "receivingFromAnotherDevice": "Empfang von einem anderen Gerät",
     "tvName": "TV",
     "noNetwork": "Keine Netzwerkverbindung",
     "noNetworkHint": "TV mit WLAN oder Ethernet verbinden",
-    "sendingTo": "Senden an $name"
+    "sendingTo": "Senden an $name",
+    "sendingToAnotherDevice": "Senden an ein anderes Gerät"
   }
 }

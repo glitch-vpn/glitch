@@ -959,9 +959,11 @@
     "to": "Alıcı: $name",
     "from": "Gönderen: $name",
     "receivingFrom": "$name cihazından alınıyor",
+    "receivingFromAnotherDevice": "Başka cihazdan alınıyor",
     "tvName": "TV",
     "noNetwork": "Ağ bağlantısı yok",
     "noNetworkHint": "TV'yi Wi-Fi'a veya Ethernet'e bağlayın",
-    "sendingTo": "$name cihazına gönderiliyor"
+    "sendingTo": "$name cihazına gönderiliyor",
+    "sendingToAnotherDevice": "Başka cihaza gönderiliyor"
   }
 }

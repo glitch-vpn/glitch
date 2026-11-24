@@ -775,10 +775,12 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String to({required Object name}) => '发送至：${name}';
 	@override String from({required Object name}) => '来自：${name}';
 	@override String receivingFrom({required Object name}) => '正在从 ${name} 接收';
+	@override String get receivingFromAnotherDevice => '正在从其他设备接收';
 	@override String get tvName => '电视';
 	@override String get noNetwork => '无网络连接';
 	@override String get noNetworkHint => '将电视连接到 Wi-Fi 或以太网';
 	@override String sendingTo({required Object name}) => '正在发送到 ${name}';
+	@override String get sendingToAnotherDevice => '正在发送到其他设备';
 }
 
 // Path: connectionInfo.address
@@ -2677,10 +2679,12 @@ extension on TranslationsZh {
 			'deviceLink.to' => ({required Object name}) => '发送至：${name}',
 			'deviceLink.from' => ({required Object name}) => '来自：${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => '正在从 ${name} 接收',
+			'deviceLink.receivingFromAnotherDevice' => '正在从其他设备接收',
 			'deviceLink.tvName' => '电视',
 			'deviceLink.noNetwork' => '无网络连接',
 			'deviceLink.noNetworkHint' => '将电视连接到 Wi-Fi 或以太网',
 			'deviceLink.sendingTo' => ({required Object name}) => '正在发送到 ${name}',
+			'deviceLink.sendingToAnotherDevice' => '正在发送到其他设备',
 			_ => null,
 		};
 	}

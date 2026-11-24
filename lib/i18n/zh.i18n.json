@@ -958,9 +958,11 @@
     "to": "发送至：$name",
     "from": "来自：$name",
     "receivingFrom": "正在从 $name 接收",
+    "receivingFromAnotherDevice": "正在从其他设备接收",
     "tvName": "电视",
     "noNetwork": "无网络连接",
     "noNetworkHint": "将电视连接到 Wi-Fi 或以太网",
-    "sendingTo": "正在发送到 $name"
+    "sendingTo": "正在发送到 $name",
+    "sendingToAnotherDevice": "正在发送到其他设备"
   }
 }

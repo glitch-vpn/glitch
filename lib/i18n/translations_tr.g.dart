@@ -775,10 +775,12 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String to({required Object name}) => 'Alıcı: ${name}';
 	@override String from({required Object name}) => 'Gönderen: ${name}';
 	@override String receivingFrom({required Object name}) => '${name} cihazından alınıyor';
+	@override String get receivingFromAnotherDevice => 'Başka cihazdan alınıyor';
 	@override String get tvName => 'TV';
 	@override String get noNetwork => 'Ağ bağlantısı yok';
 	@override String get noNetworkHint => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın';
 	@override String sendingTo({required Object name}) => '${name} cihazına gönderiliyor';
+	@override String get sendingToAnotherDevice => 'Başka cihaza gönderiliyor';
 }
 
 // Path: connectionInfo.address
@@ -2678,10 +2680,12 @@ extension on TranslationsTr {
 			'deviceLink.to' => ({required Object name}) => 'Alıcı: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'Gönderen: ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => '${name} cihazından alınıyor',
+			'deviceLink.receivingFromAnotherDevice' => 'Başka cihazdan alınıyor',
 			'deviceLink.tvName' => 'TV',
 			'deviceLink.noNetwork' => 'Ağ bağlantısı yok',
 			'deviceLink.noNetworkHint' => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın',
 			'deviceLink.sendingTo' => ({required Object name}) => '${name} cihazına gönderiliyor',
+			'deviceLink.sendingToAnotherDevice' => 'Başka cihaza gönderiliyor',
 			_ => null,
 		};
 	}

@@ -815,10 +815,12 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String to({required Object name}) => 'Кому: ${name}';
 	@override String from({required Object name}) => 'От: ${name}';
 	@override String receivingFrom({required Object name}) => 'Получение с ${name}';
+	@override String get receivingFromAnotherDevice => 'Получение с другого устройства';
 	@override String get tvName => 'ТВ';
 	@override String get noNetwork => 'Нет подключения к сети';
 	@override String get noNetworkHint => 'Подключите ТВ к Wi-Fi или Ethernet';
 	@override String sendingTo({required Object name}) => 'Отправка на ${name}';
+	@override String get sendingToAnotherDevice => 'Отправка на другое устройство';
 }
 
 // Path: connectionInfo.address
@@ -2749,10 +2751,12 @@ extension on TranslationsRu {
 			'deviceLink.to' => ({required Object name}) => 'Кому: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'От: ${name}',
 			'deviceLink.receivingFrom' => ({required Object name}) => 'Получение с ${name}',
+			'deviceLink.receivingFromAnotherDevice' => 'Получение с другого устройства',
 			'deviceLink.tvName' => 'ТВ',
 			'deviceLink.noNetwork' => 'Нет подключения к сети',
 			'deviceLink.noNetworkHint' => 'Подключите ТВ к Wi-Fi или Ethernet',
 			'deviceLink.sendingTo' => ({required Object name}) => 'Отправка на ${name}',
+			'deviceLink.sendingToAnotherDevice' => 'Отправка на другое устройство',
 			_ => null,
 		};
 	}
