@@ -46,8 +46,8 @@ List<PickableApp> withoutOwnBuilds(Iterable<PickableApp> apps) => [
 /// television both read it through this.
 List<PickableApp> byLabel(Iterable<PickableApp> apps) =>
     apps.toList()..sort((a, b) {
-      final byName = a.label.toLowerCase().compareTo(b.label.toLowerCase());
-      return byName != 0 ? byName : a.value.compareTo(b.value);
+      final labelOrder = a.label.toLowerCase().compareTo(b.label.toLowerCase());
+      return labelOrder != 0 ? labelOrder : a.value.compareTo(b.value);
     });
 
 sealed class InstalledAppsFailure {
