@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 
@@ -17,7 +16,6 @@ import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
 import 'glitch_field.dart';
 
-/// Where the field a failure sits on is.
 enum LinkFormField { address, code }
 
 /// A failure of the form, on the field it concerns: a wrong code with the tries
@@ -66,14 +64,6 @@ LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
   LinkPayloadTooLarge() => const TvNotReachedFailure(),
 };
 
-/// Opens the link a form's address and code name.
-typedef LinkFormOpener<Peer extends OpenLink> =
-    Future<Result<Peer, LinkFailure>> Function({
-      required InternetAddress address,
-      required int port,
-      required String code,
-    });
-
 /// An open link and the name to show for its TV: the TV's own, or its address
 /// when it gave none.
 typedef LinkedTv<Peer extends OpenLink> = ({Peer link, String peerName});
@@ -82,12 +72,12 @@ typedef LinkedTv<Peer extends OpenLink> = ({Peer link, String peerName});
 /// them and the failure sitting on a field. A failure goes with the edit of its
 /// field, and the typed values stay.
 class LinkFormController<Peer extends OpenLink> extends ChangeNotifier {
-  LinkFormController({required LinkFormOpener<Peer> open}) : _open = open {
+  LinkFormController({required LinkOpener<Peer> open}) : _open = open {
     address.addListener(_onAddressEdited);
     code.addListener(_onCodeEdited);
   }
 
-  final LinkFormOpener<Peer> _open;
+  final LinkOpener<Peer> _open;
 
   final TextEditingController address = TextEditingController();
   final TextEditingController code = TextEditingController();

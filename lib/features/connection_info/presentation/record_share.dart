@@ -67,7 +67,7 @@ GlitchPanelContent receivedRecordsContent(
   icon: icon,
   bodyKey: 'received',
   focusesField: false,
-  body: _ShareBody(text: text, peerName: peerName),
+  body: _ShareBody.received(text: text, peerName: peerName),
   footer: _ShareActions(text: text),
 );
 
@@ -77,10 +77,13 @@ GlitchPanelContent receivedRecordsContent(
 class _ShareBody extends StatelessWidget {
   const _ShareBody({
     required this.text,
-    this.hideAppNames,
-    this.onToggle,
-    this.peerName,
-  });
+    required bool this.hideAppNames,
+    required VoidCallback this.onToggle,
+  }) : peerName = null;
+
+  const _ShareBody.received({required this.text, required String this.peerName})
+    : hideAppNames = null,
+      onToggle = null;
 
   final String text;
 
@@ -98,7 +101,7 @@ class _ShareBody extends StatelessWidget {
     final peer = peerName;
     final aboveField =
         (hide == null ? 0 : metrics.listRow + metrics.spacingSm) +
-        (peer == null ? 0 : _peerLineHeight(context) + metrics.spacingSm);
+        (peer == null ? 0 : _peerLineHeight(tokens) + metrics.spacingSm);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -172,7 +175,7 @@ class _ShareActions extends ConsumerWidget {
   }
 }
 
-double _peerLineHeight(BuildContext context) {
-  final body = context.tokens.typography.body;
+double _peerLineHeight(GlitchTokens tokens) {
+  final body = tokens.typography.body;
   return body.fontSize! * body.height!;
 }

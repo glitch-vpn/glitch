@@ -44,7 +44,6 @@ class ReceiveFromTvFlow extends ChangeNotifier {
   /// A report that was saved or shared: closing it then asks nothing.
   bool get handedOver => _handedOver;
 
-  /// Opens the link from the typed address and code and receives from it.
   Future<void> connect() async {
     final opened = await form.connect();
     if (opened == null || _left) return;

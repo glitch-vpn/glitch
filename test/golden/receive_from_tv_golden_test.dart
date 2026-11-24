@@ -12,6 +12,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_receiving_link.dart';
@@ -19,8 +20,8 @@ import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 // K38's Receive from TV: DS6 to DS8 on the simple drawer, DP4 on the advanced
-// one and DM6 to DM9 on the phone's sheet, in all four themes. The phone shows
-// the address and code fields where DM6 draws the camera, which comes later.
+// one and DM6 to DM9 on the phone's sheet, in all four themes, since the sheet and the drawer read differently on each light one. The phone shows
+// the address and code fields where DM6 draws the camera.
 
 enum _Frame { form, receiving, report, logs, connections }
 
@@ -100,7 +101,7 @@ void main() {
           await tester.enterText(find.byType(TextField).at(1), 'K7Q-M2X');
           await tester.pump();
           if (frame != _Frame.form) {
-            await tester.tap(find.text('Connect'));
+            await tester.tap(find.text(AppLocale.en.translations.deviceLink.connect));
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 400));
           }

@@ -18,7 +18,6 @@ sealed class ReceivedPayload {
   const ReceivedPayload();
 }
 
-/// A diagnostics report, with the run it describes.
 final class ReceivedReport extends ReceivedPayload {
   const ReceivedReport({required this.report, required this.run});
 
@@ -26,14 +25,12 @@ final class ReceivedReport extends ReceivedPayload {
   final DiagnosticsProgress run;
 }
 
-/// Log lines, one per line.
 final class ReceivedLogs extends ReceivedPayload {
   const ReceivedLogs(this.text);
 
   final String text;
 }
 
-/// Connection rows, one per line.
 final class ReceivedConnections extends ReceivedPayload {
   const ReceivedConnections(this.text);
 

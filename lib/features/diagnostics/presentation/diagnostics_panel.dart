@@ -249,7 +249,8 @@ GlitchPanelContent diagnosticsResultContent(
   String? receivedFrom,
 }) {
   final t = context.t;
-  final metrics = context.tokens.metrics;
+  final tokens = context.tokens;
+  final metrics = tokens.metrics;
   final checked = progress.servers.where((check) => check.hasOutcome).toList();
   final head = Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,7 +265,7 @@ GlitchPanelContent diagnosticsResultContent(
   );
   final title =
       receivedFrom == null ? t.diagnostics.title : t.diagnostics.reportTitle;
-  final icon = receivedFrom == null ? null : context.tokens.icons.supportAgent;
+  final icon = receivedFrom == null ? null : tokens.icons.supportAgent;
   return mode.isDesktop
       ? GlitchPanelContent.slivers(
         title: title,

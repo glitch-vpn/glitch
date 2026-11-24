@@ -44,7 +44,6 @@ Future<void> showReceiveFromTv(BuildContext context) async {
   }
 }
 
-/// The container's content for the flow's present phase.
 @visibleForTesting
 GlitchPanelContent receiveFromTvContent(
   BuildContext context,

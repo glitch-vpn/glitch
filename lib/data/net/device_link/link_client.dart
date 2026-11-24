@@ -109,12 +109,14 @@ abstract interface class SendingLink implements OpenLink {
 }
 
 /// Opens a link to a listener for a screen, which is the seam a test fills.
-typedef SendingLinkOpener =
-    Future<Result<SendingLink, LinkFailure>> Function({
+typedef LinkOpener<Peer extends OpenLink> =
+    Future<Result<Peer, LinkFailure>> Function({
       required InternetAddress address,
       required int port,
       required String code,
     });
+
+typedef SendingLinkOpener = LinkOpener<SendingLink>;
 
 /// A link to a listener that receives: a config to the TV.
 final class LinkSendConnection extends LinkConnection implements SendingLink {
@@ -160,14 +162,7 @@ abstract interface class ReceivingLink implements OpenLink {
   Future<Result<Uint8List, LinkFailure>> receive();
 }
 
-/// Opens a link to a listener that sends for a screen, which is the seam a
-/// test fills.
-typedef ReceivingLinkOpener =
-    Future<Result<ReceivingLink, LinkFailure>> Function({
-      required InternetAddress address,
-      required int port,
-      required String code,
-    });
+typedef ReceivingLinkOpener = LinkOpener<ReceivingLink>;
 
 /// A link to a listener that sends: a TV's report, logs or rows.
 final class LinkReceiveConnection extends LinkConnection
