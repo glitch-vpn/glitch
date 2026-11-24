@@ -832,3 +832,15 @@ the person: scanning TV19 and TV29 with the app's camera, the phone's system cam
 the wrong-direction line after a scan, and the camera's first permission prompt.
 - Cost: qa (Opus, medium), 222k tokens, 160 tool calls, 49 minutes.
 
+## Design drawn and approved, 2026-11-24
+
+382c5c09, 440ab876 (designer, Opus, 338k tokens, 73 calls, 10 minutes). Approved by the person:
+- **TV69 and TV70, a TV with no network (B-0551):** TV22's card in the QR's place with `wifi_off`, «No
+  network connection» and «Connect the TV to Wi-Fi or Ethernet» (RU «Нет подключения к сети»,
+  «Подключите ТВ к Wi-Fi или Ethernet»), New code focused. `wifi_off` is not in the icon font yet.
+- **TV71 and TV72, a proven peer being served (B-0553):** a card in the QR's square with the loader and
+  «Receiving from <name>» or «Sending to <name>» (RU «Отправка на <name>», new), the address and code
+  dimmed in place and the countdown's line empty.
+- The person asked that the TV's instruction stop saying «on a computer», since a phone types the
+  address and code too: asked as question 8 with the cut sending title (B-0552).
+
