@@ -37,9 +37,6 @@ class QrScanHost {
   /// Shows [step], whose link is open, in the container of its direction,
   /// replacing the scanner.
   Future<void> Function(DeviceLinkStep step)? handOver;
-
-  bool get isReady =>
-      read != null && open != null && newStep != null && handOver != null;
 }
 
 final qrScanHostProvider = Provider<QrScanHost>((ref) => QrScanHost());
@@ -123,20 +120,29 @@ class QrScanFlow extends ChangeNotifier {
       final incoming = await read(text);
       if (_disposed || _cancelled || _connectingHost != null) return;
 
-      if (incoming is IncomingRefused &&
-          incoming.reason == IncomingRefusal.unreadable) {
-        _ignoredText = text;
-        if (!_notGlitchCode) {
-          _notGlitchCode = true;
+      switch (incoming) {
+        case IncomingRefused(reason: IncomingRefusal.unreadable):
+          _ignoredText = text;
+          if (!_notGlitchCode) {
+            _notGlitchCode = true;
+            notifyListeners();
+          }
+        case IncomingRefused(reason: IncomingRefusal.encrypted):
+          // The same toast a link from outside shows; the camera reads on.
+          _ignoredText = text;
+          _notGlitchCode = false;
           notifyListeners();
-        }
-        return;
+          await open(incoming, connectNow: _connect);
+        case IncomingImport() ||
+            IncomingConfigs() ||
+            IncomingRoutingProfile() ||
+            IncomingDeviceLink():
+          _ignoredText = null;
+          _notGlitchCode = false;
+          camera.close();
+          notifyListeners();
+          await open(incoming, connectNow: _connect);
       }
-      _ignoredText = incoming is IncomingRefused ? text : null;
-      _notGlitchCode = false;
-      if (incoming is! IncomingRefused) camera.close();
-      notifyListeners();
-      await open(incoming, connectNow: _connect);
     } finally {
       _reading = false;
     }
@@ -171,6 +177,8 @@ class QrScanFlow extends ChangeNotifier {
       unawaited(handOver(step));
       return;
     }
+    // A code that came from a QR cannot be mistyped, so a wrong code is as
+    // spent as an expired one; the fields of a typed code read it differently.
     final failure = switch (step.form.failure) {
       ExpiredCodeFailure() ||
       WrongCodeFailure() ||

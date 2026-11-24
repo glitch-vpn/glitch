@@ -29,13 +29,11 @@ abstract interface class DeviceLinkStep implements Listenable {
   /// The address and code, and the failure that sits on either.
   LinkFormController<ClosableLink> get form;
 
-  /// Opens the link from the fields.
   Future<void> connect();
 
   /// The link is open: the step has left its form for the choice or the wait.
   bool get isLinked;
 
-  /// Ends the link at once.
   Future<void> leave();
 
   void dispose();

@@ -310,7 +310,6 @@ class AddConfigFlow extends ChangeNotifier {
   /// takes no input until it has settled.
   bool get inputHeld => _inputHold.held || (_sendToTv?.inputHeld ?? false);
 
-  /// The scanner's step, while it stands.
   QrScanFlow? get scan => _scan;
 
   /// K38's Send to TV, while its step stands.

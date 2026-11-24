@@ -10,12 +10,13 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_button_loader.dart';
+import '../../../core/ui/glitch_camera_view.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/link_scan_flow.dart' show LinkScanFailure;
 import '../application/qr_scan_flow.dart';
-import '../../../core/ui/glyph_slot.dart';
 import 'qr_camera_view.dart';
 
 /// F20's «Scan QR code» sheet (AM8): the camera, one reserved line under it and
@@ -146,7 +147,11 @@ class _Failed extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: metrics.spacingSm,
             children: [
-              GlyphSlot(icon: icon, size: 32, color: colors.mutedFg),
+              GlyphSlot(
+                icon: icon,
+                size: GlitchCameraView.noticeIconSize,
+                color: colors.mutedFg,
+              ),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: EmptyState.textWidth * metrics.scale,
