@@ -398,22 +398,6 @@ class _TvLazyRowState extends State<TvLazyRow> {
   /// the node, so only this still says that the row went with the focus.
   bool _holdsFocus = false;
 
-  /// Whether the element is in the tree: one the list dropped this frame is
-  /// still mounted until the frame ends, and has no render object.
-  bool _active = true;
-
-  @override
-  void activate() {
-    super.activate();
-    _active = true;
-  }
-
-  @override
-  void deactivate() {
-    _active = false;
-    super.deactivate();
-  }
-
   @override
   void initState() {
     super.initState();
@@ -458,7 +442,7 @@ class _TvLazyRowState extends State<TvLazyRow> {
   /// Whether the row is laid out in the frame on screen: a row a lazy list
   /// keeps alive past its cache is built but not laid out.
   bool get isLaidOut {
-    if (!mounted || !_active) return false;
+    if (!mounted) return false;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return false;
     for (RenderObject? at = box; at != null; at = at.parent) {
@@ -473,7 +457,7 @@ class _TvLazyRowState extends State<TvLazyRow> {
   /// the clear space under it, the nearest to where it is; null when the row
   /// is in no scroll view.
   double? get revealOffset {
-    if (!mounted || !_active) return null;
+    if (!mounted) return null;
     final box = context.findRenderObject();
     final position = Scrollable.maybeOf(context)?.position;
     if (box is! RenderBox || position == null) return null;
