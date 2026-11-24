@@ -29,6 +29,7 @@ import 'package:glitch_vpn/core/utils/isolated_name.dart';
 
 import '../../support/fake_sending_link.dart';
 import '../../support/fake_link_opener.dart';
+import '../../support/fake_peer_name.dart';
 import '../../support/fixtures.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';

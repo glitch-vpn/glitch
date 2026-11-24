@@ -10,7 +10,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 
-import 'fake_link_opener.dart' show defaultPeerName;
+import 'fake_peer_name.dart';
 
 /// A link to a TV that opens no socket: a test scripts what the TV answers
 /// and reads what it received. [hangs] leaves the transfer unanswered.

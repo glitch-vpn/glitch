@@ -9,9 +9,6 @@ import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'fake_receiving_link.dart';
 import 'fake_sending_link.dart';
 
-/// The name a fake TV gives itself.
-const defaultPeerName = 'Mi TV Stick';
-
 /// The links a screen asked to open, with the address, port and code each was
 /// asked for, and what opening answers: a link of its own, or the failure set.
 class FakeLinkOpener<Link extends ClosableLink> {

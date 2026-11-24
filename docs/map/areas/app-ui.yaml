@@ -80,6 +80,7 @@ areas:
       - test/golden/send_to_tv_golden_test.dart
       - test/golden/goldens/send_to_tv_*
       - test/support/fake_link_opener.dart
+      - test/support/fake_peer_name.dart
       - test/support/fake_qr_scanner.dart
       - test/support/fake_sending_link.dart
       - test/support/scan_flow.dart
@@ -627,6 +628,7 @@ areas:
       - lib/app/receive_from_tv/**
       - test/app/receive_from_tv_test.dart
       - test/support/fake_link_opener.dart
+      - test/support/fake_peer_name.dart
       - test/support/fake_receiving_link.dart
       - test/golden/receive_from_tv_golden_test.dart
       - test/golden/goldens/receive_from_tv_*

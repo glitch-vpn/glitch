@@ -29,6 +29,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../support/copy_button.dart';
 import '../support/diagnostics_run.dart';
 import '../support/fake_link_opener.dart';
+import '../support/fake_peer_name.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';

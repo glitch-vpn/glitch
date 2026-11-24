@@ -11,7 +11,7 @@ import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 
-import 'fake_link_opener.dart' show defaultPeerName;
+import 'fake_peer_name.dart';
 
 /// A link to a TV that opens no socket: a test scripts what the TV sends. With
 /// no [payload] the transfer stays unanswered until [deliver] settles it.
