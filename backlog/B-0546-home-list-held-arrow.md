@@ -21,3 +21,26 @@ shows they need not.
 
 Home's list is the screen used most on the TV. Its rows hold ★ and ping beside the row's own stop, and
 its countries form a column, so the walk must keep those moves (→ to ★ and ping, ← to the column).
+
+## Card
+Goal: A held arrow on TV Home's server list and on the diagnostics result's list walks row by row and
+ends on a row in view with its ring whole, as on the other lazy TV lists; the lists' own moves stand.
+Out of scope: the lists' look; the shelf and the hero.
+Domains: app-ui (`lib/features/home/presentation/tv/tv_server_list.dart`, `tv_home.dart`;
+`lib/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart`).
+Contract: `TvLazyWalk` (`lib/core/ui/tv_lazy_list.dart`, B-0545), as split tunnelling, Logs, the
+Inspector and Licences use it. First a test with frames between repeats shows whether each list loses
+the focus today; a list that does not need not move.
+Design: none new. Home's moves stand: → from a row's name to ★ and ping and back; ← to the country column
+where it shows; ↑ from the first row folds the shelf back (TV8–TV17, K33); long OK opens an own server's
+menu (`TvLongOkMenu`); the list holds its order under an open menu or dialog; the running name runs only
+while the D-pad is on the row. Diagnostics' moves as TV28 draws them.
+Copy: none.
+Flows: on the stick: Home with a provider of many servers (a made-up subscription served through `adb
+reverse`, as the `android-device` skill says, deleted after), hold ↓ and ↑; the diagnostics result
+needs a run, so only if one can be made without a real server.
+Done when: tests with frames between repeats, bursts of 1–40 per frame, on Home's list (with countries
+and without) and diagnostics' list, fail on today's code where the list loses the focus and pass after;
+all of Home's existing TV tests pass; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
+`tv_arrows_test.dart` too; `--check` passes; the style-reviewer run.
+Base: oss at the commit that adds this card (the brief names it).
