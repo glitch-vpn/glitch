@@ -28,3 +28,7 @@ fade goes when the last row is in view, so a focused last row stands whole. K33 
 rejected options. Asked as question 16 on the person's question page; merge after the answer, then the
 code (`tv_server_list.dart`: buttons before the ping, the ping-button slot only while the list holds the
 D-pad, Auto without a trailing slot, row padding 12; `TvMoreBelow` only short of the end).
+
+## Approved, 2026-11-24 (the person)
+
+TV73, TV74 and TV75 approved and merged (2b67f1d0..4b07ec7f). The code waits until after the pause.
