@@ -355,6 +355,12 @@ class LinkPeerLine extends StatelessWidget {
   final String peerName;
   final bool _from;
 
+  /// The height of the one line, for a layout that reserves room for it.
+  static double lineHeight(GlitchTokens tokens) {
+    final body = tokens.typography.body;
+    return body.fontSize! * body.height!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;

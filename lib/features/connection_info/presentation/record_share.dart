@@ -100,7 +100,9 @@ class _ShareBody extends StatelessWidget {
     final peer = peerName;
     final aboveField =
         (hide == null ? 0 : metrics.listRow + metrics.spacingSm) +
-        (peer == null ? 0 : _peerLineHeight(tokens) + metrics.spacingSm);
+        (peer == null
+            ? 0
+            : LinkPeerLine.lineHeight(tokens) + metrics.spacingSm);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -172,9 +174,4 @@ class _ShareActions extends ConsumerWidget {
       ],
     );
   }
-}
-
-double _peerLineHeight(GlitchTokens tokens) {
-  final body = tokens.typography.body;
-  return body.fontSize! * body.height!;
 }
