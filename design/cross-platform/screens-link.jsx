@@ -22,6 +22,7 @@ Object.assign(XP.screens, {
   // The camera read TV29's code: that TV sends, so it is for Receive from TV.
   AM30: () => sendPhone({ step: 'scan', refused: 'Receive from TV' }),
   AM25: () => sendPhone({ step: 'choose', selected: 'router' }),
+  AM31: () => sendPhone({ step: 'choose', selected: 'router', tv: NAMELESS_TV }),
   AM26: () => sendPhone({ step: 'sent', what: 'Home router' }),
   AM27: () => sendPhone({ step: 'failure', failure: { kind: 'expired' } }),
   AM28: () => sendPhone({ step: 'failure', failure: { kind: 'unreached' } }),
@@ -51,6 +52,7 @@ Object.assign(XP.screens, {
   // The camera read TV19's code: that TV receives, so it is for Send to TV.
   DM10: () => <PhoneReceive step="scan" refused="Send to TV" />,
   DM7: () => <PhoneReceive step="receiving" />,
+  DM11: () => <PhoneReceive step="receiving" tv={NAMELESS_TV} />,
   DM8: () => <PhoneReceive step="report" />,
   DM9: () => <PhoneReceive step="logs" />,
 });

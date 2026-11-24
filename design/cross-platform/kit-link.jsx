@@ -6,6 +6,12 @@
 
 // The TV of the samples: the address and the code are K34's TV_LINK, the name is the one the TV gives itself.
 const LINKED_TV = { name: 'Mi TV Stick', host: '192.168.1.24', address: '192.168.1.24:41873', code: 'K7Q-M2X' };
+// A TV that sends no name, or one that is empty once cleaned: every line that names the TV says «TV» in the name's
+// place — «To TV», «From TV», «Receiving from TV», «Sent to TV» — and the host stands under it as for any TV, so the
+// address reads once, in its own role, and is never cut.
+const NAMELESS_TV = { ...LINKED_TV, name: '' };
+const LINK_UNNAMED = 'TV';
+const tvName = (tv) => tv.name || LINK_UNNAMED;
 
 const LINK_TITLE = { send: 'Send to TV', receive: 'Receive from TV' };
 const LINK_MUTED = { ...T.body, color: 'var(--muted-fg)' };
@@ -121,7 +127,7 @@ function LinkPeerAddress({ tv = LINKED_TV }) {
 // go, «From <TV>» over what came — body muted-fg, one line, an ellipsis for a long name — and 4 under it the address.
 // Both ends say who they are linked with before anything goes; and what came is the TV's, not this device's.
 // line: the whole first line, for the Russian specimen.
-function LinkPeer({ direction = 'from', tv = LINKED_TV, line = `${direction === 'to' ? 'To' : 'From'} ${tv.name}` }) {
+function LinkPeer({ direction = 'from', tv = LINKED_TV, line = `${direction === 'to' ? 'To' : 'From'} ${tvName(tv)}` }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)', minWidth: 0, flexShrink: 0 }}>
       <span style={{ ...LINK_MUTED, ...LINK_LINE }}>{line}</span>
@@ -143,10 +149,10 @@ const LINK_OWN = [
   { id: 'office', label: 'Office Frankfurt', description: <ProtocolLine transport="vless" network="tcp" /> },
 ];
 
-function LinkConfigChoice({ selected = null }) {
+function LinkConfigChoice({ selected = null, tv = LINKED_TV }) {
   return (
     <Sections>
-      <LinkPeer direction="to" />
+      <LinkPeer direction="to" tv={tv} />
       <Section title="Subscriptions">
         <ChoiceList options={LINK_SUBSCRIPTIONS} selected={selected} />
       </Section>
@@ -164,7 +170,7 @@ function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
     <div style={LINK_STATE}>
       <Icon name="check_circle" size={32} color="var(--accent-green-fg)" />
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)' }}>
-        <span style={LINK_STATE_TITLE}>{`Sent to ${tv.name}`}</span>
+        <span style={LINK_STATE_TITLE}>{`Sent to ${tvName(tv)}`}</span>
         <span style={LINK_MUTED}>{what}</span>
         <span style={LINK_MUTED}>Press Add on the TV</span>
       </div>
@@ -174,7 +180,7 @@ function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
 
 // Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred, and 4 under the name
 // its address, as in LinkPeer. It takes a moment; closing the container drops the link and keeps nothing.
-function LinkReceiving({ tv = LINKED_TV, line = `Receiving from ${tv.name}` }) {
+function LinkReceiving({ tv = LINKED_TV, line = `Receiving from ${tvName(tv)}` }) {
   return (
     <div style={LINK_STATE}>
       <Loader />
@@ -212,12 +218,12 @@ const linkAction = (label, state = 'calm', icon) => <BtnSecondary label={label} 
 // value, loading while the link opens; choose — the TV and the configs, Send disabled until one is picked, loading
 // while it goes; sent; failure — after a scan, LinkFailure and «Scan again».
 // form: LinkCodeForm's props; failure: { kind }; connect / send: the button's state.
-function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what, refused }) {
+function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what, refused, tv = LINKED_TV }) {
   const steps = {
     scan: { body: <LinkScanner refused={refused} /> },
     form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
-    choose: { body: <LinkConfigChoice selected={selected} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
-    sent: { body: <LinkSent what={what} />, footer: linkAction('Done', 'calm', 'check') },
+    choose: { body: <LinkConfigChoice selected={selected} tv={tv} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
+    sent: { body: <LinkSent what={what} tv={tv} />, footer: linkAction('Done', 'calm', 'check') },
     failure: { body: <LinkFailure {...failure} />, footer: linkAction('Scan again', 'calm', 'qr_scan') },
   };
   const { body, footer } = steps[step];
@@ -235,13 +241,13 @@ function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}
 // Share; closing drops it, and the TV still holds it to send again.
 const RECEIVED_RUN = sampleRun({ count: 30, done: 30, failures: RUN_FAILURES });
 
-function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect = 'calm', refused }) {
+function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect = 'calm', refused, tv = LINKED_TV }) {
   const phone = container === 'sheet';
   if (step === 'report') {
     const checked = RECEIVED_RUN;
     const summary = (
       <>
-        <LinkPeer />
+        <LinkPeer tv={tv} />
         <DiagnosticsSummary answering={checked.filter((r) => r.state === 'done').length} checked={checked.length} failures={failureCounts(checked)} />
         <DiagnosticsList rows={checked} height={phone ? 'auto' : undefined} />
       </>
@@ -261,15 +267,15 @@ function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect
     );
   }
   if (step === 'logs') {
-    return <RecordShare container={container} title="Logs" icon="clarify" head={<LinkPeer />} textFor={logsShareText(SHARE_LOGS.android)} />;
+    return <RecordShare container={container} title="Logs" icon="clarify" head={<LinkPeer tv={tv} />} textFor={logsShareText(SHARE_LOGS.android)} />;
   }
   if (step === 'connections') {
-    return <RecordShare container={container} title="Connections" icon="category_search" head={<LinkPeer />} textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />;
+    return <RecordShare container={container} title="Connections" icon="category_search" head={<LinkPeer tv={tv} />} textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />;
   }
   const steps = {
     scan: { body: <LinkScanner refused={refused} /> },
     form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
-    receiving: { body: <LinkReceiving /> },
+    receiving: { body: <LinkReceiving tv={tv} /> },
   };
   const { body, footer } = steps[step];
   return (
@@ -312,6 +318,15 @@ XP.specs.K38 = () => (
           </div>,
         )}
       </Specimen>
+      <Specimen caption="ТВ без имени — «TV» на месте имени, адрес под ним один раз">
+        {linkSheetStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <LinkPeer direction="to" tv={NAMELESS_TV} />
+            <LinkPeer tv={NAMELESS_TV} />
+            <LinkReceiving tv={NAMELESS_TV} />
+          </div>,
+        )}
+      </Specimen>
       <Specimen caption="длинное имя — многоточие; адрес IPv6 — целиком">
         {linkSheetStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -338,6 +353,7 @@ XP.specs.K38 = () => (
             'Имя — то, что ТВ говорит о себе сам, и назваться «Mi TV Stick» может кто угодно в сети (а ссылку glitchvpn://link/… может открыть любое приложение или страница). Поэтому где бы ни стояло имя ТВ — «To …» над выбором (AS23, AP16, AM25), «Receiving from …» (DM7), «From …» над пришедшим (DS7, DS8, DP4, DM8, DM9), — под ним стоит адрес, по которому ТВ достигнут, и никогда имя без адреса. Всегда, после камеры так же, как после ссылки извне и набранного адреса: один вид.',
             'Строка имени — body (muted-fg над содержимым, strong-muted в «Receiving from …»), одна строка, длинное имя обрезается многоточием. 4 под ней — адрес: code-s muted-fg, только хост, без порта (порт человеку ничего не говорит, а хост он видит на экране ТВ). Адрес не обрезается никогда: это значение, которое сверяют глазами (F2), — полный IPv6 в 39 знаков (≈ 281) встаёт в колонку 358 целиком, а где колонка уже — переносится по своим токенам. В «Receiving from …» обе строки по центру. Новой строки копирайта нет: адрес — значение.',
             'Бюджет: русское «Получение с » и имя в 24–25 знаков — около 37 знаков body, ≈ 270 из 358 колонки шторки; адрес под ним свою ширину не делит. Отвергнуто: адрес в той же строке, через пробел, без разделителя — «Получение с <имя>» с адресом (≈ 87 code-s и зазор 8) выходит за 358, и обрезать тогда пришлось бы имя или адрес, а адрес обрезать нельзя; IPv6 в строку не встаёт вовсе. Отвергнуто: адрес в скобках после имени — та же ширина, и скобки читаются как часть имени. Отвергнуто: адрес вместо имени — имя помогает узнать свой ТВ среди нескольких; правило — имя рядом с адресом, не вместо.',
+            'ТВ без имени — не прислал его или оно пусто после очистки: на месте имени слово «TV» — «To TV», «From TV», «Receiving from TV», «Sent to TV» (RU «Кому: ТВ», «От: ТВ», «Получение с ТВ», «Отправлено на ТВ»), и под ним хост, как у любого ТВ (AM31, DM11). Адрес читается один раз, в своей роли code-s, и строки стоят так же, как с именем: та же высота, тот же вид. Почему «TV»: это слово потока — Send to TV, Receive from TV, — человек сам выбрал, с ТВ он связывается, и других устройств по этому протоколу нет. Отвергнуто: адрес с портом на месте имени и хост под ним («To 192.168.1.24:41873» над «192.168.1.24», как сейчас в коде) — адрес читается дважды, а порт человеку ничего не говорит; хост на месте имени без второй строки («To 192.168.1.24») — адрес попадает в строку имени, которая обрезается многоточием, а адрес обрезать нельзя: «Получение с » и полный IPv6 в 39 знаков (≈ 380) не встают в 358; «Unnamed TV» / «ТВ без имени» — называет отсутствие, длиннее, а «Получение с ТВ без имени» читается тяжело, и ничего, что человек мог бы сделать, не говорит.',
           ],
         },
         {
@@ -374,6 +390,7 @@ XP.specs.K38 = () => (
 
 Object.assign(window, {
   LINKED_TV,
+  NAMELESS_TV,
   LINK_ERROR,
   LINK_NOTES,
   LinkScanner,
