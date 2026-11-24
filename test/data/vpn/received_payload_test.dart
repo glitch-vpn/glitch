@@ -6,8 +6,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/data/vpn/received_payload.dart';
+import 'package:glitch_vpn/data/vpn/record_redaction.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
 import '../../support/diagnostics_run.dart';
 
@@ -20,15 +23,27 @@ const _connections =
     '-> <server> [Proxy]\n'
     '2026-11-13T09:30:06.000Z closed xray udp <host>:53 (tun) -> direct';
 
-Uint8List _bytes(String text) => Uint8List.fromList(utf8.encode(text));
+Uint8List _on(LinkPayloadKind kind, String text) =>
+    writeLinkEnvelope(kind, utf8.encode(text));
+
+ReceivedPayload? _read(LinkPayloadKind kind, String text) =>
+    readReceivedText(kind, text);
+
+ReceivedPayload? _readReport(Map<String, Object?> json) =>
+    _read(LinkPayloadKind.report, jsonEncode(json));
+
+String _bytesOf(ReceivedPayload? payload) =>
+    utf8.decode((payload! as ReceivedReport).report.bytes);
 
 void main() {
   group('a report', () {
     test('reads back as the run it was written from', () async {
       final run = sampleMixedRun();
-      final bytes = sampleReport(run).bytes;
+      final body = sampleReport(run).bytes;
 
-      final payload = await readReceivedBytes(bytes);
+      final payload = await readReceivedBytes(
+        writeLinkEnvelope(LinkPayloadKind.report, body),
+      );
 
       expect(payload, isA<ReceivedReport>());
       final received = payload! as ReceivedReport;
@@ -39,7 +54,7 @@ void main() {
         received.run.servers.whereType<ServerWaiting>(),
         hasLength(run.servers.length - 12),
       );
-      expect(received.report.bytes, bytes);
+      expect(received.report.bytes, body);
       expect(
         received.report.fileName,
         'glitch-vpn-diagnostics-20261113-093005.json',
@@ -48,7 +63,10 @@ void main() {
 
     test('keeps a run stopped part-way', () async {
       final payload = await readReceivedBytes(
-        sampleReport(sampleRun(count: 4, checked: 2, stopped: true)).bytes,
+        writeLinkEnvelope(
+          LinkPayloadKind.report,
+          sampleReport(sampleRun(count: 4, checked: 2, stopped: true)).bytes,
+        ),
       );
 
       expect((payload! as ReceivedReport).run.stopped, isTrue);
@@ -57,19 +75,18 @@ void main() {
     test('is refused when a server is not an object', () {
       final json = _reportJson()..['servers'] = ['x'];
 
-      expect(readReceivedText(jsonEncode(json)), isNull);
+      expect(_readReport(json), isNull);
     });
 
     test('is refused when the format is another', () {
       final json = _reportJson()..['format'] = 'something-else';
 
-      expect(readReceivedText(jsonEncode(json)), isNull);
+      expect(_readReport(json), isNull);
     });
 
     test('is refused when a failure names a kind that does not exist', () {
       final json = _reportJson();
-      final servers = json['servers']! as List<Object?>;
-      servers.add({
+      (json['servers']! as List<Object?>).add({
         'name': 'x',
         'protocol': 'vless',
         'host': 'h',
@@ -80,65 +97,279 @@ void main() {
         },
       });
 
-      expect(readReceivedText(jsonEncode(json)), isNull);
+      expect(_readReport(json), isNull);
     });
 
     test('is refused when a port is not a number', () {
-      final json = _reportJson();
-      (json['servers']! as List<Object?>).add({
-        'name': 'x',
-        'protocol': 'vless',
-        'host': 'h',
-        'port': '443',
-        'status': 'notChecked',
+      expect(_readReport(_withServer({'port': '443'})), isNull);
+    });
+
+    group('keeps only the fields it reads', () {
+      test('so an unknown key never goes out on Save or Share', () {
+        final json = _reportJson()..['extra'] = 'smuggled';
+        final server =
+            (json['servers']! as List<Object?>).first! as Map<String, Object?>;
+        server['note'] = 'smuggled too';
+
+        final payload = _readReport(json);
+
+        expect(_bytesOf(payload), isNot(contains('smuggled')));
+        expect(_bytesOf(payload), contains('"format"'));
       });
 
-      expect(readReceivedText(jsonEncode(json)), isNull);
+      test('and a key nested past what can be encoded is dropped', () {
+        final json = _reportJson();
+        final nested = '${'[' * 100000}0${']' * 100000}';
+        final text = jsonEncode(
+          json,
+        ).replaceFirst('"stopped"', '"deep":$nested,"stopped"');
+        expect(text, contains('"deep"'));
+
+        final payload = _read(LinkPayloadKind.report, text);
+
+        expect(payload, isA<ReceivedReport>());
+        expect(_bytesOf(payload), isNot(contains('deep')));
+      });
+
+      test('with the servers, their logs and the context as written', () {
+        final json = _reportJson();
+
+        expect(jsonDecode(_bytesOf(_readReport(json))), json);
+      });
+    });
+
+    group('is refused', () {
+      for (final (name, character) in [
+        ('a bidi override', '\u202e'),
+        ('a null character', '\u0000'),
+        ('a lone surrogate', '\ud800'),
+        ('a soft hyphen', '\u00ad'),
+        ('a zero-width joiner', '\u200d'),
+        ('a line separator', '\u2028'),
+        ('a line feed', '\n'),
+      ]) {
+        test('for $name in a server name, written as an escape', () {
+          final text = _escaped(_withServer({'name': 'a${character}b'}));
+          expect(text, isNot(contains(character)), reason: 'it is escaped');
+
+          expect(_read(LinkPayloadKind.report, text), isNull);
+        });
+      }
+
+      test('for an unsafe character in the context', () {
+        final json = _reportJson()..['provider'] = 'ok\u202e';
+
+        expect(_readReport(json), isNull);
+      });
+
+      test('for a port outside 1 to 65535', () {
+        for (final port in [0, -1, 65536, 1 << 40]) {
+          expect(_readReport(_withServer({'port': port})), isNull);
+        }
+        expect(_readReport(_withServer({'port': 65535})), isNotNull);
+        expect(_readReport(_withServer({'port': 1})), isNotNull);
+      });
+
+      test('for a time below zero', () {
+        const answered = {'status': 'answered', 'engine': 'xray'};
+        expect(
+          _readReport(
+            _withServer({
+              ...answered,
+              'ping': {'ms': -5},
+              'connect': {'ms': 10},
+              'checks': <Object?>[],
+            }),
+          ),
+          isNull,
+        );
+        expect(
+          _readReport(
+            _withServer({
+              ...answered,
+              'connect': {'ms': -1},
+              'checks': <Object?>[],
+            }),
+          ),
+          isNull,
+        );
+        expect(
+          _readReport(
+            _withServer({
+              ...answered,
+              'connect': {'ms': 1},
+              'checks': [
+                {'address': 'https://a:443', 'status': 200, 'ms': -3},
+              ],
+            }),
+          ),
+          isNull,
+        );
+      });
+
+      test('for more servers than a run can hold', () {
+        final json = _reportJson();
+        final server = (json['servers']! as List<Object?>).first;
+        json['servers'] = List.filled(maximumReportServers + 1, server);
+
+        expect(_readReport(json), isNull);
+
+        json['servers'] = List.filled(maximumReportServers, server);
+        expect(_readReport(json), isNotNull);
+      });
     });
   });
 
-  group('text', () {
-    test('of log lines is the logs', () {
-      expect(readReceivedText(_logs), isA<ReceivedLogs>());
-      expect((readReceivedText(_logs)! as ReceivedLogs).text, _logs);
+  group('logs', () {
+    test('are the body as it was written', () {
+      final payload = _read(LinkPayloadKind.logs, _logs);
+
+      expect(payload, isA<ReceivedLogs>());
+      expect((payload! as ReceivedLogs).text, _logs);
     });
 
-    test('of connection rows is the connections', () {
-      expect(readReceivedText(_connections), isA<ReceivedConnections>());
+    test('read whatever a message holds, shown as escapes', () {
+      const lines =
+          '2026-11-13T09:30:05.000Z info core: a\u202eb\u200dc\u0007d\n'
+          'continued after a break\n'
+          '2026-11-13T09:30:06.000Z warn x';
+
+      final payload = _read(LinkPayloadKind.logs, lines);
+
+      expect(payload, isA<ReceivedLogs>());
+      expect(
+        (payload! as ReceivedLogs).text,
+        '2026-11-13T09:30:05.000Z info core: a\\u202Eb\\u200Dc\\u0007d\n'
+        'continued after a break\n'
+        '2026-11-13T09:30:06.000Z warn x',
+      );
     });
 
-    test('of both kinds mixed is refused', () {
-      expect(readReceivedText('$_logs\n$_connections'), isNull);
+    test('are refused above what the log keeps', () {
+      final line = _logs.split('\n').first;
+      String lines(int count) => List.filled(count, line).join('\n');
+
+      expect(
+        _read(LinkPayloadKind.logs, lines(VpnService.logCapacity)),
+        isNotNull,
+      );
+      expect(
+        _read(LinkPayloadKind.logs, lines(VpnService.logCapacity + 1)),
+        isNull,
+      );
     });
 
-    test('that is empty is refused', () {
-      expect(readReceivedText(''), isNull);
-    });
-
-    test('that is prose is refused', () {
-      expect(readReceivedText('hello there'), isNull);
-    });
-
-    test('with a bidi override in a line is refused', () {
-      expect(readReceivedText('$_logs\u202e'), isNull);
-    });
-
-    test('with a control character is refused', () {
-      expect(readReceivedText('$_logs\u0007'), isNull);
+    test('are refused when empty', () {
+      expect(_read(LinkPayloadKind.logs, ''), isNull);
     });
   });
 
-  test('bytes that are not UTF-8 are refused', () async {
-    expect(await readReceivedBytes(Uint8List.fromList([0xff, 0xfe])), isNull);
+  group('connections', () {
+    test('are the body as it was written', () {
+      final payload = _read(LinkPayloadKind.connections, _connections);
+
+      expect(payload, isA<ReceivedConnections>());
+      expect((payload! as ReceivedConnections).text, _connections);
+    });
+
+    test('read a row with empty fields', () {
+      const row = '2026-11-13T09:30:05.000Z opened xray tcp :0 () -> ';
+
+      expect(_read(LinkPayloadKind.connections, row), isNotNull);
+    });
+
+    test('are refused above what the inspector keeps', () {
+      final row = _connections.split('\n').first;
+      String rows(int count) => List.filled(count, row).join('\n');
+
+      expect(
+        _read(LinkPayloadKind.connections, rows(inspectorCapacity)),
+        isNotNull,
+      );
+      expect(
+        _read(LinkPayloadKind.connections, rows(inspectorCapacity + 1)),
+        isNull,
+      );
+    });
+  });
+
+  group('the envelope', () {
+    test('names the kind, so a log-shaped body in a report is no logs', () {
+      expect(_read(LinkPayloadKind.report, _logs), isNull);
+    });
+
+    test('is refused without a known kind', () async {
+      expect(
+        await readReceivedBytes(Uint8List.fromList(utf8.encode('hi\n$_logs'))),
+        isNull,
+      );
+      expect(
+        await readReceivedBytes(Uint8List.fromList(utf8.encode(_logs))),
+        isNull,
+      );
+      expect(await readReceivedBytes(Uint8List(0)), isNull);
+    });
+
+    test('carries the kind each sender wrote', () async {
+      expect(
+        await readReceivedBytes(_on(LinkPayloadKind.logs, _logs)),
+        isA<ReceivedLogs>(),
+      );
+      expect(
+        await readReceivedBytes(_on(LinkPayloadKind.connections, _connections)),
+        isA<ReceivedConnections>(),
+      );
+    });
+  });
+
+  test('a body that is not UTF-8 is refused', () async {
+    expect(
+      await readReceivedBytes(
+        writeLinkEnvelope(LinkPayloadKind.logs, [0xff, 0xfe]),
+      ),
+      isNull,
+    );
   });
 
   test('a document nested past what is readable is refused', () async {
     final nested = '${'[' * 200000}${']' * 200000}';
 
-    expect(await readReceivedBytes(_bytes(nested)), isNull);
+    expect(
+      await readReceivedBytes(_on(LinkPayloadKind.report, nested)),
+      isNull,
+    );
   });
+}
+
+/// The report as JSON text in which every character outside ASCII, and every
+/// control, is an escape: what a TV's own encoder writes for a lone surrogate
+/// or a null, and what a hostile one writes for the rest.
+String _escaped(Map<String, Object?> json) {
+  final buffer = StringBuffer();
+  for (final unit in jsonEncode(json).codeUnits) {
+    if (unit < 0x20 || unit > 0x7e) {
+      buffer.write('\\u${unit.toRadixString(16).padLeft(4, '0')}');
+    } else {
+      buffer.writeCharCode(unit);
+    }
+  }
+  return buffer.toString();
 }
 
 Map<String, Object?> _reportJson() =>
     jsonDecode(utf8.decode(sampleReport(sampleRun(count: 2)).bytes))
         as Map<String, Object?>;
+
+/// The report with one more server, [overrides] laid over a notChecked one.
+Map<String, Object?> _withServer(Map<String, Object?> overrides) {
+  final json = _reportJson();
+  (json['servers']! as List<Object?>).add({
+    'name': 'x',
+    'protocol': 'vless',
+    'host': 'h',
+    'port': 443,
+    'status': 'notChecked',
+    ...overrides,
+  });
+  return json;
+}

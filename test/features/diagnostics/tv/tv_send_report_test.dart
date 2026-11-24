@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
@@ -86,7 +87,10 @@ void main() {
 
       final sent = await sender.peerAsks('Pixel 8');
 
-      final report = jsonDecode(utf8.decode(sent)) as Map<String, dynamic>;
+      final envelope = sentEnvelope(sent);
+      expect(envelope.kind, LinkPayloadKind.report);
+      final report =
+          jsonDecode(utf8.decode(envelope.body)) as Map<String, dynamic>;
       expect(report['format'], 'glitch-vpn-diagnostics');
       expect(sender.asked, 1);
     });

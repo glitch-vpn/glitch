@@ -334,7 +334,7 @@ bool _portOrNothing(String tail) =>
 String clampedForDisplay(String value, {required int maximum}) {
   final buffer = StringBuffer();
   for (final rune in value.runes) {
-    if (_isFormat(rune)) continue;
+    if (isFormatCharacter(rune)) continue;
     buffer.writeCharCode(_isControl(rune) ? _space : rune);
   }
 
@@ -360,8 +360,37 @@ const _space = 0x20;
 
 bool _isControl(int rune) => rune <= 0x1f || (rune >= 0x7f && rune <= 0x9f);
 
+/// Whether [value] holds a character that must not be shown or saved as
+/// itself: a control, a format character, a line or paragraph separator, or
+/// half of a surrogate pair. A string a JSON document decoded can hold any of
+/// them, since the escapes are resolved after the text was read.
+bool holdsUnsafeCharacter(String value) => value.runes.any(_isUnsafe);
+
+/// [value] with each unsafe character spelled as `\uXXXX` (`\u{XXXXX}` above
+/// the basic plane), so the text shows what it holds and none of it acts. The
+/// line feed and the tab stay: they are how a text is laid out.
+String spellUnsafeCharacters(String value) {
+  final buffer = StringBuffer();
+  for (final rune in value.runes) {
+    if (rune == 0x0a || rune == 0x09 || !_isUnsafe(rune)) {
+      buffer.writeCharCode(rune);
+      continue;
+    }
+    final hex = rune.toRadixString(16).toUpperCase().padLeft(4, '0');
+    buffer.write(rune <= 0xffff ? '\\u$hex' : '\\u{$hex}');
+  }
+  return buffer.toString();
+}
+
+bool _isUnsafe(int rune) =>
+    _isControl(rune) ||
+    isFormatCharacter(rune) ||
+    rune == 0x2028 ||
+    rune == 0x2029 ||
+    (rune >= 0xd800 && rune <= 0xdfff);
+
 /// Unicode general category Cf, as of Unicode 16.
-bool _isFormat(int rune) =>
+bool isFormatCharacter(int rune) =>
     rune == 0x00ad ||
     (rune >= 0x0600 && rune <= 0x0605) ||
     rune == 0x061c ||

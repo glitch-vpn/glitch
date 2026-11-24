@@ -665,12 +665,35 @@ The link opens as soon as the code is read, names both ends, and only then moves
   interface and its opener type sit beside the class in `device_link/` (`ListeningLink` with `ListeningLinkOpener`
   beside `LinkListener`; `SendingLink` with `SendingLinkOpener` beside `LinkSendConnection`, `ReceivingLink` with
   `ReceivingLinkOpener` beside `LinkReceiveConnection`; both client interfaces extend `OpenLink`, the peer's name,
-  the listener's end and `close`), a generated provider hands the screen the real opener
-  (`configReceiverOpenerProvider` finds the LAN address and the device's name; `configSenderOpenerProvider` and
-  `tvPayloadOpenerProvider` name the device), and a test overrides that provider with `FakeConfigReceiver`,
-  `FakeConfigSender` or `FakeTvPayload`, whose fake link it settles by hand; no test opens a socket.
-  What a TV sends carries no kind: `readReceivedBytes` (`data/vpn/received_payload.dart`) tells a report from logs
-  or connections by the content, strictly, on a worker, and refuses what is none of them.
+  the listener's end and `close`), a generated provider hands the screen the real opener, and a test overrides that
+  provider with a fake that settles its link by hand; no test opens a socket. The four, by who opens what:
+
+  | Opens | Opener type (beside the class) | Provider | Fake |
+  |---|---|---|---|
+  | a listener that receives (the TV, a config in) | `ListeningLinkOpener<LinkReceived>`, as `ConfigReceiverOpener` | `configReceiverOpenerProvider` (finds the LAN address and the device's name) | `FakeConfigReceiver` |
+  | a listener that sends (the TV, a report, logs or rows out) | `SendingListenerOpener` (`link_listener.dart`) | `sendingListenerOpenerProvider` (`core/ui/sending_listener_opener.dart`) | `FakeSendingListener` |
+  | a connection that sends (the phone or desktop, a config out) | `SendingLinkOpener`, as `ConfigSenderOpener` | `configSenderOpenerProvider` | `FakeConfigSender` |
+  | a connection that receives (the phone or desktop, from a TV) | `ReceivingLinkOpener`, as `TvPayloadOpener` | `tvPayloadOpenerProvider` | `FakeTvPayload` |
+
+  The listener fakes hand the screen a `FakeListeningLink`, the connection fakes a `FakeSendingLink` or
+  `FakeReceivingLink`.
+- **What a TV sends is an envelope** (`link_envelope.dart`): the kind's name (`report`, `logs` or `connections`),
+  a line feed, then the body, which is exactly what the phone's own Save or Share of the same thing writes: the
+  report's file, the shared log text, the shared connections text. Every sender writes through
+  `writeLinkEnvelope` (`pushTvLinkSend` does, for the report's Send and for `pushTvTextSend`), and the receiver
+  reads through `readLinkEnvelope`: nothing is told apart by what a body looks like. `readReceivedBytes`
+  (`data/vpn/received_payload.dart`) then reads the body on a worker, strictly, and refuses what is not the kind
+  it says or is more than a TV can make:
+  - **Logs and connections are text, never read as lines.** A message may hold a line break, a control character
+    or an empty field, so the body is kept whole, with each unsafe character spelled `\uXXXX`
+    (`spellUnsafeCharacters`), and that is what the preview shows and Copy and Share hand over. The count of
+    lines is held to `VpnService.logCapacity` for logs and `inspectorCapacity` for connections.
+  - **A report is rebuilt from the fields read.** Each decoded string is checked (`holdsUnsafeCharacter`, over the
+    app's own format-character list), not the raw text, since a JSON escape only becomes the character once it
+    is decoded; a port is 1 to 65535 and a time is not negative; at most `maximumReportServers` servers, since a
+    run checks its provider's servers one after another and the report's rows are all built on the first frame.
+    What Save and Share write is the rebuilt document, so a key the TV added, however deeply nested, never goes
+    out.
 - **The phone or desktop connects** (`openLinkToSend`, `openLinkToReceive`), each yielding a
   `LinkSendConnection` or `LinkReceiveConnection` with the peer's name. The code is proven and both names are
   known before anything is chosen; `send` or `receive` then moves the one payload, and `close` at any point

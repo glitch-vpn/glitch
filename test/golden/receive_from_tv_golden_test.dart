@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
 import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
@@ -52,20 +53,23 @@ const _connections =
 
 FakeReceivingLink _link(_Frame frame) => switch (frame) {
   _Frame.form || _Frame.receiving => FakeReceivingLink(),
-  _Frame.report => FakeReceivingLink(
-    payload:
-        sampleReport(
-          sampleRun(
-            failures: {
-              3: DiagnosticFailureKind.timedOut,
-              8: DiagnosticFailureKind.tlsHandshake,
-              20: DiagnosticFailureKind.timedOut,
-            },
-          ),
-        ).bytes,
+  _Frame.report => FakeReceivingLink.of(
+    LinkPayloadKind.report,
+    sampleReport(
+      sampleRun(
+        failures: {
+          3: DiagnosticFailureKind.timedOut,
+          8: DiagnosticFailureKind.tlsHandshake,
+          20: DiagnosticFailureKind.timedOut,
+        },
+      ),
+    ).bytes,
   ),
-  _Frame.logs => FakeReceivingLink.text(_logs),
-  _Frame.connections => FakeReceivingLink.text(_connections),
+  _Frame.logs => FakeReceivingLink.text(LinkPayloadKind.logs, _logs),
+  _Frame.connections => FakeReceivingLink.text(
+    LinkPayloadKind.connections,
+    _connections,
+  ),
 };
 
 void main() {

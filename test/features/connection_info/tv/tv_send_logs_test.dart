@@ -7,9 +7,11 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -41,14 +43,7 @@ Future<(FakeSendingListener, FakeVpnService)> _openTv33(
       sendingListenerOpenerProvider.overrideWithValue(sender.opener),
     ],
   );
-  vpn.emitLog(
-    VpnLog(
-      at: DateTime(2026, 11, 11, 12, 48),
-      level: VpnLogLevel.info,
-      component: 'proxy',
-      message: 'match ProcessName(chrome.exe) using proxy',
-    ),
-  );
+  vpn.emitLog(_line('match ProcessName(chrome.exe) using proxy'));
   await pressKeys(tester, [_select]);
   // The level holds the D-pad; the way up, then → to Send.
   await pressKeys(tester, [_up, _right, _select]);
@@ -56,7 +51,18 @@ Future<(FakeSendingListener, FakeVpnService)> _openTv33(
   return (sender, vpn);
 }
 
-String _text(List<int> bytes) => utf8.decode(bytes);
+VpnLog _line(String message) => VpnLog(
+  at: DateTime(2026, 11, 11, 12, 48),
+  level: VpnLogLevel.info,
+  component: 'proxy',
+  message: message,
+);
+
+String _text(Uint8List sent) {
+  final envelope = sentEnvelope(sent);
+  expect(envelope.kind, LinkPayloadKind.logs);
+  return utf8.decode(envelope.body);
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -80,6 +86,62 @@ void main() {
       );
       expect(focusedSpot(), _t.shareSheet.hideAppNames);
       expect(sender.asked, 0);
+    });
+  });
+
+  testWidgets('Send is off while no line is shown', (tester) async {
+    await underAndroid(() async {
+      final sender = FakeSendingListener();
+      await pumpTvInfo(
+        tester,
+        lines: const [],
+        extraOverrides: [
+          sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+        ],
+      );
+      await pressKeys(tester, [_select]);
+
+      final send = find.widgetWithText(GlitchButton, _t.deviceLink.send);
+      expect(tester.widget<GlitchButton>(send).onPressed, isNull);
+
+      await pressKeys(tester, [_up, _right, _select]);
+      await pumpFrames(tester);
+
+      expect(sender.opened, isEmpty);
+      expect(find.text(_t.deviceLink.sendToPhone), findsNothing);
+    });
+  });
+
+  testWidgets('the lines sent are the ones on screen when Send was pressed', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final (sender, vpn) = await _openTv33(tester);
+      final count = _text(await sender.peerAsks('Pixel 8')).split('\n').length;
+      expect(
+        find.text(_t.deviceLink.records(n: count)),
+        findsOneWidget,
+        reason: 'the card counts what was on screen',
+      );
+
+      vpn.emitLog(_line('a line that came after Send'));
+      await pumpFrames(tester);
+      final sent = _text(await sender.peerAsks('Pixel 8'));
+
+      expect(sent, isNot(contains('came after Send')));
+      expect(sent.split('\n'), hasLength(count));
+    });
+  });
+
+  testWidgets('what is sent is a logs envelope around the shared text', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester);
+
+      final sent = await sender.peerAsks('Pixel 8');
+
+      expect(sentEnvelope(sent).kind, LinkPayloadKind.logs);
     });
   });
 

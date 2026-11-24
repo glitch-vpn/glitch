@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/net/device_link/link_envelope.dart';
 import '../../data/net/device_link/link_listener.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
@@ -19,19 +20,21 @@ import 'tv_remote_controls.dart';
 import 'tv_screen.dart';
 import 'tv_settings_rows.dart';
 
-/// What a sending screen hands over: the bytes, for either position of «Hide
-/// app names» (which a payload with no names ignores).
+/// What a sending screen hands over: the body, the bytes the phone's own Save or
+/// Share of the same thing writes, for either position of «Hide app names»
+/// (which a payload with no names ignores).
 typedef LinkPayloadWriter = Uint8List Function({required bool hideAppNames});
 
 /// TV29, TV30 and TV33: the television sends [payload] to a phone or computer
 /// that proves the code. [backLabel] names the screen it returns to.
 ///
 /// Nothing is written before a proven peer asks: [write] runs once, at that
-/// moment, with «Hide app names» as the person has it then. A control for it
-/// is shown only when [offersHideAppNames] is true, off each time the screen
-/// opens.
+/// moment, with «Hide app names» as the person has it then, and its body goes
+/// out in the envelope of [kind]. A control for it is shown only when
+/// [offersHideAppNames] is true, off each time the screen opens.
 Future<void> pushTvLinkSend(
   BuildContext context, {
+  required LinkPayloadKind kind,
   required String backLabel,
   required LinkPayload payload,
   required LinkPayloadWriter write,
@@ -39,6 +42,7 @@ Future<void> pushTvLinkSend(
 }) => pushTvScreen<void>(
   context,
   (_) => _TvLinkSend(
+    kind: kind,
     backLabel: backLabel,
     payload: payload,
     write: write,
@@ -47,14 +51,17 @@ Future<void> pushTvLinkSend(
 );
 
 /// [pushTvLinkSend] for a screen that shares text as the phone's Share does:
-/// [textFor] is the same writer, called when a proven peer asks.
+/// [textFor] is the same writer, called when a proven peer asks, over what was
+/// on screen when Send was pressed.
 Future<void> pushTvTextSend(
   BuildContext context, {
+  required LinkPayloadKind kind,
   required String backLabel,
   required LinkPayload payload,
   required String Function({required bool hideAppNames}) textFor,
 }) => pushTvLinkSend(
   context,
+  kind: kind,
   backLabel: backLabel,
   payload: payload,
   offersHideAppNames: true,
@@ -65,10 +72,11 @@ Future<void> pushTvTextSend(
 
 /// Send, the band's action on a screen that opens [pushTvLinkSend]: the
 /// primary one holds the D-pad where the screen opens on it, the secondary
-/// waits at the band's end (TV28, TV32, TV36).
+/// waits at the band's end (TV28, TV32, TV36). A null [onSelect] is Send with
+/// nothing to send: off, and the D-pad passes it.
 Widget tvSendAction(
   BuildContext context, {
-  required VoidCallback onSelect,
+  required VoidCallback? onSelect,
   bool primary = false,
 }) {
   final tokens = context.tokens;
@@ -96,12 +104,14 @@ Widget tvSendAction(
 
 class _TvLinkSend extends ConsumerStatefulWidget {
   const _TvLinkSend({
+    required this.kind,
     required this.backLabel,
     required this.payload,
     required this.write,
     required this.offersHideAppNames,
   });
 
+  final LinkPayloadKind kind;
   final String backLabel;
   final LinkPayload payload;
   final LinkPayloadWriter write;
@@ -139,7 +149,10 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
               : null,
       open:
           () => opener(
-            () async => widget.write(hideAppNames: _hideAppNames.value),
+            () async => writeLinkEnvelope(
+              widget.kind,
+              widget.write(hideAppNames: _hideAppNames.value),
+            ),
           ),
       onOutcome: (sent) async => Delivered(sent.peerName),
     );

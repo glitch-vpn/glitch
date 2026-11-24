@@ -72,11 +72,12 @@ Future<FakeVpnService> pumpTvInfo(
   ThemeVariant variant = ThemeVariant.dark,
   LogLevelChoice level = LogLevelChoice.info,
   ValueChanged<ShellDestination>? chosen,
+  List<VpnLog>? lines,
   List<Override> extraOverrides = const [],
 }) async {
   final vpn = FakeVpnService();
   await vpn.setLogLevel(level);
-  vpn.loggedLines.addAll(tvLogLines);
+  vpn.loggedLines.addAll(lines ?? tvLogLines);
 
   await pumpHome(
     tester,
@@ -134,6 +135,7 @@ Future<FakeVpnService> pumpTvInspector(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   ValueChanged<ShellDestination>? chosen,
+  List<VpnConnEvent>? connections,
   List<Override> extraOverrides = const [],
 }) async {
   final vpn = await pumpTvInfo(
@@ -144,7 +146,7 @@ Future<FakeVpnService> pumpTvInspector(
   );
   await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
   await pressKeys(tester, [LogicalKeyboardKey.select]);
-  tvConnections.forEach(vpn.emitConnection);
+  (connections ?? tvConnections).forEach(vpn.emitConnection);
   await pumpFrames(tester, frames: 3);
   return vpn;
 }

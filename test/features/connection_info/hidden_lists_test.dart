@@ -4,6 +4,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/vpn/record_redaction.dart'
+    show inspectorCapacity;
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/application/logs_controller.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';

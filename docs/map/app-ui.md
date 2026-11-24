@@ -1008,11 +1008,13 @@ read the file later.
 Send on the diagnostics result (TV28), Logs (TV32) and the Routing Inspector (TV36) calls `pushTvLinkSend`
 (`core/ui/tv_link_send.dart`), which opens `TvLinkScreen` in the sending direction (TV29, TV33): the same
 screen as TV19, given a `LinkPayload` card, an `extra` row and a `deliveredLine`. The listener comes from
-`linkSenderOpenerProvider` (`core/ui/link_sender.dart`; a test overrides it with `FakeLinkSender`), which
+`sendingListenerOpenerProvider` (`core/ui/sending_listener_opener.dart`; a test overrides it with `FakeSendingListener`), which
 hands `LinkListener.send` an `outgoing` callback. That callback runs only when a peer that proved the code
-asks, and writes what the phone's own Save or Share writes: the report's `bytes`, or `textToShare` of the
-logs and of the Inspector, with «Hide app names» as the row has it at that moment (off each time the screen
-opens; OK on the row toggles it and the code stays). A peer that took it ends the screen in TV30 (`Delivered`:
+asks writes what the phone's own Save or Share writes, in the link's envelope (`docs/map/data.md`, *The
+device link*): the report's `bytes`, or `shareSnapshot()` of the logs and of the Inspector, which holds the
+rows shown when Send was pressed, so the card's count is what goes, with «Hide app names» as the row has it at
+that moment (off each time the screen opens; OK on the row toggles it and the code stays). Send is off while
+no row is shown. A peer that took it ends the screen in TV30 (`Delivered`:
 «Sent to» the isolated name, the ring on the way back); the way back, Back and the app going to the
 background close the listener, and Back to the result asks no discard dialog.
 

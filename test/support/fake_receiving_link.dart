@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 
 /// A link to a TV that opens no socket: a test scripts what the TV sends. With
@@ -23,8 +24,19 @@ class FakeReceivingLink implements ReceivingLink {
     if (given != null) _answer.complete(given);
   }
 
-  FakeReceivingLink.text(String text, {String peerName = defaultPeerName})
-    : this(peerName: peerName, payload: Uint8List.fromList(utf8.encode(text)));
+  /// A TV that sends [body] as its [kind], through the codec every sender
+  /// writes with.
+  FakeReceivingLink.of(
+    LinkPayloadKind kind,
+    List<int> body, {
+    String peerName = defaultPeerName,
+  }) : this(peerName: peerName, payload: writeLinkEnvelope(kind, body));
+
+  FakeReceivingLink.text(
+    LinkPayloadKind kind,
+    String text, {
+    String peerName = defaultPeerName,
+  }) : this.of(kind, utf8.encode(text), peerName: peerName);
 
   static const defaultPeerName = 'Mi TV Stick';
 

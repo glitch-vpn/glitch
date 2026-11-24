@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
 
@@ -52,4 +53,12 @@ class FakeSendingListener {
   void peerTook(String name) => latest.settle(Ok(LinkSent(peerName: name)));
 
   void failWith(LinkFailure failure) => latest.settle(Err(failure));
+}
+
+/// The body of what a sending listener put on the link, read back through the
+/// codec every sender writes with, and the kind it said.
+({LinkPayloadKind kind, Uint8List body}) sentEnvelope(Uint8List sent) {
+  final envelope = readLinkEnvelope(sent);
+  if (envelope == null) throw StateError('what was sent has no envelope');
+  return envelope;
 }

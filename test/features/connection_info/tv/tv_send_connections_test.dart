@@ -7,12 +7,15 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fake_sending_listener.dart';
+import '../../../support/inspector_host.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_info_harness.dart';
@@ -63,6 +66,63 @@ void main() {
     });
   });
 
+  testWidgets('Send is off while no connection is shown', (tester) async {
+    await underAndroid(() async {
+      final sender = FakeSendingListener();
+      await pumpTvInspector(
+        tester,
+        connections: const [],
+        extraOverrides: [
+          sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+        ],
+      );
+
+      final send = find.widgetWithText(GlitchButton, _t.deviceLink.send);
+      expect(tester.widget<GlitchButton>(send).onPressed, isNull);
+
+      await pressKeys(tester, [_up, _right, _select]);
+      await pumpFrames(tester);
+
+      expect(sender.opened, isEmpty);
+    });
+  });
+
+  testWidgets('the rows sent are the ones on screen when Send was pressed', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = FakeSendingListener();
+      final vpn = await pumpTvInspector(
+        tester,
+        extraOverrides: [
+          sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+        ],
+      );
+      await pressKeys(tester, [_up, _right, _select]);
+      await pumpFrames(tester);
+
+      vpn.emitConnection(
+        connectionEvent(
+          millisecond: 900,
+          engine: 'xray',
+          host: 'came-after-send.example',
+          outbound: 'direct',
+        ),
+      );
+      await pumpFrames(tester);
+      final sent = utf8.decode(
+        sentEnvelope(await sender.peerAsks('Pixel 8')).body,
+      );
+
+      expect(sent, isNot(contains('came-after-send')));
+      expect(sent.split('\n'), hasLength(tvConnections.length));
+      expect(
+        find.text(_t.inspector.connectionCount(n: tvConnections.length)),
+        findsOneWidget,
+      );
+    });
+  });
+
   testWidgets('a proven peer is sent the connections, the switch as set', (
     tester,
   ) async {
@@ -70,7 +130,9 @@ void main() {
       final sender = await _openTv36Send(tester);
 
       await pressKeys(tester, [_select]);
-      final sent = utf8.decode(await sender.peerAsks('Pixel 8'));
+      final envelope = sentEnvelope(await sender.peerAsks('Pixel 8'));
+      expect(envelope.kind, LinkPayloadKind.connections);
+      final sent = utf8.decode(envelope.body);
 
       expect(sender.asked, 1);
       expect(sent, contains('api.telegram.org'));

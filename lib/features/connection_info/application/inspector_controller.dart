@@ -18,9 +18,6 @@ import '../../../data/vpn/session_records.dart';
 
 part 'inspector_controller.g.dart';
 
-/// The most connections the list holds; the oldest go first.
-const inspectorCapacity = 1000;
-
 /// One connection as the list draws it: the core's event, untouched, and where
 /// it went in the app's terms.
 class InspectorRecord {
@@ -169,10 +166,16 @@ class InspectorController extends _$InspectorController {
 
   /// What Share would hand the system: the rows the tab and the search show,
   /// through the redactor.
-  String textToShare({required bool hideAppNames}) {
+  String textToShare({required bool hideAppNames}) =>
+      shareSnapshot()(hideAppNames: hideAppNames);
+
+  /// [textToShare] over the rows shown now: rows that arrive or leave
+  /// afterwards do not change what it writes.
+  String Function({required bool hideAppNames}) shareSnapshot() {
     final redactor = ref.read(vpnServiceProvider).recordRedactor;
-    return connectionsShareText([
-      for (final record in state.visible)
+    final records = List.of(state.visible);
+    return ({required hideAppNames}) => connectionsShareText([
+      for (final record in records)
         redactor.connection(record.event, hideAppNames: hideAppNames),
     ]);
   }

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../data/net/device_link/link_envelope.dart';
 import '../../../../core/ui/tv_link_screen.dart' show LinkPayload;
 import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
@@ -45,19 +46,21 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
     super.dispose();
   }
 
-  /// The rows on screen, as Share writes them, to a phone or computer (TV36).
+  /// The rows on screen, as Share writes them, to a phone or computer (TV36):
+  /// the rows at this press are what the card counts and what goes.
   void _send(BuildContext context, InspectorController controller) {
     final count = ref.read(inspectorControllerProvider).visible.length;
     unawaited(
       pushTvTextSend(
         context,
+        kind: LinkPayloadKind.connections,
         backLabel: context.t.inspector.title,
         payload: LinkPayload(
           icon: context.tokens.icons.inspector,
           name: context.t.inspector.connections,
           facts: context.t.inspector.connectionCount(n: count),
         ),
-        textFor: controller.textToShare,
+        textFor: controller.shareSnapshot(),
       ),
     );
   }
@@ -77,7 +80,11 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
       title: context.t.inspector.title,
       main: false,
       actions: [
-        tvSendAction(context, onSelect: () => _send(context, controller)),
+        tvSendAction(
+          context,
+          onSelect:
+              state.visible.isEmpty ? null : () => _send(context, controller),
+        ),
       ],
       child: TvFocusRoom.fading(
         child: Padding(

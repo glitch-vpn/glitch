@@ -20,6 +20,7 @@ import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/utils/untrusted_input.dart';
+import '../../../../data/net/device_link/link_envelope.dart';
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../data/vpn/diagnostics_report.dart';
 import '../../../../i18n/translations.g.dart';
@@ -160,6 +161,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     unawaited(
       pushTvLinkSend(
         context,
+        kind: LinkPayloadKind.report,
         backLabel: t.diagnostics.title,
         payload: LinkPayload(
           icon: context.tokens.icons.supportAgent,

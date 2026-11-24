@@ -54,7 +54,7 @@ final class InspectorControllerProvider
 }
 
 String _$inspectorControllerHash() =>
-    r'5e63870aa3692a51f9ee473a816844be09fcae40';
+    r'32bbc6cd4435af63fdbc807a2b5598d2650bc8dd';
 
 /// K24's list of routed connections. The core's inspector runs while something
 /// listens to this: it is switched on when the first listener arrives and off

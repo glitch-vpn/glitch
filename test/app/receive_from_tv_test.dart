@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,7 @@ import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/link_form.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
+import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -81,8 +84,15 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      Future<void> receive(WidgetTester tester, String text) async {
-        await open(tester, FakeTvPayload(Ok(FakeReceivingLink.text(text))));
+      Future<void> receive(
+        WidgetTester tester,
+        LinkPayloadKind kind,
+        String text,
+      ) async {
+        await open(
+          tester,
+          FakeTvPayload(Ok(FakeReceivingLink.text(kind, text))),
+        );
         await typeAddressAndCode(tester);
         await connect(tester);
         await letItArrive(tester);
@@ -221,7 +231,10 @@ void main() {
           tester,
           FakeTvPayload(
             Ok(
-              FakeReceivingLink(payload: sampleReport(sampleMixedRun()).bytes),
+              FakeReceivingLink.of(
+                LinkPayloadKind.report,
+                sampleReport(sampleMixedRun()).bytes,
+              ),
             ),
           ),
         );
@@ -244,7 +257,7 @@ void main() {
       testWidgets('logs open as Logs with Copy and Share and no Hide', (
         tester,
       ) async {
-        await receive(tester, _logs);
+        await receive(tester, LinkPayloadKind.logs, _logs);
 
         expect(find.text(_all.logs.title), findsOneWidget);
         expect(find.text(_all.shareSheet.copy), findsOneWidget);
@@ -260,7 +273,7 @@ void main() {
       });
 
       testWidgets('connections open as Connections', (tester) async {
-        await receive(tester, _connections);
+        await receive(tester, LinkPayloadKind.connections, _connections);
 
         expect(find.text(_all.inspector.connections), findsOneWidget);
         expect(find.text(_all.shareSheet.hideAppNames), findsNothing);
@@ -269,7 +282,7 @@ void main() {
       testWidgets('copying takes exactly what arrived', (tester) async {
         final copied = <String?>[];
         captureClipboard(copied.add);
-        await receive(tester, _logs);
+        await receive(tester, LinkPayloadKind.logs, _logs);
 
         await tester.tap(find.text(_all.shareSheet.copy));
         await tester.pump();
@@ -280,8 +293,18 @@ void main() {
       testWidgets('what is not a TV payload returns to the form', (
         tester,
       ) async {
-        await receive(tester, 'hello there');
+        await open(
+          tester,
+          FakeTvPayload(
+            Ok(FakeReceivingLink(payload: utf8.encode('hello there').asBytes)),
+          ),
+        );
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
 
+        // PENDING COPY (B-0473): an unreadable payload reads the expired-code
+        // hint until it has a string of its own.
         expect(find.text(_labels.codeExpiredHint), findsOneWidget);
         expect(find.text(_labels.connect), findsOneWidget);
       });
@@ -294,7 +317,12 @@ void main() {
         await open(
           tester,
           FakeTvPayload(
-            Ok(FakeReceivingLink(payload: sampleReport(sampleRun()).bytes)),
+            Ok(
+              FakeReceivingLink.of(
+                LinkPayloadKind.report,
+                sampleReport(sampleRun()).bytes,
+              ),
+            ),
           ),
         );
         await typeAddressAndCode(tester);
@@ -312,7 +340,12 @@ void main() {
         await open(
           tester,
           FakeTvPayload(
-            Ok(FakeReceivingLink(payload: sampleReport(sampleRun()).bytes)),
+            Ok(
+              FakeReceivingLink.of(
+                LinkPayloadKind.report,
+                sampleReport(sampleRun()).bytes,
+              ),
+            ),
           ),
         );
         await typeAddressAndCode(tester);
@@ -338,7 +371,12 @@ void main() {
         await open(
           tester,
           FakeTvPayload(
-            Ok(FakeReceivingLink(payload: sampleReport(sampleRun()).bytes)),
+            Ok(
+              FakeReceivingLink.of(
+                LinkPayloadKind.report,
+                sampleReport(sampleRun()).bytes,
+              ),
+            ),
           ),
         );
         await typeAddressAndCode(tester);
@@ -356,7 +394,7 @@ void main() {
       });
 
       testWidgets('logs close without asking', (tester) async {
-        await receive(tester, _logs);
+        await receive(tester, LinkPayloadKind.logs, _logs);
 
         await pop(tester);
 
@@ -395,4 +433,8 @@ void main() {
       });
     });
   }
+}
+
+extension on List<int> {
+  Uint8List get asBytes => Uint8List.fromList(this);
 }
