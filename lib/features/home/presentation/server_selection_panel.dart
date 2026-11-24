@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -33,6 +35,8 @@ import '../../../i18n/translations.g.dart';
 import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
+import '../application/send_to_tv_flow.dart' show SendChoice;
+import '../application/send_to_tv_from_options.dart';
 import '../../../data/server_choice.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/country_flag.dart';
@@ -41,6 +45,8 @@ import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'held_server_order.dart';
 import 'server_actions.dart';
+import 'send_to_tv_from_options.dart';
+import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'share_server.dart';
 import 'subscription_details_body.dart';
 import 'server_list_head.dart';
@@ -60,14 +66,19 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   final chosen = ValueNotifier<ChosenGroup?>(null);
   final sharing = ValueNotifier<SavedServer?>(null);
   final detailed = ValueNotifier<ChosenProvider?>(null);
+  final sendingToTv = _OpenSendToTv();
   final moment = now ?? DateTime.now();
   final title = context.t.serverSelection.chooseProvider;
 
+  // The form's fields stay on screen while the container animates out, so a
+  // Send to TV step goes when the route has finished leaving.
+  Future<void>? gone;
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: Listenable.merge([chosen, sharing, detailed]),
+    rebuildOn: Listenable.merge([chosen, sharing, detailed, sendingToTv]),
     builder: (panelContext) {
+      gone ??= ModalRoute.of(panelContext)?.completed;
       final group = chosen.value;
       Future<void> refresh() => refreshEverySubscription(
         panelContext,
@@ -82,6 +93,14 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
           focusesField: false,
           onBack: () => detailed.value = null,
           body: SubscriptionDetailsBody(providerId: opened.id),
+        );
+      }
+      if (sendingToTv.options case final options?) {
+        return sendToTvFromOptionsContent(
+          panelContext,
+          options,
+          onClose: () => closeGlitchPanel(panelContext),
+          onBack: sendingToTv.leave,
         );
       }
       if (sharing.value case final server?) {
@@ -107,12 +126,20 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                   onOpen: (opened) => chosen.value = opened,
                   onDetails: (opened) => detailed.value = opened,
                   onShare: (server) => sharing.value = server,
+                  onSendToTv:
+                      (choice) => sendingToTv.open(
+                        newSendToTvFromOptions(panelContext, choice),
+                      ),
                   onPicked: () => closeGlitchPanel(panelContext),
                 )
                 : ServerChoiceBody(
                   group: group.key,
                   now: moment,
                   onShare: (server) => sharing.value = server,
+                  onSendToTv:
+                      (choice) => sendingToTv.open(
+                        newSendToTvFromOptions(panelContext, choice),
+                      ),
                   onPicked: () => closeGlitchPanel(panelContext),
                 ),
       );
@@ -121,7 +148,43 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
     chosen.dispose();
     sharing.dispose();
     detailed.dispose();
+    unawaited((gone ?? Future<void>.value()).whenComplete(sendingToTv.dispose));
   });
+}
+
+/// The Send to TV step the panel shows in place of its list, opened from a
+/// config's options. A step that was left stays alive until the panel is gone,
+/// since its fields are on screen while the panel changes back.
+class _OpenSendToTv extends ChangeNotifier {
+  SendToTvFromOptions? _options;
+  final List<SendToTvFromOptions> _retired = [];
+
+  SendToTvFromOptions? get options => _options;
+
+  void open(SendToTvFromOptions options) {
+    _options = options..addListener(notifyListeners);
+    notifyListeners();
+  }
+
+  /// ← to the list: the link closes.
+  void leave() {
+    final options = _options;
+    if (options == null) return;
+    _options = null;
+    options.removeListener(notifyListeners);
+    unawaited(options.leave());
+    _retired.add(options);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _options?.dispose();
+    for (final retired in _retired) {
+      retired.dispose();
+    }
+    super.dispose();
+  }
 }
 
 /// The provider choice's buttons over every provider, in the container's
@@ -157,6 +220,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
     required this.onOpen,
     required this.onDetails,
     required this.onShare,
+    required this.onSendToTv,
     required this.onPicked,
     super.key,
   });
@@ -165,6 +229,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
   final ValueChanged<ChosenGroup> onOpen;
   final ValueChanged<ChosenProvider> onDetails;
   final ValueChanged<SavedServer> onShare;
+  final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
 
   @override
@@ -240,6 +305,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                     groupKey: group.key,
                     own: group.provider!.kind == ProviderKind.manual,
                     onShare: widget.onShare,
+                    onSendToTv: widget.onSendToTv,
                     onPicked: widget.onPicked,
                   )
             else ...[
@@ -298,6 +364,14 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                     renaming: _renamingProviderId == provider.id,
                     onOpen: widget.onOpen,
                     onDetails: widget.onDetails,
+                    onSendToTv:
+                        (name) => widget.onSendToTv(
+                          subscriptionSendChoice(
+                            ref.read(subscriptionRepositoryProvider),
+                            provider.id,
+                            name,
+                          ),
+                        ),
                     onRename: () => _rename(provider.id),
                     onRenamed: (name) => _commitRename(provider.id, name),
                     onRenameCancelled: () => _rename(null),
@@ -364,6 +438,7 @@ class _ProviderRow extends StatelessWidget {
     required this.renaming,
     required this.onOpen,
     required this.onDetails,
+    required this.onSendToTv,
     required this.onRename,
     required this.onRenamed,
     required this.onRenameCancelled,
@@ -378,6 +453,7 @@ class _ProviderRow extends StatelessWidget {
   final bool renaming;
   final ValueChanged<ChosenGroup> onOpen;
   final ValueChanged<ChosenProvider> onDetails;
+  final ValueChanged<String> onSendToTv;
   final VoidCallback onRename;
   final ValueChanged<String> onRenamed;
   final VoidCallback onRenameCancelled;
@@ -402,6 +478,7 @@ class _ProviderRow extends StatelessWidget {
       onRename: onRename,
       onDelete: () => onDelete(name),
       onDetails: () => onDetails((id: provider.id, name: name)),
+      onSendToTv: () => onSendToTv(name),
     );
 
     return ProviderChoiceRow(
@@ -428,6 +505,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
     required this.group,
     required this.now,
     required this.onShare,
+    required this.onSendToTv,
     required this.onPicked,
     super.key,
   });
@@ -435,6 +513,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   final GroupKey group;
   final DateTime now;
   final ValueChanged<SavedServer> onShare;
+  final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
 
   @override
@@ -559,6 +638,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                         ? providerDisplayName(translations, member.owner)
                         : null,
                 onShare: widget.onShare,
+                onSendToTv: widget.onSendToTv,
                 onPicked: widget.onPicked,
                 onUnmarking:
                     () => setState(() => _unmarkedIds.add(member.server.id)),
@@ -586,6 +666,7 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
     required this.groupKey,
     required this.own,
     required this.onShare,
+    required this.onSendToTv,
     required this.onPicked,
     this.providerName,
     this.onUnmarking,
@@ -598,6 +679,7 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
   final bool own;
   final String? providerName;
   final ValueChanged<SavedServer> onShare;
+  final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
   final VoidCallback? onUnmarking;
   final bool heldUnstarred;
@@ -650,6 +732,8 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
         onCheckPing: () => measureServerPing(context, ref, server),
         onRename: own ? () => _rename(true) : null,
         onShare: own ? () => widget.onShare(server) : null,
+        onSendToTv:
+            own ? () => widget.onSendToTv(serverSendChoice(server)) : null,
         onDelete: own ? () => deleteServer(context, ref, server) : null,
       ),
       renaming: _renaming,

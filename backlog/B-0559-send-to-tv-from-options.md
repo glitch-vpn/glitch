@@ -42,3 +42,15 @@ Builds on B-0473's Send to TV step (AM24, AM25) and the one QR scanner. Design f
   a scan: the config, «To <TV>» with the host, Send enabled (SM25, SS18). No list to choose from.
 - **Copy:** none new.
 
+## Done
+
+Phone, simple and advanced desktop. An own server's menu reads Rename, Share, Send to TV, Delete; a
+subscription's Account, Support, Details, Send to TV, Delete (`serverMenu`, `providerMenu`). The item
+opens `SendToTvFlow` with a `presetChoice`: the config at the top, the form, then «To <TV>» with Send
+enabled, no list. The phone and the simple desktop hold it in the picker's own container with ← to the
+list (`_OpenSendToTv`); the advanced table opens a drawer without ← (`showSendToTv`).
+`SendToTvFromOptions` redirects the scanner's hand-over so a scan from that form keeps the config in the
+same container. Goldens: `send_to_tv_from_options_*` (SM23–SM26 in four themes, SS17 and SS18 in two) and
+the own-server options frames of `server_favourites_options_*` (SM23, SS16, SP13). Not done: the tablet's
+menus, which do not offer it. No goldens exist for AM13, AS11 and AP9, so none moved.
+

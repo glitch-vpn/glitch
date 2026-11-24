@@ -210,9 +210,9 @@ Future<void> measureEveryProviderPings(
 }
 
 /// F18's menu of a provider: Rename for the user's own group, Account and
-/// Support where [subscription] gave a link, Details for a subscription, and
-/// Delete, always last. An item whose callback is null is left out, and a
-/// caller with no browser passes no [subscription].
+/// Support where [subscription] gave a link, Details and Send to TV for a
+/// subscription, and Delete, always last. An item whose callback is null is
+/// left out, and a caller with no browser passes no [subscription].
 List<GlitchMenuItem> providerMenu(
   BuildContext context, {
   required ConfigProvider provider,
@@ -220,6 +220,7 @@ List<GlitchMenuItem> providerMenu(
   VoidCallback? onRename,
   VoidCallback? onDelete,
   VoidCallback? onDetails,
+  VoidCallback? onSendToTv,
 }) {
   final tokens = context.tokens;
   final translations = context.t;
@@ -251,6 +252,8 @@ List<GlitchMenuItem> providerMenu(
         label: translations.serverSelection.details,
         onSelected: onDetails,
       ),
+    if (provider.kind == ProviderKind.subscription && onSendToTv != null)
+      _sendToTvItem(context, onSendToTv),
     if (provider.deletable && onDelete != null)
       GlitchMenuItem(
         icon: tokens.icons.delete,
@@ -299,8 +302,8 @@ Future<void> measureGroupPings(
 }
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
-/// server the user pasted, Rename, Share and Delete. A server of a provider
-/// passes none of the three.
+/// server the user pasted, Rename, Share, Send to TV and Delete. A server of a
+/// provider passes none of the four.
 List<GlitchMenuItem> serverMenu(
   BuildContext context, {
   required bool favourite,
@@ -308,6 +311,7 @@ List<GlitchMenuItem> serverMenu(
   required VoidCallback onCheckPing,
   VoidCallback? onRename,
   VoidCallback? onShare,
+  VoidCallback? onSendToTv,
   VoidCallback? onDelete,
 }) {
   final tokens = context.tokens;
@@ -331,13 +335,15 @@ List<GlitchMenuItem> serverMenu(
       context,
       onRename: onRename,
       onShare: onShare,
+      onSendToTv: onSendToTv,
       onDelete: onDelete,
     ),
   ];
 }
 
 /// The menu of a server of the user's own on a row that already carries the
-/// star and the ping button: Rename, Share and Delete alone.
+/// star and the ping button: Rename, Share and Delete alone, for a shell that
+/// cannot send to a TV.
 List<GlitchMenuItem> ownServerMenu(
   BuildContext context, {
   required VoidCallback onRename,
@@ -354,6 +360,7 @@ List<GlitchMenuItem> _ownServerItems(
   BuildContext context, {
   VoidCallback? onRename,
   VoidCallback? onShare,
+  VoidCallback? onSendToTv,
   VoidCallback? onDelete,
 }) {
   final tokens = context.tokens;
@@ -372,6 +379,7 @@ List<GlitchMenuItem> _ownServerItems(
         label: translations.serverSelection.share,
         onSelected: onShare,
       ),
+    if (onSendToTv != null) _sendToTvItem(context, onSendToTv),
     if (onDelete != null)
       GlitchMenuItem(
         icon: tokens.icons.delete,
@@ -381,3 +389,10 @@ List<GlitchMenuItem> _ownServerItems(
       ),
   ];
 }
+
+GlitchMenuItem _sendToTvItem(BuildContext context, VoidCallback onSelected) =>
+    GlitchMenuItem(
+      icon: context.tokens.icons.sendToTv,
+      label: context.t.deviceLink.sendToTv,
+      onSelected: onSelected,
+    );

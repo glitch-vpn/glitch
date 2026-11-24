@@ -47,12 +47,18 @@ enum SendToTvPhase { form, choose, sent }
 /// The state of K38's Send to TV step: the address and code, the link opened
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
+///
+/// A step opened from a config's own options has that config as its
+/// [presetChoice]: it is chosen from the start and the step lists nothing to
+/// choose from.
 class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
   SendToTvFlow({
     required ConfigSenderOpener open,
+    this.presetChoice,
     QrScanner? scanner,
     QrScanHost? scanHost,
-  }) : form = LinkFormController<SendingLink>(open: open),
+  }) : _choice = presetChoice,
+       form = LinkFormController<SendingLink>(open: open),
        scanSlot = ScannerSlot(scanner: scanner, host: scanHost) {
     form.addListener(notifyListeners);
     scanSlot.addListener(notifyListeners);
@@ -64,6 +70,10 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
 
   @override
   final ScannerSlot scanSlot;
+
+  /// The config whose options opened this step, or null for a step that lists
+  /// every config to choose one from.
+  final SendChoice? presetChoice;
 
   @override
   LinkDirection get direction => LinkDirection.toListener;
@@ -193,7 +203,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
 
   void _endedWith(LinkFormFailure failure) {
     _phase = SendToTvPhase.form;
-    _choice = null;
+    _choice = presetChoice;
     _tooLarge = false;
     form.fail(failure);
   }

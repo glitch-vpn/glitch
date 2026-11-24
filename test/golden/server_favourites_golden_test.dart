@@ -77,6 +77,7 @@ Widget _providers() => ProviderChoiceBody(
   onOpen: (_) {},
   onDetails: (_) {},
   onShare: (_) {},
+  onSendToTv: (_) {},
   onPicked: () {},
 );
 
@@ -84,6 +85,7 @@ Widget _own() => ServerChoiceBody(
   group: ProviderGroupKey(manualProvider.id),
   now: _now,
   onShare: (_) {},
+  onSendToTv: (_) {},
   onPicked: () {},
 );
 
@@ -91,6 +93,7 @@ Widget _favourites() => ServerChoiceBody(
   group: GroupKey.favourites,
   now: _now,
   onShare: (_) {},
+  onSendToTv: (_) {},
   onPicked: () {},
 );
 

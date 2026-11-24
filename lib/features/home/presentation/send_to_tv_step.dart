@@ -17,6 +17,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart' show SavedServer;
 import '../../../data/db/tables.dart' show ProviderKind;
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -30,7 +31,8 @@ import 'share_server.dart' show sharedLinkOf;
 
 /// K38's Send to TV, the body of the step a level under the add stepper's
 /// step 1: the address and code, then the configs to choose one from, then
-/// what went.
+/// what went. A [SendToTvFlow.presetChoice] stands at the top instead, through
+/// the form and the TV it will go to, and nothing is listed to choose from.
 class SendToTvBody extends ConsumerWidget {
   const SendToTvBody({required this.flow, super.key});
 
@@ -38,14 +40,116 @@ class SendToTvBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (flow.phase) {
-    SendToTvPhase.form => LinkForm(
-      controller: flow.form,
-      onConnect: () => unawaited(flow.connect()),
-      onScan: flow.offersScan ? flow.openScanner : null,
+    SendToTvPhase.form => _WithPresetChoice(
+      flow: flow,
+      child: LinkForm(
+        controller: flow.form,
+        onConnect: () => unawaited(flow.connect()),
+        onScan: flow.offersScan ? flow.openScanner : null,
+      ),
     ),
-    SendToTvPhase.choose => _ConfigChoice(flow: flow),
+    SendToTvPhase.choose =>
+      flow.presetChoice == null
+          ? _ConfigChoice(flow: flow)
+          : _WithPresetChoice(flow: flow, child: LinkPeerLine.to(flow.peer)),
     SendToTvPhase.sent => SendToTvSent(flow: flow),
   };
+}
+
+/// [child] under the config the step was opened for, when it was opened for
+/// one.
+class _WithPresetChoice extends StatelessWidget {
+  const _WithPresetChoice({required this.flow, required this.child});
+
+  final SendToTvFlow flow;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final preset = flow.presetChoice;
+    if (preset == null) return child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.tokens.metrics.spacingLg,
+      children: [_PresetConfig(flow: flow, preset: preset), child],
+    );
+  }
+}
+
+/// The config a step was opened for, as its choice row reads: the name over
+/// the subscription's server count or the server's protocol, with no radio.
+/// A config that has left the store since the step opened ends the choice.
+class _PresetConfig extends ConsumerWidget {
+  const _PresetConfig({required this.flow, required this.preset});
+
+  final SendToTvFlow flow;
+  final SendChoice preset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final stored = ref.watch(configGroupsProvider).value;
+    final groups = stored ?? const <ProviderWithServers>[];
+    // A store that has not answered yet holds nothing, which is not the config
+    // having gone.
+    if (stored != null) {
+      final keys = sendChoiceKeys(stored);
+      WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(keys));
+    }
+
+    final Widget? caption = switch (preset.key.kind) {
+      SendChoiceKind.subscription => _subscriptionCaption(
+        context,
+        groups,
+        preset.key.id,
+      ),
+      SendChoiceKind.server => _serverCaption(groups, preset.key.id),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        Text(
+          preset.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
+        ),
+        if (caption != null) caption,
+      ],
+    );
+  }
+
+  Widget? _subscriptionCaption(
+    BuildContext context,
+    List<ProviderWithServers> groups,
+    int providerId,
+  ) {
+    for (final group in groups) {
+      if (group.provider.id == providerId) {
+        return ChoiceCaption(
+          text: context.t.serverSelection.serverCount(n: group.servers.length),
+        );
+      }
+    }
+    return null;
+  }
+
+  Widget? _serverCaption(List<ProviderWithServers> groups, int serverId) {
+    for (final group in groups) {
+      for (final server in group.servers) {
+        if (server.id == serverId) {
+          return ProtocolLine(
+            protocol: server.protocol,
+            rawLink: server.rawLink,
+            transport: server.transport,
+          );
+        }
+      }
+    }
+    return null;
+  }
 }
 
 class _ConfigChoice extends ConsumerWidget {
@@ -69,14 +173,10 @@ class _ConfigChoice extends ConsumerWidget {
           final name = providerDisplayName(translations, group.provider);
           subscriptionRows.add(
             _ChoiceOption(
-              choice: SendChoice(
-                key: (kind: SendChoiceKind.subscription, id: group.provider.id),
-                name: name,
-                read:
-                    () => _readSubscriptionAddress(
-                      subscriptions,
-                      group.provider.id,
-                    ),
+              choice: subscriptionSendChoice(
+                subscriptions,
+                group.provider.id,
+                name,
               ),
               flow: flow,
               subtitle: ChoiceCaption(
@@ -90,11 +190,7 @@ class _ConfigChoice extends ConsumerWidget {
           for (final server in group.servers) {
             ownRows.add(
               _ChoiceOption(
-                choice: SendChoice(
-                  key: (kind: SendChoiceKind.server, id: server.id),
-                  name: serverDisplayName(server),
-                  read: () async => Ok(sharedLinkOf(server)),
-                ),
+                choice: serverSendChoice(server),
                 flow: flow,
                 subtitle: ProtocolLine(
                   protocol: server.protocol,
@@ -138,6 +234,25 @@ class _ConfigChoice extends ConsumerWidget {
     );
   }
 }
+
+/// A subscription as a config to send: its address, read from the store when
+/// it goes.
+SendChoice subscriptionSendChoice(
+  SubscriptionRepository subscriptions,
+  int providerId,
+  String name,
+) => SendChoice(
+  key: (kind: SendChoiceKind.subscription, id: providerId),
+  name: name,
+  read: () => _readSubscriptionAddress(subscriptions, providerId),
+);
+
+/// A server of the user's own as a config to send: the link it was added from.
+SendChoice serverSendChoice(SavedServer server) => SendChoice(
+  key: (kind: SendChoiceKind.server, id: server.id),
+  name: serverDisplayName(server),
+  read: () async => Ok(sharedLinkOf(server)),
+);
 
 Future<Result<String, RepositoryFailure>> _readSubscriptionAddress(
   SubscriptionRepository subscriptions,

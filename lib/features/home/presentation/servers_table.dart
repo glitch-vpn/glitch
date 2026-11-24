@@ -55,6 +55,8 @@ import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'held_server_order.dart';
 import 'server_actions.dart';
+import 'send_to_tv_from_options.dart';
+import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'share_server.dart';
 import 'subscription_details_body.dart';
 import 'table_columns.dart';
@@ -721,6 +723,15 @@ class _GroupTable extends ConsumerWidget {
                           () => deleteProvider(context, ref, provider, name),
                       onDetails:
                           () => showSubscriptionDetails(context, provider.id),
+                      onSendToTv:
+                          () => showSendToTv(
+                            context,
+                            subscriptionSendChoice(
+                              ref.read(subscriptionRepositoryProvider),
+                              provider.id,
+                              name,
+                            ),
+                          ),
                     ),
             onToggle: onToggle,
             onPickBalancer: group.servers.length > 1 ? onPickBalancer : null,
@@ -821,6 +832,10 @@ class _ServerRow extends ConsumerWidget {
         onCheckPing: () => measureServerPing(context, ref, server),
         onRename: ownConfigs ? () => onStartRenameServer(server.id) : null,
         onShare: ownConfigs ? () => showShareServer(context, server) : null,
+        onSendToTv:
+            ownConfigs
+                ? () => showSendToTv(context, serverSendChoice(server))
+                : null,
         onDelete: ownConfigs ? () => deleteServer(context, ref, server) : null,
       ),
       onTap: () => onPickServer(server.id),

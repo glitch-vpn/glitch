@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
@@ -405,6 +406,7 @@ void main() {
       );
       expect(find.text(_labels.home.rename), findsNothing);
       expect(find.text(_labels.serverSelection.share), findsNothing);
+      expect(find.text(_labels.deviceLink.sendToTv), findsNothing);
       expect(find.text(_labels.home.delete), findsNothing);
     });
 
@@ -430,6 +432,20 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text(_labels.subscriptionDetails.title), findsOneWidget);
+    });
+
+    testWidgets('opens Send to TV for a subscription from its menu, with its '
+        'name at the top and no ←', (tester) async {
+      final store = await storeWithGroups(remoteNames: ['Beta']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.deviceLink.sendToTv));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.deviceLink.address), findsOneWidget);
+      expect(find.byIcon(const AppIcons().back), findsNothing);
     });
 
     testWidgets('keeps the head and a line on one set of column edges when '

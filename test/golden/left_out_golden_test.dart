@@ -132,6 +132,7 @@ void main() {
                     onOpen: (_) {},
                     onDetails: (_) {},
                     onShare: (_) {},
+                    onSendToTv: (_) {},
                     onPicked: () {},
                   ),
                 ),

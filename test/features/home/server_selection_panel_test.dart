@@ -54,6 +54,7 @@ Future<void> _pumpProviders(
         onOpen: onOpen ?? (_) {},
         onDetails: (_) {},
         onShare: (_) {},
+        onSendToTv: (_) {},
         onPicked: onPicked ?? () {},
       ),
     ),

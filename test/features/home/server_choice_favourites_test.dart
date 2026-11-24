@@ -68,6 +68,7 @@ Widget _providers({
   onOpen: onOpen ?? (_) {},
   onDetails: (_) {},
   onShare: (_) {},
+  onSendToTv: (_) {},
   onPicked: onPicked ?? () {},
 );
 
@@ -75,6 +76,7 @@ Widget _group(GroupKey group, {VoidCallback? onPicked}) => ServerChoiceBody(
   group: group,
   now: DateTime(2026, 8, 26),
   onShare: (_) {},
+  onSendToTv: (_) {},
   onPicked: onPicked ?? () {},
 );
 

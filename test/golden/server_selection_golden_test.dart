@@ -173,6 +173,7 @@ void main() {
                             group: ProviderGroupKey(manualProvider.id),
                             now: _now,
                             onShare: (_) {},
+                            onSendToTv: (_) {},
                             onPicked: () {},
                           ),
                         )
@@ -184,6 +185,7 @@ void main() {
                             group: ProviderGroupKey(_glitch.id),
                             now: _now,
                             onShare: (_) {},
+                            onSendToTv: (_) {},
                             onPicked: () {},
                           ),
                         )
@@ -195,6 +197,7 @@ void main() {
                             onOpen: (_) {},
                             onDetails: (_) {},
                             onShare: (_) {},
+                            onSendToTv: (_) {},
                             onPicked: () {},
                           ),
                         ),
