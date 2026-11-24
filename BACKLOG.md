@@ -72,6 +72,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0560](backlog/B-0560-swapped-body-loses-focus.md) `app-ui` A body swapped inside an open container gets no initial focus
 - [B-0558](backlog/B-0558-scanner-hand-over-slides.md) `app-ui` `design` The scanner hands over by sliding one sheet out and the next in, where the pages crossfade
 - [B-0557](backlog/B-0557-build-runner-stalls-in-main-checkout.md) `repo` build_runner stalls in the main checkout, and every doc passes it a flag it ignores
 - [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Three edges of a device link from outside: a busy add stepper, a slow sheet, the code's dash
