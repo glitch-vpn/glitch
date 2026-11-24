@@ -887,7 +887,10 @@ split by a login outage, about 60 minutes), approved by the person:
   and the host. AM27 and AM28 now stand in the camera's place with «Scan again»; AM9 and AM19 (access
   off, no camera) in the same sheet.
 - **Routing:** the destination's sheet replaces the scanner, as from a link from outside, except that a
-  scan connects without Connect. A scan never fills Add configuration's field.
+  scan connects without Connect. A scan of one server or a subscription never fills Add configuration's
+  field; several servers go to step 2.1 as after a paste, as the pages say. A scanned TV code sends this
+  device's name to that TV with no tap, since the scan connects (private addresses only, never this
+  device's own).
 - **AM24 and DM6** open on empty Address and Code with a «Scan QR code» link at the right of «Shown on
   the TV under the QR code»; AM34 is the scanner opened from a form, a step deeper with ←. Add
   configuration keeps its QR beside Paste, opening the same sheet.
