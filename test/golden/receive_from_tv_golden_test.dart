@@ -97,7 +97,7 @@ void main() {
           unawaited(showReceiveFromTv(host.context));
           await tester.pumpAndSettle();
 
-          final camera = shell.key == ShellMode.mobile;
+          final camera = shell.key.hasCamera;
           if (camera && frame == _Frame.form) {
             await tester.pump(const Duration(milliseconds: 500));
             await expectLater(

@@ -12,11 +12,27 @@ import 'qr_camera.dart';
 import 'qr_scanner.dart';
 
 /// Why a link opened from a scan did not stand: AM27 and AM28.
-enum LinkScanFailure { expired, unreached }
+enum LinkScanFailure { expired, tvNotReached }
 
 /// What the step's body draws: the camera with the way to the fields, the
 /// failure after the camera, or the fields themselves.
-enum LinkScanView { camera, failure, fields }
+sealed class LinkScanView {
+  const LinkScanView();
+}
+
+final class ScanShowsCamera extends LinkScanView {
+  const ScanShowsCamera();
+}
+
+final class ScanShowsFailure extends LinkScanView {
+  const ScanShowsFailure(this.failure);
+
+  final LinkScanFailure failure;
+}
+
+final class ScanShowsFields extends LinkScanView {
+  const ScanShowsFields();
+}
 
 /// K38's camera in front of the address and code, for Send to TV and Receive
 /// from TV on the phone. A TV's QR is read by [readLinkInvitation] and fills
@@ -34,6 +50,23 @@ class LinkScanFlow extends ChangeNotifier {
     camera.addListener(notifyListeners);
   }
 
+  /// The flow of a step that has a camera; null where there is none, the
+  /// desktop.
+  static LinkScanFlow? ifCamera({
+    required QrScanner? scanner,
+    required LinkDirection expected,
+    required LinkFormController<ClosableLink> form,
+    required VoidCallback onConnect,
+  }) =>
+      scanner == null
+          ? null
+          : LinkScanFlow(
+            scanner: scanner,
+            expected: expected,
+            form: form,
+            onConnect: onConnect,
+          );
+
   /// F20's camera; closed while the fields are shown.
   final QrCamera camera;
 
@@ -49,17 +82,13 @@ class LinkScanFlow extends ChangeNotifier {
   ({String address, String code})? _scanned;
   bool _wrongDirection = false;
 
-  LinkScanFailure? get failure => _failure;
-
-  /// The last code read was the other direction's.
   bool get wrongDirection => _wrongDirection;
 
-  LinkScanView get view =>
-      _failure != null
-          ? LinkScanView.failure
-          : camera.state != null
-          ? LinkScanView.camera
-          : LinkScanView.fields;
+  LinkScanView get view => switch (_failure) {
+    final failure? => ScanShowsFailure(failure),
+    null when camera.state != null => const ScanShowsCamera(),
+    null => const ScanShowsFields(),
+  };
 
   /// Opens the camera, and clears what the last scan left.
   Future<void> start() {
@@ -68,8 +97,9 @@ class LinkScanFlow extends ChangeNotifier {
     return camera.start(_onScanned);
   }
 
-  /// «Enter address and code»: the camera goes and the fields stand empty.
-  void enterAddressAndCode() {
+  /// Closes the camera, and the fields stand empty. «Enter address and code»
+  /// does this, and so does leaving the step.
+  void close() {
     _wrongDirection = false;
     camera.close();
   }
@@ -86,8 +116,6 @@ class LinkScanFlow extends ChangeNotifier {
     await start();
   }
 
-  void stop() => camera.close();
-
   void _onScanned(String text) {
     final invitation = readLinkInvitation(text);
     if (invitation == null) return;
@@ -98,8 +126,7 @@ class LinkScanFlow extends ChangeNotifier {
       }
       return;
     }
-    _wrongDirection = false;
-    camera.close();
+    close();
     final address = writeLinkEndpoint((
       address: invitation.address,
       port: invitation.port,
@@ -120,7 +147,7 @@ class LinkScanFlow extends ChangeNotifier {
     }
     final reason = switch (form.failure) {
       ExpiredCodeFailure() => LinkScanFailure.expired,
-      TvNotReachedFailure() => LinkScanFailure.unreached,
+      TvNotReachedFailure() => LinkScanFailure.tvNotReached,
       WrongCodeFailure() ||
       PayloadTooLargeFailure() ||
       UnreadablePayloadFailure() ||

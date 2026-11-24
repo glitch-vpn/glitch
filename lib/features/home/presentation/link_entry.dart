@@ -15,7 +15,7 @@ import '../../../data/net/device_link/link_direction.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/link_scan_flow.dart';
 import 'link_state_layout.dart';
-import 'scanner_preview.dart';
+import 'qr_camera_view.dart';
 
 /// How K38's Send to TV and Receive from TV take the TV's code: on the phone
 /// F20's camera with «Enter address and code» under it (AM24, DM6), after a
@@ -38,31 +38,46 @@ class LinkEntryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scan = this.scan;
-    return switch (scan?.view) {
-      LinkScanView.camera => _LinkCamera(scan: scan!),
-      LinkScanView.failure => _LinkScanFailure(failure: scan!.failure!),
-      LinkScanView.fields ||
-      null => LinkForm(controller: form, onConnect: onConnect),
+    if (scan == null) return LinkForm(controller: form, onConnect: onConnect);
+    return switch (scan.view) {
+      ScanShowsCamera() => _LinkCamera(scan: scan),
+      ScanShowsFailure(:final failure) => _LinkScanFailure(failure: failure),
+      ScanShowsFields() => LinkForm(controller: form, onConnect: onConnect),
     };
   }
 }
 
 /// The action under [LinkEntryBody]: Connect for the fields, «Scan again» after
 /// a failure, and «Enter address and code» under the camera.
-Widget linkEntryFooter({
-  required LinkFormController<ClosableLink> form,
-  required LinkScanFlow? scan,
-  required VoidCallback onConnect,
-}) => switch (scan?.view) {
-  LinkScanView.camera => _EnterAddressAndCode(scan: scan!),
-  LinkScanView.failure => _ScanAgainButton(scan: scan!),
-  LinkScanView.fields ||
-  null => LinkConnectButton(form: form, onConnect: onConnect),
-};
+class LinkEntryFooter extends StatelessWidget {
+  const LinkEntryFooter({
+    required this.form,
+    required this.scan,
+    required this.onConnect,
+    super.key,
+  });
+
+  final LinkFormController<ClosableLink> form;
+  final LinkScanFlow? scan;
+  final VoidCallback onConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    final scan = this.scan;
+    if (scan == null) {
+      return LinkConnectButton(form: form, onConnect: onConnect);
+    }
+    return switch (scan.view) {
+      ScanShowsCamera() => _EnterAddressAndCode(scan: scan),
+      ScanShowsFailure() => _ScanAgainButton(scan: scan),
+      ScanShowsFields() => LinkConnectButton(form: form, onConnect: onConnect),
+    };
+  }
+}
 
 /// What the body is showing, so a sheet crossfades between the camera, the
 /// failure and the fields.
-Object? linkEntryBodyKey(LinkScanFlow? scan) => scan?.view;
+Object? linkEntryBodyKey(LinkScanFlow? scan) => scan?.view.runtimeType;
 
 class _LinkCamera extends StatelessWidget {
   const _LinkCamera({required this.scan});
@@ -115,7 +130,7 @@ class _LinkScanFailure extends StatelessWidget {
         labels.codeExpired,
         labels.pressNewCode,
       ),
-      LinkScanFailure.unreached => (
+      LinkScanFailure.tvNotReached => (
         tokens.icons.tvNotReached,
         labels.tvNotReached,
         labels.sameNetwork,
@@ -160,7 +175,7 @@ class _EnterAddressAndCode extends StatelessWidget {
     child: GlitchButton.primary(
       label: context.t.deviceLink.enterAddressAndCode,
       block: true,
-      onPressed: scan.enterAddressAndCode,
+      onPressed: scan.close,
     ),
   );
 }

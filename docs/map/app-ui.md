@@ -103,8 +103,8 @@ components and the containers, and this file does not repeat them.
   `deviceLink.wrongDirection` and stays on the camera; a scanned link that fails as an expired code or a TV not reached
   stands in the camera's place (AM27, AM28) with «Scan again», anything else on its field. The camera exists where Add
   configuration's QR has one (`!isDesktop`, the one `qrScannerProvider`); the desktop shells keep the form alone.
-  Both cameras are one `QrCamera` (`features/home/application/qr_camera.dart`) drawn by one `QrCameraView`: it makes
-  one opening at a time and hands a text on only while it reads.
+  Both cameras are one `QrCamera` (`features/home/application/qr_camera.dart`) drawn by one `QrCameraView`
+  (`presentation/qr_camera_view.dart`): it makes one opening at a time and hands a text on only while it reads.
 - What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
   written before Save, Copy or Share, a report not yet handed over asks «Discard the report?» on every way out,
   and leaving closes the link. Whatever fails after the link opened, or arrives unreadable, returns to the form

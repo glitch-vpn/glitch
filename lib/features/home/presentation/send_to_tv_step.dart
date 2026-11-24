@@ -254,7 +254,7 @@ class SendToTvActions extends StatelessWidget {
     final labels = context.t.deviceLink;
 
     return switch (flow.phase) {
-      SendToTvPhase.form => linkEntryFooter(
+      SendToTvPhase.form => LinkEntryFooter(
         form: flow.form,
         scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),

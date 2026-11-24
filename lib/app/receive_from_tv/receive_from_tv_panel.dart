@@ -33,8 +33,7 @@ Future<void> showReceiveFromTv(BuildContext context) async {
   final mode = context.shellMode;
   final flow = ReceiveFromTvFlow(
     open: container.read(receivingLinkOpenerProvider),
-    // The camera exists where Add configuration's QR has one.
-    scanner: mode.isDesktop ? null : container.read(qrScannerProvider),
+    scanner: mode.hasCamera ? container.read(qrScannerProvider) : null,
   );
   unawaited(flow.scan?.start());
 
@@ -76,7 +75,7 @@ GlitchPanelContent receiveFromTvContent(
         scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),
       ),
-      footer: linkEntryFooter(
+      footer: LinkEntryFooter(
         form: flow.form,
         scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),

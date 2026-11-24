@@ -29,7 +29,6 @@ class QrCamera extends ChangeNotifier {
   /// Null while the camera is closed.
   QrCameraState? get state => _state;
 
-  /// What the live feed under [QrCameraState.reading] is drawn from.
   CameraController? get cameraController => _scanner.cameraController;
 
   /// Opens the camera and hands each text it reads to [onCode]; a denied one

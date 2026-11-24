@@ -5,6 +5,7 @@
 import 'package:camera/camera.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/layout/shell_mode.dart';
 import 'camera_qr_scanner.dart';
 
 part 'qr_scanner.g.dart';
@@ -46,6 +47,11 @@ abstract interface class QrScanner {
   Future<void> stop();
 
   Future<void> openSettings();
+}
+
+/// Where a QR camera exists: the phone, and no desktop or television shell.
+extension CameraShell on ShellMode {
+  bool get hasCamera => !isDesktop;
 }
 
 @Riverpod(keepAlive: true)

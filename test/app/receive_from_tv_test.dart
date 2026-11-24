@@ -72,7 +72,7 @@ void main() {
         unawaited(showReceiveFromTv(host.context));
         await tester.pumpAndSettle();
         // The phone opens on the camera; these tests type.
-        if (!mode.isDesktop) {
+        if (mode.hasCamera) {
           await tester.tap(find.text(_labels.enterAddressAndCode));
           await tester.pumpAndSettle();
         }

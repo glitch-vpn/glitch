@@ -50,16 +50,12 @@ class SendToTvFlow extends ChangeNotifier {
   SendToTvFlow({required ConfigSenderOpener open, QrScanner? scanner})
     : form = LinkFormController<SendingLink>(open: open) {
     form.addListener(notifyListeners);
-    if (scanner != null) {
-      scan = LinkScanFlow(
-        scanner: scanner,
-        expected: LinkDirection.toListener,
-        form: form,
-        onConnect: () => unawaited(connect()),
-      )..addListener(notifyListeners);
-    } else {
-      scan = null;
-    }
+    scan = LinkScanFlow.ifCamera(
+      scanner: scanner,
+      expected: LinkDirection.toListener,
+      form: form,
+      onConnect: () => unawaited(connect()),
+    )?..addListener(notifyListeners);
   }
 
   /// The address and code, and the failure on either.
@@ -171,7 +167,7 @@ class SendToTvFlow extends ChangeNotifier {
     form.leave();
     final link = _link;
     _link = null;
-    scan?.stop();
+    scan?.close();
     await link?.close();
   }
 

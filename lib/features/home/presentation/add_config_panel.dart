@@ -71,13 +71,11 @@ Future<void> showAddConfig(
     return;
   }
 
-  final hasCamera = !context.shellMode.isDesktop;
-
   final flow = newAddConfigFlow(
     ref,
     incomingServers: incomingServers,
     incoming: incoming,
-    scanner: hasCamera ? ref.read(qrScannerProvider) : null,
+    scanner: context.shellMode.hasCamera ? ref.read(qrScannerProvider) : null,
     // The television receives a config; it never sends one.
     openSender:
         context.shellMode.isTelevision

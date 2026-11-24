@@ -25,7 +25,7 @@ import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
 import 'link_entry.dart';
-import 'scanner_preview.dart';
+import 'qr_camera_view.dart';
 import 'send_to_tv_step.dart';
 import 'subscription_details_body.dart';
 import 'supported_formats.dart';

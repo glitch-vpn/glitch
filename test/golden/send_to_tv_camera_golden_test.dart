@@ -28,7 +28,7 @@ enum _Frame { am24, am27, am28 }
 
 /// The camera is the phone's: the desktop shells keep the form alone.
 final _cameraShells = Map.fromEntries(
-  goldenShells.entries.where((shell) => !shell.value.isDesktop),
+  goldenShells.entries.where((shell) => shell.value.hasCamera),
 );
 
 const _qr = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
