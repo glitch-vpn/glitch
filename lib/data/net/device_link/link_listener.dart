@@ -185,13 +185,13 @@ final class LinkListener<Outcome extends Object>
     direction: LinkDirection.fromListener,
     ownName: ownName,
     transfer:
-        (wire, session, peerName, settle, requireServed) => _sendPayload(
+        (wire, session, peerName, settle, requireOpen) => _sendPayload(
           outgoing,
           wire,
           session,
           peerName,
           settle,
-          requireServed,
+          requireOpen,
         ),
     lifetime: lifetime,
     transferDeadline: transferDeadline,
@@ -555,7 +555,7 @@ final class LinkListener<Outcome extends Object>
     LinkSession session,
     String peerName,
     void Function(Result<LinkSent, LinkFailure>) settle,
-    void Function() requireServed,
+    void Function() requireOpen,
   ) async {
     if (!await session.verifyTag(
       LinkKeyPurpose.request,
@@ -563,7 +563,7 @@ final class LinkListener<Outcome extends Object>
     )) {
       throw const LinkClosed();
     }
-    requireServed();
+    requireOpen();
     final Uint8List frame;
     try {
       frame = await session.sealFrame(
@@ -635,7 +635,7 @@ typedef _Transfer<Outcome extends Object> =
       LinkSession session,
       String peerName,
       void Function(Result<Outcome, LinkFailure> result) settle,
-      void Function() requireServed,
+      void Function() requireOpen,
     );
 
 typedef _Waiting = ({Socket socket, String remoteAddress});
