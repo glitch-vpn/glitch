@@ -38,7 +38,7 @@ const _states = {
     _State.sent,
   ],
   ShellMode.desktopAdvanced: [_State.choose],
-  ShellMode.mobile: [_State.form, _State.choose, _State.sent],
+  ShellMode.mobile: [_State.choose, _State.sent],
 };
 
 Future<void> _pumpSteps(WidgetTester tester) async {
@@ -143,7 +143,11 @@ void main() {
           sendToTv.form.code.text =
               state == _State.wrongCode ? 'K7Q-M2B' : 'K7Q-M2X';
           await _pumpSteps(tester);
-          if (state != _State.form) {
+          if (state == _State.form) {
+            // Typing the code last leaves it focused, as AS21 draws it.
+            await tester.enterText(find.byType(TextField).at(1), 'K7Q-M2X');
+            await _pumpSteps(tester);
+          } else {
             await sendToTv.connect();
             await _pumpSteps(tester);
           }
@@ -159,8 +163,14 @@ void main() {
             await _pumpSteps(tester);
           }
 
-          FocusManager.instance.primaryFocus?.unfocus();
-          await _pumpSteps(tester);
+          // AS21 alone draws a focus; the frames after Connect draw none.
+          if (state != _State.form) {
+            FocusManager.instance.primaryFocus?.unfocus();
+            // The border animates out over GlitchMotion.stateDuration, from the
+            // frame after the focus goes.
+            await tester.pump();
+            await _pumpSteps(tester);
+          }
           await expectLater(
             find.byType(MaterialApp),
             matchesGoldenFile(

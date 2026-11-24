@@ -13,6 +13,7 @@ import '../data/sources/incoming_link.dart';
 import '../features/home/application/config_sender.dart';
 import '../features/home/application/device_link_steps.dart';
 import '../features/home/application/qr_scan_flow.dart';
+import '../features/home/application/qr_scanner.dart';
 import '../features/home/application/send_to_tv_flow.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/settings/presentation/routing_import_panel.dart';
@@ -95,9 +96,17 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
     host.newStep = (direction) {
       switch (direction) {
         case LinkDirection.toListener:
-          return SendToTvFlow(open: ref.read(configSenderOpenerProvider));
+          return SendToTvFlow(
+            open: ref.read(configSenderOpenerProvider),
+            scanner: ref.read(qrScannerProvider),
+            scanHost: _scanHost,
+          );
         case LinkDirection.fromListener:
-          return ReceiveFromTvFlow(open: ref.read(receivingLinkOpenerProvider));
+          return ReceiveFromTvFlow(
+            open: ref.read(receivingLinkOpenerProvider),
+            scanner: ref.read(qrScannerProvider),
+            scanHost: _scanHost,
+          );
       }
     };
     host.handOver = (step) async {

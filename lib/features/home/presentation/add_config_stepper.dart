@@ -26,7 +26,6 @@ import '../application/home_notifier.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
-import 'link_entry.dart';
 import 'qr_scan_view.dart';
 import 'send_to_tv_step.dart';
 import 'subscription_details_body.dart';
@@ -53,6 +52,9 @@ GlitchPanelContent addConfigStepperContent(
   final translations = context.t.addConfig;
 
   if (flow.sendToTv case final sendToTv?) {
+    if (sendToTv.scan case final scan?) {
+      return qrScanContent(context, scan, onBack: sendToTv.leaveScanner);
+    }
     final footer = AddConfigStepperActions(
       flow: flow,
       onSubmit: onSubmit,
@@ -78,7 +80,7 @@ GlitchPanelContent addConfigStepperContent(
     return GlitchPanelContent(
       title: context.t.deviceLink.sendToTv,
       onBack: flow.leaveSendToTv,
-      bodyKey: (sendToTv.phase, linkEntryBodyKey(sendToTv.scan)),
+      bodyKey: sendToTv.phase,
       body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
       footer: footer,
     );

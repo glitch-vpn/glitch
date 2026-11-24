@@ -24,11 +24,13 @@ import '../support/pump_screen.dart';
 
 // K38's Receive from TV: DS6 to DS8 on the simple drawer, DP4 on the advanced
 // one and DM6 to DM9 on the phone's sheet, in all four themes, since the sheet
-// and the drawer read differently on each light one. DM6 is the phone's camera
-// and the frames after it reach their step through the fields. The form holds
-// the focus on Code, as DS6 draws it.
+// and the drawer read differently on each light one. DM6 is the phone's empty
+// fields with the focus in Address and the «Scan QR code» link; the frames after
+// it reach their step through the fields; DM11 is the wait for a TV that sent no
+// name. DS6 holds the focus on Code, as it
+// draws it.
 
-enum _Frame { form, receiving, report, logs, connections }
+enum _Frame { form, receiving, nameless, report, logs, connections }
 
 const _frames = {
   ShellMode.desktopSimple: {
@@ -42,6 +44,7 @@ const _frames = {
     'DM7': _Frame.receiving,
     'DM8': _Frame.report,
     'DM9': _Frame.logs,
+    'DM11': _Frame.nameless,
   },
 };
 
@@ -57,6 +60,7 @@ const _connections =
 
 FakeReceivingLink _link(_Frame frame) => switch (frame) {
   _Frame.form || _Frame.receiving => FakeReceivingLink(),
+  _Frame.nameless => FakeReceivingLink(peerName: ''),
   _Frame.report => FakeReceivingLink.of(
     LinkDocumentKind.report,
     sampleReport(sampleMixedRun()).bytes,
@@ -97,22 +101,13 @@ void main() {
           unawaited(showReceiveFromTv(host.context));
           await tester.pumpAndSettle();
 
-          final camera = shell.key.hasCamera;
-          if (camera && frame == _Frame.form) {
+          if (frame == _Frame.form && shell.key.hasCamera) {
             await tester.pump(const Duration(milliseconds: 500));
             await expectLater(
               find.byType(MaterialApp),
               matchesGoldenFile('goldens/receive_from_tv_$name.png'),
             );
             return;
-          }
-          if (camera) {
-            await tester.tap(
-              find.text(
-                AppLocale.en.translations.deviceLink.enterAddressAndCode,
-              ),
-            );
-            await tester.pumpAndSettle();
           }
 
           await tester.enterText(
@@ -135,7 +130,9 @@ void main() {
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 400));
           }
-          if (frame != _Frame.form && frame != _Frame.receiving) {
+          if (frame != _Frame.form &&
+              frame != _Frame.receiving &&
+              frame != _Frame.nameless) {
             // The payload is read on a worker isolate.
             await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 400)),

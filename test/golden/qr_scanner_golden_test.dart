@@ -24,9 +24,10 @@ import '../support/pump_screen.dart';
 // F20's «Scan QR code» sheet, the phone's one scanner, in the phone's four
 // themes: AM8 the camera reading, AM32 a code that is none of the app's, AM33
 // a TV's code connecting, AM27 and AM28 the failures in the camera's place,
-// AM9 and AM19 no access to the camera and no camera.
+// AM9 and AM19 no access to the camera and no camera, AM34 the scanner a form
+// opened, a step deeper with ← (its camera off, as the frame draws it).
 
-enum _Frame { am8, am32, am33, am27, am28, am9, am19 }
+enum _Frame { am8, am32, am33, am27, am28, am9, am19, am34 }
 
 const _toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
 
@@ -43,7 +44,7 @@ void main() {
         );
         final scanner = FakeQrScanner([
           switch (frame) {
-            _Frame.am9 => const ScannerDenied(canAskAgain: true),
+            _Frame.am9 || _Frame.am34 => const ScannerDenied(canAskAgain: true),
             _Frame.am19 => const ScannerUnavailable(),
             _ => const ScannerReady(),
           },
@@ -87,7 +88,7 @@ void main() {
             scanner.scan('hello');
           case _Frame.am33 || _Frame.am27 || _Frame.am28:
             scanner.scan(_toListener);
-          case _Frame.am8 || _Frame.am9 || _Frame.am19:
+          case _Frame.am8 || _Frame.am9 || _Frame.am19 || _Frame.am34:
             break;
         }
         await tester.pump();
@@ -98,7 +99,12 @@ void main() {
             host.context,
             mode: ShellMode.mobile,
             rebuildOn: flow,
-            builder: (context) => qrScanContent(context, flow),
+            builder:
+                (context) => qrScanContent(
+                  context,
+                  flow,
+                  onBack: frame == _Frame.am34 ? () {} : null,
+                ),
           ),
         );
         // The connecting loader never settles, so the frames are bounded.

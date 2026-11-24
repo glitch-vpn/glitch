@@ -25,7 +25,6 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/send_to_tv_flow.dart';
-import 'link_entry.dart';
 import 'link_state_layout.dart';
 import 'share_server.dart' show sharedLinkOf;
 
@@ -39,10 +38,10 @@ class SendToTvBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (flow.phase) {
-    SendToTvPhase.form => LinkEntryBody(
-      form: flow.form,
-      scan: flow.scan,
+    SendToTvPhase.form => LinkForm(
+      controller: flow.form,
       onConnect: () => unawaited(flow.connect()),
+      onScan: flow.offersScan ? flow.openScanner : null,
     ),
     SendToTvPhase.choose => _ConfigChoice(flow: flow),
     SendToTvPhase.sent => SendToTvSent(flow: flow),
@@ -246,9 +245,8 @@ class SendToTvActions extends StatelessWidget {
     final labels = context.t.deviceLink;
 
     return switch (flow.phase) {
-      SendToTvPhase.form => LinkEntryFooter(
+      SendToTvPhase.form => LinkConnectButton(
         form: flow.form,
-        scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),
       ),
       SendToTvPhase.choose => GlitchButton.secondary(

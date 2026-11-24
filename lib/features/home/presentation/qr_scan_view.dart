@@ -15,7 +15,6 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/link_scan_flow.dart' show LinkScanFailure;
 import '../application/qr_scan_flow.dart';
 import 'qr_camera_view.dart';
 
@@ -48,7 +47,6 @@ class QrScanBody extends StatelessWidget {
 
     return QrCameraView(
       camera: scan.camera,
-      leavesFooterGap: false,
       content: switch (phase) {
         ScanReading() => null,
         ScanConnecting(:final host) => _Connecting(host: host),

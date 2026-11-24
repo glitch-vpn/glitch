@@ -16,8 +16,6 @@ import 'package:glitch_vpn/data/sources/deep_link_schemes.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/device_link_steps.dart';
-import 'package:glitch_vpn/features/home/application/link_scan_flow.dart'
-    show LinkScanFailure;
 import 'package:glitch_vpn/features/home/application/qr_camera.dart';
 import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';

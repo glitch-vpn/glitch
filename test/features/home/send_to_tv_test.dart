@@ -328,6 +328,17 @@ void main() {
     });
   });
 
+  testWidgets('opens on empty fields with the focus in Address, and without a '
+      'camera offers no scanner', (tester) async {
+    await openForm(tester, _flow(FakeLinkOpener.sending()));
+
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields.map((field) => field.controller!.text), ['', '']);
+    expect(fields.first.focusNode?.hasFocus, isTrue);
+    expect(enabled(tester, _labels.connect), isFalse);
+    expect(find.text(AppLocale.en.translations.scanner.title), findsNothing);
+  });
+
   testWidgets('Connect waits for an address that reads', (tester) async {
     final sender = FakeLinkOpener.sending();
     await openForm(tester, _flow(sender));

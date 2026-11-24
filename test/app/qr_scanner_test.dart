@@ -4,16 +4,20 @@
 
 import 'dart:async';
 
+import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/widgets.dart' show Navigator;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/os_link_listener.dart';
 import 'package:glitch_vpn/app/os_link_source.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
 import 'package:glitch_vpn/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
@@ -23,7 +27,9 @@ import 'package:glitch_vpn/features/home/application/config_sender.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/base64_text.dart';
 import '../support/fake_link_opener.dart';
+import '../support/fake_os_link_source.dart';
 import '../support/fake_qr_scanner.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/fake_sending_link.dart';
@@ -43,15 +49,8 @@ const _vless =
     '&fp=chrome&pbk=FAKEKEY#Amsterdam%201';
 const _subscription = 'https://sub.example.invalid/api/token123';
 
-class _NoLinks implements OsLinkSource {
-  @override
-  Stream<String> get links => const Stream.empty();
-
-  @override
-  Future<String?> takeInitialLink() async => null;
-}
-
 late FakeQrScanner _scanner;
+late FakeOsLinkSource _links;
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -59,6 +58,7 @@ Future<void> _pump(
   FakeLinkOpener<ReceivingLink>? receiving,
 }) async {
   _scanner = FakeQrScanner([const ScannerReady()]);
+  _links = FakeOsLinkSource();
   await pumpHome(
     tester,
     root: OsLinkListener(
@@ -77,7 +77,7 @@ Future<void> _pump(
           ),
         ],
       ),
-      osLinkSourceProvider.overrideWithValue(_NoLinks()),
+      osLinkSourceProvider.overrideWithValue(_links),
       configSenderOpenerProvider.overrideWithValue(
         (sending ?? FakeLinkOpener.sending()).opener,
       ),
@@ -91,6 +91,14 @@ Future<void> _pump(
 
 Future<void> _openFromTopBar(WidgetTester tester) async {
   await tester.tap(find.byIcon(GlitchIcons.qrScan).first);
+  await pumpFrames(tester);
+}
+
+Future<void> _deliver(WidgetTester tester, String link) async {
+  _links.controller.add(link);
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await pumpFrames(tester);
 }
 
@@ -256,5 +264,247 @@ void main() {
 
     expect(find.byType(GlitchField), findsNothing);
     expect(find.text(_translations.addConfig.title), findsOneWidget);
+  });
+
+  group('the scanner a form opens', () {
+    Future<void> openSendForm(WidgetTester tester) async {
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_translations.deviceLink.sendToTv));
+      await pumpFrames(tester);
+    }
+
+    Future<void> openReceiveForm(WidgetTester tester) async {
+      unawaited(showReceiveFromTv(tester.element(find.byType(HomeShell))));
+      await pumpFrames(tester);
+    }
+
+    Future<void> openScanner(WidgetTester tester) async {
+      await tester.tap(find.text(_translations.scanner.title));
+      await pumpFrames(tester);
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.tap(find.byIcon(GlitchIcons.arrowBack).first);
+      await pumpFrames(tester);
+    }
+
+    for (final (name, open) in [
+      ('Send to TV', openSendForm),
+      ('Receive from TV', openReceiveForm),
+    ]) {
+      testWidgets('$name opens on empty fields with the focus in Address', (
+        tester,
+      ) async {
+        await _pump(tester);
+        await open(tester);
+
+        final fields = tester.widgetList<TextField>(find.byType(TextField));
+        expect(fields.map((field) => field.controller!.text), ['', '']);
+        expect(fields.first.focusNode?.hasFocus, isTrue);
+        expect(_scanner.startCount, 0);
+        expect(find.text(_translations.scanner.title), findsOneWidget);
+        expect(
+          tester
+              .widget<GlitchButton>(
+                find.widgetWithText(
+                  GlitchButton,
+                  _translations.deviceLink.connect,
+                ),
+              )
+              .onPressed,
+          isNull,
+        );
+      });
+
+      testWidgets('$name: the link opens the scanner a step deeper and ← '
+          'returns to the fields', (tester) async {
+        await _pump(tester);
+        await open(tester);
+
+        await openScanner(tester);
+
+        expect(_scanner.startCount, 1);
+        expect(find.byType(TextField), findsNothing);
+        expect(find.text(_translations.deviceLink.connect), findsNothing);
+
+        await back(tester);
+
+        expect(_scanner.stopCount, greaterThan(0));
+        expect(find.byType(TextField), findsNWidgets(2));
+        expect(find.text(_translations.deviceLink.connect), findsOneWidget);
+      });
+
+      testWidgets('$name: a subscription read there opens its confirmation', (
+        tester,
+      ) async {
+        await _pump(tester);
+        await open(tester);
+        await openScanner(tester);
+
+        await _scan(tester, _subscription);
+
+        expect(
+          find.text('https://sub.example.invalid/********'),
+          findsOneWidget,
+        );
+        expect(find.text(_translations.scanner.title), findsNothing);
+        expect(find.byType(GlitchField), findsNothing);
+      });
+
+      testWidgets("$name: a code that is none of the app's reads Not a Glitch "
+          'code and the camera keeps reading', (tester) async {
+        await _pump(tester);
+        await open(tester);
+        await openScanner(tester);
+
+        await _scan(tester, 'hello');
+
+        expect(find.text(_translations.scanner.notGlitchCode), findsOneWidget);
+        expect(_scanner.stopCount, 0);
+      });
+    }
+
+    testWidgets('Send to TV: a TV code that receives replaces the form with '
+        'the choice', (tester) async {
+      final sending = FakeLinkOpener.sending();
+      await _pump(tester, sending: sending);
+      await openSendForm(tester);
+      await openScanner(tester);
+
+      await _scan(tester, _toListener);
+
+      expect(sending.opened.single.host, '192.168.1.24');
+      expect(find.text(_translations.scanner.title), findsNothing);
+      expect(find.text(_translations.deviceLink.send), findsOneWidget);
+    });
+
+    testWidgets('Send to TV: a TV code that sends hands over to Receive from '
+        'TV', (tester) async {
+      final receiving = FakeLinkOpener.receiving(
+        Ok(FakeReceivingLink(payload: null)),
+      );
+      await _pump(tester, receiving: receiving);
+      await openSendForm(tester);
+      await openScanner(tester);
+
+      await _scan(tester, _fromListener);
+
+      expect(receiving.opened.single.host, '192.168.1.24');
+      expect(find.text(_translations.deviceLink.receiveFromTv), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('Receive from TV: a TV code that sends replaces the form with '
+        'the wait', (tester) async {
+      final receiving = FakeLinkOpener.receiving(
+        Ok(FakeReceivingLink(payload: null)),
+      );
+      await _pump(tester, receiving: receiving);
+      await openReceiveForm(tester);
+      await openScanner(tester);
+
+      await _scan(tester, _fromListener);
+
+      expect(receiving.opened.single.host, '192.168.1.24');
+      expect(find.text(_translations.scanner.title), findsNothing);
+      expect(find.text(_translations.deviceLink.receiveFromTv), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('Receive from TV: a TV code that receives opens Send to TV at '
+        'its choice', (tester) async {
+      final sending = FakeLinkOpener.sending();
+      await _pump(tester, sending: sending);
+      await openReceiveForm(tester);
+      await openScanner(tester);
+
+      await _scan(tester, _toListener);
+
+      expect(sending.opened.single.host, '192.168.1.24');
+      expect(find.text(_translations.deviceLink.send), findsOneWidget);
+    });
+
+    testWidgets('Send to TV with a typed address keeps its scanner and fields '
+        'when a subscription link arrives', (tester) async {
+      await _pump(tester);
+      await openSendForm(tester);
+      await tester.enterText(
+        find.byType(TextField).first,
+        '192.168.1.24:41873',
+      );
+      await tester.pump();
+      await openScanner(tester);
+
+      await _deliver(tester, 'glitchvpn://import/${base64Text(_subscription)}');
+
+      expect(find.text('https://sub.example.invalid/********'), findsNothing);
+      expect(find.text(_translations.scanner.title), findsOneWidget);
+      await back(tester);
+      expect(
+        tester
+            .widgetList<TextField>(find.byType(TextField))
+            .first
+            .controller!
+            .text,
+        '192.168.1.24:41873',
+      );
+    });
+
+    testWidgets('a TV link from outside does not take over a scan that is '
+        'connecting', (tester) async {
+      final sending = FakeLinkOpener<SendingLink>.deferred();
+      await _pump(tester, sending: sending);
+      await openSendForm(tester);
+      await openScanner(tester);
+      await _scan(tester, _toListener);
+      expect(find.text(_translations.scanner.connecting), findsOneWidget);
+
+      await _deliver(tester, _toListener);
+
+      expect(find.text(_translations.scanner.connecting), findsOneWidget);
+      final link = FakeSendingLink();
+      sending.pending.single.complete(Ok(link));
+      await pumpFrames(tester);
+      expect(link.closed, isFalse);
+      expect(find.text(_translations.deviceLink.send), findsOneWidget);
+    });
+
+    testWidgets('a from-listener link from outside leaves the Receive from TV '
+        'that a scan opened as it is', (tester) async {
+      final link = FakeReceivingLink(payload: null);
+      await _pump(tester, receiving: FakeLinkOpener.receiving(Ok(link)));
+      await openReceiveForm(tester);
+      await openScanner(tester);
+      await _scan(tester, _fromListener);
+      await tester.pump(const Duration(seconds: 1));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      final receiving = container.read(openReceiveFromTvProvider).flow;
+      expect(receiving, isNotNull);
+
+      await _deliver(tester, _fromListener);
+
+      expect(link.closed, isFalse);
+      expect(container.read(openReceiveFromTvProvider).flow, same(receiving));
+      expect(find.text(_translations.deviceLink.receiveFromTv), findsOneWidget);
+    });
+
+    testWidgets('an expired code after a scan from Send to TV stays in the '
+        'scanner, and ← returns to the fields', (tester) async {
+      await _pump(
+        tester,
+        sending: FakeLinkOpener.sending(Err(const LinkCodeExpired())),
+      );
+      await openSendForm(tester);
+      await openScanner(tester);
+
+      await _scan(tester, _toListener);
+      expect(find.text(_translations.deviceLink.codeExpired), findsOneWidget);
+
+      await back(tester);
+      expect(find.byType(TextField), findsNWidgets(2));
+    });
   });
 }

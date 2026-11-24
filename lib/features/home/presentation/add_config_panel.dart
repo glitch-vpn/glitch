@@ -55,7 +55,7 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// an open stepper that is still idle shows it instead; one already fetching is
 /// left as it is. With [sendToTvInvitation], an invitation a link from outside
 /// carried, the stepper opens on Send to TV with its address and code filled
-/// and the camera closed; an open stepper that is idle takes it the same way.
+/// and its scanner closed; an open stepper that is idle takes it the same way.
 /// With [connectedSendToTv], a Send to TV step whose link the scanner opened,
 /// the stepper opens on it, at the choice of what to send. A [remote] types the
 /// config where the D-pad is the input.

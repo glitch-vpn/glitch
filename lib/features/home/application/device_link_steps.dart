@@ -11,18 +11,18 @@ import '../../../core/ui/link_form.dart';
 import '../../../data/net/device_link/link_client.dart';
 import '../../../data/net/device_link/link_direction.dart';
 import '../../../data/net/device_link/link_invitation.dart';
-import 'link_scan_flow.dart';
+import 'qr_scan_flow.dart';
 
 /// An open step that links to a TV: Send to TV or Receive from TV.
 abstract interface class DeviceLinkStep implements Listenable {
   /// The direction of the TV's code this step reads.
   LinkDirection get direction;
 
-  /// The step shows its camera or empty fields and holds no link: nothing of
-  /// the person's is in it.
+  /// The step shows its scanner or empty fields, holds no link and has none
+  /// opening: nothing of the person's is in it.
   bool get isUntouched;
 
-  /// Writes [invitation] into the fields and closes the camera. Nothing
+  /// Writes [invitation] into the fields and closes the scanner. Nothing
   /// connects.
   void fillFromLink(LinkInvitation invitation);
 
@@ -47,27 +47,53 @@ void endUnshownStep(DeviceLinkStep step) {
   scheduleMicrotask(step.dispose);
 }
 
-/// What Send to TV and Receive from TV do alike with a link from outside: its
-/// invitation goes into the form as typing would put it, the camera closes, and
-/// the step takes no input until it has settled.
-mixin DeviceLinkFill on ChangeNotifier implements DeviceLinkStep {
+/// What Send to TV and Receive from TV do alike. A link from outside puts its
+/// invitation into the form as typing would, and the step takes no input until
+/// it has settled. Where the phone has a camera, the form's «Scan QR code» link
+/// opens the one scanner a step deeper than the fields (AM34), and ← returns to
+/// them.
+mixin DeviceLinkInput on ChangeNotifier implements DeviceLinkStep {
   @override
   LinkFormController<ClosableLink> get form;
-  LinkScanFlow? get scan;
 
   late final ExternalInputHold _inputHold = ExternalInputHold(notifyListeners);
 
+  /// The scanner the form's link opens; the step builds it with the camera
+  /// and host it was given, if any.
+  ScannerSlot get scanSlot;
+
   bool get inputHeld => _inputHold.held;
+
+  QrScanFlow? get scan => scanSlot.scan;
+
+  /// The scanner has read a TV's code and is opening its link, which the step
+  /// answers for until it settles.
+  bool get scanConnecting => switch (scan?.phase) {
+    ScanConnecting() => true,
+    ScanReading() || ScanFailed() || null => false,
+  };
+
+  bool get offersScan => scanSlot.isOffered && !form.connecting;
+
+  void openScanner() {
+    if (offersScan) scanSlot.open();
+  }
+
+  /// ← from the scanner to the fields.
+  void leaveScanner() => scanSlot.leave();
+
+  void closeScanner() => scanSlot.close();
 
   @override
   void fillFromLink(LinkInvitation invitation) {
-    scan?.close();
+    closeScanner();
     form.fill(invitation);
     _inputHold.start();
   }
 
   @override
   void dispose() {
+    scanSlot.dispose();
     _inputHold.dispose();
     super.dispose();
   }

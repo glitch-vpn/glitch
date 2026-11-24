@@ -12,7 +12,6 @@ import '../../../data/net/device_link/link_direction.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/sources/incoming_link.dart';
 import 'device_link_steps.dart';
-import 'link_scan_flow.dart' show LinkScanFailure;
 import 'qr_camera.dart';
 import 'qr_scanner.dart';
 
@@ -41,6 +40,9 @@ class QrScanHost {
 
 final qrScanHostProvider = Provider<QrScanHost>((ref) => QrScanHost());
 
+/// Why a link opened from a scan did not stand: AM27 and AM28.
+enum LinkScanFailure { expired, tvNotReached }
+
 /// What the scanner's camera place shows.
 sealed class QrScanPhase {
   const QrScanPhase();
@@ -65,6 +67,62 @@ final class ScanFailed extends QrScanPhase {
   const ScanFailed(this.failure);
 
   final LinkScanFailure failure;
+}
+
+/// The «Scan QR code» sheet a step offers a step deeper than itself (AM34): the
+/// owner opens it, ← leaves it, and a scanner that was left is kept until the
+/// slot is disposed, since its view is on screen while the step fades out.
+/// Without a [scanner] and a [host], as on the desktop, nothing is offered.
+class ScannerSlot extends ChangeNotifier {
+  ScannerSlot({this.scanner, this.host});
+
+  final QrScanner? scanner;
+  final QrScanHost? host;
+
+  QrScanFlow? _scan;
+  final List<QrScanFlow> _departed = [];
+
+  QrScanFlow? get scan => _scan;
+
+  bool get isOffered => scanner != null && host != null && _scan == null;
+
+  void open() {
+    final scanner = this.scanner;
+    final host = this.host;
+    if (scanner == null || host == null || !isOffered) return;
+    _scan = QrScanFlow(scanner: scanner, host: host)
+      ..addListener(notifyListeners);
+    unawaited(_scan!.start());
+    notifyListeners();
+  }
+
+  /// ← from the scanner.
+  void leave() {
+    if (_scan == null) return;
+    close();
+    notifyListeners();
+  }
+
+  /// Ends the scanner without telling listeners, for an owner that is itself
+  /// changing.
+  void close() {
+    final scan = _scan;
+    if (scan == null) return;
+    _scan = null;
+    scan
+      ..removeListener(notifyListeners)
+      ..cancel();
+    _departed.add(scan);
+  }
+
+  @override
+  void dispose() {
+    close();
+    for (final scan in _departed) {
+      scan.dispose();
+    }
+    super.dispose();
+  }
 }
 
 /// F20's «Scan QR code» sheet: the one camera. What it reads goes through the

@@ -16,7 +16,7 @@ import '../../../data/net/device_link/link_failure.dart';
 import '../../../data/repositories/repository_failure.dart';
 import 'config_sender.dart';
 import 'device_link_steps.dart';
-import 'link_scan_flow.dart';
+import 'qr_scan_flow.dart' show QrScanHost, ScannerSlot;
 import 'qr_scanner.dart';
 
 enum SendChoiceKind { subscription, server }
@@ -47,16 +47,15 @@ enum SendToTvPhase { form, choose, sent }
 /// The state of K38's Send to TV step: the address and code, the link opened
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
-class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
-  SendToTvFlow({required ConfigSenderOpener open, QrScanner? scanner})
-    : form = LinkFormController<SendingLink>(open: open) {
+class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
+  SendToTvFlow({
+    required ConfigSenderOpener open,
+    QrScanner? scanner,
+    QrScanHost? scanHost,
+  }) : form = LinkFormController<SendingLink>(open: open),
+       scanSlot = ScannerSlot(scanner: scanner, host: scanHost) {
     form.addListener(notifyListeners);
-    scan = LinkScanFlow.ifCamera(
-      scanner: scanner,
-      expected: LinkDirection.toListener,
-      form: form,
-      onConnect: () => unawaited(connect()),
-    )?..addListener(notifyListeners);
+    scanSlot.addListener(notifyListeners);
   }
 
   /// The address and code, and the failure on either.
@@ -64,17 +63,17 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
   final LinkFormController<SendingLink> form;
 
   @override
+  final ScannerSlot scanSlot;
+
+  @override
   LinkDirection get direction => LinkDirection.toListener;
 
   @override
-  bool get isUntouched => _phase == SendToTvPhase.form && form.isUntouched;
+  bool get isUntouched =>
+      _phase == SendToTvPhase.form && form.isUntouched && !scanConnecting;
 
   @override
   bool get isLinked => _phase != SendToTvPhase.form;
-
-  /// The camera in front of the fields; null where there is none, the desktop.
-  @override
-  late final LinkScanFlow? scan;
 
   SendingLink? _link;
   SendToTvPhase _phase = SendToTvPhase.form;
@@ -181,7 +180,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
     form.leave();
     final link = _link;
     _link = null;
-    scan?.close();
+    closeScanner();
     await link?.close();
   }
 
@@ -202,9 +201,6 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
   @override
   void dispose() {
     unawaited(leave());
-    scan
-      ?..removeListener(notifyListeners)
-      ..dispose();
     form
       ..removeListener(notifyListeners)
       ..dispose();

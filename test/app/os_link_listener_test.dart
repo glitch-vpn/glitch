@@ -37,6 +37,7 @@ import '../support/fake_peer_name.dart';
 import '../support/fake_qr_scanner.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/fake_sending_link.dart';
+import '../support/fake_os_link_source.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
@@ -60,28 +61,11 @@ final _routingLink =
       'proxy': ['example.org'],
     }))}';
 
-class _FakeSource implements OsLinkSource {
-  _FakeSource([this.initial]);
-
-  String? initial;
-  final controller = StreamController<String>.broadcast();
-
-  @override
-  Stream<String> get links => controller.stream;
-
-  @override
-  Future<String?> takeInitialLink() async {
-    final link = initial;
-    initial = null;
-    return link;
-  }
-}
-
 late AppDatabase _db;
 
 Future<void> _pump(
   WidgetTester tester,
-  _FakeSource source, {
+  FakeOsLinkSource source, {
   ShellMode mode = ShellMode.mobile,
   List<Override> extraOverrides = const [],
 }) async {
@@ -141,7 +125,7 @@ void main() {
   group('a subscription link', () {
     testWidgets('started with the app shows its masked address and stores '
         'nothing', (tester) async {
-      await _pump(tester, _FakeSource(_subscriptionLink));
+      await _pump(tester, FakeOsLinkSource(_subscriptionLink));
       await pumpFrames(tester);
 
       expect(find.text(_labels.title), findsOneWidget);
@@ -155,7 +139,7 @@ void main() {
     testWidgets('arriving while the app runs opens the same confirmation', (
       tester,
     ) async {
-      final source = _FakeSource();
+      final source = FakeOsLinkSource();
       await _pump(tester, source);
       expect(find.text('https://sub.example.invalid/********'), findsNothing);
 
@@ -169,7 +153,7 @@ void main() {
         'goes on', (tester) async {
       await _pump(
         tester,
-        _FakeSource('glitchvpn://import/http://sub.example.invalid/t'),
+        FakeOsLinkSource('glitchvpn://import/http://sub.example.invalid/t'),
       );
       await pumpFrames(tester);
 
@@ -186,14 +170,14 @@ void main() {
     });
 
     testWidgets('over https shows no warning', (tester) async {
-      await _pump(tester, _FakeSource(_subscriptionLink));
+      await _pump(tester, FakeOsLinkSource(_subscriptionLink));
       await pumpFrames(tester);
 
       expect(find.text(_labels.insecureLink), findsNothing);
     });
 
     testWidgets('shows the address in full only when asked', (tester) async {
-      await _pump(tester, _FakeSource(_subscriptionLink));
+      await _pump(tester, FakeOsLinkSource(_subscriptionLink));
       await pumpFrames(tester);
 
       await _pastGuard(tester);
@@ -211,7 +195,7 @@ void main() {
     });
 
     testWidgets('closing it stores nothing and asks nothing', (tester) async {
-      await _pump(tester, _FakeSource(_subscriptionLink));
+      await _pump(tester, FakeOsLinkSource(_subscriptionLink));
       await pumpFrames(tester);
 
       await tester.binding.handlePopRoute();
@@ -226,7 +210,7 @@ void main() {
   group('a one-server link', () {
     testWidgets('describes the server and keeps its link and key out of '
         'sight', (tester) async {
-      await _pump(tester, _FakeSource(_serverLink));
+      await _pump(tester, FakeOsLinkSource(_serverLink));
       await pumpFrames(tester);
 
       expect(find.text(_confirm.section.server.toUpperCase()), findsOneWidget);
@@ -250,7 +234,7 @@ void main() {
           '?type=${'x' * 5000}%E2%80%AE#Amsterdam%201';
       await _pump(
         tester,
-        _FakeSource('glitchvpn://import/${base64Text(link)}'),
+        FakeOsLinkSource('glitchvpn://import/${base64Text(link)}'),
       );
       await pumpFrames(tester);
 
@@ -259,7 +243,7 @@ void main() {
     });
 
     testWidgets('Add stores the server and closes the stepper', (tester) async {
-      await _pump(tester, _FakeSource(_serverLink));
+      await _pump(tester, FakeOsLinkSource(_serverLink));
       await pumpFrames(tester);
 
       await _pastGuard(tester);
@@ -273,7 +257,7 @@ void main() {
 
     testWidgets('Add keeps the link as it came when no fingerprint was '
         'picked', (tester) async {
-      await _pump(tester, _FakeSource(_serverLink));
+      await _pump(tester, FakeOsLinkSource(_serverLink));
       await pumpFrames(tester);
 
       await _pastGuard(tester);
@@ -293,7 +277,7 @@ void main() {
     testWidgets('takes no tap until it has settled, then takes Add', (
       tester,
     ) async {
-      final source = _FakeSource();
+      final source = FakeOsLinkSource();
       await _pump(tester, source);
       await tester.tap(find.byIcon(GlitchIcons.add).first);
       await pumpFrames(tester);
@@ -327,7 +311,7 @@ void main() {
 
     testWidgets('opens the stepper with their text in the field, storing '
         'nothing before Add', (tester) async {
-      await _pump(tester, _FakeSource(link));
+      await _pump(tester, FakeOsLinkSource(link));
       await _awaitWorkers(tester);
 
       expect(find.text(_labels.title), findsOneWidget);
@@ -338,7 +322,7 @@ void main() {
     testWidgets('on the television the field is a stop the remote types in', (
       tester,
     ) async {
-      await _pump(tester, _FakeSource(link), mode: ShellMode.television);
+      await _pump(tester, FakeOsLinkSource(link), mode: ShellMode.television);
       await _awaitWorkers(tester);
 
       expect(find.text(_labels.title), findsOneWidget);
@@ -358,7 +342,7 @@ void main() {
     testWidgets('Add stores them as a paste of the same payload would', (
       tester,
     ) async {
-      await _pump(tester, _FakeSource(link));
+      await _pump(tester, FakeOsLinkSource(link));
       await _awaitWorkers(tester);
 
       await _pastGuard(tester);
@@ -373,7 +357,7 @@ void main() {
     testWidgets('from outside leave what the person typed in the open field', (
       tester,
     ) async {
-      final source = _FakeSource();
+      final source = FakeOsLinkSource();
       await _pump(tester, source);
       await tester.tap(find.byIcon(GlitchIcons.add).first);
       await pumpFrames(tester);
@@ -391,7 +375,7 @@ void main() {
     testWidgets('opens the routing import and not the add stepper', (
       tester,
     ) async {
-      await _pump(tester, _FakeSource(_routingLink));
+      await _pump(tester, FakeOsLinkSource(_routingLink));
       await _awaitWorkers(tester);
 
       expect(find.text(_translations.routingImport.title), findsOneWidget);
@@ -401,7 +385,7 @@ void main() {
     testWidgets('a second one while the drawer is open does not replace it', (
       tester,
     ) async {
-      final source = _FakeSource();
+      final source = FakeOsLinkSource();
       await _pump(tester, source);
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
@@ -418,7 +402,7 @@ void main() {
     testWidgets('pasted into the stepper opens the same drawer', (
       tester,
     ) async {
-      await _pump(tester, _FakeSource());
+      await _pump(tester, FakeOsLinkSource());
       await tester.tap(find.byIcon(GlitchIcons.add).first);
       await pumpFrames(tester);
 
@@ -432,7 +416,7 @@ void main() {
 
   group('a link that cannot be imported', () {
     testWidgets('is a warning and opens nothing', (tester) async {
-      final source = _FakeSource();
+      final source = FakeOsLinkSource();
       await _pump(tester, source);
 
       source.controller.add('glitchvpn://import/not-a-payload');
@@ -446,7 +430,7 @@ void main() {
     });
 
     testWidgets('names an encrypted link', (tester) async {
-      final source = _FakeSource();
+      final source = FakeOsLinkSource();
       await _pump(tester, source);
 
       source.controller.add('glitchvpn://crypt2/abcdef');
@@ -458,7 +442,7 @@ void main() {
     testWidgets('of another scheme opens nothing and says nothing', (
       tester,
     ) async {
-      final source = _FakeSource('happ://add/abc');
+      final source = FakeOsLinkSource('happ://add/abc');
       await _pump(tester, source);
 
       source.controller.add('incy://import/abc');
@@ -473,7 +457,7 @@ void main() {
 
   testWidgets('a link arriving over a stepper the user is typing in shows its '
       'confirmation there', (tester) async {
-    final source = _FakeSource();
+    final source = FakeOsLinkSource();
     await _pump(tester, source);
     await tester.tap(find.byIcon(GlitchIcons.add).first);
     await pumpFrames(tester);
@@ -494,7 +478,7 @@ void main() {
     late FakeLinkOpener<SendingLink> sending;
     late FakeLinkOpener<ReceivingLink> receiving;
     late FakeQrScanner scanner;
-    late _FakeSource source;
+    late FakeOsLinkSource source;
 
     Future<void> pumpApp(
       WidgetTester tester,
@@ -502,7 +486,7 @@ void main() {
       LinkOpener<SendingLink>? sendOpener,
       LinkOpener<ReceivingLink>? receiveOpener,
     }) async {
-      source = _FakeSource();
+      source = FakeOsLinkSource();
       sending = FakeLinkOpener.sending();
       receiving = FakeLinkOpener.receiving();
       scanner = FakeQrScanner([const ScannerReady()]);
@@ -550,10 +534,9 @@ void main() {
       await pumpFrames(tester);
     }
 
-    // The phone's step opens on its camera.
-    Future<void> showFields(WidgetTester tester, ShellMode mode) async {
+    Future<void> openScanner(WidgetTester tester, ShellMode mode) async {
       if (!mode.hasCamera) return;
-      await tester.tap(find.text(_translations.deviceLink.enterAddressAndCode));
+      await tester.tap(find.text(_translations.scanner.title));
       await pumpFrames(tester);
     }
 
@@ -582,7 +565,7 @@ void main() {
       ShellMode.desktopAdvanced,
     ]) {
       group('$mode', () {
-        testWidgets('to the listener opens Send to TV filled, with the camera '
+        testWidgets('to the listener opens Send to TV filled, with the scanner '
             'closed and nothing opened until Connect', (tester) async {
           await pumpApp(tester, mode);
 
@@ -603,7 +586,7 @@ void main() {
         });
 
         testWidgets('from the listener opens Receive from TV filled, with the '
-            'camera closed and nothing opened until Connect', (tester) async {
+            'scanner closed and nothing opened until Connect', (tester) async {
           await pumpApp(tester, mode);
 
           await deliver(tester, fromListener);
@@ -643,9 +626,10 @@ void main() {
     for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
       group('$mode over a step that is open', () {
         testWidgets('an untouched Send to TV step takes a to-listener link and '
-            'closes its camera', (tester) async {
+            'closes its scanner', (tester) async {
           await pumpApp(tester, mode);
           await openSendByHand(tester);
+          await openScanner(tester, mode);
 
           await deliver(tester, toListener);
 
@@ -659,9 +643,10 @@ void main() {
         });
 
         testWidgets('an untouched Receive from TV step takes a from-listener '
-            'link and closes its camera', (tester) async {
+            'link and closes its scanner', (tester) async {
           await pumpApp(tester, mode);
           await openReceiveByHand(tester);
+          await openScanner(tester, mode);
 
           await deliver(tester, fromListener);
 
@@ -678,7 +663,6 @@ void main() {
             'a link of either direction', (tester) async {
           await pumpApp(tester, mode);
           await openSendByHand(tester);
-          await showFields(tester, mode);
           await type(tester);
           final typed = fields(tester);
 
@@ -696,7 +680,6 @@ void main() {
             'is by a link of either direction', (tester) async {
           await pumpApp(tester, mode);
           await openReceiveByHand(tester);
-          await showFields(tester, mode);
           await type(tester);
           final typed = fields(tester);
 
@@ -721,7 +704,6 @@ void main() {
             },
           );
           await openReceiveByHand(tester);
-          await showFields(tester, mode);
           await type(tester);
           final typed = fields(tester);
           await connect(tester);
@@ -748,7 +730,6 @@ void main() {
             sendOpener: FakeLinkOpener.sending(Ok(link)).opener,
           );
           await openSendByHand(tester);
-          await showFields(tester, mode);
           await type(tester);
           await connect(tester);
           expect(find.text(toPeer), findsOneWidget);
@@ -773,7 +754,6 @@ void main() {
             receiveOpener: FakeLinkOpener.receiving(Ok(link)).opener,
           );
           await openReceiveByHand(tester);
-          await showFields(tester, mode);
           await type(tester);
           await connect(tester);
           expect(find.text(receivingFromPeer), findsOneWidget);

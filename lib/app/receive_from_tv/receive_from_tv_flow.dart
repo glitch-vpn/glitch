@@ -13,7 +13,8 @@ import '../../data/net/device_link/link_direction.dart';
 import '../../data/net/device_link/link_failure.dart';
 import '../../data/vpn/received_document.dart';
 import '../../features/home/application/device_link_steps.dart';
-import '../../features/home/application/link_scan_flow.dart';
+import '../../features/home/application/qr_scan_flow.dart'
+    show QrScanHost, ScannerSlot;
 import '../../features/home/application/qr_scanner.dart';
 
 enum ReceiveFromTvPhase { form, receiving, arrived }
@@ -23,16 +24,15 @@ enum ReceiveFromTvPhase { form, receiving, arrived }
 /// the form and asks for the document at once; whatever fails, or arrives
 /// unreadable, returns to the form with the typed values, and leaving closes the
 /// link. Nothing of what arrived is written anywhere by this class.
-class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
-  ReceiveFromTvFlow({required ReceivingLinkOpener open, QrScanner? scanner})
-    : form = LinkFormController<ReceivingLink>(open: open) {
+class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkInput {
+  ReceiveFromTvFlow({
+    required ReceivingLinkOpener open,
+    QrScanner? scanner,
+    QrScanHost? scanHost,
+  }) : form = LinkFormController<ReceivingLink>(open: open),
+       scanSlot = ScannerSlot(scanner: scanner, host: scanHost) {
     form.addListener(notifyListeners);
-    scan = LinkScanFlow.ifCamera(
-      scanner: scanner,
-      expected: LinkDirection.fromListener,
-      form: form,
-      onConnect: () => unawaited(connect()),
-    )?..addListener(notifyListeners);
+    scanSlot.addListener(notifyListeners);
   }
 
   /// The address and code, and the failure on either.
@@ -40,17 +40,17 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
   final LinkFormController<ReceivingLink> form;
 
   @override
+  final ScannerSlot scanSlot;
+
+  @override
   LinkDirection get direction => LinkDirection.fromListener;
 
   @override
-  bool get isUntouched => _phase == ReceiveFromTvPhase.form && form.isUntouched;
+  bool get isUntouched =>
+      _phase == ReceiveFromTvPhase.form && form.isUntouched && !scanConnecting;
 
   @override
   bool get isLinked => _phase != ReceiveFromTvPhase.form;
-
-  /// The camera in front of the fields; null where there is none, the desktop.
-  @override
-  late final LinkScanFlow? scan;
 
   ReceivingLink? _link;
   ReceiveFromTvPhase _phase = ReceiveFromTvPhase.form;
@@ -120,7 +120,7 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
     _received = null;
     final link = _link;
     _link = null;
-    scan?.close();
+    closeScanner();
     await link?.close();
   }
 
@@ -132,9 +132,6 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
   @override
   void dispose() {
     unawaited(leave());
-    scan
-      ?..removeListener(notifyListeners)
-      ..dispose();
     form
       ..removeListener(notifyListeners)
       ..dispose();

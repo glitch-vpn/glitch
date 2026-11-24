@@ -71,11 +71,6 @@ void main() {
         );
         unawaited(showReceiveFromTv(host.context));
         await tester.pumpAndSettle();
-        // The phone opens on the camera; these tests type.
-        if (mode.hasCamera) {
-          await tester.tap(find.text(_labels.enterAddressAndCode));
-          await tester.pumpAndSettle();
-        }
       }
 
       Future<void> typeAddressAndCode(
@@ -140,6 +135,19 @@ void main() {
               )
               .onPressed,
           isNull,
+        );
+      });
+
+      testWidgets('opens on empty fields with the focus in Address, and '
+          'only the phone offers the scanner', (tester) async {
+        await open(tester, FakeLinkOpener.receiving());
+
+        final fields = tester.widgetList<TextField>(find.byType(TextField));
+        expect(fields.map((field) => field.controller!.text), ['', '']);
+        expect(fields.first.focusNode?.hasFocus, isTrue);
+        expect(
+          find.text(_all.scanner.title),
+          mode.hasCamera ? findsOneWidget : findsNothing,
         );
       });
 

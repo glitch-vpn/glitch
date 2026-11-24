@@ -97,35 +97,41 @@ components and the containers, and this file does not repeat them.
   form Send to TV uses too), the wait, and what arrived. A
   report is the diagnostics result with «From <TV>» over its summary (`diagnosticsResultContent(receivedFrom:)`);
   logs and connections are K31's preview without its Hide app names row (`receivedRecordsContent`).
-- On the phone the container opens on F20's camera with «Enter address and code» under it (DM6; Send to TV the same,
-  AM24): `LinkScanFlow` (`features/home/application/`) reads the TV's QR through `readLinkInvitation`, fills the same
-  `LinkFormController` that typing fills and connects as Connect does. A code of the other direction reads
-  `deviceLink.wrongDirection` and stays on the camera; a scanned link that fails as an expired code or a TV not reached
-  stands in the camera's place (AM27, AM28) with «Scan again», anything else on its field. The camera exists where Add
-  configuration's QR has one (`!isDesktop`, the one `qrScannerProvider`); the desktop shells keep the form alone.
-  Both cameras are one `QrCamera` (`features/home/application/qr_camera.dart`) drawn by one `QrCameraView`
+- The container opens on empty Address and Code with the focus in Address and Connect disabled (DM6; Send to TV the
+  same, AM24). On the phone `LinkForm` carries the «Scan QR code» link (`scanner.title`) at the right end of
+  `deviceLink.codeSource`, dropping under it at the left where both do not fit whole; the link opens the one scanner a
+  step deeper with ← back to the fields (AM34), as K7's QR does. `DeviceLinkInput` holds that scanner for both steps
+  (`offerScanner`, `openScanner`, `leaveScanner`, a `QrScanFlow` as in the top bar's sheet), so what it reads goes
+  where a scan from the top bar goes and the destination replaces the form: a TV's code of either direction hands over
+  to Send to TV's choice or Receive from TV's wait, an expired code or a TV not reached stands in the scanner's camera
+  place, anything else is `scanner.notGlitchCode`. A stepper whose Send to TV step only shows its scanner over
+  untouched fields is idle for `AddConfigFlow`, so a scanned subscription, server or several servers replace that
+  step; typed fields make it busy. The camera exists where Add
+  configuration's QR has one (`hasCamera`, the one `qrScannerProvider`); the desktop shells get no link and no scanner.
+  There is one `QrCamera` (`features/home/application/qr_camera.dart`), drawn by one `QrCameraView`
   (`presentation/qr_camera_view.dart`): it makes one opening at a time and hands a text on only while it reads.
 - A TV's address stands under its name wherever the name is drawn (To, Receiving from, From; K38): `LinkPeerLine`
   and `LinkPeerHost`, the host without its port in `codeS` `mutedFg`, never cut. The name and the host travel as one
-  `LinkPeer` from `LinkedTv` through the flows, so no screen draws a name without its host.
+  `LinkPeer` from `LinkedTv` through the flows, so no screen draws a name without its host. A TV that sent no name
+  keeps an empty `LinkPeer.name`, and `linkPeerName` draws it as `deviceLink.tvName` («TV»: AM31, DM11), so the host
+  reads once, under it.
 - A device link from outside (`IncomingDeviceLink`, `glitchvpn://link/<direction>/<address>/<code>`) fills a step
   and connects nothing: `to-listener` opens Send to TV and `from-listener` opens Receive from TV, with the address
-  and code in the fields and the camera closed (`LinkFormController.fill`, the function a scan fills through too),
-  until the person taps Connect. The television ignores it: it is always the listener and has no Send to TV.
+  and code in the fields and the scanner closed (`LinkFormController.fill`), until the person taps Connect. The television ignores it: it is always the listener and has no Send to TV.
   `OsLinkListener` asks `routeDeviceLink` (`features/home/application/device_link_steps.dart`) over
   the steps open (`openAddConfigProvider`'s Send to TV step and `openReceiveFromTvProvider`'s flow; the latter
   is a holder like the former, hand-written):
-  - any open step that is connecting, holds a link (choose, sending, receiving, an arrived report) or whose
+  - any open step that is connecting (its scanner too, AM33), holds a link (choose, sending, receiving, an arrived report) or whose
     fields were typed in or filled makes the link ignored: nothing on screen changes and nothing open closes;
-  - otherwise an untouched step (its camera or empty fields, no link) of the link's own direction takes it and
-    closes its camera;
+  - otherwise an untouched step (its scanner or empty fields, no link) of the link's own direction takes it and
+    closes its scanner;
   - otherwise the link opens its own step, and an untouched panel of the other direction gives way to it as any
     panel does (`_pushPanel`); an add stepper that is not idle takes none, as with an import.
 - A step opened or filled from outside takes no pointer or key input until its transition has ended and
   `GlitchContainerMotion.externalInputGuard` after it (`externalInputHold`, `ExternalInputHold`,
   `GlitchPanelContent.inputHeld`): a tap meant for what stood there, Add, is not taken by what arrived, Connect. The
   add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
-  `showAddConfig`); each step holds for its own fill (`DeviceLinkFill`).
+  `showAddConfig`); each step holds for its own fill (`DeviceLinkInput`).
 - What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
   written before Save, Copy or Share, a report not yet handed over asks «Discard the report?» on every way out,
   and leaving closes the link. Whatever fails after the link opened, or arrives unreadable, returns to the form

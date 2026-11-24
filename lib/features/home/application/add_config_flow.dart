@@ -176,7 +176,10 @@ class AddConfigFlow extends ChangeNotifier {
   final QrScanHost? _scanHost;
 
   /// The «Scan QR code» sheet as a step deeper than step 1, while it stands.
-  QrScanFlow? _scan;
+  late final ScannerSlot _scanSlot = ScannerSlot(
+    scanner: _scanner,
+    host: _scanHost,
+  )..addListener(notifyListeners);
 
   /// How Send to TV opens its link; null where the stepper offers no such way.
   final ConfigSenderOpener? _openSender;
@@ -186,7 +189,6 @@ class AddConfigFlow extends ChangeNotifier {
   /// Steps left by ←: their link is closed, and their fields are disposed with
   /// this flow, since the body that holds them fades out after the step goes.
   final List<SendToTvFlow> _departedSendToTv = [];
-  final List<QrScanFlow> _departedScans = [];
   late final ExternalInputHold _inputHold = ExternalInputHold(notifyListeners);
 
   final ConfigEditingController input = ConfigEditingController();
@@ -224,10 +226,20 @@ class AddConfigFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Nothing stands that a link from outside must not interrupt.
-  bool get _idle =>
+  /// Nothing stands that a link from outside must not interrupt. A Send to TV
+  /// step that only shows its scanner over untouched fields holds nothing of
+  /// the person's.
+  bool get _idle => _isIdle(sendToTvScanConnecting: false);
+
+  /// [_idle], where [sendToTvScanConnecting] allows a Send to TV step whose
+  /// scanner is opening a link: that link is the one being handed over.
+  bool _isIdle({required bool sendToTvScanConnecting}) =>
       _incoming == null &&
-      _sendToTv == null &&
+      (_sendToTv == null ||
+          (_sendToTv!.scan != null &&
+              (sendToTvScanConnecting
+                  ? _sendToTv!.form.isUntouched
+                  : _sendToTv!.isUntouched))) &&
       !_submitting &&
       !_storing &&
       !_fetching &&
@@ -239,6 +251,7 @@ class AddConfigFlow extends ChangeNotifier {
   bool confirmIncoming(IncomingImport link) {
     if (!_idle) return false;
     _closeScanner();
+    _leaveScanningSendToTv();
     _incoming = link;
     _chosenFingerprint = switch (link) {
       IncomingServer(:final details) => details.fingerprint,
@@ -265,6 +278,7 @@ class AddConfigFlow extends ChangeNotifier {
       return false;
     }
     _closeScanner();
+    _leaveScanningSendToTv();
     input.text = text;
     return true;
   }
@@ -272,7 +286,7 @@ class AddConfigFlow extends ChangeNotifier {
   AddConfigStep get step {
     if (_sendToTv != null) return AddConfigStep.sendToTv;
     if (_incoming != null) return AddConfigStep.linkConfirm;
-    if (_scan != null) return AddConfigStep.scanner;
+    if (scan != null) return AddConfigStep.scanner;
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
     if (_failed != null) return AddConfigStep.fetchFailed;
@@ -310,7 +324,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// takes no input until it has settled.
   bool get inputHeld => _inputHold.held || (_sendToTv?.inputHeld ?? false);
 
-  QrScanFlow? get scan => _scan;
+  QrScanFlow? get scan => _scanSlot.scan;
 
   /// K38's Send to TV, while its step stands.
   SendToTvFlow? get sendToTv => _sendToTv;
@@ -325,46 +339,34 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// QR beside Paste shows where there is a camera; from the first fetch on it
   /// stands disabled with Paste, as K7 draws it.
-  bool get offersScan => _scanner != null && _scanHost != null && _scan == null;
+  bool get offersScan => _scanSlot.isOffered;
 
   /// Goes a step deeper, to the one scanner (AM34).
   void openScanner() {
-    final scanner = _scanner;
-    final host = _scanHost;
-    if (scanner == null || host == null || !offersScan || fieldLocked) return;
-    _scan = QrScanFlow(scanner: scanner, host: host)
-      ..addListener(notifyListeners);
-    unawaited(_scan!.start());
-    notifyListeners();
+    if (!fieldLocked) _scanSlot.open();
   }
 
   /// ← from the scanner to step 1.
-  void leaveScanner() {
-    if (_scan == null) return;
-    _closeScanner();
-    notifyListeners();
+  void leaveScanner() => _scanSlot.leave();
+
+  /// The scanner a Send to TV form opened is the scanner's own destination:
+  /// what it read takes the form's place.
+  void _leaveScanningSendToTv() {
+    if (_sendToTv?.scan != null) leaveSendToTv();
   }
 
-  void _closeScanner() {
-    final scan = _scan;
-    if (scan == null) return;
-    _scan = null;
-    scan
-      ..removeListener(notifyListeners)
-      ..cancel();
-    // The scanner's body is on screen while the step goes.
-    _departedScans.add(scan);
-  }
+  void _closeScanner() => _scanSlot.close();
 
   /// Shows [step], a Send to TV whose link the scanner opened, in place of the
-  /// scanner. A stepper that already shows a Send to TV or is not idle refuses,
-  /// and the step ends: its link closes and nothing of it stays.
+  /// scanner. A stepper that is not idle refuses, and the step ends: its link
+  /// closes and nothing of it stays.
   void adoptSendToTv(SendToTvFlow step) {
-    if (!_idle) {
+    if (!_isIdle(sendToTvScanConnecting: true)) {
       endUnshownStep(step);
       return;
     }
     _closeScanner();
+    _leaveScanningSendToTv();
     _sendToTv = step..addListener(notifyListeners);
     notifyListeners();
   }
@@ -373,23 +375,22 @@ class AddConfigFlow extends ChangeNotifier {
   void openSendToTv() {
     final open = _openSender;
     if (open == null || !offersSendToTv) return;
-    _sendToTv = SendToTvFlow(open: open, scanner: _scanner)
+    _sendToTv = SendToTvFlow(open: open, scanner: _scanner, scanHost: _scanHost)
       ..addListener(notifyListeners);
-    unawaited(_sendToTv!.scan?.start());
     notifyListeners();
   }
 
   /// Opens Send to TV with [invitation]'s address and code in its fields, for
   /// a link from outside, as [confirmIncoming] opens a confirmation: only an
-  /// idle stepper takes it, the field is left as it was, and the camera stays
-  /// closed. The link opens at Connect, and the stepper takes no input until
-  /// the step has settled.
+  /// idle stepper takes it, and the field is left as it was. The link opens at
+  /// Connect, and the stepper takes no input until the step has settled.
   void openSendToTvFor(LinkInvitation invitation) {
     final open = _openSender;
     if (open == null || !_idle) return;
     _closeScanner();
+    _leaveScanningSendToTv();
     _sendToTv =
-        SendToTvFlow(open: open, scanner: _scanner)
+        SendToTvFlow(open: open, scanner: _scanner, scanHost: _scanHost)
           ..addListener(notifyListeners)
           ..fillFromLink(invitation);
     notifyListeners();
@@ -697,12 +698,7 @@ class AddConfigFlow extends ChangeNotifier {
     _disposed = true;
     _errorTimer?.cancel();
     _inputHold.dispose();
-    _scan
-      ?..removeListener(notifyListeners)
-      ..dispose();
-    for (final departed in _departedScans) {
-      departed.dispose();
-    }
+    _scanSlot.dispose();
     _sendToTv?.dispose();
     for (final departed in _departedSendToTv) {
       departed.dispose();

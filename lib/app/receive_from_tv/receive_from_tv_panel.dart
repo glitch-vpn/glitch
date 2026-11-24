@@ -17,9 +17,10 @@ import '../../data/vpn/received_document.dart';
 import '../../features/connection_info/presentation/record_share.dart';
 import '../../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../../features/diagnostics/presentation/diagnostics_result.dart';
+import '../../features/home/application/qr_scan_flow.dart';
 import '../../features/home/application/qr_scanner.dart';
-import '../../features/home/presentation/link_entry.dart';
 import '../../features/home/presentation/link_state_layout.dart';
+import '../../features/home/presentation/qr_scan_view.dart';
 import '../../i18n/translations.g.dart';
 import 'receive_from_tv_flow.dart';
 import 'receiving_link_opener.dart';
@@ -39,7 +40,7 @@ final openReceiveFromTvProvider = Provider<OpenReceiveFromTv>(
 /// TV's address and code, then shows what the TV sends in the same container: a
 /// report as K28's step 3, logs or connections as K31's preview. Closing it
 /// closes the link and drops what arrived. With [invitation], the one a link
-/// from outside carried, the form opens filled and the camera stays closed;
+/// from outside carried, the form opens filled;
 /// `routeDeviceLink` has decided that no Receive from TV is open to take it
 /// instead. With [flow], one the scanner opened and connected, the container
 /// opens on it receiving.
@@ -57,15 +58,10 @@ Future<void> showReceiveFromTv(
       ReceiveFromTvFlow(
         open: container.read(receivingLinkOpenerProvider),
         scanner: mode.hasCamera ? container.read(qrScannerProvider) : null,
+        scanHost: mode.hasCamera ? container.read(qrScanHostProvider) : null,
       );
   open.flow = receiving;
-  if (flow == null) {
-    if (invitation == null) {
-      unawaited(receiving.scan?.start());
-    } else {
-      receiving.fillFromLink(invitation);
-    }
-  }
+  if (flow == null && invitation != null) receiving.fillFromLink(invitation);
 
   // The form's fields stay on screen while the container animates out, so the
   // flow goes when the route has finished leaving.
@@ -85,7 +81,7 @@ Future<void> showReceiveFromTv(
       },
     );
   } finally {
-    open.flow = null;
+    if (identical(open.flow, receiving)) open.flow = null;
     unawaited(receiving.leave());
     unawaited((gone ?? Future<void>.value()).whenComplete(receiving.dispose));
   }
@@ -100,19 +96,22 @@ GlitchPanelContent receiveFromTvContent(
   final t = context.t;
   final tokens = context.tokens;
 
+  if (flow.phase == ReceiveFromTvPhase.form && flow.scan != null) {
+    return qrScanContent(context, flow.scan!, onBack: flow.leaveScanner);
+  }
+
   return switch (flow.phase) {
     ReceiveFromTvPhase.form => GlitchPanelContent(
       title: t.deviceLink.receiveFromTv,
       icon: tokens.icons.device,
-      bodyKey: (ReceiveFromTvPhase.form, linkEntryBodyKey(flow.scan)),
-      body: LinkEntryBody(
-        form: flow.form,
-        scan: flow.scan,
+      bodyKey: ReceiveFromTvPhase.form,
+      body: LinkForm(
+        controller: flow.form,
         onConnect: () => unawaited(flow.connect()),
+        onScan: flow.offersScan ? flow.openScanner : null,
       ),
-      footer: LinkEntryFooter(
+      footer: LinkConnectButton(
         form: flow.form,
-        scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),
       ),
     ),

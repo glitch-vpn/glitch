@@ -230,11 +230,15 @@ class LinkConnectButton extends StatelessWidget {
 }
 
 /// K38's Address and Code fields, each with the message of a failure on it, and
-/// the note under them for a TV that was not reached.
-class LinkForm extends StatelessWidget {
+/// the note under them for a TV that was not reached. With [onScan], the phone's
+/// «Scan QR code» link stands at the right end of the line saying where the
+/// fields' values are shown (AM24, DM6); where both do not fit whole, the link
+/// drops under the line, at the left.
+class LinkForm extends StatefulWidget {
   const LinkForm({
     required this.controller,
     required this.onConnect,
+    this.onScan,
     super.key,
   });
 
@@ -244,8 +248,36 @@ class LinkForm extends StatelessWidget {
   /// link takes what the controller opens.
   final VoidCallback onConnect;
 
+  /// Opens the scanner a step deeper; null where there is no camera.
+  final VoidCallback? onScan;
+
+  @override
+  State<LinkForm> createState() => _LinkFormState();
+}
+
+class _LinkFormState extends State<LinkForm> {
+  final _addressFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // The form opens with the focus in Address, also when it replaces a body
+    // that held the focus until its fade ended.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _addressFocus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _addressFocus.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final onScan = widget.onScan;
     final tokens = context.tokens;
     final labels = context.t.deviceLink;
     final failure = controller.failure;
@@ -277,15 +309,32 @@ class LinkForm extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingMd,
       children: [
-        Text(
-          labels.codeSource,
-          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: tokens.metrics.spacingSm,
+          runSpacing: tokens.metrics.spacing2xs,
+          children: [
+            Text(
+              labels.codeSource,
+              style: tokens.typography.body.copyWith(
+                color: tokens.colors.mutedFg,
+              ),
+            ),
+            if (onScan != null)
+              GlitchButton.link(
+                label: context.t.scanner.title,
+                icon: tokens.icons.scanQr,
+                onPressed: onScan,
+              ),
+          ],
         ),
         _LabelledField(
           label: labels.address,
           controller: controller.address,
           message: messageOn(LinkFormField.address),
           enabled: !controller.connecting,
+          focusNode: _addressFocus,
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.next,
         ),
@@ -295,7 +344,7 @@ class LinkForm extends StatelessWidget {
           message: messageOn(LinkFormField.code),
           enabled: !controller.connecting,
           textInputAction: TextInputAction.done,
-          onSubmitted: (_) => onConnect(),
+          onSubmitted: (_) => widget.onConnect(),
         ),
         if (secondLine != null)
           Text(
@@ -315,6 +364,7 @@ class _LabelledField extends StatelessWidget {
     required this.controller,
     required this.message,
     required this.enabled,
+    this.focusNode,
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
@@ -324,6 +374,7 @@ class _LabelledField extends StatelessWidget {
   final TextEditingController controller;
   final String? message;
   final bool enabled;
+  final FocusNode? focusNode;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -348,6 +399,7 @@ class _LabelledField extends StatelessWidget {
           tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: message,
           enabled: enabled,
+          focusNode: focusNode,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
