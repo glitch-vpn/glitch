@@ -117,7 +117,9 @@ components and the containers, and this file does not repeat them.
   never by position** (`_move`; K32 and K33 write the order); an arrow with nowhere to go is still
   consumed, or Flutter's traversal wanders to the nearest widget. A node whose widget is not built cannot take
   the focus, so `_go` first unfolds the shelf (folded into its strip while the focus is in the list) or
-  scrolls the lazy list to the row (`TvListLayout` knows every offset). Back is the root route's `PopScope`
+  scrolls the lazy list to the row (`TvListLayout` knows every offset). That is why a held arrow does not lose
+  the focus on Home's list, which is not a `TvLazyWalk` list: the rows are of one height, the nodes belong to the
+  hub and not to the rows, and `tv_home_held_arrow_test.dart` holds it with key repeats faster than frames. Back is the root route's `PopScope`
   (the system's pop reaches it however the key arrives): list → shelf → mascot → the exit dialog, and the
   navigation is not a level of Home. Focus is never lost: `_keepFocus` returns it to the mascot, or to the
   empty state's button.
@@ -189,7 +191,7 @@ components and the containers, and this file does not repeat them.
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order for the fixed stops; a lazy
-  list (`lib/core/ui/tv_lazy_list.dart`: split tunnelling's apps, Logs, the Routing Inspector, Licences) is one
+  list (`lib/core/ui/tv_lazy_list.dart`: split tunnelling's apps, Logs, the Routing Inspector, Licences, the diagnostics result's servers) is one
   stop of that order and walks its own rows, since a row ahead of the focus may not be built. The screen makes a
   `TvLazyWalk`, calls `update` with the rows' identities (the item's own, never its index; `tvIdentityKeys` for
   entries with none) on every build, wraps the list in a `TvLazyAnchor` and builds each row as a `TvLazyRow`

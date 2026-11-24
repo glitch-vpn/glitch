@@ -4,7 +4,6 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 
@@ -23,8 +22,6 @@ String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
 void main() {
   setUpAll(loadAppFonts);
-
-  final headInset = TvLayout.countryHead * 1.25;
 
   testWidgets('20 rows are all reached, and none leaves the screen', (
     tester,

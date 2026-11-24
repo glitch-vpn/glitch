@@ -272,6 +272,10 @@ Future<void> scrollListToStart(WidgetTester tester) async {
   await pumpFrames(tester, frames: 3);
 }
 
+/// How far below the top of the screen a row of Home's list stands whole: clear
+/// of the country head that holds there.
+final headInset = TvLayout.countryHead * 1.25;
+
 /// Where the D-pad stands, by the label the hub gave the node.
 String? focusedSpot() => FocusManager.instance.primaryFocus?.debugLabel;
 
