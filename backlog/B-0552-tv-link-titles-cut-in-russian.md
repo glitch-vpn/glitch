@@ -8,8 +8,9 @@ Related: B-0473
 
 ## What happens
 
-On the stick (1280×720, 213 dpi) in Russian, the titles of the device-link screens end in an ellipsis:
-TV19 and TV22 «Получить с телефона или компь…», TV29 «Отправить на телефон или комп…».
+On the stick (1280×720, 213 dpi) in Russian, the title of the TV's sending screens (TV29, TV33, TV36)
+ends in an ellipsis: «Отправить на телефон или комп…». TV19's title, «Получить с другого устройства»,
+fits since its string changed; on 2026-11-23 it read «Получить с телефона или компь…».
 
 ## What should happen
 
@@ -19,4 +20,4 @@ call.
 
 ## How to see it
 
-The stick in Russian: Settings › Receive from phone or computer; a diagnostics result › Send.
+The stick in Russian: a diagnostics result, Logs or the Inspector › Send.
