@@ -72,6 +72,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0547](backlog/B-0547-invisible-characters-outside-cf.md) `data` `app-ui` Invisible characters outside Unicode's format category still reach the screen
 - [B-0544](backlog/B-0544-tv-settings-tests-walk-sections-by-arrows.md) `app-ui` `repo` TV settings tests reach a section by a fixed run of arrow presses
 - [B-0542](backlog/B-0542-send-to-tv-cut-reads-expired.md) `app-ui` `data` Send to TV reads «Code expired» when the link is only cut
 - [B-0541](backlog/B-0541-advanced-home-tab-order-test-slow.md) `app-ui` `repo` The advanced home's tab-order test takes about two minutes for two tests
