@@ -11,7 +11,6 @@ import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editor_body.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_syntax.dart';
-
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -498,7 +497,7 @@ void main() {
       expect(find.textContaining('…', findRichText: true), findsNothing);
     });
 
-    testWidgets('the read-only preview folds too and keeps its text', (
+    testWidgets('the read-only editor folds too and keeps its text', (
       tester,
     ) async {
       await pumpScreen(

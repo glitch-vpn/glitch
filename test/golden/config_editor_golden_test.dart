@@ -8,7 +8,6 @@ import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
-
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 
 import '../support/pump_screen.dart';
@@ -176,7 +175,7 @@ void main() {
               fixed: const SizedBox.shrink(),
             ),
           ),
-          // The read-only preview: selectable, not dimmed.
+          // The read-only editor: selectable, not dimmed.
           const ReadOnlyConfigEditor(
             text: '[Interface]\nMTU = 1280\nDNS = 1.1.1.1',
           ),
@@ -213,9 +212,9 @@ void main() {
         size: const Size(390, 1400),
         variant: variant.value,
       );
-      // The preview's array of outbounds, the third editor's first list item,
-      // the second editor's proxies block and the first editor's array, last
-      // to first so the chevrons still to tap keep their place.
+      // The read-only editor's array of outbounds, the third editor's first
+      // list item, the second editor's proxies block and the first editor's
+      // array, last to first so the chevrons still to tap keep their place.
       for (final chevron in [15, 10, 4, 1]) {
         await _fold(tester, chevron);
       }
