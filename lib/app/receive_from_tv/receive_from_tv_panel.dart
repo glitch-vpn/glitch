@@ -42,24 +42,30 @@ final openReceiveFromTvProvider = Provider<OpenReceiveFromTv>(
 /// closes the link and drops what arrived. With [invitation], the one a link
 /// from outside carried, the form opens filled and the camera stays closed;
 /// `routeDeviceLink` has decided that no Receive from TV is open to take it
-/// instead.
+/// instead. With [flow], one the scanner opened and connected, the container
+/// opens on it receiving.
 Future<void> showReceiveFromTv(
   BuildContext context, {
   LinkInvitation? invitation,
+  ReceiveFromTvFlow? flow,
 }) async {
   final container = ProviderScope.containerOf(context);
   final open = container.read(openReceiveFromTvProvider);
 
   final mode = context.shellMode;
-  final flow = ReceiveFromTvFlow(
-    open: container.read(receivingLinkOpenerProvider),
-    scanner: mode.hasCamera ? container.read(qrScannerProvider) : null,
-  );
-  open.flow = flow;
-  if (invitation == null) {
-    unawaited(flow.scan?.start());
-  } else {
-    flow.fillFromLink(invitation);
+  final receiving =
+      flow ??
+      ReceiveFromTvFlow(
+        open: container.read(receivingLinkOpenerProvider),
+        scanner: mode.hasCamera ? container.read(qrScannerProvider) : null,
+      );
+  open.flow = receiving;
+  if (flow == null) {
+    if (invitation == null) {
+      unawaited(receiving.scan?.start());
+    } else {
+      receiving.fillFromLink(invitation);
+    }
   }
 
   // The form's fields stay on screen while the container animates out, so the
@@ -69,20 +75,20 @@ Future<void> showReceiveFromTv(
     await showGlitchPanel<void>(
       context,
       mode: mode,
-      rebuildOn: flow,
+      rebuildOn: receiving,
       builder: (panelContext) {
         gone ??= ModalRoute.of(panelContext)?.completed;
         return receiveFromTvContent(
           panelContext,
-          flow,
+          receiving,
           mode,
-        ).withInputHeld(flow.inputHeld);
+        ).withInputHeld(receiving.inputHeld);
       },
     );
   } finally {
     open.flow = null;
-    unawaited(flow.leave());
-    unawaited((gone ?? Future<void>.value()).whenComplete(flow.dispose));
+    unawaited(receiving.leave());
+    unawaited((gone ?? Future<void>.value()).whenComplete(receiving.dispose));
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/config_sender.dart';
+import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 
 /// Reads the text the way the stepper's own reader does for these inputs,
@@ -20,14 +21,18 @@ Future<ImportedLink> stubLinkReader(String text) async {
 /// A flow that stores nothing: adding anything is a test's mistake. It scans
 /// with [scanner], where there is one, and opens a link to send over with
 /// [openSender], where there is one.
-AddConfigFlow stubFlow({QrScanner? scanner, ConfigSenderOpener? openSender}) =>
-    AddConfigFlow(
-      addSubscription:
-          (_, {onCreated, cancelled}) async =>
-              throw StateError('a stub flow adds nothing'),
-      deleteSubscription: (_) async => const Ok(null),
-      addConfigs: (_) async => throw StateError('a stub flow adds nothing'),
-      readLink: stubLinkReader,
-      scanner: scanner,
-      openSender: openSender,
-    );
+AddConfigFlow stubFlow({
+  QrScanner? scanner,
+  QrScanHost? scanHost,
+  ConfigSenderOpener? openSender,
+}) => AddConfigFlow(
+  addSubscription:
+      (_, {onCreated, cancelled}) async =>
+          throw StateError('a stub flow adds nothing'),
+  deleteSubscription: (_) async => const Ok(null),
+  addConfigs: (_) async => throw StateError('a stub flow adds nothing'),
+  readLink: stubLinkReader,
+  scanner: scanner,
+  scanHost: scanHost,
+  openSender: openSender,
+);

@@ -32,6 +32,7 @@ class GlitchCameraView extends StatelessWidget {
     required this.allowLabel,
     this.feed,
     this.onAllow,
+    this.content,
     super.key,
   });
 
@@ -50,6 +51,10 @@ class GlitchCameraView extends StatelessWidget {
   final Widget? feed;
   final VoidCallback? onAllow;
 
+  /// What a read led to, in the camera's place: the square keeps its size and
+  /// stands without the framing square.
+  final Widget? content;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -65,10 +70,13 @@ class GlitchCameraView extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (state == GlitchCameraState.scanning && feed != null)
+            if (state == GlitchCameraState.scanning &&
+                feed != null &&
+                content == null)
               ClipRRect(borderRadius: radius, child: feed),
             Center(
               child: switch (state) {
+                _ when content != null => content!,
                 GlitchCameraState.scanning => const _FramingSquare(),
                 GlitchCameraState.denied => _Notice(
                   label: deniedLabel,

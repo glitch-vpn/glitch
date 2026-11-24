@@ -69,6 +69,9 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
   @override
   bool get isUntouched => _phase == SendToTvPhase.form && form.isUntouched;
 
+  @override
+  bool get isLinked => _phase != SendToTvPhase.form;
+
   /// The camera in front of the fields; null where there is none, the desktop.
   @override
   late final LinkScanFlow? scan;
@@ -97,6 +100,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
 
   /// Opens the link from the typed address and code. A failure is the form's,
   /// on its field.
+  @override
   Future<void> connect() async {
     final opened = await form.connect();
     if (opened == null) return;
@@ -171,6 +175,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
 
   /// Ends the link at once. The step's controllers stay until [dispose]: the
   /// body that holds them is still on screen while it leaves.
+  @override
   Future<void> leave() async {
     _left = true;
     form.leave();

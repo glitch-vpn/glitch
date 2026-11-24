@@ -45,6 +45,9 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
   @override
   bool get isUntouched => _phase == ReceiveFromTvPhase.form && form.isUntouched;
 
+  @override
+  bool get isLinked => _phase != ReceiveFromTvPhase.form;
+
   /// The camera in front of the fields; null where there is none, the desktop.
   @override
   late final LinkScanFlow? scan;
@@ -65,6 +68,7 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
   /// A report that was saved or shared: closing it then asks nothing.
   bool get handedOver => _handedOver;
 
+  @override
   Future<void> connect() async {
     final opened = await form.connect();
     if (opened == null) return;
@@ -109,6 +113,7 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
   }
 
   /// Ends the link at once and drops what arrived.
+  @override
   Future<void> leave() async {
     _left = true;
     form.leave();

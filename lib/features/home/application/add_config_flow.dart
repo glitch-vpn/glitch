@@ -21,8 +21,9 @@ import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/payload_limit.dart';
 import '../../../data/vpn/engine_support.dart';
 import 'config_sender.dart';
+import 'device_link_steps.dart' show endUnshownStep;
 import 'home_notifier.dart';
-import 'qr_camera.dart';
+import 'qr_scan_flow.dart';
 import 'qr_scanner.dart';
 import 'send_to_tv_flow.dart';
 
@@ -30,10 +31,11 @@ import 'send_to_tv_flow.dart';
 /// reads (2.1), a subscription link that reads (2.2), an http or local link
 /// that warns (2.3), the first fetch (3), the first fetch that failed (3.1) and
 /// the summary (4). A link from outside is described before any of them
-/// (AM10, AM16): [linkConfirm]. K38's Send to TV is a step deeper than step 1:
-/// [sendToTv].
+/// (AM10, AM16): [linkConfirm]. K38's Send to TV and the «Scan QR code» sheet
+/// (AM34) are a step deeper than step 1: [sendToTv] and [scanner].
 enum AddConfigStep {
   sendToTv,
+  scanner,
   linkConfirm,
   empty,
   rawConfig,
@@ -123,9 +125,10 @@ class AddConfigFlow extends ChangeNotifier {
     IncomingImport? incoming,
     this.onRoutingProfile,
     QrScanner? scanner,
+    QrScanHost? scanHost,
     ConfigSenderOpener? openSender,
   }) : _scanner = scanner,
-       camera = scanner == null ? null : QrCamera(scanner),
+       _scanHost = scanHost,
        _openSender = openSender,
        _incoming = incoming,
        _addSubscription = addSubscription,
@@ -133,7 +136,6 @@ class AddConfigFlow extends ChangeNotifier {
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
-    camera?.addListener(notifyListeners);
     if (incomingServersText != null) input.text = incomingServersText;
     if (_incoming case IncomingServer(:final details)) {
       _chosenFingerprint = details.fingerprint;
@@ -171,9 +173,10 @@ class AddConfigFlow extends ChangeNotifier {
   /// Null where there is no camera to scan with: the desktop.
   final QrScanner? _scanner;
 
-  /// F20's camera in place of the field; null where there is none to scan
-  /// with.
-  final QrCamera? camera;
+  final QrScanHost? _scanHost;
+
+  /// The «Scan QR code» sheet as a step deeper than step 1, while it stands.
+  QrScanFlow? _scan;
 
   /// How Send to TV opens its link; null where the stepper offers no such way.
   final ConfigSenderOpener? _openSender;
@@ -183,6 +186,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Steps left by ←: their link is closed, and their fields are disposed with
   /// this flow, since the body that holds them fades out after the step goes.
   final List<SendToTvFlow> _departedSendToTv = [];
+  final List<QrScanFlow> _departedScans = [];
   late final ExternalInputHold _inputHold = ExternalInputHold(notifyListeners);
 
   final ConfigEditingController input = ConfigEditingController();
@@ -234,6 +238,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// left as it was, and the link can be opened again from where it came.
   bool confirmIncoming(IncomingImport link) {
     if (!_idle) return false;
+    _closeScanner();
     _incoming = link;
     _chosenFingerprint = switch (link) {
       IncomingServer(:final details) => details.fingerprint,
@@ -248,17 +253,18 @@ class AddConfigFlow extends ChangeNotifier {
   /// filled.
   void holdInput() => _inputHold.start();
 
-  /// Puts the text of several servers a link from outside carried in the field,
-  /// as a paste of it would. Only when the stepper shows an empty field: nothing
-  /// the user typed or pasted, is confirming, is scanning, is submitting or is
-  /// fetching is replaced.
-  bool fillIncomingServers(String text) {
-    if (step != AddConfigStep.empty ||
-        input.text.isNotEmpty ||
-        camera?.state != null ||
-        !_idle) {
+  /// Puts the text of several servers in the field. A scan is the person's own
+  /// act, so with [replacing] it replaces what the field held, as a paste does.
+  /// A link from outside fills only an empty field,
+  /// since any app or web page can send one. Only an idle stepper takes either:
+  /// one that is confirming, sending to a TV, submitting, fetching or showing a
+  /// result is left as it is.
+  bool fillIncomingServers(String text, {required bool replacing}) {
+    if (!_idle) return false;
+    if (!replacing && (step != AddConfigStep.empty || input.text.isNotEmpty)) {
       return false;
     }
+    _closeScanner();
     input.text = text;
     return true;
   }
@@ -266,6 +272,7 @@ class AddConfigFlow extends ChangeNotifier {
   AddConfigStep get step {
     if (_sendToTv != null) return AddConfigStep.sendToTv;
     if (_incoming != null) return AddConfigStep.linkConfirm;
+    if (_scan != null) return AddConfigStep.scanner;
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
     if (_failed != null) return AddConfigStep.fetchFailed;
@@ -303,6 +310,9 @@ class AddConfigFlow extends ChangeNotifier {
   /// takes no input until it has settled.
   bool get inputHeld => _inputHold.held || (_sendToTv?.inputHeld ?? false);
 
+  /// The scanner's step, while it stands.
+  QrScanFlow? get scan => _scan;
+
   /// K38's Send to TV, while its step stands.
   SendToTvFlow? get sendToTv => _sendToTv;
 
@@ -312,8 +322,53 @@ class AddConfigFlow extends ChangeNotifier {
       _openSender != null &&
       _sendToTv == null &&
       step == AddConfigStep.empty &&
-      input.text.isEmpty &&
-      camera?.state == null;
+      input.text.isEmpty;
+
+  /// QR beside Paste shows where there is a camera; from the first fetch on it
+  /// stands disabled with Paste, as K7 draws it.
+  bool get offersScan => _scanner != null && _scanHost != null && _scan == null;
+
+  /// Goes a step deeper, to the one scanner (AM34).
+  void openScanner() {
+    final scanner = _scanner;
+    final host = _scanHost;
+    if (scanner == null || host == null || !offersScan || fieldLocked) return;
+    _scan = QrScanFlow(scanner: scanner, host: host)
+      ..addListener(notifyListeners);
+    unawaited(_scan!.start());
+    notifyListeners();
+  }
+
+  /// ← from the scanner to step 1.
+  void leaveScanner() {
+    if (_scan == null) return;
+    _closeScanner();
+    notifyListeners();
+  }
+
+  void _closeScanner() {
+    final scan = _scan;
+    if (scan == null) return;
+    _scan = null;
+    scan
+      ..removeListener(notifyListeners)
+      ..cancel();
+    // The scanner's body is on screen while the step goes.
+    _departedScans.add(scan);
+  }
+
+  /// Shows [step], a Send to TV whose link the scanner opened, in place of the
+  /// scanner. A stepper that already shows a Send to TV or is not idle refuses,
+  /// and the step ends: its link closes and nothing of it stays.
+  void adoptSendToTv(SendToTvFlow step) {
+    if (!_idle) {
+      endUnshownStep(step);
+      return;
+    }
+    _closeScanner();
+    _sendToTv = step..addListener(notifyListeners);
+    notifyListeners();
+  }
 
   /// Goes a step deeper, to the form that opens the link.
   void openSendToTv() {
@@ -333,7 +388,7 @@ class AddConfigFlow extends ChangeNotifier {
   void openSendToTvFor(LinkInvitation invitation) {
     final open = _openSender;
     if (open == null || !_idle) return;
-    camera?.close();
+    _closeScanner();
     _sendToTv =
         SendToTvFlow(open: open, scanner: _scanner)
           ..addListener(notifyListeners)
@@ -393,19 +448,6 @@ class AddConfigFlow extends ChangeNotifier {
     return _deleteSubscription(failed.providerId);
   }
 
-  /// Swaps the field for the camera. Does nothing without one.
-  Future<void> startScanning() async {
-    if (_fetching || _added != null) return;
-    await camera?.start(_onScanned);
-  }
-
-  void enterManually() => camera?.close();
-
-  void _onScanned(String text) {
-    enterManually();
-    input.text = text.trim();
-  }
-
   void toggleFormats() {
     _formatsOpen = !_formatsOpen;
     notifyListeners();
@@ -415,7 +457,6 @@ class AddConfigFlow extends ChangeNotifier {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text;
     if (_disposed || text == null || text.trim().isEmpty) return;
-    enterManually();
     input.text = text;
   }
 
@@ -657,9 +698,12 @@ class AddConfigFlow extends ChangeNotifier {
     _disposed = true;
     _errorTimer?.cancel();
     _inputHold.dispose();
-    camera
+    _scan
       ?..removeListener(notifyListeners)
       ..dispose();
+    for (final departed in _departedScans) {
+      departed.dispose();
+    }
     _sendToTv?.dispose();
     for (final departed in _departedSendToTv) {
       departed.dispose();

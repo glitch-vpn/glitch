@@ -22,7 +22,9 @@ import '../application/add_config_flow.dart';
 import '../application/config_sender.dart';
 import '../application/home_notifier.dart';
 import '../application/pasted_link_reader.dart';
+import '../application/qr_scan_flow.dart';
 import '../application/qr_scanner.dart';
+import '../application/send_to_tv_flow.dart';
 import 'add_config_stepper.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
@@ -54,22 +56,27 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// left as it is. With [sendToTvInvitation], an invitation a link from outside
 /// carried, the stepper opens on Send to TV with its address and code filled
 /// and the camera closed; an open stepper that is idle takes it the same way.
-/// With [scan] the camera replaces the field, on the phone, which alone has
-/// one. A [remote] types the config where the D-pad is the input.
+/// With [connectedSendToTv], a Send to TV step whose link the scanner opened,
+/// the stepper opens on it, at the choice of what to send. A [remote] types the
+/// config where the D-pad is the input.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
   IncomingConfigs? incomingServers,
+  bool replacing = false,
   IncomingImport? incoming,
   LinkInvitation? sendToTvInvitation,
-  bool scan = false,
+  SendToTvFlow? connectedSendToTv,
   RemoteControls? remote,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
     if (incomingServers != null &&
-        existing.fillIncomingServers(incomingServers.blob)) {
+        existing.fillIncomingServers(
+          incomingServers.blob,
+          replacing: replacing,
+        )) {
       existing.holdInput();
     }
     if (incoming != null && existing.confirmIncoming(incoming)) {
@@ -78,7 +85,7 @@ Future<void> showAddConfig(
     if (sendToTvInvitation != null) {
       existing.openSendToTvFor(sendToTvInvitation);
     }
-    if (scan) unawaited(existing.startScanning());
+    if (connectedSendToTv != null) existing.adoptSendToTv(connectedSendToTv);
     return;
   }
 
@@ -87,6 +94,7 @@ Future<void> showAddConfig(
     incomingServers: incomingServers,
     incoming: incoming,
     scanner: context.shellMode.hasCamera ? ref.read(qrScannerProvider) : null,
+    scanHost: ref.read(qrScanHostProvider),
     // The television receives a config; it never sends one.
     openSender:
         context.shellMode.isTelevision
@@ -94,9 +102,9 @@ Future<void> showAddConfig(
             : ref.read(configSenderOpenerProvider),
   );
   if (sendToTvInvitation != null) flow.openSendToTvFor(sendToTvInvitation);
+  if (connectedSendToTv != null) flow.adoptSendToTv(connectedSendToTv);
   if (incoming != null || incomingServers != null) flow.holdInput();
   open.flow = flow;
-  if (scan) unawaited(flow.startScanning());
   try {
     await showAddConfigPanel(context, flow: flow, remote: remote);
   } finally {
@@ -112,6 +120,7 @@ AddConfigFlow newAddConfigFlow(
   IncomingConfigs? incomingServers,
   IncomingImport? incoming,
   QrScanner? scanner,
+  QrScanHost? scanHost,
   ConfigSenderOpener? openSender,
 }) {
   final controller = ref.read(homeControllerProvider.notifier);
@@ -128,6 +137,7 @@ AddConfigFlow newAddConfigFlow(
             ? null
             : (json) => unawaited(routingHandler(json)),
     scanner: scanner,
+    scanHost: scanHost,
     openSender: openSender,
   );
 }
@@ -170,7 +180,10 @@ Future<void> showAddConfigPanel(
       );
       // The footer outlives the body's crossfade between steps, so the flow
       // is held there.
-      final footer = AddConfigExitGuard(flow: flow, child: content.footer!);
+      final footer = AddConfigExitGuard(
+        flow: flow,
+        child: content.footer ?? const SizedBox.shrink(),
+      );
       if (content.slivers case final slivers?) {
         return GlitchPanelContent.slivers(
           title: content.title,

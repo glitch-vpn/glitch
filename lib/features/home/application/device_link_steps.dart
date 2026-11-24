@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/ui/external_input_hold.dart';
@@ -12,7 +14,7 @@ import '../../../data/net/device_link/link_invitation.dart';
 import 'link_scan_flow.dart';
 
 /// An open step that links to a TV: Send to TV or Receive from TV.
-abstract interface class DeviceLinkStep {
+abstract interface class DeviceLinkStep implements Listenable {
   /// The direction of the TV's code this step reads.
   LinkDirection get direction;
 
@@ -23,12 +25,35 @@ abstract interface class DeviceLinkStep {
   /// Writes [invitation] into the fields and closes the camera. Nothing
   /// connects.
   void fillFromLink(LinkInvitation invitation);
+
+  /// The address and code, and the failure that sits on either.
+  LinkFormController<ClosableLink> get form;
+
+  /// Opens the link from the fields.
+  Future<void> connect();
+
+  /// The link is open: the step has left its form for the choice or the wait.
+  bool get isLinked;
+
+  /// Ends the link at once.
+  Future<void> leave();
+
+  void dispose();
+}
+
+/// Ends a step no screen shows: its link closes, and it is disposed once the
+/// notification it may be inside of has returned, since a notifier is not
+/// disposed under its own call.
+void endUnshownStep(DeviceLinkStep step) {
+  unawaited(step.leave());
+  scheduleMicrotask(step.dispose);
 }
 
 /// What Send to TV and Receive from TV do alike with a link from outside: its
 /// invitation goes into the form as typing would put it, the camera closes, and
 /// the step takes no input until it has settled.
 mixin DeviceLinkFill on ChangeNotifier implements DeviceLinkStep {
+  @override
   LinkFormController<ClosableLink> get form;
   LinkScanFlow? get scan;
 

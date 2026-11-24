@@ -24,14 +24,14 @@ import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
-import '../support/fake_qr_scanner.dart';
 import '../support/fake_link_opener.dart';
+import '../support/fake_qr_scanner.dart';
 import '../support/pump_screen.dart';
-import '../support/scan_flow.dart';
 import '../support/subscription_details_fixture.dart';
 
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
@@ -101,6 +101,10 @@ const _hostBodyKey = Key('add-stepper-host-body');
 
 Future<AddConfigOutcome> _storeNothing(String blob) async =>
     const AddConfigOutcome(added: 0, duplicates: 0, rejected: [], unstored: []);
+
+/// The camera the phone's frames stand beside Paste with; the desktop has none.
+FakeQrScanner? _scannerFor(BuildContext context) =>
+    context.shellMode.hasCamera ? FakeQrScanner([const ScannerReady()]) : null;
 
 Future<ImportedLink> _readLink(String text) async {
   final trimmed = text.trim();
@@ -204,15 +208,17 @@ Future<void> _drive(
   String link = _subscriptionLink,
 }) async {
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
+  final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
     addSubscription: (_, {onCreated, cancelled}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
     openSender: FakeLinkOpener.sending(const Err(LinkPeerNotReached())).opener,
+    scanner: _scannerFor(host),
+    scanHost: QrScanHost(),
   );
 
-  final host = tester.element(find.byKey(_hostBodyKey));
   unawaited(showAddConfigPanel(host, flow: flow));
   await _pumpSteps(tester);
   if (formatsOpen) {
@@ -255,17 +261,6 @@ Future<void> _drive(
   await _pumpSteps(tester);
 }
 
-/// Opens the stepper over the empty home with the camera in place of the
-/// field, as [start] answers.
-Future<void> _driveScanner(WidgetTester tester, ScannerStart start) async {
-  final flow = stubFlow(scanner: FakeQrScanner([start]));
-  final host = tester.element(find.byKey(_hostBodyKey));
-  unawaited(showAddConfigPanel(host, flow: flow));
-  await _pumpSteps(tester);
-  await flow.startScanning();
-  await _pumpSteps(tester);
-}
-
 /// The links of the design's frames AM10 / AS8 (a subscription) and AM16 /
 /// AS14 (one server), with made-up addresses.
 final _incomingSubscription =
@@ -303,15 +298,17 @@ Future<void> _driveIncoming(
   bool accept = false,
 }) async {
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
+  final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
     addSubscription: (_, {onCreated, cancelled}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
     incoming: link,
+    scanner: _scannerFor(host),
+    scanHost: QrScanHost(),
   );
 
-  final host = tester.element(find.byKey(_hostBodyKey));
   unawaited(showAddConfigPanel(host, flow: flow));
   await _pumpSteps(tester);
   if (!accept) return;
@@ -475,27 +472,6 @@ void main() {
     await _drive(tester, _Frame.step31);
     await _expect(tester, 'ap11_dark');
   });
-
-  for (final variant in goldenVariants.entries) {
-    final frames = {
-      'am8': const ScannerReady(),
-      'am9': const ScannerDenied(canAskAgain: true),
-      'am19': const ScannerUnavailable(),
-    };
-    for (final frame in frames.entries) {
-      testWidgets('${frame.key.toUpperCase()} the camera, ${variant.key}', (
-        tester,
-      ) async {
-        await _pumpEmptyHome(
-          tester,
-          mode: ShellMode.mobile,
-          variant: variant.value,
-        );
-        await _driveScanner(tester, frame.value);
-        await _expect(tester, '${frame.key}_${variant.key}');
-      });
-    }
-  }
 
   // Step 2.1: an AmneziaWG config pasted. The editor numbers its lines and
   // colours the INI; the field grows to hold it whole.

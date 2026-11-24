@@ -11,8 +11,12 @@ import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
+import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 
 import '../../support/base64_text.dart';
+import '../../support/fake_qr_scanner.dart';
+import '../../support/scan_flow.dart';
 
 /// The reader runs on a worker isolate, which the test clock never completes,
 /// so each call runs in real time.
@@ -289,7 +293,7 @@ void main() {
       final flow = flowFor(null);
       final carried = servers();
 
-      flow.fillIncomingServers(carried.blob);
+      expect(flow.fillIncomingServers(carried.blob, replacing: false), isTrue);
       await tester.pump();
       expect(flow.input.text, carried.blob);
       expect(flow.step, AddConfigStep.rawConfig);
@@ -299,18 +303,55 @@ void main() {
       expect(storedBlobs, [carried.blob]);
     });
 
-    testWidgets('servers a link carried never replace what the user pasted', (
-      tester,
-    ) async {
+    testWidgets('servers a link from outside carried leave typed text as it '
+        'was', (tester) async {
       final flow = flowFor(null);
-      flow.input.text = 'vless://mine';
+      flow.input.text = 'vless://u@mine.example.invalid:443#mine';
+      await tester.pump();
+      expect(flow.step, AddConfigStep.rawConfig);
+
+      expect(
+        flow.fillIncomingServers(servers().blob, replacing: false),
+        isFalse,
+      );
       await tester.pump();
 
-      flow.fillIncomingServers(servers().blob);
-      expect(flow.input.text, 'vless://mine');
+      expect(flow.input.text, 'vless://u@mine.example.invalid:443#mine');
+    });
 
-      await flow.submit();
-      expect(storedBlobs, ['vless://mine']);
+    testWidgets('servers a scan carried replace what the field held, as a '
+        'paste does', (tester) async {
+      final flow = flowFor(null);
+      flow.input.text = 'vless://u@mine.example.invalid:443#mine';
+      await tester.pump();
+
+      final carried = servers();
+      expect(flow.fillIncomingServers(carried.blob, replacing: true), isTrue);
+      await tester.pump();
+
+      expect(flow.input.text, carried.blob);
+      expect(flow.step, AddConfigStep.rawConfig);
+    });
+
+    testWidgets('servers a scan carried replace the field and close the '
+        'scanner even when the field held text', (tester) async {
+      final flow = stubFlow(
+        scanner: FakeQrScanner([const ScannerReady()]),
+        scanHost: QrScanHost(),
+      );
+      addTearDown(flow.dispose);
+      flow.input.text = 'vless://mine';
+      await tester.pump();
+      flow.openScanner();
+      expect(flow.step, AddConfigStep.scanner);
+
+      final carried = servers();
+      expect(flow.fillIncomingServers(carried.blob, replacing: true), isTrue);
+      await tester.pump();
+
+      expect(flow.scan, isNull);
+      expect(flow.input.text, carried.blob);
+      expect(flow.step, AddConfigStep.rawConfig);
     });
 
     testWidgets('a stepper with a confirmation does not take them', (
@@ -318,7 +359,7 @@ void main() {
     ) async {
       final confirming = flowFor(incomingLinkFrom(subscriptionLink));
 
-      confirming.fillIncomingServers(servers().blob);
+      confirming.fillIncomingServers(servers().blob, replacing: true);
 
       expect(confirming.input.text, isEmpty);
     });

@@ -19,9 +19,12 @@ import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
+import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../support/fake_qr_scanner.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/subscription_details_fixture.dart';
@@ -91,6 +94,8 @@ class _Run {
       return deletion;
     },
     readLink: _readLink,
+    scanner: mode.hasCamera ? FakeQrScanner([const ScannerReady()]) : null,
+    scanHost: mode.hasCamera ? QrScanHost() : null,
   );
 
   Future<void> open(WidgetTester tester) async {
@@ -322,6 +327,44 @@ void main() {
 
     expect(find.text(_labels.cryptUnsupported), findsOneWidget);
     expect(_addEnabled(tester), isFalse);
+  });
+
+  group('QR beside Paste', () {
+    // The top bar behind the panel has a QR of its own; the stepper's
+    // stands last.
+    GlitchButton qrButton(WidgetTester tester) => tester.widget<GlitchButton>(
+      find
+          .ancestor(
+            of: find.byIcon(GlitchIcons.qrScan),
+            matching: find.byType(GlitchButton),
+          )
+          .last,
+    );
+
+    testWidgets('stands disabled with Paste while the first fetch runs and '
+        'after it failed', (tester) async {
+      final fetching = Completer<_Fetched>();
+      final run = _Run(fetch: (_) => fetching.future);
+      await run.open(tester);
+      expect(qrButton(tester).onPressed, isNotNull);
+
+      await _enter(tester, _subscriptionLink);
+      await _tapAdd(tester);
+      expect(run.flow.step, AddConfigStep.fetching);
+      expect(qrButton(tester).onPressed, isNull);
+
+      fetching.complete(
+        const Ok(
+          FirstFetchFailed(
+            7,
+            FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+          ),
+        ),
+      );
+      await _pumpStep(tester);
+      expect(run.flow.step, AddConfigStep.fetchFailed);
+      expect(qrButton(tester).onPressed, isNull);
+    });
   });
 
   group('closing while the first fetch runs', () {

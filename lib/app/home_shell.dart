@@ -33,6 +33,7 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
+import 'qr_scanner_panel.dart';
 import 'receive_from_tv/receive_from_tv_panel.dart';
 import 'desktop_window.dart';
 import 'launcher_disguise.dart';
@@ -129,7 +130,7 @@ class HomeShell extends ConsumerWidget {
           report(await controller.toggleTheme());
         },
         onAdd: () => showAddConfig(context, ref),
-        onScanQr: () => showAddConfig(context, ref, scan: true),
+        onScanQr: () => showQrScanner(context, ref),
         onNotifications: () => showNotificationCentre(context, ref),
         unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
         onDragWindow: desktop ? startWindowDrag : null,

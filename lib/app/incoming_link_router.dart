@@ -1,0 +1,106 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/layout/shell_mode.dart';
+import '../core/ui/glitch_toast.dart';
+import '../core/ui/tv_remote_controls.dart';
+import '../data/net/device_link/link_direction.dart';
+import '../data/net/device_link/link_invitation.dart';
+import '../data/sources/incoming_link.dart';
+import '../features/home/application/device_link_steps.dart';
+import '../features/home/presentation/add_config_panel.dart';
+import '../features/settings/presentation/routing_import_panel.dart';
+import '../i18n/translations.g.dart';
+import 'receive_from_tv/receive_from_tv_panel.dart';
+
+/// Opens what a link carries, whether it came from outside the app or from the
+/// «Scan QR code» sheet: a subscription or a server goes to Add configuration's
+/// confirmation, several servers to its field, a routing profile to its import.
+///
+/// A device link's invitation differs between the two. From outside it only
+/// fills Send to TV or Receive from TV and waits for Connect, since any app or
+/// web page can fire such a link. A scan is the person's own action, so the
+/// sheet passes [connectNow] and the link opens at once. A [connectNow] also
+/// marks the link as the person's own scan, so several servers replace the
+/// open stepper's field.
+Future<void> openIncomingLink(
+  BuildContext context,
+  WidgetRef ref,
+  IncomingLink incoming, {
+  Future<void> Function(LinkInvitation invitation)? connectNow,
+}) async {
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  final translations = context.t;
+  final remote =
+      context.shellMode.isTelevision ? const TvRemoteControls() : null;
+  final fromScanner = connectNow != null;
+
+  switch (incoming) {
+    case final IncomingImport link:
+      await showAddConfig(context, ref, incoming: link, remote: remote);
+    case final IncomingConfigs servers:
+      await showAddConfig(
+        context,
+        ref,
+        incomingServers: servers,
+        replacing: fromScanner,
+        remote: remote,
+      );
+    case IncomingRoutingProfile(:final json):
+      await openRoutingLink(context, ref, json);
+    case IncomingDeviceLink(:final invitation):
+      // The television is always the listener and has no Send to TV, so it
+      // answers neither direction.
+      if (context.shellMode.isTelevision) break;
+      if (connectNow != null) {
+        await connectNow(invitation);
+      } else {
+        await _openDeviceLink(context, ref, invitation);
+      }
+    case IncomingRefused(:final reason):
+      toasts?.show(
+        type: GlitchToastType.warning,
+        message: switch (reason) {
+          IncomingRefusal.unreadable => translations.configImport.malformedLink,
+          IncomingRefusal.encrypted => translations.addConfig.cryptUnsupported,
+        },
+      );
+  }
+}
+
+/// Fills the open Send to TV or Receive from TV with [invitation], or opens the
+/// one its direction names. Nothing connects until the person taps.
+Future<void> _openDeviceLink(
+  BuildContext context,
+  WidgetRef ref,
+  LinkInvitation invitation,
+) async {
+  final addFlow = ref.read(openAddConfigProvider).flow;
+  final sendToTv =
+      addFlow == null || addFlow.isDisposed ? null : addFlow.sendToTv;
+  final receiveFlow = ref.read(openReceiveFromTvProvider).flow;
+  final route = routeDeviceLink(invitation.direction, [
+    if (sendToTv != null) sendToTv,
+    if (receiveFlow != null) receiveFlow,
+  ]);
+
+  switch (route) {
+    case DeviceLinkIgnored():
+      return;
+    case DeviceLinkFillsStep(:final step):
+      step.fillFromLink(invitation);
+    case DeviceLinkOpensStep():
+      switch (invitation.direction) {
+        case LinkDirection.toListener:
+          await showAddConfig(context, ref, sendToTvInvitation: invitation);
+        case LinkDirection.fromListener:
+          await showReceiveFromTv(context, invitation: invitation);
+      }
+  }
+}

@@ -27,7 +27,7 @@ import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
 import 'link_entry.dart';
-import 'qr_camera_view.dart';
+import 'qr_scan_view.dart';
 import 'send_to_tv_step.dart';
 import 'subscription_details_body.dart';
 import 'supported_formats.dart';
@@ -82,6 +82,10 @@ GlitchPanelContent addConfigStepperContent(
       body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
       footer: footer,
     );
+  }
+
+  if (flow.scan case final scan? when step == AddConfigStep.scanner) {
+    return qrScanContent(context, scan, onBack: flow.leaveScanner);
   }
 
   return GlitchPanelContent(
@@ -179,9 +183,7 @@ class AddConfigStepperBody extends StatelessWidget {
               providerId: flow.added!.providerId,
               showServers: false,
             ),
-          ] else if (flow.camera case final camera? when camera.state != null)
-            QrCameraView(camera: camera)
-          else
+          ] else
             // The field takes what the container leaves; Paste and the formats
             // keep their place under it (K7).
             BudgetedColumn(
@@ -197,14 +199,7 @@ class AddConfigStepperBody extends StatelessWidget {
                 children: [
                   SizedBox(height: metrics.spacingMd),
                   if (showPaste) ...[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: GlitchButton.secondary(
-                        label: context.t.accessibility.paste,
-                        icon: tokens.icons.paste,
-                        onPressed: flow.fieldLocked ? null : flow.paste,
-                      ),
-                    ),
+                    _PasteRow(flow: flow),
                     SizedBox(height: metrics.spacingMd),
                   ],
                   if (flow.fieldLocked)
@@ -478,7 +473,6 @@ class AddConfigStepperActions extends StatelessWidget {
     if (flow.sendToTv case final sendToTv?) {
       return SendToTvActions(flow: sendToTv, onDone: onClose);
     }
-    if (flow.camera?.state != null) return _ScannerActions(flow: flow);
 
     return switch (step) {
       AddConfigStep.fetching => Column(
@@ -545,34 +539,36 @@ class AddConfigStepperActions extends StatelessWidget {
   }
 }
 
-class _ScannerActions extends StatelessWidget {
-  const _ScannerActions({required this.flow});
+/// K7's input row: Paste, and on the phone QR beside it, which opens the one
+/// scanner a step deeper (AM34) and takes Paste out to its width. Both stand
+/// disabled while the field is locked.
+class _PasteRow extends StatelessWidget {
+  const _PasteRow({required this.flow});
 
   final AddConfigFlow flow;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final metrics = tokens.metrics;
-
-    return QrCameraActions(
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: [
-          Expanded(
-            child: GlitchButton.primary(
-              label: context.t.addConfig.enterManually,
-              block: true,
-              onPressed: flow.enterManually,
-            ),
-          ),
-          GlitchButton.secondaryIcon(
-            icon: tokens.icons.paste,
-            semanticLabel: context.t.accessibility.paste,
-            onPressed: flow.paste,
-          ),
-        ],
-      ),
+    final paste = GlitchButton.secondary(
+      label: context.t.accessibility.paste,
+      icon: tokens.icons.paste,
+      block: flow.offersScan,
+      onPressed: flow.fieldLocked ? null : flow.paste,
+    );
+    if (!flow.offersScan) {
+      return Align(alignment: Alignment.centerLeft, child: paste);
+    }
+    return Row(
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        Expanded(child: paste),
+        GlitchButton.secondaryIcon(
+          icon: tokens.icons.scanQr,
+          semanticLabel: context.t.accessibility.scanQr,
+          onPressed: flow.fieldLocked ? null : flow.openScanner,
+        ),
+      ],
     );
   }
 }

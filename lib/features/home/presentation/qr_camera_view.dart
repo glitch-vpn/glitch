@@ -13,14 +13,28 @@ import '../../../i18n/translations.g.dart';
 import '../application/qr_camera.dart';
 import 'scanner_preview.dart';
 
-/// F20's camera view in front of a field (AM8, AM9, AM19, AM24, DM6): the feed
+/// F20's camera view: the «Scan QR code» sheet's (AM8, AM9, AM19) and the one in
+/// front of the Send to TV and Receive from TV fields (AM24, DM6). The feed
 /// while it reads, the way to allow access while it is denied. [note] stands
 /// under the view.
 class QrCameraView extends StatefulWidget {
-  const QrCameraView({required this.camera, this.note, super.key});
+  const QrCameraView({
+    required this.camera,
+    this.note,
+    this.content,
+    this.leavesFooterGap = true,
+    super.key,
+  });
 
   final QrCamera camera;
   final Widget? note;
+
+  /// What a read led to, in the camera's place (AM33, AM27, AM28).
+  final Widget? content;
+
+  /// Whether the view leaves the gap a footer under it expects; the scanner has
+  /// no footer.
+  final bool leavesFooterGap;
 
   @override
   State<QrCameraView> createState() => _QrCameraViewState();
@@ -69,10 +83,12 @@ class _QrCameraViewState extends State<QrCameraView> {
             _ => null,
           },
           onAllow: camera.allow,
+          content: widget.content,
         ),
         if (widget.note case final note?) note,
         // The footer sits `spacing-sm` below; the design leaves `spacing-md`.
-        SizedBox(height: context.tokens.metrics.spacing2xs),
+        if (widget.leavesFooterGap)
+          SizedBox(height: context.tokens.metrics.spacing2xs),
       ],
     );
   }

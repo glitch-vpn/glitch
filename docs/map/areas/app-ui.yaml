@@ -9,6 +9,9 @@ areas:
       - lib/app/glitch_app.dart
       - lib/app/system_bars.dart
       - lib/app/os_link_listener.dart
+      - lib/app/incoming_link_router.dart
+      - lib/app/qr_scanner_panel.dart
+      - test/app/qr_scanner_test.dart
       - lib/app/move_offer_listener.dart
       - lib/app/update_route_reset_listener.dart
       - lib/app/route_observer.dart
@@ -18,7 +21,7 @@ areas:
       - test/app/update_route_reset_listener_test.dart
       - test/app/system_bars_test.dart
     tests:
-      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
+      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
     checks: [AF-01/launch, AF-02/install]
     checklists: []
 
@@ -98,6 +101,9 @@ areas:
       - test/features/home/servers_table_columns_test.dart
       - test/features/home/scanner_preview_test.dart
       - test/features/home/qr_camera_test.dart
+      - test/features/home/qr_scan_flow_test.dart
+      - test/golden/qr_scanner_golden_test.dart
+      - test/golden/goldens/qr_scanner_*
       - test/features/home/advanced_home_test.dart
       - test/features/home/advanced_home_tab_order_test.dart
       - test/golden/advanced_home_golden_test.dart

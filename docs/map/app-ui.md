@@ -369,8 +369,10 @@ components and the containers, and this file does not repeat them.
   warning, the same whether it comes from outside or is pasted: the `accent-yellow` ring over its block
   and, under it, «insecure http link» for any http address or «link to a local address» for a local
   one over https (AS17, AM20; `SubscriptionAddressWarning` decides); Add still goes on. Closing it asks nothing. A link carrying several servers opens the stepper with its decoded text in the field, as a
-  paste of that text; Add reads it as a paste does, and an empty field only takes it, so the user's own
-  text is never replaced. A routing
+  paste of that text; Add reads it as a paste does, and the field takes it only when it is empty, since
+  any app or web page can send a link; a scan of the same servers replaces the field, as a paste does
+  (`fillIncomingServers`' `replacing`, set by the scanner's `connectNow`). Only an idle stepper takes either
+  (confirming, sending to a TV, fetching or showing a result leaves it as it is). A routing
   link, from outside or pasted into the stepper, opens
   `openRoutingLink` instead: the stepper reaches it through `routingLinkHandlerProvider`, which the
   listener fills, since a feature never imports another. Its drawer lists every rule of the profile
@@ -378,15 +380,38 @@ components and the containers, and this file does not repeat them.
   process, or covers the whole address space (`RuleSpec.bypassesVpn`) has an `accent-yellow` ring and a
   `warning`, and a `GlitchContentWarning` above the list counts them. The group lands switched on, so
   the user reading that list is the check.
-- QR exists on the phone alone: the top bar's scan control opens the add stepper with the camera (F20;
-  AM8, AM9, AM19) in place of the field. `AddConfigFlow.scan` is its state, `QrScanner`
-  (`lib/features/home/application/qr_scanner.dart`, `qrScannerProvider`) the seam tests override. The
-  camera is `camera` with ZXing's pure-Dart port `zxing2` decoding each frame's luminance on a worker
-  isolate (`camera_qr_scanner.dart`); no ML Kit, no Firebase, and nothing leaves the device. A read code
-  is written into the field as a paste, so the paste's parsers answer it. «Allow access» asks again,
-  or opens the system's settings once the system has stopped asking (`MainActivity`, channel
-  `io.github.glitchvpn/camera`); no camera, or one another app holds, has no such button. The desktop has
-  no scanner: `showAddConfig` hands none to the flow there, and the top bar draws no scan control.
+- QR exists on the phone alone, and it is one scanner: F20's «Scan QR code» sheet (AM8, AM32, AM33, AM27, AM28,
+  AM9, AM19). The top bar's scan control opens it (`showQrScanner`, `lib/app/qr_scanner_panel.dart`), and so does K7's
+  QR beside Paste, as a step deeper than step 1 with ← (`AddConfigStep.scanner`, `AddConfigFlow.openScanner`, AM34).
+  `QrScanFlow` (`features/home/application/qr_scan_flow.dart`) holds the camera (`QrCamera`, `QrCameraView`), the
+  one reserved line under it and what stands in the camera's place; `QrScanner` (`qr_scanner.dart`,
+  `qrScannerProvider`) is the seam tests override. The camera is `camera` with ZXing's pure-Dart port `zxing2`
+  decoding each frame's luminance on a worker isolate (`camera_qr_scanner.dart`); no ML Kit, no Firebase, and nothing
+  leaves the device. «Allow access» asks again, or opens the system's settings once the system has stopped asking
+  (`MainActivity`, channel `io.github.glitchvpn/camera`); no camera, or one another app holds, has no such button.
+  The desktop has no scanner: `showAddConfig` hands none to the flow there, and the top bar draws no scan control.
+- A scan is a link from inside. What the sheet reads goes through the reader of a link from outside
+  (`OsLinkListener.readLink`; text that is not in the own scheme through `readScannedImport`, which reads it as the add
+  stepper reads a paste) and then through the one dispatch both call, `openIncomingLink`
+  (`lib/app/incoming_link_router.dart`); the app shell hands the sheet both through `QrScanHost`
+  (`qrScanHostProvider`, a hand-written holder like `RoutingLinkHandler`), since the destinations live in more than
+  one feature. The one difference is `connectNow`: from outside a device link only fills Send to TV or Receive from TV
+  and waits for Connect, from a scan it connects at once. A scan never fills Add configuration's field: a server link
+  or a subscription address opens the confirmation (AM16, AM10) and a routing profile its import; only a link
+  carrying several servers puts their text in the field, replacing what it held where a link from outside would fill it only when empty. Anything that reads as
+  none of these is `scanner.notGlitchCode` under the camera, which keeps reading; an encrypted link is the toast a
+  link from outside shows.
+- A TV's code connects in the scanner: `QrScanFlow` makes the step of its direction (`DeviceLinkStep`: Send to TV for
+  `to-listener`, Receive from TV for `from-listener`), fills it from the invitation, and shows the loader, the host and
+  `scanner.connecting` in the camera's place (AM33). When the step has a link (`isLinked`) the scanner hands it over
+  (`QrScanHost.handOver`): Send to TV opens at the choice (`showAddConfig(connectedSendToTv:)`, which an open
+  stepper adopts as `adoptSendToTv`), Receive from TV at the wait (`showReceiveFromTv(flow:)`). The destination's sheet
+  replaces the scanner (`_pushPanel`), so the scanner is not in the ← stack. An expired code or a TV not reached stays
+  in the camera's place with «Scan again» (AM27, AM28), and the step the scanner made is disposed. Leaving the scanner
+  (← from K7's, the top bar's sheet closing, a link from outside taking the stepper) calls `QrScanFlow.cancel`, which
+  closes the camera and ends a TV link still opening, so it can neither hand itself over nor stay open with no
+  screen; a step already handed over belongs to its container. `adoptSendToTv` refuses a stepper that is not idle and
+  then ends the step it was offered. The sheet's flow is disposed after its route has left.
 - The design's numbers are logical pixels, taken as drawn. Nothing zooms with the window, and the type
   never scales with a frame. Two things scale the whole interface: the system's text scale, and the
   user's «Interface scale» setting (1.0 by default), which every token is multiplied by.
@@ -1097,6 +1122,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/app/receive_from_tv/` — Receive from TV (K38): the flow, the panel and the opener provider; see *Receive from TV*.
+- `lib/app/incoming_link_router.dart` — the one dispatch of a link, from outside or from a scan; `lib/app/qr_scanner_panel.dart` — the top bar's «Scan QR code» sheet; see *The shells*, QR.
 - `lib/features/licences/` — the open-source licences: the registry of the texts Flutter lacks, the catalogue and the panel.
 - `lib/features/notifications/` — the notification centre; `lib/core/ui/glitch_inbox_card.dart` is F8's inbox card.
 - `lib/features/connection_info/` — K22: `ConnectionStrip` (advanced; the server's name takes the width the other slots leave, the slots beside it are held to the strip's width and the two address slots shrink in proportion to their text) and `ConnectionSummaryCard` (phone) over `connectionInfoProvider`, which reads `lib/data/live_session.dart`. The provider takes the home's selection as an argument, since a feature never imports the home. K24, the Routing Inspector: `InspectorView` (the advanced Info tab's body) and `PhoneInspectorScreen` (the pushed screen) over `InspectorController`, an auto-disposed provider whose first listener switches the core's inspector on (once `vpnInitializationProvider` is Ok) and whose disposal, or the app's hiding, switches it off, so every way out of the screen — a tab change, a pop, the simple shell — is its widget leaving the tree. It keeps the newest `inspectorCapacity` events of the screen's own life and does not seed from `recentConnections`, so Clear stays cleared. A row draws the `VpnConnEvent` as it is. The toolbar's outcome tabs (`InspectorFilter`: All, direct, proxy, reject; the words the engine writes, only All translated, through the rules filter's key) and the search narrow `InspectorState.visible` together, and Share hands over exactly that; the tab is not kept, so a reopened screen starts at All. A reject is `BlockOutcome`, a proxy is the pool or any named server, group or chain, and the core's own plumbing (`InternalOutcome`) shows under All only. A tab nothing falls under keeps the table's head over one line, `inspector.noConnections`. Share goes through `VpnService.recordRedactor`. A rule's named outcome is read back through `InspectorTargets` into `RouteTargetLine(dense: true)`. Details of a selected row are the caller's: both screens take `onSelect` and `selected`.

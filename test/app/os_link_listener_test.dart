@@ -369,6 +369,22 @@ void main() {
 
       expect(await _storedServers(tester), 3);
     });
+
+    testWidgets('from outside leave what the person typed in the open field', (
+      tester,
+    ) async {
+      final source = _FakeSource();
+      await _pump(tester, source);
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), 'vless://u@mine:443#mine');
+      await pumpFrames(tester);
+
+      source.controller.add(link);
+      await pumpFrames(tester);
+
+      expect(_fieldText(tester), 'vless://u@mine:443#mine');
+    });
   });
 
   group('a routing link', () {

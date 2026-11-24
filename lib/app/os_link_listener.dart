@@ -7,25 +7,29 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/layout/shell_mode.dart';
-import '../core/ui/glitch_toast.dart';
-import '../core/ui/tv_remote_controls.dart';
 import '../data/net/device_link/link_direction.dart';
-import '../data/net/device_link/link_invitation.dart';
 import '../data/sources/deep_link_schemes.dart';
 import '../data/sources/incoming_link.dart';
+import '../features/home/application/config_sender.dart';
 import '../features/home/application/device_link_steps.dart';
+import '../features/home/application/qr_scan_flow.dart';
+import '../features/home/application/send_to_tv_flow.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/settings/presentation/routing_import_panel.dart';
-import '../i18n/translations.g.dart';
+import 'incoming_link_router.dart';
 import 'os_link_source.dart';
+import 'receive_from_tv/receive_from_tv_flow.dart';
 import 'receive_from_tv/receive_from_tv_panel.dart';
+import 'receive_from_tv/receiving_link_opener.dart';
 
-/// The one way a link from outside gets in: whatever the OS hands over is read
-/// as what it carries and shown before anything is stored. Only `glitchvpn://`
-/// is answered; `happ://` and `incy://` stay paste-only. A link arriving while
-/// the add stepper is idle shows its confirmation there, not in a second
-/// stepper.
+/// Where the app opens what it is handed to read: a link the OS delivers, and
+/// what the «Scan QR code» sheet reads, which it serves through [QrScanHost].
+/// Both go through the same reader and `openIncomingLink`, and what is shown is
+/// shown before anything is stored. Only `glitchvpn://` is answered from the OS;
+/// `happ://` and `incy://` stay paste-only. A link arriving while the add
+/// stepper is idle shows its confirmation there, not in a second stepper. A TV's
+/// code opens at once when it was scanned and waits for Connect when it came
+/// from outside.
 class OsLinkListener extends ConsumerStatefulWidget {
   const OsLinkListener({
     required this.child,
@@ -45,12 +49,15 @@ class OsLinkListener extends ConsumerStatefulWidget {
 class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
   StreamSubscription<String>? _subscription;
   late final RoutingLinkHandler _routingHandler;
+  late final QrScanHost _scanHost;
 
   @override
   void initState() {
     super.initState();
     _routingHandler = ref.read(routingLinkHandlerProvider)
       ..open = (json) => openRoutingLink(context, ref, json);
+    _scanHost = ref.read(qrScanHostProvider);
+    _serveScanner();
     final source = ref.read(osLinkSourceProvider);
     _subscription = source.links.listen(_deliver);
     unawaited(
@@ -68,75 +75,53 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
   }
 
   Future<void> _open(String link) async {
-    final toasts = GlitchToastMessenger.maybeOf(context);
-    final translations = context.t;
-
     final incoming = await widget.readLink(link);
     if (!mounted) return;
-
-    final remote =
-        context.shellMode.isTelevision ? const TvRemoteControls() : null;
-
-    switch (incoming) {
-      case final IncomingImport link:
-        await showAddConfig(context, ref, incoming: link, remote: remote);
-      case final IncomingConfigs servers:
-        await showAddConfig(
-          context,
-          ref,
-          incomingServers: servers,
-          remote: remote,
-        );
-      case IncomingRoutingProfile(:final json):
-        await openRoutingLink(context, ref, json);
-      case IncomingDeviceLink(:final invitation):
-        // Only fills Send to TV or Receive from TV. Any app or web page can
-        // fire this link, so nothing connects until the person has seen the
-        // address, port and direction and taps. The television is always the
-        // listener and has no Send to TV, so it answers neither direction.
-        if (context.shellMode.isTelevision) break;
-        await _openDeviceLink(invitation);
-      case IncomingRefused(:final reason):
-        toasts?.show(
-          type: GlitchToastType.warning,
-          message: switch (reason) {
-            IncomingRefusal.unreadable =>
-              translations.configImport.malformedLink,
-            IncomingRefusal.encrypted =>
-              translations.addConfig.cryptUnsupported,
-          },
-        );
-    }
+    await openIncomingLink(context, ref, incoming);
   }
 
-  Future<void> _openDeviceLink(LinkInvitation invitation) async {
-    final addFlow = ref.read(openAddConfigProvider).flow;
-    final sendToTv =
-        addFlow == null || addFlow.isDisposed ? null : addFlow.sendToTv;
-    final receiveFlow = ref.read(openReceiveFromTvProvider).flow;
-    final route = routeDeviceLink(invitation.direction, [
-      if (sendToTv != null) sendToTv,
-      if (receiveFlow != null) receiveFlow,
-    ]);
-
-    switch (route) {
-      case DeviceLinkIgnored():
+  /// What the «Scan QR code» sheet reads and opens goes the way a link from
+  /// outside does; only a TV's code connects at once.
+  void _serveScanner() {
+    final host = _scanHost;
+    host.read = (text) {
+      final own = ownSchemeLinkFrom(text);
+      return own != null ? widget.readLink(own) : readScannedImport(text);
+    };
+    host.open = (incoming, {required connectNow}) async {
+      if (!mounted) return;
+      await openIncomingLink(context, ref, incoming, connectNow: connectNow);
+    };
+    host.newStep = (direction) {
+      switch (direction) {
+        case LinkDirection.toListener:
+          return SendToTvFlow(open: ref.read(configSenderOpenerProvider));
+        case LinkDirection.fromListener:
+          return ReceiveFromTvFlow(open: ref.read(receivingLinkOpenerProvider));
+      }
+    };
+    host.handOver = (step) async {
+      if (!mounted) {
+        endUnshownStep(step);
         return;
-      case DeviceLinkFillsStep(:final step):
-        step.fillFromLink(invitation);
-      case DeviceLinkOpensStep():
-        switch (invitation.direction) {
-          case LinkDirection.toListener:
-            await showAddConfig(context, ref, sendToTvInvitation: invitation);
-          case LinkDirection.fromListener:
-            await showReceiveFromTv(context, invitation: invitation);
-        }
-    }
+      }
+      switch (step) {
+        case final SendToTvFlow sendToTv:
+          await showAddConfig(context, ref, connectedSendToTv: sendToTv);
+        case final ReceiveFromTvFlow receiving:
+          await showReceiveFromTv(context, flow: receiving);
+      }
+    };
   }
 
   @override
   void dispose() {
     _routingHandler.open = null;
+    _scanHost
+      ..read = null
+      ..open = null
+      ..newStep = null
+      ..handOver = null;
     unawaited(_subscription?.cancel());
     super.dispose();
   }

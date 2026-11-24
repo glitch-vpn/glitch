@@ -1,0 +1,222 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/ui/link_form.dart';
+import '../../../data/net/device_link/link_direction.dart';
+import '../../../data/net/device_link/link_invitation.dart';
+import '../../../data/sources/incoming_link.dart';
+import 'device_link_steps.dart';
+import 'link_scan_flow.dart' show LinkScanFailure;
+import 'qr_camera.dart';
+import 'qr_scanner.dart';
+
+/// What a QR scan hands to the app that owns the destinations: the app shell
+/// fills it in, since the destinations (Send to TV, Receive from TV, the
+/// routing import) live in more than one feature.
+class QrScanHost {
+  /// Reads the text a code carried, as a link from outside is read.
+  Future<IncomingLink> Function(String text)? read;
+
+  /// Opens what a link carries, replacing the scanner; a device link's
+  /// invitation goes to `connectNow` instead of waiting for Connect.
+  Future<void> Function(
+    IncomingLink link, {
+    required Future<void> Function(LinkInvitation invitation) connectNow,
+  })?
+  open;
+
+  /// A step that links to a TV for a code of [LinkDirection].
+  DeviceLinkStep Function(LinkDirection direction)? newStep;
+
+  /// Shows [step], whose link is open, in the container of its direction,
+  /// replacing the scanner.
+  Future<void> Function(DeviceLinkStep step)? handOver;
+
+  bool get isReady =>
+      read != null && open != null && newStep != null && handOver != null;
+}
+
+final qrScanHostProvider = Provider<QrScanHost>((ref) => QrScanHost());
+
+/// What the scanner's camera place shows.
+sealed class QrScanPhase {
+  const QrScanPhase();
+}
+
+/// The camera reads; [notGlitchCode] is the line under it (AM32).
+final class ScanReading extends QrScanPhase {
+  const ScanReading({this.notGlitchCode = false});
+
+  final bool notGlitchCode;
+}
+
+/// A TV's code was read and its link is opening (AM33).
+final class ScanConnecting extends QrScanPhase {
+  const ScanConnecting(this.host);
+
+  final String host;
+}
+
+/// The link did not open (AM27, AM28).
+final class ScanFailed extends QrScanPhase {
+  const ScanFailed(this.failure);
+
+  final LinkScanFailure failure;
+}
+
+/// F20's «Scan QR code» sheet: the one camera. What it reads goes through the
+/// reader of a link from outside; a TV's code connects here, in the camera's
+/// place, and only a link that opened is handed on. The scanner stores and
+/// sends nothing, and never fills a field.
+class QrScanFlow extends ChangeNotifier {
+  QrScanFlow({required QrScanner scanner, required QrScanHost host})
+    : camera = QrCamera(scanner),
+      _host = host {
+    camera.addListener(notifyListeners);
+  }
+
+  final QrCamera camera;
+  final QrScanHost _host;
+
+  DeviceLinkStep? _step;
+  String? _connectingHost;
+  LinkScanFailure? _failure;
+  bool _notGlitchCode = false;
+  bool _reading = false;
+  bool _handedOver = false;
+  bool _disposed = false;
+  bool _cancelled = false;
+  String? _ignoredText;
+
+  QrScanPhase get phase {
+    if (_failure case final failure?) return ScanFailed(failure);
+    if (_connectingHost case final host?) return ScanConnecting(host);
+    return ScanReading(notGlitchCode: _notGlitchCode);
+  }
+
+  Future<void> start() => camera.start(_onScanned);
+
+  /// «Scan again»: the camera returns and the failure goes.
+  Future<void> scanAgain() async {
+    _failure = null;
+    _dropStep();
+    notifyListeners();
+    await start();
+  }
+
+  Future<void> _onScanned(String text) async {
+    if (_cancelled || _reading || _connectingHost != null || _failure != null) {
+      return;
+    }
+    if (text == _ignoredText) return;
+    _reading = true;
+    try {
+      final read = _host.read;
+      final open = _host.open;
+      if (read == null || open == null) return;
+      final incoming = await read(text);
+      if (_disposed || _cancelled || _connectingHost != null) return;
+
+      if (incoming is IncomingRefused &&
+          incoming.reason == IncomingRefusal.unreadable) {
+        _ignoredText = text;
+        if (!_notGlitchCode) {
+          _notGlitchCode = true;
+          notifyListeners();
+        }
+        return;
+      }
+      _ignoredText = incoming is IncomingRefused ? text : null;
+      _notGlitchCode = false;
+      if (incoming is! IncomingRefused) camera.close();
+      notifyListeners();
+      await open(incoming, connectNow: _connect);
+    } finally {
+      _reading = false;
+    }
+  }
+
+  Future<void> _connect(LinkInvitation invitation) async {
+    final newStep = _host.newStep;
+    if (newStep == null || _disposed || _cancelled) return;
+    camera.close();
+    final step = newStep(invitation.direction);
+    _step = step;
+    _connectingHost = invitation.address.address;
+    notifyListeners();
+    step
+      ..addListener(_onStepChanged)
+      ..fillFromLink(invitation);
+    await step.connect();
+  }
+
+  void _onStepChanged() {
+    final step = _step;
+    if (step == null || _disposed || _handedOver) return;
+    if (step.isLinked) {
+      final handOver = _host.handOver;
+      if (handOver == null) {
+        _dropStep();
+        notifyListeners();
+        return;
+      }
+      _handedOver = true;
+      step.removeListener(_onStepChanged);
+      unawaited(handOver(step));
+      return;
+    }
+    final failure = switch (step.form.failure) {
+      ExpiredCodeFailure() ||
+      WrongCodeFailure() ||
+      PayloadTooLargeFailure() ||
+      UnreadablePayloadFailure() => LinkScanFailure.expired,
+      TvNotReachedFailure() || LinkCutFailure() => LinkScanFailure.tvNotReached,
+      null => null,
+    };
+    if (failure == null) return;
+    _failure = failure;
+    _dropStep();
+    notifyListeners();
+  }
+
+  void _dropStep() {
+    _connectingHost = null;
+    _releaseStep();
+  }
+
+  void _releaseStep() {
+    final step = _step;
+    _step = null;
+    if (step == null) return;
+    step.removeListener(_onStepChanged);
+    endUnshownStep(step);
+  }
+
+  /// The scanner is left: the camera closes and a TV link still opening ends,
+  /// so it can neither hand itself over nor stay open with no screen. A step
+  /// already handed over belongs to its container. What the sheet shows stays
+  /// as it is while the sheet animates out; [dispose] follows.
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    camera.close();
+    if (!_handedOver) _releaseStep();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _cancelled = true;
+    if (!_handedOver) _releaseStep();
+    camera
+      ..removeListener(notifyListeners)
+      ..dispose();
+    super.dispose();
+  }
+}
