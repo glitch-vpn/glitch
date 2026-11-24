@@ -37,6 +37,16 @@ void ensureTvFocusVisible(BuildContext context, {double clearBelow = 0}) {
   );
 }
 
+/// Scrolls [state]'s element into view once the frame that gave [node] focus
+/// has been laid out, if [node] still has focus and the element is mounted.
+void _revealOnceLaidOut(State state, FocusNode node, {double clearBelow = 0}) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (state.mounted && node.hasFocus) {
+      ensureTvFocusVisible(state.context, clearBelow: clearBelow);
+    }
+  });
+}
+
 /// Scrolls [child] into view, as [ensureTvFocusVisible] does, whenever the focus
 /// arrives inside it: for a control of its own, such as a button, which is not
 /// a `TvFocusBox` and so does not bring itself into view. It takes no focus.
@@ -63,10 +73,7 @@ class _TvRevealOnFocusState extends State<TvRevealOnFocus> {
   }
 
   void _onFocusChange(bool hasFocus) {
-    if (!hasFocus) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _focus.hasFocus) ensureTvFocusVisible(context);
-    });
+    if (hasFocus) _revealOnceLaidOut(this, _focus);
   }
 
   @override
@@ -163,11 +170,7 @@ class _TvFocusBoxState extends State<TvFocusBox> {
     if (!mounted) return;
     setState(() {});
     if (_node.hasFocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _node.hasFocus) {
-          ensureTvFocusVisible(context, clearBelow: widget.clearBelow);
-        }
-      });
+      _revealOnceLaidOut(this, _node, clearBelow: widget.clearBelow);
     }
   }
 
