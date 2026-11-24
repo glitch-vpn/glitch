@@ -8,15 +8,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/link_form.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/result.dart';
+import '../../../core/ui/link_form.dart';
 import '../../../core/utils/isolated_name.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ProviderKind;

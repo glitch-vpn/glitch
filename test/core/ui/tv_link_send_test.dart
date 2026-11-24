@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
-import 'package:glitch_vpn/core/ui/tv_link_screen.dart' show OutgoingItem;
 import 'package:glitch_vpn/core/ui/tv_link_send.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';

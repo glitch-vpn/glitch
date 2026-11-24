@@ -22,6 +22,8 @@ import 'tv_remote_controls.dart';
 import 'tv_screen.dart';
 import 'tv_settings_rows.dart';
 
+export 'tv_link_screen.dart' show OutgoingItem;
+
 const _remote = TvRemoteControls();
 
 /// What a sending screen hands over: the body, the bytes the phone's own Save or
