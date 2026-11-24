@@ -1,0 +1,171 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/net/device_link/link_listener.dart';
+import '../../i18n/translations.g.dart';
+import '../theme/glitch_tokens.dart';
+import 'glitch_button.dart';
+import 'glitch_toggle.dart';
+import 'link_sender.dart';
+import 'tv_link_screen.dart';
+import 'tv_remote_controls.dart';
+import 'tv_screen.dart';
+import 'tv_settings_rows.dart';
+
+/// What a sending screen hands over: the bytes, for either position of «Hide
+/// app names» (which a payload with no names ignores).
+typedef LinkPayloadWriter = Uint8List Function({required bool hideAppNames});
+
+/// TV29, TV30 and TV33: the television sends [payload] to a phone or computer
+/// that proves the code. [backLabel] names the screen it returns to.
+///
+/// Nothing is written before a proven peer asks: [write] runs once, at that
+/// moment, with «Hide app names» as the person has it then. A control for it
+/// is shown only when [offersHideAppNames] is true, off each time the screen
+/// opens.
+Future<void> pushTvLinkSend(
+  BuildContext context, {
+  required String backLabel,
+  required LinkPayload payload,
+  required LinkPayloadWriter write,
+  bool offersHideAppNames = false,
+}) => pushTvScreen<void>(
+  context,
+  (_) => _TvLinkSend(
+    backLabel: backLabel,
+    payload: payload,
+    write: write,
+    offersHideAppNames: offersHideAppNames,
+  ),
+);
+
+/// [pushTvLinkSend] for a screen that shares text as the phone's Share does:
+/// [textFor] is the same writer, called when a proven peer asks.
+Future<void> pushTvTextSend(
+  BuildContext context, {
+  required String backLabel,
+  required LinkPayload payload,
+  required String Function({required bool hideAppNames}) textFor,
+}) => pushTvLinkSend(
+  context,
+  backLabel: backLabel,
+  payload: payload,
+  offersHideAppNames: true,
+  write:
+      ({required hideAppNames}) =>
+          Uint8List.fromList(utf8.encode(textFor(hideAppNames: hideAppNames))),
+);
+
+/// Send, the band's action on a screen that opens [pushTvLinkSend]: the
+/// primary one holds the D-pad where the screen opens on it, the secondary
+/// waits at the band's end (TV28, TV32, TV36).
+Widget tvSendAction(
+  BuildContext context, {
+  required VoidCallback onSelect,
+  bool primary = false,
+}) {
+  final tokens = context.tokens;
+  final label = context.t.deviceLink.send;
+  return const TvRemoteControls().stop(
+    label: label,
+    radius: tokens.metrics.roundControl,
+    autofocus: primary,
+    onSelect: onSelect,
+    builder:
+        (focused) =>
+            primary
+                ? GlitchButton.primary(
+                  label: label,
+                  icon: tokens.icons.sendToTv,
+                  onPressed: onSelect,
+                )
+                : GlitchButton.secondary(
+                  label: label,
+                  icon: tokens.icons.sendToTv,
+                  onPressed: onSelect,
+                ),
+  );
+}
+
+class _TvLinkSend extends ConsumerStatefulWidget {
+  const _TvLinkSend({
+    required this.backLabel,
+    required this.payload,
+    required this.write,
+    required this.offersHideAppNames,
+  });
+
+  final String backLabel;
+  final LinkPayload payload;
+  final LinkPayloadWriter write;
+  final bool offersHideAppNames;
+
+  @override
+  ConsumerState<_TvLinkSend> createState() => _TvLinkSendState();
+}
+
+class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
+  final _hideAppNames = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _hideAppNames.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final opener = ref.read(linkSenderOpenerProvider);
+
+    return TvLinkScreen<LinkSent>(
+      backLabel: widget.backLabel,
+      title: t.deviceLink.sendToPhone,
+      lines: [t.deviceLink.chooseReceiveFromTv, t.deviceLink.sameNetwork],
+      qrCaption: t.deviceLink.scanWithCamera,
+      peerLine: (name) => t.deviceLink.to(name: name),
+      deliveredLine: (name) => t.deviceLink.sentTo(name: name),
+      payload: widget.payload,
+      extra:
+          widget.offersHideAppNames
+              ? _HideAppNamesRow(hidden: _hideAppNames)
+              : null,
+      open:
+          () => opener(
+            () async => widget.write(hideAppNames: _hideAppNames.value),
+          ),
+      onOutcome: (sent) async => Delivered(sent.peerName),
+    );
+  }
+}
+
+/// TV33's «Hide app names»: OK toggles it, and the code does not change.
+class _HideAppNamesRow extends StatelessWidget {
+  const _HideAppNamesRow({required this.hidden});
+
+  final ValueNotifier<bool> hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: hidden,
+      builder:
+          (context, value, _) => TvSettingsRow(
+            icon: tokens.icons.hideAppNames,
+            label: context.t.shareSheet.hideAppNames,
+            autofocus: true,
+            control: GlitchRowToggle(value: value),
+            onSelect: () => hidden.value = !value,
+          ),
+    );
+  }
+}
