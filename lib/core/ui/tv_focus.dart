@@ -229,6 +229,11 @@ class TvFocusFrame extends StatelessWidget {
 /// band of content showing under it. A card that clips its own content carries
 /// the fade inside the card instead (the licence text's `TvMoreBelow` over the
 /// card's ground), and Home's one fade stands over the whole page.
+///
+/// A row reached in a list under the fade keeps `fade + focusRoom` clear of the
+/// box's foot: a scroll view that fills this box ends at the foot, so its rows
+/// get `clearBelow` of both, while one padded inside the box by the room already
+/// ends a room above the foot and gets the fade alone.
 class TvFocusRoom extends StatelessWidget {
   const TvFocusRoom({required this.child, super.key})
     : fades = false,
