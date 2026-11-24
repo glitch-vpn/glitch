@@ -1590,3 +1590,20 @@ servers in a documentation range, long names).
 - **By eye:** the Updates card's top corners look square beside the rounded lead card, and a light band
   shows under the foot's fade.
 - Cost: qa (Opus, medium), about 267k tokens, 193 tool calls, 37 minutes.
+
+## The walk's fixes walked again, 2026-11-24
+
+qa, oss 71f4b493, on the stick.
+- **Passed:**
+  - Update comes back into view after scrolling, with its ring whole;
+  - the app list is in name order (80 names, Latin before Cyrillic);
+  - «Hide system apps» off now costs 1.7–2.2 s of main-thread CPU and 3.3–4 s busy, against 5.2 s and
+    about 6 s, and a step costs about a third of what it did;
+  - no light band under the foot's fade on Details and split tunnelling;
+  - the made-up subscription was deleted, and nothing else changed.
+- **Found, sent to a fix run:**
+  - a held ↑ midway in the lazy list throws the focus to the way back, and → no longer enters the list
+    until the screen is reopened;
+  - «Android TV Home»'s no-break space breaks the name order;
+  - returning to Update reveals the button but not its section title.
+- Cost: qa (Opus, medium), about 213k tokens, 138 tool calls, 34 minutes.
