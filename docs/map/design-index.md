@@ -74,7 +74,7 @@ and run `apply.py`, never the card's file.
 - **K35** `design/cross-platform/kit-tv.jsx:1828` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
 - **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 - **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
-- **K38** `design/cross-platform/kit-link.jsx:257` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: камера или адрес и код, что отправить, отправлено, приём, сбои
+- **K38** `design/cross-platform/kit-link.jsx:280` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: камера или адрес и код, что отправить, отправлено, приём, сбои
 
 ## Frames
 
@@ -564,16 +564,17 @@ and run `apply.py`, never the card's file.
 - `LinkField` :35 — One labelled field of the form: the label in label, 8, the F2 config field on one line (code 14/20: an address and a code are values typed from the TV's scre… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 10 more (1 cards, 21 frames)
 - `LinkCodeForm` :51 — The two fields a computer types — and a phone, from «Enter address and code»: Address and Code, as the TV labels them under its QR (K34), 16 apart. — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 10 more (1 cards, 21 frames)
 - `LinkFailure` :84 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 2 more (1 cards, 13 frames)
-- `LinkPeer` :101 — The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to go, «From <TV>» over what came — body muted… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 10 more (1 cards, 21 frames)
-- `LinkConfigChoice` :118 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 2 more (1 cards, 13 frames)
-- `LinkSent` :134 — Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body muted-fg — the config waits at the TV's K7 ste… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 2 more (1 cards, 13 frames)
-- `LinkReceiving` :149 — Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred. — used by K38, DS6, DS7, DS8, DP4, DM6, DM7, DM8, DM9
-- `LinkContainer` :162 — The phone's sheet (F6, no ×) and the desktop's drawer (F12). — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27, AM28 and 9 more (0 cards, 21 frames)
-- `linkAction` :178 — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27, AM28 and 9 more (0 cards, 21 frames)
-- `SendToTv` :184 — Send to TV, step by step. — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27, AM28 and 1 more (0 cards, 13 frames)
-- `ReceiveFromTv` :207 — used by DS6, DS7, DS8, DP4, DM6, DM7, DM8, DM9
-- `linkSheetStage` :254 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
-- `linkDrawerStage` :255 — used by K38
+- `LinkPeerAddress` :104 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 10 more (1 cards, 21 frames)
+- `LinkPeer` :112 — The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to go, «From <TV>» over what came — body muted… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 10 more (1 cards, 21 frames)
+- `LinkConfigChoice` :134 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 2 more (1 cards, 13 frames)
+- `LinkSent` :150 — Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body muted-fg — the config waits at the TV's K7 ste… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 2 more (1 cards, 13 frames)
+- `LinkReceiving` :165 — Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred, and 4 under the name its address, as in LinkPeer. — used by K38, DS6, DS7, DS8, DP4, DM6, DM7, DM8, DM9
+- `LinkContainer` :181 — The phone's sheet (F6, no ×) and the desktop's drawer (F12). — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27, AM28 and 9 more (0 cards, 21 frames)
+- `linkAction` :197 — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27, AM28 and 9 more (0 cards, 21 frames)
+- `SendToTv` :203 — Send to TV, step by step. — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27, AM28 and 1 more (0 cards, 13 frames)
+- `ReceiveFromTv` :226 — used by DS6, DS7, DS8, DP4, DM6, DM7, DM8, DM9
+- `linkSheetStage` :277 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
+- `linkDrawerStage` :278 — used by K38
 
 ### `design/cross-platform/kit-notifications.jsx`
 

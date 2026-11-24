@@ -95,11 +95,27 @@ function LinkFailure({ kind = 'expired' }) {
   );
 }
 
+// The TV's address under its name, wherever the name is shown: the name is what the other device says of itself, and
+// anybody can say «Mi TV Stick», so the address it was reached at always stands with it — after a scan as after a link
+// from outside, one look. The host alone, no port: code-s muted-fg, 4 under the name, never cut — a value checked by
+// eye wraps at its tokens (F2). A full IPv6 address, 39 characters of code-s, is about 281 and fits the sheet's 358.
+const LINK_ADDRESS = { ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP };
+
+function LinkPeerAddress({ tv = LINKED_TV }) {
+  return <span style={LINK_ADDRESS}>{breakAtTokens(tv.host)}</span>;
+}
+
 // The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to
-// go, «From <TV>» over what came — body muted-fg, one line, an ellipsis for a long name. Both ends say who they are
-// linked with before anything goes; and what came is the TV's, not this device's.
-function LinkPeer({ direction = 'from', tv = LINKED_TV }) {
-  return <span style={{ ...LINK_MUTED, ...LINK_LINE, flexShrink: 0 }}>{`${direction === 'to' ? 'To' : 'From'} ${tv.name}`}</span>;
+// go, «From <TV>» over what came — body muted-fg, one line, an ellipsis for a long name — and 4 under it the address.
+// Both ends say who they are linked with before anything goes; and what came is the TV's, not this device's.
+// line: the whole first line, for the Russian specimen.
+function LinkPeer({ direction = 'from', tv = LINKED_TV, line = `${direction === 'to' ? 'To' : 'From'} ${tv.name}` }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)', minWidth: 0, flexShrink: 0 }}>
+      <span style={{ ...LINK_MUTED, ...LINK_LINE }}>{line}</span>
+      <LinkPeerAddress tv={tv} />
+    </div>
+  );
 }
 
 // What may go to the TV: one config, a subscription or a server of the user's own, as K16 choice rows under their
@@ -144,13 +160,16 @@ function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
   );
 }
 
-// Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred. It takes a moment;
-// closing the container drops the link and keeps nothing.
-function LinkReceiving({ tv = LINKED_TV }) {
+// Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred, and 4 under the name
+// its address, as in LinkPeer. It takes a moment; closing the container drops the link and keeps nothing.
+function LinkReceiving({ tv = LINKED_TV, line = `Receiving from ${tv.name}` }) {
   return (
     <div style={LINK_STATE}>
       <Loader />
-      <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{`Receiving from ${tv.name}`}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)', maxWidth: '100%' }}>
+        <span style={{ ...T.body, color: 'var(--strong-muted)', ...LINK_LINE, maxWidth: '100%' }}>{line}</span>
+        <LinkPeerAddress tv={tv} />
+      </div>
     </div>
   );
 }
@@ -250,6 +269,10 @@ function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect
 
 // ── Spec card ──
 
+// A TV that names itself in Russian, 25 characters, and one whose name runs past the line and whose address is IPv6.
+const LINK_RU_TV = { name: 'Телевизор Sony в гостиной', host: '192.168.1.24' };
+const LINK_LONG_TV = { name: 'Living room Sony Bravia XR 65 by the window', host: 'fd12:3456:789a:1::24' };
+
 // The specimens stand on the containers' surface, as in the sheet and the drawer.
 const linkSheetStage = (child) => <Stage width={PHONE_COLUMN + 32} padding={16} style={SET_SURFACE}>{child}</Stage>;
 const linkDrawerStage = (child) => <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16} style={SET_SURFACE}>{child}</Stage>;
@@ -267,6 +290,23 @@ XP.specs.K38 = () => (
       <Specimen caption="связь открыта · что отправить">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
       <Specimen caption="отправлено">{linkSheetStage(<LinkSent />)}</Specimen>
       <Specimen caption="приём">{linkSheetStage(<LinkReceiving />)}</Specimen>
+      <Specimen caption="RU · имя ТВ в 25 знаков и адрес — в колонке шторки 358">
+        {linkSheetStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <LinkPeer tv={LINK_RU_TV} line={`Кому: ${LINK_RU_TV.name}`} />
+            <LinkPeer tv={LINK_RU_TV} line={`От: ${LINK_RU_TV.name}`} />
+            <LinkReceiving tv={LINK_RU_TV} line={`Получение с ${LINK_RU_TV.name}`} />
+          </div>,
+        )}
+      </Specimen>
+      <Specimen caption="длинное имя — многоточие; адрес IPv6 — целиком">
+        {linkSheetStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <LinkPeer direction="to" tv={LINK_LONG_TV} />
+            <LinkReceiving tv={LINK_LONG_TV} />
+          </div>,
+        )}
+      </Specimen>
     </div>
     <SpecRules
       columns={4}
@@ -275,8 +315,16 @@ XP.specs.K38 = () => (
           t: 'Кто слушает, кто подключается',
           items: [
             'Слушает всегда ТВ (K34): его код — QR, адрес и код из 6 знаков. QR несёт ссылку glitchvpn://link/… с направлением, адресом, портом и тем же кодом (glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X): камера открывает её в приложении, путь link/ отличает её от ссылки конфига, а направление даёт отказать коду, отсканированному не в том потоке, до подключения. Телефон и компьютер только подключаются и не слушают никогда. Телефон читает QR камерой F20; компьютер — и телефон, у которого камеры нет или она запрещена, — набирает адрес и код в два поля, подписанные так же, как на ТВ: Address и Code.',
-            'Связь открывается сразу, как прочитан код или нажата Connect, — до выбора того, что уйдёт. Так ошибка (неверный код, код истёк, ТВ не ответил) видна сразу после кода, а не после выбора, и обе стороны называют друг друга до передачи: над выбором — «To Mi TV Stick» (body muted-fg, одна строка). Отвергнуто: блок F19 со строкой ТВ (devices, имя, адрес) — блок surface в дровере и шторке surface не виден, а адрес человек только что набрал или навёл на него камеру. Отвергнуто: сначала выбрать конфиг, потом код — человек тратит выбор на ссылку, которая может не открыться, а двухминутное окно ТВ течёт, пока он читает список.',
+            'Связь открывается сразу, как прочитан код или нажата Connect, — до выбора того, что уйдёт. Так ошибка (неверный код, код истёк, ТВ не ответил) видна сразу после кода, а не после выбора, и обе стороны называют друг друга до передачи: над выбором — «To Mi TV Stick» (body muted-fg, одна строка) и под ним адрес ТВ. Отвергнуто: блок F19 со строкой ТВ (devices, имя, адрес) — блок surface в дровере и шторке surface не виден, а адрес человек только что набрал или навёл на него камеру. Отвергнуто: сначала выбрать конфиг, потом код — человек тратит выбор на ссылку, которая может не открыться, а двухминутное окно ТВ течёт, пока он читает список.',
             'Набранный код не различает регистр и дефис: «k7qm2x» — тот же «K7Q-M2X».',
+          ],
+        },
+        {
+          t: 'Имя ТВ и его адрес',
+          items: [
+            'Имя — то, что ТВ говорит о себе сам, и назваться «Mi TV Stick» может кто угодно в сети (а ссылку glitchvpn://link/… может открыть любое приложение или страница). Поэтому где бы ни стояло имя ТВ — «To …» над выбором (AS23, AP16, AM25), «Receiving from …» (DM7), «From …» над пришедшим (DS7, DS8, DP4, DM8, DM9), — под ним стоит адрес, по которому ТВ достигнут, и никогда имя без адреса. Всегда, после камеры так же, как после ссылки извне и набранного адреса: один вид.',
+            'Строка имени — body (muted-fg над содержимым, strong-muted в «Receiving from …»), одна строка, длинное имя обрезается многоточием. 4 под ней — адрес: code-s muted-fg, только хост, без порта (порт человеку ничего не говорит, а хост он видит на экране ТВ). Адрес не обрезается никогда: это значение, которое сверяют глазами (F2), — полный IPv6 в 39 знаков (≈ 281) встаёт в колонку 358 целиком, а где колонка уже — переносится по своим токенам. В «Receiving from …» обе строки по центру. Новой строки копирайта нет: адрес — значение.',
+            'Бюджет: русское «Получение с » и имя в 24–25 знаков — около 37 знаков body, ≈ 270 из 358 колонки шторки; адрес под ним свою ширину не делит. Отвергнуто: адрес в той же строке, через пробел, без разделителя — «Получение с <имя>» с адресом (≈ 87 code-s и зазор 8) выходит за 358, и обрезать тогда пришлось бы имя или адрес, а адрес обрезать нельзя; IPv6 в строку не встаёт вовсе. Отвергнуто: адрес в скобках после имени — та же ширина, и скобки читаются как часть имени. Отвергнуто: адрес вместо имени — имя помогает узнать свой ТВ среди нескольких; правило — имя рядом с адресом, не вместо.',
           ],
         },
         {
@@ -292,7 +340,7 @@ XP.specs.K38 = () => (
           items: [
             'Вход — Settings › About, своя строка «Receive from TV» под Support (K20); на всех оболочках одно место. Телефон: шторка F6 без ×, камера. Desktop: дровер F12, поля и Connect. ТВ отправляет сразу, как связь открыта: «Receiving from Mi TV Stick» и лоадер, затем пришедшее — в своём контейнере.',
             'Отчёт — шаг 3 K28: «Diagnostics report», сводка и строки, Save и Share (desktop: Save primary; телефон: Share primary), при закрытии до них — «Discard the report?». Ссылки поддержки провайдера нет: в отчёте нет данных подписки. Логи и соединения — превью K31 с Copy и Share, заголовок «Logs» или «Connections»; строки «Hide app names» нет — ТВ применил её до отправки (TV33). Отвергнуто: показать её снова — RecordRedactor работает с записями, а пришёл уже текст.',
-            'Над содержимым — «From Mi TV Stick» (body muted-fg, одна строка, многоточие): отчёт и записи чужие, не этого устройства. На устройство ничего не пишется до Save, Copy или Share; закрыть — значит выбросить, а ТВ отправит снова.',
+            'Над содержимым — «From Mi TV Stick» (body muted-fg, одна строка, многоточие) и под ним адрес ТВ: отчёт и записи чужие, не этого устройства. На устройство ничего не пишется до Save, Copy или Share; закрыть — значит выбросить, а ТВ отправит снова.',
           ],
         },
         {
@@ -318,6 +366,7 @@ Object.assign(window, {
   LinkCodeForm,
   LinkFailure,
   LinkPeer,
+  LinkPeerAddress,
   LinkConfigChoice,
   LinkSent,
   LinkReceiving,
