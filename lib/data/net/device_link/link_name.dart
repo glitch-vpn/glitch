@@ -22,15 +22,37 @@ const maximumNameBytes = 256;
 // overrides, zero-width joiners), can make a name read as another one.
 final _unprintable = RegExp(r'[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\s]+', unicode: true);
 
+/// How many combining marks a name keeps after one base character: more stack
+/// into a column that runs over the lines drawn beside the name.
+const maximumCombiningMarks = 2;
+
+final _combiningMark = RegExp(r'\p{M}', unicode: true);
+
 /// A device's name as it is shown: unprintable characters and runs of
-/// whitespace become one space, the ends are trimmed, and it is cut to
-/// [maximumNameCharacters]. A name is the peer's word, so the same cleaning
+/// whitespace become one space, no character keeps more than
+/// [maximumCombiningMarks] combining marks, the ends are trimmed, and it is cut
+/// to [maximumNameCharacters]. A name is the peer's word, so the same cleaning
 /// reads what arrives. May be empty.
 String cleanLinkName(String name) {
-  final cleaned = name.replaceAll(_unprintable, ' ').trim();
+  final cleaned = _capCombiningMarks(name.replaceAll(_unprintable, ' ')).trim();
   final characters = cleaned.runes.toList();
   if (characters.length <= maximumNameCharacters) return cleaned;
   return String.fromCharCodes(characters.take(maximumNameCharacters)).trim();
+}
+
+String _capCombiningMarks(String text) {
+  final kept = StringBuffer();
+  var marks = 0;
+  for (final rune in text.runes) {
+    final character = String.fromCharCode(rune);
+    if (!_combiningMark.hasMatch(character)) {
+      marks = 0;
+    } else if (++marks > maximumCombiningMarks) {
+      continue;
+    }
+    kept.write(character);
+  }
+  return kept.toString();
 }
 
 /// Sends this end's name inside the encrypted channel under [purpose].

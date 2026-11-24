@@ -29,6 +29,15 @@ void main() {
       );
     });
 
+    test('keeps at most two combining marks after each character', () {
+      final stacked = 'Mi TV${'\u0333' * 21}${'\u030D' * 22}';
+      expect(cleanLinkName(stacked), 'Mi TV\u0333\u0333');
+      expect(
+        cleanLinkName('e\u0301\u0302\u0303 e\u0301'),
+        'e\u0301\u0302 e\u0301',
+      );
+    });
+
     test('is cut to its characters, whole', () {
       final cleaned = cleanLinkName('é' * 100);
       expect(cleaned.runes, hasLength(maximumNameCharacters));

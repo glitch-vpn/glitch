@@ -719,7 +719,9 @@ The link opens as soon as the code is read, names both ends, and only then moves
   connected, as they do any address `isLinkAddress` does not allow; the list is read for each link under
   `connectionDeadline`, and a list that fails or does not answer in time refuses too.
 - **Names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
-  cleaned on both ends (`cleanLinkName`). `platformDeviceName` is Android's device name through the
+  cleaned on both ends (`cleanLinkName`): controls and format characters become a space, a character keeps at most
+  `maximumCombiningMarks` (two) combining marks, and the name is cut to `maximumNameCharacters`, since a name
+  with stacked marks would run through the address drawn under it. `platformDeviceName` is Android's device name through the
   `io.github.glitchvpn/device` channel (the model when none is set) and the computer name elsewhere.
 - **An `IncomingDeviceLink` only fills a screen.** Any app or web page can fire the link and its author knows the
   code, so CPace is no gate against them: Send to TV or Receive from TV takes the address, port and direction
