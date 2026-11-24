@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/result.dart';
 import '../../core/ui/link_form.dart';
 import '../../data/net/device_link/link_client.dart';
+import '../../data/net/device_link/link_failure.dart';
 import '../../data/vpn/received_payload.dart';
 import 'tv_payload_opener.dart';
 
@@ -61,16 +62,19 @@ class ReceiveFromTvFlow extends ChangeNotifier {
         final payload = await readReceivedBytes(value);
         if (_left) return;
         if (payload == null) {
-          // The listener's code is spent with its one transfer, so the next
-          // try needs a new one, as for an expired code.
-          _returnToForm(const ExpiredCodeFailure());
+          _returnToForm(const UnreadablePayloadFailure());
           return;
         }
         _payload = payload;
         _phase = ReceiveFromTvPhase.arrived;
         notifyListeners();
       case Err(:final failure):
-        _returnToForm(linkFormFailureOf(failure));
+        // The link was open when it ended, so a listener that is gone is a link
+        // cut under the transfer, not a code that ran out before it.
+        _returnToForm(switch (failure) {
+          LinkCodeExpired() => const LinkCutFailure(),
+          _ => linkFormFailureOf(failure),
+        });
     }
   }
 

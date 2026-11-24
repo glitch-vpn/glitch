@@ -49,6 +49,33 @@ final class TvNotReachedFailure extends LinkFormFailure {
   LinkFormField get field => LinkFormField.address;
 }
 
+/// The payload is over what the link carries, which the TV or this device
+/// refused.
+final class PayloadTooLargeFailure extends LinkFormFailure {
+  const PayloadTooLargeFailure();
+
+  @override
+  LinkFormField get field => LinkFormField.address;
+}
+
+/// What arrived is not what a TV sends. Its listener's code is spent with its
+/// one transfer, so the next try needs a new one.
+final class UnreadablePayloadFailure extends LinkFormFailure {
+  const UnreadablePayloadFailure();
+
+  @override
+  LinkFormField get field => LinkFormField.code;
+}
+
+/// The link ended before the payload moved, with the code still good until the
+/// TV says otherwise.
+final class LinkCutFailure extends LinkFormFailure {
+  const LinkCutFailure();
+
+  @override
+  LinkFormField get field => LinkFormField.code;
+}
+
 /// What a link's failure reads as on the form.
 LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
   // The third wrong code closes the TV's listener.
@@ -57,11 +84,10 @@ LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
   ),
   LinkWrongCode() ||
   LinkCodeExpired() ||
-  LinkAttemptsExhausted() ||
-  LinkClosed() => const ExpiredCodeFailure(),
-  LinkPeerNotReached() ||
-  LinkCannotListen() ||
-  LinkPayloadTooLarge() => const TvNotReachedFailure(),
+  LinkAttemptsExhausted() => const ExpiredCodeFailure(),
+  LinkClosed() => const LinkCutFailure(),
+  LinkPayloadTooLarge() => const PayloadTooLargeFailure(),
+  LinkPeerNotReached() || LinkCannotListen() => const TvNotReachedFailure(),
 };
 
 /// An open link and the name to show for its TV: the TV's own, or its address
@@ -198,10 +224,21 @@ class LinkForm extends StatelessWidget {
               ),
               ExpiredCodeFailure() => labels.codeExpiredHint,
               TvNotReachedFailure() => labels.tvNotReached,
+              PayloadTooLargeFailure() => labels.tooLarge,
+              // PENDING COPY (B-0473): an unreadable payload and a cut link
+              // each get a string of their own once the person approves them;
+              // until then both read the expired-code hint.
+              UnreadablePayloadFailure() => labels.codeExpiredHint,
+              LinkCutFailure() => labels.codeExpiredHint,
             };
     final networkNote = switch (failure) {
       TvNotReachedFailure() => labels.sameNetwork,
-      WrongCodeFailure() || ExpiredCodeFailure() || null => null,
+      WrongCodeFailure() ||
+      ExpiredCodeFailure() ||
+      PayloadTooLargeFailure() ||
+      UnreadablePayloadFailure() ||
+      LinkCutFailure() ||
+      null => null,
     };
 
     return Column(

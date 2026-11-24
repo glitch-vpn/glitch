@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_flow.dart';
 import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
 import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -309,6 +310,22 @@ void main() {
         expect(find.text(_labels.connect), findsOneWidget);
       });
 
+      testWidgets('a payload over what the link carries says so', (
+        tester,
+      ) async {
+        final link = FakeReceivingLink();
+        await open(tester, FakeTvPayload(Ok(link)));
+        await typeAddressAndCode(tester);
+        await connect(tester);
+
+        link.deliver(const Err(LinkPayloadTooLarge()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text(_labels.tooLarge), findsOneWidget);
+        expect(find.text(_labels.tvNotReached), findsNothing);
+      });
+
       testWidgets('nothing is written before Save, Copy or Share', (
         tester,
       ) async {
@@ -433,6 +450,49 @@ void main() {
       });
     });
   }
+
+  group('the failure a link ends with', () {
+    Future<LinkFormFailure?> endedBy(
+      Result<Uint8List, LinkFailure> answer,
+    ) async {
+      final flow = ReceiveFromTvFlow(
+        open: FakeTvPayload(Ok(FakeReceivingLink(answer: answer))).opener,
+      );
+      addTearDown(flow.dispose);
+      flow.form.address.text = '192.168.1.24:41873';
+      flow.form.code.text = 'K7QM2X';
+      await flow.connect();
+      return flow.form.failure;
+    }
+
+    testWidgets('a payload over the ceiling is its own failure', (
+      tester,
+    ) async {
+      expect(
+        await endedBy(const Err(LinkPayloadTooLarge())),
+        isA<PayloadTooLargeFailure>(),
+      );
+    });
+
+    testWidgets("a payload that is not a TV's is its own failure", (
+      tester,
+    ) async {
+      expect(
+        await endedBy(Ok(Uint8List.fromList(utf8.encode('hello there')))),
+        isA<UnreadablePayloadFailure>(),
+      );
+    });
+
+    testWidgets('a link that ends under the transfer is a cut link', (
+      tester,
+    ) async {
+      expect(
+        await endedBy(const Err(LinkCodeExpired())),
+        isA<LinkCutFailure>(),
+      );
+      expect(await endedBy(const Err(LinkClosed())), isA<LinkCutFailure>());
+    });
+  });
 }
 
 extension on List<int> {
