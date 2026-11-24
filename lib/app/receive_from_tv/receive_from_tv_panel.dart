@@ -88,8 +88,9 @@ GlitchPanelContent receiveFromTvContent(
         mode: mode,
         progress: run,
         receivedFrom: flow.peerName,
-        footer: _DiscardGuard(
-          flow: flow,
+        footer: ReportDiscardGuard(
+          handedOver: flow.handedOver,
+          onClose: closeGlitchPanel,
           child: DiagnosticsResultActions(
             report: report,
             onHandedOver: flow.markHandedOver,
@@ -147,27 +148,4 @@ class _Receiving extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Takes every way out of a received report — ×, Esc, the scrim, a swipe, back —
-/// which all reach it through `maybePop`: a report neither saved nor shared asks
-/// whether to discard it first, since the TV's copy is the only other one and
-/// its code is spent.
-class _DiscardGuard extends StatelessWidget {
-  const _DiscardGuard({required this.flow, required this.child});
-
-  final ReceiveFromTvFlow flow;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: flow.handedOver,
-    onPopInvokedWithResult: (didPop, _) async {
-      if (didPop) return;
-      if (await confirmDiscardReport(context) && context.mounted) {
-        closeGlitchPanel(context);
-      }
-    },
-    child: child,
-  );
 }

@@ -194,8 +194,8 @@ GlitchPanelContent _content(
 
 /// Takes every way out of the panel — ×, Esc, the scrim, a swipe, back — which
 /// all reach it through `maybePop`. While a run is going the pop stops the run
-/// and the panel moves on to the result; on a result that was neither saved
-/// nor shared it asks whether to discard the report; otherwise the panel closes.
+/// and the panel moves on to the result; on a result the report guard decides;
+/// otherwise the panel closes.
 class _ExitGuard extends StatelessWidget {
   const _ExitGuard({required this.container, required this.child});
 
@@ -205,31 +205,22 @@ class _ExitGuard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = container.read(diagnosticsControllerProvider);
-    final canClose = switch (state) {
-      DiagnosticsSteps() => true,
-      DiagnosticsRunning() => false,
-      DiagnosticsFinished(:final handedOver) => handedOver,
-    };
-
-    Future<void> onPop(bool didPop, Object? result) async {
-      if (didPop) return;
-      switch (container.read(diagnosticsControllerProvider)) {
-        case DiagnosticsRunning():
+    return switch (state) {
+      DiagnosticsRunning() => PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
           await container.read(diagnosticsControllerProvider.notifier).stop();
-        case DiagnosticsFinished():
-          if (await confirmDiscardReport(context) && context.mounted) {
-            closeGlitchPanel(context);
-          }
-        case DiagnosticsSteps():
-          break;
-      }
-    }
-
-    return PopScope<Object?>(
-      canPop: canClose,
-      onPopInvokedWithResult: onPop,
-      child: child,
-    );
+        },
+        child: child,
+      ),
+      DiagnosticsSteps() => child,
+      DiagnosticsFinished(:final handedOver) => ReportDiscardGuard(
+        handedOver: handedOver,
+        onClose: closeGlitchPanel,
+        child: child,
+      ),
+    };
   }
 }
 
