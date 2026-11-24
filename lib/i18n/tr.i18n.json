@@ -965,5 +965,10 @@
     "noNetworkHint": "TV'yi Wi-Fi'a veya Ethernet'e bağlayın",
     "sendingTo": "$name cihazına gönderiliyor",
     "sendingToAnotherDevice": "Başka cihaza gönderiliyor"
+  },
+  "scanner": {
+    "title": "QR kodunu tara",
+    "notGlitchCode": "Glitch kodu değil",
+    "connecting": "Bağlanıyor"
   }
 }

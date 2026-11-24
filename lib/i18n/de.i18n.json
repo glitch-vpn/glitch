@@ -982,5 +982,10 @@
     "noNetworkHint": "TV mit WLAN oder Ethernet verbinden",
     "sendingTo": "Senden an $name",
     "sendingToAnotherDevice": "Senden an ein anderes Gerät"
+  },
+  "scanner": {
+    "title": "QR-Code scannen",
+    "notGlitchCode": "Kein Glitch-Code",
+    "connecting": "Verbinde"
   }
 }

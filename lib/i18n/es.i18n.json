@@ -982,5 +982,10 @@
     "noNetworkHint": "Conecta la TV a Wi-Fi o Ethernet",
     "sendingTo": "Enviando a $name",
     "sendingToAnotherDevice": "Enviando a otro dispositivo"
+  },
+  "scanner": {
+    "title": "Escanear código QR",
+    "notGlitchCode": "No es un código de Glitch",
+    "connecting": "Conectando"
   }
 }

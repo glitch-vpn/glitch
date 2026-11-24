@@ -75,6 +75,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionMove$es subscriptionMove = _Translations$subscriptionMove$es._(_root);
 	@override late final _Translations$hotspot$es hotspot = _Translations$hotspot$es._(_root);
 	@override late final _Translations$deviceLink$es deviceLink = _Translations$deviceLink$es._(_root);
+	@override late final _Translations$scanner$es scanner = _Translations$scanner$es._(_root);
 }
 
 // Path: navigation
@@ -791,6 +792,18 @@ class _Translations$deviceLink$es extends Translations$deviceLink$en {
 	@override String get noNetworkHint => 'Conecta la TV a Wi-Fi o Ethernet';
 	@override String sendingTo({required Object name}) => 'Enviando a ${name}';
 	@override String get sendingToAnotherDevice => 'Enviando a otro dispositivo';
+}
+
+// Path: scanner
+class _Translations$scanner$es extends Translations$scanner$en {
+	_Translations$scanner$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Escanear código QR';
+	@override String get notGlitchCode => 'No es un código de Glitch';
+	@override String get connecting => 'Conectando';
 }
 
 // Path: connectionInfo.address
@@ -2703,6 +2716,9 @@ extension on TranslationsEs {
 			'deviceLink.noNetworkHint' => 'Conecta la TV a Wi-Fi o Ethernet',
 			'deviceLink.sendingTo' => ({required Object name}) => 'Enviando a ${name}',
 			'deviceLink.sendingToAnotherDevice' => 'Enviando a otro dispositivo',
+			'scanner.title' => 'Escanear código QR',
+			'scanner.notGlitchCode' => 'No es un código de Glitch',
+			'scanner.connecting' => 'Conectando',
 			_ => null,
 		};
 	}

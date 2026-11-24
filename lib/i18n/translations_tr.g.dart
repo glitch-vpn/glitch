@@ -75,6 +75,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
 	@override late final _Translations$hotspot$tr hotspot = _Translations$hotspot$tr._(_root);
 	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
+	@override late final _Translations$scanner$tr scanner = _Translations$scanner$tr._(_root);
 }
 
 // Path: navigation
@@ -781,6 +782,18 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get noNetworkHint => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın';
 	@override String sendingTo({required Object name}) => '${name} cihazına gönderiliyor';
 	@override String get sendingToAnotherDevice => 'Başka cihaza gönderiliyor';
+}
+
+// Path: scanner
+class _Translations$scanner$tr extends Translations$scanner$en {
+	_Translations$scanner$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'QR kodunu tara';
+	@override String get notGlitchCode => 'Glitch kodu değil';
+	@override String get connecting => 'Bağlanıyor';
 }
 
 // Path: connectionInfo.address
@@ -2686,6 +2699,9 @@ extension on TranslationsTr {
 			'deviceLink.noNetworkHint' => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın',
 			'deviceLink.sendingTo' => ({required Object name}) => '${name} cihazına gönderiliyor',
 			'deviceLink.sendingToAnotherDevice' => 'Başka cihaza gönderiliyor',
+			'scanner.title' => 'QR kodunu tara',
+			'scanner.notGlitchCode' => 'Glitch kodu değil',
+			'scanner.connecting' => 'Bağlanıyor',
 			_ => null,
 		};
 	}

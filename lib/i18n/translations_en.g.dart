@@ -76,6 +76,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
 	late final Translations$hotspot$en hotspot = Translations$hotspot$en.internal(_root);
 	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
+	late final Translations$scanner$en scanner = Translations$scanner$en.internal(_root);
 }
 
 // Path: navigation
@@ -1433,6 +1434,24 @@ class Translations$deviceLink$en {
 
 	/// en: 'Sending to another device'
 	String get sendingToAnotherDevice => 'Sending to another device';
+}
+
+// Path: scanner
+class Translations$scanner$en {
+	Translations$scanner$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Scan QR code'
+	String get title => 'Scan QR code';
+
+	/// en: 'Not a Glitch code'
+	String get notGlitchCode => 'Not a Glitch code';
+
+	/// en: 'Connecting'
+	String get connecting => 'Connecting';
 }
 
 // Path: connectionInfo.address
@@ -4109,6 +4128,9 @@ extension on Translations {
 			'deviceLink.noNetworkHint' => 'Connect the TV to Wi-Fi or Ethernet',
 			'deviceLink.sendingTo' => ({required Object name}) => 'Sending to ${name}',
 			'deviceLink.sendingToAnotherDevice' => 'Sending to another device',
+			'scanner.title' => 'Scan QR code',
+			'scanner.notGlitchCode' => 'Not a Glitch code',
+			'scanner.connecting' => 'Connecting',
 			_ => null,
 		};
 	}

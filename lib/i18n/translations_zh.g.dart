@@ -75,6 +75,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
 	@override late final _Translations$hotspot$zh hotspot = _Translations$hotspot$zh._(_root);
 	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
+	@override late final _Translations$scanner$zh scanner = _Translations$scanner$zh._(_root);
 }
 
 // Path: navigation
@@ -781,6 +782,18 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get noNetworkHint => '将电视连接到 Wi-Fi 或以太网';
 	@override String sendingTo({required Object name}) => '正在发送到 ${name}';
 	@override String get sendingToAnotherDevice => '正在发送到其他设备';
+}
+
+// Path: scanner
+class _Translations$scanner$zh extends Translations$scanner$en {
+	_Translations$scanner$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '扫描二维码';
+	@override String get notGlitchCode => '不是 Glitch 二维码';
+	@override String get connecting => '连接中';
 }
 
 // Path: connectionInfo.address
@@ -2685,6 +2698,9 @@ extension on TranslationsZh {
 			'deviceLink.noNetworkHint' => '将电视连接到 Wi-Fi 或以太网',
 			'deviceLink.sendingTo' => ({required Object name}) => '正在发送到 ${name}',
 			'deviceLink.sendingToAnotherDevice' => '正在发送到其他设备',
+			'scanner.title' => '扫描二维码',
+			'scanner.notGlitchCode' => '不是 Glitch 二维码',
+			'scanner.connecting' => '连接中',
 			_ => null,
 		};
 	}

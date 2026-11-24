@@ -75,6 +75,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionMove$ru subscriptionMove = _Translations$subscriptionMove$ru._(_root);
 	@override late final _Translations$hotspot$ru hotspot = _Translations$hotspot$ru._(_root);
 	@override late final _Translations$deviceLink$ru deviceLink = _Translations$deviceLink$ru._(_root);
+	@override late final _Translations$scanner$ru scanner = _Translations$scanner$ru._(_root);
 }
 
 // Path: navigation
@@ -821,6 +822,18 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String get noNetworkHint => 'Подключите ТВ к Wi-Fi или Ethernet';
 	@override String sendingTo({required Object name}) => 'Отправка на ${name}';
 	@override String get sendingToAnotherDevice => 'Отправка на другое устройство';
+}
+
+// Path: scanner
+class _Translations$scanner$ru extends Translations$scanner$en {
+	_Translations$scanner$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Сканировать QR-код';
+	@override String get notGlitchCode => 'Это не код Glitch';
+	@override String get connecting => 'Подключение';
 }
 
 // Path: connectionInfo.address
@@ -2757,6 +2770,9 @@ extension on TranslationsRu {
 			'deviceLink.noNetworkHint' => 'Подключите ТВ к Wi-Fi или Ethernet',
 			'deviceLink.sendingTo' => ({required Object name}) => 'Отправка на ${name}',
 			'deviceLink.sendingToAnotherDevice' => 'Отправка на другое устройство',
+			'scanner.title' => 'Сканировать QR-код',
+			'scanner.notGlitchCode' => 'Это не код Glitch',
+			'scanner.connecting' => 'Подключение',
 			_ => null,
 		};
 	}

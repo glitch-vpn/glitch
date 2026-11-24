@@ -1036,5 +1036,10 @@
     "noNetworkHint": "Подключите ТВ к Wi-Fi или Ethernet",
     "sendingTo": "Отправка на $name",
     "sendingToAnotherDevice": "Отправка на другое устройство"
+  },
+  "scanner": {
+    "title": "Сканировать QR-код",
+    "notGlitchCode": "Это не код Glitch",
+    "connecting": "Подключение"
   }
 }

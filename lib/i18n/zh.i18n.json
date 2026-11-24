@@ -964,5 +964,10 @@
     "noNetworkHint": "将电视连接到 Wi-Fi 或以太网",
     "sendingTo": "正在发送到 $name",
     "sendingToAnotherDevice": "正在发送到其他设备"
+  },
+  "scanner": {
+    "title": "扫描二维码",
+    "notGlitchCode": "不是 Glitch 二维码",
+    "connecting": "连接中"
   }
 }
