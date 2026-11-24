@@ -15,7 +15,6 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_section.dart';
-import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../core/utils/isolated_name.dart';
 import '../../../data/data_providers.dart';
@@ -28,6 +27,7 @@ import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/send_to_tv_flow.dart';
 import 'link_entry.dart';
+import 'link_state_layout.dart';
 import 'share_server.dart' show sharedLinkOf;
 
 /// K38's Send to TV, the body of the step a level under the add stepper's
@@ -193,12 +193,9 @@ class _ChoiceOption extends StatelessWidget {
   );
 }
 
-/// K38's sent state, centred in what is left of the body as K3's empty state
-/// is.
+/// K38's sent state.
 class SendToTvSent extends StatelessWidget {
   const SendToTvSent({required this.flow, super.key});
-
-  static const _glyphSize = 32.0;
 
   final SendToTvFlow flow;
 
@@ -210,44 +207,27 @@ class SendToTvSent extends StatelessWidget {
     final labels = context.t.deviceLink;
     final muted = tokens.typography.body.copyWith(color: colors.mutedFg);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: metrics.spacing2xl,
-        horizontal: metrics.spacingMd,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: metrics.spacingSm,
+    return LinkStateLayout.glyph(
+      icon: tokens.icons.sent,
+      color: colors.accentGreenFg,
+      content: Column(
+        spacing: metrics.spacing2xs,
         children: [
-          GlyphSlot(
-            icon: tokens.icons.sent,
-            size: _glyphSize,
-            color: colors.accentGreenFg,
+          Text(
+            labels.sentTo(name: isolatedName(flow.peerName)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: tokens.typography.title.copyWith(color: colors.fg),
           ),
-          Column(
-            spacing: metrics.spacing2xs,
-            children: [
-              Text(
-                labels.sentTo(name: isolatedName(flow.peerName)),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: tokens.typography.title.copyWith(color: colors.fg),
-              ),
-              Text(
-                flow.sentName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: muted,
-                textAlign: TextAlign.center,
-              ),
-              Text(
-                labels.pressAddOnTv,
-                style: muted,
-                textAlign: TextAlign.center,
-              ),
-            ],
+          Text(
+            flow.sentName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: muted,
+            textAlign: TextAlign.center,
           ),
+          Text(labels.pressAddOnTv, style: muted, textAlign: TextAlign.center),
         ],
       ),
     );

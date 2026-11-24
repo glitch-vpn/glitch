@@ -18,6 +18,7 @@ import '../../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../../features/diagnostics/presentation/diagnostics_result.dart';
 import '../../features/home/application/qr_scanner.dart';
 import '../../features/home/presentation/link_entry.dart';
+import '../../features/home/presentation/link_state_layout.dart';
 import '../../i18n/translations.g.dart';
 import 'receive_from_tv_flow.dart';
 import 'receiving_link_opener.dart';
@@ -119,8 +120,7 @@ GlitchPanelContent receiveFromTvContent(
   };
 }
 
-/// K38's receiving state, centred in what is left of the body as K3's empty
-/// state is: the loader and who is sending.
+/// K38's receiving state: the loader and who is sending.
 class _Receiving extends StatelessWidget {
   const _Receiving({required this.peerName});
 
@@ -129,28 +129,17 @@ class _Receiving extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final metrics = tokens.metrics;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: metrics.spacing2xl,
-        horizontal: metrics.spacingMd,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: metrics.spacingSm,
-        children: [
-          const GlitchButtonLoader(),
-          Text(
-            context.t.deviceLink.receivingFrom(name: isolatedName(peerName)),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: tokens.typography.body.copyWith(
-              color: tokens.colors.strongMuted,
-            ),
-          ),
-        ],
+    return LinkStateLayout(
+      leading: const GlitchButtonLoader(),
+      content: Text(
+        context.t.deviceLink.receivingFrom(name: isolatedName(peerName)),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: tokens.typography.body.copyWith(
+          color: tokens.colors.strongMuted,
+        ),
       ),
     );
   }

@@ -11,12 +11,12 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_camera_view.dart';
-import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../data/net/device_link/link_client.dart';
 import '../../../data/net/device_link/link_direction.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/link_scan_flow.dart';
+import 'link_state_layout.dart';
 import 'scanner_preview.dart';
 
 /// How K38's Send to TV and Receive from TV take the TV's code: on the phone
@@ -149,12 +149,9 @@ class _LinkCameraState extends State<_LinkCamera> {
   }
 }
 
-/// AM27 and AM28: what happened in the camera's place, as K3's empty state is
-/// laid out.
+/// AM27 and AM28: what happened in the camera's place.
 class _LinkScanFailure extends StatelessWidget {
   const _LinkScanFailure({required this.failure});
-
-  static const _glyphSize = 32.0;
 
   final LinkScanFailure failure;
 
@@ -177,37 +174,28 @@ class _LinkScanFailure extends StatelessWidget {
       ),
     };
 
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: metrics.spacing2xl,
-        horizontal: metrics.spacingMd,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: metrics.spacingSm,
-        children: [
-          GlyphSlot(icon: icon, size: _glyphSize, color: colors.mutedFg),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: EmptyState.textWidth * metrics.scale,
+    return LinkStateLayout.glyph(
+      icon: icon,
+      color: colors.mutedFg,
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: EmptyState.textWidth * metrics.scale,
+        ),
+        child: Column(
+          spacing: metrics.spacing2xs,
+          children: [
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: tokens.typography.title.copyWith(color: colors.fg),
             ),
-            child: Column(
-              spacing: metrics.spacing2xs,
-              children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: tokens.typography.title.copyWith(color: colors.fg),
-                ),
-                Text(
-                  hint,
-                  textAlign: TextAlign.center,
-                  style: tokens.typography.body.copyWith(color: colors.mutedFg),
-                ),
-              ],
+            Text(
+              hint,
+              textAlign: TextAlign.center,
+              style: tokens.typography.body.copyWith(color: colors.mutedFg),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
