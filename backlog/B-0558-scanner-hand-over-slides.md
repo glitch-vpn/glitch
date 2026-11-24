@@ -28,3 +28,10 @@ import). One mechanism across three destinations, not cheap.
 
 Also from that review, for the design: after a scan, a link the TV cut reads «TV not reached / Same
 network on both devices», though the TV was reached.
+
+## Decided, 2026-11-24 (the person)
+
+Kept as it is: the slide looks fine, and the swap would rework three destinations for no gain. The
+security review's probes found nothing left open by the slide. The pages are to draw the slide when the
+design next passes there.
+

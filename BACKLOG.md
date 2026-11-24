@@ -7,6 +7,16 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
+  - [B-0562](backlog/B-0562-tv-subscription-details-no-focus.md) `app-ui` After adding a subscription on the TV, its details screen has no focus
+  - [B-0563](backlog/B-0563-tv-country-group-first-row-ring-clipped.md) `app-ui` The first server of a country group on the TV has its focus ring cut
+  - [B-0564](backlog/B-0564-tv-last-server-under-fade.md) `app-ui` The last server in the TV's list sits under the bottom fade when focused
+  - [B-0565](backlog/B-0565-tv-server-list-cut-when-unfocused.md) `app-ui` The TV's server list looks cut on the right when the focus leaves it
+  - [B-0566](backlog/B-0566-tv-home-server-name-no-marquee.md) `app-ui` A long server name under Connect on the TV does not scroll
+  - [B-0567](backlog/B-0567-tv-subscription-list-slow.md) `app-ui` Moving through a subscription of 18 servers on the TV is slow
+  - [B-0568](backlog/B-0568-tv-inspector-empty.md) `app-ui` The Routing Inspector shows nothing on the TV
+  - [B-0569](backlog/B-0569-tv-menu-border-over-focus-ring.md) `app-ui` A subscription's options menu on the TV draws its border over the focus ring
+  - [B-0570](backlog/B-0570-tv-pill-focus-trail.md) `app-ui` Fast focus moves in the TV's pill leave a trail
+  - [B-0571](backlog/B-0571-system-camera-opens-browser.md) `platform` The phone's own camera opens the TV's QR in the browser, not in the app
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
@@ -74,7 +84,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard
 - [B-0560](backlog/B-0560-swapped-body-loses-focus.md) `app-ui` A body swapped inside an open container gets no initial focus
-- [B-0558](backlog/B-0558-scanner-hand-over-slides.md) `app-ui` `design` The scanner hands over by sliding one sheet out and the next in, where the pages crossfade
 - [B-0557](backlog/B-0557-build-runner-stalls-in-main-checkout.md) `repo` build_runner stalls in the main checkout, and every doc passes it a flag it ignores
 - [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Three edges of a device link from outside: a busy add stepper, a slow sheet, the code's dash
 - [B-0554](backlog/B-0554-record-preview-ip-mark-gap.md) `app-ui` K31's preview draws the redaction mark `<ip>` with a gap
@@ -151,6 +160,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0558](backlog/B-0558-scanner-hand-over-slides.md) `app-ui` The scanner hands over by sliding one sheet out and the next in, where the pages crossfade
 - [B-0553](backlog/B-0553-tv-countdown-jumps-while-peer-served.md) `app-ui` `design` While a proven peer is served, the TV's countdown jumps back to 2:00
 - [B-0552](backlog/B-0552-tv-link-titles-cut-in-russian.md) `app-ui` `copy` `design` The TV's device-link titles are cut in Russian at 1280×720
 - [B-0551](backlog/B-0551-tv-without-lan-reads-connection-closed.md) `app-ui` `design` `copy` A TV with no network address reads «Connection closed» on the device link
