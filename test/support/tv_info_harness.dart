@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -71,6 +72,7 @@ Future<FakeVpnService> pumpTvInfo(
   ThemeVariant variant = ThemeVariant.dark,
   LogLevelChoice level = LogLevelChoice.info,
   ValueChanged<ShellDestination>? chosen,
+  List<Override> extraOverrides = const [],
 }) async {
   final vpn = FakeVpnService();
   await vpn.setLogLevel(level);
@@ -96,6 +98,7 @@ Future<FakeVpnService> pumpTvInfo(
       connectionInfoProvider(
         ConnectionSelection.none,
       ).overrideWithValue(tvConnectionInfo),
+      ...extraOverrides,
     ],
   );
   return vpn;
@@ -131,8 +134,14 @@ Future<FakeVpnService> pumpTvInspector(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   ValueChanged<ShellDestination>? chosen,
+  List<Override> extraOverrides = const [],
 }) async {
-  final vpn = await pumpTvInfo(tester, variant: variant, chosen: chosen);
+  final vpn = await pumpTvInfo(
+    tester,
+    variant: variant,
+    chosen: chosen,
+    extraOverrides: extraOverrides,
+  );
   await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
   await pressKeys(tester, [LogicalKeyboardKey.select]);
   tvConnections.forEach(vpn.emitConnection);

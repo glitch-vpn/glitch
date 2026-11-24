@@ -51,7 +51,8 @@ void main() {
         '(${perFrame ?? 'no'} repeats per frame)', (tester) async {
       await underAndroid(() async {
         await _openResult(tester);
-        await pressKeys(tester, [_down]);
+        // The result opens on Send in the band; the first ↓ enters the servers.
+        await pressKeys(tester, [_down, _down]);
         await settleTv(tester);
         expect(_onServer(focusedSpot()), isTrue, reason: '${focusedSpot()}');
 

@@ -237,7 +237,7 @@ components and the containers, and this file does not repeat them.
   owns one `AddConfigFlow` for the whole walk, built as the phone's is (the routing handler, the reader
   `pastedLinkReaderProvider`), and registers it in `openAddConfigProvider`. TV18 lists Receive from phone or computer, Import from file and Type a
   link. Receive from phone or computer is TV19, `TvLinkScreen`
-  (`core/ui/tv_link_screen.dart`, which the sending part reuses): the listener opens on entry and closes on every
+  (`core/ui/tv_link_screen.dart`, which the sending screens reuse): the listener opens on entry and closes on every
   way out, the strip and Back and the app going to the background included (TV22 is what the person finds on return).
   An arrival leaves the code at once, is read by `AddConfigFlow.load` (blank text and text that does not read close
   the code with `configImport.malformedLink`, a crypt link with `addConfig.cryptUnsupported`), and goes to TV21 only
@@ -996,11 +996,25 @@ fake run (`test/support/fake_diagnostics_run.dart`).
 On the television (TV37, TV38, TV28) `pushTvDiagnostics` lays the same three steps in a `TvScreen` under
 Settings, one screen per controller state. The shared steps stay blind to the shell: the TV screen hands them its `TvRemoteControls` (provider rows, the check addresses' head, fields and buttons, Run)
 and a `rowBuilder` (the result's rows), Stop sits in the band and holds the D-pad,
-and a pop during the run stops it and shows the result. The result has no Send until the device link exists.
+and a pop during the run stops it and shows the result. The result's Send (primary, in focus, in the band) sends the
+report's own file to a phone or computer: see *Sending from the television*.
 Share writes the report itself into `<temporary directory>/diagnostics/` and shares the path, since
 `share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share
 and once at app start (`clearSharedReports`, called in `main`), not when the sheet returns: the target may
 read the file later.
+
+### Sending from the television
+
+Send on the diagnostics result (TV28), Logs (TV32) and the Routing Inspector (TV36) calls `pushTvLinkSend`
+(`core/ui/tv_link_send.dart`), which opens `TvLinkScreen` in the sending direction (TV29, TV33): the same
+screen as TV19, given a `LinkPayload` card, an `extra` row and a `deliveredLine`. The listener comes from
+`linkSenderOpenerProvider` (`core/ui/link_sender.dart`; a test overrides it with `FakeLinkSender`), which
+hands `LinkListener.send` an `outgoing` callback. That callback runs only when a peer that proved the code
+asks, and writes what the phone's own Save or Share writes: the report's `bytes`, or `textToShare` of the
+logs and of the Inspector, with «Hide app names» as the row has it at that moment (off each time the screen
+opens; OK on the row toggles it and the code stays). A peer that took it ends the screen in TV30 (`Delivered`:
+«Sent to» the isolated name, the ring on the way back); the way back, Back and the app going to the
+background close the listener, and Back to the result asks no discard dialog.
 
 ### Its tests
 

@@ -1,0 +1,218 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch_vpn/core/utils/isolated_name.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/core/ui/link_sender.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
+
+import '../../../support/fake_link_sender.dart';
+import '../../../support/fake_vpn_service.dart';
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
+import '../../../support/tv_info_harness.dart';
+
+// Send on Logs (TV32): TV33, the listening screen in the sending direction
+// with «Hide app names», and TV30 once a phone or computer has the lines.
+
+final _t = AppLocale.en.translations;
+
+const _select = LogicalKeyboardKey.select;
+const _right = LogicalKeyboardKey.arrowRight;
+const _up = LogicalKeyboardKey.arrowUp;
+const _back = 'tv screen back';
+
+Future<(FakeLinkSender, FakeVpnService)> _openTv33(WidgetTester tester) async {
+  final sender = FakeLinkSender();
+  final vpn = await pumpTvInfo(
+    tester,
+    extraOverrides: [linkSenderOpenerProvider.overrideWithValue(sender.opener)],
+  );
+  vpn.emitLog(
+    VpnLog(
+      at: DateTime(2026, 11, 11, 12, 48),
+      level: VpnLogLevel.info,
+      component: 'proxy',
+      message: 'match ProcessName(chrome.exe) using proxy',
+    ),
+  );
+  await pressKeys(tester, [_select]);
+  // The level holds the D-pad; the way up, then → to Send.
+  await pressKeys(tester, [_up, _right, _select]);
+  await pumpFrames(tester);
+  return (sender, vpn);
+}
+
+String _text(List<int> bytes) => utf8.decode(bytes);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('Send opens the listening screen in the sending direction', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester);
+
+      expect(sender.opened, hasLength(1));
+      expect(find.text(_t.deviceLink.sendToPhone), findsOneWidget);
+      expect(find.text(_t.deviceLink.chooseReceiveFromTv), findsOneWidget);
+      expect(find.text(_t.logs.title), findsWidgets);
+      expect(find.text(_t.shareSheet.hideAppNames), findsOneWidget);
+      expect(find.text('K7Q-M2X'), findsOneWidget);
+      final code = tester.widget<GlitchQrCode>(find.byType(GlitchQrCode));
+      expect(
+        code.data,
+        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X',
+      );
+      expect(focusedSpot(), _t.shareSheet.hideAppNames);
+      expect(sender.asked, 0);
+    });
+  });
+
+  testWidgets('nothing is written before a proven peer asks', (tester) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester);
+
+      await pressKeys(tester, [_select, _select]);
+      await pumpFrames(tester);
+
+      expect(sender.asked, 0);
+
+      final sent = await sender.peerAsks('Pixel 8');
+
+      expect(sender.asked, 1);
+      expect(_text(sent), contains('chrome.exe'));
+    });
+  });
+
+  testWidgets('«Hide app names» changes what is sent and not the code', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester);
+      String qr() =>
+          tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data;
+      bool toggled() =>
+          tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value;
+      final code = qr();
+
+      expect(toggled(), isFalse);
+      await pressKeys(tester, [_select]);
+
+      expect(toggled(), isTrue);
+      expect(qr(), code);
+      expect(sender.opened, hasLength(1));
+      final hidden = _text(await sender.peerAsks('Pixel 8'));
+      expect(hidden, isNot(contains('chrome.exe')));
+      expect(hidden, contains('<app>'));
+
+      await pressKeys(tester, [_select]);
+      final shown = _text(await sender.peerAsks('Pixel 8'));
+
+      expect(shown, contains('chrome.exe'));
+    });
+  });
+
+  testWidgets('TV30 follows a send and names the device that took it', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester);
+
+      sender.latest.peerArrives('Pixel 8');
+      await pumpFrames(tester);
+      expect(
+        find.text(_t.deviceLink.to(name: isolatedName('Pixel 8'))),
+        findsOneWidget,
+      );
+
+      sender.peerTook('Pixel 8');
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_t.deviceLink.sentTo(name: isolatedName('Pixel 8'))),
+        findsOneWidget,
+      );
+      expect(find.byType(GlitchQrCode), findsNothing);
+      expect(sender.latest.closed, isTrue);
+      expect(focusedSpot(), _back);
+
+      await pressKeys(tester, [_select]);
+
+      expect(find.textContaining('Sent to'), findsNothing);
+      expect(find.text(_t.logs.level), findsOneWidget);
+    });
+  });
+
+  testWidgets('a code that closed offers a new one, with the same switch', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final (sender, _) = await _openTv33(tester);
+
+      sender.failWith(const LinkCodeExpired());
+      await pumpFrames(tester);
+
+      expect(find.text(_t.deviceLink.codeExpired), findsOneWidget);
+      await pressKeys(tester, [_select]);
+      await pumpFrames(tester);
+
+      expect(sender.opened, hasLength(2));
+      expect(find.text('P3R-9TV'), findsOneWidget);
+    });
+  });
+
+  group('the listener closes on every way out', () {
+    testWidgets('Back', (tester) async {
+      await underAndroid(() async {
+        final (sender, _) = await _openTv33(tester);
+
+        await pressBack(tester);
+
+        expect(sender.latest.closed, isTrue);
+        expect(find.text(_t.logs.level), findsOneWidget);
+      });
+    });
+
+    testWidgets("the strip's way back", (tester) async {
+      await underAndroid(() async {
+        final (sender, _) = await _openTv33(tester);
+
+        await pressKeys(tester, [_up, _select]);
+
+        expect(sender.latest.closed, isTrue);
+        expect(find.text(_t.logs.level), findsOneWidget);
+      });
+    });
+
+    testWidgets('the app going to the background', (tester) async {
+      await underAndroid(() async {
+        final (sender, _) = await _openTv33(tester);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        expect(sender.latest.closed, isTrue);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await pumpFrames(tester);
+
+        expect(find.text(_t.deviceLink.closed), findsOneWidget);
+        expect(find.byType(GlitchQrCode), findsNothing);
+      });
+    });
+  });
+}

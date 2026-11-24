@@ -2,12 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_link_screen.dart' show LinkPayload;
+import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
@@ -41,6 +45,23 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
     super.dispose();
   }
 
+  /// The rows on screen, as Share writes them, to a phone or computer (TV33).
+  void _send(BuildContext context, LogsController controller) {
+    final count = ref.read(logsControllerProvider).visible.length;
+    unawaited(
+      pushTvTextSend(
+        context,
+        backLabel: context.t.logs.title,
+        payload: LinkPayload(
+          icon: context.tokens.icons.logs,
+          name: context.t.logs.title,
+          facts: context.t.deviceLink.records(n: count),
+        ),
+        textFor: controller.textToShare,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -55,6 +76,9 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
       backLabel: context.t.navigation.info,
       title: context.t.logs.title,
       main: false,
+      actions: [
+        tvSendAction(context, onSelect: () => _send(context, controller)),
+      ],
       child: TvFocusRoom.fading(
         child: Padding(
           padding: EdgeInsets.all(TvLayout.focusRoom * metrics.scale),

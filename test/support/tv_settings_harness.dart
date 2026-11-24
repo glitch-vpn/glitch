@@ -154,6 +154,7 @@ Future<void> pumpTvDiagnostics(
   ThemeVariant variant = ThemeVariant.dark,
   DiagnosticsProgress Function(ProviderWithServers provider)? fakeRun,
   void Function(FakeDiagnosticsRun run)? onStarted,
+  List<Override> extraOverrides = const [],
 }) async {
   await pumpTvSettings(
     tester,
@@ -166,6 +167,7 @@ Future<void> pumpTvDiagnostics(
             (provider) => sampleRun(count: provider.servers.length, checked: 0),
         onStarted: onStarted,
       ),
+      ...extraOverrides,
     ],
   );
   await pressKeys(tester, [

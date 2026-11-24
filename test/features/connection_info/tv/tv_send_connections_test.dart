@@ -1,0 +1,113 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/core/ui/link_sender.dart';
+import 'package:glitch_vpn/core/utils/isolated_name.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../../support/fake_link_sender.dart';
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
+import '../../../support/tv_info_harness.dart';
+
+// Send on the Routing Inspector (TV36): the listening screen in the sending
+// direction with «Hide app names», sent through the same writer the phone's
+// Share uses.
+
+final _t = AppLocale.en.translations;
+
+const _select = LogicalKeyboardKey.select;
+const _up = LogicalKeyboardKey.arrowUp;
+const _right = LogicalKeyboardKey.arrowRight;
+
+Future<FakeLinkSender> _openTv36Send(WidgetTester tester) async {
+  final sender = FakeLinkSender();
+  await pumpTvInspector(
+    tester,
+    extraOverrides: [linkSenderOpenerProvider.overrideWithValue(sender.opener)],
+  );
+  await pressKeys(tester, [_up, _right, _select]);
+  await pumpFrames(tester);
+  return sender;
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('Send opens the listening screen with «Hide app names»', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = await _openTv36Send(tester);
+
+      expect(sender.opened, hasLength(1));
+      expect(find.text(_t.deviceLink.sendToPhone), findsOneWidget);
+      expect(find.text(_t.inspector.connections), findsOneWidget);
+      expect(find.text(_t.inspector.connectionCount(n: 10)), findsOneWidget);
+      expect(find.text(_t.shareSheet.hideAppNames), findsOneWidget);
+      expect(focusedSpot(), _t.shareSheet.hideAppNames);
+      expect(
+        tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data,
+        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X',
+      );
+      expect(sender.asked, 0);
+    });
+  });
+
+  testWidgets('a proven peer is sent the connections, the switch as set', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = await _openTv36Send(tester);
+
+      await pressKeys(tester, [_select]);
+      final sent = utf8.decode(await sender.peerAsks('Pixel 8'));
+
+      expect(sender.asked, 1);
+      expect(sent, contains('api.telegram.org'));
+    });
+  });
+
+  testWidgets('TV30 names the device, and Back leaves the listener closed', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = await _openTv36Send(tester);
+
+      sender.peerTook('Pixel 8');
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_t.deviceLink.sentTo(name: isolatedName('Pixel 8'))),
+        findsOneWidget,
+      );
+
+      await pressBack(tester);
+
+      expect(sender.latest.closed, isTrue);
+      expect(find.byType(GlitchQrCode), findsNothing);
+      expect(find.text(_t.inspector.title), findsWidgets);
+    });
+  });
+
+  testWidgets('the app going to the background closes the listener', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = await _openTv36Send(tester);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+
+      expect(sender.latest.closed, isTrue);
+    });
+  });
+}

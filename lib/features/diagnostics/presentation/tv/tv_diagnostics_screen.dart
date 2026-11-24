@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,11 +14,14 @@ import '../../../../core/theme/glitch_metrics.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_link_screen.dart' show LinkPayload;
+import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/vpn/diagnostics.dart';
+import '../../../../data/vpn/diagnostics_report.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/diagnostics_controller.dart';
 import '../diagnostics_panel.dart' show DiagnosticsStepBars;
@@ -132,8 +137,9 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
           ),
         ),
       ),
-      DiagnosticsFinished(:final progress) => _result(
+      DiagnosticsFinished(:final progress, :final report) => _result(
         progress,
+        report,
         t,
         metrics,
         fade,
@@ -142,8 +148,32 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     };
   }
 
+  /// TV29: the report's own file, as Save writes it, to a phone or computer.
+  void _send(
+    BuildContext context,
+    DiagnosticsReport report,
+    DiagnosticsProgress progress,
+  ) {
+    final t = context.t;
+    final answering = progress.servers.whereType<ServerAnswered>().length;
+    final checked = progress.servers.where((check) => check.hasOutcome).length;
+    unawaited(
+      pushTvLinkSend(
+        context,
+        backLabel: t.diagnostics.title,
+        payload: LinkPayload(
+          icon: context.tokens.icons.supportAgent,
+          name: t.diagnostics.reportTitle,
+          facts: t.diagnostics.answering(n: checked, answering: answering),
+        ),
+        write: ({required hideAppNames}) => report.bytes,
+      ),
+    );
+  }
+
   Widget _result(
     DiagnosticsProgress progress,
+    DiagnosticsReport report,
     Translations t,
     GlitchMetrics metrics,
     double fade,
@@ -160,6 +190,13 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
       main: false,
       backLabel: t.navigation.settings,
       title: t.diagnostics.title,
+      actions: [
+        tvSendAction(
+          context,
+          primary: true,
+          onSelect: () => _send(context, report, progress),
+        ),
+      ],
       child: TvFocusRoom.fading(
         child: Padding(
           padding: EdgeInsets.all(reach),
