@@ -18,6 +18,7 @@ import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/db/app_database.dart' show RoutingRule;
@@ -86,7 +87,7 @@ class _TvSplitTunnelingScreenState
   final _hideNode = FocusNode();
   final _bypassNode = FocusNode();
   final _throughNode = FocusNode();
-  final _firstAppNode = FocusNode();
+  final _walk = TvLazyWalk();
   final _backNode = FocusNode();
   final _scroll = ScrollController();
 
@@ -115,9 +116,10 @@ class _TvSplitTunnelingScreenState
 
   @override
   void dispose() {
-    for (final node in [..._lead, _firstAppNode, _backNode]) {
+    for (final node in [..._lead, _backNode]) {
       node.dispose();
     }
+    _walk.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -131,7 +133,7 @@ class _TvSplitTunnelingScreenState
     if (direction == TvDirection.down && focus == _throughNode) {
       return KeyEventResult.handled;
     }
-    if (direction == TvDirection.up && focus == _firstAppNode) {
+    if (direction == TvDirection.up && _walk.isOnFirstRow) {
       _backNode.requestFocus();
       return KeyEventResult.handled;
     }
@@ -139,10 +141,8 @@ class _TvSplitTunnelingScreenState
       return KeyEventResult.ignored;
     }
     final inLead = focus != null && _lead.contains(focus);
-    if (direction == TvDirection.right &&
-        inLead &&
-        _firstAppNode.context != null) {
-      _firstAppNode.requestFocus();
+    if (direction == TvDirection.right && inLead) {
+      _walk.enter();
     } else if (direction == TvDirection.left && !inLead) {
       _leadReturn.requestFocus();
     }
@@ -155,9 +155,7 @@ class _TvSplitTunnelingScreenState
     if (_openedOnList) return;
     _openedOnList = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_keyPressed && _firstAppNode.context != null) {
-        _firstAppNode.requestFocus();
-      }
+      if (mounted && !_keyPressed) _walk.enter();
     });
   }
 
@@ -290,23 +288,26 @@ class _TvSplitTunnelingScreenState
           children: [
             SizedBox(width: TvLayout.leadWidth * scale, child: lead),
             Expanded(
-              child: TvFocusRoom.fading(
-                scroll: _scroll,
-                child: CustomScrollView(
-                  controller: _scroll,
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.all(reach).copyWith(
-                        bottom: reach + TvLayout.moreBelowFade * scale,
+              child: TvLazyAnchor(
+                walk: _walk,
+                child: TvFocusRoom.fading(
+                  scroll: _scroll,
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.all(reach).copyWith(
+                          bottom: reach + TvLayout.moreBelowFade * scale,
+                        ),
+                        sliver: SliverMainAxisGroup(
+                          slivers: [
+                            GlitchSectionTitleSliver(labels.chooseApps),
+                            rows,
+                          ],
+                        ),
                       ),
-                      sliver: SliverMainAxisGroup(
-                        slivers: [
-                          GlitchSectionTitleSliver(labels.chooseApps),
-                          rows,
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -329,7 +330,7 @@ class _TvSplitTunnelingScreenState
       );
     }
     _openOnList();
-    _firstAppNode.debugLabel = rows.first.app.label;
+    _walk.update([for (final row in rows) row.app.value]);
     final scale = context.tokens.metrics.scale;
     final radius = context.tokens.metrics.roundCard;
 
@@ -337,13 +338,13 @@ class _TvSplitTunnelingScreenState
       itemCount: rows.length,
       itemBuilder: (context, index) {
         final row = rows[index];
-        return TvFocusBox(
-          key: ValueKey(row.app.value),
+        return TvLazyRow(
+          walk: _walk,
+          itemKey: row.app.value,
           label: row.app.label,
           radius: radius,
           // The scroll view reaches the ring's room below the fade's box.
           clearBelow: (TvLayout.moreBelowFade + TvLayout.focusRoom) * scale,
-          focusNode: index == 0 ? _firstAppNode : null,
           onSelect: () => _toggle(row.app.value, groupRules),
           builder:
               (context, focused) => ClipRRect(

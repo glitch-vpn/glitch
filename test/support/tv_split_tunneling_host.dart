@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart' show RoutingRule;
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
@@ -232,8 +233,10 @@ Future<LiveRuleRepository> openTvSplitTunneling(
   bool sessionUp = false,
   Future<Result<void, ConnectFailure>> Function()? reconnect,
   FakeInstalledApps? installedApps,
+  List<RoutingRule>? rules,
 }) async {
   final repository = LiveRuleRepository(inMemoryStore());
+  if (rules != null) repository.rules = rules;
   await pumpTvSettings(
     tester,
     variant: variant,
