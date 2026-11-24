@@ -1,5 +1,5 @@
-// Cross-platform app — Android TV frames, the device link (K34): adding a config without a keyboard (TV18–TV22)
-// and sending the diagnostics report or the logs to the user's phone or computer (TV29, TV30, TV33). Built from
+// Cross-platform app — Android TV frames, the device link (K34): adding a config without a keyboard (TV18–TV22,
+// TV69) and sending the diagnostics report or the logs to the user's phone or computer (TV29, TV30, TV33, TV70). Built from
 // kit-tv.jsx. Every screen's band names the page Back returns to (K32, TvBack).
 
 // TV18 the ways to add, opened by the shelf's + or the empty Home; the D-pad on the first.
@@ -54,13 +54,33 @@ XP.screens.TV22 = () => (
   </TvScreen>
 );
 
+// TV69 the TV has no network address, so the code could not open: TV22's card with its own glyph and words, in the
+// place of the QR; a new code holds the focus and tries again.
+XP.screens.TV69 = () => (
+  <TvScreen back="Add configuration" title="Receive from phone or computer">
+    <TvLinkText lines={TV_SEND_TO_TV} />
+    <TvLinkClosed {...TV_NO_NETWORK} />
+  </TvScreen>
+);
+
 const TV_RECEIVE_FROM_TV = ['In Glitch VPN on a computer, choose Receive from TV and enter the address and code', 'Same network on both devices'];
 
 // TV29 the diagnostics report leaves for another device: what goes, and the code; the way up holds the focus.
 XP.screens.TV29 = () => (
   <TvScreen back="Diagnostics" backFocus title="Send to phone or computer">
-    <TvLinkText what={<TvPayload icon="support_agent" name="Diagnostics report" facts="Glitch VPN, 28 of 30 servers answering" />} lines={TV_RECEIVE_FROM_TV} />
+    <TvLinkText what={TV_REPORT_PAYLOAD} lines={TV_RECEIVE_FROM_TV} />
     <TvLinkCode />
+  </TvScreen>
+);
+
+const TV_REPORT_PAYLOAD = <TvPayload icon="support_agent" name="Diagnostics report" facts="Glitch VPN, 28 of 30 servers answering" />;
+
+// TV70 the TV has no network address when Send is pressed: the same card as TV69 in the QR's place, what goes stays
+// at the left; New code holds the focus. The same on the logs' and the connections' sending screen (TV33, TV36).
+XP.screens.TV70 = () => (
+  <TvScreen back="Diagnostics" title="Send to phone or computer">
+    <TvLinkText what={TV_REPORT_PAYLOAD} lines={TV_RECEIVE_FROM_TV} />
+    <TvLinkClosed {...TV_NO_NETWORK} />
   </TvScreen>
 );
 

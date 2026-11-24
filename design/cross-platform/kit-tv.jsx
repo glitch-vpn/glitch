@@ -1179,13 +1179,22 @@ function TvLinkCode({ left = '1:42', link = TV_LINK }) {
   );
 }
 
-// The code once it has closed — the time ran out, or three wrong codes were tried: no QR, the glyph and the reason
-// in its place, and one button for a new code, which holds the focus.
-function TvLinkClosed({ reason = 'Code expired' }) {
+// The code once it has closed, or when it could not open: no QR, the glyph and the reason in its place, and one
+// button for a new code, which holds the focus. Closed — the time ran out, or three wrong codes were tried
+// (`timer_off`, «Code expired»). Could not open — the TV has no address on its Wi-Fi or Ethernet, so there is nothing
+// to listen on (B-0551; `TV_NO_NETWORK`): the reason names the one thing the person can fix, and `hint` says how, in
+// body muted-fg 4 under it. New code tries again; nothing listens until it is pressed (K34: the listener opens only on
+// the person's action).
+const TV_NO_NETWORK = { glyph: 'wifi_off', reason: 'No network connection', hint: 'Connect the TV to Wi-Fi or Ethernet' };
+
+function TvLinkClosed({ glyph = 'timer_off', reason = 'Code expired', hint = null }) {
   return (
-    <div style={{ width: 232, height: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, borderRadius: 12, background: 'var(--surface)' }}>
-      <Icon name="timer_off" size={32} color="var(--muted-fg)" />
-      <span style={{ ...T.body, color: 'var(--strong-muted)', textAlign: 'center' }}>{reason}</span>
+    <div style={{ width: 232, height: 300, flexShrink: 0, boxSizing: 'border-box', padding: '0 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, borderRadius: 12, background: 'var(--surface)' }}>
+      <Icon name={glyph} size={32} color="var(--muted-fg)" />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
+        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason}</span>
+        {hint && <span style={{ ...T.body, color: 'var(--muted-fg)', textWrap: 'balance' }}>{hint}</span>}
+      </div>
       <div style={{ marginTop: 12 }}>
         <BtnSecondary label="New code" icon="reset" state="focus" />
       </div>
@@ -1352,6 +1361,7 @@ XP.specs.K34 = () => (
         rows={[
           tvLinkCell('код · ждёт', <TvLinkCode />, 280),
           tvLinkCell('код · закрыт', <TvLinkClosed />, 280),
+          tvLinkCell('код · нет сети', <TvLinkClosed {...TV_NO_NETWORK} />, 280),
           tvLinkCell('что уходит', <div style={{ width: 300 }}><TvPayload icon="support_agent" name="Diagnostics report" facts="28 of 30 servers answering" /></div>, 330),
           { label: 'способы добавить', cells: [<TvZoom width={420}><div style={{ padding: 8 }}><TvAddWays focus="phone" /></div></TvZoom>] },
         ]}
@@ -1366,6 +1376,7 @@ XP.specs.K34 = () => (
             'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone or computer», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector (кнопка «Send», экран «Send to phone or computer»).',
             'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона, в 8 под ним — «Scan with your phone\'s camera» (body strong-muted), ниже адрес и код из 6 знаков для компьютера, который их наберёт. Шаг компьютера — строка экрана слева: «In Glitch VPN on a computer, choose Send to TV and enter the address and code» на приёме (TV19, TV22), «…choose Receive from TV and enter the address and code» на отправке (TV29, TV33), под ней «Same network on both devices». Ниже кода — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
             'Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код — новые порт и код.',
+            'Нет сети (B-0551; TV69 на приёме, TV70 на отправке — так же на экранах отправки логов и соединений, TV33, TV36): у TV нет адреса на Wi-Fi или Ethernet, слушать не на чем. Та же карточка, что у погасшего кода, на месте QR: wifi_off, «No network connection» и в 4 под ней, body muted-fg, что сделать — «Connect the TV to Wi-Fi or Ethernet»; «New code» в фокусе пробует снова. Было: сразу «Connection closed», и человек не узнавал единственное, что может исправить. Глиф wifi_off — нового вектора ещё нет в шрифте (на странице — запасной Material Symbols, data-missing). Отвергнуто: lan — он уже значит «TV not reached» на телефоне (AM28), две причины под одним знаком; public_off — читается «нет интернета», а связи нужна только локальная сеть; слушать самому, когда сеть вернётся, — слушатель открывается только по действию человека (ниже, безопасность); подсказка без причины или причина без подсказки — причина говорит, что не так, подсказка — что сделать, и на TV человек не всегда знает, где это.',
           ],
         },
         {
@@ -1927,6 +1938,7 @@ Object.assign(window, {
   TV_SCAN_WITH_PHONE,
   TvLinkCode,
   TvLinkClosed,
+  TV_NO_NETWORK,
   TvLinkText,
   TvPayload,
   TvAddWays,
