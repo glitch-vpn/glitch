@@ -75,7 +75,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Two edges of a device link from outside: a busy add stepper and a slow sheet
+- [B-0557](backlog/B-0557-build-runner-stalls-in-main-checkout.md) `repo` build_runner stalls in the main checkout, and every doc passes it a flag it ignores
+- [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Three edges of a device link from outside: a busy add stepper, a slow sheet, the code's dash
 - [B-0554](backlog/B-0554-record-preview-ip-mark-gap.md) `app-ui` K31's preview draws the redaction mark `<ip>` with a gap
 - [B-0549](backlog/B-0549-locked-field-own-box.md) `app-ui` LockedField draws its own field box beside GlitchFieldBox
 - [B-0547](backlog/B-0547-invisible-characters-outside-cf.md) `data` `app-ui` Invisible characters outside Unicode's format category still reach the screen

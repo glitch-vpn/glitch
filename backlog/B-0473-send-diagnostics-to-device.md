@@ -806,3 +806,29 @@ by the domain reviewer.
   security-reviewer (Opus) 155k, 54, 12, then a re-check 199k, 15, 5; domain-reviewer (Opus, xhigh)
   230k, 78, 13.
 
+## Part 3a-ii walked live, 2026-11-24
+
+qa (Opus, medium), oss aff1140d, `io.github.glitchvpn.debug` on the phone and the stick, the Windows app
+from `tool/qa/main_marionette.dart`. Every step passed:
+- **The phone's own addresses:** `NetworkInterface.list` works on Android 13 (MIUI). Every valid link
+  reached the stick, and a link naming the phone's own 192.168.1.13 read «TV not reached» in 1.6 s with
+  no connection.
+- **The camera** opened Send to TV about 1.5 s after the tap, with «Enter address and code» under it.
+  The permission prompt was not seen: the camera was already granted.
+- **A link from outside** (`am start` with the package) opened Send to TV, and Receive from TV, filled
+  with the camera closed, in under 3 s. Nothing connected until Connect, which reached «To example-pc»
+  or «From example-pc» with 192.168.1.22 under the name in 7.4–9.9 s.
+- **Over a busy step** a link of the other direction changed nothing, and Send still delivered. Over an
+  untouched camera step a link filled the fields.
+- **An expired code** read on the Code field. The TV ignored links in both directions.
+- **Windows:** a link delivered by a second start of the debug `glitch.exe` opened Receive from TV, and
+  Send to TV, in the drawer filled. Connect reached the TV in 6.3–6.5 s with the host under the name.
+  «Receiving from» passed too fast to see there.
+
+Filed: the code filled without its dash (into B-0556), build_runner stalling in the main checkout and
+its ignored flag (B-0557). By the rule, a received report still open holds off a new link until it is
+closed. The stick's own AmneziaWG server read unreachable in diagnostics, outside this card. Waiting on
+the person: scanning TV19 and TV29 with the app's camera, the phone's system camera on TV19, AM27 and
+the wrong-direction line after a scan, and the camera's first permission prompt.
+- Cost: qa (Opus, medium), 222k tokens, 160 tool calls, 49 minutes.
+

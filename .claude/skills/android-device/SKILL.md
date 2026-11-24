@@ -50,6 +50,9 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   android.intent.action.VIEW -d "glitchvpn://add/http://127.0.0.1:<port>/sub" <package>`, which opens
   Add configuration with the link filled. Its servers take documentation-range addresses and made-up ids.
   Once the reverse is gone its refresh fails on the device and reaches nothing outside it.
+- A `glitchvpn://` link fired with `am start -d` and no package opens a chooser among the Glitch builds
+  installed side by side: name the package as the last argument, as above. A device link's code goes
+  without its dash (`8ZD-RH3` is `…/8ZDRH3`).
 
 ## The tunnel
 
