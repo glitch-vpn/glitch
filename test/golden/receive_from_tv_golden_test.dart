@@ -80,13 +80,13 @@ void main() {
           tester,
         ) async {
           final name = '${id.toLowerCase()}_${shellName}_${variant.key}';
-          final tv = FakeLinkOpener.receiving(Ok(_link(frame)));
+          final opener = FakeLinkOpener.receiving(Ok(_link(frame)));
           final host = await pumpPanelHost(
             tester,
             mode: shell.key,
             variant: variant.value,
             overrides: [
-              receivingLinkOpenerProvider.overrideWithValue(tv.opener),
+              receivingLinkOpenerProvider.overrideWithValue(opener.opener),
               reportFilesProvider.overrideWithValue(FakeReportFiles()),
             ],
           );

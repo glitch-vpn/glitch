@@ -52,14 +52,14 @@ void main() {
 
       Future<void> open(
         WidgetTester tester,
-        FakeLinkOpener<ReceivingLink> tv,
+        FakeLinkOpener<ReceivingLink> opener,
       ) async {
         files = FakeReportFiles();
         final host = await pumpPanelHost(
           tester,
           mode: mode,
           overrides: [
-            receivingLinkOpenerProvider.overrideWithValue(tv.opener),
+            receivingLinkOpenerProvider.overrideWithValue(opener.opener),
             reportFilesProvider.overrideWithValue(files),
           ],
         );
@@ -205,14 +205,14 @@ void main() {
       });
 
       testWidgets('the link is asked for what was typed', (tester) async {
-        final tv = FakeLinkOpener.receiving();
-        await open(tester, tv);
+        final opener = FakeLinkOpener.receiving();
+        await open(tester, opener);
         await typeAddressAndCode(tester, code: 'k7q m2x');
         await connect(tester);
 
-        expect(tv.opened.single.host, '192.168.1.24');
-        expect(tv.opened.single.port, 41873);
-        expect(tv.opened.single.code, 'K7QM2X');
+        expect(opener.opened.single.host, '192.168.1.24');
+        expect(opener.opened.single.port, 41873);
+        expect(opener.opened.single.code, 'K7QM2X');
       });
 
       testWidgets('shows the TV while it sends, its name isolated', (
