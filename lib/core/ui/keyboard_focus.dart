@@ -208,10 +208,26 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   /// round: the overlay cannot read it from the tree the control is in.
   Size? _size;
 
+  /// Whether the control is in the tree: one a lazy list dropped in the frame
+  /// is mounted until the frame ends, and has no render object to measure.
+  bool _active = true;
+
   @override
   void initState() {
     super.initState();
     _syncRing();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+  }
+
+  @override
+  void deactivate() {
+    _active = false;
+    super.deactivate();
   }
 
   @override
@@ -223,7 +239,7 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   // An overlay entry cannot be added or removed while the tree is building.
   void _syncRing() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || !_active) return;
       _measure();
       if (widget.visible && !_portal.isShowing) _portal.show();
       if (!widget.visible && _portal.isShowing) _portal.hide();
