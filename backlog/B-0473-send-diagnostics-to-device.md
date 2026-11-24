@@ -612,6 +612,78 @@ Done when:
   style-reviewer run; a security-reviewer before it merges (input over the network).
 Base: oss at the commit that adds this card (the brief names it).
 
+## Parts 2b-ii and 3b merged, 2026-11-24
+
+5c959773..dfca8321, 52 commits, brought in as one integration branch after a shared fix round.
+- **The TV sends.** Send on a diagnostics result (TV28), on Logs and on the Inspector opens TV29 in the
+  sending direction: the QR, the address, the code, the computer's line and the countdown. What leaves is
+  what the phone's own Save or Share writes, fixed at the moment Send is pressed, and only to a peer that
+  proved the code. TV30 follows a delivered send. Back from TV28 before a send asks «Discard the
+  report?» (`ReportDiscardGuard`); after a delivered send it does not.
+- **The phone and the desktop receive.** Settings › About › Receive from TV opens part 3a-i's form. A
+  report opens as K28's step 3 under «From <TV>», with Save and Share and no support link, and closing it
+  unsaved asks. Logs and connections open in K31's preview with Copy and Share.
+- **What arrives is held to caps.** A received document is read through `readReceivedText` within
+  `maximumDocumentLine` (4096, `untrusted_input.dart`) and `maximumDocumentText` (512 KiB,
+  `received_document.dart`); the TV clips each line and drops the oldest lines to fit
+  (`clippedToDocumentLimits`), so a full log of 2000 lines arrives whole. A received log line is typed
+  apart from a redacted one (`SharedLogLine`: `RedactedLogLine`, `ReceivedLogLine`), and a report's log
+  is clipped after redaction.
+- **K31's preview draws lazily**, one line per row (`GlitchRecordPreview` on `GlitchFieldBox`), so 2000
+  received lines scroll; `GlitchConfigPreview` is gone.
+- **Strings:** `deviceLink.connectionLost` and `deviceLink.unreadableData`, approved by the person.
+
+The whole suite passed (6603). Every commit passes analyze and the areas check.
+- Reviews:
+  - domain-reviewer of 2b-ii (Opus, xhigh): nothing blocking; the counter froze at Send and Back dropped
+    an unsent report silently, both fixed;
+  - domain-reviewer of 3b (Opus, xhigh): one blocking (the form's controllers disposed while the sheet
+    still slid away);
+  - security-reviewer (Opus): two freezes from an unbounded received document, closed by the caps and
+    the lazy preview; a re-check of the caps; its re-review filed B-0547;
+  - style-reviewer: four rounds, the last on the lazy preview, which filed B-0549.
+- Filed: B-0540 (private), B-0547, B-0549.
+- Cost:
+  - builders: 2b-ii fullstack (Sonnet) 239k tokens, 93 calls, 19 minutes; 3b fullstack (Sonnet) 287k,
+    134, 22; fix rounds (Sonnet) 306k, 116, 27 (data), 315k, 154, 27 (screens), 246k, 136, 27 (data and
+    security), 117k, 48, 23 (screens), 114k, 35, 6 (redaction type and report clip), 144k, 70, 18
+    (second style round), 164k, 54, 13 and 213k, 36, 12 (lazy preview);
+  - reviewers: domain-reviewer 2b-ii 394k, 106, 16; domain-reviewer 3b 374k, 92, 13; security 168k, 59,
+    10, then 220k, 35, 102 (a size probe hung for 90 minutes until stopped), re-check 114k, 42, 21;
+    style 121k, 13, 2; 160k, 26, 3; 134k, 13, 5; 116k, 26, 3;
+  - copywriter: 69k, 8, under a minute (draft); 87k, 27, 7 (six locales).
+
+## Walked live, TV to phone and computer, 2026-11-24
+
+qa (Opus, medium), oss dfca8321, `io.github.glitchvpn.debug` on the phone and the stick, the Windows app
+from `tool/qa/main_marionette.dart`, all on the home Wi-Fi. Passed:
+- **the report:** TV29 to the phone's «Receiving from example-pc», then «Diagnostics report / From
+  example-pc» with Save and Share and no support link; TV30 «Sent to Redmi Note 10 Pro». The discard
+  prompts asked where the card says and not after a delivered send or a Save. Save wrote the TV's report
+  (959 bytes) to Download. About 11 s from Connect to «Receiving», 12.7 s to the report;
+- **logs:** 2000 records at Debug arrived as lines 1–2000; flings and the scrollbar thumb reached the end
+  with no stutter seen (frame times not measured); addresses and server names arrive as `<ip>` and
+  `<proxy>`. 8.5–9.2 s to «Receiving», 11.5–12.1 s to the view;
+- **connections:** 37 connections arrived as lines 1–37, with no «Hide app names» row; the toggle left
+  the code and the address alone. Its effect could not be seen: the Source column was empty;
+- **failures on the phone:** three wrong codes read 2 tries left, 1 left, then expired, and the stick
+  showed expired; nothing at the address read «TV not reached» with the network line in 4.4 s; a code
+  the stick closed read expired in 1.5 s; Back on the stick mid-transfer read «Connection lost. Try
+  again»;
+- **Send to TV:** a made-up own server reached TV21 in under 3 s; Back stored nothing;
+- **Windows:** Settings › About › Receive from TV, then the stick's logs: the drawer with the lines, and
+  Copy put all 2000 lines (239,163 characters) on the clipboard. 8.7 s to «Receiving», 11.4 s to the
+  drawer;
+- **no freeze on the stick** while it sent: polled every 0.93–1.41 s, the countdown fell one second per
+  poll, and every key press registered.
+
+Filed: B-0550 (Send to TV with no configs), B-0551 (no network reads «Connection closed»), B-0552 (the
+Russian titles cut), B-0553 (the countdown jumps to 2:00), B-0554 (the `<ip>` gap); B-0520 took the
+mistyped port that reads expired. Seen once and not reproduced: after a second diagnostics run TV28 had
+no focus ring until an arrow was pressed. build_runner stalled twice in the walk's own tree; the merge
+check's run on the same content finished clean, so it was not filed.
+- Cost: qa (Opus, medium), 313k tokens, 261 tool calls, 71 minutes.
+
 ## Card (code, part 3a-ii: the camera and a link from outside)
 Goal: On the phone, Send to TV and Receive from TV open on F20's camera, which reads the TV's QR, with
 «Enter address and code» under it for the fields (AM24, DM6). A `glitchvpn://link/…` link from outside

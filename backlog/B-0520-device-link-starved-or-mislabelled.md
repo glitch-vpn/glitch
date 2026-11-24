@@ -34,6 +34,10 @@ address `Ok` at 584 ms, three at 1784 ms, eight `LinkPeerNotReached` at 3005 ms)
 
 The fourth security pass, 2026-11-19; nothing escapes, and the three-try limit holds.
 
+2026-11-24, the QA walk of B-0473 at oss dfca8321: a mistyped port at the TV's address, refused at once,
+reads «Code expired. Press New code on the TV» after 1.5 s, which sends someone who mistyped the port to
+the TV. A code that expired during the phone's handshake read «Connection lost. Try again».
+
 ## Notes
 
 Serving a few handshakes at once keeps the limit (the count is decided synchronously); or keep the
