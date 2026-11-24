@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
+import '../../../core/ui/link_form.dart';
 import '../../../core/ui/text_sharer.dart';
 import '../../../i18n/translations.g.dart';
 
@@ -51,41 +52,71 @@ Future<void> showRecordShare(
   ).whenComplete(hideAppNames.dispose);
 }
 
+/// What a TV sent as logs or connections, in K31's container (DS8, DP4, DM9):
+/// titled by [title] and [icon], with who sent it over the preview and no «Hide
+/// app names» row, since the TV applied it before sending. Copy and Share take
+/// exactly [text]; nothing is written before either.
+GlitchPanelContent receivedRecordsContent(
+  BuildContext context, {
+  required String title,
+  required IconData icon,
+  required String peerName,
+  required String text,
+}) => GlitchPanelContent(
+  title: title,
+  icon: icon,
+  bodyKey: 'received',
+  focusesField: false,
+  body: _ShareBody(text: text, peerName: peerName),
+  footer: _ShareActions(text: text),
+);
+
 /// «Hide app names», and 12 under it the preview, which gives way first when
-/// the container reaches its limit.
+/// the container reaches its limit. A [peerName] stands over the preview in the
+/// row's place: the text came from that TV.
 class _ShareBody extends StatelessWidget {
   const _ShareBody({
     required this.text,
-    required this.hideAppNames,
-    required this.onToggle,
+    this.hideAppNames,
+    this.onToggle,
+    this.peerName,
   });
 
   final String text;
-  final bool hideAppNames;
-  final VoidCallback onToggle;
+
+  /// Null draws no «Hide app names» row.
+  final bool? hideAppNames;
+  final VoidCallback? onToggle;
+  final String? peerName;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final budget = GlitchPanelBodyBudget.maybeOf(context);
-    final aboveField = metrics.listRow + metrics.spacingSm;
+    final hide = hideAppNames;
+    final peer = peerName;
+    final aboveField =
+        (hide == null ? 0 : metrics.listRow + metrics.spacingSm) +
+        (peer == null ? 0 : _peerLineHeight(context) + metrics.spacingSm);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
-        GlitchSettingsGroup(
-          children: [
-            GlitchSettingsRow(
-              icon: tokens.icons.hideAppNames,
-              label: context.t.shareSheet.hideAppNames,
-              control: GlitchRowToggle(value: hideAppNames),
-              onTap: onToggle,
-            ),
-          ],
-        ),
+        if (peer != null) LinkPeerLine.from(peer),
+        if (hide != null)
+          GlitchSettingsGroup(
+            children: [
+              GlitchSettingsRow(
+                icon: tokens.icons.hideAppNames,
+                label: context.t.shareSheet.hideAppNames,
+                control: GlitchRowToggle(value: hide),
+                onTap: onToggle,
+              ),
+            ],
+          ),
         BudgetedColumn(
           budget: budget == null ? null : budget - aboveField,
           minimumHeight:
@@ -139,4 +170,9 @@ class _ShareActions extends ConsumerWidget {
       ],
     );
   }
+}
+
+double _peerLineHeight(BuildContext context) {
+  final body = context.tokens.typography.body;
+  return body.fontSize! * body.height!;
 }

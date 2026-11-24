@@ -121,12 +121,7 @@ class _ConfigChoice extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        Text(
-          translations.deviceLink.to(name: isolatedName(flow.peerName)),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
-        ),
+        LinkPeerLine.to(flow.peerName),
         if (subscriptionRows.isNotEmpty)
           GlitchSection(
             title: translations.statusBar.subscriptions,

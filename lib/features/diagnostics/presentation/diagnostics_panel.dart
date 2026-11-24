@@ -10,6 +10,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_step_bars.dart';
+import '../../../core/ui/link_form.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
@@ -236,12 +237,16 @@ class _ExitGuard extends StatelessWidget {
 /// and the rows of the servers checked, then [footer]'s actions. The desktop
 /// drawer lets the list fill the body; the phone's sheet carries every row in
 /// its own scrolling body.
-@visibleForTesting
+///
+/// A report that came from a TV, named by [receivedFrom], is a container of its
+/// own: titled as the report, with who sent it over the summary and no step
+/// bars, since no run of this device led to it.
 GlitchPanelContent diagnosticsResultContent(
   BuildContext context, {
   required ShellMode mode,
   required DiagnosticsProgress progress,
   required Widget footer,
+  String? receivedFrom,
 }) {
   final t = context.t;
   final metrics = context.tokens.metrics;
@@ -250,13 +255,20 @@ GlitchPanelContent diagnosticsResultContent(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: metrics.spacingSm,
     children: [
-      const DiagnosticsStepBars(step: 3),
+      if (receivedFrom case final peerName?)
+        LinkPeerLine.from(peerName)
+      else
+        const DiagnosticsStepBars(step: 3),
       DiagnosticsSummary(run: progress),
     ],
   );
+  final title =
+      receivedFrom == null ? t.diagnostics.title : t.diagnostics.reportTitle;
+  final icon = receivedFrom == null ? null : context.tokens.icons.supportAgent;
   return mode.isDesktop
       ? GlitchPanelContent.slivers(
-        title: t.diagnostics.title,
+        title: title,
+        icon: icon,
         bodyKey: 'result',
         focusesField: false,
         footer: footer,
@@ -274,7 +286,8 @@ GlitchPanelContent diagnosticsResultContent(
         ],
       )
       : GlitchPanelContent(
-        title: t.diagnostics.title,
+        title: title,
+        icon: icon,
         bodyKey: 'result',
         focusesField: false,
         footer: footer,

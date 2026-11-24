@@ -14,6 +14,7 @@ import '../../data/net/device_link/link_invitation.dart';
 import '../../i18n/translations.g.dart';
 import '../result.dart';
 import '../theme/glitch_tokens.dart';
+import '../utils/isolated_name.dart';
 import 'glitch_field.dart';
 
 /// Where the field a failure sits on is.
@@ -293,6 +294,32 @@ class _LabelledField extends StatelessWidget {
           onSubmitted: onSubmitted,
         ),
       ],
+    );
+  }
+}
+
+/// The TV at the other end, at the top of what follows the form: «To TV name»
+/// over the configs that may go, «From TV name» over what came. The name came from
+/// a device, so it stands in its own isolate on one line, ellipsised.
+class LinkPeerLine extends StatelessWidget {
+  const LinkPeerLine.to(this.peerName, {super.key}) : _from = false;
+
+  const LinkPeerLine.from(this.peerName, {super.key}) : _from = true;
+
+  final String peerName;
+  final bool _from;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final labels = context.t.deviceLink;
+    final name = isolatedName(peerName);
+
+    return Text(
+      _from ? labels.from(name: name) : labels.to(name: name),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
     );
   }
 }
