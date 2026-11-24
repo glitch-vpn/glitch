@@ -347,7 +347,7 @@ Rules:
 
 ## Icons
 
-- **GlitchIcons**, the app's own font built from the icon vectors, 119 glyphs. The pages load their
+- **GlitchIcons**, the app's own font built from the icon vectors, 120 glyphs. The pages load their
   copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
   `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
   icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
@@ -361,7 +361,7 @@ Rules:
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (119 names, which the UI-kit page's `iconSet`, the S2
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (120 names, which the UI-kit page's `iconSet`, the S2
   grid, lists too); check a name in
   `GLYPHS` before using it. `star_outline` is the newest: the outline star for a server that is not a
   favourite, beside the filled `star` (K33, K36). `wifi_tethering` is the Wi-Fi hotspot's glyph: the rail's item, the

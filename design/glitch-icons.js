@@ -32,8 +32,8 @@
     reviews: 0xe05f, route: 0xe060, rows_view: 0xe061, search: 0xe062, send: 0xe063, settings: 0xe064,
     share: 0xe065, shield_lock: 0xe066, smartphone: 0xe067, speed: 0xe068, star: 0xe069, star_outline: 0xe06a,
     support_agent: 0xe06b, telegram: 0xe06c, timer_off: 0xe06d, tune: 0xe06e, upload: 0xe06f,
-    visibility: 0xe070, visibility_off: 0xe071, vpn_lock: 0xe072, warning: 0xe073, wifi_tethering: 0xe074,
-    workspace_premium: 0xe075, zoom_out: 0xe076,
+    visibility: 0xe070, visibility_off: 0xe071, vpn_lock: 0xe072, warning: 0xe073, wifi_off: 0xe074, wifi_tethering: 0xe075,
+    workspace_premium: 0xe076, zoom_out: 0xe077,
   };
 
   const face = document.createElement('style');
