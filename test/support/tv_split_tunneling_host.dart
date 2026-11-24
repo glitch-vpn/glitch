@@ -39,7 +39,7 @@ class _UnusedCore extends Mock implements GlitchVpnCore {}
 /// device.
 class FakeInstalledApps extends InstalledAppsSource {
   FakeInstalledApps({this.listed, List<PickableApp>? launchableApps})
-    : launchableApps = launchableApps ?? launchable,
+    : launchableApps = launchableApps ?? defaultLaunchable,
       super(core: _UnusedCore(), platform: RoutingPlatform.android);
 
   /// Holds each listing until it completes, as a slow first read does.
@@ -55,7 +55,7 @@ class FakeInstalledApps extends InstalledAppsSource {
     iconKey: package,
   );
 
-  static final launchable = [
+  static final defaultLaunchable = [
     app('Kodi', 'org.xbmc.kodi'),
     app('Plex', 'com.plexapp.android'),
     app('Spotify', 'com.spotify.tv.android'),
