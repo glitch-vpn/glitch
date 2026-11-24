@@ -329,12 +329,16 @@ bool _portOrNothing(String tail) =>
 /// the control characters, which break a single-line box into several, become
 /// spaces.
 ///
+/// A lone surrogate stays, unlike in [holdsUnsafeCharacter]: it draws as a
+/// replacement glyph and acts on nothing, and a word that must be free of it is
+/// read through that check.
+///
 /// [maximum] counts code units rather than characters, because that is what
 /// sqlite's own length check counts.
 String clampedForDisplay(String value, {required int maximum}) {
   final buffer = StringBuffer();
   for (final rune in value.runes) {
-    if (isFormatCharacter(rune)) continue;
+    if (_isFormat(rune)) continue;
     buffer.writeCharCode(_isControl(rune) ? _space : rune);
   }
 
@@ -384,13 +388,13 @@ String spellUnsafeCharacters(String value) {
 
 bool _isUnsafe(int rune) =>
     _isControl(rune) ||
-    isFormatCharacter(rune) ||
+    _isFormat(rune) ||
     rune == 0x2028 ||
     rune == 0x2029 ||
-    (rune >= 0xd800 && rune <= 0xdfff);
+    _isSurrogate(rune);
 
 /// Unicode general category Cf, as of Unicode 16.
-bool isFormatCharacter(int rune) =>
+bool _isFormat(int rune) =>
     rune == 0x00ad ||
     (rune >= 0x0600 && rune <= 0x0605) ||
     rune == 0x061c ||
@@ -414,6 +418,10 @@ bool isFormatCharacter(int rune) =>
     (rune >= 0xe0020 && rune <= 0xe007f);
 
 bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit <= 0xdbff;
+
+bool _isLowSurrogate(int unit) => unit >= 0xdc00 && unit <= 0xdfff;
+
+bool _isSurrogate(int unit) => _isHighSurrogate(unit) || _isLowSurrogate(unit);
 
 final _whitespaceRun = RegExp(r'\s+');
 
