@@ -1,0 +1,67 @@
+# B-0572: The design pages and their digest are too large to find one's way in, for a person or an agent
+
+Domain: design, repo
+Kind: debt
+Weight: gets in the way
+Found: 2026-11-24, the person, after asking why a design round costs 250–400k tokens
+Related: none
+
+## What happens
+
+Measured on oss 0a659437:
+
+| What | Size | About tokens |
+|---|---|---|
+| `.claude/skills/glitch-design-system/SKILL.md`, the digest every designer loads first | 427 KB | 110k |
+| `docs/map/design-index.md`, the generated index | 240 KB | 60k |
+| `design/cross-platform/kit-tv.jsx`, every TV card in one file | 193 KB | 50k |
+| `design/cross-platform/kit-servers.jsx` | 120 KB | 30k |
+| all of `design/cross-platform/`, 46 files in one folder | 1.5 MB | |
+
+A designer reads the digest whole, then one or two huge kit files where components, specimens and
+long Russian rule texts (as JSX string literals) sit together. Every agent turn re-reads the whole
+context, so a round that draws two frames costs 250–400k. A person opening `design/` gets lost: too
+much in one place, and no navigation (the person, 2026-11-24).
+
+The pages are no longer kept in Claude Design (`docs/map/design.md`, 0a659437), so their layout need
+not stay loadable there.
+
+## What should happen
+
+Decided with the person, 2026-11-24. Done after the pause, in this order:
+
+1. **Split the digest.** The `glitch-design-system` skill keeps a short core (tokens, geometry, type,
+   «Review rules», where things live and how to find them) and moves each area's description (TV,
+   the device link, servers, settings, add configuration, diagnostics…) into its own file beside it,
+   read only when a task touches that area. Target: the core at about 15–20k tokens. The
+   `design-system-sync` agent's definition follows the new layout.
+2. **Never read the index whole.** Briefs and the designer's and builders' definitions say: find a
+   frame or card by its id with a search in `docs/map/design-index.md`, read the lines it names.
+3. **Cut the design files by a rule, written into `docs/map/design.md` first and approved by the
+   person.** The proposed rule:
+   - one file holds one thing with one name: a K-card (its component and specimens, e.g.
+     `K34-tv-link.jsx`); a flow's frames on one platform (e.g. `T-tv-link-screens.jsx`); a flow's
+     steps (`flow-T.js`); the UI-kit replicas apart from the app's cards;
+   - folders by kind: `cards/`, `screens/`, `flows/`, `system/`, `data/` (shared sample names,
+     addresses, configs);
+   - rules apart from drawing: the decisions and rejected options leave the JSX strings for a text
+     file beside the card or flow (e.g. `K34-tv-link.rules.md`), or a `.js` of text if the page cannot
+     load one;
+   - a size limit: a file over about 600 lines or 30 KB is cut further on the same principle;
+   - navigation: a `README.md` in `design/cross-platform/` (what lives where, how the page is
+     assembled, how files are named); every file opens with a line naming its ids and title; the
+     generated index points at the new files;
+   - cutting changes nothing on screen: every frame is rendered before and after and matches pixel
+     for pixel, the page probe stays clean, the index is regenerated.
+
+   First `kit-tv.jsx` alone, as the sample the person looks at; the rest only after they say it reads
+   well.
+
+## How to see it
+
+`wc -c` on the files above; open `design/cross-platform/kit-tv.jsx`.
+
+## Notes
+
+`design/CLAUDE.md` asks every change to be checked by screenshotting the frames it affects; the
+pixel comparison in point 3 is that check at scale (`tool/design/shot.ps1`, `cardshot.py`).
