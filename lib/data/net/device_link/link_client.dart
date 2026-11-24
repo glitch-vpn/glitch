@@ -90,18 +90,22 @@ abstract class LinkConnection {
   }
 }
 
-/// What a screen holds of an open link to a listener that receives, so a test
-/// can hand it a stand-in that opens no socket.
-abstract interface class SendingLink {
+/// What a screen holds of an open link to a listener, whichever way the one
+/// transfer goes.
+abstract interface class OpenLink {
   /// The listener's name for itself, cleaned. May be empty.
   String get peerName;
 
-  /// Completes when the listener ends the link before anything is sent.
+  /// Completes when the listener ends the link before the transfer begins.
   Future<void> get listenerEnded;
 
-  Future<Result<void, LinkFailure>> send(Uint8List payload);
-
   Future<void> close();
+}
+
+/// What a screen holds of an open link to a listener that receives, so a test
+/// can hand it a stand-in that opens no socket.
+abstract interface class SendingLink implements OpenLink {
+  Future<Result<void, LinkFailure>> send(Uint8List payload);
 }
 
 /// Opens a link to a listener for a screen, which is the seam a test fills.
@@ -150,8 +154,24 @@ final class LinkSendConnection extends LinkConnection implements SendingLink {
   }
 }
 
+/// What a screen holds of an open link to a listener that sends, so a test can
+/// hand it a stand-in that opens no socket.
+abstract interface class ReceivingLink implements OpenLink {
+  Future<Result<Uint8List, LinkFailure>> receive();
+}
+
+/// Opens a link to a listener that sends for a screen, which is the seam a
+/// test fills.
+typedef ReceivingLinkOpener =
+    Future<Result<ReceivingLink, LinkFailure>> Function({
+      required InternetAddress address,
+      required int port,
+      required String code,
+    });
+
 /// A link to a listener that sends: a TV's report, logs or rows.
-final class LinkReceiveConnection extends LinkConnection {
+final class LinkReceiveConnection extends LinkConnection
+    implements ReceivingLink {
   LinkReceiveConnection._(
     super.wire,
     super.session,
@@ -161,6 +181,7 @@ final class LinkReceiveConnection extends LinkConnection {
 
   /// Asks the listener for its payload, reads it and acknowledges it. The link
   /// ends with it, and a link carries one transfer.
+  @override
   Future<Result<Uint8List, LinkFailure>> receive() async {
     if (!_begin()) return const Err(LinkClosed());
     return _run(() async {
