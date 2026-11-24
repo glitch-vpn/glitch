@@ -256,8 +256,12 @@ class _TvSplitTunnelingScreenState
     );
 
     final rows = switch (picker) {
-      AppPickerLoading() => const Center(child: GlitchLoader()),
-      AppPickerUnavailable(:final failure) => _Note(failure.localized(t)),
+      AppPickerLoading() => const SliverToBoxAdapter(
+        child: Center(child: GlitchLoader()),
+      ),
+      AppPickerUnavailable(:final failure) => SliverToBoxAdapter(
+        child: _Note(failure.localized(t)),
+      ),
       AppPickerReady(:final apps, :final icons) => _apps(
         splitTunnelingRows(
           apps: apps,
@@ -290,15 +294,28 @@ class _TvSplitTunnelingScreenState
               child: Stack(
                 children: [
                   TvFocusRoom(
-                    child: SingleChildScrollView(
+                    child: CustomScrollView(
                       controller: _scroll,
-                      padding: EdgeInsets.all(reach).copyWith(
-                        bottom: reach + TvLayout.moreBelowFade * scale,
-                      ),
-                      child: GlitchSection(
-                        title: labels.chooseApps,
-                        children: [rows],
-                      ),
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.all(reach).copyWith(
+                            bottom: reach + TvLayout.moreBelowFade * scale,
+                          ),
+                          sliver: SliverMainAxisGroup(
+                            slivers: [
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: tokens.metrics.spacingSm,
+                                  ),
+                                  child: GlitchSectionTitle(labels.chooseApps),
+                                ),
+                              ),
+                              rows,
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   TvMoreBelow(scroll: _scroll),
@@ -311,48 +328,53 @@ class _TvSplitTunnelingScreenState
     );
   }
 
+  /// The apps as one F19 block built row by row, so a long listing costs the
+  /// rows in view and not every package on the device.
   Widget _apps(
     List<SplitTunnelingRow> rows,
     Map<String, Uint8List> icons,
     List<RoutingRule> groupRules,
   ) {
     if (rows.isEmpty) {
-      return _Note(context.t.settings.routing.appPicker.empty);
+      return SliverToBoxAdapter(
+        child: _Note(context.t.settings.routing.appPicker.empty),
+      );
     }
     _openOnList();
     _firstAppNode.debugLabel = rows.first.app.label;
     final scale = context.tokens.metrics.scale;
     final radius = context.tokens.metrics.roundCard;
 
-    return GlitchSettingsGroup.unclipped(
-      children: [
-        for (final (index, row) in rows.indexed)
-          TvFocusBox(
-            key: ValueKey(row.app.value),
-            label: row.app.label,
-            radius: radius,
-            // The scroll view reaches the ring's room below the fade's box.
-            clearBelow: (TvLayout.moreBelowFade + TvLayout.focusRoom) * scale,
-            focusNode: index == 0 ? _firstAppNode : null,
-            onSelect: () => _toggle(row.app.value, groupRules),
-            builder:
-                (context, focused) => ClipRRect(
-                  borderRadius: BorderRadius.circular(radius),
-                  child: AppChoiceRow(
-                    app: row.app,
-                    icon: icons[row.app.iconKey],
-                    checked: row.placement is AppPlacedHere,
-                    movesFrom: switch (row.placement) {
-                      AppPlacedElsewhere(:final outcome) => outcome,
-                      _ => null,
-                    },
-                    grouped: true,
-                    lifted: focused,
-                    onTap: () => _toggle(row.app.value, groupRules),
-                  ),
+    return GlitchSettingsGroupSliver.unclipped(
+      itemCount: rows.length,
+      itemBuilder: (context, index) {
+        final row = rows[index];
+        return TvFocusBox(
+          key: ValueKey(row.app.value),
+          label: row.app.label,
+          radius: radius,
+          // The scroll view reaches the ring's room below the fade's box.
+          clearBelow: (TvLayout.moreBelowFade + TvLayout.focusRoom) * scale,
+          focusNode: index == 0 ? _firstAppNode : null,
+          onSelect: () => _toggle(row.app.value, groupRules),
+          builder:
+              (context, focused) => ClipRRect(
+                borderRadius: BorderRadius.circular(radius),
+                child: AppChoiceRow(
+                  app: row.app,
+                  icon: icons[row.app.iconKey],
+                  checked: row.placement is AppPlacedHere,
+                  movesFrom: switch (row.placement) {
+                    AppPlacedElsewhere(:final outcome) => outcome,
+                    _ => null,
+                  },
+                  grouped: true,
+                  lifted: focused,
+                  onTap: () => _toggle(row.app.value, groupRules),
                 ),
-          ),
-      ],
+              ),
+        );
+      },
     );
   }
 }

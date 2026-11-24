@@ -10,6 +10,8 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import 'package:glitch_vpn/features/settings/presentation/app_choice_row.dart';
+
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_split_tunneling_host.dart';
@@ -182,6 +184,27 @@ void main() {
     await settleTv(tester);
 
     expectFocusAboveFade(tester);
+  });
+
+  testWidgets('a long listing builds only the rows in view', (tester) async {
+    await openTvSplitTunneling(
+      tester,
+      installedApps: FakeInstalledApps(
+        launchableApps: [
+          for (var index = 0; index < 200; index++)
+            FakeInstalledApps.app('App $index', 'com.example.app$index'),
+        ],
+      ),
+    );
+
+    final built = find.byType(AppChoiceRow).evaluate().length;
+    expect(built, greaterThan(3));
+    expect(built, lessThan(40), reason: 'of 200 apps');
+
+    await downTo(tester, 'App 12');
+    await settleTv(tester);
+    expectFocusAboveFade(tester);
+    expect(find.byType(AppChoiceRow).evaluate().length, lessThan(40));
   });
 
   group('leaving', () {

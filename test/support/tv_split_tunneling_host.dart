@@ -38,11 +38,15 @@ class _UnusedCore extends Mock implements GlitchVpnCore {}
 /// leaves out, in the order the device lists them. Nothing here reaches a
 /// device.
 class FakeInstalledApps extends InstalledAppsSource {
-  FakeInstalledApps({this.listed})
-    : super(core: _UnusedCore(), platform: RoutingPlatform.android);
+  FakeInstalledApps({this.listed, List<PickableApp>? launchableApps})
+    : launchableApps = launchableApps ?? launchable,
+      super(core: _UnusedCore(), platform: RoutingPlatform.android);
 
   /// Holds each listing until it completes, as a slow first read does.
   final Future<void>? listed;
+
+  /// What a device with the system apps hidden lists.
+  final List<PickableApp> launchableApps;
 
   static PickableApp app(String label, String package) => PickableApp(
     value: package,
@@ -72,7 +76,7 @@ class FakeInstalledApps extends InstalledAppsSource {
     bool hideSystemApps = true,
   }) async {
     await listed;
-    return Ok([...system.where((_) => !hideSystemApps), ...launchable]);
+    return Ok([...system.where((_) => !hideSystemApps), ...launchableApps]);
   }
 
   @override
