@@ -77,6 +77,7 @@ areas:
       - lib/core/utils/isolated_name.dart
       - lib/core/ui/link_form.dart
       - test/features/home/send_to_tv_test.dart
+      - test/features/home/link_scan_test.dart
       - test/golden/send_to_tv_golden_test.dart
       - test/golden/goldens/send_to_tv_*
       - test/support/fake_link_opener.dart

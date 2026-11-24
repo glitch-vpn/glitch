@@ -24,12 +24,14 @@ import 'package:glitch_vpn/data/vpn/received_document.dart'
     show maximumReportServers;
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_run_step.dart';
+import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/copy_button.dart';
 import '../support/diagnostics_run.dart';
 import '../support/fake_link_opener.dart';
 import '../support/fake_peer_name.dart';
+import '../support/fake_qr_scanner.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
@@ -62,10 +64,18 @@ void main() {
           overrides: [
             receivingLinkOpenerProvider.overrideWithValue(opener.opener),
             reportFilesProvider.overrideWithValue(files),
+            qrScannerProvider.overrideWithValue(
+              FakeQrScanner([const ScannerReady()]),
+            ),
           ],
         );
         unawaited(showReceiveFromTv(host.context));
         await tester.pumpAndSettle();
+        // The phone opens on the camera; these tests type.
+        if (!mode.isDesktop) {
+          await tester.tap(find.text(_labels.enterAddressAndCode));
+          await tester.pumpAndSettle();
+        }
       }
 
       Future<void> typeAddressAndCode(

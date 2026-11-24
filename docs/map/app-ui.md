@@ -97,6 +97,12 @@ components and the containers, and this file does not repeat them.
   form Send to TV uses too), the wait, and what arrived. A
   report is the diagnostics result with «From <TV>» over its summary (`diagnosticsResultContent(receivedFrom:)`);
   logs and connections are K31's preview without its Hide app names row (`receivedRecordsContent`).
+- On the phone the container opens on F20's camera with «Enter address and code» under it (DM6; Send to TV the same,
+  AM24): `LinkScanFlow` (`features/home/application/`) reads the TV's QR through `readLinkInvitation`, fills the same
+  `LinkFormController` that typing fills and connects as Connect does. A code of the other direction reads
+  `deviceLink.wrongDirection` and stays on the camera; a scanned link that fails as an expired code or a TV not reached
+  stands in the camera's place (AM27, AM28) with «Scan again», anything else on its field. The camera exists where Add
+  configuration's QR has one (`!isDesktop`, the one `qrScannerProvider`); the desktop shells keep the form alone.
 - What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
   written before Save, Copy or Share, a report not yet handed over asks «Discard the report?» on every way out,
   and leaving closes the link. Whatever fails after the link opened, or arrives unreadable, returns to the form

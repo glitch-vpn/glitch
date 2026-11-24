@@ -9,8 +9,11 @@ import 'package:flutter/foundation.dart';
 import '../../core/result.dart';
 import '../../core/ui/link_form.dart';
 import '../../data/net/device_link/link_client.dart';
+import '../../data/net/device_link/link_direction.dart';
 import '../../data/net/device_link/link_failure.dart';
 import '../../data/vpn/received_document.dart';
+import '../../features/home/application/link_scan_flow.dart';
+import '../../features/home/application/qr_scanner.dart';
 
 enum ReceiveFromTvPhase { form, receiving, arrived }
 
@@ -20,13 +23,26 @@ enum ReceiveFromTvPhase { form, receiving, arrived }
 /// unreadable, returns to the form with the typed values, and leaving closes the
 /// link. Nothing of what arrived is written anywhere by this class.
 class ReceiveFromTvFlow extends ChangeNotifier {
-  ReceiveFromTvFlow({required ReceivingLinkOpener open})
+  ReceiveFromTvFlow({required ReceivingLinkOpener open, QrScanner? scanner})
     : form = LinkFormController<ReceivingLink>(open: open) {
     form.addListener(notifyListeners);
+    if (scanner != null) {
+      scan = LinkScanFlow(
+        scanner: scanner,
+        expected: LinkDirection.fromListener,
+        form: form,
+        onConnect: () => unawaited(connect()),
+      )..addListener(notifyListeners);
+    } else {
+      scan = null;
+    }
   }
 
   /// The address and code, and the failure on either.
   final LinkFormController<ReceivingLink> form;
+
+  /// The camera in front of the fields; null where there is none, the desktop.
+  late final LinkScanFlow? scan;
 
   ReceivingLink? _link;
   ReceiveFromTvPhase _phase = ReceiveFromTvPhase.form;
@@ -94,6 +110,7 @@ class ReceiveFromTvFlow extends ChangeNotifier {
     _received = null;
     final link = _link;
     _link = null;
+    unawaited(scan?.stop());
     await link?.close();
   }
 
@@ -105,6 +122,9 @@ class ReceiveFromTvFlow extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(leave());
+    scan
+      ?..removeListener(notifyListeners)
+      ..dispose();
     form
       ..removeListener(notifyListeners)
       ..dispose();

@@ -9,15 +9,15 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 void main() {
   const icons = AppIcons();
 
-  test('only the approved disguise, masked-address, hide-app-names and '
-      'send roles share a glyph', () {
+  test('only the approved disguise, masked-address, hide-app-names, send and '
+      'address roles share a glyph', () {
     expect(
       icons.all
           .where((icon) => icon != icons.disguise)
           .where((icon) => icon != icons.sendToDevice)
           .map((icon) => icon.codePoint)
           .toSet(),
-      hasLength(icons.all.length - 5),
+      hasLength(icons.all.length - 6),
     );
   });
 
@@ -29,6 +29,10 @@ void main() {
 
   test('Send on the television draws the glyph of Send to TV', () {
     expect(icons.sendToDevice, icons.sendToTv);
+  });
+
+  test('a TV that is not reached draws the glyph of an IP address', () {
+    expect(icons.tvNotReached, icons.ipAddress);
   });
 
   test('every glyph comes from the project font', () {

@@ -27,6 +27,7 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/send_to_tv_flow.dart';
+import 'link_entry.dart';
 import 'share_server.dart' show sharedLinkOf;
 
 /// K38's Send to TV, the body of the step a level under the add stepper's
@@ -39,8 +40,9 @@ class SendToTvBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (flow.phase) {
-    SendToTvPhase.form => LinkForm(
-      controller: flow.form,
+    SendToTvPhase.form => LinkEntryBody(
+      form: flow.form,
+      scan: flow.scan,
       onConnect: () => unawaited(flow.connect()),
     ),
     SendToTvPhase.choose => _ConfigChoice(flow: flow),
@@ -272,8 +274,9 @@ class SendToTvActions extends StatelessWidget {
     final labels = context.t.deviceLink;
 
     return switch (flow.phase) {
-      SendToTvPhase.form => LinkConnectButton(
+      SendToTvPhase.form => linkEntryFooter(
         form: flow.form,
+        scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),
       ),
       SendToTvPhase.choose => GlitchButton.secondary(

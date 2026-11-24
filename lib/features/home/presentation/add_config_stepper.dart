@@ -26,6 +26,7 @@ import '../application/home_notifier.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
+import 'link_entry.dart';
 import 'scanner_preview.dart';
 import 'send_to_tv_step.dart';
 import 'subscription_details_body.dart';
@@ -77,7 +78,7 @@ GlitchPanelContent addConfigStepperContent(
     return GlitchPanelContent(
       title: context.t.deviceLink.sendToTv,
       onBack: flow.leaveSendToTv,
-      bodyKey: sendToTv.phase,
+      bodyKey: (sendToTv.phase, linkEntryBodyKey(sendToTv.scan)),
       body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
       footer: footer,
     );

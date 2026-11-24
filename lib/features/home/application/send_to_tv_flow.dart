@@ -11,9 +11,12 @@ import 'package:flutter/widgets.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../data/net/device_link/link_client.dart';
+import '../../../data/net/device_link/link_direction.dart';
 import '../../../data/net/device_link/link_failure.dart';
 import '../../../data/repositories/repository_failure.dart';
 import 'config_sender.dart';
+import 'link_scan_flow.dart';
+import 'qr_scanner.dart';
 
 enum SendChoiceKind { subscription, server }
 
@@ -44,13 +47,26 @@ enum SendToTvPhase { form, choose, sent }
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
 class SendToTvFlow extends ChangeNotifier {
-  SendToTvFlow({required ConfigSenderOpener open})
+  SendToTvFlow({required ConfigSenderOpener open, QrScanner? scanner})
     : form = LinkFormController<SendingLink>(open: open) {
     form.addListener(notifyListeners);
+    if (scanner != null) {
+      scan = LinkScanFlow(
+        scanner: scanner,
+        expected: LinkDirection.toListener,
+        form: form,
+        onConnect: () => unawaited(connect()),
+      )..addListener(notifyListeners);
+    } else {
+      scan = null;
+    }
   }
 
   /// The address and code, and the failure on either.
   final LinkFormController<SendingLink> form;
+
+  /// The camera in front of the fields; null where there is none, the desktop.
+  late final LinkScanFlow? scan;
 
   SendingLink? _link;
   SendToTvPhase _phase = SendToTvPhase.form;
@@ -155,6 +171,7 @@ class SendToTvFlow extends ChangeNotifier {
     form.leave();
     final link = _link;
     _link = null;
+    unawaited(scan?.stop());
     await link?.close();
   }
 
@@ -175,6 +192,9 @@ class SendToTvFlow extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(leave());
+    scan
+      ?..removeListener(notifyListeners)
+      ..dispose();
     form
       ..removeListener(notifyListeners)
       ..dispose();

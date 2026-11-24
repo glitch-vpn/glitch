@@ -170,6 +170,9 @@ class AppIcons {
   /// A device-link code that has closed (TV22).
   IconData get linkClosed => GlitchIcons.timerOff;
 
+  /// A TV that did not answer at its address, after the camera (AM28).
+  IconData get tvNotReached => GlitchIcons.lan;
+
   /// F13's exit dialog.
   IconData get exitApp => GlitchIcons.logout;
 
@@ -244,6 +247,7 @@ class AppIcons {
     typeLink,
     receiveFromDevice,
     linkClosed,
+    tvNotReached,
     exitApp,
     shareNetwork,
     device,

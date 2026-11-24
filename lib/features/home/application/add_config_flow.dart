@@ -311,7 +311,9 @@ class AddConfigFlow extends ChangeNotifier {
   void openSendToTv() {
     final open = _openSender;
     if (open == null || !offersSendToTv) return;
-    _sendToTv = SendToTvFlow(open: open)..addListener(notifyListeners);
+    _sendToTv = SendToTvFlow(open: open, scanner: _scanner)
+      ..addListener(notifyListeners);
+    unawaited(_sendToTv!.scan?.start());
     notifyListeners();
   }
 

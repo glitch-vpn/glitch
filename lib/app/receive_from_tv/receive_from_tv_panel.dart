@@ -11,12 +11,13 @@ import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_container_route.dart';
 import '../../core/ui/glitch_button_loader.dart';
-import '../../core/ui/link_form.dart';
 import '../../core/utils/isolated_name.dart';
 import '../../data/vpn/received_document.dart';
 import '../../features/connection_info/presentation/record_share.dart';
 import '../../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../../features/diagnostics/presentation/diagnostics_result.dart';
+import '../../features/home/application/qr_scanner.dart';
+import '../../features/home/presentation/link_entry.dart';
 import '../../i18n/translations.g.dart';
 import 'receive_from_tv_flow.dart';
 import 'receiving_link_opener.dart';
@@ -28,10 +29,13 @@ import 'receiving_link_opener.dart';
 /// closes the link and drops what arrived.
 Future<void> showReceiveFromTv(BuildContext context) async {
   final container = ProviderScope.containerOf(context);
+  final mode = context.shellMode;
   final flow = ReceiveFromTvFlow(
     open: container.read(receivingLinkOpenerProvider),
+    // The camera exists where Add configuration's QR has one.
+    scanner: mode.isDesktop ? null : container.read(qrScannerProvider),
   );
-  final mode = context.shellMode;
+  unawaited(flow.scan?.start());
 
   // The form's fields stay on screen while the container animates out, so the
   // flow goes when the route has finished leaving.
@@ -65,13 +69,15 @@ GlitchPanelContent receiveFromTvContent(
     ReceiveFromTvPhase.form => GlitchPanelContent(
       title: t.deviceLink.receiveFromTv,
       icon: tokens.icons.device,
-      bodyKey: ReceiveFromTvPhase.form,
-      body: LinkForm(
-        controller: flow.form,
+      bodyKey: (ReceiveFromTvPhase.form, linkEntryBodyKey(flow.scan)),
+      body: LinkEntryBody(
+        form: flow.form,
+        scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),
       ),
-      footer: LinkConnectButton(
+      footer: linkEntryFooter(
         form: flow.form,
+        scan: flow.scan,
         onConnect: () => unawaited(flow.connect()),
       ),
     ),
