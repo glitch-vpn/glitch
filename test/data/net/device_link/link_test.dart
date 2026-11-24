@@ -338,6 +338,46 @@ void main() {
       await listener.close();
     });
 
+    test('the listener, once closed, never builds the payload', () async {
+      var asked = 0;
+      var gated = false;
+      final release = Completer<void>();
+      // Once a peer is named, every step of the listener waits for [release].
+      Future<Computed> gate<Computed>(
+        FutureOr<Computed> Function() computation,
+      ) async {
+        if (gated) await release.future;
+        return runLinkComputation(computation);
+      }
+
+      final listener = valueOf(
+        await LinkListener.send(
+          address: _loopback,
+          ownName: _tvName,
+          outgoing: () async {
+            asked++;
+            return _bytes('x');
+          },
+          code: 'K7QM2X',
+          random: Random(1),
+          addressRule: anyLinkAddress,
+          compute: gate,
+        ),
+      );
+      final opened = valueOf(await _openToReceive(listener));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      gated = true;
+      final pending = opened.receive();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      await listener.close();
+      release.complete();
+      await pending;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(asked, 0);
+    });
+
     test('during a receive sends no receipt and settles nothing', () async {
       final asked = Completer<void>();
       final release = Completer<void>();

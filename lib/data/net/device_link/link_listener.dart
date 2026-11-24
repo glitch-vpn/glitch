@@ -136,7 +136,9 @@ final class LinkListener<Outcome extends Object>
     address: address,
     direction: LinkDirection.toListener,
     ownName: ownName,
-    transfer: _receivePayload,
+    transfer:
+        (wire, session, peerName, settle, _) =>
+            _receivePayload(wire, session, peerName, settle),
     lifetime: lifetime,
     transferDeadline: transferDeadline,
     shareDeadline: shareDeadline,
@@ -175,8 +177,14 @@ final class LinkListener<Outcome extends Object>
     direction: LinkDirection.fromListener,
     ownName: ownName,
     transfer:
-        (wire, session, peerName, settle) =>
-            _sendPayload(outgoing, wire, session, peerName, settle),
+        (wire, session, peerName, settle, requireServed) => _sendPayload(
+          outgoing,
+          wire,
+          session,
+          peerName,
+          settle,
+          requireServed,
+        ),
     lifetime: lifetime,
     transferDeadline: transferDeadline,
     shareDeadline: shareDeadline,
@@ -381,6 +389,7 @@ final class LinkListener<Outcome extends Object>
           peer.session,
           peer.name,
           (result) => _settle(wire, result),
+          () => _requireOpen(wire),
         ).within(_transferDeadline);
       }
     } on Object {
@@ -465,6 +474,13 @@ final class LinkListener<Outcome extends Object>
     if (!identical(_active, wire)) throw const LinkClosed();
   }
 
+  /// [_requireServed], and the listener has not ended: a close cuts the wire
+  /// but leaves it the one served until its transfer unwinds.
+  void _requireOpen(LinkWire wire) {
+    _requireServed(wire);
+    if (_outcome.isCompleted) throw const LinkClosed();
+  }
+
   /// A peer proved the code: the lifetime stops counting while it is served,
   /// for at most [_maximumPausedTime] in all.
   void _peerProven(LinkWire wire) {
@@ -523,13 +539,15 @@ final class LinkListener<Outcome extends Object>
   }
 
   /// Waits for the peer to ask, then sends what [outgoing] gives and waits for
-  /// the receipt.
+  /// the receipt. [outgoing] is asked only if the connection is still the one
+  /// served and the listener open: a screen that left has nothing built for it.
   static Future<void> _sendPayload(
     LinkOutgoing outgoing,
     LinkWire wire,
     LinkSession session,
     String peerName,
     void Function(Result<LinkSent, LinkFailure>) settle,
+    void Function() requireServed,
   ) async {
     if (!await session.verifyTag(
       LinkKeyPurpose.request,
@@ -537,6 +555,7 @@ final class LinkListener<Outcome extends Object>
     )) {
       throw const LinkClosed();
     }
+    requireServed();
     final Uint8List frame;
     try {
       frame = await session.sealFrame(
@@ -608,6 +627,7 @@ typedef _Transfer<Outcome extends Object> =
       LinkSession session,
       String peerName,
       void Function(Result<Outcome, LinkFailure> result) settle,
+      void Function() requireServed,
     );
 
 typedef _Waiting = ({Socket socket, String remoteAddress});
