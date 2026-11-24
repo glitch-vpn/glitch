@@ -952,6 +952,8 @@
     "scanAgain": "重新扫描",
     "wrongDirection": "请在此设备上选择“$action”",
     "tooLarge": "内容过大，无法传输",
+    "connectionLost": "连接中断，请重试",
+    "unreadableData": "无法读取数据",
     "closed": "连接已关闭",
     "to": "发送至：$name",
     "from": "来自：$name",

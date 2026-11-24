@@ -809,6 +809,8 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String get scanAgain => 'Сканировать снова';
 	@override String wrongDirection({required Object action}) => 'Выберите «${action}» на этом устройстве';
 	@override String get tooLarge => 'Слишком много данных для передачи';
+	@override String get connectionLost => 'Соединение прервано. Повторите';
+	@override String get unreadableData => 'Данные не читаются';
 	@override String get closed => 'Соединение закрыто';
 	@override String to({required Object name}) => 'Кому: ${name}';
 	@override String from({required Object name}) => 'От: ${name}';
@@ -2737,6 +2739,8 @@ extension on TranslationsRu {
 			'deviceLink.scanAgain' => 'Сканировать снова',
 			'deviceLink.wrongDirection' => ({required Object action}) => 'Выберите «${action}» на этом устройстве',
 			'deviceLink.tooLarge' => 'Слишком много данных для передачи',
+			'deviceLink.connectionLost' => 'Соединение прервано. Повторите',
+			'deviceLink.unreadableData' => 'Данные не читаются',
 			'deviceLink.closed' => 'Соединение закрыто',
 			'deviceLink.to' => ({required Object name}) => 'Кому: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'От: ${name}',

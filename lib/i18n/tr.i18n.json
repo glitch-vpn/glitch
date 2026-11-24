@@ -953,6 +953,8 @@
     "scanAgain": "Yeniden tara",
     "wrongDirection": "Bu cihazda “$action” seçin",
     "tooLarge": "Aktarılamayacak kadar büyük",
+    "connectionLost": "Bağlantı kesildi. Tekrar deneyin",
+    "unreadableData": "Veriler okunamıyor",
     "closed": "Bağlantı kapatıldı",
     "to": "Alıcı: $name",
     "from": "Gönderen: $name",

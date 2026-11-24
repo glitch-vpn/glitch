@@ -769,6 +769,8 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get scanAgain => '重新扫描';
 	@override String wrongDirection({required Object action}) => '请在此设备上选择“${action}”';
 	@override String get tooLarge => '内容过大，无法传输';
+	@override String get connectionLost => '连接中断，请重试';
+	@override String get unreadableData => '无法读取数据';
 	@override String get closed => '连接已关闭';
 	@override String to({required Object name}) => '发送至：${name}';
 	@override String from({required Object name}) => '来自：${name}';
@@ -2665,6 +2667,8 @@ extension on TranslationsZh {
 			'deviceLink.scanAgain' => '重新扫描',
 			'deviceLink.wrongDirection' => ({required Object action}) => '请在此设备上选择“${action}”',
 			'deviceLink.tooLarge' => '内容过大，无法传输',
+			'deviceLink.connectionLost' => '连接中断，请重试',
+			'deviceLink.unreadableData' => '无法读取数据',
 			'deviceLink.closed' => '连接已关闭',
 			'deviceLink.to' => ({required Object name}) => '发送至：${name}',
 			'deviceLink.from' => ({required Object name}) => '来自：${name}',

@@ -779,6 +779,8 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	@override String get scanAgain => 'Erneut scannen';
 	@override String wrongDirection({required Object action}) => 'Auf diesem Gerät „${action}“ wählen';
 	@override String get tooLarge => 'Zu groß für die Übertragung';
+	@override String get connectionLost => 'Verbindung unterbrochen. Versuche es erneut';
+	@override String get unreadableData => 'Daten können nicht gelesen werden';
 	@override String get closed => 'Verbindung geschlossen';
 	@override String to({required Object name}) => 'An: ${name}';
 	@override String from({required Object name}) => 'Von: ${name}';
@@ -2683,6 +2685,8 @@ extension on TranslationsDe {
 			'deviceLink.scanAgain' => 'Erneut scannen',
 			'deviceLink.wrongDirection' => ({required Object action}) => 'Auf diesem Gerät „${action}“ wählen',
 			'deviceLink.tooLarge' => 'Zu groß für die Übertragung',
+			'deviceLink.connectionLost' => 'Verbindung unterbrochen. Versuche es erneut',
+			'deviceLink.unreadableData' => 'Daten können nicht gelesen werden',
 			'deviceLink.closed' => 'Verbindung geschlossen',
 			'deviceLink.to' => ({required Object name}) => 'An: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'Von: ${name}',

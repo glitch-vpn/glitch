@@ -970,6 +970,8 @@
     "scanAgain": "Escanear de nuevo",
     "wrongDirection": "Elige «$action» en este dispositivo",
     "tooLarge": "Demasiado grande para transferir",
+    "connectionLost": "Conexión perdida. Inténtalo de nuevo",
+    "unreadableData": "No se pueden leer los datos",
     "closed": "Conexión cerrada",
     "to": "Para: $name",
     "from": "De: $name",

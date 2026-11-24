@@ -769,6 +769,8 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get scanAgain => 'Yeniden tara';
 	@override String wrongDirection({required Object action}) => 'Bu cihazda “${action}” seçin';
 	@override String get tooLarge => 'Aktarılamayacak kadar büyük';
+	@override String get connectionLost => 'Bağlantı kesildi. Tekrar deneyin';
+	@override String get unreadableData => 'Veriler okunamıyor';
 	@override String get closed => 'Bağlantı kapatıldı';
 	@override String to({required Object name}) => 'Alıcı: ${name}';
 	@override String from({required Object name}) => 'Gönderen: ${name}';
@@ -2666,6 +2668,8 @@ extension on TranslationsTr {
 			'deviceLink.scanAgain' => 'Yeniden tara',
 			'deviceLink.wrongDirection' => ({required Object action}) => 'Bu cihazda “${action}” seçin',
 			'deviceLink.tooLarge' => 'Aktarılamayacak kadar büyük',
+			'deviceLink.connectionLost' => 'Bağlantı kesildi. Tekrar deneyin',
+			'deviceLink.unreadableData' => 'Veriler okunamıyor',
 			'deviceLink.closed' => 'Bağlantı kapatıldı',
 			'deviceLink.to' => ({required Object name}) => 'Alıcı: ${name}',
 			'deviceLink.from' => ({required Object name}) => 'Gönderen: ${name}',

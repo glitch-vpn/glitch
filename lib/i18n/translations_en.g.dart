@@ -1398,6 +1398,12 @@ class Translations$deviceLink$en {
 	/// en: 'Too large to transfer'
 	String get tooLarge => 'Too large to transfer';
 
+	/// en: 'Connection lost. Try again'
+	String get connectionLost => 'Connection lost. Try again';
+
+	/// en: 'Data can't be read'
+	String get unreadableData => 'Data can\'t be read';
+
 	/// en: 'Connection closed'
 	String get closed => 'Connection closed';
 
@@ -4073,6 +4079,8 @@ extension on Translations {
 			'deviceLink.scanAgain' => 'Scan again',
 			'deviceLink.wrongDirection' => ({required Object action}) => 'Choose ${action} on this device',
 			'deviceLink.tooLarge' => 'Too large to transfer',
+			'deviceLink.connectionLost' => 'Connection lost. Try again',
+			'deviceLink.unreadableData' => 'Data can\'t be read',
 			'deviceLink.closed' => 'Connection closed',
 			'deviceLink.to' => ({required Object name}) => 'To ${name}',
 			'deviceLink.from' => ({required Object name}) => 'From ${name}',
