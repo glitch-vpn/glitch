@@ -223,10 +223,12 @@ class TvFocusFrame extends StatelessWidget {
 /// where the design puts it while a ring 2 clear and 3 thick is never cut by
 /// the viewport (K32's `FOCUS_ROOM`).
 ///
-/// [TvFocusRoom.fading] also ends that box in K33's `MoreBelow`, the one place
-/// a fade can stand: the pages put it at the bottom of this padded box, where
-/// the content is clipped, and a fade outside it leaves a band of content
-/// showing under it.
+/// [TvFocusRoom.fading] also ends that box in K33's `MoreBelow`, which is where
+/// a list in a focus room has its fade: the pages put it at the bottom of this
+/// padded box, where the content is clipped, and a fade outside it leaves a
+/// band of content showing under it. A card that clips its own content carries
+/// the fade inside the card instead (the licence text's `TvMoreBelow` over the
+/// card's ground), and Home's one fade stands over the whole page.
 class TvFocusRoom extends StatelessWidget {
   const TvFocusRoom({required this.child, super.key})
     : fades = false,
