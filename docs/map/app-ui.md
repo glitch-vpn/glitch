@@ -523,7 +523,7 @@ components and the containers, and this file does not repeat them.
   outcomes match, move (`updateRule`) where they differ, the row drawing the conflict line — never
   decided in the sheet. Rule values the listing lacks are folded in (`splitTunnelingRows`), or they
   become invisible and cannot be removed. While a search re-queries, the rows stay rather than blanking
-  to a spinner. Installed apps are listed by label through `InstalledAppsSource.byLabel`, by code point and
+  to a spinner. Installed apps are listed by label through `byLabel` (`installed_apps_source.dart`), by code point and
   case aside, so Latin comes before Cyrillic. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
   the Add rule wizard's App step. The rule form's `app` picker is `AppPickerBody`, a fixed box of rows.
   On the television it is a screen of its own under Settings (`tv_split_tunneling_screen.dart`, TV60):
