@@ -16,7 +16,8 @@ import '../support/tv_harness.dart';
 // Adding a config on the television as K34 draws it, at 960x540 in the four
 // themes: the ways to add (TV18), the typing overlay over them with a long link
 // (TV20), a file that did not read (TV49), Receive from phone or computer
-// waiting with its code (TV19) and closed (TV22), and K7's step 2.2 with Add
+// waiting with its code (TV19), closed (TV22), with no network (TV69) and
+// serving a proven peer (TV71), and K7's step 2.2 with Add
 // holding the ring (TV21). The system keyboard over the overlay is Android TV's own and
 // not drawn, so TV20's image shows the panel above the empty half the keyboard
 // covers.
@@ -92,6 +93,21 @@ void main() {
     await openReceive(tester);
     await pumpFrames(tester);
     receiver.latest.settle(const Err(LinkCodeExpired()));
+    await pumpFrames(tester);
+  });
+
+  // TV69: the TV has no address to listen on.
+  _frames('tv69', 'no network', (tester, receiver) async {
+    receiver.failToOpen = const LinkCannotListen();
+    await openReceive(tester);
+    await pumpFrames(tester);
+  });
+
+  // TV71: a computer proved the code and is being served.
+  _frames('tv71', 'receiving from a device', (tester, receiver) async {
+    await openReceive(tester);
+    await pumpFrames(tester);
+    receiver.latest.peerArrives('DESKTOP-4F7K2QX');
     await pumpFrames(tester);
   });
 

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
@@ -18,16 +19,19 @@ import '../support/tv_settings_harness.dart';
 
 // What the television sends as K34 draws it, at 960x540 in the four themes: the
 // report waiting with its code (TV29), the report taken (TV30) and the logs
-// waiting with «Hide app names» (TV33).
+// waiting with «Hide app names» (TV33), a TV with no network (TV70) and the
+// report being sent to a proven peer (TV72).
 
 const _select = LogicalKeyboardKey.select;
 
 Future<FakeSendingListener> _openReport(
   WidgetTester tester,
-  ThemeVariant variant,
-) async {
+  ThemeVariant variant, {
+  LinkFailure? failToOpen,
+}) async {
   // The listener has 1:42 left, as the pages draw it.
-  final sender = FakeSendingListener(remaining: const Duration(seconds: 102));
+  final sender = FakeSendingListener(remaining: const Duration(seconds: 102))
+    ..failToOpen = failToOpen;
   await pumpTvDiagnostics(
     tester,
     variant: variant,
@@ -72,6 +76,16 @@ void main() {
   _frames('tv30', 'the report taken', (tester, variant) async {
     final sender = await _openReport(tester, variant);
     sender.peerTook('Pixel 8');
+    await pumpFrames(tester);
+  });
+
+  _frames('tv70', 'no network', (tester, variant) async {
+    await _openReport(tester, variant, failToOpen: const LinkCannotListen());
+  });
+
+  _frames('tv72', 'the report being sent', (tester, variant) async {
+    final sender = await _openReport(tester, variant);
+    sender.latest.peerArrives('Pixel 8');
     await pumpFrames(tester);
   });
 
