@@ -81,3 +81,21 @@ reviewer's 123 probes pass. The whole suite passed (6400).
 - Cost: domain-dev (Sonnet), about 381k tokens, 162 tool calls, 44 minutes; domain-reviewer (Opus, high),
   about 335k, 57 calls, 12 minutes, two blocking findings; fullstack (Sonnet, the fix round in a fresh
   agent), about 164k, 65 calls, 14 minutes.
+
+## Walked on the stick, 2026-11-24
+
+qa, oss 7ccd5a48. Passed:
+- held ↓ (3–8 s) and held ↑ from the middle end on a row in view with its ring whole: split
+  tunnelling 8 of 8, Licences 6 of 6;
+- ← to the lead and → back returns to the row last stood on, 6 of 6;
+- ← during a held ↓ keeps the focus on the lead, 4 of 4;
+- OK ticks only the ringed row.
+
+Failed, sent to a fix run on a branch of its own:
+- a held ↑ until the top sometimes leaves for the way back while the first row is out of view and was
+  never ringed: split tunnelling 2 of 11, Licences 1 of 4;
+- reaching the top does not always bring what stands above the first row into view (Licences' GPL note
+  and heading, split tunnelling's «Choose apps»).
+
+Logs held only 2–3 lines without a connection, so it was not walked.
+- Cost: qa (Opus, medium), about 245k tokens, 175 tool calls, 32 minutes.
