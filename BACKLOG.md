@@ -7,8 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
-  - [B-0548](backlog/B-0548-tv-banner-pixelated.md) `platform` The app's tile on Android TV Home looks pixelated
-  - [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0540 private
@@ -145,6 +143,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0548](backlog/B-0548-tv-banner-pixelated.md) `platform` The app's tile on Android TV Home looks pixelated
+- [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
 - [B-0546](backlog/B-0546-home-list-held-arrow.md) `app-ui` TV Home's server list and diagnostics' list may lose the focus on a held arrow
 - [B-0545](backlog/B-0545-held-arrow-leaves-lazy-tv-list.md) `app-ui` A held arrow leaves a lazy TV list, and the list cannot be entered again
 - [B-0543](backlog/B-0543-link-client-misses-share-deadline.md) `data` A slow phone can miss the TV's two-second share deadline and read «TV not reached»

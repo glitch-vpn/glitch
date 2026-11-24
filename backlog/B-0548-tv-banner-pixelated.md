@@ -46,3 +46,18 @@ Done when:
 - the tile is sharp on the stick, and the same with focus on it;
 - `flutter analyze` and `dart run tool/areas.dart --check` are clean.
 Base: oss at dd81b4af
+
+## Done
+
+1473d319. Each launcher alias's `android:banner` is a layer list of its icon's background colour and
+a `_pictogram` VectorDrawable written by `tool/android/tv_banners.py` from the same mimic SVG. The SVG's
+two drop shadows are offset copies painted beneath the pictogram, and the script refuses any SVG
+element or filter step it cannot express. The three PNGs are deleted.
+- **On the stick:** Android TV Home on API 29 draws the vector banner. The tile's pink and cyan edges
+  are continuous where the raster had steps, and the layout is unchanged, unfocused and focused. Only
+  the Glitch alias was seen; the weather and camera aliases are disabled there.
+- **Checks:** a second run of the script writes identical files, the debug APK builds with 301 asset
+  entries, and analyze and `--check` are clean.
+- Not run: a clean-checkout regeneration, other TV densities.
+- Cost: fullstack (Sonnet), about 102k tokens, 27 tool calls, 8 minutes. No separate review: platform
+  resources and a script, read whole by the coordinator.
