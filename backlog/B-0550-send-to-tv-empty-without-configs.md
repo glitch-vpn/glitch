@@ -40,3 +40,7 @@ field is a different feature and needs the person.
 
 The «Send to TV» link is not offered while the phone has no configs. No new string or frame.
 
+
+## Done
+
+Commit: see `git log` for "Offer Send to TV only when the phone has configs". The Add configuration link now shows only while the same keys Send to TV's step lists (`sendChoiceKeys`) are not empty, watched live, so it appears with the first config and goes with the last. Checked: `flutter analyze` clean, `dart run tool/areas.dart --check` passes, `test/features/home`, `test/app/receive_from_tv_test.dart` and the add-stepper, send-to-tv, home and screens goldens pass; new widget test follows a config added and removed while the panel is open. Redrawn and read: add_stepper_am1 and as1, dark and light. The step's own list and `openSendToTv` are unchanged. Cost: about 25 tool calls in this run, mostly waiting on the suites.

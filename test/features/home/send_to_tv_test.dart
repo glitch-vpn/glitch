@@ -160,6 +160,34 @@ void main() {
     expect(find.text(_labels.sendToTv), findsOneWidget);
   });
 
+  testWidgets('the link follows whether the phone has configs', (tester) async {
+    final configs = StreamController<List<ProviderWithServers>>();
+    addTearDown(configs.close);
+    configs.add(const []);
+    final host = await pumpPanelHost(
+      tester,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        configGroupsProvider.overrideWith((ref) => configs.stream),
+      ],
+    );
+    unawaited(
+      showAddConfigPanel(host.context, flow: _flow(FakeLinkOpener.sending())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_labels.sendToTv), findsNothing);
+
+    configs.add([
+      ProviderWithServers(provider: manualProvider, servers: [ownServer]),
+    ]);
+    await tester.pumpAndSettle();
+    expect(find.text(_labels.sendToTv), findsOneWidget);
+
+    configs.add([ProviderWithServers(provider: manualProvider, servers: [])]);
+    await tester.pumpAndSettle();
+    expect(find.text(_labels.sendToTv), findsNothing);
+  });
+
   for (final locale in AppLocale.values) {
     for (final scale in [1.0, 1.25, 1.5]) {
       testWidgets('step 1 fits with the link (${locale.name}, $scale)', (

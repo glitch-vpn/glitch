@@ -14,6 +14,7 @@ import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/ui/empty_state.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
@@ -162,7 +163,10 @@ Future<void> _pumpEmptyHome(
   ),
   mode: mode,
   variant: variant,
-  overrides: [detailsOverride(spellboxDetails())],
+  overrides: [
+    detailsOverride(spellboxDetails()),
+    configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+  ],
   // The loader of the fetching step never settles; a frame is pumped by hand.
   settle: false,
 );

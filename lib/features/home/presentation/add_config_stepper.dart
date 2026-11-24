@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -17,6 +18,7 @@ import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/ui/remote_controls.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
@@ -215,11 +217,7 @@ class AddConfigStepperBody extends StatelessWidget {
                         onToggle: flow.toggleFormats,
                         trailing:
                             flow.offersSendToTv
-                                ? GlitchButton.link(
-                                  label: context.t.deviceLink.sendToTv,
-                                  icon: tokens.icons.sendToTv,
-                                  onPressed: flow.openSendToTv,
-                                )
+                                ? _SendToTvLink(onPressed: flow.openSendToTv)
                                 : null,
                       ),
                     ),
@@ -228,6 +226,26 @@ class AddConfigStepperBody extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Step 1's «Send to TV» link, drawn only while the phone has something to send.
+class _SendToTvLink extends ConsumerWidget {
+  const _SendToTvLink({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final groups = ref.watch(configGroupsProvider).value;
+    if (groups == null || sendChoiceKeys(groups).isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return GlitchButton.link(
+      label: context.t.deviceLink.sendToTv,
+      icon: context.tokens.icons.sendToTv,
+      onPressed: onPressed,
     );
   }
 }

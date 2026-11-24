@@ -109,14 +109,7 @@ class _ConfigChoice extends ConsumerWidget {
       }
     }
 
-    final keys = <SendChoiceKey>{
-      for (final group in groups)
-        if (group.provider.kind == ProviderKind.subscription)
-          (kind: SendChoiceKind.subscription, id: group.provider.id)
-        else
-          for (final server in group.servers)
-            (kind: SendChoiceKind.server, id: server.id),
-    };
+    final keys = sendChoiceKeys(groups);
     WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(keys));
 
     return Column(
@@ -275,3 +268,14 @@ class SendToTvActions extends StatelessWidget {
     };
   }
 }
+
+/// What Send to TV's step lists: each subscription, and each server of the
+/// phone's own.
+Set<SendChoiceKey> sendChoiceKeys(List<ProviderWithServers> groups) => {
+  for (final group in groups)
+    if (group.provider.kind == ProviderKind.subscription)
+      (kind: SendChoiceKind.subscription, id: group.provider.id)
+    else
+      for (final server in group.servers)
+        (kind: SendChoiceKind.server, id: server.id),
+};
