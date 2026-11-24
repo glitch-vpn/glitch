@@ -3,10 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
+import 'package:flutter/material.dart' show showDialog;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/features/settings/presentation/app_choice_row.dart';
+import 'package:glitch_vpn/features/settings/presentation/tv/tv_split_tunneling_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
@@ -191,5 +194,83 @@ void main() {
     ];
     expect(ticked, anyOf(isEmpty, ['com.example.app10']));
     expect(focusedSpot(), _name(16));
+  });
+
+  group('a move waiting on a row takes the focus only while it is the '
+      "walk's own", () {
+    /// A burst of ↓ with no frame between, then one frame: the rows are tall
+    /// at first, so the walk scrolls several frames toward an app not built yet
+    /// and the focus waits at its anchor.
+    Future<void> chase(WidgetTester tester) async {
+      await _open(tester, movesFrom: (i) => i < 40);
+      await tester.sendKeyDownEvent(_down);
+      for (var repeat = 0; repeat < 100; repeat++) {
+        await tester.sendKeyRepeatEvent(_down);
+      }
+      await tester.sendKeyUpEvent(_down);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(focusedSpot(), tvLazyAnchorLabel, reason: 'the chase is on');
+    }
+
+    testWidgets('← leaves it with the lead', (tester) async {
+      await chase(tester);
+
+      await tester.sendKeyEvent(_left);
+      final seen = <String?>[focusedSpot()];
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(focusedSpot());
+      }
+
+      expect(seen.last, isNot(startsWith('App ')), reason: '$seen');
+      expect(seen.where(_onApp), isEmpty, reason: '$seen');
+    });
+
+    testWidgets('a dialog opened meanwhile keeps the focus', (tester) async {
+      await chase(tester);
+      final dialogNode = FocusNode(debugLabel: 'dialog');
+      addTearDown(dialogNode.dispose);
+
+      showDialog<void>(
+        context: tester.element(find.byType(TvSplitTunnelingScreen)),
+        builder:
+            (_) => Focus(
+              focusNode: dialogNode,
+              autofocus: true,
+              child: const SizedBox(width: 50, height: 50),
+            ),
+      );
+      final seen = <String?>[];
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(focusedSpot());
+      }
+
+      expect(seen.last, 'dialog', reason: '$seen');
+      expect(seen.where(_onApp), isEmpty, reason: '$seen');
+    });
+
+    testWidgets('a toast raised meanwhile keeps the focus', (tester) async {
+      await underAndroid(() async {
+        await chase(tester);
+
+        GlitchToastMessenger.maybeOf(
+          tester.element(find.byType(TvSplitTunnelingScreen)),
+        )!.show(
+          type: GlitchToastType.warning,
+          message: 'Applies on next connection',
+          actionLabel: 'Reconnect',
+          onAction: () {},
+        );
+        final seen = <String?>[];
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          seen.add(focusedSpot());
+        }
+
+        expect(seen.last, 'toast action', reason: '$seen');
+        expect(seen.where(_onApp), isEmpty, reason: '$seen');
+      });
+    });
   });
 }

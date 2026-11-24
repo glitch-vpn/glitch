@@ -9,14 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'tv_harness.dart';
 
 /// What the D-pad stands on after each frame of a held arrow.
-typedef HeldArrowSight = List<String?>;
+typedef HeldArrowSpots = List<String?>;
 
 /// Holds [key] down for [repeats] key repeats the way Android sends them, with
 /// [perFrame] of them between one frame and the next (every one before the
 /// first frame when it is null), then lets the focus and the scroll settle.
 /// [spot] reads where the D-pad stands after each frame; the result is every
 /// reading, so a test can say where the D-pad never stood.
-Future<HeldArrowSight> holdArrow(
+Future<HeldArrowSpots> holdArrow(
   WidgetTester tester,
   LogicalKeyboardKey key,
   int repeats, {

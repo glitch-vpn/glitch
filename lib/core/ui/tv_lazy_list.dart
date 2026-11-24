@@ -21,7 +21,7 @@ List<Object> tvIdentityKeys(List<Object> items) {
   final seen = <Object, int>{};
   return [
     for (final item in items)
-      (item, seen.update(item, (n) => n + 1, ifAbsent: () => 0)),
+      (item, seen.update(item, (count) => count + 1, ifAbsent: () => 0)),
   ];
 }
 
@@ -49,7 +49,12 @@ class TvLazyRowNode extends FocusNode {
 /// row that does not exist, and the row the focus stands on is the one drawn
 /// ringed until the move lands, or none while the focus waits for it at the
 /// [TvLazyAnchor] (a lazy list drops what leaves its cache, and a focus node
-/// outliving its row hands the focus to the scope).
+/// outliving its row hands the focus to the root scope).
+///
+/// A move is the walk's own only while the focus is on the anchor, on one of
+/// its rows or on no one (the root scope): a press of ← that went to the lead,
+/// a dialog or a toast that took the focus, drops the move, so the walk never
+/// takes the focus back from where it went.
 ///
 /// A screen makes one walk per list, wraps the list in its [TvLazyAnchor],
 /// hands it to every row, and disposes it.
@@ -160,6 +165,10 @@ class TvLazyWalk {
   void _settle() {
     final heading = _heading;
     if (heading == null || _scrolling || _disposed) return;
+    if (!_ownsFocus) {
+      _heading = null;
+      return;
+    }
     final row = _rows[heading];
     if (row != null && row.isLaidOut) {
       _heading = null;
@@ -172,7 +181,7 @@ class TvLazyWalk {
       return;
     }
     // The row the focus is on may leave the list's cache with the scroll, and a
-    // focus node whose row is gone hands the focus to the scope, so the focus
+    // focus node whose row is gone hands the focus to the root scope, so the focus
     // waits at the anchor until the heading is built.
     if (_stoodHoldsFocus) _anchor.requestFocus();
     final before = position.pixels;
@@ -193,6 +202,16 @@ class TvLazyWalk {
   void _giveUp() {
     _heading = null;
     if (_anchor.hasPrimaryFocus) enter();
+  }
+
+  /// Whether the focus is where a move of this walk may take it from: on the
+  /// anchor, on a row of the walk, or on no one.
+  bool get _ownsFocus {
+    final focus = FocusManager.instance.primaryFocus;
+    return focus == null ||
+        focus == FocusManager.instance.rootScope ||
+        focus == _anchor ||
+        (focus is TvLazyRowNode && focus.walk == this);
   }
 
   bool get _stoodHoldsFocus {
