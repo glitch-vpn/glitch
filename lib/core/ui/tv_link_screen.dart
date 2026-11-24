@@ -127,8 +127,9 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   final String qrCaption;
 
   /// The line on the card that stands where the QR was while a proven peer is
-  /// served, given the peer's name already isolated.
-  final String Function(String isolatedName) servingLine;
+  /// served, given the peer's name already isolated, or null when the peer
+  /// sent none.
+  final String Function(String? isolatedName) servingLine;
 
   final ListeningLinkOpener<Outcome> open;
   final LinkArrival<Outcome> onOutcome;
@@ -400,10 +401,9 @@ class _TvLinkScreenState<Outcome extends Object>
                       peer == null
                           ? null
                           : _Serving(
-                            line:
-                                peer.isEmpty
-                                    ? null
-                                    : widget.servingLine(isolatedName(peer)),
+                            line: widget.servingLine(
+                              peer.isEmpty ? null : isolatedName(peer),
+                            ),
                           ),
                 ),
                 _Closed(:final reason, :final glyph, :final hint) =>
@@ -595,12 +595,11 @@ class _DeliveredCard extends StatelessWidget {
   }
 }
 
-/// A proven peer being served: the card that takes the QR's place says who,
-/// or only that the TV is busy when the peer gave no name.
+/// A proven peer being served: the card that takes the QR's place says who.
 class _Serving {
   const _Serving({required this.line});
 
-  final String? line;
+  final String line;
 }
 
 /// K38's code: the QR, and the address and the code, then the time the
@@ -892,14 +891,13 @@ class _ServingCard extends StatelessWidget {
 
   static const _maxLines = 3;
 
-  final String? line;
+  final String line;
   final double side;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final line = this.line;
 
     return Container(
       width: side * scale,
@@ -914,16 +912,15 @@ class _ServingCard extends StatelessWidget {
         spacing: tokens.metrics.spacingSm,
         children: [
           const GlitchButtonLoader(),
-          if (line != null)
-            Text(
-              line,
-              maxLines: _maxLines,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: tokens.typography.body.copyWith(
-                color: tokens.colors.strongMuted,
-              ),
+          Text(
+            line,
+            maxLines: _maxLines,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: tokens.typography.body.copyWith(
+              color: tokens.colors.strongMuted,
             ),
+          ),
         ],
       ),
     );

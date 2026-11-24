@@ -155,7 +155,11 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
       title: t.deviceLink.sendToAnotherDevice,
       lines: [t.deviceLink.chooseReceiveFromTv, t.deviceLink.sameNetwork],
       qrCaption: t.deviceLink.scanWithCamera,
-      servingLine: (name) => t.deviceLink.sendingTo(name: name),
+      servingLine:
+          (name) =>
+              name == null
+                  ? t.deviceLink.sendingToAnotherDevice
+                  : t.deviceLink.sendingTo(name: name),
       item: widget.item,
       extra:
           widget.offersHideAppNames

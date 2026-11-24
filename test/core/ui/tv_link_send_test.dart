@@ -240,4 +240,21 @@ void main() {
       expect(find.byType(GlitchQrCode), findsOneWidget);
     });
   });
+
+  testWidgets('a peer that sent no name is told as another device', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final sender = await _open(
+        tester,
+        write: ({required hideAppNames}) => Uint8List(0),
+      );
+
+      await sender.peerAsks('');
+      await pumpFrames(tester);
+
+      expect(find.text(_t.deviceLink.sendingToAnotherDevice), findsOneWidget);
+      expect(find.byType(GlitchQrCode), findsNothing);
+    });
+  });
 }

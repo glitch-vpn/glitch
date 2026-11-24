@@ -622,9 +622,7 @@ void main() {
       });
     });
 
-    testWidgets('an empty name still shows that the TV is serving', (
-      tester,
-    ) async {
+    testWidgets('an empty name reads as another device', (tester) async {
       await underAndroid(() async {
         final receiver = await _openTv19(tester);
 
@@ -634,8 +632,8 @@ void main() {
         expect(find.byType(GlitchQrCode), findsNothing);
         expect(find.byType(GlitchButtonLoader), findsOneWidget);
         expect(
-          find.textContaining(_t.deviceLink.receivingFrom(name: '').trim()),
-          findsNothing,
+          find.text(_t.deviceLink.receivingFromAnotherDevice),
+          findsOneWidget,
         );
       });
     });

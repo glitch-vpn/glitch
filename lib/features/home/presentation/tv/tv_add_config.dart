@@ -166,7 +166,11 @@ class _TvAddWaysState extends State<_TvAddWays> {
           context.t.deviceLink.sameNetwork,
         ],
         qrCaption: context.t.deviceLink.scanWithCamera,
-        servingLine: (name) => context.t.deviceLink.receivingFrom(name: name),
+        servingLine:
+            (name) =>
+                name == null
+                    ? context.t.deviceLink.receivingFromAnotherDevice
+                    : context.t.deviceLink.receivingFrom(name: name),
         open: widget.openReceiver,
         onOutcome: (received) => _arrived(context, received),
       ),
