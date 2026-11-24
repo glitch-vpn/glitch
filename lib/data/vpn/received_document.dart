@@ -60,12 +60,10 @@ const maximumReportServers = 1000;
 const _maximumCode = 64;
 
 /// The longest the text of logs or connections is, in code units, as it is
-/// shown, with each unsafe character spelled out. A log line the app writes
-/// (time, level, component and message, redacted) is about 150 code units, so
-/// the 2000 lines the Logs list holds come to about 300 KB and arrive whole
-/// under 512 KiB. The preview draws only the lines in view, so the cap guards
-/// memory and the link, and sits far under `maximumPayloadBytes`. The longest
-/// line is [maximumDocumentLine], in `untrusted_input.dart`.
+/// shown, with each unsafe character spelled out. The preview draws a line at a
+/// time, so the cap guards memory and the link; the longest line is
+/// [maximumDocumentLine], in `untrusted_input.dart`. What it is sized for is in
+/// `docs/map/data.md`, *What a TV sends is an envelope*.
 const maximumDocumentText = 512 * 1024;
 
 /// [text] as a TV may send it as logs or connections: each line clipped to
