@@ -94,13 +94,24 @@ class TvLazyWalk {
     _anchor.dispose();
   }
 
-  /// Whether the focus stands on the list's first row with no move on its way,
-  /// the one place ↑ leaves the list from.
-  bool get isOnFirstRow =>
-      _heading == null &&
-      _keys.isNotEmpty &&
-      _stood == _keys.first &&
-      (_rows[_stood]?.node.hasFocus ?? false);
+  /// Whether the focus stands on the list's first row with no move on its way
+  /// and the list scrolled to its top, with whatever stands above that row in
+  /// the scroll view: the one place ↑ leaves the list from. A row focused but
+  /// not yet scrolled to is not it, or a held ↑ would pass on to the stop above
+  /// before the first row was ever drawn ringed.
+  bool get isOnFirstRow {
+    if (_heading != null || _keys.isEmpty || _stood != _keys.first) {
+      return false;
+    }
+    final row = _rows[_stood];
+    final position =
+        row == null ? null : Scrollable.maybeOf(row.context)?.position;
+    return row != null &&
+        row.node.hasFocus &&
+        row.isLaidOut &&
+        position != null &&
+        position.pixels - position.minScrollExtent < 0.5;
+  }
 
   KeyEventResult _onAnchorKey(FocusNode node, KeyEvent event) {
     if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
@@ -135,7 +146,12 @@ class TvLazyWalk {
         fromKey == null ? _stoodIndex : _indexOf[fromKey] ?? _stoodIndex;
     var to = from + delta;
     if (to < 0) {
-      if (_heading == null) return KeyEventResult.ignored;
+      if (_heading == null) {
+        if (isOnFirstRow) return KeyEventResult.ignored;
+        // The first row has the focus but is not scrolled to yet.
+        _scheduleReveal();
+        return KeyEventResult.handled;
+      }
       to = 0;
     }
     if (_keys.isEmpty) return KeyEventResult.handled;
@@ -300,7 +316,9 @@ class TvLazyWalk {
     final row = _stood == null ? null : _rows[_stood];
     if (row == null || !row.node.hasFocus || !row.isLaidOut) return;
     final position = Scrollable.maybeOf(row.context)?.position;
-    final target = row.revealOffset;
+    // The first row brings the top of the scroll view with it.
+    final target =
+        _stood == _keys.first ? position?.minScrollExtent : row.revealOffset;
     if (position == null || target == null) return;
     if ((target - position.pixels).abs() < 0.5) return;
 

@@ -32,7 +32,15 @@ String _name(int item) => 'item $item';
 double _height(int item) => item % 3 == 0 ? 92 : 40;
 
 class _Host extends StatefulWidget {
-  const _Host({required this.items, required this.picked});
+  const _Host({
+    required this.items,
+    required this.picked,
+    this.headerHeight = 0,
+  });
+
+  /// What stands above the first row inside the scroll view, as a note and a
+  /// heading do.
+  final double headerHeight;
 
   final ValueListenable<List<int>> items;
   final List<int> picked;
@@ -118,6 +126,13 @@ class _HostState extends State<_Host> {
           child: CustomScrollView(
             controller: _scroll,
             slivers: [
+              if (widget.headerHeight > 0)
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: widget.headerHeight,
+                    child: const Text('header'),
+                  ),
+                ),
               SliverPadding(
                 padding: EdgeInsets.all(
                   room,
@@ -169,12 +184,13 @@ Future<ValueNotifier<List<int>>> _open(
   WidgetTester tester,
   List<int> picked, {
   int count = 200,
+  double headerHeight = 0,
 }) async {
   final items = ValueNotifier([for (var i = 0; i < count; i++) i]);
   addTearDown(items.dispose);
   await pumpScreen(
     tester,
-    _Host(items: items, picked: picked),
+    _Host(items: items, picked: picked, headerHeight: headerHeight),
     mode: ShellMode.television,
     // The scroll to a row is an animation.
     tickersEnabled: true,
@@ -363,4 +379,59 @@ void main() {
       expect(focusedSpot(), _name(42));
     });
   });
+
+  group(
+    'a held ↑ to the top of a long list with a header above its first row',
+    () {
+      testWidgets('a ↑ that comes before the first row is scrolled to waits '
+          'for it', (tester) async {
+        await _open(tester, [], count: 160, headerHeight: 140);
+        await holdArrow(tester, _down, 120, spot: focusedSpot, perFrame: 5);
+        await holdArrow(tester, _up, 119, spot: focusedSpot, perFrame: 5);
+        expect(focusedSpot(), _name(1));
+
+        // Two presses with no frame between them: the second one finds the
+        // first row focused and not yet scrolled to.
+        await tester.sendKeyDownEvent(_up);
+        await tester.sendKeyRepeatEvent(_up);
+        await tester.sendKeyUpEvent(_up);
+        await settleTv(tester);
+
+        expect(focusedSpot(), _name(0));
+        final scroll = tester.state<ScrollableState>(
+          find.byType(Scrollable).last,
+        );
+        expect(scroll.position.pixels, 0, reason: 'the header is in view');
+        await pressKeys(tester, [_up]);
+        expect(focusedSpot(), 'above');
+      });
+
+      for (final perFrame in <int>[1, 2, 3, 5]) {
+        testWidgets('leaves the list only from the first row, in view with the '
+            'header ($perFrame repeats per frame)', (tester) async {
+          await _open(tester, [], count: 160, headerHeight: 140);
+          await holdArrow(tester, _down, 120, spot: focusedSpot, perFrame: 5);
+          expect(focusedSpot(), _name(121));
+
+          final up = await holdArrow(
+            tester,
+            _up,
+            120,
+            spot: focusedSpot,
+            perFrame: perFrame,
+          );
+
+          expect(up.where((spot) => !_onItem(spot)), isEmpty, reason: '$up');
+          expect(focusedSpot(), _name(0));
+          final scroll = tester.state<ScrollableState>(
+            find.byType(Scrollable).last,
+          );
+          expect(scroll.position.pixels, 0, reason: 'the header is in view');
+
+          await pressKeys(tester, [_up]);
+          expect(focusedSpot(), 'above');
+        });
+      }
+    },
+  );
 }
