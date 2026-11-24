@@ -16,7 +16,7 @@ import 'diagnostics.dart';
 import 'diagnostics_report.dart';
 import 'diagnostics_run.dart' show diagnosticsLogLimit;
 import 'engine_support.dart' show EngineMode;
-import 'record_redaction.dart' show inspectorCapacity;
+import 'record_redaction.dart' show SharedLogLine, inspectorCapacity;
 import 'routing_plan.dart' show RoutingDepth;
 import 'vpn_service.dart';
 
@@ -29,7 +29,8 @@ sealed class ReceivedDocument {
 final class ReceivedReport extends ReceivedDocument {
   const ReceivedReport({required this.report, required this.run});
 
-  /// Rebuilt from the fields that were read, so it holds nothing the TV added.
+  /// Written again from the fields that were read, so it holds nothing the TV
+  /// added.
   final DiagnosticsReport report;
   final DiagnosticsProgress run;
 }
@@ -49,9 +50,9 @@ final class ReceivedConnections extends ReceivedDocument {
   final String text;
 }
 
-/// The most servers a received report may hold. A run checks its provider's
-/// servers one after another, and the largest subscriptions list a few hundred;
-/// a count no run reaches is refused rather than held in memory and listed.
+/// The most servers a received report may hold. A number chosen here, not a
+/// limit a run enforces: above any provider's list, and low enough that a
+/// received report cannot make the panel hold and list servers without bound.
 const maximumReportServers = 1000;
 
 // The longest a name, host or any other word of a report is: the app's own cut
@@ -114,9 +115,7 @@ ReceivedDocument? _readReport(String text) {
   } on FormatException {
     return null;
   }
-  if (decoded is! Map<String, Object?>) return null;
-  if (decoded['format'] != 'glitch-vpn-diagnostics' ||
-      decoded['version'] != 1) {
+  if (decoded is! Map<String, Object?> || !isReportDocument(decoded)) {
     return null;
   }
   final createdAt = switch (decoded['createdAt']) {
@@ -131,98 +130,85 @@ ReceivedDocument? _readReport(String text) {
       stopped is! bool) {
     return null;
   }
-  final context = _readContext(decoded);
+  final context = _readContext(createdAt, decoded);
   if (context == null) return null;
 
   final checks = <ServerCheck>[];
-  final serverJson = <Map<String, Object?>>[];
   for (final (index, entry) in servers.indexed) {
-    final read = _readServer(index, entry);
-    if (read == null) return null;
-    checks.add(read.check);
-    serverJson.add(read.json);
+    final check = _readServer(index, entry);
+    if (check == null) return null;
+    checks.add(check);
   }
-  // Rebuilt from what was read, in the order the app writes it: a key the TV
-  // added, however deep, is not in it.
-  final json = <String, Object?>{
-    'format': 'glitch-vpn-diagnostics',
-    'version': 1,
-    'createdAt': createdAt.toIso8601String(),
-    for (final key in _contextKeys)
-      if (context.containsKey(key)) key: context[key],
-    'serversTotal': servers.length,
-    'stopped': stopped,
-    if (context.containsKey('checks')) 'checks': context['checks'],
-    'servers': serverJson,
-  };
-  return ReceivedReport(
-    report: DiagnosticsReport.received(createdAt, json),
-    run: DiagnosticsProgress(servers: checks, stopped: stopped),
+  // The file is written again from what was read, by the writer that owns its
+  // format: a key the TV added, however deep, is not in it.
+  final run = DiagnosticsProgress(servers: checks, stopped: stopped);
+  return ReceivedReport(report: DiagnosticsReport.of(run, context), run: run);
+}
+
+/// What a report says it was run on: each one a word, an engine mode, a routing
+/// mode, the engines' versions or the user's check addresses. Null for one
+/// that is missing or is none of these; only the core's version may be absent,
+/// as the writer leaves it out for a core that does not report one.
+ReportContext? _readContext(DateTime createdAt, Map<String, Object?> decoded) {
+  final appVersion = _word(decoded['app']);
+  final os = _word(decoded['os']);
+  final providerName = _word(decoded['provider']);
+  final coreValue = decoded['core'];
+  final coreVersion = coreValue == null ? null : _word(coreValue);
+  final engines = _readEngines(decoded['engines']);
+  final engineMode = EngineMode.values.asNameMap()[decoded['engineMode']];
+  final routingMode = RoutingDepth.values.asNameMap()[decoded['routingMode']];
+  final checkAddresses = _readWords(
+    decoded['checks'],
+    maximumCount: maxCheckAddresses,
+  );
+  if (appVersion == null ||
+      os == null ||
+      providerName == null ||
+      (coreValue != null && coreVersion == null) ||
+      engines == null ||
+      engineMode == null ||
+      routingMode == null ||
+      checkAddresses == null) {
+    return null;
+  }
+  return ReportContext(
+    createdAt: createdAt,
+    appVersion: appVersion,
+    coreVersion: coreVersion,
+    engines: engines,
+    os: os,
+    engineMode: engineMode,
+    routingMode: routingMode,
+    providerName: providerName,
+    checkAddresses: checkAddresses,
   );
 }
 
-// The words at a report's head, in the order it writes them.
-const _contextKeys = [
-  'app',
-  'core',
-  'engines',
-  'os',
-  'engineMode',
-  'routingMode',
-  'provider',
-];
+Map<String, String>? _readEngines(Object? value) {
+  if (value is! Map<String, Object?> ||
+      value.length > VpnEngine.values.length) {
+    return null;
+  }
+  final versions = <String, String>{};
+  for (final MapEntry(:key, :value) in value.entries) {
+    final name = _word(key);
+    final version = _word(value);
+    if (name == null || version == null) return null;
+    versions[name] = version;
+  }
+  return versions;
+}
 
-/// What a report says it was run on: each present one a word, an engine mode, a
-/// routing mode, the engines' versions or the user's check addresses. Null for
-/// one that is present and none of these.
-Map<String, Object?>? _readContext(Map<String, Object?> decoded) {
-  final context = <String, Object?>{};
-  for (final key in ['app', 'core', 'os', 'provider']) {
-    final value = decoded[key];
-    if (value == null) continue;
-    final word = _word(value);
+List<String>? _readWords(Object? value, {required int maximumCount}) {
+  if (value is! List<Object?> || value.length > maximumCount) return null;
+  final words = <String>[];
+  for (final entry in value) {
+    final word = _word(entry);
     if (word == null) return null;
-    context[key] = word;
+    words.add(word);
   }
-  final engines = decoded['engines'];
-  if (engines != null) {
-    if (engines is! Map<String, Object?> ||
-        engines.length > VpnEngine.values.length) {
-      return null;
-    }
-    final versions = <String, Object?>{};
-    for (final MapEntry(:key, :value) in engines.entries) {
-      final name = _word(key);
-      final version = _word(value);
-      if (name == null || version == null) return null;
-      versions[name] = version;
-    }
-    context['engines'] = versions;
-  }
-  final engineMode = decoded['engineMode'];
-  if (engineMode != null) {
-    if (EngineMode.values.asNameMap()[engineMode] == null) return null;
-    context['engineMode'] = engineMode;
-  }
-  final routingMode = decoded['routingMode'];
-  if (routingMode != null) {
-    if (RoutingDepth.values.asNameMap()[routingMode] == null) return null;
-    context['routingMode'] = routingMode;
-  }
-  final addresses = decoded['checks'];
-  if (addresses != null) {
-    if (addresses is! List<Object?> || addresses.length > maxCheckAddresses) {
-      return null;
-    }
-    final words = <String>[];
-    for (final address in addresses) {
-      final word = _word(address);
-      if (word == null) return null;
-      words.add(word);
-    }
-    context['checks'] = words;
-  }
-  return context;
+  return words;
 }
 
 /// A string with nothing in it that acts on a screen or a file, of a bounded
@@ -233,9 +219,7 @@ String? _word(Object? value, {int maximum = _maximumWord}) =>
         ? value
         : null;
 
-typedef _ReadServer = ({ServerCheck check, Map<String, Object?> json});
-
-_ReadServer? _readServer(int index, Object? entry) {
+ServerCheck? _readServer(int index, Object? entry) {
   if (entry is! Map<String, Object?>) return null;
   final name = _word(entry['name']);
   final protocol = _word(entry['protocol']);
@@ -256,12 +240,6 @@ _ReadServer? _readServer(int index, Object? entry) {
     host: host,
     port: port,
   );
-  final head = <String, Object?>{
-    'name': name,
-    'protocol': protocol,
-    'host': host,
-    'port': port,
-  };
   final engineName = entry['engine'];
   final engine = engineName == null ? null : _engines[engineName];
   if (engineName != null && engine == null) return null;
@@ -270,42 +248,27 @@ _ReadServer? _readServer(int index, Object? entry) {
 
   switch (entry['status']) {
     case 'notChecked':
-      return (
-        check: ServerWaiting(server: server),
-        json: {...head, 'status': 'notChecked'},
-      );
+      return ServerWaiting(server: server);
     case 'failed':
       final failure =
           connect is Map<String, Object?>
               ? _readFailure(connect['failure'])
               : null;
-      final pingMilliseconds = _readMilliseconds(ping);
+      final pingTime = _readMilliseconds(ping);
       final log = _readLog(entry['log']);
-      if (failure == null || pingMilliseconds == _unreadable || log == null) {
-        return null;
-      }
-      return (
-        check: ServerFailed(
-          server: server,
-          pingMilliseconds: pingMilliseconds,
-          failure: failure,
-          engine: engine,
-          log: const [],
-        ),
-        json: {
-          ...head,
-          if (engine != null) 'engine': engine.name,
-          'status': 'failed',
-          if (pingMilliseconds != null) 'ping': {'ms': pingMilliseconds},
-          'connect': {'failure': _failureJson(failure)},
-          'log': log,
-        },
+      if (failure == null || !pingTime.valid || log == null) return null;
+      return ServerFailed(
+        server: server,
+        pingMilliseconds: pingTime.milliseconds,
+        failure: failure,
+        engine: engine,
+        log: log,
       );
     case 'answered':
       if (engine == null || connect is! Map<String, Object?>) return null;
       final connectMilliseconds = connect['ms'];
       final results = _readChecks(entry['checks']);
-      final pingMilliseconds = _readMilliseconds(ping);
+      final pingTime = _readMilliseconds(ping);
       final pingFailureValue =
           ping is Map<String, Object?> ? ping['failure'] : null;
       final pingFailure =
@@ -317,42 +280,23 @@ _ReadServer? _readServer(int index, Object? entry) {
       if (connectMilliseconds is! int ||
           connectMilliseconds < 0 ||
           results == null ||
-          pingMilliseconds == _unreadable ||
+          !pingTime.valid ||
           (pingFailureValue != null && pingFailure == null) ||
           (ipv4 != null && _word(ipv4, maximum: _maximumCode) == null) ||
           (ipv6 != null && _word(ipv6, maximum: _maximumCode) == null) ||
           log == null) {
         return null;
       }
-      return (
-        check: ServerAnswered(
-          server: server,
-          pingMilliseconds: pingMilliseconds,
-          pingFailure: pingFailure,
-          engine: engine,
-          connectMilliseconds: connectMilliseconds,
-          checks: results,
-          exitIpv4: ipv4 as String?,
-          exitIpv6: ipv6 as String?,
-          log: const [],
-        ),
-        json: {
-          ...head,
-          'engine': engine.name,
-          'status': 'answered',
-          if (pingFailure != null)
-            'ping': {'failure': _failureJson(pingFailure)}
-          else if (pingMilliseconds != null)
-            'ping': {'ms': pingMilliseconds},
-          'connect': {'ms': connectMilliseconds},
-          'checks': [for (final result in results) _checkJson(result)],
-          if (ipv4 != null || ipv6 != null)
-            'exit': {
-              if (ipv4 != null) 'ipv4': ipv4,
-              if (ipv6 != null) 'ipv6': ipv6,
-            },
-          'log': log,
-        },
+      return ServerAnswered(
+        server: server,
+        pingMilliseconds: pingTime.milliseconds,
+        pingFailure: pingFailure,
+        engine: engine,
+        connectMilliseconds: connectMilliseconds,
+        checks: results,
+        exitIpv4: ipv4 as String?,
+        exitIpv6: ipv6 as String?,
+        log: log,
       );
   }
   return null;
@@ -362,16 +306,18 @@ final _engines = VpnEngine.values.asNameMap();
 final _failureKinds = DiagnosticFailureKind.values.asNameMap();
 final _logLevels = VpnLogLevel.values.asNameMap();
 
-// What [_readMilliseconds] answers for a ping that is present and not a time.
-const _unreadable = -1;
+/// The time a `{"ms": n}` or a failure-only ping holds. [valid] is false for a
+/// ping that is present and is not a time; [milliseconds] is null for none.
+typedef _ReadTime = ({bool valid, int? milliseconds});
 
-// The time a `{"ms": n}` or a failure-only ping holds: null for none.
-int? _readMilliseconds(Object? ping) {
-  if (ping == null) return null;
-  if (ping is! Map<String, Object?>) return _unreadable;
+_ReadTime _readMilliseconds(Object? ping) {
+  if (ping == null) return (valid: true, milliseconds: null);
+  if (ping is! Map<String, Object?>) return (valid: false, milliseconds: null);
   final milliseconds = ping['ms'];
-  if (milliseconds == null) return null;
-  return milliseconds is int && milliseconds >= 0 ? milliseconds : _unreadable;
+  if (milliseconds == null) return (valid: true, milliseconds: null);
+  return milliseconds is int && milliseconds >= 0
+      ? (valid: true, milliseconds: milliseconds)
+      : (valid: false, milliseconds: null);
 }
 
 DiagnosticFailure? _readFailure(Object? value) {
@@ -384,11 +330,6 @@ DiagnosticFailure? _readFailure(Object? value) {
   }
   return DiagnosticFailure(kind: kind, code: code as String?);
 }
-
-Map<String, Object?> _failureJson(DiagnosticFailure failure) => {
-  'kind': failure.kind.name,
-  if (failure.code != null) 'code': failure.code,
-};
 
 List<CheckResult>? _readChecks(Object? value) {
   if (value is! List<Object?> || value.length > maxCheckAddresses) return null;
@@ -418,46 +359,39 @@ List<CheckResult>? _readChecks(Object? value) {
   return results;
 }
 
-Map<String, Object?> _checkJson(CheckResult result) => {
-  'address': result.address,
-  if (result.status != null) 'status': result.status,
-  if (result.milliseconds != null) 'ms': result.milliseconds,
-  'passed': result.passed,
-  if (result.failure != null) 'failure': _failureJson(result.failure!),
-};
-
-/// A server's log lines as the report writes them. The log is kept for the file
-/// only; a message is spelled out rather than refused, since what a core logged
-/// may hold anything.
-List<Map<String, Object?>>? _readLog(Object? value) {
+/// A server's log lines. The log is kept for the file only; a message is
+/// spelled out rather than refused, since what a core logged may hold anything.
+List<SharedLogLine>? _readLog(Object? value) {
   if (value == null) return const [];
   if (value is! List<Object?> || value.length > diagnosticsLogLimit) {
     return null;
   }
-  final lines = <Map<String, Object?>>[];
+  final lines = <SharedLogLine>[];
   for (final entry in value) {
     if (entry is! Map<String, Object?>) return null;
     final at = switch (entry['at']) {
       final String text => DateTime.tryParse(text)?.toUtc(),
       _ => null,
     };
-    final level = entry['level'];
+    final level = _logLevels[entry['level']];
     final component = entry['component'];
     final message = entry['message'];
     if (at == null ||
-        _logLevels[level] == null ||
+        level == null ||
         component is! String ||
         component.length > _maximumWord ||
         message is! String ||
         message.length > _maximumLogMessage) {
       return null;
     }
-    lines.add({
-      'at': at.toIso8601String(),
-      'level': level,
-      'component': spellUnsafeCharacters(component),
-      'message': spellUnsafeCharacters(message),
-    });
+    lines.add(
+      SharedLogLine.received(
+        at: at,
+        level: level,
+        component: spellUnsafeCharacters(component),
+        message: spellUnsafeCharacters(message),
+      ),
+    );
   }
   return lines;
 }

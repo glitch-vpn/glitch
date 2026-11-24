@@ -112,6 +112,15 @@ void main() {
       expect(_readReport(json), isNull);
     });
 
+    test('is refused when a part of the context it was run on is missing', () {
+      for (final key in ['app', 'os', 'provider', 'engineMode', 'checks']) {
+        final json = _reportJson()..remove(key);
+
+        expect(_readReport(json), isNull, reason: key);
+      }
+      expect(_readReport(_reportJson()..remove('core')), isNotNull);
+    });
+
     test('is refused when the format is another', () {
       final json = _reportJson()..['format'] = 'something-else';
 
@@ -163,6 +172,25 @@ void main() {
 
         expect(payload, isA<ReceivedReport>());
         expect(_bytesOf(payload), isNot(contains('deep')));
+      });
+
+      test('with the log lines of a server as written', () {
+        final json = _withServer({
+          'status': 'failed',
+          'connect': {
+            'failure': {'kind': 'timedOut'},
+          },
+          'log': [
+            {
+              'at': '2026-11-13T09:30:05.000Z',
+              'level': 'info',
+              'component': 'core',
+              'message': 'started',
+            },
+          ],
+        })..['serversTotal'] = 3;
+
+        expect(jsonDecode(_bytesOf(_readReport(json))), json);
       });
 
       test('with the servers, their logs and the context as written', () {

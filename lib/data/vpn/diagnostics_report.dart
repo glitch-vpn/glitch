@@ -12,6 +12,10 @@ import 'routing_plan.dart';
 const _formatName = 'glitch-vpn-diagnostics';
 const _formatVersion = 1;
 
+/// Whether [decoded] says it is a report in the format this class writes.
+bool isReportDocument(Map<String, Object?> decoded) =>
+    decoded['format'] == _formatName && decoded['version'] == _formatVersion;
+
 /// What a run was made on, written once at the head of its report.
 final class ReportContext {
   const ReportContext({
@@ -71,11 +75,6 @@ final class DiagnosticsReport {
     }..removeWhere((_, value) => value == null);
     return DiagnosticsReport._(createdAt, json);
   }
-
-  /// A report a TV sent, whose content the caller has read in full: it saves
-  /// and shares as the TV wrote it.
-  DiagnosticsReport.received(DateTime createdAt, Map<String, Object?> json)
-    : this._(createdAt.toUtc(), json);
 
   final DateTime _createdAt;
   final Map<String, Object?> _json;

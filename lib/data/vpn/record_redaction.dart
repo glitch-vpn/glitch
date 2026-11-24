@@ -39,6 +39,16 @@ final class SharedLogLine {
     required this.message,
   });
 
+  /// A line another device shared, as that device wrote it: the redaction was
+  /// that device's, and nothing here redacts the text a second time.
+  SharedLogLine.received({
+    required this.at,
+    required this.level,
+    required String component,
+    required String message,
+  }) : component = RedactedText._(component),
+       message = RedactedText._(message);
+
   final DateTime at;
   final VpnLogLevel level;
   final RedactedText component;
