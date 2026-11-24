@@ -171,7 +171,6 @@
     "subscriptionKind": "Config subscription",
     "valid": "valid",
     "done": "Done",
-    "enterManually": "Enter manually",
     "camera": {
       "off": "Camera access is off",
       "allow": "Allow access",

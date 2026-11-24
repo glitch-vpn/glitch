@@ -298,7 +298,6 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Подписка';
 	@override String get valid => 'корректна';
 	@override String get done => 'Готово';
-	@override String get enterManually => 'Ввести вручную';
 	@override late final _Translations$addConfig$camera$ru camera = _Translations$addConfig$camera$ru._(_root);
 	@override late final _Translations$addConfig$formats$ru formats = _Translations$addConfig$formats$ru._(_root);
 	@override late final _Translations$addConfig$facts$ru facts = _Translations$addConfig$facts$ru._(_root);
@@ -2209,7 +2208,6 @@ extension on TranslationsRu {
 			'addConfig.subscriptionKind' => 'Подписка',
 			'addConfig.valid' => 'корректна',
 			'addConfig.done' => 'Готово',
-			'addConfig.enterManually' => 'Ввести вручную',
 			'addConfig.camera.off' => 'Доступ к камере выключен',
 			'addConfig.camera.allow' => 'Разрешить доступ',
 			'addConfig.camera.unavailable' => 'Камера недоступна',
@@ -2596,9 +2594,9 @@ extension on TranslationsRu {
 			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
+			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			_ => null,
 		} ?? switch (path) {
-			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			'routingLink.refused.profile' => 'Профиль отклонён',

@@ -501,9 +501,6 @@ class Translations$addConfig$en {
 	/// en: 'Done'
 	String get done => 'Done';
 
-	/// en: 'Enter manually'
-	String get enterManually => 'Enter manually';
-
 	late final Translations$addConfig$camera$en camera = Translations$addConfig$camera$en.internal(_root);
 	late final Translations$addConfig$formats$en formats = Translations$addConfig$formats$en.internal(_root);
 	late final Translations$addConfig$facts$en facts = Translations$addConfig$facts$en.internal(_root);
@@ -3567,7 +3564,6 @@ extension on Translations {
 			'addConfig.subscriptionKind' => 'Config subscription',
 			'addConfig.valid' => 'valid',
 			'addConfig.done' => 'Done',
-			'addConfig.enterManually' => 'Enter manually',
 			'addConfig.camera.off' => 'Camera access is off',
 			'addConfig.camera.allow' => 'Allow access',
 			'addConfig.camera.unavailable' => 'Camera is unavailable',
@@ -3954,9 +3950,9 @@ extension on Translations {
 			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
 			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
+			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			_ => null,
 		} ?? switch (path) {
-			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',

@@ -294,7 +294,6 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Abonelik';
 	@override String get valid => 'geçerli';
 	@override String get done => 'Bitti';
-	@override String get enterManually => 'Elle gir';
 	@override late final _Translations$addConfig$camera$tr camera = _Translations$addConfig$camera$tr._(_root);
 	@override late final _Translations$addConfig$formats$tr formats = _Translations$addConfig$formats$tr._(_root);
 	@override late final _Translations$addConfig$facts$tr facts = _Translations$addConfig$facts$tr._(_root);
@@ -2138,7 +2137,6 @@ extension on TranslationsTr {
 			'addConfig.subscriptionKind' => 'Abonelik',
 			'addConfig.valid' => 'geçerli',
 			'addConfig.done' => 'Bitti',
-			'addConfig.enterManually' => 'Elle gir',
 			'addConfig.camera.off' => 'Kamera erişimi kapalı',
 			'addConfig.camera.allow' => 'Erişime izin ver',
 			'addConfig.camera.unavailable' => 'Kamera kullanılamıyor',
@@ -2525,9 +2523,9 @@ extension on TranslationsTr {
 			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
 			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
+			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			_ => null,
 		} ?? switch (path) {
-			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			'routingLink.refused.profile' => 'Profil reddedildi',

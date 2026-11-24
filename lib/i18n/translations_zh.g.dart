@@ -294,7 +294,6 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get subscriptionKind => '订阅';
 	@override String get valid => '有效';
 	@override String get done => '完成';
-	@override String get enterManually => '手动输入';
 	@override late final _Translations$addConfig$camera$zh camera = _Translations$addConfig$camera$zh._(_root);
 	@override late final _Translations$addConfig$formats$zh formats = _Translations$addConfig$formats$zh._(_root);
 	@override late final _Translations$addConfig$facts$zh facts = _Translations$addConfig$facts$zh._(_root);
@@ -2137,7 +2136,6 @@ extension on TranslationsZh {
 			'addConfig.subscriptionKind' => '订阅',
 			'addConfig.valid' => '有效',
 			'addConfig.done' => '完成',
-			'addConfig.enterManually' => '手动输入',
 			'addConfig.camera.off' => '相机访问已关闭',
 			'addConfig.camera.allow' => '允许访问',
 			'addConfig.camera.unavailable' => '相机不可用',
@@ -2524,9 +2522,9 @@ extension on TranslationsZh {
 			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
 			'routingImport.nameTaken' => '已存在同名分组',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
+			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			_ => null,
 		} ?? switch (path) {
-			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',

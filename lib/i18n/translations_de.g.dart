@@ -295,7 +295,6 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Abo';
 	@override String get valid => 'gültig';
 	@override String get done => 'Fertig';
-	@override String get enterManually => 'Manuell eingeben';
 	@override late final _Translations$addConfig$camera$de camera = _Translations$addConfig$camera$de._(_root);
 	@override late final _Translations$addConfig$formats$de formats = _Translations$addConfig$formats$de._(_root);
 	@override late final _Translations$addConfig$facts$de facts = _Translations$addConfig$facts$de._(_root);
@@ -2155,7 +2154,6 @@ extension on TranslationsDe {
 			'addConfig.subscriptionKind' => 'Abo',
 			'addConfig.valid' => 'gültig',
 			'addConfig.done' => 'Fertig',
-			'addConfig.enterManually' => 'Manuell eingeben',
 			'addConfig.camera.off' => 'Kamerazugriff ist aus',
 			'addConfig.camera.allow' => 'Zugriff erlauben',
 			'addConfig.camera.unavailable' => 'Kamera nicht verfügbar',
@@ -2542,9 +2540,9 @@ extension on TranslationsDe {
 			'routingImport.dnsBypassVpn' => 'DNS am VPN vorbei',
 			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
+			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
 			_ => null,
 		} ?? switch (path) {
-			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
 			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
 			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
 			'routingLink.refused.profile' => 'Profil abgelehnt',

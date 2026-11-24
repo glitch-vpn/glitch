@@ -295,7 +295,6 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String get subscriptionKind => 'Suscripción';
 	@override String get valid => 'válida';
 	@override String get done => 'Listo';
-	@override String get enterManually => 'Introducir manualmente';
 	@override late final _Translations$addConfig$camera$es camera = _Translations$addConfig$camera$es._(_root);
 	@override late final _Translations$addConfig$formats$es formats = _Translations$addConfig$formats$es._(_root);
 	@override late final _Translations$addConfig$facts$es facts = _Translations$addConfig$facts$es._(_root);
@@ -2155,7 +2154,6 @@ extension on TranslationsEs {
 			'addConfig.subscriptionKind' => 'Suscripción',
 			'addConfig.valid' => 'válida',
 			'addConfig.done' => 'Listo',
-			'addConfig.enterManually' => 'Introducir manualmente',
 			'addConfig.camera.off' => 'El acceso a la cámara está desactivado',
 			'addConfig.camera.allow' => 'Permitir acceso',
 			'addConfig.camera.unavailable' => 'La cámara no está disponible',
@@ -2542,9 +2540,9 @@ extension on TranslationsEs {
 			'routingImport.dnsBypassVpn' => 'DNS que omite la VPN',
 			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla envía tráfico fuera de la VPN', other: '${n} reglas envían tráfico fuera de la VPN', ), 
+			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			_ => null,
 		} ?? switch (path) {
-			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
 			'routingLink.refused.profile' => 'Perfil rechazado',
