@@ -105,7 +105,8 @@ components and the containers, and this file does not repeat them.
   television's wider ring; `TvFocusFrame` wraps a node and draws its ring with `GlitchFocusRing.above`, so the next row of a
   list never covers it; the overlay cuts that ring to its scroll view's viewport, widened at the sides by the ring's reach so
   a row as wide as its list keeps its whole ring, and Logs' and the Inspector's lists end in the fade's height of room
-  (`TvFocusBox.clearBelow` keeps a reached row above `TvMoreBelow`). `isDesktop` is true for it, so a container (a drawer, a dialog) takes the desktop's
+  (`TvFocusBox.clearBelow` keeps a reached row above `TvMoreBelow`). A fade stands inside `TvFocusRoom`, at the foot
+  of the box that clips the content, through `TvFocusRoom.fading`, never beside it. `isDesktop` is true for it, so a container (a drawer, a dialog) takes the desktop's
   form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
   pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
 - Its pages are `lib/app/shell/tv_shell.dart` (the title-safe area, 48 and 27) and, on Home,
@@ -186,7 +187,8 @@ components and the containers, and this file does not repeat them.
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
-  a row's focus node when it is built. On the television `GlitchSurface` changes its fill at once: a remote steps
+  a row's focus node when it is built. A focused stop that is not a `TvFocusBox` (a button) is wrapped in
+  `TvRevealOnFocus`, or the column does not scroll it into view. On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
   arrive before the write returns. The Connection section waits for the proxy modes; the device link has no television layout yet.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
@@ -521,7 +523,8 @@ components and the containers, and this file does not repeat them.
   outcomes match, move (`updateRule`) where they differ, the row drawing the conflict line — never
   decided in the sheet. Rule values the listing lacks are folded in (`splitTunnelingRows`), or they
   become invisible and cannot be removed. While a search re-queries, the rows stay rather than blanking
-  to a spinner. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
+  to a spinner. Installed apps are listed by label through `InstalledAppsSource.byLabel`, by code point and
+  case aside, so Latin comes before Cyrillic. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
   the Add rule wizard's App step. The rule form's `app` picker is `AppPickerBody`, a fixed box of rows.
   On the television it is a screen of its own under Settings (`tv_split_tunneling_screen.dart`, TV60):
   Hide system apps and the rule type in the lead, the apps in one block in main, and no search. It opens on
