@@ -340,6 +340,28 @@ void main() {
       expect(focusedSpot(), glitchTileSpot);
     });
 
+    testWidgets('↑ back to Update scrolls the column to hold the button and '
+        'its ring', (tester) async {
+      await pumpTvProviders(tester);
+      await _openDetails(tester);
+      await pressKeys(tester, [_down, _down, _down]);
+      await settleTv(tester);
+
+      await pressKeys(tester, [_up, _up, _up]);
+      await settleTv(tester);
+
+      expect(_buttonInFocus(), _t.serverSelection.update);
+      final button = tester.getRect(
+        find.widgetWithText(GlitchButton, _t.serverSelection.update),
+      );
+      final viewport = tester.getRect(find.byType(Scrollable).last);
+      expect(
+        button.top >= viewport.top && button.bottom <= viewport.bottom,
+        isTrue,
+        reason: 'Update stands in view: $button in $viewport',
+      );
+    });
+
     testWidgets('the TV has no show or copy for the address, and the '
         'D-pad does not enter the lead', (tester) async {
       await pumpTvProviders(tester);

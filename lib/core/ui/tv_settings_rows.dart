@@ -37,6 +37,46 @@ void ensureTvFocusVisible(BuildContext context, {double clearBelow = 0}) {
   );
 }
 
+/// Scrolls [child] into view, as [ensureTvFocusVisible] does, whenever the focus
+/// arrives inside it: for a control of its own, such as a button, which is not
+/// a `TvFocusBox` and so does not bring itself into view. It takes no focus.
+class TvRevealOnFocus extends StatefulWidget {
+  const TvRevealOnFocus({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<TvRevealOnFocus> createState() => _TvRevealOnFocusState();
+}
+
+class _TvRevealOnFocusState extends State<TvRevealOnFocus> {
+  final _focus = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'tv reveal on focus',
+  );
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange(bool hasFocus) {
+    if (!hasFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _focus.hasFocus) ensureTvFocusVisible(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    focusNode: _focus,
+    onFocusChange: _onFocusChange,
+    child: widget.child,
+  );
+}
+
 /// An element the D-pad can stand on (K35): F1's ring round it, drawn outside
 /// and over whatever edge is there, and [builder] told whether it holds the
 /// focus so it can lift its own fill. OK runs [onSelect]; any other key goes to

@@ -326,12 +326,14 @@ class _Updates extends ConsumerWidget {
                   updatedAt == null
                       ? _absent
                       : '${formatTime(updatedAt)} ${formatDate(updatedAt)}',
-              control: GlitchButton.secondary(
-                label: translations.serverSelection.update,
-                icon: tokens.icons.refresh,
-                loading: refreshing,
-                focusNode: updateFocus,
-                onPressed: onUpdate,
+              control: TvRevealOnFocus(
+                child: GlitchButton.secondary(
+                  label: translations.serverSelection.update,
+                  icon: tokens.icons.refresh,
+                  loading: refreshing,
+                  focusNode: updateFocus,
+                  onPressed: onUpdate,
+                ),
               ),
             ),
             TvSettingsRow(
