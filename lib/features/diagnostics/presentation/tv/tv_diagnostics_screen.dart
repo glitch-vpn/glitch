@@ -8,12 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/theme/glitch_metrics.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
-import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../i18n/translations.g.dart';
@@ -43,6 +44,14 @@ class _TvDiagnosticsScreen extends ConsumerStatefulWidget {
 class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
   /// The moment the providers' facts are read against.
   final _now = DateTime.now();
+
+  final _walk = TvLazyWalk();
+
+  @override
+  void dispose() {
+    _walk.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,29 +132,53 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
           ),
         ),
       ),
-      DiagnosticsFinished(:final progress) => TvScreen(
-        key: const ValueKey('result'),
-        main: false,
-        backLabel: t.navigation.settings,
-        title: t.diagnostics.title,
-        child: TvFocusRoom.fading(
-          child: Padding(
-            padding: EdgeInsets.all(reach),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: metrics.spacingSm,
-              children: [
-                const DiagnosticsStepBars(step: 3),
-                DiagnosticsSummary(run: progress),
-                Expanded(
+      DiagnosticsFinished(:final progress) => _result(
+        progress,
+        t,
+        metrics,
+        fade,
+        reach,
+      ),
+    };
+  }
+
+  Widget _result(
+    DiagnosticsProgress progress,
+    Translations t,
+    GlitchMetrics metrics,
+    double fade,
+    double reach,
+  ) {
+    final checked = [
+      for (final check in progress.servers)
+        if (check.hasOutcome) check,
+    ];
+    _walk.update([for (final check in checked) check.server.id]);
+
+    return TvScreen(
+      key: const ValueKey('result'),
+      main: false,
+      backLabel: t.navigation.settings,
+      title: t.diagnostics.title,
+      child: TvFocusRoom.fading(
+        child: Padding(
+          padding: EdgeInsets.all(reach),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingSm,
+            children: [
+              const DiagnosticsStepBars(step: 3),
+              DiagnosticsSummary(run: progress),
+              Expanded(
+                child: TvLazyAnchor(
+                  walk: _walk,
                   child: DiagnosticsServerList(
-                    servers:
-                        progress.servers
-                            .where((check) => check.hasOutcome)
-                            .toList(),
+                    servers: checked,
                     bottomInset: fade,
                     rowBuilder:
-                        (context, check) => TvFocusBox(
+                        (context, check) => TvLazyRow(
+                          walk: _walk,
+                          itemKey: check.server.id,
                           label: _reading(t, check),
                           radius: metrics.roundCard,
                           clearBelow: fade,
@@ -157,12 +190,12 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
                         ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
-    };
+    );
   }
 }
 
