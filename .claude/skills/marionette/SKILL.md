@@ -53,10 +53,14 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   uninstall, `flutter run` falls back to one). The address is in `adb logcat -d | grep "VM service is
   listening"`, and `adb forward tcp:<port> tcp:<port>` reaches it. A build started from the ordinary
   entrypoint has no Marionette: start the app again from this one. Stop it with
-  `adb shell am force-stop`, and `adb forward --remove-all`. Go back with `press-back-button`, never
+  `adb shell am force-stop`, and remove your own forward with `adb forward --remove tcp:<port>`: never
+  `--remove-all`, which takes another agent's forward with it. Go back with `press-back-button`, never
   `adb shell input keyevent KEYCODE_BACK`: on the home screen it ends the activity and the VM service with
   it (`am start -n …` brings the same address back). A settings sub-view such as Routing has no route
   to pop either: Back there ends the activity too, so leave it by its own back control.
+- Android TV: a Marionette tap on the TV's side rail does nothing (seen on the stick, 2026-11-24). Drive
+  the TV with D-pad keys, `adb shell input keyevent`, and read it through Marionette's listing and
+  screenshots.
 - The CLI is `dart pub global activate marionette_cli`, once; `--uri ws://127.0.0.1:<port>/<token>=/ws`.
 
 ## PowerShell 5.1
