@@ -7,12 +7,15 @@ import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
 
@@ -25,8 +28,9 @@ import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 // The phone's favourites as flow S draws them: the Favourites row (SM3, SM18),
-// the opened list (SM14), a server's options by a long press (SM15), one
-// server's ping (SM16) and the list after its last star was removed (SM17).
+// the opened list (SM14), an own server's options by a long press (SM23, SS16),
+// a subscription's options (AM13, AS11), one server's ping (SM16) and the list
+// after its last star was removed (SM17).
 final _now = DateTime(2026, 8, 26, 13, 4);
 
 SavedServer _server(
@@ -45,7 +49,12 @@ SavedServer _server(
 
 final _glitch = subscriptionProvider(2, 'Glitch VPN');
 
-List<ProviderWithServers> _groups({required bool favourites}) => [
+/// More subscriptions after Glitch VPN: a list this long fills the sheet, so a
+/// menu opened on Glitch VPN has room under its row, as in the design.
+List<ProviderWithServers> _groups({
+  required bool favourites,
+  bool moreProviders = false,
+}) => [
   ProviderWithServers(
     provider: manualProvider,
     servers: [
@@ -61,6 +70,20 @@ List<ProviderWithServers> _groups({required bool favourites}) => [
       _server(42, 'Ragadas Helsinki 4', 'fi', 720, 2, favourite: favourites),
     ],
   ),
+  if (moreProviders)
+    for (final (id, name) in [
+      (3, 'SecureNet VPN'),
+      (4, 'Eazy VPN'),
+      (5, 'Not A VPN'),
+      (6, 'StreamGuard VPN'),
+      (7, 'PrivacyLink'),
+      (8, 'Amsterdam 1'),
+      (9, 'Mug VPN'),
+    ])
+      ProviderWithServers(
+        provider: subscriptionProvider(id, name),
+        servers: [_server(id * 10, '$name 1', 'nl', 150 + id, id)],
+      ),
 ];
 
 class _PingingOne extends HomeController {
@@ -119,6 +142,8 @@ void main() {
         required String title,
         bool favourites = true,
         bool settles = true,
+        bool moreProviders = false,
+        Map<int, SubscriptionWithProvider> subscriptions = const {},
         HomeController Function()? controller,
         Future<void> Function()? act,
         LiveGroups? live,
@@ -132,7 +157,11 @@ void main() {
             ...homeOverrides(
               vpn: FakeVpnService(),
               db: db,
-              groups: _groups(favourites: favourites),
+              groups: _groups(
+                favourites: favourites,
+                moreProviders: moreProviders,
+              ),
+              subscriptions: subscriptions,
               groupsStream: live?.stream.stream,
             ),
             if (controller != null)
@@ -261,6 +290,46 @@ void main() {
           },
         );
       });
+
+      // A subscription's options after Details: Send to TV, then Delete. The
+      // advanced table draws its group's menu itself (AP9, advanced home), so
+      // this one test skips that shell while the others run on every shell.
+      if (shell.value != ShellMode.desktopAdvanced) {
+        testWidgets(label('options of a subscription'), (tester) async {
+          await frame(
+            tester,
+            'providers_menu',
+            title: 'Choose a provider',
+            moreProviders: true,
+            controller:
+                () => SelectedHomeController(
+                  SelectedBalancer(ProviderGroupKey(_glitch.id)),
+                ),
+            subscriptions: {
+              _glitch.id: meteredSubscription(
+                _glitch.id,
+                'Glitch VPN',
+                3,
+                supportUrl: 'https://glitch.example.com/support',
+                webPageUrl: 'https://glitch.example.com/account',
+              ),
+            },
+            body: (_) => _providers(),
+            act: () async {
+              await tester.tap(
+                find.descendant(
+                  of: find.ancestor(
+                    of: find.text('Glitch VPN'),
+                    matching: find.byType(ProviderChoiceRow),
+                  ),
+                  matching: find.byType(GlitchOptionsMenu),
+                ),
+              );
+              await tester.pump(const Duration(milliseconds: 400));
+            },
+          );
+        });
+      }
 
       // The desktop's star and ⋮ show under the pointer; the phone has none.
       if (!phone) {

@@ -6,24 +6,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/features/home/application/send_to_tv_from_options.dart';
 import 'package:glitch_vpn/features/home/presentation/send_to_tv_from_options.dart';
 import 'package:glitch_vpn/features/home/presentation/send_to_tv_step.dart';
-import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
 
 import '../support/fake_link_opener.dart';
 import '../support/fake_qr_scanner.dart';
 import '../support/fake_sending_link.dart';
-import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/panel_host.dart';
@@ -33,18 +30,21 @@ import '../support/pump_screen.dart';
 // with an own server and a subscription at the top, SM25 «To <TV>» with Send
 // enabled, on the phone in its four themes; SS17 the form and SS18 «To <TV>»
 // on the simple drawer, in two. The options menus that offer it are drawn by
-// the server favourites' goldens (SM23, SS16, SP13).
+// the server favourites' goldens (SM23, SS16, AM13, AS11) and the advanced
+// home's (SP13, AP9).
 
 enum _Frame { form, formWithCodeFocused, choose }
 
-/// Which frame each shell draws, and which config it holds.
+/// Which frames each shell draws, and which config each holds, by the shell's
+/// name in `goldenShells`. The advanced table opens the same step in a drawer
+/// of its own that the design draws no frame of, so it has none here.
 const _frames = {
-  ShellMode.mobile: [
+  'mobile': [
     (name: 'sm24', frame: _Frame.form, subscription: false),
     (name: 'sm25', frame: _Frame.choose, subscription: false),
     (name: 'sm26', frame: _Frame.form, subscription: true),
   ],
-  ShellMode.desktopSimple: [
+  'simple': [
     (name: 'ss17', frame: _Frame.formWithCodeFocused, subscription: true),
     (name: 'ss18', frame: _Frame.choose, subscription: true),
   ],
@@ -53,13 +53,13 @@ const _frames = {
 void main() {
   setUpAll(loadAppFonts);
 
-  _menuFrames();
-
-  for (final shell in _frames.entries) {
-    final variants =
-        shell.key == ShellMode.mobile ? allThemeVariants : goldenVariants;
+  for (final shell in goldenShells.entries.where(
+    (entry) => _frames.containsKey(entry.key),
+  )) {
+    // The phone's frames are drawn in every theme, as the design does.
+    final variants = shell.value.isDesktop ? goldenVariants : allThemeVariants;
     for (final variant in variants.entries) {
-      for (final frame in shell.value) {
+      for (final frame in _frames[shell.key]!) {
         testWidgets('${frame.name} ${variant.key}', (tester) async {
           final db = inMemoryStore();
           await seedSubscription(
@@ -68,10 +68,15 @@ void main() {
             name: 'Glitch VPN',
             url: 'https://glitch.example/sub/FAKE',
           );
-          final own = savedServer(5, 'Abred New York');
+          // The design's CHOSEN_OWN is an AmneziaWG server.
+          final own = savedServer(
+            5,
+            'Abred New York',
+            protocol: ServerProtocol.amneziaWg,
+          );
           final host = await pumpPanelHost(
             tester,
-            mode: shell.key,
+            mode: shell.value,
             variant: variant.value,
             overrides: [
               appDatabaseProvider.overrideWithValue(db),
@@ -113,7 +118,7 @@ void main() {
           unawaited(
             showGlitchPanel<void>(
               host.context,
-              mode: shell.key,
+              mode: shell.value,
               rebuildOn: options,
               builder:
                   (panelContext) => sendToTvFromOptionsContent(
@@ -143,7 +148,7 @@ void main() {
             find.byType(MaterialApp),
             matchesGoldenFile(
               'goldens/send_to_tv_from_options_'
-              '${frame.name}_${_shellName(shell.key)}_${variant.key}.png',
+              '${frame.name}_${shell.key}_${variant.key}.png',
             ),
           );
         });
@@ -151,57 +156,3 @@ void main() {
     }
   }
 }
-
-// SM23: an own server's options by a long press, Send to TV after Share.
-void _menuFrames() {
-  for (final variant in allThemeVariants.entries) {
-    testWidgets('sm23 ${variant.key}', (tester) async {
-      await pumpPanelHost(
-        tester,
-        variant: variant.value,
-        overrides: homeOverrides(
-          vpn: FakeVpnService(),
-          groups: [
-            ProviderWithServers(
-              provider: manualProvider,
-              servers: [
-                savedServer(10, 'Home lab', countryCode: 'nl'),
-                savedServer(11, 'Office', countryCode: 'de'),
-              ],
-            ),
-          ],
-        ),
-      );
-      await showPanelOverHost(
-        tester,
-        builder:
-            (panelContext) => GlitchPanelContent(
-              title: 'My own servers',
-              onBack: () {},
-              body: ServerChoiceBody(
-                group: ProviderGroupKey(manualProvider.id),
-                now: DateTime(2026, 8, 26, 13, 4),
-                onShare: (_) {},
-                onSendToTv: (_) {},
-                onPicked: () {},
-              ),
-            ),
-      );
-      await precacheVisibleImages(tester, settle: false);
-      await tester.longPress(find.text('Office'));
-      await tester.pump(const Duration(milliseconds: 400));
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile(
-          'goldens/send_to_tv_from_options_sm23_mobile_${variant.key}.png',
-        ),
-      );
-    });
-  }
-}
-
-String _shellName(ShellMode mode) =>
-    goldenShells.entries.singleWhere((entry) => entry.value == mode).key;

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
@@ -113,6 +114,13 @@ final _secureNet = [
     DateTime(2027, 1, 12),
   ),
 ];
+const _secureNetId = 3;
+final _homeRouter = savedServer(
+  10,
+  'Home router',
+  providerId: manualProvider.id,
+  countryCode: 'nl',
+).copyWith(lastPingMs: const Value(24));
 final _privacyLink = [
   _server(
     31,
@@ -128,6 +136,7 @@ final _privacyLink = [
 List<ProviderWithServers> _groups({
   required bool streamGuardFirst,
   Set<int> favourites = const {},
+  List<SavedServer> ownServers = const [],
 }) {
   List<SavedServer> marked(List<SavedServer> servers) => [
     for (final server in servers)
@@ -147,7 +156,7 @@ List<ProviderWithServers> _groups({
     servers: marked(_privacyLink),
   );
   return [
-    ProviderWithServers(provider: manualProvider, servers: const []),
+    ProviderWithServers(provider: manualProvider, servers: ownServers),
     if (streamGuardFirst) ...[
       stream,
       net,
@@ -272,7 +281,8 @@ void main() {
 
   // SP1, SP7 and SP8: the lit line, the server's options, one server's ping;
   // SP11 and SP12: Favourites' Automatic chip in use, a server picked in
-  // Favourites and selected only there.
+  // Favourites and selected only there; SP13: an own server's options, with Send
+  // to TV; AP9: a subscription group's options.
   for (final variant in goldenVariants.entries) {
     for (final name in [
       'favourites',
@@ -281,6 +291,8 @@ void main() {
       'empty',
       'favourites_auto',
       'favourites_picked',
+      'options_own',
+      'options_group',
     ]) {
       testWidgets('advanced home $name ${variant.key}', (tester) async {
         final vpn = FakeVpnService();
@@ -309,9 +321,27 @@ void main() {
               vpn: vpn,
               groups: _groups(
                 streamGuardFirst: false,
-                favourites: name == 'empty' ? const {} : _favouriteIds,
+                favourites:
+                    name == 'empty' || name == 'options_group'
+                        ? const {}
+                        : _favouriteIds,
+                ownServers: [if (name == 'options_own') _homeRouter],
               ),
-              subscriptions: _subscriptions,
+              subscriptions: {
+                ..._subscriptions,
+                // Account and Support stand in a menu only where the
+                // subscription gave a link.
+                if (name == 'options_group')
+                  _secureNetId: meteredSubscription(
+                    _secureNetId,
+                    'SecureNet Pro',
+                    5,
+                    refillAt: DateTime(2026, 8, 30, 12),
+                    lastSuccessAt: DateTime(2026, 11),
+                    supportUrl: 'https://securenet.example.com/support',
+                    webPageUrl: 'https://securenet.example.com/account',
+                  ),
+              },
             ),
             statusBarMomentProvider.overrideWithValue(_moment),
             ...switch (name) {
@@ -348,6 +378,12 @@ void main() {
             await mouse.moveTo(tester.getCenter(find.text('QuantumGuard')));
           case 'options':
             await rightClickOn(tester, find.text('QuantumGuard'));
+          case 'options_own':
+            await rightClickOn(tester, find.text('Home router'));
+          case 'options_group':
+            // With no favourites and no own servers the first menu of the table
+            // is the first group's head.
+            await tester.tap(find.byType(GlitchOptionsMenu).first);
           case 'pinging':
             unawaited(
               advancedHomeContainer(tester)
@@ -363,7 +399,7 @@ void main() {
 
         await expectLater(
           // The open menu stands in the overlay, above the shell.
-          name == 'options'
+          name.startsWith('options')
               ? find.byType(MaterialApp)
               : find.byType(GlitchShell),
           matchesGoldenFile('goldens/advanced_home_${name}_${variant.key}.png'),

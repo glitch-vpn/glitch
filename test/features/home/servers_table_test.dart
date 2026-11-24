@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
@@ -444,7 +445,15 @@ void main() {
       await tester.tap(find.text(_labels.deviceLink.sendToTv));
       await pumpFrames(tester);
 
-      expect(find.text(_labels.deviceLink.address), findsOneWidget);
+      final name = find.descendant(
+        of: find.byType(GlitchDrawer),
+        matching: find.text('Remote'),
+      );
+      expect(name, findsOneWidget);
+      expect(
+        tester.getTopLeft(name).dy,
+        lessThan(tester.getTopLeft(find.text(_labels.deviceLink.address)).dy),
+      );
       expect(find.byIcon(const AppIcons().back), findsNothing);
     });
 
