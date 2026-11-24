@@ -1147,7 +1147,7 @@ XP.specs.K33 = () => (
 
 // One mechanism in both directions: the TV, which has no camera, shows the code; the other device's Glitch VPN — a
 // phone's or a computer's — takes the address and the code typed in, and a phone also reads the QR with its camera. Then the config travels to the
-// TV (Receive from phone or computer) or the report, the logs or the connections travel from it (Send to another device).
+// TV (Receive from another device) or the report, the logs or the connections travel from it (Send to another device).
 const TV_LINK = { address: '192.168.1.24:41873', code: 'K7Q-M2X' };
 
 // The code: K29's QR at 200 (250 dp on the TV, read across a room) carrying a `glitchvpn://link/…` link — the

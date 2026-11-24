@@ -12,10 +12,10 @@ XP.screens.TV18 = () => (
 // The typing device's step, then the condition for both; the phone's step stands under the QR (TvLinkCode).
 const TV_SEND_TO_TV = ['In Glitch VPN on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
-// TV19 Receive from phone or computer: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
+// TV19 Receive from another device: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
 // Nothing on the screen but the way up takes the D-pad, so it holds the focus: OK there closes the link.
 XP.screens.TV19 = () => (
-  <TvScreen back="Add configuration" backFocus title="Receive from phone or computer">
+  <TvScreen back="Add configuration" backFocus title="Receive from another device">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkCode />
   </TvScreen>
@@ -24,7 +24,7 @@ XP.screens.TV19 = () => (
 // TV71 a computer has proved the code and its config is coming: who it comes from in place of the countdown, the
 // spent code at 0.4 where it stood; the way up keeps the focus (OK there closes the link and drops the transfer).
 XP.screens.TV71 = () => (
-  <TvScreen back="Add configuration" backFocus title="Receive from phone or computer">
+  <TvScreen back="Add configuration" backFocus title="Receive from another device">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkCode peer="DESKTOP-4F7K2QX" />
   </TvScreen>
@@ -57,7 +57,7 @@ XP.screens.TV21 = () => (
 
 // TV22 the code closed: the time ran out; a new code holds the focus.
 XP.screens.TV22 = () => (
-  <TvScreen back="Add configuration" title="Receive from phone or computer">
+  <TvScreen back="Add configuration" title="Receive from another device">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkClosed />
   </TvScreen>
@@ -66,7 +66,7 @@ XP.screens.TV22 = () => (
 // TV69 the TV has no network address, so the code could not open: TV22's card with its own glyph and words, in the
 // place of the QR; a new code holds the focus and tries again.
 XP.screens.TV69 = () => (
-  <TvScreen back="Add configuration" title="Receive from phone or computer">
+  <TvScreen back="Add configuration" title="Receive from another device">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkClosed {...TV_NO_NETWORK} />
   </TvScreen>
