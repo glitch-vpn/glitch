@@ -1,5 +1,5 @@
-// Cross-platform app — Android TV frames, the device link (K34): adding a config without a keyboard (TV18–TV22,
-// TV69) and sending the diagnostics report or the logs to the user's phone or computer (TV29, TV30, TV33, TV70). Built from
+// Cross-platform app — Android TV frames, the device link (K34): adding a config without a keyboard (TV18–TV22, TV69,
+// TV71) and sending the diagnostics report or the logs to the user's phone or computer (TV29, TV30, TV33, TV70, TV72). Built from
 // kit-tv.jsx. Every screen's band names the page Back returns to (K32, TvBack).
 
 // TV18 the ways to add, opened by the shelf's + or the empty Home; the D-pad on the first.
@@ -18,6 +18,15 @@ XP.screens.TV19 = () => (
   <TvScreen back="Add configuration" backFocus title="Receive from phone or computer">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkCode />
+  </TvScreen>
+);
+
+// TV71 a computer has proved the code and its config is coming: who it comes from in place of the countdown, the
+// spent code at 0.4 where it stood; the way up keeps the focus (OK there closes the link and drops the transfer).
+XP.screens.TV71 = () => (
+  <TvScreen back="Add configuration" backFocus title="Receive from phone or computer">
+    <TvLinkText lines={TV_SEND_TO_TV} />
+    <TvLinkCode peer="DESKTOP-4F7K2QX" />
   </TvScreen>
 );
 
@@ -74,6 +83,15 @@ XP.screens.TV29 = () => (
 );
 
 const TV_REPORT_PAYLOAD = <TvPayload icon="support_agent" name="Diagnostics report" facts="Glitch VPN, 28 of 30 servers answering" />;
+
+// TV72 the phone has proved the code and the report is going: who it goes to in place of the countdown, the spent
+// code at 0.4; TV30 follows.
+XP.screens.TV72 = () => (
+  <TvScreen back="Diagnostics" backFocus title="Send to phone or computer">
+    <TvLinkText what={TV_REPORT_PAYLOAD} lines={TV_RECEIVE_FROM_TV} />
+    <TvLinkCode peer="Pixel 8" sending />
+  </TvScreen>
+);
 
 // TV70 the TV has no network address when Send is pressed: the same card as TV69 in the QR's place, what goes stays
 // at the left; New code holds the focus. The same on the logs' and the connections' sending screen (TV33, TV36).

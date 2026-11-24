@@ -1157,16 +1157,41 @@ const TV_LINK = { address: '192.168.1.24:41873', code: 'K7Q-M2X' };
 // at the left (TvLinkText). `left` is the time the listener stays open, under them.
 const TV_SCAN_WITH_PHONE = "Scan with your phone's camera";
 
-function TvLinkCode({ left = '1:42', link = TV_LINK }) {
+const TV_PEER_LINE = { ...T.body, color: 'var(--strong-muted)', textAlign: 'center', textWrap: 'balance', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden', overflowWrap: 'anywhere', maxWidth: '100%' };
+
+// `peer` is the phone or the computer that has proved the code and is being served (B-0553): the listener pauses
+// its lifetime while it serves, so the countdown would jump back to a fresh 2:00 at the very moment the TV is busy.
+// In the QR's 200 square stands who the TV is receiving from or sending to: a `surface` card, radius 12, as TV22's
+// card stands in the same place, with the F1 loader and, 12 under it, «Receiving from <name>» or «Sending to <name>»
+// in body strong-muted, centred and balanced, as K38's receiving state on the phone. The name wraps and is cut with
+// an ellipsis only after the third line. The line under the QR and the address and code stay where they stand, at
+// 0.4: the code is spent — the listener takes one connection at a time. The countdown's line keeps its height with
+// nothing in it. So nothing in the column moves, and the one live thing on the screen is the card. `sending` picks
+// the verb.
+function TvLinkPeer({ peer, sending = false }) {
+  return (
+    <div style={{ width: 200, height: 200, boxSizing: 'border-box', padding: 16, borderRadius: 12, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+      <Loader />
+      <span style={TV_PEER_LINE}>{sending ? `Sending to ${peer}` : `Receiving from ${peer}`}</span>
+    </div>
+  );
+}
+
+function TvLinkCode({ left = '1:42', link = TV_LINK, peer = null, sending = false }) {
+  const spent = peer ? { opacity: 0.4 } : null;
   return (
     <div style={{ width: 232, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-        <div style={{ zoom: 200 / 240 }}>
-          <QrCode seed={41} />
-        </div>
-        <span style={{ ...T.body, color: 'var(--strong-muted)', textAlign: 'center' }}>{TV_SCAN_WITH_PHONE}</span>
+        {peer ? (
+          <TvLinkPeer peer={peer} sending={sending} />
+        ) : (
+          <div style={{ zoom: 200 / 240 }}>
+            <QrCode seed={41} />
+          </div>
+        )}
+        <span style={{ ...T.body, color: 'var(--strong-muted)', textAlign: 'center', ...spent }}>{TV_SCAN_WITH_PHONE}</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 12, rowGap: 4, alignItems: 'baseline' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 12, rowGap: 4, alignItems: 'baseline', ...spent }}>
         {[['Address', link.address], ['Code', link.code]].map(([label, value]) => (
           <React.Fragment key={label}>
             <span style={{ ...T.labelS, color: 'var(--muted-fg)', textAlign: 'right' }}>{label}</span>
@@ -1174,19 +1199,19 @@ function TvLinkCode({ left = '1:42', link = TV_LINK }) {
           </React.Fragment>
         ))}
       </div>
-      <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{`Closes in ${left}`}</span>
+      <span style={{ ...T.codeS, color: 'var(--muted-fg)', visibility: peer ? 'hidden' : 'visible' }}>{`Closes in ${left}`}</span>
     </div>
   );
 }
 
-// The code once it has closed, or when it could not open: no QR, the glyph and the reason in its place, and one
-// button for a new code, which holds the focus. Closed — the time ran out, or three wrong codes were tried
-// (`timer_off`, «Code expired»). Could not open — the TV has no address on its Wi-Fi or Ethernet, so there is nothing
-// to listen on (B-0551; `TV_NO_NETWORK`): the reason names the one thing the person can fix, and `hint` says how, in
-// body muted-fg 4 under it. New code tries again; nothing listens until it is pressed (K34: the listener opens only on
-// the person's action).
+// The TV has no address on its Wi-Fi or Ethernet, so the code has nothing to listen on (B-0551): the reason names the
+// one thing the person can fix, and the hint says how.
 const TV_NO_NETWORK = { glyph: 'wifi_off', reason: 'No network connection', hint: 'Connect the TV to Wi-Fi or Ethernet' };
 
+// The code once it has closed, or when it could not open: no QR, the glyph and the reason in its place, `hint` in
+// body muted-fg 4 under the reason, and one button for a new code, which holds the focus. Closed — the time ran out,
+// or three wrong codes were tried (`timer_off`, «Code expired»); could not open — `TV_NO_NETWORK`. New code tries
+// again; nothing listens until it is pressed (K34: the listener opens only on the person's action).
 function TvLinkClosed({ glyph = 'timer_off', reason = 'Code expired', hint = null }) {
   return (
     <div style={{ width: 232, height: 300, flexShrink: 0, boxSizing: 'border-box', padding: '0 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, borderRadius: 12, background: 'var(--surface)' }}>
@@ -1362,6 +1387,7 @@ XP.specs.K34 = () => (
           tvLinkCell('код · ждёт', <TvLinkCode />, 280),
           tvLinkCell('код · закрыт', <TvLinkClosed />, 280),
           tvLinkCell('код · нет сети', <TvLinkClosed {...TV_NO_NETWORK} />, 280),
+          tvLinkCell('код · приём', <TvLinkCode peer="Pixel 8" />, 280),
           tvLinkCell('что уходит', <div style={{ width: 300 }}><TvPayload icon="support_agent" name="Diagnostics report" facts="28 of 30 servers answering" /></div>, 330),
           { label: 'способы добавить', cells: [<TvZoom width={420}><div style={{ padding: 8 }}><TvAddWays focus="phone" /></div></TvZoom>] },
         ]}
@@ -1377,6 +1403,7 @@ XP.specs.K34 = () => (
             'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона, в 8 под ним — «Scan with your phone\'s camera» (body strong-muted), ниже адрес и код из 6 знаков для компьютера, который их наберёт. Шаг компьютера — строка экрана слева: «In Glitch VPN on a computer, choose Send to TV and enter the address and code» на приёме (TV19, TV22), «…choose Receive from TV and enter the address and code» на отправке (TV29, TV33), под ней «Same network on both devices». Ниже кода — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
             'Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код — новые порт и код.',
             'Нет сети (B-0551; TV69 на приёме, TV70 на отправке — так же на экранах отправки логов и соединений, TV33, TV36): у TV нет адреса на Wi-Fi или Ethernet, слушать не на чем. Та же карточка, что у погасшего кода, на месте QR: wifi_off, «No network connection» и в 4 под ней, body muted-fg, что сделать — «Connect the TV to Wi-Fi or Ethernet»; «New code» в фокусе пробует снова. Было: сразу «Connection closed», и человек не узнавал единственное, что может исправить. Глиф wifi_off — нового вектора ещё нет в шрифте (на странице — запасной Material Symbols, data-missing). Отвергнуто: lan — он уже значит «TV not reached» на телефоне (AM28), две причины под одним знаком; public_off — читается «нет интернета», а связи нужна только локальная сеть; слушать самому, когда сеть вернётся, — слушатель открывается только по действию человека (ниже, безопасность); подсказка без причины или причина без подсказки — причина говорит, что не так, подсказка — что сделать, и на TV человек не всегда знает, где это.',
+            'Пока обслуживается доказавший код (B-0553; TV71 на приёме, TV72 на отправке): слушатель на это время ставит свой срок на паузу, и «Closes in 1:42» прыгал обратно к «2:00», пока не наступят TV21 или TV30. Вместо этого квадрат QR (200) занимает карточка surface, радиус 12, — на том же месте, что карточка погасшего кода: лоадер F1 и в 12 под ним «Receiving from <name>» (deviceLink.receivingFrom) или «Sending to <name>» в body strong-muted, по центру, balance, как состояние приёма K38 на телефоне; имя переносится и режется многоточием только после третьей строки. Строка под QR, адрес и код стоят на своих местах при 0.4: код потрачен, слушатель берёт одно соединение за раз. Строка срока держит высоту пустой. Ничто в колонке не двигается, и единственное живое на экране — карточка; фокус остаётся на кнопке назад (OK — закрыть связь и бросить передачу). Отвергнуто: строка «Receiving from …» на месте срока — колонка и так доходит до низа безопасной зоны, а лоадер и имя в две строки ушли бы за неё; та же строка в одну строку — имя компьютера («DESKTOP-4F7K2QX») срезалось бы на половине; QR, приглушённый под карточкой, — модули сквозят сквозь текст; адрес телефона или компьютера под именем, как адрес TV в K38, — тот конец доказал код с этого самого экрана, кто он — решено кодом, а имя он называет сам; замёрзший срок — читается как сбой.',
           ],
         },
         {
