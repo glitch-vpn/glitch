@@ -1339,11 +1339,12 @@ Where it lives: `lib/data/net/device_link/link_envelope.dart`.
 
 ### 4.12 A document received from another device is rebuilt from the fields read, and the writer owns its format
 
-The fourth shape of §4.6 applies to a whole document: what another device sent is never passed on as it
-arrived. The reader checks each field it takes, builds the domain values from them, and has the same writer
-that writes the app's own file write the received one. The format (its name and version, its keys and their
-order) then exists once, in the writer, and a field added there reaches a received document with no change to
-the reader. What the reader must not do is rebuild the writer's maps beside it.
+The rule against §4.6's fourth shape applies to a whole document: what another device sent is never passed on
+as it arrived. The reader checks each field it takes, builds the domain values from them, and has the same
+writer that writes the app's own file write the received one. The writer owns what is written (the name and
+version, the keys and their order), and the reader names only the keys it reads, so a field added to the writer
+reaches a received document with no change to the reader. What the reader must not do is rebuild the writer's
+maps beside it.
 
 ```dart
 // Good — read into domain values, then written by the writer that owns the format.
