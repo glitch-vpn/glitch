@@ -22,6 +22,8 @@ import 'tv_remote_controls.dart';
 import 'tv_screen.dart';
 import 'tv_settings_rows.dart';
 
+const _remote = TvRemoteControls();
+
 /// What a sending screen hands over: the body, the bytes the phone's own Save or
 /// Share of the same thing writes, for either position of «Hide app names»
 /// (which a payload with no names ignores).
@@ -90,7 +92,7 @@ Widget tvSendAction(
 }) {
   final tokens = context.tokens;
   final label = context.t.deviceLink.send;
-  return const TvRemoteControls().stop(
+  return _remote.stop(
     label: label,
     radius: tokens.metrics.roundControl,
     autofocus: primary,
