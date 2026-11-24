@@ -41,6 +41,15 @@ List<PickableApp> withoutOwnBuilds(Iterable<PickableApp> apps) => [
       app,
 ];
 
+/// [apps] by the label as a person reads it, case aside; the value breaks a
+/// tie. A listing comes in the package manager's order, so the phone and the
+/// television both read it through this.
+List<PickableApp> byLabel(Iterable<PickableApp> apps) =>
+    apps.toList()..sort((a, b) {
+      final byName = a.label.toLowerCase().compareTo(b.label.toLowerCase());
+      return byName != 0 ? byName : a.value.compareTo(b.value);
+    });
+
 sealed class InstalledAppsFailure {
   const InstalledAppsFailure();
 }
@@ -154,17 +163,19 @@ class InstalledAppsSource {
       launchableOnly: hideSystemApps,
       limit: _pickerPageLimit,
     );
-    return withoutOwnBuilds([
-      for (final info in page.items) _fromAndroid(info),
-    ]);
+    return byLabel(
+      withoutOwnBuilds([for (final info in page.items) _fromAndroid(info)]),
+    );
   }
 
   /// The desktop side returns the whole list, so the query is applied here.
   Future<List<PickableApp>> _listDesktop(String? query) async {
     final apps = await _core.listInstalledApps();
-    return _filter(
-      withoutOwnBuilds([for (final app in apps) _fromDesktop(app)]),
-      query,
+    return byLabel(
+      _filter(
+        withoutOwnBuilds([for (final app in apps) _fromDesktop(app)]),
+        query,
+      ),
     );
   }
 

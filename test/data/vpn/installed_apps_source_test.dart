@@ -53,6 +53,26 @@ void main() {
       expect(app.iconKey, 'org.telegram.messenger');
     });
 
+    test('lists the apps by name, whatever the case', () async {
+      answerAndroidListing(const [
+        AndroidAppInfo(packageName: 'com.z', appName: 'Zoom'),
+        AndroidAppInfo(packageName: 'com.b', appName: 'bank'),
+        AndroidAppInfo(packageName: 'com.t', appName: 'Telegram'),
+        AndroidAppInfo(packageName: 'com.y', appName: 'Яндекс'),
+        AndroidAppInfo(packageName: 'com.a', appName: 'Alpha'),
+      ]);
+
+      final apps = valueOf(await source().list());
+
+      expect(apps.map((app) => app.label), [
+        'Alpha',
+        'bank',
+        'Telegram',
+        'Zoom',
+        'Яндекс',
+      ]);
+    });
+
     test('leaves out every build of this app', () async {
       answerAndroidListing(const [
         AndroidAppInfo(
@@ -214,6 +234,20 @@ void main() {
       expect(app.label, 'Google Chrome');
       expect(app.subtitle, r'C:\Program Files\Google\Chrome\chrome.exe');
       expect(app.iconKey, r'C:\Program Files\Google\Chrome\chrome.exe');
+    });
+
+    test('lists the programs by name, whatever the case', () async {
+      when(() => core.listInstalledApps()).thenAnswer(
+        (_) async => const [
+          InstalledApp(name: 'chrome', path: r'C:\c.exe', process: 'c.exe'),
+          InstalledApp(name: 'Zoom', path: r'C:\z.exe', process: 'z.exe'),
+          InstalledApp(name: 'Alpha', path: r'C:.exe', process: 'a.exe'),
+        ],
+      );
+
+      final apps = valueOf(await source().list());
+
+      expect(apps.map((app) => app.label), ['Alpha', 'chrome', 'Zoom']);
     });
 
     test('leaves out every build of this app, whatever the case', () async {
