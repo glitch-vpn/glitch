@@ -898,3 +898,42 @@ split by a login outage, about 60 minutes), approved by the person:
   and `addConfig.enterManually` are no longer drawn.
 - **TV pages** carry «the other device», «Send to another device» and the nameless peer's wording.
 
+## The one QR scanner merged, 2026-11-24
+
+744c745d..ca11b83f, in two runs.
+- **S1, the sheet.** The top bar's QR and K7's QR beside Paste open one «Scan QR code» sheet (AM8, AM34).
+  What it reads goes through the one router `openIncomingLink` (`lib/app/incoming_link_router.dart`)
+  that links from outside use, with one difference carried as `connectNow`: a scanned TV code connects
+  in the sheet (AM33) and hands the linked flow over; a link from outside only fills and waits for
+  Connect. A scan of several servers replaces Add configuration's field as Paste does; a link from
+  outside fills it only when it is empty. «Not a Glitch code» (AM32); AM27 and AM28 in the camera's
+  place. Leaving the sheet, from either entry, cancels a link it was opening. The add stepper's own
+  camera and «Enter manually» are gone.
+- **S2, the forms.** Send to TV and Receive from TV open on empty Address and Code with a «Scan QR code»
+  link to the same sheet a step deeper (AM24, DM6). The per-step camera (`link_scan_flow.dart`,
+  `link_entry.dart`), the wrong-direction code and its strings are deleted. A TV that sends no name
+  reads «TV» with its host once (AM31, DM11). A step whose fields were typed in, or whose scanner is
+  connecting, ignores a link from outside.
+
+The whole suite passed (6754). Every commit passes analyze and the areas check.
+- Reviews:
+  - security-reviewer (Opus), five probe rounds:
+    - S1: leaving the AM34 scanner did not stop its link, and two scans could orphan one (blocking, fixed);
+    - the coordinator's own fix brief then let a link from outside replace typed text in Add's field
+      (blocking, fixed: only a scan replaces);
+    - a hand-over nobody took left a link open (fixed);
+    - on S2 nothing blocking, and the hand-over exception narrowed to the step's own connecting scan;
+  - domain-reviewer on S1 (Opus, xhigh): the same blocking leave defect, a dropped scan of several
+    servers, K7's QR missing in the loading steps with goldens that should have moved, an unused string;
+    the slide hand-over left as B-0558;
+  - domain-reviewer on S2 (Opus, high): a typed step counted idle under its scanner, an outside link
+    cancelling a connecting scan, an untested guard, goldens drawing focus where the frames do not;
+    B-0560 filed.
+- A scanned TV code sends this device's name to that TV with no tap, since the scan connects (private
+  addresses only, never this device's own).
+- Cost: copywriter (Sonnet) 71k tokens, 15 calls, 2 minutes; designer (Opus) about 394k, 135, about 60
+  over two runs split by a login outage; design-system-sync 201k, 95, 7; S1 domain-dev (Sonnet) 501k,
+  140, 24, fix rounds 405k, 120, 19 and 123k, 28, 9; S1 domain-reviewer 397k, 90, 13; security-reviewer
+  128k, 27, 7, then re-checks of 154k, 5, 2; 167k, 6, 2; 214k, 14, 5; S2 domain-dev 497k, 139, 28, fix
+  round 187k, 70, 14; S2 domain-reviewer 216k, 73, 12.
+
