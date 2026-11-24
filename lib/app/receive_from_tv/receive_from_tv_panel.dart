@@ -12,6 +12,7 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_container_route.dart';
 import '../../core/ui/glitch_button_loader.dart';
 import '../../core/utils/isolated_name.dart';
+import '../../data/net/device_link/link_invitation.dart';
 import '../../data/vpn/received_document.dart';
 import '../../features/connection_info/presentation/record_share.dart';
 import '../../features/diagnostics/presentation/diagnostics_panel.dart';
@@ -23,19 +24,42 @@ import '../../i18n/translations.g.dart';
 import 'receive_from_tv_flow.dart';
 import 'receiving_link_opener.dart';
 
+/// Where the open Receive from TV's flow is kept, so that a link from outside
+/// finds it already on screen.
+class OpenReceiveFromTv {
+  ReceiveFromTvFlow? flow;
+}
+
+final openReceiveFromTvProvider = Provider<OpenReceiveFromTv>(
+  (ref) => OpenReceiveFromTv(),
+);
+
 /// Opens K38's Receive from TV from Settings › About (DS6, DM6, DM7): the F12
 /// drawer on the desktop, the F6 sheet without × on the phone. It asks for the
 /// TV's address and code, then shows what the TV sends in the same container: a
 /// report as K28's step 3, logs or connections as K31's preview. Closing it
-/// closes the link and drops what arrived.
-Future<void> showReceiveFromTv(BuildContext context) async {
+/// closes the link and drops what arrived. With [invitation], the one a link
+/// from outside carried, the form opens filled and the camera stays closed;
+/// `routeDeviceLink` has decided that no Receive from TV is open to take it
+/// instead.
+Future<void> showReceiveFromTv(
+  BuildContext context, {
+  LinkInvitation? invitation,
+}) async {
   final container = ProviderScope.containerOf(context);
+  final open = container.read(openReceiveFromTvProvider);
+
   final mode = context.shellMode;
   final flow = ReceiveFromTvFlow(
     open: container.read(receivingLinkOpenerProvider),
     scanner: mode.hasCamera ? container.read(qrScannerProvider) : null,
   );
-  unawaited(flow.scan?.start());
+  open.flow = flow;
+  if (invitation == null) {
+    unawaited(flow.scan?.start());
+  } else {
+    flow.fillFromLink(invitation);
+  }
 
   // The form's fields stay on screen while the container animates out, so the
   // flow goes when the route has finished leaving.
@@ -47,10 +71,15 @@ Future<void> showReceiveFromTv(BuildContext context) async {
       rebuildOn: flow,
       builder: (panelContext) {
         gone ??= ModalRoute.of(panelContext)?.completed;
-        return receiveFromTvContent(panelContext, flow, mode);
+        return receiveFromTvContent(
+          panelContext,
+          flow,
+          mode,
+        ).withInputHeld(flow.inputHeld);
       },
     );
   } finally {
+    open.flow = null;
     unawaited(flow.leave());
     unawaited((gone ?? Future<void>.value()).whenComplete(flow.dispose));
   }

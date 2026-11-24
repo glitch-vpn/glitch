@@ -14,6 +14,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/remote_controls.dart';
+import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
@@ -50,23 +51,33 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// [incoming], a subscription or
 /// server a link from outside names, the stepper opens on its confirmation, and
 /// an open stepper that is still idle shows it instead; one already fetching is
-/// left as it is. With [scan] the camera replaces the field, on the phone, which
-/// alone has one. A [remote] types the config where the D-pad is the input.
+/// left as it is. With [sendToTvInvitation], an invitation a link from outside
+/// carried, the stepper opens on Send to TV with its address and code filled
+/// and the camera closed; an open stepper that is idle takes it the same way.
+/// With [scan] the camera replaces the field, on the phone, which alone has
+/// one. A [remote] types the config where the D-pad is the input.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
   IncomingConfigs? incomingServers,
   IncomingImport? incoming,
+  LinkInvitation? sendToTvInvitation,
   bool scan = false,
   RemoteControls? remote,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
-    if (incomingServers != null) {
-      existing.fillIncomingServers(incomingServers.blob);
+    if (incomingServers != null &&
+        existing.fillIncomingServers(incomingServers.blob)) {
+      existing.holdInput();
     }
-    if (incoming != null) existing.confirmIncoming(incoming);
+    if (incoming != null && existing.confirmIncoming(incoming)) {
+      existing.holdInput();
+    }
+    if (sendToTvInvitation != null) {
+      existing.openSendToTvFor(sendToTvInvitation);
+    }
     if (scan) unawaited(existing.startScanning());
     return;
   }
@@ -82,6 +93,8 @@ Future<void> showAddConfig(
             ? null
             : ref.read(configSenderOpenerProvider),
   );
+  if (sendToTvInvitation != null) flow.openSendToTvFor(sendToTvInvitation);
+  if (incoming != null || incomingServers != null) flow.holdInput();
   open.flow = flow;
   if (scan) unawaited(flow.startScanning());
   try {
@@ -166,7 +179,7 @@ Future<void> showAddConfigPanel(
           bodyKey: content.bodyKey,
           slivers: slivers,
           footer: footer,
-        );
+        ).withInputHeld(flow.inputHeld);
       }
       return GlitchPanelContent(
         title: content.title,
@@ -175,7 +188,7 @@ Future<void> showAddConfigPanel(
         bodyKey: content.bodyKey,
         body: content.body!,
         footer: footer,
-      );
+      ).withInputHeld(flow.inputHeld);
     },
   );
 }

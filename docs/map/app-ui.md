@@ -105,6 +105,27 @@ components and the containers, and this file does not repeat them.
   configuration's QR has one (`!isDesktop`, the one `qrScannerProvider`); the desktop shells keep the form alone.
   Both cameras are one `QrCamera` (`features/home/application/qr_camera.dart`) drawn by one `QrCameraView`
   (`presentation/qr_camera_view.dart`): it makes one opening at a time and hands a text on only while it reads.
+- A TV's address stands under its name wherever the name is drawn (To, Receiving from, From; K38): `LinkPeerLine`
+  and `LinkPeerHost`, the host without its port in `codeS` `mutedFg`, never cut. The name and the host travel as one
+  `LinkPeer` from `LinkedTv` through the flows, so no screen draws a name without its host.
+- A device link from outside (`IncomingDeviceLink`, `glitchvpn://link/<direction>/<address>/<code>`) fills a step
+  and connects nothing: `to-listener` opens Send to TV and `from-listener` opens Receive from TV, with the address
+  and code in the fields and the camera closed (`LinkFormController.fill`, the function a scan fills through too),
+  until the person taps Connect. The television ignores it: it is always the listener and has no Send to TV.
+  `OsLinkListener` asks `routeDeviceLink` (`features/home/application/device_link_steps.dart`) over
+  the steps open (`openAddConfigProvider`'s Send to TV step and `openReceiveFromTvProvider`'s flow; the latter
+  is a holder like the former, hand-written):
+  - any open step that is connecting, holds a link (choose, sending, receiving, an arrived report) or whose
+    fields were typed in or filled makes the link ignored: nothing on screen changes and nothing open closes;
+  - otherwise an untouched step (its camera or empty fields, no link) of the link's own direction takes it and
+    closes its camera;
+  - otherwise the link opens its own step, and an untouched panel of the other direction gives way to it as any
+    panel does (`_pushPanel`); an add stepper that is not idle takes none, as with an import.
+- A step opened or filled from outside takes no pointer or key input until its transition has ended and
+  `GlitchContainerMotion.externalInputGuard` after it (`externalInputHold`, `ExternalInputHold`,
+  `GlitchPanelContent.inputHeld`): a tap meant for what stood there, Add, is not taken by what arrived, Connect. The
+  add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
+  `showAddConfig`); each step holds for its own fill (`DeviceLinkFill`).
 - What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
   written before Save, Copy or Share, a report not yet handed over asks «Discard the report?» on every way out,
   and leaving closes the link. Whatever fails after the link opened, or arrives unreadable, returns to the form
@@ -332,7 +353,7 @@ components and the containers, and this file does not repeat them.
 - Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
   replaces it with inline tables and panels. Logs and the Routing Inspector exist in advanced and on
   the phone only.
-- A link from outside (`glitchvpn://`, through `OsLinkListener`) opens the add stepper on its
+- A link from outside (`glitchvpn://`, through `OsLinkListener`; a device link is *Receive from TV*'s) opens the add stepper on its
   confirmation (`AddConfigStep.linkConfirm`; AM10, AS8, AM16, AS14, `link_confirm.dart`): a
   subscription as its address masked past the host with show and copy, one server as Server and
   Connection blocks. It stores and fetches nothing before Add; Add on a subscription continues into

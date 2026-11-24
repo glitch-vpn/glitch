@@ -12,6 +12,7 @@ import '../../data/net/device_link/link_client.dart';
 import '../../data/net/device_link/link_direction.dart';
 import '../../data/net/device_link/link_failure.dart';
 import '../../data/vpn/received_document.dart';
+import '../../features/home/application/device_link_steps.dart';
 import '../../features/home/application/link_scan_flow.dart';
 import '../../features/home/application/qr_scanner.dart';
 
@@ -22,7 +23,7 @@ enum ReceiveFromTvPhase { form, receiving, arrived }
 /// the form and asks for the document at once; whatever fails, or arrives
 /// unreadable, returns to the form with the typed values, and leaving closes the
 /// link. Nothing of what arrived is written anywhere by this class.
-class ReceiveFromTvFlow extends ChangeNotifier {
+class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
   ReceiveFromTvFlow({required ReceivingLinkOpener open, QrScanner? scanner})
     : form = LinkFormController<ReceivingLink>(open: open) {
     form.addListener(notifyListeners);
@@ -35,9 +36,17 @@ class ReceiveFromTvFlow extends ChangeNotifier {
   }
 
   /// The address and code, and the failure on either.
+  @override
   final LinkFormController<ReceivingLink> form;
 
+  @override
+  LinkDirection get direction => LinkDirection.fromListener;
+
+  @override
+  bool get isUntouched => _phase == ReceiveFromTvPhase.form && form.isUntouched;
+
   /// The camera in front of the fields; null where there is none, the desktop.
+  @override
   late final LinkScanFlow? scan;
 
   ReceivingLink? _link;

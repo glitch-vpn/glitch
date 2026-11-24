@@ -6,22 +6,37 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/os_link_listener.dart';
 import 'package:glitch_vpn/app/os_link_source.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_motion.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/tv_settings_rows.dart';
+import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
+import 'package:glitch_vpn/features/home/application/config_sender.dart';
+import 'package:glitch_vpn/data/net/device_link/link_client.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
+import '../support/fake_link_opener.dart';
+import '../support/fake_peer_name.dart';
+import '../support/fake_qr_scanner.dart';
+import '../support/fake_receiving_link.dart';
+import '../support/fake_sending_link.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
@@ -68,6 +83,7 @@ Future<void> _pump(
   WidgetTester tester,
   _FakeSource source, {
   ShellMode mode = ShellMode.mobile,
+  List<Override> extraOverrides = const [],
 }) async {
   _db = inMemoryStore();
   await pumpHome(
@@ -89,6 +105,7 @@ Future<void> _pump(
         ],
       ),
       osLinkSourceProvider.overrideWithValue(source),
+      ...extraOverrides,
     ],
   );
 }
@@ -106,6 +123,11 @@ Future<int> _subscriptionGroups(WidgetTester tester) async =>
     (await tester.runAsync(
       () => _db.select(_db.providers).get(),
     ))!.where((row) => row.kind == ProviderKind.subscription).length;
+
+/// A step opened or filled by a link takes no input until it has settled.
+Future<void> _pastGuard(WidgetTester tester) => tester.pump(
+  GlitchContainerMotion.externalInputHold + const Duration(milliseconds: 1),
+);
 
 String? _fieldText(WidgetTester tester) {
   final fields = find.byType(TextField);
@@ -174,6 +196,7 @@ void main() {
       await _pump(tester, _FakeSource(_subscriptionLink));
       await pumpFrames(tester);
 
+      await _pastGuard(tester);
       await tester.tap(
         find.bySemanticsLabel(_translations.accessibility.showAddress),
       );
@@ -239,6 +262,7 @@ void main() {
       await _pump(tester, _FakeSource(_serverLink));
       await pumpFrames(tester);
 
+      await _pastGuard(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -252,6 +276,7 @@ void main() {
       await _pump(tester, _FakeSource(_serverLink));
       await pumpFrames(tester);
 
+      await _pastGuard(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -261,6 +286,30 @@ void main() {
             () => _db.select(_db.servers).get(),
           ))!.map((row) => row.rawLink).toList();
       expect(links, [_vless]);
+    });
+  });
+
+  group('a confirmation a link opened', () {
+    testWidgets('takes no tap until it has settled, then takes Add', (
+      tester,
+    ) async {
+      final source = _FakeSource();
+      await _pump(tester, source);
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      source.controller.add(_serverLink);
+      await pumpFrames(tester);
+
+      await tester.tap(find.text(_labels.submit), warnIfMissed: false);
+      await tester.pump();
+      await _awaitWorkers(tester);
+      expect(await _storedServers(tester), 0);
+
+      await _pastGuard(tester);
+      await tester.tap(find.text(_labels.submit));
+      await tester.pump();
+      await _awaitWorkers(tester);
+      expect(await _storedServers(tester), 1);
     });
   });
 
@@ -312,6 +361,7 @@ void main() {
       await _pump(tester, _FakeSource(link));
       await _awaitWorkers(tester);
 
+      await _pastGuard(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -417,5 +467,387 @@ void main() {
 
     expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  group('a device link', () {
+    const toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+    const fromListener =
+        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X';
+    const address = '192.168.1.24:41873';
+
+    late FakeLinkOpener<SendingLink> sending;
+    late FakeLinkOpener<ReceivingLink> receiving;
+    late FakeQrScanner scanner;
+    late _FakeSource source;
+
+    Future<void> pumpApp(
+      WidgetTester tester,
+      ShellMode mode, {
+      LinkOpener<SendingLink>? sendOpener,
+      LinkOpener<ReceivingLink>? receiveOpener,
+    }) async {
+      source = _FakeSource();
+      sending = FakeLinkOpener.sending();
+      receiving = FakeLinkOpener.receiving();
+      scanner = FakeQrScanner([const ScannerReady()]);
+      await _pump(
+        tester,
+        source,
+        mode: mode,
+        extraOverrides: [
+          configSenderOpenerProvider.overrideWithValue(
+            sendOpener ?? sending.opener,
+          ),
+          receivingLinkOpenerProvider.overrideWithValue(
+            receiveOpener ?? receiving.opener,
+          ),
+          qrScannerProvider.overrideWithValue(scanner),
+        ],
+      );
+    }
+
+    // The advanced shell keeps a search field of its own beside the form's.
+    List<String> fields(WidgetTester tester) {
+      final texts = [
+        for (final field in tester.widgetList<TextField>(
+          find.byType(TextField),
+        ))
+          field.controller!.text,
+      ];
+      return texts.sublist(texts.length - 2);
+    }
+
+    Future<void> deliver(WidgetTester tester, String link) async {
+      source.controller.add(link);
+      await pumpFrames(tester);
+    }
+
+    Future<void> openSendByHand(WidgetTester tester) async {
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_translations.deviceLink.sendToTv));
+      await pumpFrames(tester);
+    }
+
+    Future<void> openReceiveByHand(WidgetTester tester) async {
+      unawaited(showReceiveFromTv(tester.element(find.byType(HomeShell))));
+      await pumpFrames(tester);
+    }
+
+    // The phone's step opens on its camera.
+    Future<void> showFields(WidgetTester tester, ShellMode mode) async {
+      if (!mode.hasCamera) return;
+      await tester.tap(find.text(_translations.deviceLink.enterAddressAndCode));
+      await pumpFrames(tester);
+    }
+
+    Future<void> type(WidgetTester tester) async {
+      final field = find.byType(TextField);
+      final count = field.evaluate().length;
+      await tester.enterText(field.at(count - 2), '192.168.1.9:1111');
+      await tester.enterText(field.at(count - 1), 'K7QM2X');
+      await pumpFrames(tester);
+    }
+
+    Future<void> connect(WidgetTester tester) async {
+      await tester.tap(find.text(_translations.deviceLink.connect));
+      await pumpFrames(tester);
+    }
+
+    final peer = isolatedName(defaultPeerName);
+    final toPeer = _translations.deviceLink.to(name: peer);
+    final receivingFromPeer = _translations.deviceLink.receivingFrom(
+      name: peer,
+    );
+
+    for (final mode in [
+      ShellMode.mobile,
+      ShellMode.desktopSimple,
+      ShellMode.desktopAdvanced,
+    ]) {
+      group('$mode', () {
+        testWidgets('to the listener opens Send to TV filled, with the camera '
+            'closed and nothing opened until Connect', (tester) async {
+          await pumpApp(tester, mode);
+
+          await deliver(tester, toListener);
+
+          expect(find.text(_labels.title), findsNothing);
+          expect(fields(tester), [address, 'K7QM2X']);
+          expect(find.text(_translations.deviceLink.sendToTv), findsWidgets);
+          expect(scanner.startCount, 0);
+          expect(sending.opened, isEmpty);
+
+          await _pastGuard(tester);
+          await connect(tester);
+
+          expect(sending.opened, [
+            (host: '192.168.1.24', port: 41873, code: 'K7QM2X'),
+          ]);
+        });
+
+        testWidgets('from the listener opens Receive from TV filled, with the '
+            'camera closed and nothing opened until Connect', (tester) async {
+          await pumpApp(tester, mode);
+
+          await deliver(tester, fromListener);
+
+          expect(fields(tester), [address, 'K7QM2X']);
+          expect(
+            find.text(_translations.deviceLink.receiveFromTv),
+            findsOneWidget,
+          );
+          expect(scanner.startCount, 0);
+          expect(receiving.opened, isEmpty);
+
+          await _pastGuard(tester);
+          await connect(tester);
+
+          expect(receiving.opened, [
+            (host: '192.168.1.24', port: 41873, code: 'K7QM2X'),
+          ]);
+        });
+      });
+    }
+
+    for (final link in [toListener, fromListener]) {
+      testWidgets('is ignored on the television: $link', (tester) async {
+        await pumpApp(tester, ShellMode.television);
+
+        await deliver(tester, link);
+
+        expect(find.byType(TextField), findsNothing);
+        expect(find.text(_labels.title), findsNothing);
+        expect(find.text(_translations.deviceLink.receiveFromTv), findsNothing);
+        expect(sending.opened, isEmpty);
+        expect(receiving.opened, isEmpty);
+      });
+    }
+
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      group('$mode over a step that is open', () {
+        testWidgets('an untouched Send to TV step takes a to-listener link and '
+            'closes its camera', (tester) async {
+          await pumpApp(tester, mode);
+          await openSendByHand(tester);
+
+          await deliver(tester, toListener);
+
+          expect(fields(tester), [address, 'K7QM2X']);
+          expect(find.text(_labels.title), findsNothing);
+          if (mode.hasCamera) {
+            expect(scanner.startCount, 1);
+            expect(scanner.stopCount, greaterThan(0));
+          }
+          expect(sending.opened, isEmpty);
+        });
+
+        testWidgets('an untouched Receive from TV step takes a from-listener '
+            'link and closes its camera', (tester) async {
+          await pumpApp(tester, mode);
+          await openReceiveByHand(tester);
+
+          await deliver(tester, fromListener);
+
+          expect(fields(tester), [address, 'K7QM2X']);
+          if (mode.hasCamera) {
+            expect(scanner.startCount, 1);
+            expect(scanner.stopCount, greaterThan(0));
+          }
+          expect(receiving.opened, isEmpty);
+          await _pastGuard(tester);
+        });
+
+        testWidgets('a Send to TV step the person typed in is left as it is by '
+            'a link of either direction', (tester) async {
+          await pumpApp(tester, mode);
+          await openSendByHand(tester);
+          await showFields(tester, mode);
+          await type(tester);
+          final typed = fields(tester);
+
+          await deliver(tester, toListener);
+          await deliver(tester, fromListener);
+
+          expect(fields(tester), typed);
+          expect(
+            find.text(_translations.deviceLink.receiveFromTv),
+            findsNothing,
+          );
+        });
+
+        testWidgets('a Receive from TV step the person typed in is left as it '
+            'is by a link of either direction', (tester) async {
+          await pumpApp(tester, mode);
+          await openReceiveByHand(tester);
+          await showFields(tester, mode);
+          await type(tester);
+          final typed = fields(tester);
+
+          await deliver(tester, fromListener);
+          await deliver(tester, toListener);
+
+          expect(fields(tester), typed);
+          expect(find.text(_translations.deviceLink.sendToTv), findsNothing);
+        });
+
+        testWidgets('a step that is connecting is left as it is', (
+          tester,
+        ) async {
+          final opened = <String>[];
+          final answer = Completer<Result<ReceivingLink, LinkFailure>>();
+          await pumpApp(
+            tester,
+            mode,
+            receiveOpener: ({required address, required port, required code}) {
+              opened.add(address.address);
+              return answer.future;
+            },
+          );
+          await openReceiveByHand(tester);
+          await showFields(tester, mode);
+          await type(tester);
+          final typed = fields(tester);
+          await connect(tester);
+          expect(opened, hasLength(1));
+
+          await deliver(tester, fromListener);
+          await deliver(tester, toListener);
+
+          expect(fields(tester), typed);
+          expect(opened, hasLength(1));
+          expect(find.text(_translations.deviceLink.sendToTv), findsNothing);
+
+          answer.complete(const Err(LinkPeerNotReached()));
+          await pumpFrames(tester);
+        });
+
+        testWidgets('a Send to TV step that holds a link is left as it is', (
+          tester,
+        ) async {
+          final link = FakeSendingLink();
+          await pumpApp(
+            tester,
+            mode,
+            sendOpener: FakeLinkOpener.sending(Ok(link)).opener,
+          );
+          await openSendByHand(tester);
+          await showFields(tester, mode);
+          await type(tester);
+          await connect(tester);
+          expect(find.text(toPeer), findsOneWidget);
+
+          await deliver(tester, toListener);
+          await deliver(tester, fromListener);
+
+          expect(find.text(toPeer), findsOneWidget);
+          expect(
+            find.text(_translations.deviceLink.receiveFromTv),
+            findsNothing,
+          );
+          expect(link.closed, isFalse);
+        });
+
+        testWidgets('a Receive from TV step that is receiving is left as it '
+            'is', (tester) async {
+          final link = FakeReceivingLink();
+          await pumpApp(
+            tester,
+            mode,
+            receiveOpener: FakeLinkOpener.receiving(Ok(link)).opener,
+          );
+          await openReceiveByHand(tester);
+          await showFields(tester, mode);
+          await type(tester);
+          await connect(tester);
+          expect(find.text(receivingFromPeer), findsOneWidget);
+
+          await deliver(tester, fromListener);
+          await deliver(tester, toListener);
+
+          expect(find.text(receivingFromPeer), findsOneWidget);
+          expect(find.text(_labels.title), findsNothing);
+          expect(find.text(_translations.deviceLink.sendToTv), findsNothing);
+          expect(link.closed, isFalse);
+        });
+
+        testWidgets('an untouched Receive from TV step gives way to a '
+            'to-listener link', (tester) async {
+          await pumpApp(tester, mode);
+          await openReceiveByHand(tester);
+
+          await deliver(tester, toListener);
+          await _pastGuard(tester);
+
+          expect(fields(tester), [address, 'K7QM2X']);
+          expect(
+            find.text(_translations.deviceLink.receiveFromTv),
+            findsNothing,
+          );
+          expect(find.text(_translations.deviceLink.sendToTv), findsWidgets);
+        });
+
+        testWidgets('an untouched Send to TV step gives way to a '
+            'from-listener link', (tester) async {
+          await pumpApp(tester, mode);
+          await openSendByHand(tester);
+
+          await deliver(tester, fromListener);
+          await _pastGuard(tester);
+
+          expect(fields(tester), [address, 'K7QM2X']);
+          expect(
+            find.text(_translations.deviceLink.receiveFromTv),
+            findsOneWidget,
+          );
+          expect(find.text(_translations.deviceLink.sendToTv), findsNothing);
+        });
+      });
+    }
+
+    testWidgets('over an idle add stepper opens Send to TV in it, and a tap '
+        'meant for Add does not reach Connect until the step has settled', (
+      tester,
+    ) async {
+      await pumpApp(tester, ShellMode.mobile);
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+
+      await deliver(tester, toListener);
+      await tester.tap(
+        find.text(_translations.deviceLink.connect),
+        warnIfMissed: false,
+      );
+      await pumpFrames(tester);
+
+      expect(fields(tester), [address, 'K7QM2X']);
+      expect(scanner.startCount, 0);
+      expect(sending.opened, isEmpty);
+
+      await _pastGuard(tester);
+      await connect(tester);
+
+      expect(sending.opened, hasLength(1));
+    });
+
+    testWidgets('over an untouched Send to TV step holds its input until the '
+        'fields have settled', (tester) async {
+      await pumpApp(tester, ShellMode.desktopSimple);
+      await openSendByHand(tester);
+
+      await deliver(tester, toListener);
+      await tester.tap(
+        find.text(_translations.deviceLink.connect),
+        warnIfMissed: false,
+      );
+      await pumpFrames(tester);
+
+      expect(sending.opened, isEmpty);
+
+      await _pastGuard(tester);
+      await connect(tester);
+
+      expect(sending.opened, hasLength(1));
+    });
   });
 }

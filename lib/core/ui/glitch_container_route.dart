@@ -32,6 +32,7 @@ class GlitchPanelContent {
     this.onRefresh,
     this.actions,
     this.scrollController,
+    this.inputHeld = false,
   }) : slivers = null;
 
   /// A panel whose body builds lazily, such as a long list: [slivers] scroll
@@ -48,6 +49,7 @@ class GlitchPanelContent {
     this.onRefresh,
     this.actions,
     this.scrollController,
+    this.inputHeld = false,
   }) : body = null;
 
   final String title;
@@ -81,6 +83,41 @@ class GlitchPanelContent {
 
   /// Icon buttons the content puts in the header, before the close button.
   final Widget? actions;
+
+  /// The panel takes no pointer or key input: what it shows arrived from
+  /// outside a moment ago (`GlitchContainerMotion.externalInputHold`).
+  final bool inputHeld;
+
+  GlitchPanelContent withInputHeld(bool held) =>
+      body != null
+          ? GlitchPanelContent(
+            title: title,
+            body: body!,
+            icon: icon,
+            iconColor: iconColor,
+            onBack: onBack,
+            footer: footer,
+            bodyKey: bodyKey,
+            focusesField: focusesField,
+            onRefresh: onRefresh,
+            actions: actions,
+            scrollController: scrollController,
+            inputHeld: held,
+          )
+          : GlitchPanelContent.slivers(
+            title: title,
+            slivers: slivers!,
+            icon: icon,
+            iconColor: iconColor,
+            onBack: onBack,
+            footer: footer,
+            bodyKey: bodyKey,
+            focusesField: focusesField,
+            onRefresh: onRefresh,
+            actions: actions,
+            scrollController: scrollController,
+            inputHeld: held,
+          );
 }
 
 typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
@@ -249,13 +286,18 @@ class _PanelContentBuilder extends StatelessWidget {
   final Listenable? rebuildOn;
   final Widget Function(GlitchPanelContent content) panel;
 
+  Widget _held(GlitchPanelContent content) => IgnorePointer(
+    ignoring: content.inputHeld,
+    child: ExcludeFocus(excluding: content.inputHeld, child: panel(content)),
+  );
+
   @override
   Widget build(BuildContext context) =>
       rebuildOn == null
-          ? Builder(builder: (context) => panel(builder(context)))
+          ? Builder(builder: (context) => _held(builder(context)))
           : ListenableBuilder(
             listenable: rebuildOn!,
-            builder: (context, _) => panel(builder(context)),
+            builder: (context, _) => _held(builder(context)),
           );
 }
 

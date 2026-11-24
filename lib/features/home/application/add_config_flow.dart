@@ -10,7 +10,9 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/result.dart';
 import '../../../core/ui/config_editor/config_editing_controller.dart';
+import '../../../core/ui/external_input_hold.dart';
 import '../../../core/utils/untrusted_input.dart';
+import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/config_blob.dart';
@@ -181,6 +183,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Steps left by ←: their link is closed, and their fields are disposed with
   /// this flow, since the body that holds them fades out after the step goes.
   final List<SendToTvFlow> _departedSendToTv = [];
+  late final ExternalInputHold _inputHold = ExternalInputHold(notifyListeners);
 
   final ConfigEditingController input = ConfigEditingController();
 
@@ -217,20 +220,20 @@ class AddConfigFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Shows [link]'s confirmation in this stepper, which is idle: the field
-  /// is left as it was. A confirmation that stands, a Send to TV step, and a
-  /// stepper that is submitting, storing, fetching or has fetched, are not
-  /// interrupted: the link can be opened again from where it came.
-  void confirmIncoming(IncomingImport link) {
-    if (_incoming != null ||
-        _sendToTv != null ||
-        _submitting ||
-        _storing ||
-        _fetching ||
-        _failed != null ||
-        _added != null) {
-      return;
-    }
+  /// Nothing stands that a link from outside must not interrupt.
+  bool get _idle =>
+      _incoming == null &&
+      _sendToTv == null &&
+      !_submitting &&
+      !_storing &&
+      !_fetching &&
+      _failed == null &&
+      _added == null;
+
+  /// Shows [link]'s confirmation in this stepper when it is idle: the field is
+  /// left as it was, and the link can be opened again from where it came.
+  bool confirmIncoming(IncomingImport link) {
+    if (!_idle) return false;
     _incoming = link;
     _chosenFingerprint = switch (link) {
       IncomingServer(:final details) => details.fingerprint,
@@ -238,25 +241,26 @@ class AddConfigFlow extends ChangeNotifier {
     };
     _fingerprintPicked = false;
     notifyListeners();
+    return true;
   }
+
+  /// Takes no input until a link from outside has settled what it opened or
+  /// filled.
+  void holdInput() => _inputHold.start();
 
   /// Puts the text of several servers a link from outside carried in the field,
   /// as a paste of it would. Only when the stepper shows an empty field: nothing
   /// the user typed or pasted, is confirming, is scanning, is submitting or is
   /// fetching is replaced.
-  void fillIncomingServers(String text) {
+  bool fillIncomingServers(String text) {
     if (step != AddConfigStep.empty ||
         input.text.isNotEmpty ||
         camera?.state != null ||
-        _incoming != null ||
-        _submitting ||
-        _storing ||
-        _fetching ||
-        _failed != null ||
-        _added != null) {
-      return;
+        !_idle) {
+      return false;
     }
     input.text = text;
+    return true;
   }
 
   AddConfigStep get step {
@@ -295,6 +299,10 @@ class AddConfigFlow extends ChangeNotifier {
 
   bool get isDisposed => _disposed;
 
+  /// The stepper has just been opened or changed by a link from outside, and
+  /// takes no input until it has settled.
+  bool get inputHeld => _inputHold.held || (_sendToTv?.inputHeld ?? false);
+
   /// K38's Send to TV, while its step stands.
   SendToTvFlow? get sendToTv => _sendToTv;
 
@@ -314,6 +322,22 @@ class AddConfigFlow extends ChangeNotifier {
     _sendToTv = SendToTvFlow(open: open, scanner: _scanner)
       ..addListener(notifyListeners);
     unawaited(_sendToTv!.scan?.start());
+    notifyListeners();
+  }
+
+  /// Opens Send to TV with [invitation]'s address and code in its fields, for
+  /// a link from outside, as [confirmIncoming] opens a confirmation: only an
+  /// idle stepper takes it, the field is left as it was, and the camera stays
+  /// closed. The link opens at Connect, and the stepper takes no input until
+  /// the step has settled.
+  void openSendToTvFor(LinkInvitation invitation) {
+    final open = _openSender;
+    if (open == null || !_idle) return;
+    camera?.close();
+    _sendToTv =
+        SendToTvFlow(open: open, scanner: _scanner)
+          ..addListener(notifyListeners)
+          ..fillFromLink(invitation);
     notifyListeners();
   }
 
@@ -632,6 +656,7 @@ class AddConfigFlow extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _errorTimer?.cancel();
+    _inputHold.dispose();
     camera
       ?..removeListener(notifyListeners)
       ..dispose();

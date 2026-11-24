@@ -123,6 +123,22 @@ class LinkFormController<Link extends ClosableLink> extends ChangeNotifier {
       readLinkEndpoint(address.text) != null &&
       normalizeLinkCode(code.text) != null;
 
+  bool get isUntouched =>
+      !_connecting &&
+      _failure == null &&
+      address.text.isEmpty &&
+      code.text.isEmpty;
+
+  /// Writes where [invitation] points and its code into the fields, as typing
+  /// them would. A scan and a link from outside both fill the form here.
+  void fill(LinkInvitation invitation) {
+    address.text = writeLinkEndpoint((
+      address: invitation.address,
+      port: invitation.port,
+    ));
+    code.text = invitation.code;
+  }
+
   /// Opens the link from the typed address and code: null for a failure, which
   /// is [failure] on its field, and for a form left meanwhile, whose link is
   /// closed.

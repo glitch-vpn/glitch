@@ -127,13 +127,8 @@ class LinkScanFlow extends ChangeNotifier {
       return;
     }
     close();
-    final address = writeLinkEndpoint((
-      address: invitation.address,
-      port: invitation.port,
-    ));
-    form.address.text = address;
-    form.code.text = invitation.code;
-    _scanned = (address: address, code: form.code.text);
+    form.fill(invitation);
+    _scanned = (address: form.address.text, code: form.code.text);
     onConnect();
   }
 

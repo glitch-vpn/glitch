@@ -15,6 +15,7 @@ import '../../../data/net/device_link/link_direction.dart';
 import '../../../data/net/device_link/link_failure.dart';
 import '../../../data/repositories/repository_failure.dart';
 import 'config_sender.dart';
+import 'device_link_steps.dart';
 import 'link_scan_flow.dart';
 import 'qr_scanner.dart';
 
@@ -46,7 +47,7 @@ enum SendToTvPhase { form, choose, sent }
 /// The state of K38's Send to TV step: the address and code, the link opened
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
-class SendToTvFlow extends ChangeNotifier {
+class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
   SendToTvFlow({required ConfigSenderOpener open, QrScanner? scanner})
     : form = LinkFormController<SendingLink>(open: open) {
     form.addListener(notifyListeners);
@@ -59,9 +60,17 @@ class SendToTvFlow extends ChangeNotifier {
   }
 
   /// The address and code, and the failure on either.
+  @override
   final LinkFormController<SendingLink> form;
 
+  @override
+  LinkDirection get direction => LinkDirection.toListener;
+
+  @override
+  bool get isUntouched => _phase == SendToTvPhase.form && form.isUntouched;
+
   /// The camera in front of the fields; null where there is none, the desktop.
+  @override
   late final LinkScanFlow? scan;
 
   SendingLink? _link;
