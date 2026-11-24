@@ -12,19 +12,21 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_link_opener.dart';
+import '../support/fake_qr_scanner.dart';
 import '../support/fake_receiving_link.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 // K38's Receive from TV: DS6 to DS8 on the simple drawer, DP4 on the advanced
 // one and DM6 to DM9 on the phone's sheet, in all four themes, since the sheet
-// and the drawer read differently on each light one. The phone shows the
-// address and code fields where DM6 draws the camera. The form holds the focus
-// on Code, as DS6 draws it.
+// and the drawer read differently on each light one. DM6 is the phone's camera
+// and the frames after it reach their step through the fields. The form holds
+// the focus on Code, as DS6 draws it.
 
 enum _Frame { form, receiving, report, logs, connections }
 
@@ -81,6 +83,7 @@ void main() {
         ) async {
           final name = '${id.toLowerCase()}_${shellName}_${variant.key}';
           final opener = FakeLinkOpener.receiving(Ok(_link(frame)));
+          final scanner = FakeQrScanner([const ScannerReady()]);
           final host = await pumpPanelHost(
             tester,
             mode: shell.key,
@@ -88,10 +91,29 @@ void main() {
             overrides: [
               receivingLinkOpenerProvider.overrideWithValue(opener.opener),
               reportFilesProvider.overrideWithValue(FakeReportFiles()),
+              qrScannerProvider.overrideWithValue(scanner),
             ],
           );
           unawaited(showReceiveFromTv(host.context));
           await tester.pumpAndSettle();
+
+          final camera = shell.key == ShellMode.mobile;
+          if (camera && frame == _Frame.form) {
+            await tester.pump(const Duration(milliseconds: 500));
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile('goldens/receive_from_tv_$name.png'),
+            );
+            return;
+          }
+          if (camera) {
+            await tester.tap(
+              find.text(
+                AppLocale.en.translations.deviceLink.enterAddressAndCode,
+              ),
+            );
+            await tester.pumpAndSettle();
+          }
 
           await tester.enterText(
             find.byType(TextField).at(0),
