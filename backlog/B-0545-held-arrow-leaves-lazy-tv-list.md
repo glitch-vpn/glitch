@@ -108,3 +108,12 @@ view to its top, so what stands above it comes into view. Tests with a header ab
 (the header hidden; a ↑ before the first row was scrolled to left the list). The device's held-↑ leave
 was not reproduced in a widget test as such; a walk confirms it. The whole suite passed (6405).
 - Cost: fullstack (Sonnet), about 35k tokens for this round, 33 calls, 9 minutes.
+
+## The top edge walked on the stick, 2026-11-24
+
+qa, oss 054b83ce. Split tunnelling with «Hide system apps» off, 12 of 12: every held ↑ left for the way
+back with the first row and «Choose apps» in view, in the first frame on the way back, and the next entry
+landed on the first row. Licences, 6 of 6 that reached the top: the GPL note, the link and «App / Glitch
+VPN» in view. Seen in passing: during a fast held ↑ a moving row's ring is clipped by the list's top edge
+for a frame; every row the focus rests on has a whole ring.
+- Cost: qa (Opus, medium), one walk.
