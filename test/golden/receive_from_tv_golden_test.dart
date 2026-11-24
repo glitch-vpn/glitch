@@ -11,7 +11,6 @@ import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -21,8 +20,10 @@ import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 // K38's Receive from TV: DS6 to DS8 on the simple drawer, DP4 on the advanced
-// one and DM6 to DM9 on the phone's sheet, in all four themes, since the sheet and the drawer read differently on each light one. The phone shows
-// the address and code fields where DM6 draws the camera.
+// one and DM6 to DM9 on the phone's sheet, in all four themes, since the sheet
+// and the drawer read differently on each light one. The phone shows the
+// address and code fields where DM6 draws the camera. The form holds the focus
+// on Code, as DS6 draws it.
 
 enum _Frame { form, receiving, report, logs, connections }
 
@@ -55,15 +56,7 @@ FakeReceivingLink _link(_Frame frame) => switch (frame) {
   _Frame.form || _Frame.receiving => FakeReceivingLink(),
   _Frame.report => FakeReceivingLink.of(
     LinkPayloadKind.report,
-    sampleReport(
-      sampleRun(
-        failures: {
-          3: DiagnosticFailureKind.timedOut,
-          8: DiagnosticFailureKind.tlsHandshake,
-          20: DiagnosticFailureKind.timedOut,
-        },
-      ),
-    ).bytes,
+    sampleReport(sampleMixedRun()).bytes,
   ),
   _Frame.logs => FakeReceivingLink.text(LinkPayloadKind.logs, _logs),
   _Frame.connections => FakeReceivingLink.text(
@@ -85,6 +78,7 @@ void main() {
         testWidgets('$id ${frame.name} $shellName ${variant.key}', (
           tester,
         ) async {
+          final name = '${id.toLowerCase()}_${shellName}_${variant.key}';
           final tv = FakeTvPayload(Ok(_link(frame)));
           final host = await pumpPanelHost(
             tester,
@@ -104,7 +98,14 @@ void main() {
           );
           await tester.enterText(find.byType(TextField).at(1), 'K7Q-M2X');
           await tester.pump();
-          if (frame != _Frame.form) {
+          if (frame == _Frame.form) {
+            // Typing the code last leaves it focused, as DS6 draws it.
+            final fields = tester.widgetList<TextField>(find.byType(TextField));
+            expect(fields.map((field) => field.focusNode?.hasFocus), [
+              false,
+              true,
+            ]);
+          } else {
             await tester.tap(
               find.text(AppLocale.en.translations.deviceLink.connect),
             );
@@ -119,13 +120,13 @@ void main() {
             await tester.pumpAndSettle();
           }
 
-          FocusManager.instance.primaryFocus?.unfocus();
+          if (frame != _Frame.form) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
           await tester.pump(const Duration(milliseconds: 500));
           await expectLater(
             find.byType(MaterialApp),
-            matchesGoldenFile(
-              'goldens/receive_from_tv_${id.toLowerCase()}_${shellName}_${variant.key}.png',
-            ),
+            matchesGoldenFile('goldens/receive_from_tv_$name.png'),
           );
         });
       }

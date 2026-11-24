@@ -56,13 +56,14 @@ void main() {
     WidgetTester tester,
     ShellMode mode,
     ThemeVariant variant,
-    CoreVersions versions,
-  ) async {
+    CoreVersions versions, {
+    bool receiveFromTv = false,
+  }) async {
     // The screen reads async providers that Riverpod rebuilds on a ticker, so
     // these run their tickers live and pump a fixed number of frames.
     await pumpScreen(
       tester,
-      framed(const SettingsScreen()),
+      framed(SettingsScreen(onReceiveFromTv: receiveFromTv ? () {} : null)),
       mode: mode,
       variant: variant,
       overrides: _overrides(
@@ -99,6 +100,7 @@ void main() {
             xrayCore: _xrayVersion,
             mihomo: _mihomoVersion,
           ),
+          receiveFromTv: true,
         );
 
         await expectLater(
