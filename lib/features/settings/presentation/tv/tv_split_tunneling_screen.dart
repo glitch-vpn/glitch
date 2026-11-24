@@ -301,14 +301,7 @@ class _TvSplitTunnelingScreenState
                       ),
                       sliver: SliverMainAxisGroup(
                         slivers: [
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: tokens.metrics.spacingSm,
-                              ),
-                              child: GlitchSectionTitle(labels.chooseApps),
-                            ),
-                          ),
+                          GlitchSectionTitleSliver(labels.chooseApps),
                           rows,
                         ],
                       ),

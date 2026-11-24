@@ -138,16 +138,9 @@ class LicencesSlivers extends ConsumerWidget {
                   for (final group in LicenceGroup.values)
                     if (loaded.groups[group]! case final items
                         when items.isNotEmpty) ...[
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            top: metrics.spacingLg,
-                            bottom: metrics.spacingSm,
-                          ),
-                          child: GlitchSectionTitle(
-                            licenceGroupTitle(context.t, group),
-                          ),
-                        ),
+                      GlitchSectionTitleSliver(
+                        licenceGroupTitle(context.t, group),
+                        top: metrics.spacingLg,
                       ),
                       GlitchSettingsGroupSliver(
                         itemCount: items.length,

@@ -30,6 +30,28 @@ class GlitchSectionTitle extends StatelessWidget {
   }
 }
 
+/// [GlitchSectionTitle] as a sliver, `spacing-sm` above the content that
+/// follows it and [top] below whatever precedes it.
+class GlitchSectionTitleSliver extends StatelessWidget {
+  const GlitchSectionTitleSliver(this.title, {this.top = 0, super.key});
+
+  final String title;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: top,
+          bottom: context.tokens.metrics.spacingSm,
+        ),
+        child: GlitchSectionTitle(title),
+      ),
+    );
+  }
+}
+
 /// A section of a page: its [GlitchSectionTitle], then its [children], each
 /// [spacing] apart (`spacing-sm` unless given). The title's line and that gap
 /// are `TvLayout.overlineLine`'s other copy.

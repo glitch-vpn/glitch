@@ -110,14 +110,9 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
     final metrics = context.tokens.metrics;
 
     return [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: metrics.spacingLg,
-            bottom: metrics.spacingSm,
-          ),
-          child: GlitchSectionTitle(licenceGroupTitle(context.t, group)),
-        ),
+      GlitchSectionTitleSliver(
+        licenceGroupTitle(context.t, group),
+        top: metrics.spacingLg,
       ),
       GlitchSettingsGroupSliver.unclipped(
         itemCount: items.length,
