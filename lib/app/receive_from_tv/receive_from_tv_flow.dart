@@ -51,13 +51,13 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
 
   ReceivingLink? _link;
   ReceiveFromTvPhase _phase = ReceiveFromTvPhase.form;
-  String _peerName = '';
+  LinkPeer _peer = (name: '', host: '');
   ReceivedDocument? _received;
   bool _handedOver = false;
   bool _left = false;
 
   ReceiveFromTvPhase get phase => _phase;
-  String get peerName => _peerName;
+  LinkPeer get peer => _peer;
 
   /// What arrived, once [phase] is [ReceiveFromTvPhase.arrived].
   ReceivedDocument? get received => _received;
@@ -74,7 +74,7 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkFill {
       return;
     }
     _link = link;
-    _peerName = opened.peerName;
+    _peer = opened.peer;
     _phase = ReceiveFromTvPhase.receiving;
     notifyListeners();
 

@@ -237,7 +237,7 @@ GlitchPanelContent diagnosticsResultContent(
   required ShellMode mode,
   required DiagnosticsProgress progress,
   required Widget footer,
-  String? receivedFrom,
+  LinkPeer? receivedFrom,
 }) {
   final t = context.t;
   final tokens = context.tokens;
@@ -247,8 +247,8 @@ GlitchPanelContent diagnosticsResultContent(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: metrics.spacingSm,
     children: [
-      if (receivedFrom case final peerName?)
-        LinkPeerLine.from(peerName)
+      if (receivedFrom case final peer?)
+        LinkPeerLine.from(peer)
       else
         const DiagnosticsStepBars(step: 3),
       DiagnosticsSummary(run: progress),

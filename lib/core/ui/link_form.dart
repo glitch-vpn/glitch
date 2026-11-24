@@ -91,9 +91,9 @@ LinkFormFailure linkFormFailureOf(LinkFailure failure) => switch (failure) {
   LinkPeerNotReached() || LinkCannotListen() => const TvNotReachedFailure(),
 };
 
-/// An open link and the name to show for its TV: the TV's own, or its address
-/// when it gave none.
-typedef LinkedTv<Link extends ClosableLink> = ({Link link, String peerName});
+/// An open link and the TV it reaches: the name to show is the TV's own, or its
+/// address when it gave none.
+typedef LinkedTv<Link extends ClosableLink> = ({Link link, LinkPeer peer});
 
 /// The state of K38's address and code: the typed values, the link opened from
 /// them and the failure sitting on a field. A failure goes with the edit of its
@@ -165,10 +165,13 @@ class LinkFormController<Link extends ClosableLink> extends ChangeNotifier {
         notifyListeners();
         return (
           link: value,
-          peerName:
-              value.peerName.isEmpty
-                  ? writeLinkEndpoint(endpoint)
-                  : value.peerName,
+          peer: (
+            name:
+                value.peerName.isEmpty
+                    ? writeLinkEndpoint(endpoint)
+                    : value.peerName,
+            host: endpoint.address.address,
+          ),
         );
       case Err(:final failure):
         _failure = linkFormFailureOf(failure);
@@ -360,34 +363,76 @@ class _LabelledField extends StatelessWidget {
   }
 }
 
+/// A TV as the person is shown it: the name it gives itself and the host it was
+/// reached at.
+typedef LinkPeer = ({String name, String host});
+
 /// The TV at the other end, at the top of what follows the form: «To TV name»
-/// over the configs that may go, «From TV name» over what came. The name came from
-/// a device, so it stands in its own isolate on one line, ellipsised.
+/// over the configs that may go, «From TV name» over what came, and under the
+/// name the host it was reached at. The name came from a device, so it stands
+/// in its own isolate on one line, ellipsised; the host is the value the person
+/// checks by eye and wraps rather than being cut.
 class LinkPeerLine extends StatelessWidget {
-  const LinkPeerLine.to(this.peerName, {super.key}) : _from = false;
+  const LinkPeerLine.to(this.peer, {super.key}) : _from = false;
 
-  const LinkPeerLine.from(this.peerName, {super.key}) : _from = true;
+  const LinkPeerLine.from(this.peer, {super.key}) : _from = true;
 
-  final String peerName;
+  final LinkPeer peer;
   final bool _from;
 
-  /// The height of the one line, for a layout that reserves room for it.
-  static double lineHeight(GlitchTokens tokens) {
+  /// The height of the name's line and the host's one line under it, for a
+  /// layout that reserves room for them.
+  static double height(GlitchTokens tokens) {
     final body = tokens.typography.body;
-    return body.fontSize! * body.height!;
+    return body.fontSize! * body.height! +
+        tokens.metrics.spacing2xs +
+        LinkPeerHost.height(tokens);
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.deviceLink;
-    final name = isolatedName(peerName);
+    final name = isolatedName(peer.name);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        Text(
+          _from ? labels.from(name: name) : labels.to(name: name),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
+        ),
+        LinkPeerHost(peer.host),
+      ],
+    );
+  }
+}
+
+/// The host a TV was reached at, under its name: [LinkPeerLine]'s second line,
+/// and the one under «Receiving from».
+class LinkPeerHost extends StatelessWidget {
+  const LinkPeerHost(this.host, {this.textAlign, super.key});
+
+  final String host;
+  final TextAlign? textAlign;
+
+  static double height(GlitchTokens tokens) {
+    final style = tokens.typography.codeS;
+    return style.fontSize! * style.height!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
 
     return Text(
-      _from ? labels.from(name: name) : labels.to(name: name),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
+      host,
+      textAlign: textAlign,
+      style: tokens.typography.codeS.copyWith(color: tokens.colors.mutedFg),
     );
   }
 }

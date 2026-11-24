@@ -11,6 +11,7 @@ import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_container_route.dart';
 import '../../core/ui/glitch_button_loader.dart';
+import '../../core/ui/link_form.dart';
 import '../../core/utils/isolated_name.dart';
 import '../../data/net/device_link/link_invitation.dart';
 import '../../data/vpn/received_document.dart';
@@ -115,14 +116,14 @@ GlitchPanelContent receiveFromTvContent(
       icon: tokens.icons.device,
       bodyKey: ReceiveFromTvPhase.receiving,
       focusesField: false,
-      body: _Receiving(peerName: flow.peerName),
+      body: _Receiving(peer: flow.peer),
     ),
     ReceiveFromTvPhase.arrived => switch (flow.received!) {
       ReceivedReport(:final report, :final run) => diagnosticsResultContent(
         context,
         mode: mode,
         progress: run,
-        receivedFrom: flow.peerName,
+        receivedFrom: flow.peer,
         footer: ReportDiscardGuard(
           handedOver: flow.handedOver,
           onClose: closeGlitchPanel,
@@ -135,13 +136,13 @@ GlitchPanelContent receiveFromTvContent(
       ReceivedLogs(:final text) => receivedRecordsContent(
         title: t.logs.title,
         icon: tokens.icons.logs,
-        peerName: flow.peerName,
+        peer: flow.peer,
         text: text,
       ),
       ReceivedConnections(:final text) => receivedRecordsContent(
         title: t.inspector.connections,
         icon: tokens.icons.inspector,
-        peerName: flow.peerName,
+        peer: flow.peer,
         text: text,
       ),
     },
@@ -150,9 +151,9 @@ GlitchPanelContent receiveFromTvContent(
 
 /// K38's receiving state: the loader and who is sending.
 class _Receiving extends StatelessWidget {
-  const _Receiving({required this.peerName});
+  const _Receiving({required this.peer});
 
-  final String peerName;
+  final LinkPeer peer;
 
   @override
   Widget build(BuildContext context) {
@@ -160,14 +161,21 @@ class _Receiving extends StatelessWidget {
 
     return LinkStateLayout(
       leading: const GlitchButtonLoader(),
-      content: Text(
-        context.t.deviceLink.receivingFrom(name: isolatedName(peerName)),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: tokens.typography.body.copyWith(
-          color: tokens.colors.strongMuted,
-        ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: tokens.metrics.spacing2xs,
+        children: [
+          Text(
+            context.t.deviceLink.receivingFrom(name: isolatedName(peer.name)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: tokens.typography.body.copyWith(
+              color: tokens.colors.strongMuted,
+            ),
+          ),
+          LinkPeerHost(peer.host, textAlign: TextAlign.center),
+        ],
       ),
     );
   }

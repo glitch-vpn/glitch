@@ -59,28 +59,28 @@ Future<void> showRecordShare(
 GlitchPanelContent receivedRecordsContent({
   required String title,
   required IconData icon,
-  required String peerName,
+  required LinkPeer peer,
   required String text,
 }) => GlitchPanelContent(
   title: title,
   icon: icon,
   bodyKey: 'received',
   focusesField: false,
-  body: _ShareBody.received(text: text, peerName: peerName),
+  body: _ShareBody.received(text: text, peer: peer),
   footer: _ShareActions(text: text),
 );
 
 /// «Hide app names», and 12 under it the preview, which gives way first when
-/// the container reaches its limit. A [peerName] stands over the preview in the
+/// the container reaches its limit. A [peer] stands over the preview in the
 /// row's place: the text came from that TV.
 class _ShareBody extends StatelessWidget {
   const _ShareBody({
     required this.text,
     required bool this.hideAppNames,
     required VoidCallback this.onToggle,
-  }) : peerName = null;
+  }) : peer = null;
 
-  const _ShareBody.received({required this.text, required String this.peerName})
+  const _ShareBody.received({required this.text, required LinkPeer this.peer})
     : hideAppNames = null,
       onToggle = null;
 
@@ -89,7 +89,7 @@ class _ShareBody extends StatelessWidget {
   /// Null draws no «Hide app names» row.
   final bool? hideAppNames;
   final VoidCallback? onToggle;
-  final String? peerName;
+  final LinkPeer? peer;
 
   @override
   Widget build(BuildContext context) {
@@ -97,19 +97,19 @@ class _ShareBody extends StatelessWidget {
     final metrics = tokens.metrics;
     final budget = GlitchPanelBodyBudget.maybeOf(context);
     final hide = hideAppNames;
-    final peer = peerName;
+    final receivedFrom = peer;
     final aboveField =
         (hide == null ? 0 : metrics.listRow + metrics.spacingSm) +
-        (peer == null
+        (receivedFrom == null
             ? 0
-            : LinkPeerLine.lineHeight(tokens) + metrics.spacingSm);
+            : LinkPeerLine.height(tokens) + metrics.spacingSm);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
-        if (peer != null) LinkPeerLine.from(peer),
+        if (receivedFrom != null) LinkPeerLine.from(receivedFrom),
         if (hide != null)
           GlitchSettingsGroup(
             children: [

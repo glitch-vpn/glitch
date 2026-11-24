@@ -123,7 +123,7 @@ class _ConfigChoice extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        LinkPeerLine.to(flow.peerName),
+        LinkPeerLine.to(flow.peer),
         if (subscriptionRows.isNotEmpty)
           GlitchSection(
             title: translations.statusBar.subscriptions,
@@ -214,7 +214,7 @@ class SendToTvSent extends StatelessWidget {
         spacing: metrics.spacing2xs,
         children: [
           Text(
-            labels.sentTo(name: isolatedName(flow.peerName)),
+            labels.sentTo(name: isolatedName(flow.peer.name)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

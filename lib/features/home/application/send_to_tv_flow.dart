@@ -76,7 +76,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
   SendingLink? _link;
   SendToTvPhase _phase = SendToTvPhase.form;
   SendChoice? _choice;
-  String _peerName = '';
+  LinkPeer _peer = (name: '', host: '');
   String _sentName = '';
   bool _sending = false;
   bool _tooLarge = false;
@@ -84,7 +84,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
 
   SendToTvPhase get phase => _phase;
   SendChoice? get choice => _choice;
-  String get peerName => _peerName;
+  LinkPeer get peer => _peer;
 
   /// The name of what went, once [phase] is [SendToTvPhase.sent].
   String get sentName => _sentName;
@@ -106,7 +106,7 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkFill {
       return;
     }
     _link = link;
-    _peerName = opened.peerName;
+    _peer = opened.peer;
     _phase = SendToTvPhase.choose;
     unawaited(link.listenerEnded.then((_) => _listenerEnded(link)));
     notifyListeners();
