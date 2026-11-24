@@ -188,8 +188,18 @@ components and the containers, and this file does not repeat them.
   row. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
-  the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
-  a row's focus node when it is built. A focused stop that is not a `TvFocusBox` (a button) is wrapped in
+  the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order for the fixed stops; a lazy
+  list (`lib/core/ui/tv_lazy_list.dart`: split tunnelling's apps, Logs, the Routing Inspector, Licences) is one
+  stop of that order and walks its own rows, since a row ahead of the focus may not be built. The screen makes a
+  `TvLazyWalk`, calls `update` with the rows' identities (the item's own, never its index; `tvIdentityKeys` for
+  entries with none) on every build, wraps the list in a `TvLazyAnchor` and builds each row as a `TvLazyRow`
+  (not a `TvFocusBox`, whose own reveal would race the walk's). A press moves a heading, and the focus follows
+  once that row is laid out, the list scrolling toward it a frame at a time; while it does, the ring is on the row
+  the focus left, or on none (the focus waits at the anchor) and OK does nothing. ↑ from the first row is the one
+  press the walk does not take, so it goes to what the screen puts above; `enter()` puts the focus on the row last
+  stood on if it is in view, else the first in view (→ from a neighbouring column, ↓ from the stop above). A
+  listing that changes keeps the focus on its item. A lazy sliver builds its first row even when out of view, so
+  built rows are not a run: never read "built" from a `FocusNode`, whose `context` outlives its row. A focused stop that is not a `TvFocusBox` (a button) is wrapped in
   `TvRevealOnFocus`, or the column does not scroll it into view (its `revealWith` brings the control's block, title and top edge, in with it). On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
   arrive before the write returns. The Connection section waits for the proxy modes; the device link has no television layout yet.

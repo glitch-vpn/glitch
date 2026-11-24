@@ -10,6 +10,7 @@ import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'tv_focus.dart';
+import 'tv_lazy_list.dart';
 
 /// Opens [builder]'s screen over the page that opened it, with no transition: a
 /// remote has no gesture to follow, and the screen the D-pad is on must be
@@ -34,7 +35,9 @@ Future<T?> pushTvScreen<T>(BuildContext context, WidgetBuilder builder) =>
 /// from the way back to the content; → walks the band's way back and actions
 /// and ← walks back, and neither leaves the band, so the default traversal
 /// never wanders into it. The order inside the content is by position in the
-/// tree, not by geometry, so a lazy list loses no row.
+/// tree, not by geometry. That order is for the fixed stops: a lazy list is
+/// one stop of it, whose rows a `TvLazyWalk` walks, since a row ahead of the
+/// focus may not be built.
 class TvScreen extends StatefulWidget {
   const TvScreen({
     required this.backLabel,
@@ -96,7 +99,12 @@ class _TvScreenState extends State<TvScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scheduleMicrotask(() {
         if (!mounted || _content.hasFocus || _band.hasFocus) return;
-        (_stops.firstOrNull ?? _back).requestFocus();
+        final first = _stops.firstOrNull;
+        if (first == null) {
+          _back.requestFocus();
+        } else {
+          _focusStop(first);
+        }
       });
     });
   }
@@ -105,7 +113,35 @@ class _TvScreenState extends State<TvScreen> {
   /// attaches a row's focus node when it is built, which is not where the row
   /// stands in the list, and a row built ahead of the screen has no position to
   /// measure, so neither the nodes' own order nor their geometry is the list's.
-  List<FocusNode> get _stops => _inTreeOrder(_content);
+  /// The rows of one `TvLazyWalk` count as one stop, standing where the first
+  /// row built does.
+  List<FocusNode> get _stops {
+    final walks = <TvLazyWalk>{};
+    return [
+      for (final node in _inTreeOrder(_content))
+        if (node is! TvLazyRowNode || walks.add(node.walk)) node,
+    ];
+  }
+
+  /// Where [node] stands in [stops]: a row of a lazy list stands at its walk's
+  /// stop.
+  static int _stopIndexOf(List<FocusNode> stops, FocusNode node) =>
+      stops.indexWhere(
+        (stop) =>
+            stop == node ||
+            (stop is TvLazyRowNode &&
+                node is TvLazyRowNode &&
+                stop.walk == node.walk),
+      );
+
+  /// Moves the focus to [stop]; into a lazy list, to the row it enters at.
+  static void _focusStop(FocusNode stop) {
+    if (stop is TvLazyRowNode) {
+      if (!stop.walk.enter()) stop.requestFocus();
+    } else {
+      stop.requestFocus();
+    }
+  }
 
   static List<FocusNode> _inTreeOrder(FocusNode region) {
     final byElement = {
@@ -126,14 +162,14 @@ class _TvScreenState extends State<TvScreen> {
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
     final stops = _stops;
-    final index = stops.indexOf(FocusManager.instance.primaryFocus!);
+    final index = _stopIndexOf(stops, FocusManager.instance.primaryFocus!);
     switch (direction) {
       case TvDirection.up when index > 0:
-        stops[index - 1].requestFocus();
+        _focusStop(stops[index - 1]);
       case TvDirection.up when index == 0:
         _back.requestFocus();
       case TvDirection.down when index >= 0 && index < stops.length - 1:
-        stops[index + 1].requestFocus();
+        _focusStop(stops[index + 1]);
       case TvDirection.up ||
           TvDirection.down ||
           TvDirection.left ||
@@ -150,7 +186,7 @@ class _TvScreenState extends State<TvScreen> {
     final index = stops.indexOf(FocusManager.instance.primaryFocus!);
     switch (direction) {
       case TvDirection.down:
-        _stops.firstOrNull?.requestFocus();
+        if (_stops.firstOrNull case final first?) _focusStop(first);
       case TvDirection.left when index > 0:
         stops[index - 1].requestFocus();
       case TvDirection.right when index >= 0 && index < stops.length - 1:
