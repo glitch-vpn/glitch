@@ -98,12 +98,14 @@ class _PresetConfig extends ConsumerWidget {
     }
 
     final Widget? caption = switch (preset.key.kind) {
-      SendChoiceKind.subscription => _subscriptionCaption(
-        context,
-        groups,
-        preset.key.id,
-      ),
-      SendChoiceKind.server => _serverCaption(groups, preset.key.id),
+      SendChoiceKind.subscription => switch (_groupOf(groups, preset.key.id)) {
+        final group? => _SubscriptionCaption(group: group),
+        null => null,
+      },
+      SendChoiceKind.server => switch (_serverOf(groups, preset.key.id)) {
+        final server? => _ServerCaption(server: server),
+        null => null,
+      },
     };
 
     return Column(
@@ -121,35 +123,48 @@ class _PresetConfig extends ConsumerWidget {
     );
   }
 
-  Widget? _subscriptionCaption(
-    BuildContext context,
+  ProviderWithServers? _groupOf(
     List<ProviderWithServers> groups,
     int providerId,
   ) {
     for (final group in groups) {
-      if (group.provider.id == providerId) {
-        return ChoiceCaption(
-          text: context.t.serverSelection.serverCount(n: group.servers.length),
-        );
-      }
+      if (group.provider.id == providerId) return group;
     }
     return null;
   }
 
-  Widget? _serverCaption(List<ProviderWithServers> groups, int serverId) {
+  SavedServer? _serverOf(List<ProviderWithServers> groups, int serverId) {
     for (final group in groups) {
       for (final server in group.servers) {
-        if (server.id == serverId) {
-          return ProtocolLine(
-            protocol: server.protocol,
-            rawLink: server.rawLink,
-            transport: server.transport,
-          );
-        }
+        if (server.id == serverId) return server;
       }
     }
     return null;
   }
+}
+
+class _SubscriptionCaption extends StatelessWidget {
+  const _SubscriptionCaption({required this.group});
+
+  final ProviderWithServers group;
+
+  @override
+  Widget build(BuildContext context) => ChoiceCaption(
+    text: context.t.serverSelection.serverCount(n: group.servers.length),
+  );
+}
+
+class _ServerCaption extends StatelessWidget {
+  const _ServerCaption({required this.server});
+
+  final SavedServer server;
+
+  @override
+  Widget build(BuildContext context) => ProtocolLine(
+    protocol: server.protocol,
+    rawLink: server.rawLink,
+    transport: server.transport,
+  );
 }
 
 class _ConfigChoice extends ConsumerWidget {
@@ -179,11 +194,7 @@ class _ConfigChoice extends ConsumerWidget {
                 name,
               ),
               flow: flow,
-              subtitle: ChoiceCaption(
-                text: translations.serverSelection.serverCount(
-                  n: group.servers.length,
-                ),
-              ),
+              subtitle: _SubscriptionCaption(group: group),
             ),
           );
         case ProviderKind.manual:
@@ -192,11 +203,7 @@ class _ConfigChoice extends ConsumerWidget {
               _ChoiceOption(
                 choice: serverSendChoice(server),
                 flow: flow,
-                subtitle: ProtocolLine(
-                  protocol: server.protocol,
-                  rawLink: server.rawLink,
-                  transport: server.transport,
-                ),
+                subtitle: _ServerCaption(server: server),
               ),
             );
           }
