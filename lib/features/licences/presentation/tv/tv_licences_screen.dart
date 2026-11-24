@@ -12,6 +12,7 @@ import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
@@ -37,9 +38,11 @@ class _TvLicencesScreen extends ConsumerStatefulWidget {
 
 class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
   final _scroll = ScrollController();
+  final _walk = TvLazyWalk();
 
   @override
   void dispose() {
+    _walk.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -53,39 +56,49 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
     return TvScreen(
       backLabel: context.t.navigation.settings,
       title: labels.title,
-      child: TvFocusRoom.fading(
-        scroll: _scroll,
-        child: CustomScrollView(
-          controller: _scroll,
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.all(room),
-              sliver: ref
-                  .watch(licenceCatalogueProvider)
-                  .when(
-                    loading:
-                        () => const SliverToBoxAdapter(
-                          child: Center(child: GlitchLoader()),
-                        ),
-                    error:
-                        (_, _) => SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: metrics.spacingSm,
-                            children: [
-                              const _Note(),
-                              GlitchButton.secondary(
-                                label: context.t.storeFailure.retry,
-                                onPressed:
-                                    () => ref.invalidate(
-                                      licenceCatalogueProvider,
-                                    ),
-                              ),
-                            ],
+      child: TvLazyAnchor(
+        walk: _walk,
+        child: TvFocusRoom.fading(
+          scroll: _scroll,
+          child: CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              SliverPadding(
+                // The last row scrolls clear of the fade.
+                padding: EdgeInsets.all(room).copyWith(
+                  bottom: room + TvLayout.moreBelowFade * metrics.scale,
+                ),
+                sliver: ref
+                    .watch(licenceCatalogueProvider)
+                    .when(
+                      loading:
+                          () => const SliverToBoxAdapter(
+                            child: Center(child: GlitchLoader()),
                           ),
-                        ),
-                    data:
-                        (loaded) => SliverMainAxisGroup(
+                      error:
+                          (_, _) => SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: metrics.spacingSm,
+                              children: [
+                                const _Note(),
+                                GlitchButton.secondary(
+                                  label: context.t.storeFailure.retry,
+                                  onPressed:
+                                      () => ref.invalidate(
+                                        licenceCatalogueProvider,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      data: (loaded) {
+                        _walk.update([
+                          for (final group in LicenceGroup.values)
+                            for (final item in loaded.groups[group]!)
+                              (group, item.name),
+                        ]);
+                        return SliverMainAxisGroup(
                           slivers: [
                             const SliverToBoxAdapter(child: _Note()),
                             for (final group in LicenceGroup.values)
@@ -93,10 +106,12 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
                                   when items.isNotEmpty)
                                 ..._groupSlivers(context, group, items),
                           ],
-                        ),
-                  ),
-            ),
-          ],
+                        );
+                      },
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -108,6 +123,12 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
     List<LicenceItem> items,
   ) {
     final metrics = context.tokens.metrics;
+    final radius = metrics.roundCard;
+    final tokens = context.tokens;
+    // The scroll view fills the fading box, so a row keeps the fade and the
+    // ring's room clear of the foot.
+    final clearBelow =
+        (TvLayout.moreBelowFade + TvLayout.focusRoom) * metrics.scale;
 
     return [
       GlitchSectionTitleSliver(
@@ -117,14 +138,29 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
       GlitchSettingsGroupSliver.unclipped(
         itemCount: items.length,
         itemBuilder:
-            (context, index) => TvSettingsRow(
+            (context, index) => TvLazyRow(
+              walk: _walk,
+              itemKey: (group, items[index].name),
               label: items[index].displayName(context.t),
-              value: items[index].licence,
-              trail: GlitchRowTrail.link,
+              radius: radius,
+              clearBelow: clearBelow,
               onSelect:
                   () => pushTvScreen<void>(
                     context,
                     (_) => _TvLicenceTextScreen(item: items[index]),
+                  ),
+              builder:
+                  (context, focused) => ClipRRect(
+                    borderRadius: BorderRadius.circular(radius),
+                    child: GlitchSettingsRow(
+                      label: items[index].displayName(context.t),
+                      value: items[index].licence,
+                      trail: GlitchRowTrail.link,
+                      fill:
+                          focused
+                              ? tokens.colors.surface2
+                              : tokens.colors.surface,
+                    ),
                   ),
             ),
       ),

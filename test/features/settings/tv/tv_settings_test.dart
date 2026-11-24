@@ -18,10 +18,12 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart'
     show EngineMode, tlsFingerprintChoices;
+import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/licence_registry.dart';
+import '../../../support/tv_held_arrow.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_settings_harness.dart';
@@ -811,6 +813,60 @@ void main() {
 
       expect(walked, expected);
     });
+
+    for (final perFrame in <int?>[null, 1, 3, 10, 40]) {
+      testWidgets('a held arrow walks the licences row by row and ends in view '
+          '(${perFrame ?? 'no'} repeats per frame)', (tester) async {
+        await pumpTvSettings(tester);
+        await _toSection(tester, 'about');
+        await pressKeys(tester, [_right, _down, _select]);
+        await pumpFrames(tester, frames: 3);
+
+        final catalogue = await readFilledLicenceCatalogue(
+          tester,
+          windows: false,
+        );
+        final names = [
+          for (final group in LicenceGroup.values)
+            for (final item in catalogue.groups[group]!) item.name,
+        ];
+        expect(names.length, greaterThan(40));
+        bool inList(String? spot) =>
+            names.contains(spot) || spot == tvLazyAnchorLabel;
+
+        final down = await holdArrow(
+          tester,
+          _down,
+          30,
+          spot: focusedSpot,
+          perFrame: perFrame,
+        );
+        expect(down.where((spot) => !inList(spot)), isEmpty, reason: '$down');
+        expect(focusedSpot(), names[31]);
+        expectFocusInView(tester);
+
+        final up = await holdArrow(
+          tester,
+          _up,
+          20,
+          spot: focusedSpot,
+          perFrame: perFrame,
+        );
+        expect(up.where((spot) => !inList(spot)), isEmpty, reason: '$up');
+        expect(focusedSpot(), names[10]);
+        expectFocusInView(tester);
+
+        await holdArrow(
+          tester,
+          _down,
+          names.length + 20,
+          spot: focusedSpot,
+          perFrame: perFrame,
+        );
+        expect(focusedSpot(), names.last);
+        expectFocusInView(tester);
+      });
+    }
 
     testWidgets('the licences open as a screen and Back walks up through two', (
       tester,
