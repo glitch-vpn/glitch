@@ -10,11 +10,8 @@ import 'package:glitch_vpn/core/utils/untrusted_input.dart'
     show holdsUnsafeCharacter, maximumDisplayedText, maximumDocumentLine;
 import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics_report.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/data/vpn/received_document.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -467,7 +464,7 @@ void main() {
         ),
         keepHosts: const {},
       );
-      final report = DiagnosticsReport.of(
+      final report = sampleReport(
         DiagnosticsProgress(
           servers: [
             ServerFailed(
@@ -486,17 +483,6 @@ void main() {
               log: [line],
             ),
           ],
-        ),
-        ReportContext(
-          createdAt: DateTime.utc(2026, 11, 13, 9, 30, 5),
-          appVersion: '0.4.2',
-          coreVersion: null,
-          engines: const {},
-          os: 'Android 13',
-          engineMode: EngineMode.auto,
-          routingMode: RoutingDepth.standard,
-          providerName: 'Example Provider',
-          checkAddresses: const [],
         ),
       );
 
