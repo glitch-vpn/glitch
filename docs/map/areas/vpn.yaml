@@ -58,15 +58,18 @@ areas:
       - lib/data/vpn/diagnostics.dart
       - lib/data/vpn/diagnostics_report.dart
       - lib/data/vpn/diagnostics_run.dart
+      - lib/data/vpn/received_payload.dart
       - lib/data/net/check_client.dart
       - test/data/net/check_client_test.dart
       - test/data/vpn/diagnostics_report_test.dart
       - test/data/vpn/diagnostics_run_test.dart
+      - test/data/vpn/received_payload_test.dart
       - test/fixtures/diagnostics/report.json
     tests:
       - flutter test test/data/net/check_client_test.dart
       - flutter test test/data/vpn/diagnostics_report_test.dart
       - flutter test test/data/vpn/diagnostics_run_test.dart
+      - flutter test test/data/vpn/received_payload_test.dart
     checks: [AF-02/connect]
     checklists: []
 

@@ -72,6 +72,11 @@ final class DiagnosticsReport {
     return DiagnosticsReport._(createdAt, json);
   }
 
+  /// A report a TV sent, whose content the caller has read in full: it saves
+  /// and shares as the TV wrote it.
+  DiagnosticsReport.received(DateTime createdAt, Map<String, Object?> json)
+    : this._(createdAt.toUtc(), json);
+
   final DateTime _createdAt;
   final Map<String, Object?> _json;
 
