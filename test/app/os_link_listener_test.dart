@@ -29,6 +29,9 @@ import 'package:glitch_vpn/features/home/application/config_sender.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch_vpn/features/home/application/send_to_tv_from_options.dart';
+import 'package:glitch_vpn/features/home/presentation/send_to_tv_from_options.dart';
+import 'package:glitch_vpn/features/home/presentation/send_to_tv_step.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
@@ -42,6 +45,7 @@ import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
+import '../support/send_to_tv_options.dart';
 
 final _translations = AppLocale.en.translations;
 final _labels = _translations.addConfig;
@@ -800,6 +804,99 @@ void main() {
         });
       });
     }
+
+    group('over Send to TV opened from the options of a config', () {
+      // The phone holds the step in the picker, the advanced table in a drawer
+      // of its own.
+      Future<void> openFromOptions(WidgetTester tester, ShellMode mode) async {
+        if (mode == ShellMode.mobile) {
+          await openSendToTvFromOwnServerOptions(tester);
+          return;
+        }
+        unawaited(
+          showSendToTv(
+            tester.element(find.byType(HomeShell)),
+            serverSendChoice(savedServer(1, 'A')),
+          ),
+        );
+        await pumpFrames(tester);
+      }
+
+      SendToTvFromOptions openStep(WidgetTester tester) =>
+          openAddConfigOf(tester).sendToTvFromOptions!;
+
+      for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+        group('$mode', () {
+          testWidgets('an untouched step takes a to-listener link and keeps '
+              'its config', (tester) async {
+            await pumpApp(tester, mode);
+            await openFromOptions(tester, mode);
+            final step = openStep(tester).flow;
+
+            await deliver(tester, toListener);
+
+            expect(fields(tester), [address, 'K7QM2X']);
+            expect(find.text(_labels.title), findsNothing);
+            expect(openStep(tester).flow, same(step));
+            expect(step.presetChoice?.name, 'A');
+            expect(sending.opened, isEmpty);
+
+            await _pastGuard(tester);
+            await connect(tester);
+
+            expect(sending.opened, hasLength(1));
+            expect(find.text(toPeer), findsOneWidget);
+            expect(step.choice, same(step.presetChoice));
+            expect(step.canSend, isTrue);
+          });
+
+          testWidgets('a step the person typed in is left as it is by a link '
+              'of either direction, and nothing closes', (tester) async {
+            await pumpApp(tester, mode);
+            await openFromOptions(tester, mode);
+            final step = openStep(tester).flow;
+            await type(tester);
+            final typed = fields(tester);
+
+            await deliver(tester, toListener);
+            await deliver(tester, fromListener);
+
+            expect(fields(tester), typed);
+            expect(openStep(tester).flow, same(step));
+            expect(find.text(_labels.title), findsNothing);
+            expect(
+              find.text(_translations.deviceLink.receiveFromTv),
+              findsNothing,
+            );
+          });
+
+          testWidgets('a step that holds a link is left as it is by a link '
+              'of either direction, and nothing closes', (tester) async {
+            final link = FakeSendingLink();
+            await pumpApp(
+              tester,
+              mode,
+              sendOpener: FakeLinkOpener.sending(Ok(link)).opener,
+            );
+            await openFromOptions(tester, mode);
+            await type(tester);
+            await connect(tester);
+            expect(find.text(toPeer), findsOneWidget);
+
+            await deliver(tester, toListener);
+            await deliver(tester, fromListener);
+
+            expect(find.text(toPeer), findsOneWidget);
+            expect(find.text(_labels.title), findsNothing);
+            expect(
+              find.text(_translations.deviceLink.receiveFromTv),
+              findsNothing,
+            );
+            expect(link.closed, isFalse);
+          });
+        });
+      }
+    });
 
     testWidgets('over an idle add stepper opens Send to TV in it, and a tap '
         'meant for Add does not reach Connect until the step has settled', (

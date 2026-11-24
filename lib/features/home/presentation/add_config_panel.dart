@@ -25,12 +25,15 @@ import '../application/pasted_link_reader.dart';
 import '../application/qr_scan_flow.dart';
 import '../application/qr_scanner.dart';
 import '../application/send_to_tv_flow.dart';
+import '../application/send_to_tv_from_options.dart';
 import 'add_config_stepper.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
-/// finds the stepper already on screen.
+/// finds the stepper already on screen; and the Send to TV step a config's own
+/// options opened, which a link from outside and the scanner read the same way.
 class OpenAddConfig {
   AddConfigFlow? flow;
+  SendToTvFromOptions? sendToTvFromOptions;
 }
 
 final openAddConfigProvider = Provider<OpenAddConfig>((ref) => OpenAddConfig());

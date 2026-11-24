@@ -90,6 +90,7 @@ areas:
       - test/support/fake_peer_name.dart
       - test/support/fake_qr_scanner.dart
       - test/support/fake_sending_link.dart
+      - test/support/send_to_tv_options.dart
       - test/support/scan_flow.dart
       - test/features/home/home_screen_test.dart
       - test/features/home/phone_home_layout_test.dart

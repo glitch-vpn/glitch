@@ -96,11 +96,15 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
     host.newStep = (direction) {
       switch (direction) {
         case LinkDirection.toListener:
-          return SendToTvFlow(
-            open: ref.read(configSenderOpenerProvider),
-            scanner: ref.read(qrScannerProvider),
-            scanHost: _scanHost,
-          );
+          return ref
+                  .read(openAddConfigProvider)
+                  .sendToTvFromOptions
+                  ?.newStep() ??
+              SendToTvFlow(
+                open: ref.read(configSenderOpenerProvider),
+                scanner: ref.read(qrScannerProvider),
+                scanHost: _scanHost,
+              );
         case LinkDirection.fromListener:
           return ReceiveFromTvFlow(
             open: ref.read(receivingLinkOpenerProvider),
@@ -116,7 +120,13 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
       }
       switch (step) {
         case final SendToTvFlow sendToTv:
-          await showAddConfig(context, ref, connectedSendToTv: sendToTv);
+          final fromOptions =
+              ref.read(openAddConfigProvider).sendToTvFromOptions;
+          if (fromOptions != null) {
+            fromOptions.adopt(sendToTv);
+          } else {
+            await showAddConfig(context, ref, connectedSendToTv: sendToTv);
+          }
         case final ReceiveFromTvFlow receiving:
           await showReceiveFromTv(context, flow: receiving);
       }

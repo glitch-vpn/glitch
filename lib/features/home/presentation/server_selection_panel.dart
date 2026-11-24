@@ -140,6 +140,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                 ),
       );
     },
+    onClosed: sendingToTv.close,
     onGone: () {
       chosen.dispose();
       sharing.dispose();
@@ -161,6 +162,12 @@ class _OpenSendToTv extends ChangeNotifier {
   void open(SendToTvFromOptions options) {
     _options = options..addListener(notifyListeners);
     notifyListeners();
+  }
+
+  /// The picker is closing: the link ends now, and what the fading content
+  /// shows stays as it is, so it does not swap back to the list.
+  void close() {
+    if (_options case final options?) unawaited(options.leave());
   }
 
   /// ← to the list: the link closes.

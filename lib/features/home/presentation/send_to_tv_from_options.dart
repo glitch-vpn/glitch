@@ -16,24 +16,35 @@ import '../application/qr_scan_flow.dart';
 import '../application/qr_scanner.dart';
 import '../application/send_to_tv_flow.dart';
 import '../application/send_to_tv_from_options.dart';
+import 'add_config_panel.dart' show openAddConfigProvider;
 import 'qr_scan_view.dart';
 import 'send_to_tv_step.dart';
 
 /// Send to TV for [choice], built the way the app wires it: the opener that
 /// connects a socket, and the camera and scanner host where the shell has a
-/// camera.
+/// camera. It is the open Send to TV step until it leaves, so a link from
+/// outside and the scanner's hand-over find it.
 SendToTvFromOptions newSendToTvFromOptions(
   BuildContext context,
   SendChoice choice,
 ) {
   final container = ProviderScope.containerOf(context);
+  final openAddConfig = container.read(openAddConfigProvider);
   final hasCamera = context.shellMode.hasCamera;
-  return SendToTvFromOptions(
+  late final SendToTvFromOptions options;
+  options = SendToTvFromOptions(
     choice: choice,
     open: container.read(configSenderOpenerProvider),
     scanner: hasCamera ? container.read(qrScannerProvider) : null,
     scanHost: hasCamera ? container.read(qrScanHostProvider) : null,
+    onLeft: () {
+      if (identical(openAddConfig.sendToTvFromOptions, options)) {
+        openAddConfig.sendToTvFromOptions = null;
+      }
+    },
   );
+  openAddConfig.sendToTvFromOptions = options;
+  return options;
 }
 
 /// Opens Send to TV for [choice] in a container of its own, without ←: the

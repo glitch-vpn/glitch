@@ -140,10 +140,14 @@ components and the containers, and this file does not repeat them.
   count or the protocol, no radio), through the form and «To <TV>»; no list is drawn and Send is enabled after Connect. The
   phone's and the simple desktop's picker hold the step in place of the list (`_OpenSendToTv` in
   `server_selection_panel.dart`, ← returns); the advanced table opens it in a drawer of its own without ← (`showSendToTv`).
-  `SendToTvFromOptions` holds the current step because a scan replaces it: its scanner host is the app's with
-  `newStep` and `handOver` redirected, so a TV's code read from that form hands over a new preset step into the same
-  container instead of a second Add configuration panel. A preset config is dropped (`retain`) only once the store has
-  answered and no longer holds it. The tablet's menus (`tv_home.dart`) do not offer it.
+  `SendToTvFromOptions` holds the step that is current and is published in `OpenAddConfig.sendToTvFromOptions` until it
+  leaves, so the one router sees it: `_openDeviceLink` counts its step among the open ones (an untouched step takes a link
+  from outside and keeps its config, a typed or linked one makes the link ignored and nothing closes), the app's scanner
+  host `newStep` makes a preset step for a to-listener code (`SendToTvFromOptions.newStep`), and `handOver` gives it to
+  the container (`adopt`) instead of opening Add configuration. A from-listener code goes to Receive from TV as from
+  anywhere. A preset config is dropped (`retain`) only once the store has answered and no longer holds it. Closing the
+  picker ends the link at once (`_OpenSendToTv.close`) without notifying, so the step fading out does not swap back to the
+  list; ← ends it and shows the list.
 - What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
   written before Save, Copy or Share, a report not yet handed over asks «Discard the report?» on every way out,
   and leaving closes the link. Whatever fails after the link opened, or arrives unreadable, returns to the form

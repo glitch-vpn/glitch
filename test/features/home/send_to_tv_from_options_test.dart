@@ -19,13 +19,8 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/config_sender.dart';
-import 'package:glitch_vpn/features/home/application/device_link_steps.dart';
-import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
-import 'package:glitch_vpn/features/home/application/send_to_tv_flow.dart';
-import 'package:glitch_vpn/features/home/application/send_to_tv_from_options.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/features/home/presentation/send_to_tv_from_options.dart';
 import 'package:glitch_vpn/features/home/presentation/send_to_tv_step.dart';
@@ -41,10 +36,10 @@ import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
+import '../../support/send_to_tv_options.dart';
 
 final _labels = AppLocale.en.translations;
 const _icons = AppIcons();
-const _toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
 const _subscriptionAddress = 'https://spellbox.io/sub/8f3ac91e2b7d';
 
 final _ownServer = savedServer(5, 'Home router');
@@ -58,12 +53,6 @@ final _groups = [
     ],
   ),
 ];
-
-/// Lets a scan's reads and a link's answers land.
-Future<void> _flush() async {
-  await Future<void>.delayed(Duration.zero);
-  await Future<void>.delayed(Duration.zero);
-}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -179,7 +168,10 @@ void main() {
       sender = FakeLinkOpener.sending(Ok(tv));
     });
 
-    Future<void> openPicker(WidgetTester tester) async {
+    Future<void> openPicker(
+      WidgetTester tester, {
+      Stream<List<ProviderWithServers>>? live,
+    }) async {
       final db = inMemoryStore();
       await seedSubscription(
         db,
@@ -191,7 +183,12 @@ void main() {
         tester,
         root: const HomeScreen(),
         overrides: [
-          ...homeOverrides(vpn: FakeVpnService(), db: db, groups: _groups),
+          ...homeOverrides(
+            vpn: FakeVpnService(),
+            db: db,
+            groups: _groups,
+            groupsStream: live,
+          ),
           subscriptionRepositoryProvider.overrideWithValue(
             SubscriptionRepository(db),
           ),
@@ -203,14 +200,16 @@ void main() {
       await pumpFrames(tester);
     }
 
-    Future<void> openFromOwnServer(WidgetTester tester) async {
-      await openPicker(tester);
-      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
-      await pumpFrames(tester);
-      await tester.longPress(find.text('Home router'));
-      await pumpFrames(tester);
-      await tester.tap(find.text(_labels.deviceLink.sendToTv));
-      await pumpFrames(tester);
+    Future<void> openFromOwnServer(
+      WidgetTester tester, {
+      Stream<List<ProviderWithServers>>? live,
+    }) async {
+      await openPicker(tester, live: live);
+      await openSendToTvFromOwnServerOptions(
+        tester,
+        serverName: 'Home router',
+        pickerOpen: true,
+      );
     }
 
     Future<void> openFromSubscription(WidgetTester tester) async {
@@ -313,6 +312,40 @@ void main() {
       expect(find.text(_labels.deviceLink.address), findsNothing);
       expect(find.text('Home router'), findsOneWidget);
     });
+
+    testWidgets('a config the store answers without leaves nothing chosen and '
+        'Send disabled', (tester) async {
+      final store = StreamController<List<ProviderWithServers>>()..add(_groups);
+      addTearDown(store.close);
+      await openFromOwnServer(tester, live: store.stream);
+      await connect(tester);
+      expect(enabled(tester, _labels.deviceLink.send), isTrue);
+
+      store.add([_groups[1]]);
+      await pumpFrames(tester);
+
+      expect(enabled(tester, _labels.deviceLink.send), isFalse);
+    });
+
+    testWidgets('closing the picker closes the link before the exit has '
+        'ended, and the fading step does not swap back to the list', (
+      tester,
+    ) async {
+      await openFromOwnServer(tester);
+      await connect(tester);
+      expect(tv.closed, isFalse);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(tv.closed, isTrue);
+      expect(find.text(_labels.deviceLink.send), findsOneWidget);
+      expect(find.text(_labels.serverSelection.chooseProvider), findsNothing);
+
+      await tester.pumpAndSettle();
+      expect(find.text(_labels.deviceLink.send), findsNothing);
+    });
   });
 
   testWidgets('the advanced table opens it in a drawer without ←', (
@@ -379,61 +412,5 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(options.flow.choice, isNotNull);
-  });
-
-  group('a scan from the form', () {
-    late FakeSendingLink tv;
-    late FakeQrScanner scanner;
-    late QrScanHost app;
-    late List<DeviceLinkStep> handedOver;
-    late SendToTvFromOptions options;
-    final choice = serverSendChoice(_ownServer);
-
-    setUp(() {
-      tv = FakeSendingLink();
-      scanner = FakeQrScanner([const ScannerReady()]);
-      handedOver = [];
-      app =
-          QrScanHost()
-            ..read = ((text) async => incomingLinkFrom(text))
-            ..open = ((link, {required connectNow}) async {
-              if (link is IncomingDeviceLink) await connectNow(link.invitation);
-            })
-            ..newStep = ((_) => throw StateError('the options make their own'))
-            ..handOver = ((step) async => handedOver.add(step));
-      options = SendToTvFromOptions(
-        choice: choice,
-        open: FakeLinkOpener.sending(Ok(tv)).opener,
-        scanner: scanner,
-        scanHost: app,
-      );
-      addTearDown(options.dispose);
-    });
-
-    test('keeps the config on the step it leads to', () async {
-      final form = options.flow;
-      form.openScanner();
-      await _flush();
-      scanner.scan(_toListener);
-      await _flush();
-
-      expect(options.flow, isNot(same(form)));
-      expect(options.flow.phase, SendToTvPhase.choose);
-      expect(options.flow.choice, choice);
-      expect(options.flow.canSend, isTrue);
-      expect(handedOver, isEmpty);
-    });
-
-    test('sends that config once the person taps Send', () async {
-      options.flow.openScanner();
-      await _flush();
-      scanner.scan(_toListener);
-      await _flush();
-
-      await options.flow.send();
-
-      expect(tv.received.single, startsWith('vless://'));
-      expect(options.flow.phase, SendToTvPhase.sent);
-    });
   });
 }

@@ -81,12 +81,15 @@ Future<void> _openDeviceLink(
   WidgetRef ref,
   LinkInvitation invitation,
 ) async {
-  final addFlow = ref.read(openAddConfigProvider).flow;
+  final openAddConfig = ref.read(openAddConfigProvider);
+  final addFlow = openAddConfig.flow;
   final sendToTv =
       addFlow == null || addFlow.isDisposed ? null : addFlow.sendToTv;
+  final fromOptions = openAddConfig.sendToTvFromOptions;
   final receiveFlow = ref.read(openReceiveFromTvProvider).flow;
   final route = routeDeviceLink(invitation.direction, [
     if (sendToTv != null) sendToTv,
+    if (fromOptions != null) fromOptions.flow,
     if (receiveFlow != null) receiveFlow,
   ]);
 

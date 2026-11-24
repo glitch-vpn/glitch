@@ -25,6 +25,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/config_sender.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch_vpn/features/home/application/send_to_tv_flow.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
@@ -37,6 +38,7 @@ import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
+import '../support/send_to_tv_options.dart';
 
 final _translations = AppLocale.en.translations;
 
@@ -489,6 +491,61 @@ void main() {
       expect(link.closed, isFalse);
       expect(container.read(openReceiveFromTvProvider).flow, same(receiving));
       expect(find.text(_translations.deviceLink.receiveFromTv), findsOneWidget);
+    });
+
+    group('opened from the options of an own server', () {
+      Future<void> openFromOptions(WidgetTester tester) async {
+        await openSendToTvFromOwnServerOptions(tester);
+        await openScanner(tester);
+      }
+
+      testWidgets('a TV code that receives keeps the config on the step it '
+          'leads to, in the same container', (tester) async {
+        final sending = FakeLinkOpener.sending();
+        await _pump(tester, sending: sending);
+        await openFromOptions(tester);
+        final form = openAddConfigOf(tester).sendToTvFromOptions!.flow;
+
+        await _scan(tester, _toListener);
+
+        final step = openAddConfigOf(tester).sendToTvFromOptions!.flow;
+        expect(step, isNot(same(form)));
+        expect(step.phase, SendToTvPhase.choose);
+        expect(step.choice, same(step.presetChoice));
+        expect(step.choice?.name, 'A');
+        expect(step.canSend, isTrue);
+        expect(sending.opened.single.host, '192.168.1.24');
+        expect(find.text(_translations.addConfig.title), findsNothing);
+        expect(find.text(_translations.deviceLink.send), findsOneWidget);
+        // The step opened from outside holds its input for a moment.
+        await tester.pump(const Duration(seconds: 1));
+      });
+
+      testWidgets('a TV code that sends goes to Receive from TV as from '
+          'anywhere, and the options step ends', (tester) async {
+        final receiving = FakeLinkOpener.receiving(
+          Ok(FakeReceivingLink(payload: null)),
+        );
+        final sending = FakeSendingLink();
+        await _pump(
+          tester,
+          sending: FakeLinkOpener.sending(Ok(sending)),
+          receiving: receiving,
+        );
+        await openFromOptions(tester);
+
+        await _scan(tester, _fromListener);
+
+        expect(receiving.opened.single.host, '192.168.1.24');
+        expect(
+          find.text(_translations.deviceLink.receiveFromTv),
+          findsOneWidget,
+        );
+        expect(find.text(_translations.addConfig.title), findsNothing);
+        expect(openAddConfigOf(tester).sendToTvFromOptions, isNull);
+        // The wait for the TV's data runs on a timer.
+        await tester.pump(const Duration(seconds: 2));
+      });
     });
 
     testWidgets('an expired code after a scan from Send to TV stays in the '
