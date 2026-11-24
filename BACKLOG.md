@@ -10,9 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-    - [B-0551](backlog/B-0551-tv-without-lan-reads-connection-closed.md) `app-ui` `design` `copy` A TV with no network address reads «Connection closed» on the device link
-    - [B-0552](backlog/B-0552-tv-link-titles-cut-in-russian.md) `app-ui` `copy` `design` The TV's device-link titles are cut in Russian at 1280×720
-    - [B-0553](backlog/B-0553-tv-countdown-jumps-while-peer-served.md) `app-ui` `design` While a proven peer is served, the TV's countdown jumps back to 2:00
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
   - [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked
   - [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired»
@@ -150,6 +147,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0553](backlog/B-0553-tv-countdown-jumps-while-peer-served.md) `app-ui` `design` While a proven peer is served, the TV's countdown jumps back to 2:00
+- [B-0552](backlog/B-0552-tv-link-titles-cut-in-russian.md) `app-ui` `copy` `design` The TV's device-link titles are cut in Russian at 1280×720
+- [B-0551](backlog/B-0551-tv-without-lan-reads-connection-closed.md) `app-ui` `design` `copy` A TV with no network address reads «Connection closed» on the device link
 - [B-0550](backlog/B-0550-send-to-tv-empty-without-configs.md) `app-ui` Send to TV with no configs shows an empty list and a disabled Send, and says nothing
 - [B-0540](backlog/B-0540-link-reaches-own-lan-address.md) `data` The device link's client accepts the device's own LAN addresses
 - [B-0548](backlog/B-0548-tv-banner-pixelated.md) `platform` The app's tile on Android TV Home looks pixelated
