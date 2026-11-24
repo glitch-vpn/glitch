@@ -276,4 +276,82 @@ void main() {
     expect(find.text(_mihomoVersion), findsOneWidget);
     expect(find.text(_labels.settings.about.support), findsNothing);
   });
+
+  group('Receive from TV', () {
+    final row = find.text(_labels.deviceLink.receiveFromTv);
+
+    testWidgets('has no row until the shell supplies it', (tester) async {
+      await pumpSupport(tester, threeProviders());
+
+      expect(row, findsNothing);
+    });
+
+    testWidgets('is a row of its own between Support and the licences', (
+      tester,
+    ) async {
+      var opened = 0;
+      await pumpScreen(
+        tester,
+        AboutTab(onCollectDiagnostics: () {}, onReceiveFromTv: () => opened++),
+        mode: ShellMode.desktopSimple,
+        overrides: [
+          ..._overrides(const CoreVersions()),
+          configGroupsProvider.overrideWith(
+            (ref) => Stream.value(threeProviders()),
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      expect(row, findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(_labels.settings.about.support)).dy,
+        lessThan(tester.getTopLeft(row).dy),
+      );
+      expect(
+        tester.getTopLeft(row).dy,
+        lessThan(
+          tester
+              .getTopLeft(find.text(_labels.settings.about.licences.title))
+              .dy,
+        ),
+      );
+
+      await tester.tap(row);
+      await pumpFrames(tester);
+      expect(opened, 1);
+    });
+
+    testWidgets('is on the phone settings home too', (tester) async {
+      var opened = 0;
+      await pumpScreen(
+        tester,
+        SettingsScreen(onReceiveFromTv: () => opened++),
+        overrides: [
+          ..._overrides(const CoreVersions()),
+          subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences()),
+          ),
+          availableEnginesProvider.overrideWith(
+            (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -4000),
+      );
+      await pumpFrames(tester);
+
+      await tester.tap(row);
+      await pumpFrames(tester);
+      expect(opened, 1);
+    });
+  });
 }

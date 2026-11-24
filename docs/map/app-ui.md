@@ -88,6 +88,20 @@ components and the containers, and this file does not repeat them.
 - A screen test gives `pumpScreen` a `FakeHotspotService.supported(...)` as `hotspot:`; without one every screen
   sees an unsupported service, whatever machine the test runs on.
 
+### Receive from TV
+
+- Settings › About has a row of its own under Support on the phone and both desktop shells (`ReceiveFromTvGroup`),
+  opened through `onReceiveFromTv`, which the app shell supplies as it does the wizard (`lib/app/receive_from_tv/`),
+  since it joins three features and a feature never imports another. The television has none: it sends.
+- One container, the F6 sheet or the F12 drawer, holds the address and code form (`core/ui/link_form.dart`, the
+  form Send to TV uses too), the wait, and what arrived. The phone shows the fields until the camera part. A
+  report is the diagnostics result with «From <TV>» over its summary (`diagnosticsResultContent(receivedFrom:)`);
+  logs and connections are K31's preview without its Hide app names row (`receivedRecordsContent`).
+- What arrived is the TV's, so it is read strictly before anything is drawn (`docs/map/data.md`), nothing of it is
+  written before Save, Copy or Share, a report not yet handed over asks «Discard the report?» on every way out,
+  and leaving closes the link. Whatever fails after the link opened, or arrives unreadable, returns to the form
+  with the typed values and an expired code on Code, since the TV's code is spent with its one transfer.
+
 ### The shells
 
 | Shell | Frame | Navigation | Selection and add flows |

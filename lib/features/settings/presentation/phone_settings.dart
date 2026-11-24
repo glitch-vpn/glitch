@@ -37,6 +37,7 @@ class PhoneSettings extends StatefulWidget {
     this.readLauncherIdentity,
     this.selectLauncherIdentity,
     this.onCollectDiagnostics,
+    this.onReceiveFromTv,
     super.key,
   });
 
@@ -47,6 +48,7 @@ class PhoneSettings extends StatefulWidget {
 
   /// Opens the diagnostics wizard; without it the Support row is not drawn.
   final VoidCallback? onCollectDiagnostics;
+  final VoidCallback? onReceiveFromTv;
 
   @override
   State<PhoneSettings> createState() => _PhoneSettingsState();
@@ -72,6 +74,7 @@ class _PhoneSettingsState extends State<PhoneSettings> {
                 readLauncherIdentity: widget.readLauncherIdentity,
                 selectLauncherIdentity: widget.selectLauncherIdentity,
                 onCollectDiagnostics: widget.onCollectDiagnostics,
+                onReceiveFromTv: widget.onReceiveFromTv,
                 onOpenRouting: () => _setRoutingOpen(true),
               ),
     );
@@ -109,6 +112,7 @@ class _Home extends ConsumerWidget {
     this.readLauncherIdentity,
     this.selectLauncherIdentity,
     this.onCollectDiagnostics,
+    this.onReceiveFromTv,
   });
 
   final AppPreferences preferences;
@@ -117,6 +121,7 @@ class _Home extends ConsumerWidget {
   final Future<LauncherIdentity> Function(LauncherIdentity)?
   selectLauncherIdentity;
   final VoidCallback? onCollectDiagnostics;
+  final VoidCallback? onReceiveFromTv;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -338,6 +343,8 @@ class _Home extends ConsumerWidget {
             SupportGroup(
               onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
             ),
+          if (onReceiveFromTv case final receive?)
+            ReceiveFromTvGroup(onOpen: receive),
           const LicencesGroup(),
         ],
       ),

@@ -35,11 +35,13 @@ class DesktopSettings extends ConsumerStatefulWidget {
   const DesktopSettings({
     required this.preferences,
     this.onCollectDiagnostics,
+    this.onReceiveFromTv,
     super.key,
   });
 
   final AppPreferences preferences;
   final VoidCallback? onCollectDiagnostics;
+  final VoidCallback? onReceiveFromTv;
 
   @override
   ConsumerState<DesktopSettings> createState() => _DesktopSettingsState();
@@ -94,7 +96,10 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
       _Tab.routing => RoutingSettingsBody(
         onOpenMode: () => setState(() => _selected = _Tab.general),
       ),
-      _Tab.about => AboutTab(onCollectDiagnostics: widget.onCollectDiagnostics),
+      _Tab.about => AboutTab(
+        onCollectDiagnostics: widget.onCollectDiagnostics,
+        onReceiveFromTv: widget.onReceiveFromTv,
+      ),
     };
 
     return Column(

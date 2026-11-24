@@ -663,10 +663,14 @@ The link opens as soon as the code is read, names both ends, and only then moves
   A screen holds a listener as `ListeningLink` (`code`, `direction`, `address`, `port`, `closesAt`, `peerNames`, `outcome`, `close`),
   which a test stands in for without a socket. The convention for a screen that holds a link, at either end: the
   interface and its opener type sit beside the class in `device_link/` (`ListeningLink` with `ListeningLinkOpener`
-  beside `LinkListener`; `SendingLink` with `SendingLinkOpener` beside `LinkSendConnection`), a generated provider
-  hands the screen the real opener (`configReceiverOpenerProvider` finds the LAN address and the device's name;
-  `configSenderOpenerProvider` names the device), and a test overrides that provider with `FakeConfigReceiver` or
-  `FakeConfigSender`, whose fake link it settles by hand; no test opens a socket.
+  beside `LinkListener`; `SendingLink` with `SendingLinkOpener` beside `LinkSendConnection`, `ReceivingLink` with
+  `ReceivingLinkOpener` beside `LinkReceiveConnection`; both client interfaces extend `OpenLink`, the peer's name,
+  the listener's end and `close`), a generated provider hands the screen the real opener
+  (`configReceiverOpenerProvider` finds the LAN address and the device's name; `configSenderOpenerProvider` and
+  `tvPayloadOpenerProvider` name the device), and a test overrides that provider with `FakeConfigReceiver`,
+  `FakeConfigSender` or `FakeTvPayload`, whose fake link it settles by hand; no test opens a socket.
+  What a TV sends carries no kind: `readReceivedBytes` (`data/vpn/received_payload.dart`) tells a report from logs
+  or connections by the content, strictly, on a worker, and refuses what is none of them.
 - **The phone or desktop connects** (`openLinkToSend`, `openLinkToReceive`), each yielding a
   `LinkSendConnection` or `LinkReceiveConnection` with the peer's name. The code is proven and both names are
   known before anything is chosen; `send` or `receive` then moves the one payload, and `close` at any point

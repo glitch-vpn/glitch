@@ -17,6 +17,7 @@ class SettingsScreen extends StatelessWidget {
     this.readLauncherIdentity,
     this.selectLauncherIdentity,
     this.onCollectDiagnostics,
+    this.onReceiveFromTv,
     super.key,
   });
 
@@ -28,6 +29,10 @@ class SettingsScreen extends StatelessWidget {
   /// never imports another. Without it About has no Support row.
   final VoidCallback? onCollectDiagnostics;
 
+  /// Opens Receive from TV, supplied by the app shell like the wizard. Without
+  /// it About has no such row.
+  final VoidCallback? onReceiveFromTv;
+
   @override
   Widget build(BuildContext context) => PreferencesScope(
     builder:
@@ -38,10 +43,12 @@ class SettingsScreen extends StatelessWidget {
                   readLauncherIdentity: readLauncherIdentity,
                   selectLauncherIdentity: selectLauncherIdentity,
                   onCollectDiagnostics: onCollectDiagnostics,
+                  onReceiveFromTv: onReceiveFromTv,
                 )
                 : DesktopSettings(
                   preferences: preferences,
                   onCollectDiagnostics: onCollectDiagnostics,
+                  onReceiveFromTv: onReceiveFromTv,
                 ),
   );
 }

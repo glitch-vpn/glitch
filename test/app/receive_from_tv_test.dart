@@ -1,0 +1,398 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
+import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/link_form.dart';
+import 'package:glitch_vpn/core/utils/isolated_name.dart';
+import 'package:glitch_vpn/data/net/device_link/link_client.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../support/copy_button.dart';
+import '../support/diagnostics_run.dart';
+import '../support/fake_receiving_link.dart';
+import '../support/panel_host.dart';
+import '../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations.deviceLink;
+final _all = AppLocale.en.translations;
+
+const _logs =
+    '2026-11-13T09:30:05.000Z info core: started\n'
+    '2026-11-13T09:30:06.000Z error xray: handshake failed';
+const _connections =
+    '2026-11-13T09:30:05.000Z opened xray tcp example.org:443 (socks) '
+    '-> <server> [Proxy]';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    group('$mode', () {
+      late FakeReportFiles files;
+
+      Future<void> open(WidgetTester tester, FakeTvPayload tv) async {
+        files = FakeReportFiles();
+        final host = await pumpPanelHost(
+          tester,
+          mode: mode,
+          overrides: [
+            tvPayloadOpenerProvider.overrideWithValue(tv.opener),
+            reportFilesProvider.overrideWithValue(files),
+          ],
+        );
+        unawaited(showReceiveFromTv(host.context));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> typeAddressAndCode(
+        WidgetTester tester, {
+        String address = '192.168.1.24:41873',
+        String code = 'K7Q-M2X',
+      }) async {
+        await tester.enterText(find.byType(TextField).at(0), address);
+        await tester.enterText(find.byType(TextField).at(1), code);
+        await tester.pump();
+      }
+
+      // Pumped by hand: a button's loader never settles.
+      Future<void> connect(WidgetTester tester) async {
+        await tester.tap(find.text(_labels.connect));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      // The payload is read on a worker isolate, which needs a real loop.
+      Future<void> letItArrive(WidgetTester tester) async {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 400)),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> receive(WidgetTester tester, String text) async {
+        await open(tester, FakeTvPayload(Ok(FakeReceivingLink.text(text))));
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
+      }
+
+      Future<void> pop(WidgetTester tester) async {
+        unawaited(
+          tester.state<NavigatorState>(find.byType(Navigator).first).maybePop(),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('opens on the address and the code', (tester) async {
+        await open(tester, FakeTvPayload());
+
+        expect(find.text(_labels.receiveFromTv), findsOneWidget);
+        expect(find.text(_labels.address), findsOneWidget);
+        expect(find.text(_labels.code), findsOneWidget);
+        expect(
+          tester
+              .widget<GlitchButton>(
+                find.ancestor(
+                  of: find.text(_labels.connect),
+                  matching: find.byType(GlitchButton),
+                ),
+              )
+              .onPressed,
+          isNull,
+        );
+      });
+
+      Future<void> expectOnField(
+        WidgetTester tester, {
+        required Result<ReceivingLink, LinkFailure> answer,
+        required LinkFormField field,
+        required String message,
+      }) async {
+        await open(tester, FakeTvPayload(answer));
+        await typeAddressAndCode(tester);
+        await connect(tester);
+
+        GlitchField fieldOf(LinkFormField which) => tester.widget<GlitchField>(
+          find.descendant(
+            of:
+                find
+                    .ancestor(
+                      of: find.text(switch (which) {
+                        LinkFormField.address => _labels.address,
+                        LinkFormField.code => _labels.code,
+                      }),
+                      matching: find.byType(Column),
+                    )
+                    .first,
+            matching: find.byType(GlitchField),
+          ),
+        );
+        expect(fieldOf(field).message, message);
+        expect(fieldOf(field).tone, GlitchFieldTone.error);
+        expect(
+          fieldOf(
+            LinkFormField.values.singleWhere((one) => one != field),
+          ).message,
+          isNull,
+        );
+        expect(
+          tester
+              .widget<TextField>(find.byType(TextField).at(0))
+              .controller!
+              .text,
+          '192.168.1.24:41873',
+        );
+      }
+
+      testWidgets('a wrong code lands on Code with the tries left', (
+        tester,
+      ) async {
+        await expectOnField(
+          tester,
+          answer: const Err(LinkWrongCode(triesLeft: 2)),
+          field: LinkFormField.code,
+          message: _all.deviceLink.wrongCode(n: 2),
+        );
+      });
+
+      testWidgets('an expired code lands on Code', (tester) async {
+        await expectOnField(
+          tester,
+          answer: const Err(LinkCodeExpired()),
+          field: LinkFormField.code,
+          message: _labels.codeExpiredHint,
+        );
+      });
+
+      testWidgets('a TV not reached lands on Address', (tester) async {
+        await expectOnField(
+          tester,
+          answer: const Err(LinkPeerNotReached()),
+          field: LinkFormField.address,
+          message: _labels.tvNotReached,
+        );
+        expect(find.text(_labels.sameNetwork), findsOneWidget);
+      });
+
+      testWidgets('the link is asked for what was typed', (tester) async {
+        final tv = FakeTvPayload();
+        await open(tester, tv);
+        await typeAddressAndCode(tester, code: 'k7q m2x');
+        await connect(tester);
+
+        expect(tv.opened.single.host, '192.168.1.24');
+        expect(tv.opened.single.port, 41873);
+        expect(tv.opened.single.code, 'K7QM2X');
+      });
+
+      testWidgets('shows the TV while it sends, its name isolated', (
+        tester,
+      ) async {
+        final link = FakeReceivingLink(peerName: 'Living room');
+        await open(tester, FakeTvPayload(Ok(link)));
+        await typeAddressAndCode(tester);
+        await connect(tester);
+
+        expect(link.received, 1);
+        expect(
+          find.text(
+            _all.deviceLink.receivingFrom(name: isolatedName('Living room')),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a report opens as the diagnostics report from the TV', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          FakeTvPayload(
+            Ok(
+              FakeReceivingLink(payload: sampleReport(sampleMixedRun()).bytes),
+            ),
+          ),
+        );
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
+
+        expect(find.text(_all.diagnostics.reportTitle), findsOneWidget);
+        expect(
+          find.text(
+            _labels.from(name: isolatedName(FakeReceivingLink.defaultPeerName)),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(_all.common.save), findsOneWidget);
+        expect(find.text(_all.serverSelection.share), findsOneWidget);
+        expect(find.text(_all.diagnostics.openProviderSupport), findsNothing);
+      });
+
+      testWidgets('logs open as Logs with Copy and Share and no Hide', (
+        tester,
+      ) async {
+        await receive(tester, _logs);
+
+        expect(find.text(_all.logs.title), findsOneWidget);
+        expect(find.text(_all.shareSheet.copy), findsOneWidget);
+        expect(find.text(_all.serverSelection.share), findsOneWidget);
+        expect(find.text(_all.shareSheet.hideAppNames), findsNothing);
+        expect(find.textContaining('xray: handshake failed'), findsOneWidget);
+        expect(
+          find.text(
+            _labels.from(name: isolatedName(FakeReceivingLink.defaultPeerName)),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('connections open as Connections', (tester) async {
+        await receive(tester, _connections);
+
+        expect(find.text(_all.inspector.connections), findsOneWidget);
+        expect(find.text(_all.shareSheet.hideAppNames), findsNothing);
+      });
+
+      testWidgets('copying takes exactly what arrived', (tester) async {
+        final copied = <String?>[];
+        captureClipboard(copied.add);
+        await receive(tester, _logs);
+
+        await tester.tap(find.text(_all.shareSheet.copy));
+        await tester.pump();
+
+        expect(copied, [_logs]);
+      });
+
+      testWidgets('what is not a TV payload returns to the form', (
+        tester,
+      ) async {
+        await receive(tester, 'hello there');
+
+        expect(find.text(_labels.codeExpiredHint), findsOneWidget);
+        expect(find.text(_labels.connect), findsOneWidget);
+      });
+
+      testWidgets('nothing is written before Save, Copy or Share', (
+        tester,
+      ) async {
+        final copied = <String?>[];
+        captureClipboard(copied.add);
+        await open(
+          tester,
+          FakeTvPayload(
+            Ok(FakeReceivingLink(payload: sampleReport(sampleRun()).bytes)),
+          ),
+        );
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
+
+        expect(files.saved, isEmpty);
+        expect(files.shared, isEmpty);
+        expect(copied, isEmpty);
+      });
+
+      testWidgets('closing an unsaved report asks to discard it', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          FakeTvPayload(
+            Ok(FakeReceivingLink(payload: sampleReport(sampleRun()).bytes)),
+          ),
+        );
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
+
+        await pop(tester);
+
+        expect(find.text(_all.diagnostics.discard.title), findsOneWidget);
+        expect(find.text(_all.diagnostics.reportTitle), findsOneWidget);
+
+        await tester.tap(find.text(_all.common.cancel));
+        await tester.pumpAndSettle();
+        expect(find.text(_all.diagnostics.reportTitle), findsOneWidget);
+
+        await pop(tester);
+        await tester.tap(find.text(_all.diagnostics.discard.verb));
+        await tester.pumpAndSettle();
+        expect(find.text(_all.diagnostics.reportTitle), findsNothing);
+      });
+
+      testWidgets('a saved report closes without asking', (tester) async {
+        await open(
+          tester,
+          FakeTvPayload(
+            Ok(FakeReceivingLink(payload: sampleReport(sampleRun()).bytes)),
+          ),
+        );
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        await letItArrive(tester);
+
+        await tester.tap(find.text(_all.common.save));
+        await tester.pumpAndSettle();
+        expect(files.saved, hasLength(1));
+
+        await pop(tester);
+
+        expect(find.text(_all.diagnostics.discard.title), findsNothing);
+        expect(find.text(_all.diagnostics.reportTitle), findsNothing);
+      });
+
+      testWidgets('logs close without asking', (tester) async {
+        await receive(tester, _logs);
+
+        await pop(tester);
+
+        expect(find.text(_all.diagnostics.discard.title), findsNothing);
+        expect(find.text(_all.logs.title), findsNothing);
+      });
+
+      testWidgets('leaving while the TV sends closes the link', (tester) async {
+        final link = FakeReceivingLink();
+        await open(tester, FakeTvPayload(Ok(link)));
+        await typeAddressAndCode(tester);
+        await connect(tester);
+        expect(link.closed, isFalse);
+
+        await pop(tester);
+        // The loader never settles; the sheet goes in its own time.
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(link.closed, isTrue);
+      });
+
+      testWidgets('a link that fails while the TV sends returns to the form', (
+        tester,
+      ) async {
+        final link = FakeReceivingLink();
+        await open(tester, FakeTvPayload(Ok(link)));
+        await typeAddressAndCode(tester);
+        await connect(tester);
+
+        link.deliver(const Err(LinkCodeExpired()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text(_labels.codeExpiredHint), findsOneWidget);
+        expect(find.text(_labels.connect), findsOneWidget);
+      });
+    });
+  }
+}

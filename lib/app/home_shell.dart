@@ -33,6 +33,7 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
+import 'receive_from_tv/receive_from_tv_panel.dart';
 import 'desktop_window.dart';
 import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
@@ -155,6 +156,7 @@ class HomeShell extends ConsumerWidget {
             readLauncherIdentity: disguise.supported ? disguise.read : null,
             selectLauncherIdentity: disguise.supported ? disguise.select : null,
             onCollectDiagnostics: () => showDiagnosticsPanel(context),
+            onReceiveFromTv: () => showReceiveFromTv(context),
           ),
     ShellDestination.info =>
       context.shellMode.isTelevision

@@ -1,0 +1,127 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
+import 'package:glitch_vpn/app/receive_from_tv/tv_payload_opener.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/vpn/diagnostics.dart';
+import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+
+import '../support/diagnostics_run.dart';
+import '../support/fake_receiving_link.dart';
+import '../support/panel_host.dart';
+import '../support/pump_screen.dart';
+
+// K38's Receive from TV: DS6 to DS8 on the simple drawer, DP4 on the advanced
+// one and DM6 to DM9 on the phone's sheet, in all four themes. The phone shows
+// the address and code fields where DM6 draws the camera, which comes later.
+
+enum _Frame { form, receiving, report, logs, connections }
+
+const _frames = {
+  ShellMode.desktopSimple: {
+    'DS6': _Frame.form,
+    'DS7': _Frame.report,
+    'DS8': _Frame.connections,
+  },
+  ShellMode.desktopAdvanced: {'DP4': _Frame.logs},
+  ShellMode.mobile: {
+    'DM6': _Frame.form,
+    'DM7': _Frame.receiving,
+    'DM8': _Frame.report,
+    'DM9': _Frame.logs,
+  },
+};
+
+const _logs =
+    '2026-11-13T09:30:05.000Z info core: started\n'
+    '2026-11-13T09:30:06.000Z warn xray: dial timed out\n'
+    '2026-11-13T09:30:07.000Z error xray: handshake failed';
+const _connections =
+    '2026-11-13T09:30:05.000Z opened mihomo tcp <host>:443 (tun) -> '
+    '<server> [Proxy]\n'
+    '2026-11-13T09:30:06.000Z opened mihomo udp <host>:53 (tun) -> direct '
+    '[Direct]';
+
+FakeReceivingLink _link(_Frame frame) => switch (frame) {
+  _Frame.form || _Frame.receiving => FakeReceivingLink(),
+  _Frame.report => FakeReceivingLink(
+    payload:
+        sampleReport(
+          sampleRun(
+            failures: {
+              3: DiagnosticFailureKind.timedOut,
+              8: DiagnosticFailureKind.tlsHandshake,
+              20: DiagnosticFailureKind.timedOut,
+            },
+          ),
+        ).bytes,
+  ),
+  _Frame.logs => FakeReceivingLink.text(_logs),
+  _Frame.connections => FakeReceivingLink.text(_connections),
+};
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final variant in allThemeVariants.entries) {
+    for (final shell in _frames.entries) {
+      final shellName =
+          goldenShells.entries
+              .singleWhere((entry) => entry.value == shell.key)
+              .key;
+      for (final MapEntry(key: id, value: frame) in shell.value.entries) {
+        testWidgets('$id ${frame.name} $shellName ${variant.key}', (
+          tester,
+        ) async {
+          final tv = FakeTvPayload(Ok(_link(frame)));
+          final host = await pumpPanelHost(
+            tester,
+            mode: shell.key,
+            variant: variant.value,
+            overrides: [
+              tvPayloadOpenerProvider.overrideWithValue(tv.opener),
+              reportFilesProvider.overrideWithValue(FakeReportFiles()),
+            ],
+          );
+          unawaited(showReceiveFromTv(host.context));
+          await tester.pumpAndSettle();
+
+          await tester.enterText(
+            find.byType(TextField).at(0),
+            '192.168.1.24:41873',
+          );
+          await tester.enterText(find.byType(TextField).at(1), 'K7Q-M2X');
+          await tester.pump();
+          if (frame != _Frame.form) {
+            await tester.tap(find.text('Connect'));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 400));
+          }
+          if (frame != _Frame.form && frame != _Frame.receiving) {
+            // The payload is read on a worker isolate.
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 400)),
+            );
+            await tester.pumpAndSettle();
+          }
+
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pump(const Duration(milliseconds: 500));
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile(
+              'goldens/receive_from_tv_${id.toLowerCase()}_${shellName}_${variant.key}.png',
+            ),
+          );
+        });
+      }
+    }
+  }
+}

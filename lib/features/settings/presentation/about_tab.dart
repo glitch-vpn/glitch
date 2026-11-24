@@ -21,11 +21,14 @@ import 'rule_labels.dart';
 /// and under it the Support row and the open-source licences' row, in the
 /// page's column.
 class AboutTab extends ConsumerWidget {
-  const AboutTab({this.onCollectDiagnostics, super.key});
+  const AboutTab({this.onCollectDiagnostics, this.onReceiveFromTv, super.key});
 
   /// Opens the diagnostics wizard. The Support row is not drawn without it, and
   /// its button is disabled while no provider has servers to check.
   final VoidCallback? onCollectDiagnostics;
+
+  /// Opens Receive from TV. Without it the row is not drawn.
+  final VoidCallback? onReceiveFromTv;
 
   static const appName = 'Glitch VPN';
 
@@ -49,6 +52,8 @@ class AboutTab extends ConsumerWidget {
           SupportGroup(
             onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
           ),
+        if (onReceiveFromTv case final receive?)
+          ReceiveFromTvGroup(onOpen: receive),
         const LicencesGroup(),
       ],
     );
@@ -170,6 +175,26 @@ class SupportGroup extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The entry to what a TV sends (K20, K38): an F19 group of one link row, under
+/// Support. It opens Receive from TV.
+class ReceiveFromTvGroup extends StatelessWidget {
+  const ReceiveFromTvGroup({required this.onOpen, super.key});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => GlitchSettingsGroup(
+    children: [
+      GlitchSettingsRow(
+        icon: context.tokens.icons.device,
+        label: context.t.deviceLink.receiveFromTv,
+        trail: GlitchRowTrail.link,
+        onTap: onOpen,
+      ),
+    ],
+  );
 }
 
 /// The entry to the open-source licences (K20): an F19 group of one link row,
