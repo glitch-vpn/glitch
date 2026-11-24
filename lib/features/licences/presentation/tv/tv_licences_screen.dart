@@ -123,13 +123,6 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
     List<LicenceItem> items,
   ) {
     final metrics = context.tokens.metrics;
-    final radius = metrics.roundCard;
-    final tokens = context.tokens;
-    // The scroll view fills the fading box, so a row keeps the fade and the
-    // ring's room clear of the foot.
-    final clearBelow =
-        (TvLayout.moreBelowFade + TvLayout.focusRoom) * metrics.scale;
-
     return [
       GlitchSectionTitleSliver(
         licenceGroupTitle(context.t, group),
@@ -138,29 +131,16 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
       GlitchSettingsGroupSliver.unclipped(
         itemCount: items.length,
         itemBuilder:
-            (context, index) => TvLazyRow(
+            (context, index) => TvSettingsRow.lazy(
               walk: _walk,
               itemKey: (group, items[index].name),
               label: items[index].displayName(context.t),
-              radius: radius,
-              clearBelow: clearBelow,
+              value: items[index].licence,
+              trail: GlitchRowTrail.link,
               onSelect:
                   () => pushTvScreen<void>(
                     context,
                     (_) => _TvLicenceTextScreen(item: items[index]),
-                  ),
-              builder:
-                  (context, focused) => ClipRRect(
-                    borderRadius: BorderRadius.circular(radius),
-                    child: GlitchSettingsRow(
-                      label: items[index].displayName(context.t),
-                      value: items[index].licence,
-                      trail: GlitchRowTrail.link,
-                      fill:
-                          focused
-                              ? tokens.colors.surface2
-                              : tokens.colors.surface,
-                    ),
                   ),
             ),
       ),

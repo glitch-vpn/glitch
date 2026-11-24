@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_settings_group.dart';
 import 'keyboard_focus.dart' show GlitchFocusRing;
 import 'tv_focus.dart';
+import 'tv_lazy_list.dart';
 
 /// Scrolls the element the D-pad has just reached into view, by the least that
 /// shows it with its ring: a ring is cut at the edge of a viewport, and a remote
@@ -244,9 +245,35 @@ class TvSettingsRow extends StatelessWidget {
     this.onSelect,
     this.onKeyEvent,
     super.key,
-  });
+  }) : walk = null,
+       itemKey = null;
+
+  /// A row of a lazy list that [walk] walks (`TvLazyRow`), told apart by
+  /// [itemKey], the identity of what it shows.
+  TvSettingsRow.lazy({
+    required this.label,
+    required TvLazyWalk this.walk,
+    required Object this.itemKey,
+    this.value,
+    this.trail,
+    this.onSelect,
+  }) : icon = null,
+       description = null,
+       descriptionColor = null,
+       control = null,
+       address = false,
+       enabled = true,
+       autofocus = false,
+       focusNode = null,
+       semanticLabel = null,
+       onKeyEvent = null,
+       super(key: ValueKey(itemKey));
 
   final String label;
+
+  /// The walk of the lazy list the row stands in, if it is one of its rows.
+  final TvLazyWalk? walk;
+  final Object? itemKey;
 
   /// What a screen reader says where the row draws no label of its own.
   final String? semanticLabel;
@@ -267,7 +294,33 @@ class TvSettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final radius = tokens.metrics.roundCard;
+    Widget content(BuildContext context, bool focused) => ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: GlitchSettingsRow(
+        icon: icon,
+        label: label,
+        value: value,
+        description: description,
+        descriptionColor: descriptionColor,
+        address: address,
+        control: control,
+        trail: trail,
+        enabled: enabled,
+        fill: focused ? tokens.colors.surface2 : tokens.colors.surface,
+      ),
+    );
 
+    if (walk case final walk?) {
+      return TvLazyRow(
+        walk: walk,
+        itemKey: itemKey!,
+        label: semanticLabel ?? label,
+        radius: radius,
+        clearBelow: TvLayout.lazyClearBelow * tokens.metrics.scale,
+        onSelect: onSelect,
+        builder: content,
+      );
+    }
     return TvFocusBox(
       label: semanticLabel ?? label,
       radius: radius,
@@ -276,22 +329,7 @@ class TvSettingsRow extends StatelessWidget {
       focusNode: focusNode,
       onSelect: onSelect,
       onKeyEvent: onKeyEvent,
-      builder:
-          (context, focused) => ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
-            child: GlitchSettingsRow(
-              icon: icon,
-              label: label,
-              value: value,
-              description: description,
-              descriptionColor: descriptionColor,
-              address: address,
-              control: control,
-              trail: trail,
-              enabled: enabled,
-              fill: focused ? tokens.colors.surface2 : tokens.colors.surface,
-            ),
-          ),
+      builder: content,
     );
   }
 }

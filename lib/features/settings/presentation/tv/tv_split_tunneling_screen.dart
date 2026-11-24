@@ -343,8 +343,7 @@ class _TvSplitTunnelingScreenState
           itemKey: row.app.value,
           label: row.app.label,
           radius: radius,
-          // The scroll view reaches the ring's room below the fade's box.
-          clearBelow: (TvLayout.moreBelowFade + TvLayout.focusRoom) * scale,
+          clearBelow: TvLayout.lazyClearBelow * scale,
           onSelect: () => _toggle(row.app.value, groupRules),
           builder:
               (context, focused) => ClipRRect(

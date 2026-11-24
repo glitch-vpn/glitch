@@ -81,6 +81,11 @@ abstract final class TvLayout {
   /// K33's `MoreBelow`: the fade along the bottom where a list goes on.
   static const moreBelowFade = 36.0;
 
+  /// What a row of a lazy list keeps clear of the viewport under it: the fade
+  /// and the ring's room, since the scroll view reaches the ring's room below
+  /// the fade's box. Scaled where it is used.
+  static const lazyClearBelow = moreBelowFade + focusRoom;
+
   /// Where the focus stands still on a long shelf: a tile and a half from the
   /// left edge.
   static const shelfKeyline = 1.5 * (tileWidth + tileGap);
