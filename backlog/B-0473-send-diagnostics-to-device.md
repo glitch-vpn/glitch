@@ -754,3 +754,16 @@ The whole suite passed (6637). Every commit passes analyze and the areas check.
 - Cost: domain-dev (Sonnet) 391k tokens, 106 calls, 17 minutes; domain-reviewer (Opus, xhigh) 362k, 68,
   12; fix rounds by a fresh domain-dev (Sonnet) 184k, 69, 20 and then 238k, 38, 13; style-reviewer 110k,
   10, 2.
+
+## Decided, 2026-11-24 (the person)
+
+- The TV's host stands under its name on «To <TV>», «From <TV>» and «Receiving from <TV>» (K38, AM25,
+  DM7, DM8, DS7): approved as drawn.
+- The TV's short back label «Добавление» (`addConfig.titleShort`) stays.
+- After a scan, a failure other than an expired code or a TV not reached stays on the fields with no
+  «Scan again»: the screen opens on the camera again.
+- One design round once part 3a-ii merges: a TV with no network (B-0551), the moment a proven peer is
+  served (B-0553), the cut title of the TV's sending screens (B-0552), the wrong-direction line under the
+  camera, one wording for the network hint («Same network on both devices»), and a TV with no name.
+- Send to TV with no configs: B-0550.
+

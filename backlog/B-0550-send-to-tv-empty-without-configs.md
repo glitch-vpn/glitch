@@ -35,3 +35,8 @@ configs at all "To TV" lists nothing and Send stays disabled».
 
 The link's offer could check for configs as it checks for an empty field. Sending what is typed in the
 field is a different feature and needs the person.
+
+## Decided, 2026-11-24 (the person)
+
+The «Send to TV» link is not offered while the phone has no configs. No new string or frame.
+
