@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
+import 'package:glitch_vpn/features/home/application/qr_camera.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -72,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(scanner.startCount, 2);
-    expect(flow.scan, AddConfigScan.reading);
+    expect(flow.camera?.state, QrCameraState.reading);
     expect(find.text(_labels.camera.off), findsNothing);
   });
 

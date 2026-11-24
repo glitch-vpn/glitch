@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:camera/camera.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -21,6 +20,7 @@ import '../../../data/sources/payload_limit.dart';
 import '../../../data/vpn/engine_support.dart';
 import 'config_sender.dart';
 import 'home_notifier.dart';
+import 'qr_camera.dart';
 import 'qr_scanner.dart';
 import 'send_to_tv_flow.dart';
 
@@ -49,10 +49,6 @@ enum LoadedText { reads, unreadable, nothing }
 
 /// Why the pasted text cannot be added, for the line under the field.
 enum AddConfigFieldError { unreadable, encrypted }
-
-/// What the camera in the stepper's input shows: it is starting, it reads, the
-/// user has not allowed it, or there is none to use.
-enum AddConfigScan { starting, reading, denied, unavailable }
 
 /// What [AddConfigFlow.submit] did, for the caller that owns the container.
 sealed class AddConfigSubmission {
@@ -127,6 +123,7 @@ class AddConfigFlow extends ChangeNotifier {
     QrScanner? scanner,
     ConfigSenderOpener? openSender,
   }) : _scanner = scanner,
+       camera = scanner == null ? null : QrCamera(scanner),
        _openSender = openSender,
        _incoming = incoming,
        _addSubscription = addSubscription,
@@ -134,6 +131,7 @@ class AddConfigFlow extends ChangeNotifier {
        _addConfigs = addConfigs,
        _readLink = readLink {
     input.addListener(_onInput);
+    camera?.addListener(notifyListeners);
     if (incomingServersText != null) input.text = incomingServersText;
     if (_incoming case IncomingServer(:final details)) {
       _chosenFingerprint = details.fingerprint;
@@ -171,6 +169,10 @@ class AddConfigFlow extends ChangeNotifier {
   /// Null where there is no camera to scan with: the desktop.
   final QrScanner? _scanner;
 
+  /// F20's camera in place of the field; null where there is none to scan
+  /// with.
+  final QrCamera? camera;
+
   /// How Send to TV opens its link; null where the stepper offers no such way.
   final ConfigSenderOpener? _openSender;
 
@@ -198,8 +200,6 @@ class AddConfigFlow extends ChangeNotifier {
   String _readText = '';
   int _reads = 0;
   Timer? _errorTimer;
-  AddConfigScan? _scan;
-  bool _canAskAgain = true;
 
   /// The subscription or server a link from outside names, while its
   /// confirmation shows; null once accepted or when the stepper was opened by
@@ -247,7 +247,7 @@ class AddConfigFlow extends ChangeNotifier {
   void fillIncomingServers(String text) {
     if (step != AddConfigStep.empty ||
         input.text.isNotEmpty ||
-        _scan != null ||
+        camera?.state != null ||
         _incoming != null ||
         _submitting ||
         _storing ||
@@ -305,7 +305,7 @@ class AddConfigFlow extends ChangeNotifier {
       _sendToTv == null &&
       step == AddConfigStep.empty &&
       input.text.isEmpty &&
-      _scan == null;
+      camera?.state == null;
 
   /// Goes a step deeper, to the form that opens the link.
   void openSendToTv() {
@@ -327,13 +327,6 @@ class AddConfigFlow extends ChangeNotifier {
     _departedSendToTv.add(sendToTv);
     notifyListeners();
   }
-
-  /// Where the camera replaces the field, what it shows; null while the field
-  /// is shown.
-  AddConfigScan? get scan => _scan;
-
-  /// What the live feed under [AddConfigScan.reading] is drawn from.
-  CameraController? get scanCamera => _scanner?.cameraController;
 
   bool get storing => _storing;
   bool get formatsOpen => _formatsOpen;
@@ -376,49 +369,15 @@ class AddConfigFlow extends ChangeNotifier {
     return _deleteSubscription(failed.providerId);
   }
 
-  /// Swaps the field for the camera. Does nothing without a scanner.
+  /// Swaps the field for the camera. Does nothing without one.
   Future<void> startScanning() async {
-    final scanner = _scanner;
-    if (scanner == null || _fetching || _added != null) return;
-    if (_scan != AddConfigScan.denied) {
-      _scan = AddConfigScan.starting;
-      notifyListeners();
-    }
-
-    final started = await scanner.start(_onScanned);
-    if (_disposed || _scan == null) {
-      await scanner.stop();
-      return;
-    }
-    switch (started) {
-      case ScannerReady():
-        _scan = AddConfigScan.reading;
-      case ScannerDenied(:final canAskAgain):
-        _canAskAgain = canAskAgain;
-        _scan = AddConfigScan.denied;
-      case ScannerUnavailable():
-        _scan = AddConfigScan.unavailable;
-    }
-    notifyListeners();
+    if (_fetching || _added != null) return;
+    await camera?.start(_onScanned);
   }
 
-  /// «Allow access»: asks again, or opens the system's settings once the
-  /// system has stopped asking.
-  Future<void> allowCamera() async {
-    if (_scan != AddConfigScan.denied) return;
-    if (_canAskAgain) return startScanning();
-    await _scanner?.openSettings();
-  }
-
-  void enterManually() {
-    if (_scan == null) return;
-    _scan = null;
-    unawaited(_scanner?.stop());
-    notifyListeners();
-  }
+  void enterManually() => camera?.close();
 
   void _onScanned(String text) {
-    if (_disposed || _scan != AddConfigScan.reading) return;
     enterManually();
     input.text = text.trim();
   }
@@ -673,7 +632,9 @@ class AddConfigFlow extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _errorTimer?.cancel();
-    unawaited(_scanner?.stop());
+    camera
+      ?..removeListener(notifyListeners)
+      ..dispose();
     _sendToTv?.dispose();
     for (final departed in _departedSendToTv) {
       departed.dispose();

@@ -5,6 +5,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
+import 'package:glitch_vpn/features/home/application/qr_camera.dart';
 import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
 
 import '../../support/fake_qr_scanner.dart';
@@ -20,10 +21,10 @@ void main() {
     addTearDown(flow.dispose);
 
     final starting = flow.startScanning();
-    expect(flow.scan, AddConfigScan.starting);
+    expect(flow.camera?.state, QrCameraState.starting);
     await starting;
 
-    expect(flow.scan, AddConfigScan.reading);
+    expect(flow.camera?.state, QrCameraState.reading);
   });
 
   test(
@@ -37,7 +38,7 @@ void main() {
       scanner.scan('  $_serverLink \n');
       await Future<void>.delayed(Duration.zero);
 
-      expect(flow.scan, isNull);
+      expect(flow.camera?.state, isNull);
       expect(flow.input.text, _serverLink);
       expect(flow.step, AddConfigStep.rawConfig);
       expect(scanner.stopCount, greaterThan(0));
@@ -79,13 +80,13 @@ void main() {
     final flow = stubFlow(scanner: scanner);
     addTearDown(flow.dispose);
     await flow.startScanning();
-    expect(flow.scan, AddConfigScan.denied);
+    expect(flow.camera?.state, QrCameraState.denied);
 
-    await flow.allowCamera();
+    await flow.camera!.allow();
 
     expect(scanner.startCount, 2);
     expect(scanner.settingsOpened, 0);
-    expect(flow.scan, AddConfigScan.reading);
+    expect(flow.camera?.state, QrCameraState.reading);
   });
 
   test(
@@ -96,11 +97,11 @@ void main() {
       addTearDown(flow.dispose);
       await flow.startScanning();
 
-      await flow.allowCamera();
+      await flow.camera!.allow();
 
       expect(scanner.startCount, 1);
       expect(scanner.settingsOpened, 1);
-      expect(flow.scan, AddConfigScan.denied);
+      expect(flow.camera?.state, QrCameraState.denied);
     },
   );
 
@@ -112,9 +113,9 @@ void main() {
       addTearDown(flow.dispose);
 
       await flow.startScanning();
-      await flow.allowCamera();
+      await flow.camera!.allow();
 
-      expect(flow.scan, AddConfigScan.unavailable);
+      expect(flow.camera?.state, QrCameraState.unavailable);
       expect(scanner.startCount, 1);
       expect(scanner.settingsOpened, 0);
     },
@@ -128,7 +129,7 @@ void main() {
 
     flow.enterManually();
 
-    expect(flow.scan, isNull);
+    expect(flow.camera?.state, isNull);
     expect(scanner.stopCount, 1);
   });
 
@@ -152,7 +153,7 @@ void main() {
 
       await flow.paste();
 
-      expect(flow.scan, isNull);
+      expect(flow.camera?.state, isNull);
       expect(flow.input.text, _serverLink);
     },
   );
@@ -163,7 +164,7 @@ void main() {
 
     await flow.startScanning();
 
-    expect(flow.scan, isNull);
+    expect(flow.camera?.state, isNull);
   });
 
   test('closing the flow releases the camera', () async {

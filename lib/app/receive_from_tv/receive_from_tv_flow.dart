@@ -110,7 +110,7 @@ class ReceiveFromTvFlow extends ChangeNotifier {
     _received = null;
     final link = _link;
     _link = null;
-    unawaited(scan?.stop());
+    scan?.stop();
     await link?.close();
   }
 

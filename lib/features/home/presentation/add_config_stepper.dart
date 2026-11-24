@@ -7,11 +7,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/format/units.dart';
-import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_camera_view.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
@@ -179,11 +177,9 @@ class AddConfigStepperBody extends StatelessWidget {
               providerId: flow.added!.providerId,
               showServers: false,
             ),
-          ] else if (flow.scan case final scan?) ...[
-            _ScannerView(flow: flow, scan: scan),
-            // The footer sits `spacing-sm` below; the design leaves `spacing-md`.
-            SizedBox(height: metrics.spacing2xs),
-          ] else
+          ] else if (flow.camera case final camera? when camera.state != null)
+            QrCameraView(camera: camera)
+          else
             // The field takes what the container leaves; Paste and the formats
             // keep their place under it (K7).
             BudgetedColumn(
@@ -232,65 +228,6 @@ class AddConfigStepperBody extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// AM8, AM9 and AM19: F20's camera view where the field was.
-class _ScannerView extends StatefulWidget {
-  const _ScannerView({required this.flow, required this.scan});
-
-  final AddConfigFlow flow;
-  final AddConfigScan scan;
-
-  @override
-  State<_ScannerView> createState() => _ScannerViewState();
-}
-
-class _ScannerViewState extends State<_ScannerView> {
-  late final AppLifecycleListener _lifecycle;
-
-  @override
-  void initState() {
-    super.initState();
-    // Coming back from the system's settings, where access may have been given.
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        if (widget.scan == AddConfigScan.denied) {
-          unawaited(widget.flow.startScanning());
-        }
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final camera = context.t.addConfig.camera;
-    final flow = widget.flow;
-
-    return GlitchCameraView(
-      state: switch (widget.scan) {
-        AddConfigScan.starting ||
-        AddConfigScan.reading => GlitchCameraState.scanning,
-        AddConfigScan.denied => GlitchCameraState.denied,
-        AddConfigScan.unavailable => GlitchCameraState.unavailable,
-      },
-      deniedLabel: camera.off,
-      unavailableLabel: camera.unavailable,
-      allowLabel: camera.allow,
-      feed: switch ((widget.scan, flow.scanCamera)) {
-        (AddConfigScan.reading, final camera?) => ScannerPreview(
-          controller: camera,
-        ),
-        _ => null,
-      },
-      onAllow: flow.allowCamera,
     );
   }
 }
@@ -523,7 +460,7 @@ class AddConfigStepperActions extends StatelessWidget {
     if (flow.sendToTv case final sendToTv?) {
       return SendToTvActions(flow: sendToTv, onDone: onClose);
     }
-    if (flow.scan != null) return _ScannerActions(flow: flow);
+    if (flow.camera?.state != null) return _ScannerActions(flow: flow);
 
     return switch (step) {
       AddConfigStep.fetching => Column(
@@ -600,10 +537,7 @@ class _ScannerActions extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: GlitchEffects.buttonPrimaryReach * metrics.scale,
-      ),
+    return QrCameraActions(
       child: Row(
         spacing: metrics.spacingSm,
         children: [

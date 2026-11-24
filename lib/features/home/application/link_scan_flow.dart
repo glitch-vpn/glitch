@@ -2,19 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
-import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/ui/link_form.dart';
 import '../../../data/net/device_link/link_client.dart';
 import '../../../data/net/device_link/link_direction.dart';
 import '../../../data/net/device_link/link_invitation.dart';
+import 'qr_camera.dart';
 import 'qr_scanner.dart';
-
-/// What F20's camera shows while a link is being entered.
-enum LinkScanCamera { starting, reading, denied, unavailable }
 
 /// Why a link opened from a scan did not stand: AM27 and AM28.
 enum LinkScanFailure { expired, unreached }
@@ -34,86 +29,49 @@ class LinkScanFlow extends ChangeNotifier {
     required this.expected,
     required this.form,
     required this.onConnect,
-  }) : _scanner = scanner {
+  }) : camera = QrCamera(scanner) {
     form.addListener(_onFormChanged);
+    camera.addListener(notifyListeners);
   }
 
-  final QrScanner _scanner;
+  /// F20's camera; closed while the fields are shown.
+  final QrCamera camera;
 
   /// The direction of the code this step reads: the other one is refused.
   final LinkDirection expected;
   final LinkFormController<ClosableLink> form;
   final VoidCallback onConnect;
 
-  LinkScanCamera? _camera;
   LinkScanFailure? _failure;
 
   /// What the last scan wrote into the fields; null once either was edited, so
   /// that a failure of what was typed stays on its field.
   ({String address, String code})? _scanned;
   bool _wrongDirection = false;
-  bool _canAskAgain = true;
-  bool _disposed = false;
 
-  /// Null while the fields are shown instead of the camera.
-  LinkScanCamera? get camera => _camera;
   LinkScanFailure? get failure => _failure;
 
   /// The last code read was the other direction's.
   bool get wrongDirection => _wrongDirection;
 
-  CameraController? get cameraController => _scanner.cameraController;
-
   LinkScanView get view =>
       _failure != null
           ? LinkScanView.failure
-          : _camera != null
+          : camera.state != null
           ? LinkScanView.camera
           : LinkScanView.fields;
 
-  /// Opens the camera; a denied one keeps its state while access is asked
-  /// again.
-  Future<void> start() async {
-    if (_disposed) return;
+  /// Opens the camera, and clears what the last scan left.
+  Future<void> start() {
     _scanned = null;
     _wrongDirection = false;
-    if (_camera != LinkScanCamera.denied) {
-      _camera = LinkScanCamera.starting;
-      notifyListeners();
-    }
-
-    final started = await _scanner.start(_onScanned);
-    if (_disposed || _camera == null) {
-      await _scanner.stop();
-      return;
-    }
-    switch (started) {
-      case ScannerReady():
-        _camera = LinkScanCamera.reading;
-      case ScannerDenied(:final canAskAgain):
-        _canAskAgain = canAskAgain;
-        _camera = LinkScanCamera.denied;
-      case ScannerUnavailable():
-        _camera = LinkScanCamera.unavailable;
-    }
-    notifyListeners();
-  }
-
-  /// «Allow access»: asks again, or opens the system's settings once the
-  /// system has stopped asking.
-  Future<void> allow() async {
-    if (_camera != LinkScanCamera.denied) return;
-    if (_canAskAgain) return start();
-    await _scanner.openSettings();
+    return camera.start(_onScanned);
   }
 
   /// «Enter address and code»: the camera goes and the fields stand empty.
   void enterAddressAndCode() {
-    if (_camera == null) return;
-    _camera = null;
     _wrongDirection = false;
-    unawaited(_scanner.stop());
-    notifyListeners();
+    camera.close();
   }
 
   /// «Scan again»: the failure and the values it left go, and the camera
@@ -128,13 +86,9 @@ class LinkScanFlow extends ChangeNotifier {
     await start();
   }
 
-  Future<void> stop() async {
-    _camera = null;
-    await _scanner.stop();
-  }
+  void stop() => camera.close();
 
   void _onScanned(String text) {
-    if (_disposed || _camera != LinkScanCamera.reading) return;
     final invitation = readLinkInvitation(text);
     if (invitation == null) return;
     if (invitation.direction != expected) {
@@ -144,9 +98,8 @@ class LinkScanFlow extends ChangeNotifier {
       }
       return;
     }
-    _camera = null;
     _wrongDirection = false;
-    unawaited(_scanner.stop());
+    camera.close();
     final address = writeLinkEndpoint((
       address: invitation.address,
       port: invitation.port,
@@ -181,9 +134,10 @@ class LinkScanFlow extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     form.removeListener(_onFormChanged);
-    unawaited(_scanner.stop());
+    camera
+      ..removeListener(notifyListeners)
+      ..dispose();
     super.dispose();
   }
 }

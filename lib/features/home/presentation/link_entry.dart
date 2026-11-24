@@ -6,11 +6,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_camera_view.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../data/net/device_link/link_client.dart';
 import '../../../data/net/device_link/link_direction.dart';
@@ -66,85 +64,35 @@ Widget linkEntryFooter({
 /// failure and the fields.
 Object? linkEntryBodyKey(LinkScanFlow? scan) => scan?.view;
 
-class _LinkCamera extends StatefulWidget {
+class _LinkCamera extends StatelessWidget {
   const _LinkCamera({required this.scan});
 
   final LinkScanFlow scan;
 
   @override
-  State<_LinkCamera> createState() => _LinkCameraState();
-}
-
-class _LinkCameraState extends State<_LinkCamera> {
-  late final AppLifecycleListener _lifecycle;
-
-  @override
-  void initState() {
-    super.initState();
-    // Coming back from the system's settings, where access may have been given.
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        if (widget.scan.camera == LinkScanCamera.denied) {
-          unawaited(widget.scan.start());
-        }
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final scan = widget.scan;
-    final camera = context.t.addConfig.camera;
     final labels = context.t.deviceLink;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GlitchCameraView(
-          state: switch (scan.camera) {
-            LinkScanCamera.denied => GlitchCameraState.denied,
-            LinkScanCamera.unavailable => GlitchCameraState.unavailable,
-            LinkScanCamera.starting ||
-            LinkScanCamera.reading ||
-            null => GlitchCameraState.scanning,
-          },
-          deniedLabel: camera.off,
-          unavailableLabel: camera.unavailable,
-          allowLabel: camera.allow,
-          feed: switch ((scan.camera, scan.cameraController)) {
-            (LinkScanCamera.reading, final controller?) => ScannerPreview(
-              controller: controller,
-            ),
-            _ => null,
-          },
-          onAllow: scan.allow,
-        ),
-        if (scan.wrongDirection)
-          Padding(
-            padding: EdgeInsets.only(top: metrics.spacingSm),
-            child: Text(
-              labels.wrongDirection(
-                action: switch (scan.expected) {
-                  LinkDirection.toListener => labels.receiveFromTv,
-                  LinkDirection.fromListener => labels.sendToTv,
-                },
-              ),
-              style: tokens.typography.bodyS.copyWith(
-                color: tokens.colors.dangerFg,
-              ),
-            ),
-          ),
-        // The footer sits `spacing-sm` below; the design leaves `spacing-md`.
-        SizedBox(height: metrics.spacing2xs),
-      ],
+    return QrCameraView(
+      camera: scan.camera,
+      note:
+          scan.wrongDirection
+              ? Padding(
+                padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+                child: Text(
+                  labels.wrongDirection(
+                    action: switch (scan.expected) {
+                      LinkDirection.toListener => labels.receiveFromTv,
+                      LinkDirection.fromListener => labels.sendToTv,
+                    },
+                  ),
+                  style: tokens.typography.bodyS.copyWith(
+                    color: tokens.colors.dangerFg,
+                  ),
+                ),
+              )
+              : null,
     );
   }
 }
@@ -201,18 +149,14 @@ class _LinkScanFailure extends StatelessWidget {
   }
 }
 
-/// F20's row under the camera, inset so the primary's aberration stays in the
-/// column, as AM8's.
+/// F20's row under the camera.
 class _EnterAddressAndCode extends StatelessWidget {
   const _EnterAddressAndCode({required this.scan});
 
   final LinkScanFlow scan;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(
-      left: GlitchEffects.buttonPrimaryReach * context.tokens.metrics.scale,
-    ),
+  Widget build(BuildContext context) => QrCameraActions(
     child: GlitchButton.primary(
       label: context.t.deviceLink.enterAddressAndCode,
       block: true,

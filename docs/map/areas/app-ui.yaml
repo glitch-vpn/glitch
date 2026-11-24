@@ -97,6 +97,7 @@ areas:
       - test/features/home/servers_table_test.dart
       - test/features/home/servers_table_columns_test.dart
       - test/features/home/scanner_preview_test.dart
+      - test/features/home/qr_camera_test.dart
       - test/features/home/advanced_home_test.dart
       - test/features/home/advanced_home_tab_order_test.dart
       - test/golden/advanced_home_golden_test.dart
