@@ -98,9 +98,9 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.peerLine,
     required this.open,
     required this.onOutcome,
-    this.extra,
     super.key,
-  }) : item = null;
+  }) : item = null,
+       extra = null;
 
   const TvLinkScreen.sending({
     required this.backLabel,
