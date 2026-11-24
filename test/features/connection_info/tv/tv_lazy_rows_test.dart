@@ -58,11 +58,14 @@ String? _spot() {
 }
 
 bool _onLogLine(String? spot) => spot != null && spot.startsWith('line ');
-bool _onHost(String? spot) =>
-    spot != null &&
-    spot != 'Routing Inspector' &&
-    spot != 'tv screen back' &&
-    spot != tvLazyAnchorLabel;
+
+/// The hosts of the Inspector's rows in the order they were reported, which
+/// is the order the screen lists them in.
+var _hosts = <String>[];
+
+/// Only a row of the Inspector is on a host: a tab, the way back or a node
+/// outside the walk is not, whatever its label.
+bool _onHost(String? spot) => spot != null && _hosts.contains(spot);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -145,15 +148,18 @@ void main() {
   group('Routing Inspector', () {
     Future<void> open(WidgetTester tester) async {
       final vpn = await pumpTvInspector(tester);
-      for (var i = 0; i < _connections; i++) {
-        vpn.emitConnection(
+      final events = [
+        for (var i = 0; i < _connections; i++)
           connectionEvent(
             millisecond: 500 + i,
             engine: 'xray',
             host: _hostName(i),
           ),
-        );
-      }
+      ];
+      events.forEach(vpn.emitConnection);
+      _hosts = [
+        for (final event in [...tvConnections, ...events]) event.host,
+      ];
       await settleTv(tester);
     }
 
@@ -165,8 +171,7 @@ void main() {
         await underAndroid(() async {
           await open(tester);
           await pressKeys(tester, [_down]);
-          final first = _spot();
-          expect(_onHost(first), isTrue, reason: '$first');
+          expect(_spot(), _hosts[0]);
 
           final down = await holdArrow(
             tester,
@@ -177,7 +182,8 @@ void main() {
           );
           expect(down.where((spot) => !inList(spot)), isEmpty, reason: '$down');
           expectFocusInView(tester);
-          final deep = _spot();
+          // The key down is a press of its own beside the repeats.
+          expect(_spot(), _hosts[101]);
 
           final up = await holdArrow(
             tester,
@@ -187,7 +193,7 @@ void main() {
             perFrame: perFrame,
           );
           expect(up.where((spot) => !inList(spot)), isEmpty, reason: '$up');
-          expect(_spot(), isNot(deep));
+          expect(_spot(), _hosts[40]);
           expectFocusInView(tester);
         });
       });
