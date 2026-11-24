@@ -386,10 +386,16 @@ components and the containers, and this file does not repeat them.
   folded value is a view of its own, `FoldedConfigText`, drawn from the controller's text and never written
   back: `ConfigEditorBody` shows it in place of the field while a fold is set and the field is not focused,
   and focusing the field (a tap on the folded text puts the caret at the line tapped) drops every fold, since
-  a fold is a line number and typing moves the lines. A change of the text from outside drops them too. The
-  read-only preview never swaps: it stays a selectable view. The gutter's chevron is drawn over the numbers
+  a fold is a line number and typing moves the lines. A change of the text from outside drops them too. A read-only
+  editor never swaps: it stays a selectable view. The gutter's chevron is drawn over the numbers
   and takes the tap; a tap in the field's own gutter first unfocuses it. The fold has no label for a screen
   reader yet: it needs a string.
+- K31's preview (`GlitchRecordPreview`, `lib/core/ui/glitch_record_preview.dart`) is not the editor: it is the
+  read-only field's look drawn as a `ListView.builder` of one numbered `Text` per line, since laying out one
+  paragraph over a whole document grows with the square of its text-direction changes (text alternating `a` and
+  `א` froze the panel for minutes within the document caps). Only the lines in view are laid out; a selection
+  stays inside one line; a wrapped line takes no number; there is no colour, as the design draws logs and
+  connections plain. Copy and Share take the whole text, not what is drawn.
 
 ### Sheets, drawers and dialogs
 

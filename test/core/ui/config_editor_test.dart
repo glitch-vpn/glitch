@@ -11,11 +11,12 @@ import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editor_body.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_syntax.dart';
-import 'package:glitch_vpn/core/ui/glitch_config_preview.dart';
+
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/read_only_config_editor.dart';
 
 const _lineHeight = 20.0;
 const _verticalPadding = 12.0;
@@ -133,7 +134,7 @@ void main() {
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: width,
-                child: GlitchConfigPreview(text: entries.join('\n')),
+                child: ReadOnlyConfigEditor(text: entries.join('\n')),
               ),
             ),
             size: const Size(600, 1600),
@@ -352,7 +353,7 @@ void main() {
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: 358,
-            child: GlitchConfigPreview(text: '[Interface]\nMTU = 1280'),
+            child: ReadOnlyConfigEditor(text: '[Interface]\nMTU = 1280'),
           ),
         ),
       );
@@ -504,7 +505,7 @@ void main() {
         tester,
         const Align(
           alignment: Alignment.topLeft,
-          child: SizedBox(width: 358, child: GlitchConfigPreview(text: xray)),
+          child: SizedBox(width: 358, child: ReadOnlyConfigEditor(text: xray)),
         ),
         size: const Size(600, 800),
       );

@@ -443,6 +443,7 @@ areas:
       - test/support/tab_order.dart
       - test/support/field_ring.dart
       - test/support/ring_clip.dart
+      - test/support/read_only_config_editor.dart
       - test/golden/glitch_button_golden_test.dart
       - test/golden/glitch_menu_golden_test.dart
       - test/golden/glitch_segmented_golden_test.dart

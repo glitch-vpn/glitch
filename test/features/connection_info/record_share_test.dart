@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_config_preview.dart';
+import 'package:glitch_vpn/core/ui/glitch_record_preview.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/data/live_session.dart';
@@ -58,7 +58,7 @@ void main() {
   );
 
   String preview(WidgetTester tester) =>
-      tester.widget<GlitchConfigPreview>(find.byType(GlitchConfigPreview)).text;
+      tester.widget<GlitchRecordPreview>(find.byType(GlitchRecordPreview)).text;
 
   bool hidden(WidgetTester tester) =>
       tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value;
@@ -146,11 +146,11 @@ void main() {
         await pumpFrames(tester);
         expect(hidden(tester), isTrue);
 
-        Navigator.of(tester.element(find.byType(GlitchConfigPreview))).pop();
+        Navigator.of(tester.element(find.byType(GlitchRecordPreview))).pop();
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         await pumpFrames(tester);
-        expect(find.byType(GlitchConfigPreview), findsNothing);
+        expect(find.byType(GlitchRecordPreview), findsNothing);
 
         await tester.tap(findIconButton('Share'));
         await pumpFrames(tester);

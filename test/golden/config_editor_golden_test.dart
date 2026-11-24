@@ -8,10 +8,11 @@ import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
-import 'package:glitch_vpn/core/ui/glitch_config_preview.dart';
+
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 
 import '../support/pump_screen.dart';
+import '../support/read_only_config_editor.dart';
 
 // Every key is made up: a key is FAKE padded to base64's 44, an id is zeros.
 const _wireGuard =
@@ -176,7 +177,7 @@ void main() {
             ),
           ),
           // The read-only preview: selectable, not dimmed.
-          const GlitchConfigPreview(
+          const ReadOnlyConfigEditor(
             text: '[Interface]\nMTU = 1280\nDNS = 1.1.1.1',
           ),
         ]),
@@ -207,7 +208,7 @@ void main() {
               controller: controller,
               messageLine: false,
             ),
-          const GlitchConfigPreview(text: _foldedXray),
+          const ReadOnlyConfigEditor(text: _foldedXray),
         ]),
         size: const Size(390, 1400),
         variant: variant.value,

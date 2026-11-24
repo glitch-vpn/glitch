@@ -10,7 +10,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_config_preview.dart';
+import '../../../core/ui/glitch_record_preview.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
@@ -127,7 +127,7 @@ class _ShareBody extends StatelessWidget {
               (2 * GlitchField.textVerticalPadding +
                   GlitchField.minimumCodeLines * GlitchField.codeLineHeight) *
               metrics.scale,
-          stretching: GlitchConfigPreview(text: text),
+          stretching: GlitchRecordPreview(text: text),
           fixed: const SizedBox.shrink(),
         ),
       ],
