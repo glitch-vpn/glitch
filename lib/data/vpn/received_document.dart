@@ -293,7 +293,7 @@ ServerCheck? _readServer(int index, Object? entry) {
               : null;
       final pingTime = _readMilliseconds(ping);
       final log = _readLog(entry['log']);
-      if (failure == null || !pingTime.valid || log == null) return null;
+      if (failure == null || !pingTime.isReadable || log == null) return null;
       return ServerFailed(
         server: server,
         pingMilliseconds: pingTime.milliseconds,
@@ -317,7 +317,7 @@ ServerCheck? _readServer(int index, Object? entry) {
       if (connectMilliseconds is! int ||
           connectMilliseconds < 0 ||
           results == null ||
-          !pingTime.valid ||
+          !pingTime.isReadable ||
           (pingFailureValue != null && pingFailure == null) ||
           (ipv4 != null && _word(ipv4, maximum: _maximumCode) == null) ||
           (ipv6 != null && _word(ipv6, maximum: _maximumCode) == null) ||
@@ -343,18 +343,21 @@ final _engines = VpnEngine.values.asNameMap();
 final _failureKinds = DiagnosticFailureKind.values.asNameMap();
 final _logLevels = VpnLogLevel.values.asNameMap();
 
-/// The time a `{"ms": n}` or a failure-only ping holds. [valid] is false for a
-/// ping that is present and is not a time; [milliseconds] is null for none.
-typedef _ReadTime = ({bool valid, int? milliseconds});
+/// The time a `{"ms": n}` or a failure-only ping holds. [isReadable] is false
+/// for a ping that is present and is not a time; [milliseconds] is null for
+/// none.
+typedef _ReadTime = ({bool isReadable, int? milliseconds});
 
 _ReadTime _readMilliseconds(Object? ping) {
-  if (ping == null) return (valid: true, milliseconds: null);
-  if (ping is! Map<String, Object?>) return (valid: false, milliseconds: null);
+  if (ping == null) return (isReadable: true, milliseconds: null);
+  if (ping is! Map<String, Object?>) {
+    return (isReadable: false, milliseconds: null);
+  }
   final milliseconds = ping['ms'];
-  if (milliseconds == null) return (valid: true, milliseconds: null);
+  if (milliseconds == null) return (isReadable: true, milliseconds: null);
   return milliseconds is int && milliseconds >= 0
-      ? (valid: true, milliseconds: milliseconds)
-      : (valid: false, milliseconds: null);
+      ? (isReadable: true, milliseconds: milliseconds)
+      : (isReadable: false, milliseconds: null);
 }
 
 DiagnosticFailure? _readFailure(Object? value) {
