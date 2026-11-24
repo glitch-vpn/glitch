@@ -122,7 +122,9 @@ components and the containers, and this file does not repeat them.
   the steps open (`openAddConfigProvider`'s Send to TV step and `openReceiveFromTvProvider`'s flow; the latter
   is a holder like the former, hand-written):
   - any open step that is connecting (its scanner too, AM33), holds a link (choose, sending, receiving, an arrived report) or whose
-    fields were typed in or filled makes the link ignored: nothing on screen changes and nothing open closes;
+    fields were typed in or filled makes the link ignored, and every other link from outside with it (an
+    import, several servers, a routing profile: `openIncomingLink` asks before it dispatches, since their panels
+    would close the step's container): nothing on screen changes and nothing open closes;
   - otherwise an untouched step (its scanner or empty fields, no link) of the link's own direction takes it and
     closes its scanner;
   - otherwise the link opens its own step, and an untouched panel of the other direction gives way to it as any

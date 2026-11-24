@@ -60,6 +60,17 @@ const _vless =
     '&fp=chrome&pbk=FAKEKEY#Amsterdam%201';
 final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
 
+const _trojan =
+    'trojan://secretpw@ams3.example.invalid:8443?security=tls#Trojan%20three';
+final _serversBlob = [
+  _vless,
+  _vless
+      .replaceAll('ams1', 'ams2')
+      .replaceAll('Amsterdam%201', 'Amsterdam%202'),
+  _trojan,
+].join(String.fromCharCode(10));
+final _serversLink = 'glitchvpn://import/${base64Text(_serversBlob)}';
+
 final _routingLink =
     'glitchvpn://routing/add/${base64Text(jsonEncode({
       'proxy': ['example.org'],
@@ -302,16 +313,8 @@ void main() {
   });
 
   group('a link with several servers', () {
-    const trojan =
-        'trojan://secretpw@ams3.example.invalid:8443?security=tls#Trojan%20three';
-    final blob = [
-      _vless,
-      _vless
-          .replaceAll('ams1', 'ams2')
-          .replaceAll('Amsterdam%201', 'Amsterdam%202'),
-      trojan,
-    ].join(String.fromCharCode(10));
-    final link = 'glitchvpn://import/${base64Text(blob)}';
+    final blob = _serversBlob;
+    final link = _serversLink;
 
     testWidgets('opens the stepper with their text in the field, storing '
         'nothing before Add', (tester) async {
@@ -896,6 +899,71 @@ void main() {
           });
         });
       }
+    });
+
+    group('a link of any other kind from outside', () {
+      final links = {
+        'an import': _subscriptionLink,
+        'several servers': _serversLink,
+        'a routing profile': _routingLink,
+      };
+
+      Future<void> deliverParsed(WidgetTester tester, String link) async {
+        source.controller.add(link);
+        await _awaitWorkers(tester);
+      }
+
+      for (final entry in links.entries) {
+        testWidgets('${entry.key} leaves a Send to TV opened from options '
+            'that holds a link open', (tester) async {
+          final link = FakeSendingLink();
+          await pumpApp(
+            tester,
+            ShellMode.mobile,
+            sendOpener: FakeLinkOpener.sending(Ok(link)).opener,
+          );
+          await openSendToTvFromOwnServerOptions(tester);
+          await type(tester);
+          await connect(tester);
+          expect(find.text(toPeer), findsOneWidget);
+
+          await deliverParsed(tester, entry.value);
+
+          expect(find.text(toPeer), findsOneWidget);
+          expect(find.text(_labels.title), findsNothing);
+          expect(link.closed, isFalse);
+        });
+
+        testWidgets('${entry.key} leaves a Receive from TV that is receiving '
+            'open', (tester) async {
+          final link = FakeReceivingLink();
+          await pumpApp(
+            tester,
+            ShellMode.mobile,
+            receiveOpener: FakeLinkOpener.receiving(Ok(link)).opener,
+          );
+          await openReceiveByHand(tester);
+          await type(tester);
+          await connect(tester);
+          expect(find.text(receivingFromPeer), findsOneWidget);
+
+          await deliverParsed(tester, entry.value);
+
+          expect(find.text(receivingFromPeer), findsOneWidget);
+          expect(find.text(_labels.title), findsNothing);
+          expect(link.closed, isFalse);
+        });
+      }
+
+      testWidgets('an import opens its panel over an untouched step from '
+          'options', (tester) async {
+        await pumpApp(tester, ShellMode.mobile);
+        await openSendToTvFromOwnServerOptions(tester);
+
+        await deliverParsed(tester, _subscriptionLink);
+
+        expect(find.text(_labels.title), findsOneWidget);
+      });
     });
 
     testWidgets('over an idle add stepper opens Send to TV in it, and a tap '

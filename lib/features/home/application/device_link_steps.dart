@@ -99,6 +99,11 @@ mixin DeviceLinkInput on ChangeNotifier implements DeviceLinkStep {
   }
 }
 
+/// Some step of the [open] ones is connecting, holds a link or has fields the
+/// person typed: a link from outside leaves everything as it is.
+bool holdsOffLinks(Iterable<DeviceLinkStep> open) =>
+    open.any((step) => !step.isUntouched);
+
 /// What a device link from outside does with the steps open when it arrives.
 sealed class DeviceLinkRoute {
   const DeviceLinkRoute();
@@ -129,7 +134,7 @@ DeviceLinkRoute routeDeviceLink(
   LinkDirection direction,
   Iterable<DeviceLinkStep> open,
 ) {
-  if (open.any((step) => !step.isUntouched)) return const DeviceLinkIgnored();
+  if (holdsOffLinks(open)) return const DeviceLinkIgnored();
   for (final step in open) {
     if (step.direction == direction) return DeviceLinkFillsStep(step);
   }

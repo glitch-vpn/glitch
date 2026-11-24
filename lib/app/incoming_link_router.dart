@@ -29,6 +29,10 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// sheet passes [connectNow] and the link opens at once. A [connectNow] also
 /// marks the link as the person's own scan, so several servers replace the
 /// open stepper's field.
+///
+/// A link from outside of any kind is ignored while an open device-link step
+/// is connecting, holds a link or has typed fields: opening its panel would
+/// close the container the step is in, and with it the person's link to a TV.
 Future<void> openIncomingLink(
   BuildContext context,
   WidgetRef ref,
@@ -40,6 +44,7 @@ Future<void> openIncomingLink(
   final remote =
       context.shellMode.isTelevision ? const TvRemoteControls() : null;
   final fromScanner = connectNow != null;
+  if (!fromScanner && holdsOffLinks(_openSteps(ref))) return;
 
   switch (incoming) {
     case final IncomingImport link:
@@ -81,17 +86,7 @@ Future<void> _openDeviceLink(
   WidgetRef ref,
   LinkInvitation invitation,
 ) async {
-  final openAddConfig = ref.read(openAddConfigProvider);
-  final addFlow = openAddConfig.flow;
-  final sendToTv =
-      addFlow == null || addFlow.isDisposed ? null : addFlow.sendToTv;
-  final fromOptions = openAddConfig.sendToTvFromOptions;
-  final receiveFlow = ref.read(openReceiveFromTvProvider).flow;
-  final route = routeDeviceLink(invitation.direction, [
-    if (sendToTv != null) sendToTv,
-    if (fromOptions != null) fromOptions.flow,
-    if (receiveFlow != null) receiveFlow,
-  ]);
+  final route = routeDeviceLink(invitation.direction, _openSteps(ref));
 
   switch (route) {
     case DeviceLinkIgnored():
@@ -106,4 +101,19 @@ Future<void> _openDeviceLink(
           await showReceiveFromTv(context, invitation: invitation);
       }
   }
+}
+
+/// The device-link steps on screen.
+List<DeviceLinkStep> _openSteps(WidgetRef ref) {
+  final openAddConfig = ref.read(openAddConfigProvider);
+  final addFlow = openAddConfig.flow;
+  final sendToTv =
+      addFlow == null || addFlow.isDisposed ? null : addFlow.sendToTv;
+  final fromOptions = openAddConfig.sendToTvFromOptions;
+  final receiveFlow = ref.read(openReceiveFromTvProvider).flow;
+  return [
+    if (sendToTv != null) sendToTv,
+    if (fromOptions != null) fromOptions.flow,
+    if (receiveFlow != null) receiveFlow,
+  ];
 }
