@@ -45,6 +45,11 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   and `sendevent` is refused by SELinux. The device goes when the tool exits. From Git Bash with
   `MSYS_NO_PATHCONV=1`, `adb push` needs the local file as a Windows path (`cygpath -w`); otherwise
   nothing is pushed and `hid` exits 1 without saying why.
+- A made-up subscription for a walk, where the device has none to act on: serve it from this machine
+  with a local HTTP server, `adb -s <serial> reverse tcp:<port> tcp:<port>`, and `am start -a
+  android.intent.action.VIEW -d "glitchvpn://add/http://127.0.0.1:<port>/sub" <package>`, which opens
+  Add configuration with the link filled. Its servers take documentation-range addresses and made-up ids.
+  Once the reverse is gone its refresh fails on the device and reaches nothing outside it.
 
 ## The tunnel
 
