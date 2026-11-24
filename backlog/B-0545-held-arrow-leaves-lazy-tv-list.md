@@ -99,3 +99,12 @@ Failed, sent to a fix run on a branch of its own:
 
 Logs held only 2–3 lines without a connection, so it was not walked.
 - Cost: qa (Opus, medium), about 245k tokens, 175 tool calls, 32 minutes.
+
+## The top edge fixed, 2026-11-24
+
+dc1e14b4: the walk counts itself on the first row only with no move pending, the first row focused and
+laid out, and the scroll view at its top. ↑ leaves the list only then. A first row reached scrolls the
+view to its top, so what stands above it comes into view. Tests with a header above row 0 failed first
+(the header hidden; a ↑ before the first row was scrolled to left the list). The device's held-↑ leave
+was not reproduced in a widget test as such; a walk confirms it. The whole suite passed (6405).
+- Cost: fullstack (Sonnet), about 35k tokens for this round, 33 calls, 9 minutes.
