@@ -757,7 +757,6 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	);
 	@override String sentTo({required Object name}) => '${name} cihazına gönderildi';
 	@override String get pressAddOnTv => 'TV\'de Ekle düğmesine basın';
-	@override String get enterAddressAndCode => 'Adres ve kodu gir';
 	@override String get codeSource => 'TV\'de QR kodunun altında gösterilir';
 	@override String get connect => 'Bağlan';
 	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
@@ -767,7 +766,6 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get pressNewCode => 'TV\'de Yeni kod düğmesine basın';
 	@override String get tvNotReached => 'TV\'ye ulaşılamadı';
 	@override String get scanAgain => 'Yeniden tara';
-	@override String wrongDirection({required Object action}) => 'Bu cihazda “${action}” seçin';
 	@override String get tooLarge => 'Aktarılamayacak kadar büyük';
 	@override String get connectionLost => 'Bağlantı kesildi. Tekrar deneyin';
 	@override String get unreadableData => 'Veriler okunamıyor';
@@ -2675,7 +2673,6 @@ extension on TranslationsTr {
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kayıt', ), 
 			'deviceLink.sentTo' => ({required Object name}) => '${name} cihazına gönderildi',
 			'deviceLink.pressAddOnTv' => 'TV\'de Ekle düğmesine basın',
-			'deviceLink.enterAddressAndCode' => 'Adres ve kodu gir',
 			'deviceLink.codeSource' => 'TV\'de QR kodunun altında gösterilir',
 			'deviceLink.connect' => 'Bağlan',
 			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Yanlış kod, ${n} deneme hakkı kaldı', ), 
@@ -2683,7 +2680,6 @@ extension on TranslationsTr {
 			'deviceLink.pressNewCode' => 'TV\'de Yeni kod düğmesine basın',
 			'deviceLink.tvNotReached' => 'TV\'ye ulaşılamadı',
 			'deviceLink.scanAgain' => 'Yeniden tara',
-			'deviceLink.wrongDirection' => ({required Object action}) => 'Bu cihazda “${action}” seçin',
 			'deviceLink.tooLarge' => 'Aktarılamayacak kadar büyük',
 			'deviceLink.connectionLost' => 'Bağlantı kesildi. Tekrar deneyin',
 			'deviceLink.unreadableData' => 'Veriler okunamıyor',

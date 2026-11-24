@@ -766,7 +766,6 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	);
 	@override String sentTo({required Object name}) => 'Gesendet an ${name}';
 	@override String get pressAddOnTv => 'Auf dem TV „Hinzufügen“ drücken';
-	@override String get enterAddressAndCode => 'Adresse und Code eingeben';
 	@override String get codeSource => 'Wird auf dem TV unter dem QR-Code angezeigt';
 	@override String get connect => 'Verbinden';
 	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
@@ -777,7 +776,6 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	@override String get pressNewCode => 'Auf dem TV „Neuer Code“ drücken';
 	@override String get tvNotReached => 'TV nicht erreicht';
 	@override String get scanAgain => 'Erneut scannen';
-	@override String wrongDirection({required Object action}) => 'Auf diesem Gerät „${action}“ wählen';
 	@override String get tooLarge => 'Zu groß für die Übertragung';
 	@override String get connectionLost => 'Verbindung unterbrochen. Versuche es erneut';
 	@override String get unreadableData => 'Daten können nicht gelesen werden';
@@ -2692,7 +2690,6 @@ extension on TranslationsDe {
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Eintrag', other: '${n} Einträge', ), 
 			'deviceLink.sentTo' => ({required Object name}) => 'Gesendet an ${name}',
 			'deviceLink.pressAddOnTv' => 'Auf dem TV „Hinzufügen“ drücken',
-			'deviceLink.enterAddressAndCode' => 'Adresse und Code eingeben',
 			'deviceLink.codeSource' => 'Wird auf dem TV unter dem QR-Code angezeigt',
 			'deviceLink.connect' => 'Verbinden',
 			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Falscher Code, noch ${n} Versuch', other: 'Falscher Code, noch ${n} Versuche', ), 
@@ -2700,7 +2697,6 @@ extension on TranslationsDe {
 			'deviceLink.pressNewCode' => 'Auf dem TV „Neuer Code“ drücken',
 			'deviceLink.tvNotReached' => 'TV nicht erreicht',
 			'deviceLink.scanAgain' => 'Erneut scannen',
-			'deviceLink.wrongDirection' => ({required Object action}) => 'Auf diesem Gerät „${action}“ wählen',
 			'deviceLink.tooLarge' => 'Zu groß für die Übertragung',
 			'deviceLink.connectionLost' => 'Verbindung unterbrochen. Versuche es erneut',
 			'deviceLink.unreadableData' => 'Daten können nicht gelesen werden',

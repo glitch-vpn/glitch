@@ -939,7 +939,6 @@
     },
     "sentTo": "已发送到 $name",
     "pressAddOnTv": "在电视上按“添加”",
-    "enterAddressAndCode": "输入地址和代码",
     "codeSource": "显示在电视上二维码下方",
     "connect": "连接",
     "wrongCode": {
@@ -949,7 +948,6 @@
     "pressNewCode": "请在电视上按“新代码”",
     "tvNotReached": "无法连接电视",
     "scanAgain": "重新扫描",
-    "wrongDirection": "请在此设备上选择“$action”",
     "tooLarge": "内容过大，无法传输",
     "connectionLost": "连接中断，请重试",
     "unreadableData": "无法读取数据",

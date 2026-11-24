@@ -793,7 +793,6 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	);
 	@override String sentTo({required Object name}) => 'Отправлено на ${name}';
 	@override String get pressAddOnTv => 'Нажмите «Добавить» на ТВ';
-	@override String get enterAddressAndCode => 'Ввести адрес и код';
 	@override String get codeSource => 'Показаны на ТВ под QR-кодом';
 	@override String get connect => 'Подключиться';
 	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
@@ -807,7 +806,6 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String get pressNewCode => 'Нажмите «Новый код» на ТВ';
 	@override String get tvNotReached => 'ТВ не отвечает';
 	@override String get scanAgain => 'Сканировать снова';
-	@override String wrongDirection({required Object action}) => 'Выберите «${action}» на этом устройстве';
 	@override String get tooLarge => 'Слишком много данных для передачи';
 	@override String get connectionLost => 'Соединение прервано. Повторите';
 	@override String get unreadableData => 'Данные не читаются';
@@ -2746,7 +2744,6 @@ extension on TranslationsRu {
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} записей', one: '${n} запись', few: '${n} записи', many: '${n} записей', other: '${n} записи', ), 
 			'deviceLink.sentTo' => ({required Object name}) => 'Отправлено на ${name}',
 			'deviceLink.pressAddOnTv' => 'Нажмите «Добавить» на ТВ',
-			'deviceLink.enterAddressAndCode' => 'Ввести адрес и код',
 			'deviceLink.codeSource' => 'Показаны на ТВ под QR-кодом',
 			'deviceLink.connect' => 'Подключиться',
 			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Неверный код, осталось ${n} попыток', one: 'Неверный код, осталась ${n} попытка', few: 'Неверный код, осталось ${n} попытки', many: 'Неверный код, осталось ${n} попыток', other: 'Неверный код, осталось ${n} попытки', ), 
@@ -2754,7 +2751,6 @@ extension on TranslationsRu {
 			'deviceLink.pressNewCode' => 'Нажмите «Новый код» на ТВ',
 			'deviceLink.tvNotReached' => 'ТВ не отвечает',
 			'deviceLink.scanAgain' => 'Сканировать снова',
-			'deviceLink.wrongDirection' => ({required Object action}) => 'Выберите «${action}» на этом устройстве',
 			'deviceLink.tooLarge' => 'Слишком много данных для передачи',
 			'deviceLink.connectionLost' => 'Соединение прервано. Повторите',
 			'deviceLink.unreadableData' => 'Данные не читаются',

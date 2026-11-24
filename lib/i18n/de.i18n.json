@@ -956,7 +956,6 @@
     },
     "sentTo": "Gesendet an $name",
     "pressAddOnTv": "Auf dem TV „Hinzufügen“ drücken",
-    "enterAddressAndCode": "Adresse und Code eingeben",
     "codeSource": "Wird auf dem TV unter dem QR-Code angezeigt",
     "connect": "Verbinden",
     "wrongCode": {
@@ -967,7 +966,6 @@
     "pressNewCode": "Auf dem TV „Neuer Code“ drücken",
     "tvNotReached": "TV nicht erreicht",
     "scanAgain": "Erneut scannen",
-    "wrongDirection": "Auf diesem Gerät „$action“ wählen",
     "tooLarge": "Zu groß für die Übertragung",
     "connectionLost": "Verbindung unterbrochen. Versuche es erneut",
     "unreadableData": "Daten können nicht gelesen werden",

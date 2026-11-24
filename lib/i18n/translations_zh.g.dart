@@ -757,7 +757,6 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	);
 	@override String sentTo({required Object name}) => '已发送到 ${name}';
 	@override String get pressAddOnTv => '在电视上按“添加”';
-	@override String get enterAddressAndCode => '输入地址和代码';
 	@override String get codeSource => '显示在电视上二维码下方';
 	@override String get connect => '连接';
 	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
@@ -767,7 +766,6 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get pressNewCode => '请在电视上按“新代码”';
 	@override String get tvNotReached => '无法连接电视';
 	@override String get scanAgain => '重新扫描';
-	@override String wrongDirection({required Object action}) => '请在此设备上选择“${action}”';
 	@override String get tooLarge => '内容过大，无法传输';
 	@override String get connectionLost => '连接中断，请重试';
 	@override String get unreadableData => '无法读取数据';
@@ -2674,7 +2672,6 @@ extension on TranslationsZh {
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条记录', ), 
 			'deviceLink.sentTo' => ({required Object name}) => '已发送到 ${name}',
 			'deviceLink.pressAddOnTv' => '在电视上按“添加”',
-			'deviceLink.enterAddressAndCode' => '输入地址和代码',
 			'deviceLink.codeSource' => '显示在电视上二维码下方',
 			'deviceLink.connect' => '连接',
 			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '代码错误，还剩 ${n} 次机会', ), 
@@ -2682,7 +2679,6 @@ extension on TranslationsZh {
 			'deviceLink.pressNewCode' => '请在电视上按“新代码”',
 			'deviceLink.tvNotReached' => '无法连接电视',
 			'deviceLink.scanAgain' => '重新扫描',
-			'deviceLink.wrongDirection' => ({required Object action}) => '请在此设备上选择“${action}”',
 			'deviceLink.tooLarge' => '内容过大，无法传输',
 			'deviceLink.connectionLost' => '连接中断，请重试',
 			'deviceLink.unreadableData' => '无法读取数据',

@@ -1363,9 +1363,6 @@ class Translations$deviceLink$en {
 	/// en: 'Press Add on the TV'
 	String get pressAddOnTv => 'Press Add on the TV';
 
-	/// en: 'Enter address and code'
-	String get enterAddressAndCode => 'Enter address and code';
-
 	/// en: 'Shown on the TV under the QR code'
 	String get codeSource => 'Shown on the TV under the QR code';
 
@@ -1389,9 +1386,6 @@ class Translations$deviceLink$en {
 
 	/// en: 'Scan again'
 	String get scanAgain => 'Scan again';
-
-	/// en: 'Choose $action on this device'
-	String wrongDirection({required Object action}) => 'Choose ${action} on this device';
 
 	/// en: 'Too large to transfer'
 	String get tooLarge => 'Too large to transfer';
@@ -4102,7 +4096,6 @@ extension on Translations {
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} record', other: '${n} records', ), 
 			'deviceLink.sentTo' => ({required Object name}) => 'Sent to ${name}',
 			'deviceLink.pressAddOnTv' => 'Press Add on the TV',
-			'deviceLink.enterAddressAndCode' => 'Enter address and code',
 			'deviceLink.codeSource' => 'Shown on the TV under the QR code',
 			'deviceLink.connect' => 'Connect',
 			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Wrong code, ${n} try left', other: 'Wrong code, ${n} tries left', ), 
@@ -4110,7 +4103,6 @@ extension on Translations {
 			'deviceLink.pressNewCode' => 'Press New code on the TV',
 			'deviceLink.tvNotReached' => 'TV not reached',
 			'deviceLink.scanAgain' => 'Scan again',
-			'deviceLink.wrongDirection' => ({required Object action}) => 'Choose ${action} on this device',
 			'deviceLink.tooLarge' => 'Too large to transfer',
 			'deviceLink.connectionLost' => 'Connection lost. Try again',
 			'deviceLink.unreadableData' => 'Data can\'t be read',

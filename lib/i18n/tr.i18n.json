@@ -940,7 +940,6 @@
     },
     "sentTo": "$name cihazına gönderildi",
     "pressAddOnTv": "TV'de Ekle düğmesine basın",
-    "enterAddressAndCode": "Adres ve kodu gir",
     "codeSource": "TV'de QR kodunun altında gösterilir",
     "connect": "Bağlan",
     "wrongCode": {
@@ -950,7 +949,6 @@
     "pressNewCode": "TV'de Yeni kod düğmesine basın",
     "tvNotReached": "TV'ye ulaşılamadı",
     "scanAgain": "Yeniden tara",
-    "wrongDirection": "Bu cihazda “$action” seçin",
     "tooLarge": "Aktarılamayacak kadar büyük",
     "connectionLost": "Bağlantı kesildi. Tekrar deneyin",
     "unreadableData": "Veriler okunamıyor",

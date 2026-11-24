@@ -766,7 +766,6 @@ class _Translations$deviceLink$es extends Translations$deviceLink$en {
 	);
 	@override String sentTo({required Object name}) => 'Enviado a ${name}';
 	@override String get pressAddOnTv => 'Pulsa Añadir en la TV';
-	@override String get enterAddressAndCode => 'Introducir dirección y código';
 	@override String get codeSource => 'Se muestran en la TV bajo el código QR';
 	@override String get connect => 'Conectar';
 	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
@@ -777,7 +776,6 @@ class _Translations$deviceLink$es extends Translations$deviceLink$en {
 	@override String get pressNewCode => 'Pulsa Código nuevo en la TV';
 	@override String get tvNotReached => 'No se encontró la TV';
 	@override String get scanAgain => 'Escanear de nuevo';
-	@override String wrongDirection({required Object action}) => 'Elige «${action}» en este dispositivo';
 	@override String get tooLarge => 'Demasiado grande para transferir';
 	@override String get connectionLost => 'Conexión perdida. Inténtalo de nuevo';
 	@override String get unreadableData => 'No se pueden leer los datos';
@@ -2692,7 +2690,6 @@ extension on TranslationsEs {
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} registro', other: '${n} registros', ), 
 			'deviceLink.sentTo' => ({required Object name}) => 'Enviado a ${name}',
 			'deviceLink.pressAddOnTv' => 'Pulsa Añadir en la TV',
-			'deviceLink.enterAddressAndCode' => 'Introducir dirección y código',
 			'deviceLink.codeSource' => 'Se muestran en la TV bajo el código QR',
 			'deviceLink.connect' => 'Conectar',
 			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Código incorrecto, queda ${n} intento', other: 'Código incorrecto, quedan ${n} intentos', ), 
@@ -2700,7 +2697,6 @@ extension on TranslationsEs {
 			'deviceLink.pressNewCode' => 'Pulsa Código nuevo en la TV',
 			'deviceLink.tvNotReached' => 'No se encontró la TV',
 			'deviceLink.scanAgain' => 'Escanear de nuevo',
-			'deviceLink.wrongDirection' => ({required Object action}) => 'Elige «${action}» en este dispositivo',
 			'deviceLink.tooLarge' => 'Demasiado grande para transferir',
 			'deviceLink.connectionLost' => 'Conexión perdida. Inténtalo de nuevo',
 			'deviceLink.unreadableData' => 'No se pueden leer los datos',
