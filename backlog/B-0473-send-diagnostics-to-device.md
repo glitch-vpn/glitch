@@ -541,3 +541,73 @@ ping to the stick 260–420 ms).
 - **A false «TV not reached», once in seven** (B-0543): the client opens the connection and only then
   works out its share, while the listener drops a connection that sends nothing within 2 s.
 - Cost: qa (Opus, medium), about the same as the first walk.
+
+## Card (code, part 2b-ii: the TV sends a report, logs or connections)
+Goal: On the TV, Send opens the link screen in the sending direction:
+- on the diagnostics result (TV28), for the report;
+- on Logs (TV32), for the log lines;
+- on the Routing Inspector (TV36), for the connections.
+
+The TV listens and shows its code as a QR (the `glitchvpn://link/from-listener/…` form) under «Scan with
+your phone's camera», with the address, the code, the computer's line `chooseReceiveFromTv` and the time
+it stays open (TV29). Logs and connections offer «Hide app names» (TV33): OK toggles it, and the code
+stays the same. When a phone or a computer has received it, TV30 says it was sent.
+Out of scope: the phone's and the desktop's side (part 3b); the camera (part 3a-ii).
+Domains: app-ui (the TV's diagnostics, Logs, the Inspector).
+Contract: `LinkListener.send` (part 1), through the `ListeningLink` seam and an opener provider, as part
+2b-i's receive does. One mechanism:
+- `TvLinkScreen` (part 2b-i) is the one listening screen, made to serve both directions, not copied;
+- what is sent is what the phone's own Save or Share of the same thing writes: the report's file, the
+  log text, the connections' export, with «Hide app names» applied as the phone applies it;
+- an answer from a peer that proved the code is the only thing that sends.
+Design: TV28, TV29, TV30, TV32, TV33 and TV36 (`design/cross-platform/flow-T.js`, `screens-tv-*.jsx`, K38
+in `kit-link.jsx`). The strip names the screen it returns to. Leaving closes the listener; it closes on
+pause too, as part 2b-i's does. A report never sent: Back from TV29 returns to the result, with no
+discard dialog while the report stays on the TV's result. The pages win.
+Copy: existing `deviceLink.*`, `diagnostics.*`, `logs.*`, `appNames.*`; a missing string is reported.
+Flows: on the stick with the phone, once part 3b is merged.
+Done when:
+- goldens of TV29, TV30 and TV33 in the four themes, read;
+- widget tests:
+  - each Send opens the screen in the sending direction;
+  - «Hide app names» changes what is sent and not the code;
+  - the listener closes on every way out and on pause;
+  - TV30 follows a received send;
+  - nothing is sent to a peer that has not proved the code;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
+  passes; the style-reviewer run; a security-reviewer before it merges (what leaves the device).
+Base: oss at the commit that adds this card (the brief names it).
+
+## Card (code, part 3b: Receive from TV on the phone and the desktop)
+Goal: Settings › About gains «Receive from TV» under Support, on the phone and both desktop shells
+(K20). It opens a container where the person types the TV's address and code, then Connect; the phone's
+camera comes with part 3a-ii. Once the link opens, «Receiving from <TV>» shows a loader.
+What arrives opens in its own container under «From <TV>»:
+- a report as K28's step 3, «Diagnostics report», with Save and Share and no support link. Closing it
+  before saving asks «Discard the report?»;
+- logs or connections as K31's preview, titled «Logs» or «Connections», with Copy and Share and no «Hide
+  app names» row.
+
+Nothing is written to the device before Save, Copy or Share.
+Out of scope: the camera (part 3a-ii); the TV's side (part 2b-ii).
+Domains: app-ui (Settings › About; the received views); data only for glue.
+Contract: `openLinkToReceive` (part 1), through a `ReceivingLink` interface beside its class and a
+`ConfigReceiverOpener`-style provider, as `data.md`'s convention names both ends. One mechanism:
+- the form is part 3a-i's step (Address, Code, Connect, the failures on their fields), not a copy;
+- the report view is the diagnostics result's view;
+- the logs and connections views are the existing previews.
+Design: K20, K38, DS6–DS8, DP4 and DM6–DM9 (`design/cross-platform/flow-D.js`, `kit-link.jsx`); its
+failures as flow A's. The pages win.
+Copy: existing `deviceLink.*` and the views' own keys; a missing string is reported.
+Flows: on the phone and on Windows against the stick, once part 2b-ii is merged.
+Done when:
+- goldens of DS6–DS8, DP4 and DM6–DM9 in the four themes, read;
+- widget tests:
+  - the row opens the form; the failures land on their fields;
+  - a report, logs and connections each open their view with «From <TV>»;
+  - closing an unsaved report asks;
+  - nothing is written before Save, Copy or Share;
+  - leaving closes the link;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; the
+  style-reviewer run; a security-reviewer before it merges (input over the network).
+Base: oss at the commit that adds this card (the brief names it).
