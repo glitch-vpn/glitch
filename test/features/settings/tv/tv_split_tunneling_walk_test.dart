@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show SemanticsFlag;
+
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart' show showDialog;
 import 'package:flutter/widgets.dart';
@@ -224,6 +227,28 @@ void main() {
 
       expect(seen.last, isNot(startsWith('App ')), reason: '$seen');
       expect(seen.where(_onApp), isEmpty, reason: '$seen');
+    });
+
+    testWidgets('the anchor holding the focus is no focused node to a screen '
+        'reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await chase(tester);
+
+      final focused = <String>[];
+      void visit(SemanticsNode node) {
+        final data = node.getSemanticsData();
+        // ignore: deprecated_member_use
+        if (data.hasFlag(SemanticsFlag.isFocused)) focused.add(data.label);
+        node.visitChildren((child) {
+          visit(child);
+          return true;
+        });
+      }
+
+      visit(tester.getSemantics(find.byType(TvSplitTunnelingScreen)));
+
+      expect(focused, isEmpty);
+      semantics.dispose();
     });
 
     testWidgets('a dialog opened meanwhile keeps the focus', (tester) async {

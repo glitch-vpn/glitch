@@ -25,7 +25,9 @@ List<Object> tvIdentityKeys(List<Object> items) {
   ];
 }
 
-/// What the anchor of a lazy list reads as to a test and a screen reader.
+/// What the anchor of a lazy list reads as to a test. It has no semantics of
+/// its own: it holds the focus for a moment, and a focused node with no label
+/// would lend its focus to the section title around the list.
 const tvLazyAnchorLabel = 'tv lazy list anchor';
 
 /// The focus node of a [TvLazyRow]. `TvScreen` knows a lazy list by it: the
@@ -338,6 +340,7 @@ class TvLazyAnchor extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Focus(
     focusNode: walk._anchor,
+    includeSemantics: false,
     onKeyEvent: walk._onAnchorKey,
     child: child,
   );
