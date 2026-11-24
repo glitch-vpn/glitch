@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
@@ -22,18 +23,33 @@ import '../inspector_view.dart';
 Future<void> pushTvInspector(BuildContext context) =>
     pushTvScreen<void>(context, (_) => const _TvInspectorScreen());
 
-class _TvInspectorScreen extends ConsumerWidget {
+class _TvInspectorScreen extends ConsumerStatefulWidget {
   const _TvInspectorScreen();
 
+  @override
+  ConsumerState<_TvInspectorScreen> createState() => _TvInspectorScreenState();
+}
+
+class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
   static const _filters = InspectorFilter.values;
 
+  final _walk = TvLazyWalk();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _walk.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final fade = TvLayout.moreBelowFade * metrics.scale;
     final state = ref.watch(inspectorControllerProvider);
     final controller = ref.read(inspectorControllerProvider.notifier);
+    final keys = tvIdentityKeys(state.visible);
+    _walk.update(keys);
 
     return TvScreen(
       backLabel: context.t.navigation.info,
@@ -66,21 +82,26 @@ class _TvInspectorScreen extends ConsumerWidget {
                 ),
               ),
               Expanded(
-                child: InspectorTable(
-                  state: state,
-                  bottomInset: fade,
-                  rowBuilder:
-                      (context, record, columns) => TvFocusBox(
-                        radius: metrics.roundCard,
-                        clearBelow: fade,
-                        builder:
-                            (context, focused) => InspectorRow(
-                              record: record,
-                              columns: columns,
-                              selected: false,
-                              lifted: focused,
-                            ),
-                      ),
+                child: TvLazyAnchor(
+                  walk: _walk,
+                  child: InspectorTable(
+                    state: state,
+                    bottomInset: fade,
+                    rowBuilder:
+                        (context, index, record, columns) => TvLazyRow(
+                          walk: _walk,
+                          itemKey: keys[index],
+                          radius: metrics.roundCard,
+                          clearBelow: fade,
+                          builder:
+                              (context, focused) => InspectorRow(
+                                record: record,
+                                columns: columns,
+                                selected: false,
+                                lifted: focused,
+                              ),
+                        ),
+                  ),
                 ),
               ),
             ],

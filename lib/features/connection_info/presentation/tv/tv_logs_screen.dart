@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/vpn/session_records.dart';
@@ -22,18 +23,33 @@ import '../logs_view.dart';
 Future<void> pushTvLogs(BuildContext context) =>
     pushTvScreen<void>(context, (_) => const _TvLogsScreen());
 
-class _TvLogsScreen extends ConsumerWidget {
+class _TvLogsScreen extends ConsumerStatefulWidget {
   const _TvLogsScreen();
 
+  @override
+  ConsumerState<_TvLogsScreen> createState() => _TvLogsScreenState();
+}
+
+class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
   static const _levels = LogLevelChoice.values;
 
+  final _walk = TvLazyWalk();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _walk.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final fade = TvLayout.moreBelowFade * metrics.scale;
     final state = ref.watch(logsControllerProvider);
     final controller = ref.read(logsControllerProvider.notifier);
+    final keys = tvIdentityKeys(state.visible);
+    _walk.update(keys);
 
     return TvScreen(
       backLabel: context.t.navigation.info,
@@ -79,21 +95,26 @@ class _TvLogsScreen extends ConsumerWidget {
               ),
               const LogsTableHead(withComponent: false),
               Expanded(
-                child: LogList(
-                  lines: state.visible,
-                  rowHeight: 32,
-                  bottomInset: fade,
-                  rowBuilder:
-                      (context, line) => TvFocusBox(
-                        radius: metrics.roundCard,
-                        clearBelow: fade,
-                        builder:
-                            (context, focused) => LogRow(
-                              line: line,
-                              lifted: focused,
-                              withComponent: false,
-                            ),
-                      ),
+                child: TvLazyAnchor(
+                  walk: _walk,
+                  child: LogList(
+                    lines: state.visible,
+                    rowHeight: 32,
+                    bottomInset: fade,
+                    rowBuilder:
+                        (context, index, line) => TvLazyRow(
+                          walk: _walk,
+                          itemKey: keys[index],
+                          radius: metrics.roundCard,
+                          clearBelow: fade,
+                          builder:
+                              (context, focused) => LogRow(
+                                line: line,
+                                lifted: focused,
+                                withComponent: false,
+                              ),
+                        ),
+                  ),
                 ),
               ),
             ],

@@ -67,7 +67,7 @@ class LogsView extends ConsumerWidget {
                     rowHeight: _PhoneLogRow.height,
                     bottomInset: bottomInset,
                     rowBuilder:
-                        (context, line) => _PhoneLogRow(
+                        (context, _, line) => _PhoneLogRow(
                           line: line,
                           selected: identical(line, selected),
                           onTap:
@@ -315,7 +315,7 @@ class _LogsTable extends StatelessWidget {
               lines: lines,
               rowHeight: LogRow.height,
               rowBuilder:
-                  (context, line) => LogRow(
+                  (context, _, line) => LogRow(
                     line: line,
                     selected: identical(line, selected),
                     onTap: onSelected == null ? null : () => onSelected!(line),
@@ -400,7 +400,8 @@ class LogList extends StatefulWidget {
 
   /// A row's height, in design pixels.
   final double rowHeight;
-  final Widget Function(BuildContext context, VpnLog line) rowBuilder;
+  final Widget Function(BuildContext context, int index, VpnLog line)
+  rowBuilder;
   final double bottomInset;
   final EdgeInsets padding;
 
@@ -453,7 +454,8 @@ class _LogListState extends State<LogList> {
       itemExtent: widget.rowHeight * context.tokens.metrics.scale,
       itemCount: lines.length,
       padding: widget.padding + EdgeInsets.only(bottom: widget.bottomInset),
-      itemBuilder: (context, index) => widget.rowBuilder(context, lines[index]),
+      itemBuilder:
+          (context, index) => widget.rowBuilder(context, index, lines[index]),
     );
   }
 }

@@ -182,6 +182,7 @@ class InspectorTable extends StatelessWidget {
 
   final Widget Function(
     BuildContext context,
+    int index,
     InspectorRecord record,
     InspectorColumns columns,
   )
@@ -219,7 +220,7 @@ class InspectorTable extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: bottomInset),
                   itemBuilder:
                       (context, index) =>
-                          rowBuilder(context, records[index], columns),
+                          rowBuilder(context, index, records[index], columns),
                 ),
               ),
           ],
@@ -278,7 +279,7 @@ class InspectorView extends ConsumerWidget {
               child: InspectorTable(
                 state: state,
                 rowBuilder:
-                    (context, record, columns) => InspectorRow(
+                    (context, _, record, columns) => InspectorRow(
                       record: record,
                       columns: columns,
                       selected: identical(record.event, selected),

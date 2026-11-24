@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/ui/tv_more_below.dart';
-import 'package:glitch_vpn/core/ui/tv_settings_rows.dart';
+import 'package:glitch_vpn/core/ui/tv_lazy_list.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
@@ -136,7 +136,13 @@ void main() {
       expect(second, isNotNull);
       expect(second, isNot(same(first)));
 
-      await pressKeys(tester, [_up, _up]);
+      // The list opens on the newest lines, so the rows above the one ↓ entered
+      // on are walked before the level.
+      await pressKeys(tester, [_up]);
+      expect(_focusedLine(), same(first));
+      for (var step = 0; step < 20 && focusedSpot() != _level; step++) {
+        await pressKeys(tester, [_up]);
+      }
       expect(focusedSpot(), _level);
     });
   });
@@ -177,7 +183,7 @@ void main() {
       final row = tester.getRect(
         find
             .descendant(
-              of: find.byType(TvFocusBox),
+              of: find.byType(TvLazyRow),
               matching: find.byType(LogRow),
             )
             .first,
