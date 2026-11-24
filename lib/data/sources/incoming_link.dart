@@ -183,13 +183,35 @@ IncomingLink incomingLinkFrom(String raw) {
   final invitation = readLinkInvitation(link);
   if (invitation != null) return IncomingDeviceLink(invitation);
 
-  return switch (importedLinkFrom(link)) {
-    ImportedSubscription(:final url) => _subscription(url),
-    ImportedConfigs(:final blob) => _server(blob),
-    ImportedRoutingProfile(:final json) => IncomingRoutingProfile(json),
-    ImportedEncrypted() => const IncomingRefused(IncomingRefusal.encrypted),
-    ImportedUnreadable() => const IncomingRefused(IncomingRefusal.unreadable),
-  };
+  return _incomingFromImported(importedLinkFrom(link));
+}
+
+IncomingLink _incomingFromImported(ImportedLink imported) => switch (imported) {
+  ImportedSubscription(:final url) => _subscription(url),
+  ImportedConfigs(:final blob) => _server(blob),
+  ImportedRoutingProfile(:final json) => IncomingRoutingProfile(json),
+  ImportedEncrypted() => const IncomingRefused(IncomingRefusal.encrypted),
+  ImportedUnreadable() => const IncomingRefused(IncomingRefusal.unreadable),
+};
+
+/// Reads text a QR code carried that is not a link in the app's own scheme, as
+/// the add stepper reads a paste: a server link, a subscription address or a
+/// config opens its confirmation the way an import arrives, and anything that
+/// reads as none of them is refused. A device link is never read here.
+Future<IncomingLink> readScannedImport(String raw) async {
+  if (raw.length > maximumIncomingLinkLength) {
+    return const IncomingRefused(IncomingRefusal.unreadable);
+  }
+  return await parseOnWorker(raw, scannedImportFrom) ??
+      const IncomingRefused(IncomingRefusal.unreadable);
+}
+
+IncomingLink scannedImportFrom(String raw) {
+  final text = raw.trim();
+  if (text.isEmpty || text.length > maximumIncomingLinkLength) {
+    return const IncomingRefused(IncomingRefusal.unreadable);
+  }
+  return _incomingFromImported(importedLinkFrom(text));
 }
 
 IncomingLink _subscription(String url) {

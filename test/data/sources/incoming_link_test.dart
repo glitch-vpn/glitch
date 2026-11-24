@@ -448,4 +448,36 @@ void main() {
       expect(fieldsOf(linkWithFingerprint(link, null)), isNot(contains('fp')));
     });
   });
+
+  group('text a QR code carried', () {
+    test('a server link opens its confirmation as an import does', () {
+      expect(
+        scannedImportFrom(
+          'vless://00000000-0000-4000-8000-000000000000@a.example.invalid:443#A',
+        ),
+        isA<IncomingServer>(),
+      );
+    });
+
+    test('a subscription address is a subscription', () {
+      expect(
+        scannedImportFrom('https://sub.example.invalid/token'),
+        isA<IncomingSubscription>(),
+      );
+    });
+
+    test('text that is none of these is refused', () {
+      expect(scannedImportFrom('hello'), isA<IncomingRefused>());
+      expect(scannedImportFrom('   '), isA<IncomingRefused>());
+    });
+
+    test('a link in the own scheme is not read as a device link', () {
+      expect(
+        scannedImportFrom(
+          'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
+        ),
+        isNot(isA<IncomingDeviceLink>()),
+      );
+    });
+  });
 }
