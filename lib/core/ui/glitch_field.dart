@@ -9,14 +9,12 @@ import 'package:flutter/services.dart';
 
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_colors.dart';
-import '../theme/glitch_metrics.dart';
-import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'config_editor/config_editor_body.dart';
+import 'glitch_field_box.dart';
 import 'glitch_hit_area.dart';
 import 'glitch_interaction.dart';
 import 'glyph_slot.dart';
-import 'keyboard_focus.dart';
 
 /// F2's five field types. `appInput`, `search` and `rename` are set in body;
 /// `code` and `config` in code, placeholder included.
@@ -243,7 +241,6 @@ class GlitchField extends StatefulWidget {
 
 class _GlitchFieldState extends State<GlitchField> {
   FocusNode? _ownFocus;
-  bool _hovered = false;
   bool _focused = false;
 
   /// Keeps the editor's element alive when the message line wraps or unwraps
@@ -315,19 +312,16 @@ class _GlitchFieldState extends State<GlitchField> {
 
   /// The tone owns the ring. A search takes the focus ring only; its fill
   /// carries hover (`SEARCH_LOOK`).
-  Color _ringColor(GlitchTokens tokens) {
+  Color _ringColor(GlitchTokens tokens, bool hovered) {
     final colors = tokens.colors;
     if (_isSearch) return _focused ? colors.fg : Colors.transparent;
-    final interactive =
-        _focused || (_hovered && widget.enabled)
-            ? colors.fg
-            : colors.strongMuted;
+    final interactive = _focused || hovered ? colors.fg : colors.strongMuted;
     return _tone.ringColor(colors) ?? interactive;
   }
 
-  Color _fillColor(GlitchColors colors) {
+  Color _fillColor(GlitchColors colors, bool hovered) {
     if (!_isSearch) return colors.bg;
-    return _hovered && widget.enabled ? colors.surface3 : colors.surface2;
+    return hovered ? colors.surface3 : colors.surface2;
   }
 
   @override
@@ -341,7 +335,6 @@ class _GlitchFieldState extends State<GlitchField> {
             ? tokens.typography.code
             : tokens.typography.body)
         .copyWith(color: colors.fg);
-    final radius = BorderRadius.circular(metrics.roundControl);
     final height =
         _isSearch
             ? (widget.compact ? metrics.searchCompact : metrics.search)
@@ -459,85 +452,42 @@ class _GlitchFieldState extends State<GlitchField> {
       _ => editor,
     };
 
-    final box = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: height),
-      child:
-          widget.configEditor
-              ? ConfigEditorBody(
-                controller: widget.controller,
-                editor: editor,
-                focusNode: _focus,
-                editable: widget.enabled && !widget.readOnly,
-                textStyle: textStyle,
-                padding: padding,
-              )
-              : Padding(
-                padding: padding,
-                child:
-                    multiline
-                        ? content
-                        : Align(
-                          alignment: Alignment.centerLeft,
-                          heightFactor: 1,
-                          child: content,
-                        ),
-              ),
-    );
-
-    final ringReach = GlitchFocusRing.reach(tokens.metrics);
-    final ringColor = _ringColor(tokens);
+    final Widget fieldBody =
+        widget.configEditor
+            ? ConfigEditorBody(
+              controller: widget.controller,
+              editor: editor,
+              focusNode: _focus,
+              editable: widget.enabled && !widget.readOnly,
+              textStyle: textStyle,
+              padding: padding,
+            )
+            : Padding(
+              padding: padding,
+              child:
+                  multiline
+                      ? content
+                      : Align(
+                        alignment: Alignment.centerLeft,
+                        heightFactor: 1,
+                        child: content,
+                      ),
+            );
 
     // Hover is read off a MouseRegion rather than an InkWell: the field has
     // no tap target of its own, the TextField owns the pointer, and hover moves
     // the ring, or a search's fill (`docs/code-style.md` §1.4).
     final field = TextFieldTapRegion(
       key: _boxKey,
-      child: GlitchKeyboardFocus(
-        builder:
-            (context, keyboardFocused) => MouseRegion(
-              onEnter: (_) => setState(() => _hovered = true),
-              onExit: (_) => setState(() => _hovered = false),
-              cursor:
-                  widget.enabled
-                      ? SystemMouseCursors.text
-                      : SystemMouseCursors.basic,
-              child: Opacity(
-                opacity: widget.enabled ? 1 : GlitchMetrics.disabledOpacity,
-                child: Stack(
-                  fit: StackFit.passthrough,
-                  clipBehavior: Clip.none,
-                  children: [
-                    AnimatedContainer(
-                      duration: GlitchMotion.stateDuration,
-                      curve: GlitchMotion.stateCurve,
-                      decoration: BoxDecoration(
-                        color: _fillColor(colors),
-                        borderRadius: radius,
-                      ),
-                      foregroundDecoration: BoxDecoration(
-                        borderRadius: radius,
-                        border: Border.all(color: ringColor, width: scale),
-                      ),
-                      child: box,
-                    ),
-                    Positioned(
-                      top: -ringReach,
-                      left: -ringReach,
-                      right: -ringReach,
-                      bottom: -ringReach,
-                      child: IgnorePointer(
-                        child: AnimatedOpacity(
-                          duration: GlitchMotion.stateDuration,
-                          curve: GlitchMotion.stateCurve,
-                          opacity: keyboardFocused && widget.enabled ? 1 : 0,
-                          child: GlitchFocusRing(radius: radius.topLeft.x),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      child: GlitchFieldBox(
+        minHeight: height,
+        enabled: widget.enabled,
+        look:
+            (hovered) => (
+              fill: _fillColor(colors, hovered),
+              ring: _ringColor(tokens, hovered),
             ),
+        child: fieldBody,
       ),
     );
 
