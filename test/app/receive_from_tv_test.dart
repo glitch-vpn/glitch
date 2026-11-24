@@ -332,9 +332,8 @@ void main() {
         await connect(tester);
         await letItArrive(tester);
 
-        // PENDING COPY (B-0473): an unreadable payload reads the expired-code
-        // hint until it has a string of its own.
-        expect(find.text(_labels.codeExpiredHint), findsOneWidget);
+        expect(find.text(_labels.unreadableData), findsOneWidget);
+        expect(find.text(_labels.pressNewCode), findsOneWidget);
         expect(find.text(_labels.connect), findsOneWidget);
       });
 
@@ -491,7 +490,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
 
-        expect(find.text(_labels.codeExpiredHint), findsOneWidget);
+        expect(find.text(_labels.connectionLost), findsOneWidget);
         expect(find.text(_labels.connect), findsOneWidget);
       });
     });

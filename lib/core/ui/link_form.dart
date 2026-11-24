@@ -247,18 +247,15 @@ class LinkForm extends StatelessWidget {
               ExpiredCodeFailure() => labels.codeExpiredHint,
               TvNotReachedFailure() => labels.tvNotReached,
               PayloadTooLargeFailure() => labels.tooLarge,
-              // PENDING COPY (B-0473): an unreadable payload and a cut link
-              // each get a string of their own once the person approves them;
-              // until then both read the expired-code hint.
-              UnreadablePayloadFailure() => labels.codeExpiredHint,
-              LinkCutFailure() => labels.codeExpiredHint,
+              UnreadablePayloadFailure() => labels.unreadableData,
+              LinkCutFailure() => labels.connectionLost,
             };
-    final networkNote = switch (failure) {
+    final secondLine = switch (failure) {
       TvNotReachedFailure() => labels.sameNetwork,
+      UnreadablePayloadFailure() => labels.pressNewCode,
       WrongCodeFailure() ||
       ExpiredCodeFailure() ||
       PayloadTooLargeFailure() ||
-      UnreadablePayloadFailure() ||
       LinkCutFailure() ||
       null => null,
     };
@@ -287,9 +284,9 @@ class LinkForm extends StatelessWidget {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => onConnect(),
         ),
-        if (networkNote != null)
+        if (secondLine != null)
           Text(
-            networkNote,
+            secondLine,
             style: tokens.typography.body.copyWith(
               color: tokens.colors.mutedFg,
             ),
