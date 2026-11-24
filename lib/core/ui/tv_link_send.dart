@@ -13,7 +13,7 @@ import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glitch_toggle.dart';
-import 'link_sender.dart';
+import 'sending_listener_opener.dart';
 import 'tv_link_screen.dart';
 import 'tv_remote_controls.dart';
 import 'tv_screen.dart';
@@ -123,7 +123,7 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final opener = ref.read(linkSenderOpenerProvider);
+    final opener = ref.read(sendingListenerOpenerProvider);
 
     return TvLinkScreen<LinkSent>(
       backLabel: widget.backLabel,

@@ -8,12 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
-import 'package:glitch_vpn/core/ui/link_sender.dart';
+import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
-import '../../../support/fake_link_sender.dart';
+import '../../../support/fake_sending_listener.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_settings_harness.dart';
@@ -26,13 +26,15 @@ final _t = AppLocale.en.translations;
 const _select = LogicalKeyboardKey.select;
 
 /// The run is stopped at once, which leaves the result with Send in focus.
-Future<FakeLinkSender> _openTv28(WidgetTester tester) async {
-  final sender = FakeLinkSender();
+Future<FakeSendingListener> _openTv28(WidgetTester tester) async {
+  final sender = FakeSendingListener();
   await pumpTvDiagnostics(
     tester,
     fakeRun:
         (provider) => sampleRun(count: provider.servers.length, checked: 3),
-    extraOverrides: [linkSenderOpenerProvider.overrideWithValue(sender.opener)],
+    extraOverrides: [
+      sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+    ],
   );
   await downTo(tester, _t.diagnostics.run);
   await pressKeys(tester, [_select, _select]);
@@ -40,7 +42,7 @@ Future<FakeLinkSender> _openTv28(WidgetTester tester) async {
   return sender;
 }
 
-Future<FakeLinkSender> _openTv29(WidgetTester tester) async {
+Future<FakeSendingListener> _openTv29(WidgetTester tester) async {
   final sender = await _openTv28(tester);
   await pressKeys(tester, [_select]);
   await pumpFrames(tester);

@@ -6,11 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/link_sender.dart';
+import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
-import '../support/fake_link_sender.dart';
+import '../support/fake_sending_listener.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_info_harness.dart';
@@ -22,18 +22,20 @@ import '../support/tv_settings_harness.dart';
 
 const _select = LogicalKeyboardKey.select;
 
-Future<FakeLinkSender> _openReport(
+Future<FakeSendingListener> _openReport(
   WidgetTester tester,
   ThemeVariant variant,
 ) async {
   // The listener has 1:42 left, as the pages draw it.
-  final sender = FakeLinkSender(remaining: const Duration(seconds: 102));
+  final sender = FakeSendingListener(remaining: const Duration(seconds: 102));
   await pumpTvDiagnostics(
     tester,
     variant: variant,
     fakeRun:
         (provider) => sampleRun(count: provider.servers.length, checked: 3),
-    extraOverrides: [linkSenderOpenerProvider.overrideWithValue(sender.opener)],
+    extraOverrides: [
+      sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+    ],
   );
   await downTo(tester, AppLocale.en.translations.diagnostics.run);
   await pressKeys(tester, [_select, _select]);
@@ -74,12 +76,12 @@ void main() {
   });
 
   _frames('tv33', 'the logs waiting', (tester, variant) async {
-    final sender = FakeLinkSender(remaining: const Duration(seconds: 118));
+    final sender = FakeSendingListener(remaining: const Duration(seconds: 118));
     await pumpTvInfo(
       tester,
       variant: variant,
       extraOverrides: [
-        linkSenderOpenerProvider.overrideWithValue(sender.opener),
+        sendingListenerOpenerProvider.overrideWithValue(sender.opener),
       ],
     );
     await pressKeys(tester, [

@@ -8,11 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
-import 'package:glitch_vpn/core/ui/link_sender.dart';
+import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
-import '../../../support/fake_link_sender.dart';
+import '../../../support/fake_sending_listener.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_info_harness.dart';
@@ -27,11 +27,13 @@ const _select = LogicalKeyboardKey.select;
 const _up = LogicalKeyboardKey.arrowUp;
 const _right = LogicalKeyboardKey.arrowRight;
 
-Future<FakeLinkSender> _openTv36Send(WidgetTester tester) async {
-  final sender = FakeLinkSender();
+Future<FakeSendingListener> _openTv36Send(WidgetTester tester) async {
+  final sender = FakeSendingListener();
   await pumpTvInspector(
     tester,
-    extraOverrides: [linkSenderOpenerProvider.overrideWithValue(sender.opener)],
+    extraOverrides: [
+      sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+    ],
   );
   await pressKeys(tester, [_up, _right, _select]);
   await pumpFrames(tester);

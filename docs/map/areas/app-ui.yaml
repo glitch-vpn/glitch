@@ -478,7 +478,7 @@ areas:
       - lib/core/ui/tv_lazy_list.dart
       - lib/core/ui/tv_more_below.dart
       - lib/core/ui/tv_running_text.dart
-      - lib/core/ui/link_sender*.dart
+      - lib/core/ui/sending_listener_opener*.dart
       - lib/core/ui/tv_link_screen.dart
       - lib/core/ui/tv_link_send.dart
       - lib/core/ui/tv_screen.dart
@@ -499,7 +499,7 @@ areas:
       - test/features/home/tv/**
       - test/features/settings/tv/**
       - lib/core/utils/isolated_name.dart
-      - test/support/fake_link_sender.dart
+      - test/support/fake_sending_listener.dart
       - test/support/fake_listening_link.dart
       - test/support/fake_remote_controls.dart
       - test/support/focused_menu_item.dart

@@ -68,6 +68,14 @@ abstract interface class ListeningLink<Outcome extends Object> {
 typedef ListeningLinkOpener<Outcome extends Object> =
     Future<Result<ListeningLink<Outcome>, LinkFailure>> Function();
 
+/// Opens the listener that hands one payload to a phone or computer which
+/// proved the code, asking the [LinkOutgoing] it is given only then. It is the
+/// seam a screen that sends takes, since a listener binds a socket.
+typedef SendingListenerOpener =
+    Future<Result<ListeningLink<LinkSent>, LinkFailure>> Function(
+      LinkOutgoing outgoing,
+    );
+
 /// The end of the link that waits: the TV. It listens on one address and a
 /// random port, takes connections one after another, and ends with one
 /// transfer, one failure of its own, or a close.

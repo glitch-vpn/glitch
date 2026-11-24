@@ -11,11 +11,11 @@ import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/core/ui/link_sender.dart';
+import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
-import '../../../support/fake_link_sender.dart';
+import '../../../support/fake_sending_listener.dart';
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
@@ -31,11 +31,15 @@ const _right = LogicalKeyboardKey.arrowRight;
 const _up = LogicalKeyboardKey.arrowUp;
 const _back = 'tv screen back';
 
-Future<(FakeLinkSender, FakeVpnService)> _openTv33(WidgetTester tester) async {
-  final sender = FakeLinkSender();
+Future<(FakeSendingListener, FakeVpnService)> _openTv33(
+  WidgetTester tester,
+) async {
+  final sender = FakeSendingListener();
   final vpn = await pumpTvInfo(
     tester,
-    extraOverrides: [linkSenderOpenerProvider.overrideWithValue(sender.opener)],
+    extraOverrides: [
+      sendingListenerOpenerProvider.overrideWithValue(sender.opener),
+    ],
   );
   vpn.emitLog(
     VpnLog(

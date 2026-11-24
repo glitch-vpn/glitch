@@ -5,7 +5,6 @@
 import 'dart:typed_data';
 
 import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/ui/link_sender.dart';
 import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
@@ -15,8 +14,8 @@ import 'fake_listening_link.dart';
 /// The listeners a sending screen opened, and the `outgoing` each was given,
 /// which a test asks as a peer that proved the code does. Nothing is asked
 /// until [peerAsks] says a peer did.
-class FakeLinkSender {
-  FakeLinkSender({this.remaining = const Duration(minutes: 2)});
+class FakeSendingListener {
+  FakeSendingListener({this.remaining = const Duration(minutes: 2)});
 
   final Duration remaining;
   final opened = <FakeListeningLink<LinkSent>>[];
@@ -26,7 +25,7 @@ class FakeLinkSender {
   var asked = 0;
   static const _codes = ['K7QM2X', 'P3R9TV'];
 
-  LinkSenderOpener get opener => (outgoing) async {
+  SendingListenerOpener get opener => (outgoing) async {
     final link = FakeListeningLink<LinkSent>(
       code: _codes[opened.length % _codes.length],
       direction: LinkDirection.fromListener,

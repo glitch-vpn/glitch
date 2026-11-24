@@ -101,7 +101,9 @@ void main() {
           await tester.enterText(find.byType(TextField).at(1), 'K7Q-M2X');
           await tester.pump();
           if (frame != _Frame.form) {
-            await tester.tap(find.text(AppLocale.en.translations.deviceLink.connect));
+            await tester.tap(
+              find.text(AppLocale.en.translations.deviceLink.connect),
+            );
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 400));
           }
