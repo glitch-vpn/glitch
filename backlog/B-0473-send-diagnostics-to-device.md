@@ -844,3 +844,16 @@ the wrong-direction line after a scan, and the camera's first permission prompt.
 - The person asked that the TV's instruction stop saying «on a computer», since a phone types the
   address and code too: asked as question 8 with the cut sending title (B-0552).
 
+## Decided, 2026-11-24, second round (the person)
+
+- **The TV's instruction and sending title say «another device»** (question 8): «In Glitch VPN on the
+  other device, choose Send to TV and enter the address and code» (RU «В Glitch VPN на другом устройстве
+  выберите «Отправить на ТВ» и введите адрес и код»), the same with Receive from TV, and the sending
+  title «Send to another device» (RU «Отправить на другое устройство»), beside the receiving title
+  «Получить с другого устройства». The short title fits at 1280×720, which closes B-0552 without a
+  design round. TV18's row «Receive from phone or computer» stays.
+- **A TV that sends no name reads «TV»** (AM31, DM11, a313bb9e..63791b74), with its host under it once.
+- **The pages say «Same network on both devices»** everywhere.
+- **The wrong-direction line is redrawn** (AM30, DM10): the person wants a link button under the camera
+  that goes to the right screen, «Go to …» (RU «Перейти в …»), not only a line saying what to choose.
+
