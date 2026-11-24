@@ -611,3 +611,43 @@ Done when:
 - `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; the
   style-reviewer run; a security-reviewer before it merges (input over the network).
 Base: oss at the commit that adds this card (the brief names it).
+
+## Card (code, part 3a-ii: the camera and a link from outside)
+Goal: On the phone, Send to TV and Receive from TV open on F20's camera, which reads the TV's QR, with
+«Enter address and code» under it for the fields (AM24, DM6). A `glitchvpn://link/…` link from outside
+(a phone's own camera, another app, a web page) opens Send to TV or Receive from TV by its direction, on
+any shell, with the address and the code filled; nothing connects until the person taps Connect. The
+client refuses this device's own addresses (B-0540). After a link from outside, «To <TV>» and «From
+<TV>» show the address beside the TV's name, never the name alone.
+Out of scope: the TV's screens; the protocol; the desktop's camera (it has none: a link from outside
+fills its fields); TV58's server share.
+Domains:
+- data: `link_client.dart` refuses an address that is one of this device's interfaces, as it refuses
+  loopback (B-0540).
+- app-ui: the camera step in `send_to_tv_step.dart` and `receive_from_tv_panel.dart`; the routing of
+  `IncomingDeviceLink` in `lib/app/os_link_listener.dart` (today an empty branch); the peer line with
+  the address.
+Contract: one mechanism. A scan and a link from outside both yield a `LinkInvitation`
+(`link_invitation.dart`, read by `readLinkInvitation`, and from outside as `IncomingDeviceLink` in
+`incoming_link.dart`), which fills the same `LinkFormController` (`link_form.dart`). The camera is F20's
+(`glitch_camera_view.dart`, the scanner behind Add configuration's QR, `camera_qr_scanner.dart`). A scan
+of the other direction's code reads `deviceLink.wrongDirection`.
+Design: AM24 (Send to TV, the camera and «Enter address and code»), DM6 (Receive from TV, the same),
+AM27 (after the camera, an expired code: `timer_off` in the camera's place, «Code expired», «Press New
+code on the TV», «Scan again»), AM28 (after the camera, TV not reached: `lan` and the same words). The
+address beside the name on AM25 and DM7 is not drawn: a designer draws it first.
+Copy: the camera's strings exist (`enterAddressAndCode`, `codeExpired`, `pressNewCode`, `scanAgain`,
+`tvNotReached`, `sameNetwork`, `wrongDirection`). The peer line with the address goes through the
+copywriter if the drawing needs a new string.
+Flows: on the phone with the stick:
+- scan TV19's QR in Send to TV, and TV29's in Receive from TV;
+- the phone's own camera on TV19's QR: record which cameras offer to open the link;
+- `am start -d glitchvpn://link/…` opens the right screen, filled, with nothing connected;
+- a stale code reads AM27; the other direction's code reads `wrongDirection`;
+- the phone's own LAN address in a link is refused.
+On Windows: a `glitchvpn://link/…` link opens the drawer filled.
+Done when: goldens of AM24, AM27, AM28 and DM6 in the four themes, read; widget tests of a scan, a link
+from outside per direction, the wrong direction and both failures after the camera; a test that the
+client refuses its own interface addresses; `flutter analyze` clean; the areas' tests pass; `--check`
+passes; a security-reviewer before it merges (a link from outside, an address rule).
+Base: oss at the commit this card lands on.
