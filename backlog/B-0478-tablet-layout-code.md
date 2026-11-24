@@ -22,3 +22,5 @@ losing the user's place. The goldens gain the tablet shell at a landscape size, 
 The layout shares its structure with the TV shell (B-0469), so it is built after the TV's Home.
 
 2026-11-23, the review of duplicated mechanisms: `isDesktop` is read as «not the phone» in about 20 features; the tablet splits it, so this card names the two questions it really asks (the layout's width, the pointer).
+
+2026-11-24, B-0559: the tablet's server and provider menus offer «Send to TV» (K36, B-0559's design): `providerMenu` and `serverMenu` take `onSendToTv`, and the tablet passes it as the phone does.
