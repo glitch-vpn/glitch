@@ -94,3 +94,21 @@ are identical before and after; the page probe is clean; the index finds the new
 
 Waiting on the person: whether the sample reads well, before the other files are cut.
 
+## Two equal aims, 2026-11-25 (the person)
+
+The cut serves a person and an agent equally. Cutting the source files serves both readers of the
+files; the rendered page needs its own cut for a person looking at the design, since today
+`Cross-platform app.dc.html` draws about 420 cards and frames on one canvas with no way to find one.
+- The page splits into one view per area: home and shell, add configuration, servers, settings, info
+  and the Inspector, diagnostics and the device link, notifications and the hotspot, the TV, the
+  tablet, and the K-cards.
+- A start view lists the areas, each with a line saying what is in it and its frames by id.
+- Every view has a side menu of its sections, a search by id and name (TV19, K34, «Send to TV»), and a
+  link to any frame by address (`…#TV19` opens on it).
+- Every frame carries its id and title, every section a heading with one line on what it holds.
+- The UI-kit page gets the same: a contents list of F1–F20 and the search.
+- Each view loads only its own folders, so it opens fast.
+
+Order: the start view, the navigation and the TV view first, as the sample the person looks at; the
+rest after their word.
+
