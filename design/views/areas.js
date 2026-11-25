@@ -74,7 +74,7 @@ window.DESIGN_AREAS = [
         'screens-add-config-more.jsx', 'system/tv-stage.jsx', 'data/tv-samples.js', 'cards/K32-tv-shell.jsx',
         'cards/K33-tv-home-shelf.jsx', 'cards/K33-tv-home-servers.jsx', 'cards/K33-tv-home-provider.jsx', 'cards/K33-tv-home.jsx',
         'cards/K34-tv-link.jsx', 'cards/K35-tv-settings.jsx', 'screens-tv-shell.jsx', 'screens-tv-select.jsx', 'screens-tv-add.jsx',
-        'screens-tv-settings.jsx',
+        'screens-tv-settings.jsx', 'data/inspector-samples.js', 'cards/K24-inspector-recording.jsx', 'screens/T-tv-inspector.jsx',
       ],
     },
   },
