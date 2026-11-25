@@ -890,7 +890,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final top = room + layout.offsetOfServer(serverId);
     final bottom = top + layout.rowExtent - TvLayout.rowGap * scale;
     final keepAbove = layout.headExtent + room;
-    final keepBelow = TvLayout.moreBelowFade * scale;
+    // The scroll view reaches the ring's room below the area's foot, where
+    // the fade ends.
+    final keepBelow = TvLayout.lazyClearBelow * scale;
     if (top - keepAbove < position.pixels) {
       _scrollTo(_listScroll, top - keepAbove);
     } else if (bottom + keepBelow >
@@ -1614,7 +1616,7 @@ class _ListArea extends ConsumerWidget {
             ),
           ],
         ),
-        const TvMoreBelow(),
+        TvMoreBelow(scroll: state._listScroll),
       ],
     );
   }

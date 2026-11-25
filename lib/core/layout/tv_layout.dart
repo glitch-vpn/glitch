@@ -81,6 +81,10 @@ abstract final class TvLayout {
   /// K33's `MoreBelow`: the fade along the bottom where a list goes on.
   static const moreBelowFade = 36.0;
 
+  /// The fade going out when the last row is in view, and coming back when
+  /// the list leaves its end (a scrim's, F14).
+  static const moreBelowFadeDuration = Duration(milliseconds: 150);
+
   /// What a row of a lazy list keeps clear of the viewport under it: the fade
   /// and the ring's room, since the scroll view reaches the ring's room below
   /// the fade's box. Scaled where it is used.

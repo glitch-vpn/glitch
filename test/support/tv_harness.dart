@@ -523,9 +523,33 @@ Future<void> chooseInMenu(WidgetTester tester, String label) async {
   await pressKeys(tester, [LogicalKeyboardKey.select]);
 }
 
-/// The element holding the D-pad ends above the fade a list goes on under.
+/// Whether the fade a list goes on under is showing: the list is short of its
+/// end.
+bool moreBelowShown(WidgetTester tester) => tester
+    .widgetList<AnimatedOpacity>(
+      find.descendant(
+        of: find.byType(TvMoreBelow),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    )
+    .any((opacity) => opacity.opacity > 0);
+
+/// The element holding the D-pad ends above the fade a list goes on under;
+/// a fade that has gone says the list is at its end.
 void expectFocusAboveFade(WidgetTester tester) {
-  final fade = tester.getRect(
+  if (!moreBelowShown(tester)) {
+    for (final fade in tester.widgetList<TvMoreBelow>(
+      find.byType(TvMoreBelow),
+    )) {
+      expect(
+        fade.scroll?.position.extentAfter,
+        lessThanOrEqualTo(0.5),
+        reason: 'a fade is hidden short of its list end',
+      );
+    }
+    return;
+  }
+  final fadeRect = tester.getRect(
     find
         .descendant(
           of: find.byType(TvMoreBelow),
@@ -535,6 +559,6 @@ void expectFocusAboveFade(WidgetTester tester) {
   );
   expect(
     FocusManager.instance.primaryFocus!.rect.bottom,
-    lessThanOrEqualTo(fade.top + 0.5),
+    lessThanOrEqualTo(fadeRect.top + 0.5),
   );
 }
