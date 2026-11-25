@@ -101,7 +101,7 @@ GlitchPanelContent sendToTvFromOptionsContent(
         ),
       ],
       footer: footer,
-    ).withInputHeld(flow.inputHeld);
+    ).withInputHeld(flow.inputHeld, onTransitionEnded: flow.endInputTransition);
   }
   return GlitchPanelContent(
     title: title,
@@ -110,5 +110,5 @@ GlitchPanelContent sendToTvFromOptionsContent(
     bodyKey: flow.phase,
     body: SendToTvBody(flow: flow),
     footer: footer,
-  ).withInputHeld(flow.inputHeld);
+  ).withInputHeld(flow.inputHeld, onTransitionEnded: flow.endInputTransition);
 }

@@ -13,10 +13,6 @@ abstract final class GlitchContainerMotion {
   /// stood there is not taken by what arrived.
   static const externalInputGuard = Duration(milliseconds: 500);
 
-  /// From the arrival of such a link: the longest transition, [sheetIn], and
-  /// the guard.
-  static Duration get externalInputHold => sheetIn + externalInputGuard;
-
   /// A step of a stepper: the body crossfades and the height follows.
   static const step = Duration(milliseconds: 200);
   static const drawer = Duration(milliseconds: 200);

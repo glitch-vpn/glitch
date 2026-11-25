@@ -136,7 +136,7 @@ class LinkFormController<Link extends ClosableLink> extends ChangeNotifier {
       address: invitation.address,
       port: invitation.port,
     ));
-    code.text = invitation.code;
+    code.text = displayLinkCode(invitation.code);
   }
 
   /// Opens the link from the typed address and code: null for a failure, which

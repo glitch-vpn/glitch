@@ -12,6 +12,7 @@ import '../layout/container_regions.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_body_swaps.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_dialog.dart';
 import 'glitch_drawer.dart';
@@ -34,6 +35,7 @@ class GlitchPanelContent {
     this.actions,
     this.scrollController,
     this.inputHeld = false,
+    this.onInputTransitionEnded,
   }) : slivers = null;
 
   /// A panel whose body builds lazily, such as a long list: [slivers] scroll
@@ -51,6 +53,7 @@ class GlitchPanelContent {
     this.actions,
     this.scrollController,
     this.inputHeld = false,
+    this.onInputTransitionEnded,
   }) : body = null;
 
   final String title;
@@ -86,10 +89,17 @@ class GlitchPanelContent {
   final Widget? actions;
 
   /// The panel takes no pointer or key input: what it shows arrived from
-  /// outside a moment ago (`GlitchContainerMotion.externalInputHold`).
+  /// outside a moment ago (`ExternalInputHold`).
   final bool inputHeld;
 
-  GlitchPanelContent withInputHeld(bool held) =>
+  /// Runs once the container's transition has ended while [inputHeld], or at
+  /// once when none is running, so the hold can count its guard from there.
+  final VoidCallback? onInputTransitionEnded;
+
+  GlitchPanelContent withInputHeld(
+    bool held, {
+    required VoidCallback onTransitionEnded,
+  }) =>
       body != null
           ? GlitchPanelContent(
             title: title,
@@ -104,6 +114,7 @@ class GlitchPanelContent {
             actions: actions,
             scrollController: scrollController,
             inputHeld: held,
+            onInputTransitionEnded: onTransitionEnded,
           )
           : GlitchPanelContent.slivers(
             title: title,
@@ -118,6 +129,7 @@ class GlitchPanelContent {
             actions: actions,
             scrollController: scrollController,
             inputHeld: held,
+            onInputTransitionEnded: onTransitionEnded,
           );
 }
 
@@ -329,9 +341,13 @@ class _PanelContentBuilder extends StatelessWidget {
   final Listenable? rebuildOn;
   final Widget Function(GlitchPanelContent content) panel;
 
-  Widget _held(GlitchPanelContent content) => IgnorePointer(
-    ignoring: content.inputHeld,
-    child: ExcludeFocus(excluding: content.inputHeld, child: panel(content)),
+  Widget _held(GlitchPanelContent content) => _InputTransitionWatch(
+    active: content.inputHeld,
+    onTransitionEnded: content.onInputTransitionEnded,
+    child: IgnorePointer(
+      ignoring: content.inputHeld,
+      child: ExcludeFocus(excluding: content.inputHeld, child: panel(content)),
+    ),
   );
 
   @override
@@ -850,4 +866,90 @@ class _DialogRoute extends _ContainerRoute<bool> {
       ),
     );
   }
+}
+
+/// Tells a held panel's owner when what moved has stopped: the route it is in
+/// and the body's own swap, whichever ends last. A panel that is not moving
+/// reports at once, at the end of the frame.
+class _InputTransitionWatch extends StatefulWidget {
+  const _InputTransitionWatch({
+    required this.active,
+    required this.onTransitionEnded,
+    required this.child,
+  });
+
+  final bool active;
+  final VoidCallback? onTransitionEnded;
+  final Widget child;
+
+  @override
+  State<_InputTransitionWatch> createState() => _InputTransitionWatchState();
+}
+
+class _InputTransitionWatchState extends State<_InputTransitionWatch> {
+  final _swaps = GlitchBodySwaps();
+  Animation<double>? _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _swaps.addListener(_checkAfterFrame);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(_InputTransitionWatch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _watch();
+  }
+
+  void _watch() {
+    if (!widget.active || widget.onTransitionEnded == null) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation != null &&
+        animation.status != AnimationStatus.completed &&
+        !identical(animation, _animation)) {
+      _animation?.removeStatusListener(_onStatus);
+      _animation = animation..addStatusListener(_onStatus);
+    }
+    _checkAfterFrame();
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _checkAfterFrame();
+  }
+
+  /// The body reports its swap while it builds, and a status arrives in the
+  /// middle of a frame, so the answer is read once the frame is done.
+  void _checkAfterFrame() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) _reportIfSettled();
+      })
+      ..scheduleFrame();
+  }
+
+  void _reportIfSettled() {
+    if (!widget.active) return;
+    final routeMoving =
+        ModalRoute.of(context)?.animation?.status.isAnimating ?? false;
+    if (routeMoving || _swaps.moving) return;
+    widget.onTransitionEnded?.call();
+  }
+
+  @override
+  void dispose() {
+    _animation?.removeStatusListener(_onStatus);
+    _swaps.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      GlitchBodySwapScope(swaps: _swaps, child: widget.child);
 }

@@ -20,10 +20,9 @@ Future<void> showQrScanner(BuildContext context, WidgetRef ref) async {
   final mode = context.shellMode;
   if (!mode.hasCamera) return;
 
-  final flow = QrScanFlow(
-    scanner: ref.read(qrScannerProvider),
-    host: ref.read(qrScanHostProvider),
-  );
+  final host = ref.read(qrScanHostProvider);
+  final flow = QrScanFlow(scanner: ref.read(qrScannerProvider), host: host);
+  host.topBarScan = flow;
   unawaited(flow.start());
 
   await showGlitchPanel<void>(
@@ -34,6 +33,9 @@ Future<void> showQrScanner(BuildContext context, WidgetRef ref) async {
     // A TV link still opening ends now, not when the sheet is gone: a link
     // landing while the sheet animates out must not open a screen.
     onClosed: flow.cancel,
-    onGone: flow.dispose,
+    onGone: () {
+      if (identical(host.topBarScan, flow)) host.topBarScan = null;
+      flow.dispose();
+    },
   );
 }

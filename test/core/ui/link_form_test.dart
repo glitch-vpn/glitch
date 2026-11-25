@@ -2,9 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/link_form.dart';
+import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -40,4 +43,25 @@ void main() {
       expect(controller.address.text, '192.168.1.22:38919');
     },
   );
+
+  test('a code filled from an invitation reads with its dash, as the TV '
+      'shows it', () {
+    final controller = LinkFormController(
+      open:
+          ({required address, required port, required code}) =>
+              throw UnimplementedError(),
+    );
+    addTearDown(controller.dispose);
+
+    controller.fill((
+      address: InternetAddress('192.168.1.22'),
+      port: 38919,
+      code: 'AGBYW6',
+      direction: LinkDirection.fromListener,
+    ));
+
+    expect(controller.address.text, '192.168.1.22:38919');
+    expect(controller.code.text, 'AGB-YW6');
+    expect(controller.canConnect, isTrue);
+  });
 }

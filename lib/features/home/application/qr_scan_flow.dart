@@ -33,6 +33,10 @@ class QrScanHost {
   /// A step that links to a TV for a code of [LinkDirection].
   DeviceLinkStep Function(LinkDirection direction)? newStep;
 
+  /// The top bar's «Scan QR code» sheet while it is open, so that a link from
+  /// outside can see a scan in progress there.
+  QrScanFlow? topBarScan;
+
   /// Shows [step], whose link is open, in the container of its direction,
   /// replacing the scanner.
   Future<void> Function(DeviceLinkStep step)? handOver;
@@ -154,6 +158,10 @@ class QrScanFlow extends ChangeNotifier {
     if (_connectingHost case final host?) return ScanConnecting(host);
     return ScanReading(notGlitchCode: _notGlitchCode);
   }
+
+  /// A TV's code was read and its link is opening. A scanner that was left no
+  /// longer is, though its sheet still shows the phase while it animates out.
+  bool get isConnecting => !_cancelled && phase is ScanConnecting;
 
   Future<void> start() => camera.start(_onScanned);
 

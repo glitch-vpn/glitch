@@ -68,11 +68,11 @@ Future<void> showReceiveFromTv(
     mode: mode,
     rebuildOn: receiving,
     builder:
-        (panelContext) => receiveFromTvContent(
-          panelContext,
-          receiving,
-          mode,
-        ).withInputHeld(receiving.inputHeld),
+        (panelContext) =>
+            receiveFromTvContent(panelContext, receiving, mode).withInputHeld(
+              receiving.inputHeld,
+              onTransitionEnded: receiving.endInputTransition,
+            ),
     onClosed: () {
       if (identical(open.flow, receiving)) open.flow = null;
       unawaited(receiving.leave());

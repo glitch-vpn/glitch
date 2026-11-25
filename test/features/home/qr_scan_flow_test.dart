@@ -421,24 +421,24 @@ void main() {
       expect(second.closed, isTrue);
     });
 
-    test('a scan landing over a Send to TV an outside link opened leaves it '
-        'as it is and ends its own step', () async {
+    test('a link from outside leaves a scan that is connecting, which then '
+        'hands its own link over', () async {
       final (:flow, :scanner) = addFlow();
       flow.openScanner();
       await _flush();
       scanner.scan(_toListener);
       await _flush();
+      expect(flow.scanConnecting, isTrue);
 
-      // The outside link takes the stepper before the scan's link opens.
       flow.openSendToTvFor(readLinkInvitation(_toListener)!);
-      final outside = flow.sendToTv!;
+      expect(flow.sendToTv, isNull);
 
       final link = FakeSendingLink();
       sending.pending.single.complete(Ok(link));
       await _flush();
 
-      expect(flow.sendToTv, same(outside));
-      expect(link.closed, isTrue);
+      expect(flow.sendToTv, isNotNull);
+      expect(link.closed, isFalse);
     });
 
     test('a connected step offered to a stepper that shows a Send to TV is '

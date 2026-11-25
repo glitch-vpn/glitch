@@ -229,22 +229,34 @@ class AddConfigFlow extends ChangeNotifier {
   /// Nothing stands that a link from outside must not interrupt. A Send to TV
   /// step that only shows its scanner over untouched fields holds nothing of
   /// the person's.
-  bool get _idle => _isIdle(sendToTvScanConnecting: false);
+  bool get _idle => !scanConnecting && _isIdle(sendToTvScanConnecting: false);
 
   /// [_idle], where [sendToTvScanConnecting] allows only a Send to TV step whose
   /// own scanner is opening a link: that link is the one being handed over.
   bool _isIdle({required bool sendToTvScanConnecting}) =>
-      _incoming == null &&
+      !isBusy &&
       (_sendToTv == null ||
           (_sendToTv!.scan != null &&
               (sendToTvScanConnecting
                   ? _sendToTv!.scanConnecting && _sendToTv!.form.isUntouched
-                  : _sendToTv!.isUntouched))) &&
-      !_submitting &&
-      !_storing &&
-      !_fetching &&
-      _failed == null &&
-      _added == null;
+                  : _sendToTv!.isUntouched)));
+
+  /// The stepper itself is at work or showing a result. Its Send to TV step is
+  /// not counted.
+  bool get isBusy =>
+      _incoming != null ||
+      _submitting ||
+      _storing ||
+      _fetching ||
+      _failed != null ||
+      _added != null;
+
+  bool get scanConnecting => scan?.isConnecting ?? false;
+
+  /// The person has work here that a panel replacing the stepper would drop or
+  /// ask about: the stepper is busy, asks before closing, or its scanner is
+  /// opening a link. A link from outside that would replace it is ignored.
+  bool get isInUse => isBusy || asksBeforeClosing || scanConnecting;
 
   /// Shows [link]'s confirmation in this stepper when it is idle: the field is
   /// left as it was, and the link can be opened again from where it came.
@@ -323,6 +335,11 @@ class AddConfigFlow extends ChangeNotifier {
   /// The stepper has just been opened or changed by a link from outside, and
   /// takes no input until it has settled.
   bool get inputHeld => _inputHold.held || (_sendToTv?.inputHeld ?? false);
+
+  void endInputTransition() {
+    _inputHold.transitionEnded();
+    _sendToTv?.endInputTransition();
+  }
 
   QrScanFlow? get scan => _scanSlot.scan;
 

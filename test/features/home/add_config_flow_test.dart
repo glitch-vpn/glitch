@@ -388,6 +388,37 @@ void main() {
       expect(fetching.step, isNot(AddConfigStep.linkConfirm));
     });
 
+    testWidgets('a stepper that is fetching or confirming is busy, an idle one '
+        'is not', (tester) async {
+      expect(flowFor(null).isBusy, isFalse);
+      expect(flowFor(incomingLinkFrom(subscriptionLink)).isBusy, isTrue);
+
+      final fetching = flowFor(
+        null,
+        fetch: () => Completer<Result<FirstFetch, RepositoryFailure>>().future,
+      );
+      fetching.input.text = 'https://a.example.invalid/sub';
+      await tester.pump();
+      unawaited(fetching.submit());
+      await tester.pump();
+
+      expect(fetching.isBusy, isTrue);
+    });
+
+    testWidgets('a stepper holding a pasted subscription is in use though it '
+        'is not busy, and an idle one is not', (tester) async {
+      final idle = flowFor(null);
+      expect(idle.isInUse, isFalse);
+
+      final pasted = flowFor(null);
+      pasted.input.text = 'https://sub.example.invalid/api/token123';
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(pasted.step, AddConfigStep.subscription);
+      expect(pasted.isBusy, isFalse);
+      expect(pasted.isInUse, isTrue);
+    });
+
     testWidgets('a routing link pasted goes to the routing import', (
       tester,
     ) async {

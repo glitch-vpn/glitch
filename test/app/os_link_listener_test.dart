@@ -123,10 +123,14 @@ Future<int> _subscriptionGroups(WidgetTester tester) async =>
       () => _db.select(_db.providers).get(),
     ))!.where((row) => row.kind == ProviderKind.subscription).length;
 
-/// A step opened or filled by a link takes no input until it has settled.
-Future<void> _pastGuard(WidgetTester tester) => tester.pump(
-  GlitchContainerMotion.externalInputHold + const Duration(milliseconds: 1),
-);
+/// A step opened or filled by a link takes no input until its transition has
+/// ended and the guard after it has run out.
+Future<void> _pastGuard(WidgetTester tester) async {
+  await tester.pump(GlitchContainerMotion.sheetIn);
+  await tester.pump(
+    GlitchContainerMotion.externalInputGuard + const Duration(milliseconds: 1),
+  );
+}
 
 String? _fieldText(WidgetTester tester) {
   final fields = find.byType(TextField);
@@ -579,7 +583,7 @@ void main() {
           await deliver(tester, toListener);
 
           expect(find.text(_labels.title), findsNothing);
-          expect(fields(tester), [address, 'K7QM2X']);
+          expect(fields(tester), [address, 'K7Q-M2X']);
           expect(find.text(_translations.deviceLink.sendToTv), findsWidgets);
           expect(scanner.startCount, 0);
           expect(sending.opened, isEmpty);
@@ -598,7 +602,7 @@ void main() {
 
           await deliver(tester, fromListener);
 
-          expect(fields(tester), [address, 'K7QM2X']);
+          expect(fields(tester), [address, 'K7Q-M2X']);
           expect(
             find.text(_translations.deviceLink.receiveFromTv),
             findsOneWidget,
@@ -640,7 +644,7 @@ void main() {
 
           await deliver(tester, toListener);
 
-          expect(fields(tester), [address, 'K7QM2X']);
+          expect(fields(tester), [address, 'K7Q-M2X']);
           expect(find.text(_labels.title), findsNothing);
           if (mode.hasCamera) {
             expect(scanner.startCount, 1);
@@ -657,7 +661,7 @@ void main() {
 
           await deliver(tester, fromListener);
 
-          expect(fields(tester), [address, 'K7QM2X']);
+          expect(fields(tester), [address, 'K7Q-M2X']);
           if (mode.hasCamera) {
             expect(scanner.startCount, 1);
             expect(scanner.stopCount, greaterThan(0));
@@ -782,7 +786,7 @@ void main() {
           await deliver(tester, toListener);
           await _pastGuard(tester);
 
-          expect(fields(tester), [address, 'K7QM2X']);
+          expect(fields(tester), [address, 'K7Q-M2X']);
           expect(
             find.text(_translations.deviceLink.receiveFromTv),
             findsNothing,
@@ -798,7 +802,7 @@ void main() {
           await deliver(tester, fromListener);
           await _pastGuard(tester);
 
-          expect(fields(tester), [address, 'K7QM2X']);
+          expect(fields(tester), [address, 'K7Q-M2X']);
           expect(
             find.text(_translations.deviceLink.receiveFromTv),
             findsOneWidget,
@@ -838,7 +842,7 @@ void main() {
 
             await deliver(tester, toListener);
 
-            expect(fields(tester), [address, 'K7QM2X']);
+            expect(fields(tester), [address, 'K7Q-M2X']);
             expect(find.text(_labels.title), findsNothing);
             expect(openStep(tester).flow, same(step));
             expect(step.presetChoice?.name, 'A');
@@ -981,7 +985,7 @@ void main() {
       );
       await pumpFrames(tester);
 
-      expect(fields(tester), [address, 'K7QM2X']);
+      expect(fields(tester), [address, 'K7Q-M2X']);
       expect(scanner.startCount, 0);
       expect(sending.opened, isEmpty);
 

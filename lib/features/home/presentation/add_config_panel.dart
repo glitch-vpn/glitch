@@ -195,7 +195,10 @@ Future<void> showAddConfigPanel(
           bodyKey: content.bodyKey,
           slivers: slivers,
           footer: footer,
-        ).withInputHeld(flow.inputHeld);
+        ).withInputHeld(
+          flow.inputHeld,
+          onTransitionEnded: flow.endInputTransition,
+        );
       }
       return GlitchPanelContent(
         title: content.title,
@@ -204,7 +207,10 @@ Future<void> showAddConfigPanel(
         bodyKey: content.bodyKey,
         body: content.body!,
         footer: footer,
-      ).withInputHeld(flow.inputHeld);
+      ).withInputHeld(
+        flow.inputHeld,
+        onTransitionEnded: flow.endInputTransition,
+      );
     },
   );
 }

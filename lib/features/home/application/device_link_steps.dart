@@ -64,14 +64,13 @@ mixin DeviceLinkInput on ChangeNotifier implements DeviceLinkStep {
 
   bool get inputHeld => _inputHold.held;
 
+  void endInputTransition() => _inputHold.transitionEnded();
+
   QrScanFlow? get scan => scanSlot.scan;
 
   /// The scanner has read a TV's code and is opening its link, which the step
   /// answers for until it settles.
-  bool get scanConnecting => switch (scan?.phase) {
-    ScanConnecting() => true,
-    ScanReading() || ScanFailed() || null => false,
-  };
+  bool get scanConnecting => scan?.isConnecting ?? false;
 
   bool get offersScan => scanSlot.isOffered && !form.connecting;
 
@@ -128,13 +127,15 @@ final class DeviceLinkOpensStep extends DeviceLinkRoute {
 }
 
 /// What a device link of [direction] does when it arrives over the [open]
-/// steps. An add stepper that is not idle takes no Send to TV step of its own,
-/// and says so itself.
+/// steps. An add stepper in use ([addStepperInUse]) counts as a touched step,
+/// since a panel opened over it would close the container it is in. It is not a
+/// [DeviceLinkStep] itself: its Send to TV step is.
 DeviceLinkRoute routeDeviceLink(
   LinkDirection direction,
-  Iterable<DeviceLinkStep> open,
-) {
-  if (holdsOffLinks(open)) return const DeviceLinkIgnored();
+  Iterable<DeviceLinkStep> open, {
+  required bool addStepperInUse,
+}) {
+  if (addStepperInUse || holdsOffLinks(open)) return const DeviceLinkIgnored();
   for (final step in open) {
     if (step.direction == direction) return DeviceLinkFillsStep(step);
   }

@@ -30,3 +30,24 @@ Related: B-0473
 ## How to see it
 
 The re-check's probes, `flow2_probe_test.dart` (scratchpad `probe`), with the add stepper fetching.
+
+## Done
+
+1. `routeDeviceLink` takes `addStepperInUse`, which the router reads from `AddConfigFlow.isInUse`: busy (`isBusy`:
+   confirming, submitting, fetching, storing, a failure or an added subscription), asking before closing (a pasted
+   subscription: its Discard dialog would rise over the link) or with its own scanner connecting (AM34). A link
+   over it is ignored, and so is a routing profile, whose drawer would close the stepper. The top bar's scanner
+   sheet is visible to the router as `QrScanHost.topBarScan`, and while it is connecting every link from outside
+   is ignored. One predicate, `QrScanFlow.isConnecting`, serves the stepper's scanner, the sheet and the steps'
+   `scanConnecting`. Tests: `test/features/home/device_link_route_test.dart`, `isBusy` and `isInUse` in
+   `add_config_flow_test.dart`, and `test/app/link_from_outside_hold_test.dart` (both directions over both
+   scanners, and over a pasted subscription).
+2. `ExternalInputHold` holds until the container reports its transition ended
+   (`GlitchPanelContent.onInputTransitionEnded`, fired when the route's animation and the sheet's body swap have both
+   ended: `GlitchBodySwaps`) and for `externalInputGuard` after that; `GlitchContainerMotion.externalInputHold` is
+   gone. Tests: `test/core/ui/external_input_hold_test.dart` brings the sheet in a second after the link;
+   `test/app/link_from_outside_hold_test.dart` taps every 20 ms over a step swapped into an open sheet, a Send to TV
+   filled 0 to 250 ms after it opened and a confirmation over a pasted link, and nothing passes before the step's
+   transition plus the guard.
+3. `LinkFormController.fill` writes the code with `displayLinkCode`. Test: `test/core/ui/link_form_test.dart`;
+   `os_link_listener_test.dart` expects `K7Q-M2X` after a fill.

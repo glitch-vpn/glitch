@@ -17,12 +17,14 @@ areas:
       - lib/app/route_observer.dart
       - lib/app/os_link_source.dart
       - test/app/os_link_listener_test.dart
+      - test/app/link_from_outside_hold_test.dart
       - test/support/fake_os_link_source.dart
+      - test/support/os_link_app.dart
       - test/app/move_offer_listener_test.dart
       - test/app/update_route_reset_listener_test.dart
       - test/app/system_bars_test.dart
     tests:
-      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
+      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
     checks: [AF-01/launch, AF-02/install]
     checklists: []
 
@@ -82,6 +84,7 @@ areas:
       - lib/core/ui/link_form.dart
       - test/core/ui/link_form_test.dart
       - test/features/home/send_to_tv_test.dart
+      - test/features/home/device_link_route_test.dart
       - test/features/home/send_to_tv_from_options_test.dart
       - test/golden/send_to_tv_golden_test.dart
       - test/golden/send_to_tv_phone_golden_test.dart
@@ -414,6 +417,7 @@ areas:
       - lib/core/ui/pushed_screen_presence.dart
       - lib/core/ui/keyboard_settle_guard.dart
       - lib/core/ui/external_input_hold.dart
+      - test/core/ui/external_input_hold_test.dart
       - lib/core/ui/surface_stroke.dart
       - lib/core/ui/inline_name_field.dart
       - lib/core/ui/retry_card.dart

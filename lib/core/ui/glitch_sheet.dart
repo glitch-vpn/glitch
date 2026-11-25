@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_body_swaps.dart';
 import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_panel_body_budget.dart';
@@ -405,6 +406,11 @@ class _FadingBodyState extends State<_FadingBody> {
               child: AnimatedSwitcher(
                 duration: fadeDuration,
                 switchInCurve: Curves.easeOut,
+                transitionBuilder:
+                    (child, animation) => GlitchBodySwapReporter(
+                      animation: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
                 layoutBuilder:
                     (current, previous) => Stack(
                       alignment: Alignment.topCenter,

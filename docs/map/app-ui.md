@@ -122,16 +122,23 @@ components and the containers, and this file does not repeat them.
   the steps open (`openAddConfigProvider`'s Send to TV step and `openReceiveFromTvProvider`'s flow; the latter
   is a holder like the former, hand-written):
   - any open step that is connecting (its scanner too, AM33), holds a link (choose, sending, receiving, an arrived report) or whose
-    fields were typed in or filled makes the link ignored, and every other link from outside with it (an
+    fields were typed in or filled makes the link ignored, and so does the top bar's «Scan QR code» sheet while it is
+    connecting (`QrScanHost.topBarScan`), and every other link from outside with it (an
     import, several servers, a routing profile: `openIncomingLink` asks before it dispatches, since their panels
     would close the step's container): nothing on screen changes and nothing open closes;
+    one scanner predicate serves them all, `QrScanFlow.isConnecting`;
   - otherwise an untouched step (its scanner or empty fields, no link) of the link's own direction takes it and
     closes its scanner;
   - otherwise the link opens its own step, and an untouched panel of the other direction gives way to it as any
-    panel does (`_pushPanel`); an add stepper that is not idle takes none, as with an import.
+    panel does (`_pushPanel`); an add stepper in use takes none, as with an import: `AddConfigFlow.isInUse` is
+    busy (confirming, submitting, fetching, storing, a failure or an added subscription), asks before closing (a
+    pasted subscription) or has its own scanner connecting (AM34), and a routing profile is ignored over one too,
+    since its drawer would close the stepper and raise its Discard dialog.
 - A step opened or filled from outside takes no pointer or key input until its transition has ended and
-  `GlitchContainerMotion.externalInputGuard` after it (`externalInputHold`, `ExternalInputHold`,
-  `GlitchPanelContent.inputHeld`): a tap meant for what stood there, Add, is not taken by what arrived, Connect. The
+  `GlitchContainerMotion.externalInputGuard` after it (`ExternalInputHold`, which the container's route releases
+  through `GlitchPanelContent.onInputTransitionEnded`, and `GlitchPanelContent.inputHeld`). The transition is the
+  route's and the body's own swap in a sheet (`GlitchBodySwaps`, reported by the body's switcher), whichever ends last;
+  a drawer swaps at once. A tap meant for what stood there, Add, is not taken by what arrived, Connect. The
   add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
   `showAddConfig`); each step holds for its own fill (`DeviceLinkInput`).
 - Send to TV from a config's own options (B-0559; SM23–SM26, SS16–SS18, SP13): an own server's menu reads Rename,

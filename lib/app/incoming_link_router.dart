@@ -14,6 +14,7 @@ import '../data/net/device_link/link_direction.dart';
 import '../data/net/device_link/link_invitation.dart';
 import '../data/sources/incoming_link.dart';
 import '../features/home/application/device_link_steps.dart';
+import '../features/home/application/qr_scan_flow.dart' show qrScanHostProvider;
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/settings/presentation/routing_import_panel.dart';
 import '../i18n/translations.g.dart';
@@ -31,8 +32,9 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// open stepper's field.
 ///
 /// A link from outside of any kind is ignored while an open device-link step
-/// is connecting, holds a link or has typed fields: opening its panel would
-/// close the container the step is in, and with it the person's link to a TV.
+/// is connecting, holds a link or has typed fields, and while the top bar's
+/// scanner is opening a TV's link: opening its panel would close the container
+/// the step is in, and with it the person's link to a TV.
 Future<void> openIncomingLink(
   BuildContext context,
   WidgetRef ref,
@@ -44,7 +46,7 @@ Future<void> openIncomingLink(
   final remote =
       context.shellMode.isTelevision ? const TvRemoteControls() : null;
   final fromScanner = connectNow != null;
-  if (!fromScanner && holdsOffLinks(_openSteps(ref))) return;
+  if (!fromScanner && _linksHeldOff(ref)) return;
 
   switch (incoming) {
     case final IncomingImport link:
@@ -58,6 +60,9 @@ Future<void> openIncomingLink(
         remote: remote,
       );
     case IncomingRoutingProfile(:final json):
+      // Its drawer takes the stepper's place, and closing a stepper in use asks
+      // first.
+      if (!fromScanner && _addStepperInUse(ref)) break;
       await openRoutingLink(context, ref, json);
     case IncomingDeviceLink(:final invitation):
       // The television is always the listener and has no Send to TV, so it
@@ -86,7 +91,11 @@ Future<void> _openDeviceLink(
   WidgetRef ref,
   LinkInvitation invitation,
 ) async {
-  final route = routeDeviceLink(invitation.direction, _openSteps(ref));
+  final route = routeDeviceLink(
+    invitation.direction,
+    _openSteps(ref),
+    addStepperInUse: _addStepperInUse(ref),
+  );
 
   switch (route) {
     case DeviceLinkIgnored():
@@ -101,6 +110,15 @@ Future<void> _openDeviceLink(
           await showReceiveFromTv(context, invitation: invitation);
       }
   }
+}
+
+bool _linksHeldOff(WidgetRef ref) =>
+    holdsOffLinks(_openSteps(ref)) ||
+    (ref.read(qrScanHostProvider).topBarScan?.isConnecting ?? false);
+
+bool _addStepperInUse(WidgetRef ref) {
+  final flow = ref.read(openAddConfigProvider).flow;
+  return flow != null && !flow.isDisposed && flow.isInUse;
 }
 
 /// The device-link steps on screen.
