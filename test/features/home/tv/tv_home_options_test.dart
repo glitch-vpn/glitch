@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -98,7 +99,7 @@ void main() {
       );
     });
 
-    // TV51: the menu's right edge on the row's buttons, above the row where
+    // TV51: the menu's right edge on the row's end, above the row where
     // under it the menu would cross the safe area's foot, under it otherwise.
     for (final (side, row) in [('above', 3), ('under', 1)]) {
       testWidgets('the menu stands at the row, $side it, the row raised '
@@ -109,16 +110,16 @@ void main() {
           (widget) => widget is TvServerRow && widget.server.id == row,
         );
         final rowRect = tester.getRect(rowFinder);
-        final buttons = tester.getRect(
-          find
-              .descendant(of: rowFinder, matching: find.byType(GlitchButton))
-              .last,
-        );
-
         await holdOk(tester);
 
         final panel = tester.getRect(find.byType(GlitchMenuPanel));
-        expect(panel.right, closeTo(buttons.right, 1));
+        expect(
+          panel.right,
+          closeTo(
+            rowRect.right - tester.element(rowFinder).tokens.metrics.spacingXs,
+            1,
+          ),
+        );
         if (side == 'above') {
           expect(panel.bottom, lessThanOrEqualTo(rowRect.top));
         } else {
@@ -127,6 +128,45 @@ void main() {
         expect(tester.widget<TvServerRow>(rowFinder).lifted, isTrue);
       });
     }
+
+    // TV51: the raised row is drawn with both buttons, so no row's ping slot
+    // shuts under the open menu, though the focus is outside the hub.
+    testWidgets('an open menu keeps the ping slot of every row', (
+      tester,
+    ) async {
+      await pumpTvOwnServers(tester, servers: tvOwnServersOfficeThird);
+      await focusOwnRow(tester, 1);
+      await settleTv(tester);
+      final rowFinder = find.byWidgetPredicate(
+        (widget) => widget is TvServerRow && widget.server.id == 1,
+      );
+      final starHeld = tester.getRect(
+        find
+            .descendant(of: rowFinder, matching: find.byType(GlitchButton))
+            .first,
+      );
+
+      await holdOk(tester);
+
+      for (final row in tester.widgetList<TvServerRow>(
+        find.byType(TvServerRow),
+      )) {
+        expect(row.listHeld, isTrue, reason: 'server ${row.server.id}');
+      }
+      expect(
+        tester
+            .getRect(
+              find
+                  .descendant(
+                    of: rowFinder,
+                    matching: find.byType(GlitchButton),
+                  )
+                  .first,
+            )
+            .left,
+        starHeld.left,
+      );
+    });
 
     testWidgets("nothing opens on a provider's server or on Auto", (
       tester,

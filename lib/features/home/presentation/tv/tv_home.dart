@@ -445,6 +445,18 @@ class _TvHomeState extends ConsumerState<TvHome> {
     return _openMenu?.spot == spot || _landing == spot;
   }
 
+  /// Whether the focus is on a server row or about to be: a row's options are
+  /// open, a dialog from it is up, or the focus waits to return to it. Every
+  /// row keeps both button slots meanwhile, since the focus is off the hub and
+  /// the raised row stays drawn with both buttons (TV51, TV52).
+  bool get _holdsServerRows {
+    if (_hub.current?.onServerRow ?? false) return true;
+    return [
+      _openMenu?.spot,
+      _landing,
+    ].any((spot) => spot != null && spot.zone == TvZone.server);
+  }
+
   /// The tile that stays raised with no ring: its options are open, or the
   /// focus is about to return to it.
   Object? get _liftedTileId {
@@ -1493,6 +1505,7 @@ class _ListArea extends ConsumerWidget {
             ? live.server.id
             : null;
     final folded = hub.current?.onServerRow ?? false;
+    final slotsHeld = state._holdsServerRows;
     final ownerOf = {
       for (final member in group?.members ?? const <GroupMember>[])
         member.server.id: member.owner,
@@ -1510,6 +1523,7 @@ class _ListArea extends ConsumerWidget {
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
       own: ownerOf[server.id]?.kind == ProviderKind.manual,
       lifted: state._liftsRow(server.id),
+      listHeld: slotsHeld,
       providerName:
           group != null && group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)

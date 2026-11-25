@@ -120,6 +120,7 @@ class TvListLayout {
   final double _headExtent;
 
   double get rowExtent => _rowExtent;
+
   double get headExtent => _headExtent;
 
   /// Whether a country has a head in the list: the codeless group has none.
@@ -170,10 +171,10 @@ class TvListLayout {
 }
 
 /// A server row of K33, a K11 row at the desktop's 48: the flag, the name over
-/// its protocol line (or its provider, in Favourites), the ping, and two ghost
-/// icon buttons, favourite and this server's own ping. A resting row keeps their
-/// slots empty and shows only a favourite's filled star; the row the D-pad is on
-/// shows both.
+/// its protocol line (or its provider, in Favourites), two ghost icon buttons,
+/// favourite and this server's own ping, and the ping at the row's end. A
+/// resting row keeps their slots empty and shows only a favourite's filled star;
+/// the row the D-pad is on shows both.
 ///
 /// A server of the user's own ([own]) also opens its options, Rename, Share and
 /// Delete, at the row on a long OK or the remote's Menu key: no ⋮ is drawn, and
@@ -189,6 +190,7 @@ class TvServerRow extends StatefulWidget {
     required this.pendingPing,
     required this.own,
     required this.lifted,
+    required this.listHeld,
     this.providerName,
     super.key,
   });
@@ -207,7 +209,9 @@ class TvServerRow extends StatefulWidget {
   /// This server's own ping is running.
   final bool pinging;
 
-  /// A run over its provider is open and this server has no number yet.
+  /// A run over its provider is open and this server has no number yet. The
+  /// row's own run shows its loader in the same place once the ping button's
+  /// slot is shut.
   final bool pendingPing;
 
   /// Under a group of several providers' servers the owner is the second line.
@@ -219,6 +223,11 @@ class TvServerRow extends StatefulWidget {
   /// The row's options are open, or it is the row the focus is about to return
   /// to: the row stays lifted, and the ring is elsewhere (TV51, TV52).
   final bool lifted;
+
+  /// The list holds the D-pad: every row keeps both button slots. Without it
+  /// the ping button's slot goes and the star's stays; the ping, at the row's
+  /// end, does not move.
+  final bool listHeld;
 
   @override
   State<TvServerRow> createState() => _TvServerRowState();
@@ -289,12 +298,12 @@ class _TvServerRowState extends State<TvServerRow> {
         server.favourite
             ? translations.accessibility.removeFavourite
             : translations.accessibility.addFavourite;
+    final reduced = MediaQuery.disableAnimationsOf(context);
 
     Widget buildRow(
       BuildContext context,
       KeyEventResult Function(KeyEvent event) onKeyEvent,
     ) => Row(
-      spacing: metrics.spacingSm,
       children: [
         Expanded(
           child: Focus(
@@ -321,66 +330,66 @@ class _TvServerRowState extends State<TvServerRow> {
                     ],
                   ),
                 ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: TvLayout.pingWidth * metrics.scale,
-                  ),
-                  child:
-                      widget.pendingPing
-                          ? Align(
-                            alignment: Alignment.centerRight,
-                            child: SizedBox(
-                              height: PingBadge.loaderHeight * metrics.scale,
-                              child: GlitchLoader(
-                                bars: 3,
-                                height: PingBadge.loaderHeight * metrics.scale,
-                              ),
-                            ),
-                          )
-                          : Align(
-                            alignment: Alignment.centerRight,
-                            child: PingBadge(milliseconds: server.lastPingMs),
-                          ),
-                ),
               ],
             ),
           ),
         ),
-        Row(
-          spacing: metrics.spacingXs,
-          children: [
-            _RowButton(
-              show: here || server.favourite,
-              child: TvKeyRelay(
-                onKeyEvent:
-                    (event) => widget.actions.onKeyEvent(starSpot, event),
-                child: GlitchButton.toggle(
-                  on: server.favourite,
-                  onIcon: tokens.icons.favourite,
-                  offIcon: tokens.icons.favouriteOutline,
-                  lit: here,
-                  semanticLabel: favouriteLabel,
-                  focusNode: widget.hub.node(starSpot),
-                  onPressed: () => widget.actions.onToggleFavourite(server),
-                ),
-              ),
+        SizedBox(width: metrics.spacingSm),
+        _RowButton(
+          show: here || server.favourite,
+          child: TvKeyRelay(
+            onKeyEvent: (event) => widget.actions.onKeyEvent(starSpot, event),
+            child: GlitchButton.toggle(
+              on: server.favourite,
+              onIcon: tokens.icons.favourite,
+              offIcon: tokens.icons.favouriteOutline,
+              lit: here,
+              semanticLabel: favouriteLabel,
+              focusNode: widget.hub.node(starSpot),
+              onPressed: () => widget.actions.onToggleFavourite(server),
             ),
-            _RowButton(
-              show: here || widget.pinging,
-              child: TvKeyRelay(
-                onKeyEvent:
-                    (event) => widget.actions.onKeyEvent(pingSpot, event),
-                child: GlitchButton.icon(
-                  icon: tokens.icons.measurePing,
-                  semanticLabel: translations.accessibility.pingServer,
-                  focusNode: widget.hub.node(pingSpot),
-                  loading: widget.pinging,
-                  onPressed: () => widget.actions.onPingServer(server),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
+        _PingButtonSlot(
+          open: widget.listHeld,
+          duration: reduced ? Duration.zero : TvLayout.foldDuration,
+          child: _RowButton(
+            show: here || widget.pinging,
+            child: TvKeyRelay(
+              onKeyEvent: (event) => widget.actions.onKeyEvent(pingSpot, event),
+              child: GlitchButton.icon(
+                icon: tokens.icons.measurePing,
+                semanticLabel: translations.accessibility.pingServer,
+                focusNode: widget.hub.node(pingSpot),
+                loading: widget.pinging,
+                onPressed: () => widget.actions.onPingServer(server),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: metrics.spacingSm),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: TvLayout.pingWidth * metrics.scale,
+          ),
+          child:
+              widget.pendingPing || (widget.pinging && !widget.listHeld)
+                  ? Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      height: PingBadge.loaderHeight * metrics.scale,
+                      child: GlitchLoader(
+                        bars: 3,
+                        height: PingBadge.loaderHeight * metrics.scale,
+                      ),
+                    ),
+                  )
+                  : Align(
+                    alignment: Alignment.centerRight,
+                    child: PingBadge(milliseconds: server.lastPingMs),
+                  ),
+        ),
+        SizedBox(width: metrics.spacingSm - metrics.spacingXs),
       ],
     );
 
@@ -392,6 +401,8 @@ class _TvServerRowState extends State<TvServerRow> {
         radius: TvLayout.rowRadius * metrics.scale,
         child: Container(
           height: metrics.listRowTall,
+          // The options' panel stands on the content's end, 8 from the row's:
+          // the ping keeps its 12 through the gap after it.
           padding: EdgeInsets.only(
             left: metrics.spacingSm,
             right: metrics.spacingXs,
@@ -449,10 +460,57 @@ class _RowButton extends StatelessWidget {
   }
 }
 
+/// The ping button's slot, which opens and shuts with the list's hold of the
+/// D-pad on the column's fold curve: the name gives up the width it takes, and
+/// the ping, at the row's end, stays where it is.
+///
+/// The button stays in the tree while the slot is shut, as [_RowButton] says;
+/// its ring is cut only while the slot is moving.
+class _PingButtonSlot extends StatelessWidget {
+  const _PingButtonSlot({
+    required this.open,
+    required this.duration,
+    required this.child,
+  });
+
+  final bool open;
+  final Duration duration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final full = metrics.spacingXs + metrics.iconButton;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: open ? 1 : 0),
+      duration: duration,
+      curve: TvLayout.foldCurve,
+      builder:
+          (context, openness, child) => SizedBox(
+            width: full * openness,
+            child: ClipRect(
+              clipBehavior: openness == 1 ? Clip.none : Clip.hardEdge,
+              child: OverflowBox(
+                alignment: Alignment.centerRight,
+                minWidth: 0,
+                maxWidth: full,
+                child: child,
+              ),
+            ),
+          ),
+      child: Padding(
+        padding: EdgeInsets.only(left: metrics.spacingXs),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// Auto of the open provider, as K11's: `vpn_lock` in the flag's slot, «Auto»
-/// over the strategy and the pool it runs across, and the ping; its button
-/// slots stay empty, since Auto is not a favourite. Pinned under the head
-/// across the whole width.
+/// over the strategy and the pool it runs across, and the ping; it has no
+/// button slots, since Auto is not a favourite, so its ping stands where the
+/// rows' pings do. Pinned under the head across the whole width.
 class TvAutoRow extends StatelessWidget {
   const TvAutoRow({
     required this.hub,
@@ -495,10 +553,7 @@ class TvAutoRow extends StatelessWidget {
       },
       child: Container(
         height: metrics.listRowTall,
-        padding: EdgeInsets.only(
-          left: metrics.spacingSm,
-          right: metrics.spacingXs,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
         decoration: BoxDecoration(
           color:
               selected
@@ -556,7 +611,6 @@ class TvAutoRow extends StatelessWidget {
                 child: PingBadge(milliseconds: pingMilliseconds),
               ),
             ),
-            SizedBox(width: 2 * metrics.iconButton + metrics.spacingXs),
           ],
         ),
       ),
@@ -604,7 +658,7 @@ class TvCountryColumn extends StatelessWidget {
 
     return AnimatedContainer(
       duration: reduced ? Duration.zero : TvLayout.foldDuration,
-      curve: Curves.easeOutCubic,
+      curve: TvLayout.foldCurve,
       width: width,
       child: TvFocusRoom(
         child: ClipRect(

@@ -144,5 +144,6 @@ abstract final class TvLayout {
 
   /// The countries column's fold: its width, and its names' opacity.
   static const foldDuration = Duration(milliseconds: 200);
+  static const foldCurve = Curves.easeOutCubic;
   static const foldFade = Duration(milliseconds: 100);
 }
