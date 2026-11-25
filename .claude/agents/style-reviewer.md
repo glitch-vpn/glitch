@@ -14,7 +14,7 @@ two widgets solve the same problem two ways and the app stops reading as one pro
 
 Read `docs/code-style.md` first. It is the standard; you enforce it and you do not invent
 alongside it. `docs/map/app-ui.md` (*Where code lives*, *Tokens, never literals*, *Icons*,
-*Widgets*) and the `glitch-design-system` skill are prerequisites for judging a UI diff — read
+*Widgets*) and the `glitch-design-system` skill (its core, and the `areas/` files the diff's screens touch) are prerequisites for judging a UI diff — read
 them too, but do not report their rules as yours: hardcoded colours, missing tokens and
 untranslated strings belong to the domain review, not to this one. Comments are yours, because
 the guide carries them as §6.

@@ -39,12 +39,31 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
    `design/cross-platform/flow-<id>.js`.
 4. **`design/README.md`** — the project overview, which states the one-system rules.
 
-`docs/map/design-index.md` lists where each card, frame, component and flow step is drawn; find a
-place there before searching the files. Read pages with Grep and targeted Read offsets. The pages
+`docs/map/design-index.md` lists where each card, frame, component and flow step is drawn; search it
+by the id (Grep for `**TV19**`, a component's name) and read only the lines found, never the whole
+file (240 KB), before searching the files. Read pages with Grep and targeted Read offsets. The pages
 are large, so search for anchors (`id: 'F2'`, `{ t: 'Состояния'`, `--accent-green`)
 rather than reading whole files.
 
 ## What the skill must contain
+
+The skill is split: a core, `SKILL.md`, and area files in `.claude/skills/glitch-design-system/areas/`.
+Agents load the core, then only the area files their task touches. Which source feeds which file:
+
+- `SKILL.md` (core): items 1-7 and 12 below, the Review rules, and a table naming each area file
+  with one line on when to read it. **Review rules stay verbatim in the core.** Target 15-20k tokens.
+- `areas/components.md`: the F1-F20 cards (item 8). `areas/containers-motion.md`: Containers and
+  Motion (items 9, 10).
+- `areas/k-cards.md`: the K-card index table, the frame-id scheme and the flow list (item 11).
+- Flow sections of the Cross-platform page, one file each: `add-config.md` (flow A), `servers.md`
+  (S), `info-inspector.md` (I), `diagnostics.md` (D), `settings.md` (N and K13-K21),
+  `notifications.md` (U, K30), `hotspot.md` (H, K37), `tv.md` (T, K32-K35), `tablet.md` (B, K36).
+- `areas/shell.md`: the K2 rail, K9 status and the phone home layout. `areas/device-link.md`: K38
+  and the Send to TV / Receive from TV steps of flows A and D.
+
+A rule that fits two areas goes in the one that owns the card, and the other file points to it. After
+a rebuild, check that every heading and frame id of the previous skill appears in the new set, and
+report the counts.
 
 Keep this structure and these headings. The skill is in **English**; translate the pages'
 Russian rule text faithfully, without paraphrasing it into new rules.

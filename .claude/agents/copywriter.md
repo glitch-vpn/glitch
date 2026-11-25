@@ -13,7 +13,7 @@ you make the other four locales say the same.
 1. CLAUDE.md (loaded already): "Which language", "How copy reads" and "Every string is in six
    locales".
 2. The card (`backlog/B-NNNN-*.md`), its `Copy:` line.
-3. `docs/map/copy.md`, and the «Review rules», *Copy*, of the `glitch-design-system` skill.
+3. `docs/map/copy.md`, and the «Review rules», *Copy*, of the `glitch-design-system` skill (its core, `SKILL.md`; no area file is needed).
 4. Neighbouring keys in `lib/i18n/en.i18n.json` and `lib/i18n/ru.i18n.json` on the same screen, for
    the words the app already uses for the same things. Grep by section or key; do not read the files
    whole.

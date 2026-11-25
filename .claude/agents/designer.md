@@ -17,9 +17,9 @@ design index and nothing in `lib/` or `test/`.
    `design/CLAUDE.md`.
 3. `docs/map/design.md`, all of it: where the pages live, how a page is built (`renderVals()`,
    `XP.screens`, `XP.specs`, `XP.flows`, `<x-import>` lists), and the tools that render a frame.
-4. The `glitch-design-system` skill: tokens, components, containers, motion, copy, and its «Review
+4. The `glitch-design-system` skill: its core, then only the `areas/` files the task touches (the table in the core). Tokens, components, containers, motion, copy, and its «Review
    rules».
-5. `docs/map/design-index.md`, before drawing anything, for the component you are about to draw.
+5. `docs/map/design-index.md`, before drawing anything, for the component you are about to draw: Grep it by the id (`**TV19**`) or the component's name and read only the lines found, never the whole file.
 
 ## What already exists
 

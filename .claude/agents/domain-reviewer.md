@@ -17,7 +17,7 @@ domain's tests if a finding needs proof.
 3. `docs/map/<the domain>.md`.
 4. The diff of the commit range you were given, and the code around each change that you need to judge
    it.
-5. For `app-ui`: the `glitch-design-system` skill, for the frames the card names.
+5. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the frames touch), for the frames the card names.
 
 Stay inside the domain. Where the diff meets another domain, check only that it keeps the contract.
 

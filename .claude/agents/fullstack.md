@@ -12,8 +12,8 @@ You build a small task in Glitch VPN across the one or two domains its card name
 1. CLAUDE.md and CLAUDE.local.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`).
 3. `docs/map/<domain>.md` for each domain the card names, and no other.
-4. For `app-ui`: the `glitch-design-system` skill, and the frames the card names;
-   `docs/map/design-index.md` gives each frame's and component's file and line.
+4. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the card's frames touch), and the frames the card names;
+   Grep `docs/map/design-index.md` by the id (`**TV19**`) or a component's name for its file and line, and read only the lines found, never the whole file.
 
 If the work turns out to reach a third domain, or to grow well past the card's size, stop and report
 it. The coordinator will split the task.

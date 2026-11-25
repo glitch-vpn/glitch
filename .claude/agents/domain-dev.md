@@ -15,9 +15,9 @@ contract.
 2. The card.
 3. `docs/map/<your domain>.md`: its map and its rules.
 4. The contract's files, where the card names them.
-5. For `app-ui`: the `glitch-design-system` skill, and the frames the card names, by their ids. The
+5. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the card's frames touch), and the frames the card names, by their ids. The
    card says which container a screen lives in; do not decide it yourself (`docs/map/design.md`,
-   *Reading the pages*). `docs/map/design-index.md` gives each frame's and component's file and line.
+   *Reading the pages*). Grep `docs/map/design-index.md` by the id (`**TV19**`) or a component's name for its file and line, and read only the lines found, never the whole file.
 
 Open another domain's files only to read the other side of the contract. Never change them. If the
 card cannot be done inside your domain, stop and say what the other domain must do. A change the
