@@ -44,6 +44,69 @@ class GlitchContainerBody extends StatelessWidget {
   }
 }
 
+/// Names [focusNode] as the node a container's [GlitchInitialFocus] focuses
+/// first, ahead of the first one in traversal order: a field that sits below a
+/// link in the layout and is still where the person starts.
+class GlitchInitialFocusTarget extends StatefulWidget {
+  const GlitchInitialFocusTarget({
+    required this.focusNode,
+    required this.child,
+    super.key,
+  });
+
+  final FocusNode focusNode;
+  final Widget child;
+
+  @override
+  State<GlitchInitialFocusTarget> createState() =>
+      _GlitchInitialFocusTargetState();
+}
+
+class _GlitchInitialFocusTargetState extends State<GlitchInitialFocusTarget> {
+  _InitialFocusScope? _scope;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scope?.unregister(widget.focusNode);
+    // A form may stand outside any container, where there is nothing to name.
+    _scope =
+        context.getInheritedWidgetOfExactType<_InitialFocusScope>()
+          ?..register(widget.focusNode);
+  }
+
+  @override
+  void didUpdateWidget(GlitchInitialFocusTarget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode == widget.focusNode) return;
+    _scope?.unregister(oldWidget.focusNode);
+    _scope?.register(widget.focusNode);
+  }
+
+  @override
+  void dispose() {
+    _scope?.unregister(widget.focusNode);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _InitialFocusScope extends InheritedWidget {
+  const _InitialFocusScope({
+    required this.register,
+    required this.unregister,
+    required super.child,
+  });
+
+  final ValueChanged<FocusNode> register;
+  final ValueChanged<FocusNode> unregister;
+
+  @override
+  bool updateShouldNotify(_InitialFocusScope oldWidget) => false;
+}
+
 class _BodyFocusNode extends InheritedWidget {
   const _BodyFocusNode({required this.node, required super.child});
 
@@ -160,8 +223,9 @@ class GlitchContainerHeader extends StatelessWidget {
   }
 }
 
-/// Puts focus inside a container once it is up: on the first thing the content
-/// offers in its traversal order, which is a field before a button, and on a
+/// Puts focus inside a container once it is up: on the node the content names
+/// with [GlitchInitialFocusTarget], else the first thing it offers in its
+/// traversal order, which is a field before a button, and on a
 /// node of its own where there is nothing to focus, so Esc still reaches the
 /// route. Content that asks for focus itself, with `autofocus`, keeps it.
 ///
@@ -205,6 +269,8 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
 
   /// The node this container last put the focus on, which a swap may move.
   FocusNode? _placed;
+
+  FocusNode? _target;
 
   /// A body was swapped in and the focus may still be with the one it replaced.
   bool _swapAwaitsFocus = false;
@@ -298,9 +364,13 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
       return;
     }
 
-    final first = FocusTraversalGroup.of(
-      context,
-    ).findFirstFocus(scope, ignoreCurrentFocus: true);
+    final target = _target;
+    final first =
+        target != null && target.canRequestFocus && target.context != null
+            ? target
+            : FocusTraversalGroup.of(
+              context,
+            ).findFirstFocus(scope, ignoreCurrentFocus: true);
     final inBody = !bodyOnly || (first?.ancestors.contains(_body) ?? false);
     _place(first == null || first == scope || !inBody ? _fallback : first);
   }
@@ -318,8 +388,14 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
   }
 
   @override
-  Widget build(BuildContext context) => _BodyFocusNode(
-    node: _body,
-    child: Focus(focusNode: _fallback, child: widget.child),
+  Widget build(BuildContext context) => _InitialFocusScope(
+    register: (node) => _target = node,
+    unregister: (node) {
+      if (_target == node) _target = null;
+    },
+    child: _BodyFocusNode(
+      node: _body,
+      child: Focus(focusNode: _fallback, child: widget.child),
+    ),
   );
 }

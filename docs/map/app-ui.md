@@ -556,6 +556,7 @@ components and the containers, and this file does not repeat them.
   (an app's label) never reaches the panel.
 - Focus starts on the first field of the body, else its first button, then the footer, and the header's
   buttons last (`GlitchInitialFocus`); a dialog starts on Cancel. Content that asks for focus keeps it.
+  A body that wants another node first, as `LinkForm` does for Address, names it with `GlitchInitialFocusTarget`.
   A panel whose frames draw its search at rest — the server picker, K10 and K11 — sets
   `GlitchPanelContent.focusesField` false: focus rests on the container's own node and the search takes it
   only when tapped, so the keyboard stays down.

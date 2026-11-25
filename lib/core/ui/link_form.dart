@@ -15,6 +15,7 @@ import '../result.dart';
 import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
 import 'glitch_button.dart';
+import 'glitch_container_header.dart';
 import 'glitch_field.dart';
 
 enum LinkFormField { address, code }
@@ -259,16 +260,6 @@ class _LinkFormState extends State<LinkForm> {
   final _addressFocus = FocusNode();
 
   @override
-  void initState() {
-    super.initState();
-    // The form opens with the focus in Address, also when it replaces a body
-    // that held the focus until its fade ended.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _addressFocus.requestFocus();
-    });
-  }
-
-  @override
   void dispose() {
     _addressFocus.dispose();
     super.dispose();
@@ -329,17 +320,20 @@ class _LinkFormState extends State<LinkForm> {
               ),
           ],
         ),
-        _LabelledField(
-          label: labels.address,
-          controller: controller.address,
-          message: messageOn(LinkFormField.address),
-          enabled: !controller.connecting,
+        GlitchInitialFocusTarget(
           focusNode: _addressFocus,
-          // Android's date-time class is the number pad that also has the dot
-          // and the colon; `url` is the letter layout, and a decimal pad has
-          // no colon.
-          keyboardType: TextInputType.datetime,
-          textInputAction: TextInputAction.next,
+          child: _LabelledField(
+            label: labels.address,
+            controller: controller.address,
+            message: messageOn(LinkFormField.address),
+            enabled: !controller.connecting,
+            focusNode: _addressFocus,
+            // Android's date-time class is the number pad that also has the dot
+            // and the colon; `url` is the letter layout, and a decimal pad has
+            // no colon.
+            keyboardType: TextInputType.datetime,
+            textInputAction: TextInputAction.next,
+          ),
         ),
         _LabelledField(
           label: labels.code,

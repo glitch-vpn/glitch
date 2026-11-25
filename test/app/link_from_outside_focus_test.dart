@@ -131,20 +131,38 @@ void main() {
       expect(find.text(_labels.deviceLink.receiveFromTv), findsNothing);
     });
 
-    testWidgets('puts the focus in the swapped body and not on the footer\'s '
-        'Connect, so Enter connects nothing', (tester) async {
-      await app.pump(tester, ShellMode.desktopSimple);
-      await tester.tap(find.byIcon(GlitchIcons.add).first);
-      await pumpFrames(tester);
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      testWidgets('puts the focus in Address and not on the footer\'s Connect '
+          'or the scanner link, so Enter connects nothing: ${mode.name}', (
+        tester,
+      ) async {
+        await app.pump(tester, mode);
+        await tester.tap(find.byIcon(GlitchIcons.add).first);
+        await pumpFrames(tester);
 
-      app.source.controller.add(toListenerLink);
-      await pumpFrames(tester, frames: 40);
+        app.source.controller.add(toListenerLink);
+        await pumpFrames(tester, frames: 40);
 
-      final fieldHoldsFocus = tester
-          .stateList<EditableTextState>(find.byType(EditableText))
-          .any((state) => state.widget.focusNode.hasFocus);
-      expect(fieldHoldsFocus, isTrue);
-      expect(_focusIsOn(_labels.deviceLink.connect), isFalse);
-    });
+        final addressField = find.descendant(
+          of:
+              find
+                  .ancestor(
+                    of: find.text(_labels.deviceLink.address),
+                    matching: find.byType(Column),
+                  )
+                  .first,
+          matching: find.byType(EditableText),
+        );
+        expect(
+          tester
+              .state<EditableTextState>(addressField)
+              .widget
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+        expect(_focusIsOn(_labels.deviceLink.connect), isFalse);
+      });
+    }
   });
 }

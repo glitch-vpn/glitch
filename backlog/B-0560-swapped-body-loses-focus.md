@@ -39,6 +39,7 @@ container's own node. A container held by a link from outside cannot take focus 
 same way when the hold ends (`GlitchInputHeldScope`), and Esc closes a Receive from TV a link opened on the desktop.
 Tests: `test/app/link_from_outside_focus_test.dart`.
 
-`LinkForm`'s own post-frame request stays: the mechanism focuses the first thing in traversal order, which in
-that form is the Scan QR link, and Address is meant to hold the focus (removing the request failed four tests
-asserting it).
+A body names the node that starts its focus with `GlitchInitialFocusTarget`, and the container focuses it ahead of
+the first node in traversal order wherever it places initial focus: at open, after a swap and after a hold ends.
+`LinkForm` names Address, which sits below the Scan QR link, and no longer requests focus itself; a link from outside
+that fills the open stepper's Send to TV on the phone ends on Address (`link_from_outside_focus_test.dart`).
