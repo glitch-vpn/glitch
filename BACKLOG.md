@@ -76,11 +76,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0576](backlog/B-0576-tv-shelf-step-rebuilds-page.md) `app-ui` A step along the TV's shelf still rebuilds the whole Home page
 - [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for three TV behaviours the app now has
 - [B-0573](backlog/B-0573-tv-overlay-ring-frame-late.md) `app-ui` The TV's focus ring in the overlay shows a frame late
-- [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard
-- [B-0560](backlog/B-0560-swapped-body-loses-focus.md) `app-ui` A body swapped inside an open container gets no initial focus
 - [B-0557](backlog/B-0557-build-runner-stalls-in-main-checkout.md) `repo` build_runner stalls in the main checkout, and every doc passes it a flag it ignores
-- [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Three edges of a device link from outside: a busy add stepper, a slow sheet, the code's dash
-- [B-0554](backlog/B-0554-record-preview-ip-mark-gap.md) `app-ui` K31's preview draws the redaction mark `<ip>` with a gap
 - [B-0549](backlog/B-0549-locked-field-own-box.md) `app-ui` LockedField draws its own field box beside GlitchFieldBox
 - [B-0547](backlog/B-0547-invisible-characters-outside-cf.md) `data` `app-ui` Invisible characters outside Unicode's format category still reach the screen
 - [B-0544](backlog/B-0544-tv-settings-tests-walk-sections-by-arrows.md) `app-ui` `repo` TV settings tests reach a section by a fixed run of arrow presses
@@ -154,6 +150,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard
+- [B-0560](backlog/B-0560-swapped-body-loses-focus.md) `app-ui` A body swapped inside an open container gets no initial focus
+- [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Three edges of a device link from outside: a busy add stepper, a slow sheet, the code's dash
+- [B-0554](backlog/B-0554-record-preview-ip-mark-gap.md) `app-ui` K31's preview draws the redaction mark `<ip>` with a gap
 - [B-0571](backlog/B-0571-system-camera-opens-browser.md) `platform` The phone's own camera opens the TV's QR in the browser, not in the app
 - [B-0568](backlog/B-0568-tv-inspector-empty.md) `app-ui` The Routing Inspector shows nothing on the TV
 - [B-0575](backlog/B-0575-tv-idle-redraws.md) `app-ui` The TV redraws its whole page every frame while nobody presses anything
