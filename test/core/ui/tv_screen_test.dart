@@ -44,7 +44,7 @@ void main() {
     expect(focusedSpot(), 'content');
 
     await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
-    expect(focusedSpot(), 'tv screen back');
+    expect(focusedSpot(), tvScreenBackLabel);
 
     await pressKeys(tester, [_right]);
     expect(focusedSpot(), 'action one');
@@ -54,9 +54,9 @@ void main() {
     expect(focusedSpot(), 'action two', reason: 'the last stops the walk');
 
     await pressKeys(tester, [_left, _left]);
-    expect(focusedSpot(), 'tv screen back');
+    expect(focusedSpot(), tvScreenBackLabel);
     await pressKeys(tester, [_left]);
-    expect(focusedSpot(), 'tv screen back');
+    expect(focusedSpot(), tvScreenBackLabel);
 
     await pressKeys(tester, [_right, _down]);
     expect(focusedSpot(), 'content');

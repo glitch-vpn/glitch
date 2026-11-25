@@ -74,7 +74,7 @@ void main() {
         tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data,
         'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X',
       );
-      expect(focusedSpot(), 'tv screen back');
+      expect(focusedSpot(), tvScreenBackLabel);
       expect(sender.asked, 0);
     });
   });
@@ -117,7 +117,7 @@ void main() {
       );
       expect(find.text(_t.diagnostics.reportTitle), findsOneWidget);
       expect(sender.latest.closed, isTrue);
-      expect(focusedSpot(), 'tv screen back');
+      expect(focusedSpot(), tvScreenBackLabel);
 
       await pressKeys(tester, [_select]);
 

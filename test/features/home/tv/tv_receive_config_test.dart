@@ -74,7 +74,7 @@ void main() {
         'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
       );
       // Nothing but the way up takes the D-pad.
-      expect(focusedSpot(), 'tv screen back');
+      expect(focusedSpot(), tvScreenBackLabel);
     });
   });
 
@@ -488,7 +488,7 @@ void main() {
           isFalse,
         );
         // The way back holds the ring: nothing else on the screen can.
-        expect(focusedSpot(), 'tv screen back');
+        expect(focusedSpot(), tvScreenBackLabel);
       });
     });
 

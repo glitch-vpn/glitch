@@ -292,7 +292,7 @@ void main() {
       // band.
       await pressKeys(tester, [_up, _up]);
 
-      expect(focusedSpot(), 'tv screen back');
+      expect(focusedSpot(), tvScreenBackLabel);
 
       await pressKeys(tester, [_select]);
       await pumpFrames(tester, frames: 3);

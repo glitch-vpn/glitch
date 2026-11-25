@@ -135,7 +135,7 @@ void main() {
       await startRun(tester);
 
       await pressKeys(tester, [_left]);
-      expect(focusedSpot(), 'tv screen back');
+      expect(focusedSpot(), tvScreenBackLabel);
       await pressKeys(tester, [_select]);
       await settleTv(tester);
 

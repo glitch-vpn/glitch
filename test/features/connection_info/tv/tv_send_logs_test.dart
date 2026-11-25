@@ -36,7 +36,6 @@ final _t = AppLocale.en.translations;
 const _select = LogicalKeyboardKey.select;
 const _right = LogicalKeyboardKey.arrowRight;
 const _up = LogicalKeyboardKey.arrowUp;
-const _back = 'tv screen back';
 
 Future<(FakeSendingListener, FakeVpnService)> _openTv33(
   WidgetTester tester, {
@@ -229,7 +228,7 @@ void main() {
       );
       expect(find.byType(GlitchQrCode), findsNothing);
       expect(sender.latest.closed, isTrue);
-      expect(focusedSpot(), _back);
+      expect(focusedSpot(), tvScreenBackLabel);
 
       await pressKeys(tester, [_select]);
 

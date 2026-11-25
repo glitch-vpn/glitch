@@ -114,7 +114,7 @@ void main() {
       await sender.peerAsks('Pixel 8');
       sender.latest.peerArrives(null);
       await pumpFrames(tester);
-      expect(focusedSpot(), isNot('tv screen back'));
+      expect(focusedSpot(), isNot(tvScreenBackLabel));
       await pressKeys(tester, [_select]);
       expect(
         tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value,
@@ -152,7 +152,7 @@ void main() {
                 .isNotEmpty;
         expect(dimmed(), isFalse);
         final ringBefore = focusedSpot();
-        expect(ringBefore, isNot('tv screen back'));
+        expect(ringBefore, isNot(tvScreenBackLabel));
         bool read() => semanticsRead(tester, _t.shareSheet.hideAppNames);
         expect(read(), isTrue);
 
@@ -160,7 +160,7 @@ void main() {
         await pumpFrames(tester);
 
         expect(dimmed(), isTrue);
-        expect(focusedSpot(), 'tv screen back');
+        expect(focusedSpot(), tvScreenBackLabel);
         expect(read(), isFalse);
         await tester.tap(toggle, warnIfMissed: false);
         await pumpFrames(tester);

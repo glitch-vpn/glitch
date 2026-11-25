@@ -28,7 +28,6 @@ const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
 const _tabs = 'Routing Inspector';
-const _backButton = 'tv screen back';
 const _inspectorRow = 'tv info inspector';
 const _pill = 'pill ShellDestination.info';
 
@@ -91,7 +90,7 @@ void main() {
       await pumpTvInspector(tester);
 
       await pressKeys(tester, [_up]);
-      expect(focusedSpot(), _backButton);
+      expect(focusedSpot(), tvScreenBackLabel);
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _tabs);
     });

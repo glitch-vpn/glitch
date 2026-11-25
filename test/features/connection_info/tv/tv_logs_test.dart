@@ -32,7 +32,6 @@ const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
 const _level = 'Log level';
-const _backButton = 'tv screen back';
 const _logsRow = 'tv info logs';
 const _pill = 'pill ShellDestination.info';
 
@@ -116,7 +115,7 @@ void main() {
       await _openLogs(tester);
 
       await pressKeys(tester, [_up]);
-      expect(focusedSpot(), _backButton);
+      expect(focusedSpot(), tvScreenBackLabel);
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _level);
     });

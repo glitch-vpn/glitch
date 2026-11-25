@@ -17,6 +17,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fixtures.dart';
 import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
 
 // TV58: the code of an own server for a phone's camera, and its link whole, on
 // a screen under Home. Nothing to copy or send; the ring is on the way back.
@@ -129,7 +130,7 @@ void main() {
     expect(find.text(_labels.serverSelection.share), findsOneWidget);
     // The way back is the one button, and it holds the ring.
     expect(find.byType(GlitchButton), findsOneWidget);
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv screen back');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, tvScreenBackLabel);
   });
 
   testWidgets('a kind the reader refuses shows no code and no line under it', (
@@ -189,7 +190,7 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pump();
-      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv screen back');
+      expect(FocusManager.instance.primaryFocus?.debugLabel, tvScreenBackLabel);
     });
   });
 }
