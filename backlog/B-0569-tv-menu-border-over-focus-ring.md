@@ -17,3 +17,7 @@ The focused item's ring is drawn whole, above the menu's border.
 ## How to see it
 
 The stick: Home › long OK on a subscription › arrow through the items.
+
+## Done
+
+`75d810f6`: the panel's border was a foreground decoration over the ring; it now lies under it. Test: `glitch_options_menu_test.dart`, a pixel on the border. Goldens redrawn: `glitch_menu_states`, TV51, TV55.

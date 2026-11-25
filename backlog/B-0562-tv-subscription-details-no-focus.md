@@ -17,3 +17,7 @@ The details screen opens with the ring on its first focusable control (or its wa
 ## How to see it
 
 The stick: Add configuration › a subscription link › Add. The details screen that follows.
+
+## Done
+
+`92966b5b`: on a device the step drew a loader first, since the details arrive after it; Done took the focus under the loader, and the details then pushed it below the viewport with nothing scrolling it into view, so no ring was on screen. The focused stop is now brought into view when the details arrive (TV63's arrival hook, shared). The step also stands on the TV63 blocks, each a ringed stop, instead of the phone's body, whose segments draw no ring, and its title is K7's «Subscription added». Tests: `tv_add_config_test.dart`, details released after step 4 appears leave Done on screen with its ring, and the added step walked by the arrows.

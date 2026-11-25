@@ -17,3 +17,7 @@ The ring and the item's width move together, whatever the speed.
 ## How to see it
 
 The stick: a pill (for one Home's group switch), press left several times quickly.
+
+## Done
+
+`4fe9237f`: the ring was an overlay laid out a frame after the item, which changes width with the focus; the pill now draws the ring as part of the item. Test: `tv_navigation_pill_test.dart`, one frame after each move.

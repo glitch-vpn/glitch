@@ -17,3 +17,7 @@ The name under Connect scrolls the same way, through the same running-text widge
 ## How to see it
 
 The stick: choose a server with a long name, look under Connect.
+
+## Done
+
+`cc4d419f`: the name under Connect uses `TvRunningText`, running while the mascot has the focus. Test: `tv_home_running_name_test.dart`.
