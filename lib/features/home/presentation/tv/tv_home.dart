@@ -185,7 +185,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   /// The tile the shelf's row stands at while the focus is elsewhere.
   int _holdIndex = 0;
-  String? _countryInView;
+
+  /// The country the list shows. A notifier of its own, so a step across a
+  /// country's border turns the column's items and not the page.
+  final _countryInView = ValueNotifier<String?>(null);
+
+  /// What [_placeOf] said of the focus at the last rebuild.
+  Object? _focusPlace;
 
   /// The order each list was last drawn in at rest. While the focus is in a
   /// list its rows keep that order, whatever a ping that lands says: a row does
@@ -212,6 +218,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     _hub
       ..removeListener(_onFocusMoved)
       ..dispose();
+    _countryInView.dispose();
     _listScroll.dispose();
     _countryScroll.dispose();
     super.dispose();
@@ -692,7 +699,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   TvSpot? _rowInView() {
     final model = _model!;
-    final code = _countryInView;
+    final code = _countryInView.value;
     if (model.hasColumn && code != null) {
       final spot = _firstServerOf(code);
       if (spot != null) return spot;
@@ -743,7 +750,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final model = _model!;
     if (!model.hasColumn || !_hub.current!.inList) return;
     final codes = [for (final country in model.namedCountries) country.code];
-    final index = codes.indexOf(_countryInView ?? '');
+    final index = codes.indexOf(_countryInView.value ?? '');
     final next = (index + step).clamp(0, codes.length - 1);
     _go(TvSpot(TvZone.country, codes[next]));
   }
@@ -816,8 +823,30 @@ class _TvHomeState extends ConsumerState<TvHome> {
       _followFocus(spot);
       _folded = spot.inList;
     }
-    if (mounted) setState(() {});
+    // Rows and countries follow the focus themselves; the page rebuilds only
+    // when it changes place (`_placeOf`).
+    //
+    // A move from one node to another passes through no focus at all, so the
+    // page waits for it to land before it counts that as leaving.
+    if (spot == null) {
+      scheduleMicrotask(_syncFocusPlace);
+    } else {
+      _syncFocusPlace();
+    }
   }
+
+  void _syncFocusPlace() {
+    if (!mounted) return;
+    final place = _placeOf(_hub.current);
+    if (place != _focusPlace) setState(() => _focusPlace = place);
+  }
+
+  /// The part of Home the page itself draws that the focus is in.
+  Object? _placeOf(TvSpot? spot) => switch (spot?.zone) {
+    TvZone.server || TvZone.favourite || TvZone.serverPing => TvZone.server,
+    TvZone.country => TvZone.country,
+    _ => spot,
+  };
 
   /// What the page does as the focus arrives: a tile opens its servers, a
   /// country turns the list to it, a row names its country.
@@ -830,12 +859,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
         _settle?.cancel();
         _settle = Timer(TvLayout.shelfSettle, _settleList);
       case TvZone.country:
-        _countryInView = spot.key! as String;
-        _scrollListToCountry(_countryInView!);
-        _revealCountry(_countryInView!);
+        _countryInView.value = spot.key! as String;
+        _scrollListToCountry(_countryInView.value!);
+        _revealCountry(_countryInView.value!);
         _listedNow();
       case TvZone.server || TvZone.favourite || TvZone.serverPing:
-        _countryInView = model.layout?.countryOfServer(spot.key! as int);
+        _countryInView.value = model.layout?.countryOfServer(spot.key! as int);
         _revealServer(spot.key! as int);
         _listedNow();
       case TvZone.mascot ||
@@ -857,7 +886,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (!mounted) return;
     setState(() {
       _listedId = _openId;
-      _countryInView = null;
+      _countryInView.value = null;
       _failedUpdateId = _failedUpdateId == _openId ? _failedUpdateId : null;
     });
   }
@@ -960,7 +989,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvZone.server ||
           TvZone.favourite ||
           TvZone.serverPing:
-        _countryInView = null;
+        _countryInView.value = null;
         if (_listScroll.hasClients) _listScroll.jumpTo(0);
         _go(_shelf);
     }
@@ -1618,9 +1647,8 @@ class _ListArea extends ConsumerWidget {
                   if (model.hasColumn)
                     TvCountryColumn(
                       countries: model.countries,
-                      inView:
-                          state._countryInView ??
-                          model.namedCountries.firstOrNull?.code,
+                      inView: state._countryInView,
+                      firstCode: model.namedCountries.firstOrNull?.code,
                       folded: folded,
                       hub: hub,
                       onKeyEvent: state._onKeyEvent,

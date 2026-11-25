@@ -191,7 +191,13 @@ components and the containers, and this file does not repeat them.
   the focus, so `_go` first unfolds the shelf (folded into its strip while the focus is in the list) or
   scrolls the lazy list to the row (`TvListLayout` knows every offset). That is why a held arrow does not lose
   the focus on Home's list, which is not a `TvLazyWalk` list: the rows are of one height, the nodes belong to the
-  hub and not to the rows, and `tv_home_held_arrow_test.dart` holds it with key repeats faster than frames. Back is the root route's `PopScope`
+  hub and not to the rows, and `tv_home_held_arrow_test.dart` holds it with key repeats faster than frames. A
+  step among the rows and the countries rebuilds only the two rows it moves between and, across a country's border,
+  the two country items whose «in view» flips: each row listens to its three nodes and each item to its node and to
+  `_countryInView`, and `_onFocusMoved` rebuilds the page only when the focus changes place (`_placeOf`: the rows
+  count as one, the countries as one), so a step costs the same in a list of 300 servers as in one of 3
+  (`tv_home_rebuild_test.dart` counts the rebuilt `TvServerRow`s and `TvFocusFrame`s). A widget that reads the hub in
+  its own `build` is rebuilt by the page only on such a change: give it a listener on its own nodes, or it goes stale. Back is the root route's `PopScope`
   (the system's pop reaches it however the key arrives): list → shelf → mascot → the exit dialog, and the
   navigation is not a level of Home. Focus is never lost: `_keepFocus` returns it to the mascot, or to the
   empty state's button.

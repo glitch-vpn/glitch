@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/country_names.dart';
@@ -236,6 +237,31 @@ class TvServerRow extends StatefulWidget {
 }
 
 class _TvServerRowState extends State<TvServerRow> {
+  /// Not the hub: a step of the D-pad then notifies only the rows it moves
+  /// between. The row is keyed by its server and the hub is the page's, so
+  /// neither changes under it.
+  late final Listenable _focus = Listenable.merge([
+    widget.hub.node(TvSpot(TvZone.server, widget.server.id)),
+    widget.hub.node(TvSpot(TvZone.favourite, widget.server.id)),
+    widget.hub.node(TvSpot(TvZone.serverPing, widget.server.id)),
+  ]);
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_rebuild);
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final server = widget.server;
@@ -251,7 +277,7 @@ class _TvServerRowState extends State<TvServerRow> {
     final here =
         widget.lifted ||
         current != null && current.onServerRow && current.key == server.id;
-    final onRow = widget.hub.isCurrent(rowSpot);
+    final ringed = widget.hub.isCurrent(rowSpot);
 
     final rowFill =
         widget.selected
@@ -399,7 +425,7 @@ class _TvServerRowState extends State<TvServerRow> {
       container: true,
       selected: widget.selected,
       child: GlitchFocusRing.above(
-        visible: onRow,
+        visible: ringed,
         radius: TvLayout.rowRadius * metrics.scale,
         child: Container(
           height: metrics.listRowTall,
@@ -628,6 +654,7 @@ class TvCountryColumn extends StatelessWidget {
   const TvCountryColumn({
     required this.countries,
     required this.inView,
+    required this.firstCode,
     required this.folded,
     required this.hub,
     required this.onKeyEvent,
@@ -637,7 +664,11 @@ class TvCountryColumn extends StatelessWidget {
   });
 
   final List<TvCountry> countries;
-  final String? inView;
+
+  /// The country the list shows, or null while none is chosen, when
+  /// [firstCode] stands in.
+  final ValueListenable<String?> inView;
+  final String? firstCode;
   final bool folded;
   final TvFocusHub hub;
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
@@ -678,8 +709,10 @@ class TvCountryColumn extends StatelessWidget {
                   children: [
                     for (final country in named)
                       _CountryItem(
+                        key: ValueKey(country.code),
                         country: country,
-                        inView: inView == country.code,
+                        inView: inView,
+                        firstCode: firstCode,
                         folded: folded,
                         hub: hub,
                         onKeyEvent: onKeyEvent,
@@ -696,42 +729,82 @@ class TvCountryColumn extends StatelessWidget {
   }
 }
 
-class _CountryItem extends StatelessWidget {
+class _CountryItem extends StatefulWidget {
   const _CountryItem({
     required this.country,
     required this.inView,
+    required this.firstCode,
     required this.folded,
     required this.hub,
     required this.onKeyEvent,
     required this.onEnter,
+    super.key,
   });
 
   final TvCountry country;
-  final bool inView;
+  final ValueListenable<String?> inView;
+  final String? firstCode;
   final bool folded;
   final TvFocusHub hub;
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final ValueChanged<String> onEnter;
 
   @override
+  State<_CountryItem> createState() => _CountryItemState();
+}
+
+class _CountryItemState extends State<_CountryItem> {
+  // The item is keyed by its country and the hub and `inView` are the page's,
+  // so none of them changes under it.
+  late final _spot = TvSpot(TvZone.country, widget.country.code);
+  late final _node = widget.hub.node(_spot);
+  var _drawnInView = false;
+
+  bool get _inView =>
+      (widget.inView.value ?? widget.firstCode) == widget.country.code;
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_rebuild);
+    widget.inView.addListener(_onInViewChanged);
+  }
+
+  @override
+  void dispose() {
+    _node.removeListener(_rebuild);
+    widget.inView.removeListener(_onInViewChanged);
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
+
+  void _onInViewChanged() {
+    if (mounted && _inView != _drawnInView) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final country = widget.country;
+    final focused = widget.hub.isCurrent(_spot);
+    final inView = _drawnInView = _inView;
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final spot = TvSpot(TvZone.country, country.code);
-    final focused = hub.isCurrent(spot);
 
     return TvFocusFrame(
-      node: hub.node(spot),
+      node: _node,
       ringed: focused,
       radius: metrics.roundControl,
       onKeyEvent: (event) {
         if (isTvSelect(event)) {
-          onEnter(country.code);
+          widget.onEnter(country.code);
           return KeyEventResult.handled;
         }
-        return onKeyEvent(spot, event);
+        return widget.onKeyEvent(_spot, event);
       },
       child: Container(
         height: TvLayout.countryRow * metrics.scale,
@@ -752,7 +825,7 @@ class _CountryItem extends StatelessWidget {
             Expanded(
               child: AnimatedOpacity(
                 duration: reduced ? Duration.zero : TvLayout.foldFade,
-                opacity: folded ? 0 : 1,
+                opacity: widget.folded ? 0 : 1,
                 child: Text(
                   country.name,
                   maxLines: 1,
