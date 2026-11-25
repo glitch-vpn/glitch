@@ -143,9 +143,8 @@ class _Run extends StatefulWidget {
 class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
   double get _designOverflow => widget.overflow / widget.scale;
 
-  /// Holds the position within a cycle. It ticks only while the text slides:
-  /// the waits are timers, since a controller that sat still would still ask
-  /// for a frame, and a frame costs a stick's GPU a redraw of the whole page.
+  /// Ticks only while the text slides: a waiting controller would still ask
+  /// for frames, so the waits are timers.
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: TvRunningTextMotion.cycle(_designOverflow),

@@ -24,3 +24,17 @@ without a full-page repaint.
 
 A profile build on the stick, the VM timeline at idle (scripts in the B-0567 scratch folder), or
 Flutter's repaint rainbow in a debug build.
+
+## Done
+
+Two things ran at rest: the lead column's wordmark (its glitch ticker never stops) and a focused
+running name (`TvRunningText` asked for a frame through its 1 s and 1.5 s waits). On the stick, profile
+build, 7 s of timeline with the focus on the first tile: before, 60 BeginFrame/s, 23 raster draws/s at
+49.8 ms; after, 8.6 BeginFrame/s (frames only while the name slides), 3.7 raster draws/s at 50.6 ms, and
+none in the waits. A tile whose name fits, and every other position tried, schedules none. The wordmark
+now stands still on the TV (the design's only motion at rest is the focused mascot's frame cycle), and the
+running name waits on timers.
+
+Still 60 BeginFrame/s, 20 draws/s at 50 ms: the focused mascot's frame cycle (K32 wants it), which is
+the floor while the focus stands on the visor. A design question if that cost is too much.
+Pinned by `test/features/home/tv/tv_home_idle_test.dart` and `tv_running_text_test.dart`.
