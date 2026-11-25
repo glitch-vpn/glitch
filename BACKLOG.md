@@ -73,6 +73,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms
 - [B-0576](backlog/B-0576-tv-shelf-step-rebuilds-page.md) `app-ui` A step along the TV's shelf still rebuilds the whole Home page
 - [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for three TV behaviours the app now has
 - [B-0573](backlog/B-0573-tv-overlay-ring-frame-late.md) `app-ui` The TV's focus ring in the overlay shows a frame late

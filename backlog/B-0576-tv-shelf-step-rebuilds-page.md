@@ -4,7 +4,7 @@ Domain: app-ui
 Kind: defect
 Weight: cosmetic
 Found: 2026-11-25, the domain review of B-0567
-Related: B-0567, B-0575
+Related: B-0567, B-0575, B-0578
 
 ## What happens
 

@@ -4,7 +4,7 @@ Domain: app-ui
 Kind: defect
 Weight: gets in the way
 Found: 2026-11-25, profiling B-0567 on the Mi TV Stick (profile build)
-Related: B-0567
+Related: B-0567, B-0578
 
 ## What happens
 
@@ -35,6 +35,7 @@ none in the waits. A tile whose name fits, and every other position tried, sched
 now stands still on the TV (the design's only motion at rest is the focused mascot's frame cycle), and the
 running name waits on timers.
 
-Still 60 BeginFrame/s, 20 draws/s at 50 ms: the focused mascot's frame cycle (K32 wants it), which is
-the floor while the focus stands on the visor. A design question if that cost is too much.
+Still 60 BeginFrame/s, 20 draws/s at 50 ms while the focus stands on the visor: the focused mascot's
+frame cycle (K32 wants it) asks for every frame, and each costs a raster of the whole page, not of the
+cycle's layers (B-0578).
 Pinned by `test/features/home/tv/tv_home_idle_test.dart` and `tv_running_text_test.dart`.
