@@ -83,7 +83,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 900));
       expect(runShift(tester), 0);
 
-      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
       expect(runShift(tester), greaterThan(0));
     });
 
@@ -98,12 +100,19 @@ void main() {
       final end = tester.getSize(find.text(_long)).width - _width;
       final slide = TvRunningTextMotion.slideForward(end);
 
-      await tester.pump(TvRunningTextMotion.wait + slide);
+      // A wait is a timer, and the slide that follows starts on the next frame.
+      await tester.pump(TvRunningTextMotion.wait);
+      await tester.pump();
+      await tester.pump(slide);
+      await tester.pump(const Duration(milliseconds: 1));
       expect(runShift(tester), closeTo(end, 0.5));
 
       await tester.pump(TvRunningTextMotion.pauseAtEnd);
       expect(runShift(tester), closeTo(end, 0.5), reason: 'paused at the end');
 
+      // The pause is a timer too, and the return starts on the frame after it.
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       expect(
         runShift(tester),
@@ -115,8 +124,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(runShift(tester), 0);
 
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(TvRunningTextMotion.wait);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(runShift(tester), greaterThan(0), reason: 'a second run');
+    });
+
+    testWidgets('it asks for no frame while it waits', (tester) async {
+      await tester.pumpWidget(_names(names: [(_long, true)]));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
+      expect(SchedulerBinding.instance.transientCallbackCount, 0);
     });
 
     testWidgets('it stops, and holds no ticker, when the focus leaves', (
@@ -139,7 +158,9 @@ void main() {
     ) async {
       await tester.pumpWidget(_names(names: [(_long, true)], scale: 1.25));
       await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(TvRunningTextMotion.wait);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
 
       expect(runShift(tester), closeTo(30 * 1.25, 0.5));
     });

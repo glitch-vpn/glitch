@@ -31,12 +31,16 @@ class TvLeadHead extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(tokens.metrics.spacing2xs),
               // The same wordmark and seed as the top bar's, so the still
-              // frame of a golden is the one every shell draws.
+              // frame is the one every shell draws. It stands still: the
+              // focused mascot's frame cycle is the only motion at rest, and
+              // a running wordmark costs a full redraw of the page every frame
+              // on a stick's GPU.
               child: GlitchAnimator(
                 assetPath: GlitchTopBar.logoAsset,
                 height: GlitchTopBar.logoHeight * scale,
                 config: GlitchEffectConfig.logo,
                 seed: GlitchTopBar.logoSeed,
+                animate: false,
                 onDarkSurface: tokens.variant.isDark,
                 baseColor: tokens.colors.fg,
               ),

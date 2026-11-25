@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_motion.dart';
@@ -141,24 +143,66 @@ class _Run extends StatefulWidget {
 class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
   double get _designOverflow => widget.overflow / widget.scale;
 
+  /// Holds the position within a cycle. It ticks only while the text slides:
+  /// the waits are timers, since a controller that sat still would still ask
+  /// for a frame, and a frame costs a stick's GPU a redraw of the whole page.
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: TvRunningTextMotion.cycle(_designOverflow),
-  )..repeat();
+  );
+
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    _restart();
+  }
+
+  void _restart() {
+    _wait?.cancel();
+    _controller
+      ..stop()
+      ..value = 0;
+    _wait = Timer(TvRunningTextMotion.wait, _slideForward);
+  }
+
+  void _slideForward() {
+    final forward = TvRunningTextMotion.slideForward(_designOverflow);
+    final cycle = TvRunningTextMotion.cycle(_designOverflow);
+    _controller.value =
+        TvRunningTextMotion.wait.inMicroseconds / cycle.inMicroseconds;
+    _controller
+        .animateTo(
+          (TvRunningTextMotion.wait + forward).inMicroseconds /
+              cycle.inMicroseconds,
+        )
+        .then((_) {
+          _wait = Timer(TvRunningTextMotion.pauseAtEnd, _slideBack);
+        });
+  }
+
+  void _slideBack() {
+    final cycle = TvRunningTextMotion.cycle(_designOverflow);
+    _controller.value =
+        (cycle - TvRunningTextMotion.slideBack).inMicroseconds /
+        cycle.inMicroseconds;
+    _controller.animateTo(1).then((_) => _restart());
+  }
 
   @override
   void didUpdateWidget(_Run oldWidget) {
     super.didUpdateWidget(oldWidget);
     final cycle = TvRunningTextMotion.cycle(_designOverflow);
     if (cycle != _controller.duration) {
-      _controller
-        ..duration = cycle
-        ..repeat();
+      _controller.duration = cycle;
+      _restart();
     }
   }
 
   @override
   void dispose() {
+    _wait?.cancel();
     _controller.dispose();
     super.dispose();
   }
