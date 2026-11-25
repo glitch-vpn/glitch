@@ -75,8 +75,8 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
     return Material(
       color: colors.surface2,
       borderRadius: radius,
+      // The border lies under the focus ring, which reaches it on every shell.
       child: DecoratedBox(
-        position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(color: colors.border, width: scale),

@@ -16,6 +16,7 @@ import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../support/captured_pixels.dart';
 import '../../support/focused_menu_item.dart';
 import '../../support/pump_screen.dart';
 import '../../support/ring_clip.dart';
@@ -454,6 +455,30 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(ringedRows(tester), findsOneWidget);
+    });
+
+    // A golden at the menu's size cannot tell which of the two is on top where
+    // they meet, a single pixel.
+    testWidgets('lies whole over the panel border where they meet', (
+      tester,
+    ) async {
+      await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      final panel = panelRect(tester);
+      final ring = tester.getRect(find.byType(GlitchFocusRing));
+      expect(
+        ring.left,
+        lessThanOrEqualTo(panel.left + 1),
+        reason: 'the ring reaches the border',
+      );
+
+      final pixels = await captureScreenPixels(tester);
+      final colour = pixels.at(panel.left.round(), ring.center.dy.round());
+      expect(colour.toARGB32(), colors.focus.toARGB32());
     });
   });
 

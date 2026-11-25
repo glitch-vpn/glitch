@@ -5,7 +5,7 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
 /// What a [RenderRepaintBoundary] painted, read back pixel by pixel: for a test
@@ -32,8 +32,21 @@ class CapturedPixels {
 Future<CapturedPixels> capturePixels(
   WidgetTester tester,
   RenderRepaintBoundary boundary,
+) => _read(tester, boundary.toImage);
+
+/// What the whole screen painted, overlays included, which no boundary of the
+/// page's own contains.
+Future<CapturedPixels> captureScreenPixels(WidgetTester tester) {
+  final view = tester.binding.renderViews.first;
+  final layer = view.debugLayer! as OffsetLayer;
+  return _read(tester, () => layer.toImage(Offset.zero & view.size));
+}
+
+Future<CapturedPixels> _read(
+  WidgetTester tester,
+  Future<Image> Function() paint,
 ) async {
-  final image = await tester.runAsync(boundary.toImage);
+  final image = await tester.runAsync(paint);
   final rgba = await tester.runAsync(
     () => image!.toByteData(format: ImageByteFormat.rawRgba),
   );
