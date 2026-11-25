@@ -106,6 +106,33 @@ function SpecRules({ rules, columns = rules.length }) {
   );
 }
 
+// A card's rules are Markdown beside its file (`cards/<file>.rules.md`), read once as the page draws the card:
+// `## ` opens a column, `- ` an item, a line indented by two spaces goes on with the item, and any other line —
+// the `# ` title — is for the reader. A file the page cannot read shows as a column naming it.
+const RULES = {};
+
+function rulesFrom(file) {
+  if (!RULES[file]) {
+    const columns = [];
+    try {
+      const request = new XMLHttpRequest();
+      request.open('GET', './cross-platform/' + file, false);
+      request.overrideMimeType('text/plain; charset=utf-8');
+      request.send();
+      for (const line of request.responseText.replace(/\r\n/g, '\n').split('\n')) {
+        const column = columns[columns.length - 1];
+        if (line.startsWith('## ')) columns.push({ t: line.slice(3), items: [] });
+        else if (line.startsWith('- ') && column) column.items.push(line.slice(2));
+        else if (line.startsWith('  ') && column && column.items.length) column.items[column.items.length - 1] += ' ' + line.slice(2);
+      }
+    } catch (error) {
+      columns.length = 0;
+    }
+    RULES[file] = columns.length ? columns : [{ t: 'rules not read', items: [file] }];
+  }
+  return RULES[file];
+}
+
 function Missing({ what }) {
   return (
     <div style={{ padding: 16, font: "400 12px/1.4 'JetBrains Mono', monospace", color: 'var(--danger-fg)' }}>
@@ -144,6 +171,7 @@ Object.assign(window, {
   SpecGrid,
   Specimen,
   SpecRules,
+  rulesFrom,
   SPEC_HEAD,
   SPEC_ROW,
   SPEC_CAPTION,

@@ -31,7 +31,7 @@ rejected options are in K36's rules.
   (TB16). Rejected: stretching the phone to 800 (a toggler 700 from its label, the server button 768); the
   landscape layout in portrait (at 800 the lead and main leave the list under 300).
 - **K36 touch density:** the phone's tokens, not TV ×1.25 and not the desktop's: controls 40, icon-btn 32
-  with a 48 hit area, list rows 48 and 56 with two lines, 8 between rows. Home's parts are `kit-tv.jsx`'s with
+  with a 48 hit area, list rows 48 and 56 with two lines, 8 between rows. Home's parts are the K33 files' (`cards/K33-tv-home*.jsx`) with
   `density` = `touch` (`TvDensity`): the same code, other sizes and states. The target is 48 everywhere:
   where the visible is smaller (icon-btn 32, a country 48 on a 56 step) the neighbours' areas meet and do not
   overlap. There are no focus rings: a touch holds no focus. Where the TV has focus the tablet has a tap: a
