@@ -69,3 +69,5 @@ Routes, in the order they would be tried:
    shell.
 
 The measurement left a throwaway profile install, `io.github.glitchvpn` (no data), on the stick.
+
+The person, 2026-11-25: not now; the card waits in Later.

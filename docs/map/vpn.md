@@ -270,7 +270,9 @@ app-side.
 
 Not done by the plugin, by decision: any geo download, revalidation or trimming (that is
 `lib/data/geo/`); a channel reporting geo tags missing from a file (the app validates tags itself);
-more than one geo pair per connection; a live update of routing (a change applies on reconnect).
+more than one geo pair per connection; a live update of routing (a change applies on reconnect); the
+app's own features in the tunnel's notification, such as a line or an action for an Inspector
+recording: the notification carries the tunnel's state alone (the person, 2026-11-25).
 
 ### DNS, by engine
 
