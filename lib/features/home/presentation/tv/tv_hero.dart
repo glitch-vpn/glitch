@@ -14,6 +14,7 @@ import '../../../../core/ui/connection_status.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_running_text.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/live_session.dart';
 import '../../../../i18n/translations.g.dart';
@@ -27,6 +28,7 @@ import '../connect_press.dart';
 class TvHero extends ConsumerWidget {
   const TvHero({
     required this.mascotFocus,
+    required this.mascotFocused,
     required this.onChooseServer,
     required this.onAddConfig,
     required this.onKeyEvent,
@@ -37,6 +39,9 @@ class TvHero extends ConsumerWidget {
   });
 
   final FocusNode mascotFocus;
+
+  /// The D-pad is on the mascot, as the page's focus hub reads it.
+  final bool mascotFocused;
 
   /// A press with nothing selected: the choice is on the same page, so the
   /// page moves the focus to it.
@@ -91,7 +96,10 @@ class TvHero extends ConsumerWidget {
         if (!dimmed)
           SizedBox(
             width: TvLayout.leadWidth * scale,
-            child: _Status(collecting: collecting),
+            child: _Status(
+              collecting: collecting,
+              mascotFocused: mascotFocused,
+            ),
           ),
       ],
     );
@@ -99,9 +107,13 @@ class TvHero extends ConsumerWidget {
 }
 
 class _Status extends ConsumerWidget {
-  const _Status({required this.collecting});
+  const _Status({required this.collecting, required this.mascotFocused});
 
   final bool collecting;
+
+  /// The name under the mascot runs while the D-pad is on the mascot, as a
+  /// row's name runs while the D-pad is on the row.
+  final bool mascotFocused;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -198,10 +210,9 @@ class _Status extends ConsumerWidget {
               if (node?.balancer != true)
                 CountryFlag.card(countryCode: node?.countryCode),
               Flexible(
-                child: Text(
+                child: TvRunningText(
                   name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  running: mascotFocused,
                   style: tokens.typography.headline.copyWith(color: colors.fg),
                 ),
               ),

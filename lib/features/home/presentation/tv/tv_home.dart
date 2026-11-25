@@ -1213,6 +1213,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
                   child: Center(
                     child: TvHero(
                       mascotFocus: _hub.node(const TvSpot(TvZone.mascot)),
+                      mascotFocused: _hub.isCurrent(
+                        const TvSpot(TvZone.mascot),
+                      ),
                       dimmed: empty,
                       animateMascot: widget.animateMascot,
                       mascotSeed: widget.mascotSeed,

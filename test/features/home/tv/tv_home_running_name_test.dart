@@ -9,7 +9,9 @@ import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/tv_running_text.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_hero.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fixtures.dart';
@@ -82,6 +84,30 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(focusedSpot(), _at(TvZone.server, 33));
     expect(_isRunning(tester, name), isFalse);
+  });
+
+  testWidgets('the name under Connect runs while the D-pad is on the mascot', (
+    tester,
+  ) async {
+    await pumpTvHome(
+      tester,
+      groups: [...tvGroups().take(2), ownServersGroup(longName: _longServer)],
+      selection: const SelectedServer(32),
+    );
+    expect(focusedSpot(), _at(TvZone.mascot));
+    await tester.pump(const Duration(seconds: 2));
+
+    // The open tile's row carries the same name, so the hero's own is meant.
+    final name = find.descendant(
+      of: find.byType(TvHero),
+      matching: _text((text) => text == _longServer),
+    );
+    expect(_isRunning(tester, name), isTrue);
+
+    await pressKeys(tester, [_right]);
+    await tester.pump(const Duration(seconds: 2));
+    expect(focusedSpot(), isNot(_at(TvZone.mascot)));
+    expect(_isRunning(tester, name), isFalse, reason: 'the D-pad left');
   });
 
   testWidgets('an own name stops while its menu or dialog has the focus', (
