@@ -1984,4 +1984,7 @@ Object.assign(window, {
   TOAST_LINES,
   InboxCard,
   FOCUS_OUTLINE,
+  SEARCH_LOOK,
+  FIELD_TEXT,
+  MENU_ITEM_HEIGHT,
 });
