@@ -82,6 +82,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for three TV behaviours the app now has
+- [B-0573](backlog/B-0573-tv-overlay-ring-frame-late.md) `app-ui` The TV's focus ring in the overlay shows a frame late
 - [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard
 - [B-0560](backlog/B-0560-swapped-body-loses-focus.md) `app-ui` A body swapped inside an open container gets no initial focus
 - [B-0557](backlog/B-0557-build-runner-stalls-in-main-checkout.md) `repo` build_runner stalls in the main checkout, and every doc passes it a flag it ignores
