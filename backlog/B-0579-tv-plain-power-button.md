@@ -18,7 +18,11 @@ Try the concept other VPN apps use on the TV: a plain icon button with the power
 place of the animated mascot. The person, 2026-11-25: decide from the device's own resources and frame
 rate, not for every TV — a device that keeps up keeps the mascot.
 
-The lead column's wordmark already stands still on the TV (B-0575).
+The TV's wordmark goes with it. B-0575 stopped it on every TV; the person, 2026-11-25: that was a
+mistake, since its own drawing is not the cost (B-0578). It runs again on every TV until this card
+decides where it stands still (on the devices that get the power button). Not done yet: undo the
+wordmark's part of 975ade5e (`<LogoText still />` in K32, the `still` option in `kit-shell.jsx`), let
+`lib/app/shell/tv_lead_head.dart`'s `GlitchAnimator` run, and change `tv_home_idle_test.dart` to match.
 
 ## How to see it
 

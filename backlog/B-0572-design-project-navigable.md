@@ -112,3 +112,10 @@ files; the rendered page needs its own cut for a person looking at the design, s
 Order: the start view, the navigation and the TV view first, as the sample the person looks at; the
 rest after their word.
 
+## The sample merged and approved, 2026-11-25
+
+The start view (`design/index.html`), the side menu, the search, addresses by id and the TV's view
+merged at c199706b, and the TV view loads the Inspector's recording frames since 593a46e7. The person,
+having looked at it: «мне нравится навигация, режем так». Next: a view for each of the other nine
+areas, a few areas per designer run, with the remaining design files cut by the rule in
+`docs/map/design.md` as each area gets its view.
