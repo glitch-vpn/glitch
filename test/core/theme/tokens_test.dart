@@ -194,6 +194,22 @@ void main() {
     expect(scaled.typography.title.fontSize, 24);
   });
 
+  test('every code role draws without contextual alternates, which '
+      'gap a `>` that a `:` or `]` follows', () {
+    const typography = GlitchTypography();
+    final roles = [
+      typography.code,
+      typography.codeS,
+      typography.codeL,
+      typography.connectLabel,
+    ];
+
+    for (final role in roles) {
+      expect(role.fontFamily, 'JetBrains Mono');
+      expect(role.fontFeatures, contains(const FontFeature.disable('calt')));
+    }
+  });
+
   test('the connect label is JetBrains Mono 500 at 24, tracked -2 %', () {
     final label = const GlitchTypography(scale: 2).connectLabel;
 

@@ -93,12 +93,21 @@ class GlitchTypography {
   TextStyle _fira(double size, double line, FontWeight weight) =>
       _style(_firaFamily, size, line, weight, 0);
 
+  /// JetBrains Mono's contextual alternates shift a `>` that a `:` or `]`
+  /// follows, which opens a gap in a mark such as `<ip>` before a port, so
+  /// every code role draws without them.
   TextStyle _mono(
     double size,
     double line,
     FontWeight weight, {
     double tracking = 0,
-  }) => _style(_monoFamily, size, line, weight, tracking);
+  }) => _style(
+    _monoFamily,
+    size,
+    line,
+    weight,
+    tracking,
+  ).copyWith(fontFeatures: const [FontFeature.disable('calt')]);
 
   GlitchTypography lerpTo(GlitchTypography other, double t) =>
       GlitchTypography(scale: scale + (other.scale - scale) * t);

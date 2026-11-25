@@ -563,6 +563,8 @@ components and the containers, and this file does not repeat them.
   (`GlitchContainerBody`), never on the footer's actions: a key still held on Connect would press the Send that
   replaced it. Where the body has nothing to focus the focus stays on the container's own node. A container held by a
   link from outside cannot take focus, so it places it the same way when the hold ends (`GlitchInputHeldScope`).
+- Every code role of the type (`code`, `codeS`, `codeL`, `connectLabel`) draws with JetBrains Mono's contextual
+  alternates off (`calt`), which shift a `>` that a `:` or `]` follows and gap a mark such as `<ip>`.
 - The phone shell's floating bar is not built while the keyboard is up (`viewInsets.bottom > 0`): it would ride on
   the keyboard's edge over the field being typed into.
 - A sheet rises and falls with the keyboard, so `KeyboardSettleGuard` absorbs touches on it while the inset
