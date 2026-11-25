@@ -491,7 +491,7 @@ class _LinkLines extends StatelessWidget {
   }
 }
 
-/// What leaves the TV, as a card (kit-tv.jsx `TvPayload`).
+/// What leaves the TV, as a card (`cards/K34-tv-link.jsx` `TvPayload`).
 class _OutgoingItemCard extends StatelessWidget {
   const _OutgoingItemCard({required this.item});
 
@@ -787,7 +787,7 @@ class _ClosedCode extends StatefulWidget {
     required this.onNewCode,
   });
 
-  /// The card's height (kit-tv.jsx `TvLinkClosed`).
+  /// The card's height (`cards/K34-tv-link.jsx` `TvLinkClosed`).
   static const _height = 300.0;
 
   final IconData glyph;

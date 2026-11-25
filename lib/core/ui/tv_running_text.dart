@@ -12,9 +12,10 @@ import 'measure_line_width.dart';
 /// `measureLineWidth` rounds up, so less than a pixel is not a cut.
 const double _edgeTolerance = 1;
 
-/// The numbers of K32's «Длинное имя» (`design/cross-platform/kit-tv.jsx`,
-/// `TvMarquee`): the only copy in the code. Distances are design pixels, to be
-/// multiplied by `metrics.scale` where they are drawn.
+/// The numbers of K32's «Длинное имя» (`TvMarquee` in
+/// `design/cross-platform/cards/K32-tv-shell.jsx`): the only copy in the code.
+/// Distances are design pixels, to be multiplied by `metrics.scale` where they
+/// are drawn.
 abstract final class TvRunningTextMotion {
   /// The wait before a run, at the start and again after each return.
   static const Duration wait = Duration(seconds: 1);
