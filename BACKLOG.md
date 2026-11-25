@@ -7,8 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
-  - [B-0575](backlog/B-0575-tv-idle-redraws.md) `app-ui` The TV redraws its whole page every frame while nobody presses anything
-  - [B-0567](backlog/B-0567-tv-subscription-list-slow.md) `app-ui` Moving through a subscription of 18 servers on the TV is slow
   - [B-0568](backlog/B-0568-tv-inspector-empty.md) `app-ui` The Routing Inspector shows nothing on the TV
   - [B-0571](backlog/B-0571-system-camera-opens-browser.md) `platform` The phone's own camera opens the TV's QR in the browser, not in the app
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
@@ -157,6 +155,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0575](backlog/B-0575-tv-idle-redraws.md) `app-ui` The TV redraws its whole page every frame while nobody presses anything
+- [B-0567](backlog/B-0567-tv-subscription-list-slow.md) `app-ui` Moving through a subscription of 18 servers on the TV is slow
 - [B-0570](backlog/B-0570-tv-pill-focus-trail.md) `app-ui` Fast focus moves in the TV's pill leave a trail
 - [B-0569](backlog/B-0569-tv-menu-border-over-focus-ring.md) `app-ui` A subscription's options menu on the TV draws its border over the focus ring
 - [B-0566](backlog/B-0566-tv-home-server-name-no-marquee.md) `app-ui` A long server name under Connect on the TV does not scroll
