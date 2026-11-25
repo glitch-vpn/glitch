@@ -44,3 +44,30 @@ Proposal: rows follow the focus hub for their own spots (or a `ValueNotifier` of
 focus move rebuilds two rows rather than the list; and the list builds no row it does not show. The
 scripts are in the session scratchpad's `B-0567\` (`tl.dart`, `burst.sh`, `worst.py`, `selft.py`).
 
+## Done
+
+A focus step on Home no longer rebuilds the list. Each `TvServerRow` listens to its three focus nodes
+and each country item to its node and to the country in view (a notifier of its own), and
+`_onFocusMoved` rebuilds the page only when the focus changes place (`_placeOf`: the rows count as one
+place, the countries as one). `tv_home_rebuild_test.dart` counts the rebuilt elements of a step in a
+19-server, 6-country list: two `TvServerRow`s and no `TvCountryHead` inside a country, and across a border
+two rows and the two `TvFocusFrame`s of the country items whose «in view» flips. It also pins the rows
+built while walking the list (at most 6 of 19).
+
+Measured on the stick, 2026-11-25, profile build (android-arm, debug key, data kept), the same keys
+before and after, one `input keyevent` about every 2 s, the frame with the most UI time around each
+key (`an2.py` in the scratchpad's `B-0567\`). The numbers are lower than the table above: the keys
+stayed on rows, and the frame is read per key rather than over a burst.
+
+| | Favourites (12 keys) before / after | The subscription (16 keys) before / after |
+|---|---|---|
+| UI frame on a focus step, median / worst | 24.9 / 29.5 ms, 12.4 / 26.0 ms | 76.7 / 84.4 ms, 12.4 / 20.7 ms |
+| widget build in that frame, median / worst | 19.1 / 22.1 ms, 6.7 / 21.4 ms | 68.2 / 73.9 ms, 6.5 / 10.9 ms |
+| raster of that frame, median | 50.0 ms, 49.8 ms | 21.5 ms, 50.2 ms |
+
+The worst Favourites frame after is the step between Auto and the first row, a change of place that
+still rebuilds the page. Rows the screen does not show are not built in a test at 960x540: walking the
+list never holds more than 5 rows, so nothing changed there. The stick showed about 8 rows rebuilt
+per step before the fix, which the test did not reproduce; it is most likely rows built while the list
+scrolls (inferred).
+
