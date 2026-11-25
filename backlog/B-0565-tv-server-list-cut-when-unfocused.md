@@ -32,3 +32,7 @@ D-pad, Auto without a trailing slot, row padding 12; `TvMoreBelow` only short of
 ## Approved, 2026-11-24 (the person)
 
 TV73, TV74 and TV75 approved and merged (2b67f1d0..4b07ec7f). The code waits until after the pause.
+
+## Done
+
+`d8828a75`, with the tests in `test/features/home/tv/tv_server_list_edges_test.dart` and the goldens TV73, TV74 and TV75 (`test/golden/tv_home_golden_test.dart`) beside the redrawn Home goldens. Rows end in their ping; the ping button slot follows `TvServerRow.listHeld` on the countries column's fold curve, and stays open while a row's options, a dialog from it or the return of the focus hold the raised row; a row's own run shows its loader at the ping once the slot is shut.

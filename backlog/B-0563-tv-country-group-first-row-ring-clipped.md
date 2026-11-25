@@ -17,3 +17,7 @@ The ring is drawn whole on every row, the first of a group included.
 ## How to see it
 
 The stick: Home › a subscription with country groups › arrow down onto a group's first server.
+
+## Done
+
+`a98f3abd`, with the tests in `test/features/home/tv/tv_server_list_edges_test.dart` and the goldens TV73, TV74 and TV75 (`test/golden/tv_home_golden_test.dart`) beside the redrawn Home goldens. A server row draws its ring in the overlay (`GlitchFocusRing.above`), over the pinned head, so the head-to-row gap stays the pages' 8.

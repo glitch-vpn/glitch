@@ -175,8 +175,12 @@ components and the containers, and this file does not repeat them.
   (`TvFocusBox.clearBelow` keeps a reached row above `TvMoreBelow`). A list in a focus room has its fade inside
   `TvFocusRoom`, at the foot of the box that clips the content, through `TvFocusRoom.fading`, never beside it; a card that
   clips its own content carries the fade inside the card (the licence text's `TvMoreBelow` over `surface2`), and Home has one
-  fade over the page. `isDesktop` is true for it, so a container (a drawer, a dialog) takes the desktop's
-  form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
+  fade over the page. The fade stands only while its `scroll` is short of the end and fades out at the end (a list
+  that fits has none); a server row on Home ends in its ping, with the ★ and ping-button slots before it, and the
+  ping-button slot opens and shuts with the list's hold of the D-pad on the countries column's fold (`TvServerRow.listHeld`),
+  so the pings never move, and stays open while a row's options or a dialog from it are up; a server row draws its ring
+  with `GlitchFocusRing.above`, over a country's pinned head. `isDesktop` is true for it, so a container (a drawer, a
+  dialog) takes the desktop's form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
   pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
 - Its pages are `lib/app/shell/tv_shell.dart` (the title-safe area, 48 and 27) and, on Home,
   `lib/features/home/presentation/tv/`: `TvHome` holds the order of the D-pad and Back, `TvFocusHub` one

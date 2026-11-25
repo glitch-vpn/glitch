@@ -126,6 +126,57 @@ void main() {
     }
   });
 
+  // TV73: the D-pad went ← ← from Frankfurt 2 to the mascot: no row holds it,
+  // so the rows keep the star's slot alone and their pings stand at the list's
+  // right edge, under Auto's.
+  _frames('tv73', 'the list without the D-pad', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+    );
+    await pressKeys(tester, [_right, _down, _down, _left, _down, _right]);
+    await pressKeys(tester, [_down, _left, _left]);
+    await settleTv(tester);
+  });
+
+  // TV74: back in the list, ↓ ↓ from the mascot to the first row of the country
+  // in view: every row has opened its ping button's slot, the pings unmoved.
+  _frames('tv74', 'back in the list', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+    );
+    await pressKeys(tester, [_right, _down, _down, _left, _down, _right]);
+    await pressKeys(tester, [_down, _left, _left, _down, _down]);
+    await settleTv(tester);
+  });
+
+  // TV75: connected, the D-pad on the last server of Glitch VPN's long list: the
+  // list has scrolled to its end and the bottom fade has gone, the last row on
+  // the area's foot with its ring whole.
+  _frames('tv75', 'the last server', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 1,
+      groups: glitchWithServers(
+        12,
+        perCountry: 4,
+        countries: const ['nl', 'de', 'fi'],
+      ),
+    );
+    await pressKeys(tester, [_right, _down, _down]);
+    for (var step = 0; step < 11; step++) {
+      await pressKeys(tester, [_down]);
+    }
+    await settleTv(tester);
+  });
+
   // TV35: ten subscriptions, the D-pad far right on the last tile: the row has
   // slid under the focus and stopped at its end, a cut tile fades at the left.
   _frames('tv35', 'ten subscriptions, the last tile', (tester, variant) async {

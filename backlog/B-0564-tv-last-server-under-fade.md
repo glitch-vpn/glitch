@@ -32,3 +32,7 @@ D-pad, Auto without a trailing slot, row padding 12; `TvMoreBelow` only short of
 ## Approved, 2026-11-24 (the person)
 
 TV73, TV74 and TV75 approved and merged (2b67f1d0..4b07ec7f). The code waits until after the pause.
+
+## Done
+
+`fa2e2063`, `a98f3abd`, with the tests in `test/features/home/tv/tv_server_list_edges_test.dart` and the goldens TV73, TV74 and TV75 (`test/golden/tv_home_golden_test.dart`) beside the redrawn Home goldens. The fade is `TvMoreBelow(scroll:)`, out over 150 ms at the end; a focused row above the end keeps the fade's height over the area's foot, and the last row stands on the foot.
