@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/layout/tv_layout.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/keyboard_focus.dart';
 import '../../core/ui/selectable_button_semantics.dart';
 import '../../core/ui/tv_focus.dart';
 import '../../i18n/translations.g.dart';
@@ -105,48 +106,54 @@ class _Item extends StatelessWidget {
     return SelectableButtonSemantics(
       label: destination.label(context.t),
       selected: active,
-      child: TvFocusFrame(
-        node: node,
-        ringed: focused,
-        radius: TvLayout.pillItem / 2 * scale,
-        onKeyEvent: (event) {
+      // The ring is part of the item, not an overlay's: the item changes its
+      // width in the frame the focus moves, and a ring placed a frame later
+      // stays round the old size. The gap between items is wider than the
+      // ring's reach, so no neighbour covers it.
+      child: Focus(
+        focusNode: node,
+        onKeyEvent: (_, event) {
           if (isTvSelect(event)) {
             onSelected();
             return KeyEventResult.handled;
           }
           return onKeyEvent(event);
         },
-        child: Container(
-          height: TvLayout.pillItem * scale,
-          constraints: BoxConstraints(minWidth: TvLayout.pillItem * scale),
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-          decoration: BoxDecoration(
-            color:
-                active
-                    // F5 fills the active item in accent-blue-fg.
-                    ? colors.accentBlueFg
-                    : focused
-                    ? colors.surface2
-                    : null,
-            borderRadius: BorderRadius.circular(metrics.roundPill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: metrics.spacingXs,
-            children: [
-              GlyphSlot(
-                icon: destination.icon(tokens.icons),
-                size: TvLayout.pillIcon,
-                color: foreground,
-              ),
-              if (named)
-                Text(
-                  destination.label(context.t),
-                  maxLines: 1,
-                  style: tokens.typography.labelS.copyWith(color: foreground),
+        child: GlitchFocusRing.around(
+          visible: focused,
+          radius: TvLayout.pillItem / 2 * scale,
+          child: Container(
+            height: TvLayout.pillItem * scale,
+            constraints: BoxConstraints(minWidth: TvLayout.pillItem * scale),
+            padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+            decoration: BoxDecoration(
+              color:
+                  active
+                      // F5 fills the active item in accent-blue-fg.
+                      ? colors.accentBlueFg
+                      : focused
+                      ? colors.surface2
+                      : null,
+              borderRadius: BorderRadius.circular(metrics.roundPill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: metrics.spacingXs,
+              children: [
+                GlyphSlot(
+                  icon: destination.icon(tokens.icons),
+                  size: TvLayout.pillIcon,
+                  color: foreground,
                 ),
-            ],
+                if (named)
+                  Text(
+                    destination.label(context.t),
+                    maxLines: 1,
+                    style: tokens.typography.labelS.copyWith(color: foreground),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

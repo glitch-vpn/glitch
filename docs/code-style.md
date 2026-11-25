@@ -322,13 +322,13 @@ A control whose ring stands outside its box and whose next neighbour paints afte
 button in a list's row — would have the ring's far edge covered by that neighbour. It wraps
 itself in `GlitchFocusRing.above`, which draws the ring in the overlay, following the control and
 cut to the viewport of the scroll view the control is in. A control with room around it keeps
-`GlitchFocusRing.around`, except on the television, where `TvFocusFrame` always draws `above`; one a clip
+`GlitchFocusRing.around`, except on the television, where `TvFocusFrame` always draws `above` (an element whose size changes in the frame the focus moves, as the navigation pill's item does, draws `around`: the overlay's ring is laid out a frame later); one a clip
 cuts keeps the ring inside its edge.
 
 Where it lives: `GlitchFocusRing.above` in `keyboard_focus.dart`, used by the trigger in
-`glitch_options_menu.dart` and by `TvFocusFrame`, so every element the D-pad stands on is ringed
-the same way; `glitch_options_menu_test.dart` pins that the ring is out of the list and clipped to
-its viewport. The ring reads the control's laid-out size; the caller passes none.
+`glitch_options_menu.dart` and by `TvFocusFrame`, so an element the D-pad stands on is ringed the same
+way, the navigation pill's item aside, which draws its own `around`;
+`glitch_options_menu_test.dart` pins that the ring is out of the list and clipped to its viewport. The ring reads the control's laid-out size; the caller passes none.
 
 `GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
 above: a card whose header is the tap target but whose whole body lightens.
