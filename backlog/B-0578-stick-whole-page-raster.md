@@ -4,7 +4,7 @@ Domain: app-ui, platform
 Kind: defect
 Weight: gets in the way
 Found: 2026-11-25, the measurement of the focused mascot's frame cycle on the Mi TV Stick, oss at ee227359
-Related: B-0575, B-0576, B-0567, B-0536, B-0298, B-0469
+Related: B-0575, B-0576, B-0567, B-0536, B-0298, B-0469, B-0579
 
 ## What happens
 
