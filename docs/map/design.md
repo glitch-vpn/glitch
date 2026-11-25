@@ -82,6 +82,32 @@ digest, rather than the pages.
   each with its command line in `tool/design/README.md`.
 - A frame is reviewed as the skill's «Review rules», *Verification*, says.
 
+### How the design files are cut
+
+The Cross-platform design's files are cut so a person or an agent opens the one file a task touches and finds
+their way from there (the person, 2026-11-25).
+
+- **One file holds one thing with one name**: a K-card — its components and its specimens —, a flow's frames on
+  one platform, a flow's steps, or the UI-kit's replicas, which stay apart from the app's cards. The name says
+  which: `cards/K34-tv-link.jsx`, `screens/T-tv-link.jsx`, `flows/flow-T.js`.
+- **Folders by kind**, under `design/cross-platform/`: `cards/` the K-cards, `screens/` the frames, `flows/` the
+  flows' steps, `system/` the kit's replicas and the pieces several cards share (`system/tv-stage.jsx`), `data/`
+  the sample names, addresses and configs several files share, as plain `.js` (`data/tv-samples.js`).
+- **Rules apart from drawing.** A card's decisions and the options it rejected — the columns its `SpecRules`
+  shows — are not JSX strings: they live in `<file>.rules.md` beside the card, and the page still shows them under
+  it, read by `rulesFrom()` in `base.jsx`. The format is that function's: a `# ` title line, `## ` a column, `- `
+  an item, a line indented by two spaces continuing the item. A text the page cannot read as Markdown goes into a
+  `.js` of text beside its file.
+- **A size limit**: a file over about 600 lines or 30 KB is cut further on the same principle — K33 is the page
+  and its specimens (`K33-tv-home.jsx`) beside the shelf, the servers and the open provider (`K33-tv-home-shelf.jsx`,
+  `-servers.jsx`, `-provider.jsx`).
+- **Navigation.** `design/cross-platform/README.md` names what lives where, how the page is assembled and how files
+  are named. Every file opens with a line naming its ids and its title. The generated index points at the files.
+- **Cutting changes nothing on screen.** Every frame and card a cut file draws is rendered before and after, in
+  dark and a light theme, and the two match pixel for pixel; `probe_page.py` stays clean; the index is
+  regenerated in the same commit.
+- A file not cut yet keeps its old name (`kit-*.jsx`, `screens-*.jsx`, `flow-*.js`) at the folder's root.
+
 ## Map
 
 ### Where it is
