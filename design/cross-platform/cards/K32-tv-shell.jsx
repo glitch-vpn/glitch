@@ -12,7 +12,7 @@
 function TvLeadHead({ active = 'home', focus = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: TV_LEAD_LOGO_GAP, flexShrink: 0 }}>
-      <LogoText />
+      <LogoText still />
       <BottomNav active={active} focus={focus} labelFollowsFocus size="compact" />
     </div>
   );
