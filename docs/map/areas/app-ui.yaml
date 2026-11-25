@@ -18,13 +18,14 @@ areas:
       - lib/app/os_link_source.dart
       - test/app/os_link_listener_test.dart
       - test/app/link_from_outside_hold_test.dart
+      - test/app/link_from_outside_focus_test.dart
       - test/support/fake_os_link_source.dart
       - test/support/os_link_app.dart
       - test/app/move_offer_listener_test.dart
       - test/app/update_route_reset_listener_test.dart
       - test/app/system_bars_test.dart
     tests:
-      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
+      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
     checks: [AF-01/launch, AF-02/install]
     checklists: []
 

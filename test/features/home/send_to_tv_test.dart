@@ -537,6 +537,14 @@ void main() {
 
     expect(tv.closed, isTrue);
     expect(find.text(_labels.sendToTv), findsOneWidget);
+    expect(
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus,
+      isTrue,
+    );
   });
 
   for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {

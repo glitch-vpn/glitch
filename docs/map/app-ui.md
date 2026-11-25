@@ -559,6 +559,10 @@ components and the containers, and this file does not repeat them.
   A panel whose frames draw its search at rest — the server picker, K10 and K11 — sets
   `GlitchPanelContent.focusesField` false: focus rests on the container's own node and the search takes it
   only when tapped, so the keyboard stays down.
+  A body swapped in while the container stays up takes its focus the same way, but only on a node of the body
+  (`GlitchContainerBody`), never on the footer's actions: a key still held on Connect would press the Send that
+  replaced it. Where the body has nothing to focus the focus stays on the container's own node. A container held by a
+  link from outside cannot take focus, so it places it the same way when the hold ends (`GlitchInputHeldScope`).
 - The phone shell's floating bar is not built while the keyboard is up (`viewInsets.bottom > 0`): it would ride on
   the keyboard's edge over the field being typed into.
 - A sheet rises and falls with the keyboard, so `KeyboardSettleGuard` absorbs touches on it while the inset

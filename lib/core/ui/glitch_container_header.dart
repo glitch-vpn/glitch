@@ -17,6 +17,61 @@ abstract final class GlitchContainerFocusOrder {
   static const header = NumericFocusOrder(2);
 }
 
+/// The body of a sheet or a drawer, first in its traversal order. A body
+/// swapped in while the container stays up takes its initial focus only inside
+/// this, never on the footer's actions, since a key still held on the footer's
+/// button would then press the button that replaced it.
+class GlitchContainerBody extends StatelessWidget {
+  const GlitchContainerBody({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bodyNode =
+        context.getInheritedWidgetOfExactType<_BodyFocusNode>()?.node;
+    return FocusTraversalOrder(
+      order: GlitchContainerFocusOrder.body,
+      child:
+          bodyNode == null
+              ? child
+              : Focus(
+                focusNode: bodyNode,
+                includeSemantics: false,
+                child: child,
+              ),
+    );
+  }
+}
+
+class _BodyFocusNode extends InheritedWidget {
+  const _BodyFocusNode({required this.node, required super.child});
+
+  final FocusNode node;
+
+  @override
+  bool updateShouldNotify(_BodyFocusNode oldWidget) => node != oldWidget.node;
+}
+
+/// Tells the container's content that a link from outside has it held: its
+/// focus cannot be placed until the hold ends, and is placed then.
+class GlitchInputHeldScope extends InheritedWidget {
+  const GlitchInputHeldScope({
+    required this.held,
+    required super.child,
+    super.key,
+  });
+
+  final bool held;
+
+  static bool? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlitchInputHeldScope>()?.held;
+
+  @override
+  bool updateShouldNotify(GlitchInputHeldScope oldWidget) =>
+      held != oldWidget.held;
+}
+
 /// The row a sheet and a drawer share: a back arrow or an icon, the title in
 /// up to two lines, and the close button. The title never truncates; the
 /// copy is written to the container's budget.
@@ -109,14 +164,26 @@ class GlitchContainerHeader extends StatelessWidget {
 /// offers in its traversal order, which is a field before a button, and on a
 /// node of its own where there is nothing to focus, so Esc still reaches the
 /// route. Content that asks for focus itself, with `autofocus`, keeps it.
+///
+/// A body swapped in while the container stays up ([bodyKey] changes) is
+/// focused the same way once the focus the old body held is free, which for a
+/// body that fades out is when it has gone, and only on a node of the body
+/// ([GlitchContainerBody]): where it offers none, the focus stays on this
+/// container's own node. A container held by a link from outside
+/// ([GlitchInputHeldScope]) cannot take focus, so it places it the same way
+/// when the hold ends.
 class GlitchInitialFocus extends StatefulWidget {
   const GlitchInitialFocus({
     required this.child,
     this.focusesField = true,
+    this.bodyKey,
     super.key,
   });
 
   final Widget child;
+
+  /// See `GlitchPanelContent.bodyKey`.
+  final Object? bodyKey;
 
   /// See `GlitchPanelContent.focusesField`; focus rests on the node of the
   /// container's own, which keeps Esc reaching the route.
@@ -128,25 +195,73 @@ class GlitchInitialFocus extends StatefulWidget {
 
 class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
   final _fallback = FocusNode(skipTraversal: true);
+  final _body = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'container body',
+  );
   bool _refocusScheduled = false;
+  bool _wasHeld = false;
+
+  /// The node this container last put the focus on, which a swap may move.
+  FocusNode? _placed;
+
+  /// A body was swapped in and the focus may still be with the one it replaced.
+  bool _swapAwaitsFocus = false;
 
   @override
   void initState() {
     super.initState();
-    // Content that asks for focus does so in the first frame's post-frame
-    // pass, so this looks one frame later.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      WidgetsBinding.instance
-        ..addPostFrameCallback((_) => _focus())
-        ..scheduleFrame();
-    });
+    _afterContentSettles(_focus);
     FocusManager.instance.addListener(_refocusWhenAbandoned);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final held = GlitchInputHeldScope.maybeOf(context) ?? false;
+    if (_wasHeld && !held) _afterContentSettles(_focusAfterHold);
+    _wasHeld = held;
+  }
+
+  @override
+  void didUpdateWidget(GlitchInitialFocus oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.bodyKey == oldWidget.bodyKey) return;
+    _swapAwaitsFocus = true;
+    _afterContentSettles(_focusSwappedBody);
+  }
+
+  /// Content that asks for focus does so in the first frame's post-frame
+  /// pass, so [action] runs one frame later.
+  void _afterContentSettles(VoidCallback action) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => action())
+        ..scheduleFrame();
+    });
+  }
+
+  /// Only a focus this container placed itself is moved at once; a focus the
+  /// person put elsewhere stays until the old body lets go of it.
+  void _focusSwappedBody() {
+    if (!mounted) return;
+    final held = FocusScope.of(context).focusedChild;
+    if (held == null || held == _placed) _focusFirst(bodyOnly: true);
+  }
+
+  /// The hold has ended, and nothing took the focus while content could not.
+  void _focusAfterHold() {
+    if (!mounted) return;
+    if (FocusScope.of(context).focusedChild != null) return;
+    _focusFirst(bodyOnly: true);
+  }
+
   /// Content that swaps itself out takes its focused widget with it, and focus
-  /// falls to the route's scope, above the node that hears Esc. Focus rests
-  /// on this container's own node once the frame has settled, if this
-  /// container's scope holds focus with nothing inside it focused.
+  /// falls to the route's scope, above the node that hears Esc. Once the frame
+  /// has settled, if this container's scope holds focus with nothing inside it
+  /// focused, focus goes to the swapped-in body's first node when a swap is
+  /// waiting for it, and otherwise to this container's own node.
   void _refocusWhenAbandoned() {
     if (_refocusScheduled || !mounted) return;
     _refocusScheduled = true;
@@ -156,7 +271,12 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
         if (!mounted) return;
         final scope = FocusScope.of(context);
         if (scope.hasFocus && scope.focusedChild == null) {
-          _fallback.requestFocus();
+          if (_swapAwaitsFocus) {
+            _swapAwaitsFocus = false;
+            _focusFirst(bodyOnly: true);
+          } else {
+            _place(_fallback);
+          }
         }
       })
       ..scheduleFrame();
@@ -166,24 +286,40 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
     if (!mounted) return;
     final scope = FocusScope.of(context);
     if (scope.focusedChild != null) return;
+    _focusFirst();
+  }
 
+  /// With [bodyOnly], a first node outside the body falls back to this
+  /// container's own.
+  void _focusFirst({bool bodyOnly = false}) {
+    final scope = FocusScope.of(context);
     if (!widget.focusesField) {
-      _fallback.requestFocus();
+      _place(_fallback);
       return;
     }
 
-    final first = FocusTraversalGroup.of(context).findFirstFocus(scope);
-    (first == null || first == scope ? _fallback : first).requestFocus();
+    final first = FocusTraversalGroup.of(
+      context,
+    ).findFirstFocus(scope, ignoreCurrentFocus: true);
+    final inBody = !bodyOnly || (first?.ancestors.contains(_body) ?? false);
+    _place(first == null || first == scope || !inBody ? _fallback : first);
+  }
+
+  void _place(FocusNode node) {
+    _placed = node..requestFocus();
   }
 
   @override
   void dispose() {
     FocusManager.instance.removeListener(_refocusWhenAbandoned);
     _fallback.dispose();
+    _body.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Focus(focusNode: _fallback, child: widget.child);
+  Widget build(BuildContext context) => _BodyFocusNode(
+    node: _body,
+    child: Focus(focusNode: _fallback, child: widget.child),
+  );
 }

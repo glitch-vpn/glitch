@@ -23,3 +23,22 @@ than a request in each body.
 
 Phone: Add configuration, tap QR beside Paste, then ←. The field is not focused and the keyboard does
 not come up. The review's probes P8 and P9.
+
+## Done
+
+`GlitchInitialFocus` takes the container's `bodyKey`. When it changes, the container places the focus as it does
+at open: at once if only the container itself had placed it, and otherwise when the old body lets go of it (a
+sheet's body fades out first). `findFirstFocus` now ignores the current focus, since it returned the node already
+holding it. Tests: `test/core/ui/glitch_initial_focus_swap_test.dart` (sheet and drawer, over a focused body and
+over one with nothing to focus), and the focus checks after ← from the scanner (`qr_scanner_test.dart`) and from
+Send to TV (`send_to_tv_test.dart`).
+
+The focus a swap moves lands only on a node of the body (`GlitchContainerBody`), never on the footer's actions: a key
+held on Connect would otherwise press the Send that replaced it. Where the body has nothing to focus, it stays on the
+container's own node. A container held by a link from outside cannot take focus (`ExcludeFocus`), so it places it the
+same way when the hold ends (`GlitchInputHeldScope`), and Esc closes a Receive from TV a link opened on the desktop.
+Tests: `test/app/link_from_outside_focus_test.dart`.
+
+`LinkForm`'s own post-frame request stays: the mechanism focuses the first thing in traversal order, which in
+that form is the Scan QR link, and Address is meant to hold the focus (removing the request failed four tests
+asserting it).

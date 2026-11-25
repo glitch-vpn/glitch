@@ -106,6 +106,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
               policy: OrderedTraversalPolicy(),
               child: GlitchInitialFocus(
                 focusesField: widget.focusesField,
+                bodyKey: widget.bodyKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -120,8 +121,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                       ),
                     ),
                     Expanded(
-                      child: FocusTraversalOrder(
-                        order: GlitchContainerFocusOrder.body,
+                      child: GlitchContainerBody(
                         child: ScrollbarTheme(
                           data: ScrollbarThemeData(
                             thickness: WidgetStatePropertyAll(

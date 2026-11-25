@@ -5,7 +5,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart' show TextField;
-import 'package:flutter/widgets.dart' show Navigator;
+import 'package:flutter/widgets.dart'
+    show EditableText, EditableTextState, Navigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -252,6 +253,14 @@ void main() {
 
     expect(find.text(_translations.scanner.title), findsNothing);
     expect(find.byType(GlitchField), findsOneWidget);
+    expect(
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus,
+      isTrue,
+    );
   });
 
   testWidgets('a code read from K7\'s QR never fills Add\'s field', (

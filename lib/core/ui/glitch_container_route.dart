@@ -13,6 +13,7 @@ import '../layout/shell_mode.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_body_swaps.dart';
+import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_dialog.dart';
 import 'glitch_drawer.dart';
@@ -346,7 +347,13 @@ class _PanelContentBuilder extends StatelessWidget {
     onTransitionEnded: content.onInputTransitionEnded,
     child: IgnorePointer(
       ignoring: content.inputHeld,
-      child: ExcludeFocus(excluding: content.inputHeld, child: panel(content)),
+      child: ExcludeFocus(
+        excluding: content.inputHeld,
+        child: GlitchInputHeldScope(
+          held: content.inputHeld,
+          child: panel(content),
+        ),
+      ),
     ),
   );
 

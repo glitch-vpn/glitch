@@ -173,6 +173,7 @@ class GlitchSheet extends StatelessWidget {
           policy: OrderedTraversalPolicy(),
           child: GlitchInitialFocus(
             focusesField: focusesField,
+            bodyKey: bodyKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,8 +189,7 @@ class GlitchSheet extends StatelessWidget {
                     ),
                 SizedBox(height: metrics.spacingSm - ringReach),
                 Flexible(
-                  child: FocusTraversalOrder(
-                    order: GlitchContainerFocusOrder.body,
+                  child: GlitchContainerBody(
                     child: Padding(
                       // Ring room by `GlitchFocusRing.roomForSlivers`: the
                       // sheet's content height is its own, so the room
