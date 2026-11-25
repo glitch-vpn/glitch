@@ -335,7 +335,10 @@ class _LinkFormState extends State<LinkForm> {
           message: messageOn(LinkFormField.address),
           enabled: !controller.connecting,
           focusNode: _addressFocus,
-          keyboardType: TextInputType.url,
+          // Android's date-time class is the number pad that also has the dot
+          // and the colon; `url` is the letter layout, and a decimal pad has
+          // no colon.
+          keyboardType: TextInputType.datetime,
           textInputAction: TextInputAction.next,
         ),
         _LabelledField(

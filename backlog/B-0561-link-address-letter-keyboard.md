@@ -20,3 +20,10 @@ the platform offers for such fields, without changing what the field accepts.
 ## How to see it
 
 Phone: Add configuration › Send to TV, tap Address.
+
+## Done
+
+The Address field asks for `TextInputType.datetime`: on Android that is the number pad that also carries the
+dot and the colon, where `url` is the letter layout and a decimal pad has no colon. Not checked on a phone's
+Gboard (a device was not to be driven); the field accepts what it did, as before. Test:
+`test/core/ui/link_form_test.dart`.

@@ -1,0 +1,43 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/link_form.dart';
+
+import '../../support/pump_screen.dart';
+
+// A golden cannot see the keyboard type the platform is asked for.
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets(
+    'the Address field asks for a keyboard with digits, dot and colon, and '
+    'takes what was typed as it is',
+    (tester) async {
+      final controller = LinkFormController(
+        open:
+            ({required address, required port, required code}) =>
+                throw UnimplementedError(),
+      );
+      addTearDown(controller.dispose);
+      await pumpScreen(
+        tester,
+        LinkForm(controller: controller, onConnect: () {}),
+      );
+
+      final address = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.controller == controller.address,
+      );
+      expect(
+        tester.widget<TextField>(address).keyboardType,
+        TextInputType.datetime,
+      );
+
+      await tester.enterText(address, '192.168.1.22:38919');
+      expect(controller.address.text, '192.168.1.22:38919');
+    },
+  );
+}
