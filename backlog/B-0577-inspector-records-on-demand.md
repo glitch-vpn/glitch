@@ -37,6 +37,23 @@ The person on the first frames (IM10–IM15, IP8–IP11, TV76–TV80), 2026-11-2
 - "connections" is the wrong word for what the Inspector lists: they are routes. The copy names them
   so.
 
+The copy, approved by the person on 2026-11-25 with one change (the empty buffer):
+
+| key | EN | RU |
+|---|---|---|
+| `inspector.startRecording` | Start recording | Начать запись |
+| `inspector.stopRecording` | Stop | Остановить |
+| `inspector.timeLeft` | `$time left` | `Осталось $time` |
+| `inspector.routeCount` | `$n route` / `$n routes` | `$n маршрут` / `маршрута` / `маршрутов` |
+| `inspector.nothingRecorded` | Nothing recorded | Ничего не записано |
+| `inspector.noRoutes` | No routes (a tab or a search that matches nothing) | Нет маршрутов |
+| `inspector.routes` | Routes | Маршруты |
+
+`inspector.noConnections`, `inspector.connections` and `inspector.connectionCount` go. The empty
+Inspector has its title alone, no second line. The term goes into `docs/map/copy.md`: a route is one
+row of the Inspector, a host and the outcome the rules gave it; «connection» stays for the tunnel and
+the network.
+
 The rest stands, as the person answered «yes, with changes»: no pause in the Inspector; disconnecting
 does not stop a recording; the Info row shows the time left while one runs; the simple desktop has no
 Inspector. `docs/map/app-ui.md`'s «cannot be left running in the background» rule is replaced by the
