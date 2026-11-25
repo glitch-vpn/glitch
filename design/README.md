@@ -13,6 +13,7 @@ project as it was first downloaded:
 | `ui-kit/` | new folder: the UI-kit page's F cards, one file each |
 | `glitch-art.js` | instances re-read their colour token when a `data-theme` changes |
 | `glitch-icons.js`, `assets/fonts/glitch-icons/` | new: `<glitch-icon>` on the app's own icon font |
+| `index.html`, `views/` | new: the design's start — the app's areas, a view of each, the search and links by address (`#TV19`); `cross-platform/README.md`, *Looking at it* |
 
 ## One system
 

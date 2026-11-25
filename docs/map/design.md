@@ -16,7 +16,8 @@ digest, rather than the pages.
   any more: the old file `l5Kiis8finPGtgMJaxiqPw` is history, and nothing is built from it.
 - `design/` holds every page, asset and video, with a `README.md`. Git tracks it, but for the promo
   videos and audio (`.gitignore`), which stay beside it untracked. The pages are looked at locally,
-  through `python -I tool/design/serve.py` (`tool/design/README.md`).
+  through `python -I tool/design/serve.py` (`tool/design/README.md`), which opens on `design/index.html`, the design's
+  start (*The views a person looks at*, below).
 - **One system.** «UI-kit - Design System» is the design system for the extension and the app: it
   owns structure, sizes, type, icons and the colour tokens, in four themes. A product page —
   «Extension New», «Cross-platform app» — holds only what is unique to its platform, and a shared
@@ -108,11 +109,41 @@ their way from there (the person, 2026-11-25).
   regenerated in the same commit.
 - A file not cut yet keeps its old name (`kit-*.jsx`, `screens-*.jsx`, `flow-*.js`) at the folder's root.
 
+### The views a person looks at
+
+The rendered design is cut for the person looking at it as the files are for their readers (the person, 2026-11-25):
+one view per area, a start view listing the areas, and in every view a side menu, a search and links by address.
+
+- **One page with views, not a file per view.** `design/index.html` switches by `location.hash`, which carries a plain
+  name: an area (`#tv`), or any card's, frame's or section's id (`#TV19`), which opens the view that holds it. Chosen
+  over an HTML file per area because one address scheme then reaches every frame from anywhere — a search result in
+  another area, a link pasted from a review — and the search spans all areas; a view still runs only its own files,
+  since moving to another area reloads the page. Rejected: a file per area, whose links would have to know the file
+  and whose token block and loader would be copied into each.
+- **Nothing written twice.** The views read the token block and the K-cards' labels from `Cross-platform app.dc.html`
+  and the flows from `flow-<id>.js`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does;
+  what each area holds and which files its view runs is `design/views/areas.js`. How the views work and how the next
+  area gets one: `design/cross-platform/README.md`, *Looking at it*.
+- **The full page stays** until every area has its view; an area without one sends its links there, and the page
+  scrolls to the id in its address once it has drawn it.
+- **The menu speaks the design's language**: the kit's replicas (F2 search, F18 item height, list row fills, F1, K14
+  swatches and segmented control) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: keeping
+  the full page's beige canvas, which stays light in every theme and is none of the tokens.
+- **A frame renders as on the full page**: in a sample compared pixel for pixel with `xp-preview.html` through
+  `shot.ps1`, the frames differ only in the anti-aliasing of a few rounded corners (at most 8 of 255) and in what moves
+  — the glitching wordmark and mascot, a loader. A card's height is rounded up to a whole pixel, so the cards and frames
+  below it stand on whole pixels too.
+- The view scrolls in its own pane beside the menu, not the window: the Playwright MCP's browser runs at the screen's
+  fractional scale (1.1 here), and its screenshot of a scrolled window lands offset by a tenth of the scroll — blank
+  far down a long page.
+
 ## Map
 
 ### Where it is
 
 - `design/README.md` — what the copy holds and the one-system rules.
+- `design/index.html` and `design/views/` — the start view and the areas' views: `areas.js` (what each area holds,
+  the files a view runs), `model.js`, `menu.jsx`, `viewer.jsx`.
 - `design/UI-kit - Design System.dc.html` and `design/ui-kit/` — the system: the token block and the
   keyframes, `renderVals()` with the F card list, S1 palette, S2 type, geometry and icons; each F card in
   a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written

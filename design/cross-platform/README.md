@@ -7,6 +7,36 @@ replicas in `system.jsx`; the kit itself is `design/UI-kit - Design System.dc.ht
 To find a card, a frame or a component, search `docs/map/design-index.md` by its id (`**K33**`, `**TV19**`) or
 its name (`TvServerRow`) and open the file and line it names. Never read the index whole.
 
+## Looking at it: the start view and the views
+
+A person looks at the design through `python -I tool/design/serve.py`, at the address it prints: `design/index.html`,
+the design's start. It lists the areas — home and shell, add configuration, servers, settings, info and the Inspector,
+diagnostics and the device link, notifications and the hotspot, the TV, the tablet, all K-cards — each with a line on
+what it holds and its cards and frames by id, and opens one area at a time as a view of its own.
+
+- **One page, views by address.** `location.hash` chooses: empty is the start, an area's id (`#tv`) its view, and any
+  card's, frame's, step's or section's id (`#K34`, `#TV19`, `#T-3`, `#tv-row-2`) the view that holds it, scrolled to
+  it with the focus ring round it. An id that belongs to another area reloads the page into that area's view.
+- **An area without a view** sends the reader to this full page at the same id (`Cross-platform app.dc.html#NS1`),
+  which scrolls to it once it has drawn it. The full page stays until every area has its view.
+- **In a view**: the side menu lists its cards, its flow's steps and its rows of frames, and marks the one being
+  read; the search (`/` or Ctrl+K) takes an id or a few words of a title — `TV19`, `K34`, «Send to TV» — over every
+  area, and Enter opens the first result; the theme switch sets all four themes, the scale switch draws frames at 50,
+  75 or 100 %. Every section has a heading and a line on what it holds; every frame its id and title under it.
+- **What a view loads**: `design/views/areas.js` names each area's cards and its flows' rows, and for an area with a
+  view the files it runs (`view.files`), which are what its cards and frames draw with — for the TV most of the kit,
+  since its frames are built from the other cards' components, but none of the other areas' frames. The views run them
+  in the order of this page's `from` lists, draw a frame only when it nears the screen, and read the token block and
+  the K-cards' labels from this page, so nothing is written twice.
+- **The view's files**: `views/model.js` (the areas read with the flows, the addresses, the search, the loading),
+  `views/menu.jsx` (the side menu, built from the kit's replicas: the F2 search, F18 item heights, the list row's fills,
+  F1 secondary, the K14 swatches and segmented control) and `views/viewer.jsx` (the start view, an area's view, the
+  page). They never draw a card or a frame themselves: those come from `XpSpec` and `XpScreen`, as on this page.
+
+To give the next area a view: add `view` to its entry in `views/areas.js` — `cardsLine`, `stepsLine` and `files`, the
+files its cards and frames read in this page's order — then open it, scroll through every frame and check that none
+shows a render error (`[data-render-error]`) or «ещё не собран», and compare a sample with `tool/design/shot.ps1`.
+
 ## How the page is assembled
 
 - The page holds the token block (the colours in four themes, the geometry) and `renderVals()`, which lists the
