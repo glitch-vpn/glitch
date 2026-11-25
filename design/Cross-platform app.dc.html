@@ -46,6 +46,19 @@ a:hover{color:rgb(106,79,31)}
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-glitch-pause]')) setTimeout(sync, 0); }, true);
   sync();
 })();
+// An address with a card's, frame's or flow's id (#K34, #NS1, #gN) opens on it once the page has drawn it; the
+// jump repeats while the cards and frames above it are still being drawn and push it down.
+(function () {
+  var id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  var tries = 0;
+  function jump() { var el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'start' }); }
+  (function wait() {
+    var el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().height > 0) { jump(); setTimeout(jump, 1500); setTimeout(jump, 4000); return; }
+    if (++tries < 160) setTimeout(wait, 250);
+  })();
+})();
 </script>
 </helmet>
 <div data-theme="{{ theme }}" style="font-family:system-ui,sans-serif;color:rgb(26,26,26);min-width:max-content;">
