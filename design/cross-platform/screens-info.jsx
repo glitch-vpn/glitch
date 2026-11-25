@@ -56,9 +56,8 @@ function InfoMain({ proxy, links }) {
 
 // A pushed screen: the back header with the stream actions, the toolbar fixed under it, the list scrolling
 // to the nav's room. `actions`: the header's (Logs: pause, Clear, Share; the Routing Inspector: Clear, Share).
-// `center` stands the content in the middle of the room above the navigation (the Inspector's empty state);
 // `atEnd` shows the list at its end, where a recording that is still filling keeps the view (K24).
-function InfoScreen({ title, toolbar, sheet, actions = <PhoneStreamActions />, center = false, atEnd = false, children }) {
+function InfoScreen({ title, toolbar, sheet, actions = <PhoneStreamActions />, atEnd = false, children }) {
   const scroller = React.useRef(null);
   React.useLayoutEffect(() => {
     if (atEnd && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
@@ -68,7 +67,7 @@ function InfoScreen({ title, toolbar, sheet, actions = <PhoneStreamActions />, c
       <ScreenHeader title={title} actions={actions} />
       {toolbar}
       <div ref={scroller} style={{ flex: 1, minHeight: 0, ...INFO_PAGE_SCROLL }}>
-        <div style={{ boxSizing: 'border-box', padding: `var(--spacing-xs) var(--spacing-md) ${MOBILE_NAV_AREA}px`, ...(center ? { minHeight: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' } : null) }}>{children}</div>
+        <div style={{ boxSizing: 'border-box', padding: `var(--spacing-xs) var(--spacing-md) ${MOBILE_NAV_AREA}px` }}>{children}</div>
       </div>
       <MobileNav active="info" floating />
       {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
@@ -86,7 +85,8 @@ const PhoneLogs = ({ rows = SAMPLE_LOGS, selected = null, sheet }) => (
   </InfoScreen>
 );
 
-// recording: idle (before the first recording: the empty state with Start, K24) | recording | stopped.
+// recording: idle (before the first recording: Start recording in the recording line over the plain empty list, K24)
+// | recording | stopped.
 const PhoneInspector = ({ filter = 'all', selected = null, sheet, recording = 'stopped', time, rows = SAMPLE_CONNECTIONS, count = rows.length, atEnd = false }) => {
   const idle = recording === 'idle';
   return (
@@ -95,10 +95,9 @@ const PhoneInspector = ({ filter = 'all', selected = null, sheet, recording = 's
       actions={<PhoneInspectorActions disabled={idle} />}
       toolbar={<InspectorToolbar phone filter={filter} recording={recording} time={time} count={count} />}
       sheet={sheet}
-      center={idle}
       atEnd={atEnd}
     >
-      {idle ? <InspectorEmpty layout="mobile" /> : <PhoneInspectorList rows={rows} filter={filter} selected={selected} />}
+      <PhoneInspectorList rows={idle ? [] : rows} filter={filter} selected={selected} />
     </InfoScreen>
   );
 };

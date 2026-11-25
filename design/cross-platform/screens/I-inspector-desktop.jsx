@@ -2,17 +2,13 @@
 // recording, a recording that has just started, the stopped buffer, and the window brought back while a recording
 // still runs. The Info page, its toolbar and its table are screens-info.jsx's and kit-info.jsx's (K22–K24).
 
-const IP_EMPTY_ROOM = { flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 };
-
 // The rows the table's room shows from a list that runs past it: its end, where a filling recording keeps the view.
 const IP_ROWS_IN_VIEW = 16;
 
 Object.assign(XP.screens, {
   IP8: () => (
     <InfoWindow tab="inspector" toolbar={<InspectorToolbar recording="idle" />}>
-      <div style={IP_EMPTY_ROOM}>
-        <InspectorEmpty layout="advanced" />
-      </div>
+      <InspectorTable rows={[]} />
     </InfoWindow>
   ),
   IP9: () => (

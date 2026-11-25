@@ -120,7 +120,7 @@ The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `
 | File | Holds |
 |---|---|
 | `kit-info.jsx` | K22–K25 and K31: the connection strip and card, Logs, the Routing Inspector, a record's details, Share (not cut yet) |
-| `cards/K24-inspector-recording.jsx` | K24's recording: the time left, Stop and Start recording, the empty Inspector, Info's row, Android's notification line; its rules in `.rules.md` beside it |
-| `data/inspector-samples.js` | The connections a recording holds after other apps were used |
+| `cards/K24-inspector-recording.jsx` | K24's recording: the time left, Stop and Start recording, the row before the first recording, Info's row; its rules in `.rules.md` beside it |
+| `data/inspector-samples.js` | The routes a recording holds after other apps were used |
 | `screens-info.jsx` | IP1–IP7, IM1–IM9 (not cut yet) |
-| `screens/I-inspector-desktop.jsx`, `screens/I-inspector-phone.jsx` | IP8–IP11 and IM10–IM15, the recording |
+| `screens/I-inspector-desktop.jsx`, `screens/I-inspector-phone.jsx` | IP8–IP11 and IM10–IM14, the recording |

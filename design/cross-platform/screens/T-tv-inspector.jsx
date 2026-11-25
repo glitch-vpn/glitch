@@ -25,8 +25,8 @@ function TvRecordingControl({ recording, time, count, focus = false }) {
   );
 }
 
-// The tabs' line and the list. Before the first recording the tabs are disabled and the empty state holds the room,
-// Start recording in focus: the screen's one action.
+// The tabs' line and the list. Before the first recording Start recording already stands at the line's end, in focus —
+// the screen's one action — the tabs are disabled and the list is the plain empty line under its head.
 function TvInspectorBody({ recording, time, count, rows = [], focus = null, tabFocus = null }) {
   const idle = recording === 'idle';
   const tabs = <OutcomeFilter selected="all" disabled={idle} />;
@@ -34,17 +34,11 @@ function TvInspectorBody({ recording, time, count, rows = [], focus = null, tabF
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
       <div style={{ height: 32, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
         {tabFocus === null ? tabs : <TvSegmentFocus index={tabFocus} width={72}>{tabs}</TvSegmentFocus>}
-        {!idle && <TvRecordingControl recording={recording} time={time} count={count} focus={focus === 'recording'} />}
+        <TvRecordingControl recording={recording} time={time} count={count} focus={focus === 'recording'} />
       </div>
-      {idle ? (
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <InspectorEmpty layout="desktop" focus />
-        </div>
-      ) : (
-        <div style={{ margin: '0 -8px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <InspectorTable rule={false} rows={rows.slice(-TV_INSPECTOR_ROWS)} />
-        </div>
-      )}
+      <div style={{ margin: '0 -8px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <InspectorTable rule={false} rows={idle ? [] : rows.slice(-TV_INSPECTOR_ROWS)} />
+      </div>
     </div>
   );
 }
@@ -56,7 +50,7 @@ const tvInspector = (recording, { time, count, rows, focus, tabFocus } = {}) => 
 );
 
 Object.assign(XP.screens, {
-  TV76: () => tvInspector('idle'),
+  TV76: () => tvInspector('idle', { focus: 'recording' }),
   TV77: () => tvInspector('recording', { time: '4:48', rows: RECORDING_FIRST, focus: 'recording' }),
   TV78: () => tvInspector('stopped', { count: 1284, rows: [...RECORDING_BACKGROUND, ...RECORDING_LAST], focus: 'recording' }),
   TV79: () => tvInspector('recording', { time: '2:31', rows: RECORDING_BACKGROUND, focus: 'recording' }),

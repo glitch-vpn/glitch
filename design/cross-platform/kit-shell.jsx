@@ -324,9 +324,8 @@ function MobileNav({ active = 'home', floating = false }) {
 // layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button).
 // actions=false hides the button under an open drawer but keeps its room, so the home does not shift.
 // TV (K33): `focus` draws the button as the one the D-pad holds; `title` and `body` are the words of an empty
-// provider's list, which is the same state with another cause and no button of its own. `action` is the button's
-// label: the Routing Inspector before its first recording says «Start recording» (K24).
-function EmptyState({ layout = 'desktop', actions = true, focus = false, title = 'No servers', body = 'Add your VPN subscription or your own config', action = 'Add configuration' }) {
+// provider's list, which is the same state with another cause and no button of its own.
+function EmptyState({ layout = 'desktop', actions = true, focus = false, title = 'No servers', body = 'Add your VPN subscription or your own config' }) {
   const mobile = layout === 'mobile';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: layout === 'advanced' ? 'var(--spacing-md)' : 'var(--spacing-lg)', width: mobile ? 300 : undefined, maxWidth: '100%' }}>
@@ -335,7 +334,7 @@ function EmptyState({ layout = 'desktop', actions = true, focus = false, title =
         {body && <span style={{ ...T.body, textWrap: 'balance' }}>{body}</span>}
       </div>
       <div style={{ display: 'flex', width: mobile ? '100%' : undefined, visibility: actions ? 'visible' : 'hidden' }}>
-        <BtnPrimary label={action} block={mobile} state={focus ? 'focus' : 'calm'} />
+        <BtnPrimary label="Add configuration" block={mobile} state={focus ? 'focus' : 'calm'} />
       </div>
     </div>
   );

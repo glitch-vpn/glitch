@@ -303,7 +303,7 @@ XP.screens.TV32 = () => (
 );
 
 // TV36 the Routing Inspector, as the logs: the outcome tabs in the level's place, the K24 rows of an Xray-Core
-// session (no Rule column), Send at the band's right; a stopped recording, its count and Start recording at the tabs'
+// session (no Rule column), Send at the band's right; a stopped recording, its count of routes and Start recording at the tabs'
 // line end (TV76–TV80); the screen opens with the D-pad on the tab in force.
 XP.screens.TV36 = () => (
   <TvScreen back="Info" title="Routing Inspector" actions={<TvInspectorSend recording="stopped" />}>

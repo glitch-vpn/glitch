@@ -298,7 +298,7 @@ function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect
     return <RecordShare container={container} title="Logs" icon="clarify" head={<LinkPeer tv={tv} />} textFor={logsShareText(SHARE_LOGS.android)} />;
   }
   if (step === 'connections') {
-    return <RecordShare container={container} title="Connections" icon="category_search" head={<LinkPeer tv={tv} />} textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />;
+    return <RecordShare container={container} title="Routes" icon="category_search" head={<LinkPeer tv={tv} />} textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />;
   }
   const steps = {
     form: { body: <LinkCodeForm scan={phone} {...form} />, footer: linkAction('Connect', connect) },
@@ -398,7 +398,7 @@ XP.specs.K38 = () => (
           t: 'Receive from TV',
           items: [
             'Вход — Settings › About, своя строка «Receive from TV» под Support (K20); на всех оболочках одно место. Телефон: шторка F6 без ×, поля Address и Code, Connect и ссылка «Scan QR code», как в Send to TV (DM6). Desktop: дровер F12, поля и Connect. Код ТВ, который отправляет, прочитанный шторкой «Scan QR code» — откуда бы её ни открыли, — открывает связь и встаёт на приём (DM7). ТВ отправляет сразу, как связь открыта: «Receiving from Mi TV Stick» и лоадер, затем пришедшее — в своём контейнере.',
-            'Отчёт — шаг 3 K28: «Diagnostics report», сводка и строки, Save и Share (desktop: Save primary; телефон: Share primary), при закрытии до них — «Discard the report?». Ссылки поддержки провайдера нет: в отчёте нет данных подписки. Логи и соединения — превью K31 с Copy и Share, заголовок «Logs» или «Connections»; строки «Hide app names» нет — ТВ применил её до отправки (TV33). Отвергнуто: показать её снова — RecordRedactor работает с записями, а пришёл уже текст.',
+            'Отчёт — шаг 3 K28: «Diagnostics report», сводка и строки, Save и Share (desktop: Save primary; телефон: Share primary), при закрытии до них — «Discard the report?». Ссылки поддержки провайдера нет: в отчёте нет данных подписки. Логи и соединения — превью K31 с Copy и Share, заголовок «Logs» или «Routes»; строки «Hide app names» нет — ТВ применил её до отправки (TV33). Отвергнуто: показать её снова — RecordRedactor работает с записями, а пришёл уже текст.',
             'Над содержимым — «From Mi TV Stick» (body muted-fg, одна строка, многоточие) и под ним адрес ТВ: отчёт и записи чужие, не этого устройства. На устройство ничего не пишется до Save, Copy или Share; закрыть — значит выбросить, а ТВ отправит снова.',
           ],
         },

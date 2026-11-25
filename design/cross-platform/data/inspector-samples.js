@@ -1,4 +1,4 @@
-// K24 · Routing Inspector, the recording's sample connections (B-0577): what a recording holds after the person has
+// K24 · Routing Inspector, the recording's sample routes (B-0577): what a recording holds after the person has
 // used other apps — a video app, a messenger, the system's own checks — for the phone, the desktop and the TV frames.
 
 const recordedConnection = (time, network, host, outbound, rule, source = '10.0.14.23:5' + time.slice(6, 8) + '17') => ({ time, network, host, source, inbound: 'tun', outbound, rule });

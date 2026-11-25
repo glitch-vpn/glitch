@@ -518,8 +518,9 @@ function OutcomeFilter({ selected = 'all', hover = null, fill = false, disabled 
 // The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome
 // filter in the level's place, before the search. The recording (K24, B-0577) takes the place pause held in
 // the logs' toolbar, so Clear and Share stand where they stand in Logs: `recording` idle | recording |
-// stopped, `time` the time left, `count` what the buffer holds. Before the first recording (idle) the filter,
-// the search, Clear and Share are disabled and Start is the empty state's button, not the toolbar's. The phone
+// stopped, `time` the time left, `count` what the buffer holds. Before the first recording (idle) Start
+// recording already stands in its place, beside how long a recording runs, and the filter, the search, Clear and
+// Share, which have nothing to act on, are disabled; the list under them is the plain empty line. The phone
 // puts the recording on a line of its own over the filter, the filter on its own line over the search, which
 // has its line to itself; Clear and Share are in the screen's header (PhoneInspectorActions).
 function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = false, recording = 'stopped', time, count = SAMPLE_CONNECTIONS.length }) {
@@ -529,7 +530,7 @@ function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = f
   if (phone) {
     return (
       <ToolbarStrip phone>
-        {!idle && <PhoneRecordingLine state={recording} time={time} count={count} />}
+        <PhoneRecordingLine state={recording} time={time} count={count} />
         <ToolbarLine>{outcomes}</ToolbarLine>
         <ToolbarLine>{search}</ToolbarLine>
       </ToolbarStrip>
@@ -539,22 +540,25 @@ function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = f
     <ToolbarStrip>
       {outcomes}
       {search}
-      {!idle && <RecordingControl state={recording} time={time} count={count} />}
+      <RecordingControl state={recording} time={time} count={count} />
       <BtnSecondary icon="delete_forever" label="Clear" state={idle ? 'disabled' : 'calm'} />
       <IconBtn icon="share" style={TOOLBAR_ICON_BTN} state={idle ? 'disabled' : 'calm'} />
     </ToolbarStrip>
   );
 }
 
-const NO_CONNECTIONS = 'No connections'; // Draft.
+// The Inspector lists routes (the person, 2026-11-25). An empty buffer — before the first recording, or just
+// cleared — reads «Nothing recorded»; a tab or a search that leaves no route of a buffer that has some reads «No
+// routes».
+const INSPECTOR_EMPTY = { buffer: 'Nothing recorded', filtered: 'No routes' };
 
-// A list with nothing to show — a filter no record falls under, a list just cleared, no connection yet: one
-// line in body muted-fg on the rows' text inset, no illustration, as an empty list reads elsewhere (K16
-// «No rules», K30 «No notifications»). The table's head stays over it.
-function NoConnections({ phone = false }) {
+// A list with nothing to show: one line in body muted-fg on the rows' text inset, no illustration, as an empty
+// list reads elsewhere (K16 «No rules», K30 «No notifications»). The table's head stays over it. `buffer`: the
+// buffer itself is empty, not only what the tab and the search leave.
+function NoConnections({ phone = false, buffer = false }) {
   return (
     <div style={{ height: phone ? 48 : 32, boxSizing: 'border-box', padding: phone ? '0 12px' : '0 16px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-      <span style={{ ...T.body, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{NO_CONNECTIONS}</span>
+      <span style={{ ...T.body, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{INSPECTOR_EMPTY[buffer ? 'buffer' : 'filtered']}</span>
     </div>
   );
 }
@@ -621,7 +625,7 @@ function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = 
   const shown = byOutcome(rows, filter);
   return (
     <RecordTable head={<InspectorTableHead rule={rule} />}>
-      {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />) : <NoConnections />}
+      {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />) : <NoConnections buffer={!rows.length} />}
     </RecordTable>
   );
 }
@@ -631,7 +635,7 @@ function PhoneInspectorList({ rows = SAMPLE_CONNECTIONS, filter = 'all', selecte
   const shown = byOutcome(rows, filter);
   return (
     <PhoneRecordList>
-      {shown.length ? shown.map((r, i) => <PhoneInspectorRow key={i} {...r} state={rowState(i, selected, hover)} />) : <NoConnections phone />}
+      {shown.length ? shown.map((r, i) => <PhoneInspectorRow key={i} {...r} state={rowState(i, selected, hover)} />) : <NoConnections phone buffer={!rows.length} />}
     </PhoneRecordList>
   );
 }
@@ -890,7 +894,7 @@ function ShareActions({ copied = false }) {
 // follows the switch; the footer: Copy and Share. `textFor(hideApps)` is what leaves. In the sheet the body
 // stops at what the 675 leaves under its chrome and the footer, so the preview gives way first; in the
 // drawer at the window's bottom.
-// What a TV sent (K38) opens in the same container: `title` names what came («Logs», «Connections») and `head`
+// What a TV sent (K38) opens in the same container: `title` names what came («Logs», «Routes») and `head`
 // stands in the switch's place — the line naming the TV. The TV set Hide app names before it sent, so the row is not
 // offered again here.
 function RecordShare({ container = 'drawer', textFor, hideApps = false, copied = false, title = RECORD_SHARE_TITLE, head = <HideAppNamesRow on={hideApps} />, icon }) {
@@ -1117,7 +1121,7 @@ XP.specs.K24 = () => (
         <Specimen caption="вкладка proxy — proxy, proxy-2 и соединения на названный сервер, группу и цепочку: всё, что ушло через сервер">
           {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 16)} filter="proxy" />)}
         </Specimen>
-        <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No connections» (ЧЕРНОВИК)">
+        <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No routes» (ЧЕРНОВИК)">
           {tableStage(NARROW_TABLE, tableHeight(1), <InspectorTable rows={NOTHING_REJECTED} filter="reject" />)}
         </Specimen>
       </div>
@@ -1138,7 +1142,7 @@ XP.specs.K24 = () => (
           </PhoneRecordList>,
         )}
       </Specimen>
-      <Specimen caption="телефон — reject без записей: «No connections»">
+      <Specimen caption="телефон — reject без записей: «No routes»">
         <Stage width={INFO_PHONE_COLUMN + 32}>
           <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
           <InspectorToolbar phone filter="reject" />
@@ -1154,7 +1158,7 @@ XP.specs.K24 = () => (
         {
           t: 'Инспектор',
           items: [
-            'Инспектор пишет, пока идёт запись, которую человек начал сам (B-0577): 5 минут, и в фоне тоже, в буфер последних 2000 соединений. Открыт экран или нет, не важно; запись, её время и буфер — ниже, в блоке «Запись».',
+            'Инспектор пишет, пока идёт запись, которую человек начал сам (B-0577): 5 минут, и в фоне тоже, в буфер последних 2000 маршрутов. Открыт экран или нет, не важно; запись, её время и буфер — ниже, в блоке «Запись».',
             'Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. На месте уровня — вкладки исходов (ниже), затем поиск F2 compact «Search hosts», на месте паузы — запись (оставшееся время и Stop, или число записей и Start recording), Clear, Share — Share открывает K31. Clear и Share стоят там же, где у логов.',
           ],
         },
@@ -1165,7 +1169,7 @@ XP.specs.K24 = () => (
             'Слова исходов — как их пишет движок, в нижнем регистре, не переводятся; «All» — слово продукта, с заглавной и переводится, как «All» фильтра правил. Вкладка reject — слово исхода K16, хотя Xray-Core пишет тег block.',
             'Цвет — как у уровня логов K23: выбранная вкладка — зелёный K14 (accent-bg-green, слово accent-green), остальные strong-muted, своих цветов у вариантов нет. Это выбор того, что показать, а не выхода: окраска сегментов K16 говорит «направить трафик сюда», а у All цвета нет вовсе; цвет исхода остаётся у записей под вкладками.',
             'Под какую вкладку попадает запись: block и отклонённое — reject; direct — direct; всё, что уходит через сервер, — proxy: теги proxy, proxy-2 и соединение, ушедшее на названный сервер, группу или цепочку (исход server, K16). Под proxy такая запись пишется как везде — именем цели в fg со знаком.',
-            'Пусто — ни одна запись не попала под вкладку, список очищен или соединений ещё нет: шапка таблицы стоит, под ней одна строка «No connections» body muted-fg на отступе текста строк (16; на телефоне 12, строка 48), без иллюстрации — как пустой список K16 «No rules» и K30 «No notifications» (ЧЕРНОВИК).',
+            'Пусто — шапка таблицы стоит, под ней одна строка: буфер пуст (до первой записи или после Clear) — «Nothing recorded», вкладка или поиск не оставили ни одного маршрута — «No routes» body muted-fg на отступе текста строк (16; на телефоне 12, строка 48), без иллюстрации — как пустой список K16 «No rules» и K30 «No notifications» (ЧЕРНОВИК).',
           ],
         },
         {
