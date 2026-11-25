@@ -76,6 +76,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0576](backlog/B-0576-tv-shelf-step-rebuilds-page.md) `app-ui` A step along the TV's shelf still rebuilds the whole Home page
 - [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for three TV behaviours the app now has
 - [B-0573](backlog/B-0573-tv-overlay-ring-frame-late.md) `app-ui` The TV's focus ring in the overlay shows a frame late
 - [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard
