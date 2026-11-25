@@ -42,6 +42,7 @@ STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"")
 CARD_ID = re.compile(r'K\d+')
 UIKIT_CARD = re.compile(r'^UIKIT\.cards\.(F\d+) =')
 GENERATED = re.compile(re.escape(jsx.GENERATED_BY) + r'(\w+\.py)')
+RULES_FROM = re.compile(r"rulesFrom\('([^']+)'\)")
 
 
 def relative(path):
@@ -53,8 +54,17 @@ def read(path):
 
 
 def design_files():
-    names = sorted(name for name in os.listdir(SOURCE) if name.endswith('.jsx'))
-    return [os.path.join(SOURCE, name) for name in names]
+    """Every JSX file under design/cross-platform/, and the sample data under its data/, by path."""
+    found = []
+    for folder, _, names in os.walk(SOURCE):
+        in_data = os.path.basename(folder) == 'data'
+        found += [os.path.join(folder, name) for name in names if name.endswith('.jsx') or (in_data and name.endswith('.js'))]
+    return sorted(found, key=relative)
+
+
+def rules_files(card):
+    """The Markdown files a card reads its rules from (`rulesFrom('cards/…rules.md')`)."""
+    return ['design/cross-platform/' + name for name in RULES_FROM.findall(card['body'])]
 
 
 def flow_files():
@@ -310,7 +320,8 @@ def main():
     cards = sorted((definition for definition in definitions if definition['kind'] == 'card'),
                    key=lambda card: card_number(card['name']))
     for card in cards:
-        out.append('- **%s** %s — %s' % (card['name'], place(card), labels.get(card['name'], 'not in the page\'s kit list')))
+        rules = ''.join('; rules `%s`' % name for name in rules_files(card))
+        out.append('- **%s** %s — %s%s' % (card['name'], place(card), labels.get(card['name'], 'not in the page\'s kit list'), rules))
     out += ['', '## Frames', '']
     screens = sorted((definition for definition in definitions if definition['kind'] == 'screen'),
                      key=lambda screen: frame_sort(screen['name']))
