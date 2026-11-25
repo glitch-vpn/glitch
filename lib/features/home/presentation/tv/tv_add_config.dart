@@ -27,6 +27,7 @@ import '../../application/config_receiver.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 import '../add_config_typing.dart';
+import 'tv_subscription_details.dart';
 
 const _remote = TvRemoteControls();
 
@@ -312,13 +313,16 @@ class _TvAddConfigReadStep extends StatelessWidget {
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) => _leave(context, didPop),
-      child: TvScreen(
-        backLabel: t.navigation.home,
-        title: t.addConfig.title,
-        child: ListenableBuilder(
-          listenable: flow,
-          builder:
-              (context, _) => TvFocusRoom(
+      child: ListenableBuilder(
+        listenable: flow,
+        builder:
+            (context, _) => TvScreen(
+              backLabel: t.navigation.home,
+              title:
+                  flow.step == AddConfigStep.added
+                      ? t.addConfig.addedTitle
+                      : t.addConfig.title,
+              child: TvFocusRoom(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(reach),
                   child: Column(
@@ -330,6 +334,10 @@ class _TvAddConfigReadStep extends StatelessWidget {
                         showPaste: false,
                         fillSheet: true,
                         remote: _remote,
+                        addedDetails:
+                            (providerId) => TvAddedSubscriptionDetails(
+                              providerId: providerId,
+                            ),
                       ),
                       AddConfigStepperActions(
                         flow: flow,
@@ -342,7 +350,7 @@ class _TvAddConfigReadStep extends StatelessWidget {
                   ),
                 ),
               ),
-        ),
+            ),
       ),
     );
   }

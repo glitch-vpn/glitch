@@ -170,7 +170,8 @@ components and the containers, and this file does not repeat them.
   `focusWidth` is 3 where the others' is 2 (`GlitchMetrics.focusWidth`). `GlitchFocusRing` is the one ring: it, its `reach`,
   its inner ring and the visor's ring read `focusWidth`, so a sheet, drawer, field or menu reserves the
   television's wider ring; `TvFocusFrame` wraps a node and draws its ring with `GlitchFocusRing.above`, so the next row of a
-  list never covers it; the overlay cuts that ring to its scroll view's viewport, widened at the sides by the ring's reach so
+  list never covers it (the ring is laid out a frame after its element, so an element that changes its size with
+  the focus, as the navigation pill's item names itself, draws `GlitchFocusRing.around` instead); the overlay cuts that ring to its scroll view's viewport, widened at the sides by the ring's reach so
   a row as wide as its list keeps its whole ring, and Logs' and the Inspector's lists end in the fade's height of room
   (`TvFocusBox.clearBelow` keeps a reached row above `TvMoreBelow`). A list in a focus room has its fade inside
   `TvFocusRoom`, at the foot of the box that clips the content, through `TvFocusRoom.fading`, never beside it; a card that
@@ -318,7 +319,11 @@ components and the containers, and this file does not repeat them.
   from outside opens on the television (`OsLinkListener` passes `TvRemoteControls`), is `AddConfigField` given a `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop, and a failed fetch starts
-  on Keep, never on Delete. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
+  on Keep, never on Delete. Under step 4 the body is not the phone's `SubscriptionDetailsBody`, whose segments draw no ring on a remote and whose controls do not scroll themselves into view: the screen passes `addedDetails`, `TvAddedSubscriptionDetails`, which is
+  TV63's blocks (Update, Interval and the two reading stops) under the masked address, each a stop that brings itself into view,
+  so ↑ from Done walks them to the way back. The details are read on their own and may arrive after the step is drawn, with
+  Done already holding the focus under a loader: when they arrive the focused stop is brought into view (the same arrival hook as TV63's, `_whenDetailsArrive`), since a stop is otherwise scrolled to only as the
+  focus reaches it. The step's title is K7's «Subscription added». Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
   does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
   open the flow is in `openAddConfigProvider`, so `showAddConfig` feeds a link from outside into it instead of
   opening a panel (B-0517).

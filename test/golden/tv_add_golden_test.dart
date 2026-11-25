@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
@@ -18,7 +19,7 @@ import '../support/tv_harness.dart';
 // (TV20), a file that did not read (TV49), Receive from phone or computer
 // waiting with its code (TV19), closed (TV22), with no network (TV69) and
 // serving a proven peer (TV71), and K7's step 2.2 with Add
-// holding the ring (TV21). The system keyboard over the overlay is Android TV's own and
+// holding the ring (TV21), and step 4 with Done holding it. The system keyboard over the overlay is Android TV's own and
 // not drawn, so TV20's image shows the panel above the empty half the keyboard
 // covers.
 
@@ -116,5 +117,16 @@ void main() {
     await openTypeLink(tester);
     await enterLink(tester, tvAddedLink);
     await pressKeyboardDone(tester);
+  });
+
+  // The pages have no TV frame for step 4, so this one has no id: K7's step 4 on the television: the subscription added, its details above
+  // Done, which holds the ring.
+  _frames('added_subscription', 'step 4', (tester, receiver) async {
+    await openTypeLink(tester);
+    await enterLink(tester, tvAddedLink);
+    await pressKeyboardDone(tester);
+    await pressKeys(tester, [LogicalKeyboardKey.select]);
+    landFirstFetch();
+    await pumpFrames(tester);
   });
 }

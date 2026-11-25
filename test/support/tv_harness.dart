@@ -276,6 +276,10 @@ Future<void> scrollListToStart(WidgetTester tester) async {
 /// of the country head that holds there.
 final headInset = TvLayout.countryHead * 1.25;
 
+/// The debug label of the way back every television screen holds: the one
+/// `tv_screen.dart` and `tv_link_screen.dart` give their node.
+const tvScreenBackLabel = 'tv screen back';
+
 /// Where the D-pad stands, by the label the hub gave the node.
 String? focusedSpot() => FocusManager.instance.primaryFocus?.debugLabel;
 

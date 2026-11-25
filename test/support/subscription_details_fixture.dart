@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 
@@ -61,3 +62,15 @@ Override detailsOverride(SubscriptionDetails details) =>
     subscriptionDetailsProvider(
       details.subscription.providerId,
     ).overrideWithValue(details);
+
+/// Hands the body of [providerId] what [details] holds, nothing until a test
+/// sets it: the details of a store's stream arrive after the screen is drawn.
+Override lateDetailsOverride(
+  int providerId,
+  ValueNotifier<SubscriptionDetails?> details,
+) => subscriptionDetailsProvider(providerId).overrideWith((ref) {
+  void changed() => ref.invalidateSelf();
+  details.addListener(changed);
+  ref.onDispose(() => details.removeListener(changed));
+  return details.value;
+});

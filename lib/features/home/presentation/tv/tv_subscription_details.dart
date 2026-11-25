@@ -61,9 +61,194 @@ class TvSubscriptionDetails extends ConsumerStatefulWidget {
       _TvSubscriptionDetailsState();
 }
 
+/// Runs [onArrived] in the frame after the details of [providerId] first arrive:
+/// the routing profile is read on its own, so a screen can stand drawn, with a
+/// loader, before they do.
+void _whenDetailsArrive(
+  ConsumerState state,
+  int providerId,
+  VoidCallback onArrived,
+) {
+  state.ref.listenManual(subscriptionDetailsProvider(providerId), (
+    previous,
+    next,
+  ) {
+    if (previous != null || next == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (state.mounted) onArrived();
+    });
+  });
+}
+
 class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
   final _scroll = ScrollController();
   final _updateFocus = FocusNode(debugLabel: 'tv subscription update');
+
+  @override
+  void initState() {
+    super.initState();
+    // The D-pad, which waited on the way back, goes to Update.
+    _whenDetailsArrive(this, widget.providerId, _updateFocus.requestFocus);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _updateFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.tokens.metrics.scale;
+    final details = ref.watch(subscriptionDetailsProvider(widget.providerId));
+
+    return TvScreen(
+      backLabel: context.t.navigation.home,
+      title: widget.name,
+      main: false,
+      child:
+          details == null
+              ? const Center(child: GlitchLoader())
+              : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: TvLayout.gutter * scale,
+                children: [
+                  SizedBox(
+                    width: TvLayout.leadWidth * scale,
+                    child: _Lead(details: details),
+                  ),
+                  Expanded(
+                    child: TvFocusRoom.fading(
+                      scroll: _scroll,
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
+                        child: _Blocks(
+                          providerId: widget.providerId,
+                          details: details,
+                          clearBelow: TvLayout.moreBelowFade * scale,
+                          updateFocus: _updateFocus,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+    );
+  }
+}
+
+/// Step 4 of the add stepper on the television: the new subscription's address
+/// under the mask and the blocks of its details, standing in the stepper's body
+/// above Done, so every control of the step is a stop of the D-pad's.
+///
+/// Done holds the focus under the loader, so the focused stop is brought into
+/// view when the details arrive.
+class TvAddedSubscriptionDetails extends ConsumerStatefulWidget {
+  const TvAddedSubscriptionDetails({required this.providerId, super.key});
+
+  final int providerId;
+
+  @override
+  ConsumerState<TvAddedSubscriptionDetails> createState() =>
+      _TvAddedSubscriptionDetailsState();
+}
+
+class _TvAddedSubscriptionDetailsState
+    extends ConsumerState<TvAddedSubscriptionDetails> {
+  @override
+  void initState() {
+    super.initState();
+    _whenDetailsArrive(this, widget.providerId, () {
+      final stop = FocusManager.instance.primaryFocus?.context;
+      if (stop != null && stop.mounted) ensureTvFocusVisible(stop);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final details = ref.watch(subscriptionDetailsProvider(widget.providerId));
+    if (details == null) return const Center(child: GlitchLoader());
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.tokens.metrics.spacingLg,
+      children: [
+        _Lead(details: details, showServers: false),
+        _Blocks(providerId: widget.providerId, details: details, clearBelow: 0),
+      ],
+    );
+  }
+}
+
+/// What a subscription is: its address under the mask and, unless
+/// [showServers] is false, its server count. Nothing here takes the D-pad.
+class _Lead extends StatelessWidget {
+  const _Lead({required this.details, this.showServers = true});
+
+  final SubscriptionDetails details;
+  final bool showServers;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final labels = translations.subscriptionDetails;
+    final subscription = details.subscription;
+
+    return DetailsSection(
+      title: labels.section.subscription,
+      rows: [
+        GlitchSettingsValueRow(
+          label: labels.row.address,
+          child: AddressValueText(
+            oneLine: true,
+            text: maskedSubscriptionAddress(
+              scheme: subscription.subscriptionScheme,
+              host: subscription.subscriptionHost,
+              port: subscription.subscriptionPort,
+            ),
+          ),
+        ),
+        if (showServers)
+          GlitchSettingsValueRow(
+            label: translations.addConfig.facts.servers,
+            child: AddressValueText(text: '${details.serverCount}'),
+          ),
+      ],
+    );
+  }
+}
+
+/// Update and Interval, then the routing profile and the DNS, each of the last
+/// two one stop to read. A column for the page that scrolls it: the screen's
+/// main column, or the add stepper's body under step 4.
+class _Blocks extends ConsumerStatefulWidget {
+  const _Blocks({
+    required this.providerId,
+    required this.details,
+    required this.clearBelow,
+    this.updateFocus,
+  });
+
+  final int providerId;
+  final SubscriptionDetails details;
+
+  /// What a reading stop keeps free under it once reached: the fade the
+  /// hosting column ends in, which the add stepper's has none of.
+  final double clearBelow;
+
+  /// The node of Update, for a page that moves the D-pad there itself; the
+  /// block makes its own without one.
+  final FocusNode? updateFocus;
+
+  @override
+  ConsumerState<_Blocks> createState() => _BlocksState();
+}
+
+class _BlocksState extends ConsumerState<_Blocks> {
+  late final _updateFocus =
+      widget.updateFocus ?? FocusNode(debugLabel: 'tv subscription update');
 
   /// The Updates block, which comes into view whole with Update.
   final _updatesKey = GlobalKey();
@@ -73,25 +258,8 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
   bool _updateFailed = false;
 
   @override
-  void initState() {
-    super.initState();
-    // The routing profile is read on its own, so the details can arrive after
-    // the screen: the D-pad, which waited on the way back, goes to Update.
-    ref.listenManual(subscriptionDetailsProvider(widget.providerId), (
-      previous,
-      next,
-    ) {
-      if (previous != null || next == null) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _updateFocus.requestFocus();
-      });
-    });
-  }
-
-  @override
   void dispose() {
-    _scroll.dispose();
-    _updateFocus.dispose();
+    if (widget.updateFocus == null) _updateFocus.dispose();
     super.dispose();
   }
 
@@ -125,104 +293,64 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
     final translations = context.t;
     final labels = translations.subscriptionDetails;
-    final details = ref.watch(subscriptionDetailsProvider(widget.providerId));
+    final details = widget.details;
 
-    return TvScreen(
-      backLabel: translations.navigation.home,
-      title: widget.name,
-      main: false,
-      child:
-          details == null
-              ? const Center(child: GlitchLoader())
-              : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: TvLayout.gutter * scale,
-                children: [
-                  SizedBox(
-                    width: TvLayout.leadWidth * scale,
-                    child: _Lead(details: details),
-                  ),
-                  Expanded(
-                    child: TvFocusRoom.fading(
-                      scroll: _scroll,
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: tokens.metrics.spacingLg,
-                          children: [
-                            _Updates(
-                              providerId: widget.providerId,
-                              details: details,
-                              updateFocus: _updateFocus,
-                              blockKey: _updatesKey,
-                              failed: _updateFailed,
-                              onUpdate: _update,
-                              onKeyEvent:
-                                  (event) => _walkIntervals(
-                                    event,
-                                    details.subscription.refreshInterval,
-                                  ),
-                            ),
-                            _ReadingStop(
-                              title: labels.section.routingProfile,
-                              rows: [
-                                GlitchSettingsValueRow(
-                                  label: labels.row.address,
-                                  child: AddressValueText(
-                                    text: _orAbsent(
-                                      details.subscription.autoroutingUrl,
-                                    ),
-                                  ),
-                                ),
-                                GlitchSettingsValueRow(
-                                  label:
-                                      translations.settings.routing.geo.geoip,
-                                  child: AddressValueText(
-                                    text: _orAbsent(details.geoipUrl),
-                                  ),
-                                ),
-                                GlitchSettingsValueRow(
-                                  label:
-                                      translations.settings.routing.geo.geosite,
-                                  child: AddressValueText(
-                                    text: _orAbsent(details.geositeUrl),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            _ReadingStop(
-                              title: translations.settings.routing.dns.title,
-                              rows: [
-                                GlitchSettingsValueRow(
-                                  label: labels.row.throughVpn,
-                                  child: AddressValueText(
-                                    text: _resolvers(
-                                      details.throughVpnResolvers,
-                                    ),
-                                  ),
-                                ),
-                                GlitchSettingsValueRow(
-                                  label: labels.row.bypassVpn,
-                                  child: AddressValueText(
-                                    text: _resolvers(
-                                      details.bypassVpnResolvers,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingLg,
+      children: [
+        _Updates(
+          providerId: widget.providerId,
+          details: details,
+          updateFocus: _updateFocus,
+          blockKey: _updatesKey,
+          failed: _updateFailed,
+          onUpdate: _update,
+          onKeyEvent:
+              (event) =>
+                  _walkIntervals(event, details.subscription.refreshInterval),
+        ),
+        _ReadingStop(
+          title: labels.section.routingProfile,
+          clearBelow: widget.clearBelow,
+          rows: [
+            GlitchSettingsValueRow(
+              label: labels.row.address,
+              child: AddressValueText(
+                text: _orAbsent(details.subscription.autoroutingUrl),
               ),
+            ),
+            GlitchSettingsValueRow(
+              label: translations.settings.routing.geo.geoip,
+              child: AddressValueText(text: _orAbsent(details.geoipUrl)),
+            ),
+            GlitchSettingsValueRow(
+              label: translations.settings.routing.geo.geosite,
+              child: AddressValueText(text: _orAbsent(details.geositeUrl)),
+            ),
+          ],
+        ),
+        _ReadingStop(
+          title: translations.settings.routing.dns.title,
+          clearBelow: widget.clearBelow,
+          rows: [
+            GlitchSettingsValueRow(
+              label: labels.row.throughVpn,
+              child: AddressValueText(
+                text: _resolvers(details.throughVpnResolvers),
+              ),
+            ),
+            GlitchSettingsValueRow(
+              label: labels.row.bypassVpn,
+              child: AddressValueText(
+                text: _resolvers(details.bypassVpnResolvers),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -233,40 +361,6 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
 }
 
 const _absent = SubscriptionDetailsBody.absent;
-
-class _Lead extends StatelessWidget {
-  const _Lead({required this.details});
-
-  final SubscriptionDetails details;
-
-  @override
-  Widget build(BuildContext context) {
-    final translations = context.t;
-    final labels = translations.subscriptionDetails;
-    final subscription = details.subscription;
-
-    return DetailsSection(
-      title: labels.section.subscription,
-      rows: [
-        GlitchSettingsValueRow(
-          label: labels.row.address,
-          child: AddressValueText(
-            oneLine: true,
-            text: maskedSubscriptionAddress(
-              scheme: subscription.subscriptionScheme,
-              host: subscription.subscriptionHost,
-              port: subscription.subscriptionPort,
-            ),
-          ),
-        ),
-        GlitchSettingsValueRow(
-          label: translations.addConfig.facts.servers,
-          child: AddressValueText(text: '${details.serverCount}'),
-        ),
-      ],
-    );
-  }
-}
 
 /// Update and Interval: the time of the last update, the button that runs one
 /// and the interval the D-pad steps through. It alone watches the home state,
@@ -373,11 +467,16 @@ class _Updates extends ConsumerWidget {
 
 /// A block the D-pad stops on to read: its addresses wrap at their tokens and
 /// are never cut, so their length is the provider's, and the column scrolls
-/// to hold the block whole.
+/// to hold the block whole, [clearBelow] clear of its foot.
 class _ReadingStop extends StatelessWidget {
-  const _ReadingStop({required this.title, required this.rows});
+  const _ReadingStop({
+    required this.title,
+    required this.clearBelow,
+    required this.rows,
+  });
 
   final String title;
+  final double clearBelow;
   final List<Widget> rows;
 
   @override
@@ -390,9 +489,7 @@ class _ReadingStop extends StatelessWidget {
         TvFocusBox(
           label: title,
           radius: tokens.metrics.roundCard,
-          // The block is held clear of the fade the column ends in, and the
-          // last one takes the column to its end, where the fade is gone.
-          clearBelow: TvLayout.moreBelowFade * tokens.metrics.scale,
+          clearBelow: clearBelow,
           builder:
               (context, focused) => GlitchSettingsGroup.unclipped(
                 fill: focused ? tokens.colors.surface2 : null,

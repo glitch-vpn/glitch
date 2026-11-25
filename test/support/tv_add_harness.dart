@@ -19,6 +19,7 @@ import 'package:glitch_vpn/features/home/application/config_file_picker.dart';
 import 'package:glitch_vpn/features/home/application/config_receiver.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/pasted_link_reader.dart';
+import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_add_config.dart';
 
@@ -75,6 +76,16 @@ class RecordingAddController extends HomeController {
   }
 }
 
+/// Lands the first fetch of the subscription [RecordingAddController] holds:
+/// step 4 draws, with the id the harness's details are made for.
+void landFirstFetch() => RecordingAddController.firstFetch.complete(
+  const Ok(
+    FirstFetchLanded(
+      AddedSubscription(providerId: 7, name: 'Example', serverCount: 3),
+    ),
+  ),
+);
+
 /// Hands back the file a test names, as the system's dialog does.
 class FakeConfigFilePicker implements ConfigFilePicker {
   FakeConfigFilePicker(this.picked, {this.available = true});
@@ -98,7 +109,9 @@ Future<ImportedLink> readLinkAtOnce(String text) async =>
 final routingProfilesHandedOn = <String>[];
 
 /// The television's page that opens the add flow, at 960x540: a button stands
-/// where the shelf's add tile does.
+/// where the shelf's add tile does. With [lateDetails], the added subscription's
+/// details are not there until the test sets its value, as a store's stream
+/// delivers them after the step is drawn.
 Future<void> pumpTvAdd(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
@@ -106,6 +119,7 @@ Future<void> pumpTvAdd(
   bool canPickFile = true,
   FakeConfigReceiver? receiver,
   PastedLinkReader reader = readLinkAtOnce,
+  ValueNotifier<SubscriptionDetails?>? lateDetails,
 }) async {
   RecordingAddController.stored.clear();
   RecordingAddController.firstFetch = Completer();
@@ -128,7 +142,10 @@ Future<void> pumpTvAdd(
     variant: variant,
     overrides: [
       ...homeOverrides(vpn: FakeVpnService()),
-      detailsOverride(spellboxDetails(providerId: 7)),
+      if (lateDetails == null)
+        detailsOverride(spellboxDetails(providerId: 7))
+      else
+        lateDetailsOverride(7, lateDetails),
       homeControllerProvider.overrideWith(RecordingAddController.new),
       configFilePickerProvider.overrideWithValue(
         FakeConfigFilePicker(picked, available: canPickFile),

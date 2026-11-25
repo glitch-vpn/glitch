@@ -10,12 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
+import '../../../support/subscription_details_fixture.dart';
 import '../../../support/tv_add_harness.dart';
 import '../../../support/tv_harness.dart';
 
@@ -532,18 +535,86 @@ void main() {
         await _typeLink(tester, tvAddedLink);
         await pressKeys(tester, [LogicalKeyboardKey.select]);
 
-        RecordingAddController.firstFetch.complete(
-          const Ok(
-            FirstFetchLanded(
-              AddedSubscription(providerId: 7, name: 'Example', serverCount: 3),
-            ),
-          ),
-        );
+        landFirstFetch();
         await pumpFrames(tester);
 
         expect(_focused(), _t.addConfig.done);
       });
     });
+
+    testWidgets('the added step is walked by the arrows, every stop ringed', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        landFirstFetch();
+        await pumpFrames(tester);
+
+        // The D-pad's stops: the television's stops, each with its ring in
+        // view, and the way back.
+        final stops = <String>[_t.addConfig.done];
+        for (
+          var press = 0;
+          press < 12 && stops.last != tvScreenBackLabel;
+          press++
+        ) {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+          final focus = FocusManager.instance.primaryFocus!;
+          stops.add(focus.debugLabel ?? '<no label>');
+          expect(
+            find.byType(GlitchFocusRing),
+            findsOneWidget,
+            reason: 'a ring is on screen at ${stops.last}',
+          );
+        }
+
+        expect(stops, [
+          _t.addConfig.done,
+          _t.settings.routing.dns.title,
+          _t.subscriptionDetails.section.routingProfile,
+          _t.subscriptionDetails.row.interval,
+          'tv subscription update',
+          tvScreenBackLabel,
+        ]);
+      });
+    });
+
+    testWidgets(
+      'details arriving after step 4 is drawn leave Done on screen with its ring',
+      (tester) async {
+        await underAndroid(() async {
+          final details = ValueNotifier<SubscriptionDetails?>(null);
+          await pumpTvAdd(tester, lateDetails: details);
+          await openTypeLink(tester);
+          await _typeLink(tester, tvAddedLink);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+          landFirstFetch();
+          await pumpFrames(tester);
+          expect(_focused(), _t.addConfig.done);
+
+          details.value = spellboxDetails(providerId: 7);
+          await pumpFrames(tester);
+
+          // The details push Done below the viewport, and a focus that stays
+          // put scrolls nothing into view.
+          expect(_focused(), _t.addConfig.done);
+          expect(find.byType(GlitchFocusRing), findsOneWidget);
+          final viewport =
+              Scrollable.of(
+                    FocusManager.instance.primaryFocus!.context!,
+                  ).context.findRenderObject()!
+                  as RenderBox;
+          final viewportRect =
+              viewport.localToGlobal(Offset.zero) & viewport.size;
+          final ring = tester.getRect(find.byType(GlitchFocusRing));
+          expect(viewportRect.top, lessThanOrEqualTo(ring.top));
+          expect(viewportRect.bottom, greaterThanOrEqualTo(ring.bottom));
+        });
+      },
+    );
 
     testWidgets('a failed fetch puts the D-pad on Keep, not Delete', (
       tester,

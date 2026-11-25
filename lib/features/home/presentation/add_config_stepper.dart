@@ -137,6 +137,7 @@ class AddConfigStepperBody extends StatelessWidget {
     this.fillSheet = false,
     this.showPaste = true,
     this.remote,
+    this.addedDetails,
     super.key,
   });
 
@@ -155,6 +156,9 @@ class AddConfigStepperBody extends StatelessWidget {
   /// What a remote stands on the stepper with. Where it is given, «Supported
   /// formats» is drawn but the D-pad goes from the config text to the action.
   final RemoteControls? remote;
+
+  /// Stands in for [SubscriptionDetailsBody] under step 4.
+  final Widget Function(int providerId)? addedDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -181,10 +185,13 @@ class AddConfigStepperBody extends StatelessWidget {
           else if (step == AddConfigStep.added) ...[
             _Summary(added: flow.added!),
             SizedBox(height: metrics.spacingLg),
-            SubscriptionDetailsBody(
-              providerId: flow.added!.providerId,
-              showServers: false,
-            ),
+            if (addedDetails case final details?)
+              details(flow.added!.providerId)
+            else
+              SubscriptionDetailsBody(
+                providerId: flow.added!.providerId,
+                showServers: false,
+              ),
           ] else
             // The field takes what the container leaves; Paste and the formats
             // keep their place under it (K7).
