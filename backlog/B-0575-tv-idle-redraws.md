@@ -1,0 +1,26 @@
+# B-0575: The TV redraws its whole page every frame while nobody presses anything
+
+Domain: app-ui
+Kind: defect
+Weight: gets in the way
+Found: 2026-11-25, profiling B-0567 on the Mi TV Stick (profile build)
+Related: B-0567
+
+## What happens
+
+On the stick, with the app on Home and nobody pressing anything, the raster thread draws about 200
+frames in 12 s (about 17 a second), about 50 ms each, with about 600 `Canvas::saveLayer` and 5000
+`ReactorGLES::Operation` spans per 400 frames. Every focus step then waits behind that 50 ms floor.
+Suspected: the animated GLITCH wordmark or the mascot's idle animation repainting the page, with no
+`RepaintBoundary` around it, or a `saveLayer` (opacity, shader mask) each frame.
+
+## What should happen
+
+At rest the TV draws nothing, or only the small area that animates, cheaply enough that a focus step
+does not wait behind it. If an animation is meant to run at rest, the design says so, and it is drawn
+without a full-page repaint.
+
+## How to see it
+
+A profile build on the stick, the VM timeline at idle (scripts in the B-0567 scratch folder), or
+Flutter's repaint rainbow in a debug build.

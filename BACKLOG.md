@@ -7,6 +7,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
+  - [B-0575](backlog/B-0575-tv-idle-redraws.md) `app-ui` The TV redraws its whole page every frame while nobody presses anything
   - [B-0567](backlog/B-0567-tv-subscription-list-slow.md) `app-ui` Moving through a subscription of 18 servers on the TV is slow
   - [B-0568](backlog/B-0568-tv-inspector-empty.md) `app-ui` The Routing Inspector shows nothing on the TV
   - [B-0571](backlog/B-0571-system-camera-opens-browser.md) `platform` The phone's own camera opens the TV's QR in the browser, not in the app
