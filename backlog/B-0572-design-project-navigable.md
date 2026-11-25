@@ -78,3 +78,8 @@ agents that load the skill read the core and only the area files their task touc
 
 Point 3 waits on the person's approval of the cutting rule.
 
+## Rule approved, 2026-11-25 (the person)
+
+The cutting rule in point 3 is approved as written. Next: the rule goes into `docs/map/design.md`, then
+`kit-tv.jsx` alone is cut as the sample the person looks at.
+
