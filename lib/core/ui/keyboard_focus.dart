@@ -208,6 +208,10 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   /// round: the overlay cannot read it from the tree the control is in.
   Size? _size;
 
+  /// Counts the control's resizes: a control that fills its scroll view
+  /// changes size when the view's width does, which moves the clip.
+  int _resizes = 0;
+
   @override
   void initState() {
     super.initState();
@@ -233,7 +237,10 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   void _measure() {
     final box = context.findRenderObject();
     if (box is RenderBox && box.hasSize && box.size != _size) {
-      setState(() => _size = box.size);
+      setState(() {
+        _size = box.size;
+        _resizes++;
+      });
     }
   }
 
@@ -261,6 +268,7 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
                                 scrollable: scrollable,
                                 overlayContext: overlayContext,
                                 reach: overflow,
+                                resizes: _resizes,
                               ),
                       child: Align(
                         alignment: Alignment.topLeft,
@@ -300,6 +308,7 @@ class _ViewportClipper extends CustomClipper<Rect> {
     required this.scrollable,
     required this.overlayContext,
     required this.reach,
+    required this.resizes,
   }) : super(reclip: scrollable.position);
 
   final BuildContext target;
@@ -310,6 +319,10 @@ class _ViewportClipper extends CustomClipper<Rect> {
   /// its top edge at a list's start: a control as wide as its viewport has its
   /// ring's outer stroke there.
   final double reach;
+
+  /// The control's resizes so far, which stand for the viewport's own: the
+  /// clip is cut again when they change, not only when the scroll moves.
+  final int resizes;
 
   @override
   Rect getClip(Size size) {
@@ -351,6 +364,7 @@ class _ViewportClipper extends CustomClipper<Rect> {
       oldClipper.reach != reach ||
       oldClipper.target != target ||
       oldClipper.scrollable != scrollable ||
+      oldClipper.resizes != resizes ||
       oldClipper.overlayContext != overlayContext;
 }
 
