@@ -83,3 +83,14 @@ Point 3 waits on the person's approval of the cutting rule.
 The cutting rule in point 3 is approved as written. Next: the rule goes into `docs/map/design.md`, then
 `kit-tv.jsx` alone is cut as the sample the person looks at.
 
+## The rule written, and the sample cut, 2026-11-25
+
+4afdf04f..bdfe0128 (designer, Opus, about 263k tokens, 101 calls, 34 minutes; most of it waiting on the
+shared headless Chrome). The rule is «How the design files are cut» in `docs/map/design.md`.
+`kit-tv.jsx` (193 KB) became 16 files under `cards/`, `system/` and `data/`, each under 600 lines and
+30 KB, with the rules as `.rules.md` the page reads through `rulesFrom()` in `base.jsx`, and
+`design/cross-platform/README.md` as the map. 198 renders (TV1–TV75, TB1–TB19, K32–K36, dark and light)
+are identical before and after; the page probe is clean; the index finds the new files.
+
+Waiting on the person: whether the sample reads well, before the other files are cut.
+
