@@ -37,3 +37,8 @@ Options, none built: leave the app as it is and point people to the in-app scann
 or give the QR a shape no web-URL regex matches (a parser change, the old shape deleted); an https App
 Link needs a first-party host, which the hard rules forbid.
 
+## Decided, 2026-11-25 (the person)
+
+Nothing changes in the app: the phone's own scanner (MIUI's) is at fault, and the in-app scanner and
+Google Lens open the code as they should. Closed.
+

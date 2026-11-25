@@ -37,3 +37,8 @@ Waiting on the person, with these options:
   frame and copy).
 - (c) Close it as by design and write the limit into `docs/map/app-ui.md`.
 
+## Decided, 2026-11-25 (the person)
+
+Option (a), made wider: a recording that runs in the background for 5 minutes into a 2000-entry buffer,
+on the phone, the desktop and the TV alike. That work is B-0577; this card closes into it.
+

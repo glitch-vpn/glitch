@@ -7,8 +7,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
-  - [B-0568](backlog/B-0568-tv-inspector-empty.md) `app-ui` The Routing Inspector shows nothing on the TV
-  - [B-0571](backlog/B-0571-system-camera-opens-browser.md) `platform` The phone's own camera opens the TV's QR in the browser, not in the app
+  - [B-0577](backlog/B-0577-inspector-records-on-demand.md) `app-ui` `vpn` `design` `copy` The Routing Inspector records on demand, in the background too, on every platform
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
@@ -155,6 +154,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0571](backlog/B-0571-system-camera-opens-browser.md) `platform` The phone's own camera opens the TV's QR in the browser, not in the app
+- [B-0568](backlog/B-0568-tv-inspector-empty.md) `app-ui` The Routing Inspector shows nothing on the TV
 - [B-0575](backlog/B-0575-tv-idle-redraws.md) `app-ui` The TV redraws its whole page every frame while nobody presses anything
 - [B-0567](backlog/B-0567-tv-subscription-list-slow.md) `app-ui` Moving through a subscription of 18 servers on the TV is slow
 - [B-0570](backlog/B-0570-tv-pill-focus-trail.md) `app-ui` Fast focus moves in the TV's pill leave a trail
