@@ -900,7 +900,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final room = TvLayout.focusRoom * scale;
     final position = _listScroll.position;
     final top = room + layout.offsetOfServer(serverId);
-    final bottom = top + layout.rowExtent - TvLayout.rowGap * scale;
+    final bottom = top + layout.rowHeight;
     final keepAbove = layout.headExtent + room;
     // The scroll view reaches the ring's room below the area's foot, where
     // the fade ends.

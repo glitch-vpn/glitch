@@ -121,6 +121,9 @@ class TvListLayout {
 
   double get rowExtent => _rowExtent;
 
+  /// A row without the gap it carries below it.
+  double get rowHeight => _rowExtent - TvLayout.rowGap * scale;
+
   double get headExtent => _headExtent;
 
   /// Whether a country has a head in the list: the codeless group has none.
@@ -145,9 +148,7 @@ class TvListLayout {
     for (final country in countries) {
       final index = country.servers.indexWhere((s) => s.id == serverId);
       if (index >= 0) {
-        return offset +
-            (hasHead(country) ? _headExtent : 0) +
-            index * _rowExtent;
+        return offset + _headBlock(country) + index * _rowExtent;
       }
       offset += _groupExtent(country);
     }
@@ -161,9 +162,10 @@ class TvListLayout {
     return null;
   }
 
+  double _headBlock(TvCountry country) => hasHead(country) ? _headExtent : 0;
+
   double _groupExtent(TvCountry country) =>
-      (hasHead(country) ? _headExtent : 0) +
-      country.servers.length * _rowExtent;
+      _headBlock(country) + country.servers.length * _rowExtent;
 
   double get totalExtent => [
     for (final country in countries) _groupExtent(country),
@@ -396,7 +398,7 @@ class _TvServerRowState extends State<TvServerRow> {
     return Semantics(
       container: true,
       selected: widget.selected,
-      child: GlitchFocusRing.around(
+      child: GlitchFocusRing.above(
         visible: onRow,
         radius: TvLayout.rowRadius * metrics.scale,
         child: Container(
@@ -852,6 +854,9 @@ class TvServerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final room = TvLayout.focusRoom * layout.scale;
+    // The list's last row carries no gap below it: it ends on the area's foot,
+    // as the pages draw it.
+    final lastIndex = layout.countries.length - 1;
 
     return CustomScrollView(
       controller: controller,
@@ -860,7 +865,7 @@ class TvServerList extends StatelessWidget {
           padding: EdgeInsets.all(room),
           sliver: SliverMainAxisGroup(
             slivers: [
-              for (final country in layout.countries)
+              for (final (groupIndex, country) in layout.countries.indexed)
                 SliverMainAxisGroup(
                   slivers: [
                     if (layout.hasHead(country))
@@ -880,9 +885,18 @@ class TvServerList extends StatelessWidget {
                           ),
                           child: rowBuilder(context, country.servers[index]),
                         ),
-                        childCount: country.servers.length,
+                        childCount:
+                            country.servers.length -
+                            (groupIndex == lastIndex ? 1 : 0),
                       ),
                     ),
+                    if (groupIndex == lastIndex)
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: layout.rowHeight,
+                          child: rowBuilder(context, country.servers.last),
+                        ),
+                      ),
                   ],
                 ),
             ],
