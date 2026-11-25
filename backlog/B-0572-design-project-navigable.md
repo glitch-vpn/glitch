@@ -65,3 +65,16 @@ Decided with the person, 2026-11-24. Done after the pause, in this order:
 
 `design/CLAUDE.md` asks every change to be checked by screenshotting the frames it affects; the
 pixel comparison in point 3 is that check at scale (`tool/design/shot.ps1`, `cardshot.py`).
+
+## Points 1 and 2 done, 2026-11-25
+
+0724c199, d737d633 (design-system-sync, Sonnet, low effort, 59k tokens, 12 calls, 2 minutes). The skill's
+`SKILL.md` is now a core of about 9k tokens (37 KB: sources to icons, «Review rules» verbatim, and a
+table of area files with when to read each), and 14 files under `areas/` hold the rest, the largest
+`settings.md` (77 KB) and `tv.md` (63 KB). Every non-blank line of the old file is in the new set, and
+the 422 distinct ids are all kept. `docs/map/design.md` and the designer, domain-dev, fullstack and
+design-system-sync definitions now say to search the index by id and read only the lines found; the
+agents that load the skill read the core and only the area files their task touches.
+
+Point 3 waits on the person's approval of the cutting rule.
+

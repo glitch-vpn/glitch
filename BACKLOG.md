@@ -40,7 +40,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
-- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages and their digest are too large to find one's way in, for a person or an agent — after the pause
+- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages and their digest are too large to find one's way in, for a person or an agent — the digest is split; cutting the design files waits on the person's rule
 - [B-0524](backlog/B-0524-fork-follows-upstream-sing-tun.md) `vpn` The sing-tun fork has not taken upstream's changes since v0.4.28
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
