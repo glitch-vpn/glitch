@@ -298,8 +298,9 @@ function PhoneStreamActions({ paused = false }) {
   );
 }
 
-function ToolbarSearch({ placeholder, value }) {
-  return <Field type="search" size="compact" placeholder={placeholder} value={value} state={value ? 'filled' : 'default'} style={{ flex: '1 1 0', minWidth: 0 }} />;
+// `disabled`: the Routing Inspector before its first recording (K24), at F1's 0.4.
+function ToolbarSearch({ placeholder, value, disabled = false }) {
+  return <Field type="search" size="compact" placeholder={placeholder} value={value} state={value ? 'filled' : 'default'} style={{ flex: '1 1 0', minWidth: 0, opacity: disabled ? 0.4 : 1 }} />;
 }
 
 // A table's head: 24, padding 0 16 (the rows' own), overline muted-fg, a 1 px border line under it.
@@ -510,19 +511,25 @@ const byOutcome = (rows, filter) => (filter === 'all' ? rows : rows.filter((row)
 // strong-muted, and the outcomes keep their colours on the records under it. It stands at the toolbar's
 // control height, 32 on both platforms, its four tabs one width — 72 holds the longest word; on the phone it
 // fills its line.
-function OutcomeFilter({ selected = 'all', hover = null, fill = false }) {
-  return <Segmented options={OUTCOME_FILTERS} selected={selected} hover={hover} itemWidth={72} fill={fill} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
+function OutcomeFilter({ selected = 'all', hover = null, fill = false, disabled = false }) {
+  return <Segmented options={OUTCOME_FILTERS} selected={selected} hover={hover} itemWidth={72} fill={fill} disabled={disabled} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
 }
 
 // The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome
-// filter in the level's place, before the search. The phone puts the filter on its own line over the search,
-// which has its line to itself; the stream actions are in the screen's header.
-function InspectorToolbar({ filter = 'all', filterHover = null, paused = false, query, phone = false }) {
-  const search = <ToolbarSearch placeholder="Search hosts" value={query} />;
-  const outcomes = <OutcomeFilter selected={filter} hover={filterHover} fill={phone} />;
+// filter in the level's place, before the search. The recording (K24, B-0577) takes the place pause held in
+// the logs' toolbar, so Clear and Share stand where they stand in Logs: `recording` idle | recording |
+// stopped, `time` the time left, `count` what the buffer holds. Before the first recording (idle) the filter,
+// the search, Clear and Share are disabled and Start is the empty state's button, not the toolbar's. The phone
+// puts the recording on a line of its own over the filter, the filter on its own line over the search, which
+// has its line to itself; Clear and Share are in the screen's header (PhoneInspectorActions).
+function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = false, recording = 'stopped', time, count = SAMPLE_CONNECTIONS.length }) {
+  const idle = recording === 'idle';
+  const search = <ToolbarSearch placeholder="Search hosts" value={query} disabled={idle} />;
+  const outcomes = <OutcomeFilter selected={filter} hover={filterHover} fill={phone} disabled={idle} />;
   if (phone) {
     return (
       <ToolbarStrip phone>
+        {!idle && <PhoneRecordingLine state={recording} time={time} count={count} />}
         <ToolbarLine>{outcomes}</ToolbarLine>
         <ToolbarLine>{search}</ToolbarLine>
       </ToolbarStrip>
@@ -532,7 +539,9 @@ function InspectorToolbar({ filter = 'all', filterHover = null, paused = false, 
     <ToolbarStrip>
       {outcomes}
       {search}
-      <StreamActions paused={paused} />
+      {!idle && <RecordingControl state={recording} time={time} count={count} />}
+      <BtnSecondary icon="delete_forever" label="Clear" state={idle ? 'disabled' : 'calm'} />
+      <IconBtn icon="share" style={TOOLBAR_ICON_BTN} state={idle ? 'disabled' : 'calm'} />
     </ToolbarStrip>
   );
 }
@@ -1092,8 +1101,8 @@ const tableHeight = (rows) => 8 + 24 + 8 + 32 * rows + 8;
 XP.specs.K24 = () => (
   <Spec>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="тулбар Routing Inspector advanced — вкладки исходов на месте уровня логов, all (по умолчанию); поток на паузе">
-        <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar paused /></Stage>
+      <Specimen caption="тулбар Routing Inspector advanced — вкладки исходов на месте уровня логов, all (по умолчанию); запись остановлена, на месте паузы — число записей и Start recording">
+        <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar /></Stage>
       </Specimen>
       <Specimen caption="тулбар — выбрана proxy (зелёный K14), reject под курсором, поиск заполнен">
         <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar filter="proxy" filterHover="reject" query="telegram" /></Stage>
@@ -1114,9 +1123,9 @@ XP.specs.K24 = () => (
       </div>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — шапка с паузой, Clear и Share; вкладки над поиском, 358">
+      <Specimen caption="телефон — шапка с Clear и Share; строка записи, вкладки над поиском, 358">
         <Stage width={INFO_PHONE_COLUMN + 32}>
-          <ScreenHeader title="Routing Inspector" actions={<PhoneStreamActions />} />
+          <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
           <InspectorToolbar phone />
         </Stage>
       </Specimen>
@@ -1131,7 +1140,7 @@ XP.specs.K24 = () => (
       </Specimen>
       <Specimen caption="телефон — reject без записей: «No connections»">
         <Stage width={INFO_PHONE_COLUMN + 32}>
-          <ScreenHeader title="Routing Inspector" actions={<PhoneStreamActions />} />
+          <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
           <InspectorToolbar phone filter="reject" />
           <div style={{ padding: '8px 16px' }}>
             <PhoneInspectorList rows={NOTHING_REJECTED} filter="reject" />
@@ -1145,8 +1154,8 @@ XP.specs.K24 = () => (
         {
           t: 'Инспектор',
           items: [
-            'Вкладка или экран Routing Inspector включает инспектор ядра (setConnectionInspector), уход с них выключает: оставить его работать в фоне нельзя, поэтому предупреждения о памяти нет.',
-            'Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. На месте уровня — вкладки исходов (ниже), затем поиск F2 compact «Search hosts», пауза, Clear, Share — Share открывает K31.',
+            'Инспектор пишет, пока идёт запись, которую человек начал сам (B-0577): 5 минут, и в фоне тоже, в буфер последних 2000 соединений. Открыт экран или нет, не важно; запись, её время и буфер — ниже, в блоке «Запись».',
+            'Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. На месте уровня — вкладки исходов (ниже), затем поиск F2 compact «Search hosts», на месте паузы — запись (оставшееся время и Stop, или число записей и Start recording), Clear, Share — Share открывает K31. Clear и Share стоят там же, где у логов.',
           ],
         },
         {
@@ -1170,12 +1179,14 @@ XP.specs.K24 = () => (
         {
           t: 'Телефон',
           items: [
-            'Экран Routing Inspector — свой, с шапкой ← (K21); пауза, Clear и Share — icon-btn 32 в шапке, как у Logs. Тулбар в две строки через 12, как у Logs: вкладки исходов во всю колонку, под ними поиск F2 compact на своей строке во всю колонку.',
+            'Экран Routing Inspector — свой, с шапкой ← (K21); Clear и Share — icon-btn 32 в шапке, на тех же местах у правого края, что у Logs (паузы нет: её место — запись). Тулбар через 12, как у Logs: строка записи, вкладки исходов во всю колонку, под ними поиск F2 compact на своей строке во всю колонку.',
             'Строка 48, padding 8 12, радиус 12, две строки code-s: host:port fg с многоточием, под ним время и сеть muted-fg и выход в своём цвете или имя цели со знаком, как в таблице, — слоты через 8; имя цели уступает место первым.',
           ],
         },
       ]}
     />
+    <InspectorRecordingSpecimens />
+    <SpecRules columns={3} rules={rulesFrom('cards/K24-inspector-recording.rules.md')} />
   </Spec>
 );
 
@@ -1324,6 +1335,8 @@ Object.assign(window, {
   LOG_LEVELS,
   LogsToolbar,
   PhoneStreamActions,
+  ToolbarStrip,
+  TOOLBAR_CONTROL,
   LogsTableHead,
   LogRow,
   LogsTable,

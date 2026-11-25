@@ -37,8 +37,8 @@ const ROUTED_ROW = 2;
 
 const INFO_PAGE_SCROLL = { overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' };
 
-// proxy: { mode } in a proxy mode, the card's first row (K22).
-function InfoMain({ proxy }) {
+// proxy: { mode } in a proxy mode, the card's first row (K22). links: the link rows' second lines (NavGroup).
+function InfoMain({ proxy, links }) {
   return (
     <div style={FILL}>
       <MobileHeader />
@@ -46,7 +46,7 @@ function InfoMain({ proxy }) {
         <div style={{ boxSizing: 'border-box', padding: `var(--spacing-md) var(--spacing-md) calc(${MOBILE_NAV_AREA}px + var(--spacing-lg))`, display: 'flex', flexDirection: 'column', gap: 24 }}>
           <span style={{ ...T.display, color: 'var(--fg)' }}>Connection info</span>
           <ConnectionSummaryCard proxy={proxy} />
-          <NavGroup ids={['logs', 'inspector']} />
+          <NavGroup ids={['logs', 'inspector']} values={links} />
         </div>
       </div>
       <MobileNav active="info" floating />
@@ -55,14 +55,20 @@ function InfoMain({ proxy }) {
 }
 
 // A pushed screen: the back header with the stream actions, the toolbar fixed under it, the list scrolling
-// to the nav's room.
-function InfoScreen({ title, toolbar, sheet, children }) {
+// to the nav's room. `actions`: the header's (Logs: pause, Clear, Share; the Routing Inspector: Clear, Share).
+// `center` stands the content in the middle of the room above the navigation (the Inspector's empty state);
+// `atEnd` shows the list at its end, where a recording that is still filling keeps the view (K24).
+function InfoScreen({ title, toolbar, sheet, actions = <PhoneStreamActions />, center = false, atEnd = false, children }) {
+  const scroller = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (atEnd && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+  }, [atEnd]);
   return (
     <div style={FILL}>
-      <ScreenHeader title={title} actions={<PhoneStreamActions />} />
+      <ScreenHeader title={title} actions={actions} />
       {toolbar}
-      <div style={{ flex: 1, minHeight: 0, ...INFO_PAGE_SCROLL }}>
-        <div style={{ boxSizing: 'border-box', padding: `var(--spacing-xs) var(--spacing-md) ${MOBILE_NAV_AREA}px` }}>{children}</div>
+      <div ref={scroller} style={{ flex: 1, minHeight: 0, ...INFO_PAGE_SCROLL }}>
+        <div style={{ boxSizing: 'border-box', padding: `var(--spacing-xs) var(--spacing-md) ${MOBILE_NAV_AREA}px`, ...(center ? { minHeight: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' } : null) }}>{children}</div>
       </div>
       <MobileNav active="info" floating />
       {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
@@ -80,11 +86,22 @@ const PhoneLogs = ({ rows = SAMPLE_LOGS, selected = null, sheet }) => (
   </InfoScreen>
 );
 
-const PhoneInspector = ({ filter = 'all', selected = null, sheet }) => (
-  <InfoScreen title="Routing Inspector" toolbar={<InspectorToolbar phone filter={filter} />} sheet={sheet}>
-    <PhoneInspectorList filter={filter} selected={selected} />
-  </InfoScreen>
-);
+// recording: idle (before the first recording: the empty state with Start, K24) | recording | stopped.
+const PhoneInspector = ({ filter = 'all', selected = null, sheet, recording = 'stopped', time, rows = SAMPLE_CONNECTIONS, count = rows.length, atEnd = false }) => {
+  const idle = recording === 'idle';
+  return (
+    <InfoScreen
+      title="Routing Inspector"
+      actions={<PhoneInspectorActions disabled={idle} />}
+      toolbar={<InspectorToolbar phone filter={filter} recording={recording} time={time} count={count} />}
+      sheet={sheet}
+      center={idle}
+      atEnd={atEnd}
+    >
+      {idle ? <InspectorEmpty layout="mobile" /> : <PhoneInspectorList rows={rows} filter={filter} selected={selected} />}
+    </InfoScreen>
+  );
+};
 
 Object.assign(XP.screens, {
   IP1: () => (
@@ -133,3 +150,5 @@ Object.assign(XP.screens, {
   IM6: () => <PhoneLogs rows={logsOnScreen(SHARE_LOGS.android)} sheet={<RecordShare container="sheet" textFor={logsShareText(SHARE_LOGS.android)} />} />,
   IM7: () => <PhoneLogs rows={logsOnScreen(SHARE_LOGS.android)} sheet={<RecordShare container="sheet" textFor={logsShareText(SHARE_LOGS.android)} hideApps />} />,
 });
+
+Object.assign(window, { InfoWindow, InfoMain, InfoScreen, PhoneInspector });

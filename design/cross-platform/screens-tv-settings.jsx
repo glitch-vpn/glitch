@@ -303,17 +303,10 @@ XP.screens.TV32 = () => (
 );
 
 // TV36 the Routing Inspector, as the logs: the outcome tabs in the level's place, the K24 rows of an Xray-Core
-// session (no Rule column), Send at the band's right; the screen opens with the D-pad on the tab in force.
+// session (no Rule column), Send at the band's right; a stopped recording, its count and Start recording at the tabs'
+// line end (TV76–TV80); the screen opens with the D-pad on the tab in force.
 XP.screens.TV36 = () => (
-  <TvScreen back="Info" title="Routing Inspector" actions={<BtnSecondary label="Send" icon="send" />}>
-    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
-      <TvSegmentFocus index={0} width={72}>
-        <OutcomeFilter selected="all" />
-      </TvSegmentFocus>
-      <div style={{ margin: '0 -8px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <InspectorTable rule={false} />
-      </div>
-      <MoreBelow />
-    </div>
+  <TvScreen back="Info" title="Routing Inspector" actions={<TvInspectorSend recording="stopped" />}>
+    <TvInspectorBody recording="stopped" count={SAMPLE_CONNECTIONS.length} rows={SAMPLE_CONNECTIONS} tabFocus={0} />
   </TvScreen>
 );

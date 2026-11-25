@@ -109,7 +109,18 @@ The rules are in Russian, as all the page's annotations; the product copy in the
 | `cards/K33-tv-home-provider.jsx` | K33: the open provider's head and facts, its options, its Details |
 | `cards/K34-tv-link.jsx` | K34, the device link and adding without a keyboard: the code, the ways to add, the typing overlay |
 | `cards/K35-tv-settings.jsx` | K35, Settings and Info for a remote: the sections and their bodies, split tunnelling, the toast, About |
+| `screens/T-tv-inspector.jsx` | TV76–TV80, the Routing Inspector's recording on the TV |
 | `screens-tv-*.jsx` | The TV's frames, TV1–TV75 (not cut yet) |
 | `flow-T.js` | Flow T's steps and rows of frames (not cut yet) |
 
 The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `touch` density.
+
+## Connection info (flow I)
+
+| File | Holds |
+|---|---|
+| `kit-info.jsx` | K22–K25 and K31: the connection strip and card, Logs, the Routing Inspector, a record's details, Share (not cut yet) |
+| `cards/K24-inspector-recording.jsx` | K24's recording: the time left, Stop and Start recording, the empty Inspector, Info's row, Android's notification line; its rules in `.rules.md` beside it |
+| `data/inspector-samples.js` | The connections a recording holds after other apps were used |
+| `screens-info.jsx` | IP1–IP7, IM1–IM9 (not cut yet) |
+| `screens/I-inspector-desktop.jsx`, `screens/I-inspector-phone.jsx` | IP8–IP11 and IM10–IM15, the recording |

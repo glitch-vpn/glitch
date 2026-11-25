@@ -11,17 +11,18 @@ const NAV_SETTINGS = {
   inspector: { icon: 'category_search', label: 'Routing Inspector' },
 };
 
-function NavRow({ id, state }) {
+function NavRow({ id, state, value }) {
   const s = NAV_SETTINGS[id];
-  return <SettingsGroupRow icon={s.icon} label={s.label} trail="link" state={state} />;
+  return <SettingsGroupRow icon={s.icon} label={s.label} value={value} trail="link" state={state} />;
 }
 
-// ids: the rows of one block — routing under CONNECTION, logs and inspector on the Info screen.
-function NavGroup({ ids, hover = null }) {
+// ids: the rows of one block — routing under CONNECTION, logs and inspector on the Info screen. `values`: a
+// row's second line by id — the Routing Inspector's while a recording runs (K24).
+function NavGroup({ ids, hover = null, values = {} }) {
   return (
     <SettingsGroup>
       {ids.map((id) => (
-        <NavRow key={id} id={id} state={id === hover ? 'hover' : undefined} />
+        <NavRow key={id} id={id} value={values[id]} state={id === hover ? 'hover' : undefined} />
       ))}
     </SettingsGroup>
   );
