@@ -137,8 +137,7 @@ Shared, with no card of their own:
 - `design/cross-platform/system.jsx`: `InboxCard` (the F8 inbox card as the notification centre draws it), `ToastStack({ toasts, width })` and `TOAST_LINES` (the F8 phone toast's stack and its six-line limit), `RenameTouchActions` (the F2 phone rename's × and ✓), `FOCUS_OUTLINE` (the F1 keyboard ring, its width `--focus-width`, 2px, 3px on the TV's stage), `VisorFocusRing` (the F4 focus ring in the visor's shape) and `NAV_SIZE` (the F5 pill's `regular` and `compact` numbers).
 
 Frames live in `design/cross-platform/screens-notifications.jsx`, those already cut in `screens/` (`A-*`,
-`I-*`, `D-*`, `S-*`, `N-*`, `T-tv-inspector.jsx`), and the TV's in
-`screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`, the tablet's in
+`I-*`, `D-*`, `S-*`, `N-*`, the TV's `T-*`), the tablet's in
 `screens-tablet.jsx`, as `XP.screens.<id>`. A missing variant of a
 UI-kit component goes into its card and its replica together.
 

@@ -1,5 +1,5 @@
-// Cross-platform app — Android TV frames, the shell and Home (TV1–TV7). Built from kit-tv.jsx (K32, K33). The
-// choice in force is Glitch VPN's Auto; connected, the tunnel runs through its node Amsterdam 1.
+// TV1–TV7 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
+// tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
 function TvHomeList({ connected = null, refreshing = false }) {

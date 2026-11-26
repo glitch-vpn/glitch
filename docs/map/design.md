@@ -160,7 +160,7 @@ one view per area, a start view listing the areas, and in every view a side menu
   `cards/K38-device-link.jsx`; and the tablet's in
   `kit-tablet.jsx` (K36); the frames in `screens-*.jsx` and `screens/`; each flow's text in `flow-<id>.js`. What lives where, and
   how the page is assembled: `design/cross-platform/README.md`. Android TV (flow T,
-  frames `TV*`, K32–K35) is those files and `screens-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
+  frames `TV*`, K32–K35) is those files and `screens/T-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
   1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.
 - `design/Extension New.dc.html` — the extension's screens.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.

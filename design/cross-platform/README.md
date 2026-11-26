@@ -110,7 +110,11 @@ The rules are in Russian, as all the page's annotations; the product copy in the
 | `cards/K34-tv-link.jsx` | K34, the device link and adding without a keyboard: the code, the ways to add, the typing overlay |
 | `cards/K35-tv-settings.jsx` | K35, Settings and Info for a remote: the sections and their bodies, split tunnelling, the toast, About |
 | `screens/T-tv-inspector.jsx` | TV76–TV80, the Routing Inspector's recording on the TV |
-| `screens-tv-*.jsx` | The TV's frames, TV1–TV75 (not cut yet) |
+| `screens/T-tv-home.jsx` | TV1–TV7, the shell and Home |
+| `screens/T-tv-servers.jsx` | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75: the provider and the server on Home, the options and delete, a subscription's details |
+| `screens/T-tv-link.jsx` | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72: adding without a keyboard, sending a report or the logs to another device |
+| `screens/T-tv-settings.jsx` | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68: Settings, the diagnostics and Info |
+| `screens/N-tv-settings.jsx` | TV40–TV43, flow N's TV row: Connection in Proxy, the proxy's panel, the licences and a licence's text |
 | `flow-T.js` | Flow T's steps and rows of frames (not cut yet) |
 
 The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `touch` density.

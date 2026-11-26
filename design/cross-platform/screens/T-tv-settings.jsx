@@ -1,7 +1,7 @@
-// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32, TV36–TV48,
-// TV60–TV62, TV66–TV68).
-// Built from kit-tv.jsx (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info
-// are pages with the navigation; what opens from them is a screen whose band names the page Back returns to (K32).
+// TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
+// Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are pages with
+// the navigation; what opens from them is a screen whose band names the page Back returns to (K32). Flow N's TV
+// row, TV40–TV43, is in N-tv-settings.jsx.
 
 // TV23 Interface, the D-pad on Language.
 XP.screens.TV23 = () => (
@@ -51,26 +51,12 @@ XP.screens.TV47 = () => (
   </TvScreen>
 );
 
-// TV42 Connection (K15, B-0030): the connection mode, in Proxy, and the Proxy row; the D-pad on the Proxy row.
-XP.screens.TV42 = () => (
-  <TvSettingsPage active="connection">
-    <TvConnectionBody focus="proxy" />
-  </TvSettingsPage>
-);
-
 // TV66 the TLS fingerprint's choice, a screen of its own under Settings from Connection's row, as Language's (TV24):
 // «From the server» and K15's names under Engine Auto; the current one is marked and holds the D-pad, the list runs
 // under the column's foot.
 XP.screens.TV66 = () => (
   <TvScreen back="Settings" title="TLS fingerprint" main>
     <TvFingerprintChoices />
-  </TvScreen>
-);
-
-// TV43 the proxy's panel, a screen of its own under Settings, in two columns; the D-pad on Wi-Fi in LISTEN ON.
-XP.screens.TV43 = () => (
-  <TvScreen back="Settings" title="Proxy">
-    <TvProxyBody focus="wifi" />
   </TvScreen>
 );
 
@@ -171,24 +157,6 @@ XP.screens.TV27 = () => (
   <TvSettingsPage active="about">
     <TvAboutBody focus="diagnostics" />
   </TvSettingsPage>
-);
-
-// TV40 the open-source licences (K20), a screen under Settings from About's row: the note with the source's address,
-// the groups in the main column; the D-pad on Mihomo. TV41 its text, a screen under the licences, the D-pad on the
-// text, which ↑↓ scroll.
-XP.screens.TV40 = () => (
-  <TvScreen back="Settings" title="Open-source licences" main>
-    <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: 6, margin: -6, overflow: 'hidden' }}>
-      <TvLicencesList focus="Mihomo" />
-      <MoreBelow />
-    </div>
-  </TvScreen>
-);
-
-XP.screens.TV41 = () => (
-  <TvScreen back="Licences" title="Mihomo" main>
-    <TvLicenceText />
-  </TvScreen>
 );
 
 // The diagnostics' step 1 on the TV: the providers as K10 choice rows and the check addresses, Run under them where
