@@ -9,8 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/tv_remote_controls.dart';
-import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_add_config.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';
@@ -99,8 +98,7 @@ Future<void> _pumpShell(WidgetTester tester) async {
     tester,
     root: Consumer(
       builder: (context, ref, _) {
-        _openAddConfig =
-            () => showAddConfig(context, ref, remote: const TvRemoteControls());
+        _openAddConfig = () => pushTvAddConfig(context, ref);
         return const HomeShell();
       },
     ),
@@ -155,7 +153,7 @@ void main() {
     _expectAllReached(_controls(), await _reachByArrows(tester, entry));
   });
 
-  _tvTest('arrows reach every control of the add-config drawer', (
+  _tvTest('arrows reach every way to add on the add-config screen', (
     tester,
   ) async {
     await _pumpShell(tester);

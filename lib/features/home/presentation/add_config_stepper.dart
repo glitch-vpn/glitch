@@ -46,7 +46,6 @@ GlitchPanelContent addConfigStepperContent(
   required VoidCallback onSubmit,
   required VoidCallback onDeleteUnfetched,
   bool fillSheet = false,
-  RemoteControls? remote,
 }) {
   final step = flow.step;
   final translations = context.t.addConfig;
@@ -97,11 +96,7 @@ GlitchPanelContent addConfigStepperContent(
             : translations.title,
     icon: context.tokens.icons.vpnLock,
     bodyKey: step == AddConfigStep.added || step == AddConfigStep.linkConfirm,
-    body: AddConfigStepperBody(
-      flow: flow,
-      fillSheet: fillSheet,
-      remote: remote,
-    ),
+    body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
     footer: AddConfigStepperActions(
       flow: flow,
       onSubmit: onSubmit,

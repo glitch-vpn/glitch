@@ -13,7 +13,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
-import '../../../core/ui/remote_controls.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
@@ -60,8 +59,7 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// carried, the stepper opens on Send to TV with its address and code filled
 /// and its scanner closed; an open stepper that is idle takes it the same way.
 /// With [connectedSendToTv], a Send to TV step whose link the scanner opened,
-/// the stepper opens on it, at the choice of what to send. A [remote] types the
-/// config where the D-pad is the input.
+/// the stepper opens on it, at the choice of what to send.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
@@ -70,7 +68,6 @@ Future<void> showAddConfig(
   IncomingImport? incoming,
   LinkInvitation? sendToTvInvitation,
   SendToTvFlow? connectedSendToTv,
-  RemoteControls? remote,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
@@ -109,7 +106,7 @@ Future<void> showAddConfig(
   if (incoming != null || incomingServers != null) flow.holdInput();
   open.flow = flow;
   try {
-    await showAddConfigPanel(context, flow: flow, remote: remote);
+    await showAddConfigPanel(context, flow: flow);
   } finally {
     if (identical(open.flow, flow)) open.flow = null;
   }
@@ -152,7 +149,6 @@ AddConfigFlow newAddConfigFlow(
 Future<void> showAddConfigPanel(
   BuildContext context, {
   required AddConfigFlow flow,
-  RemoteControls? remote,
 }) {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
@@ -179,7 +175,6 @@ Future<void> showAddConfigPanel(
         onSubmit: actions.submit,
         onDeleteUnfetched: actions.deleteUnfetched,
         fillSheet: !mode.isDesktop,
-        remote: remote,
       );
       // The footer outlives the body's crossfade between steps, so the flow
       // is held there.
