@@ -80,3 +80,9 @@ extension's mascot — whether the extension follows is the person's.
 | domain-dev, the experiment on the devices | Sonnet, own | 132k | 63 | 12 | — |
 | fullstack, the code | Sonnet, own | 128k | 54 | 24 | — |
 | designer, the pages | Opus, own | 181k | 90 | 47 | — |
+
+## The extension follows, 2026-11-26 (the person)
+
+«да, убирать»: the extension's pages lose the same two strokes — `Extension New.dc.html` (with its own
+`--mascot-connected-ring`), `Extension Store Banners.dc.html` and `promo-video.jsx`. `Extension Old` is
+the archived earlier design and stays as it was drawn.
