@@ -303,7 +303,16 @@ components and the containers, and this file does not repeat them.
   `InspectorTableHead` and `InspectorRow` (`lifted` is the remote's focus, no `onTap`), with the Rule column
   only while `InspectorState.reportsRule`. The screen watches `inspectorControllerProvider`, a view over
   the session's `InspectorRecording`, so leaving TV36 by Back or the way back, or the app being hidden, stops
-  no recording.
+  no recording. The recording's `RecordingStatus` and `RecordingButton` end the tabs' line, each its own stop
+  (`TvFocusBox` over a button drawn for the eye): → from the last tab reaches the button, ← returns, ↑ from it
+  goes to Send (the way back while Send is off), ↓ from either enters the list, and ↑ from the list's first row
+  returns to the stop ↓ left. The button's node is one for Start recording and Stop, so the focus stays on it
+  through a start, a stop and a recording that runs out; it opens on it before the first recording, when the
+  tabs and Send are off, and on the tabs otherwise. The rows are `InspectorTable`'s `FollowingList` inside
+  `TvLazyAnchor`: it holds still while a row has the D-pad, and when the tabs go off under the D-pad it goes to
+  Start recording. It opens at the end, so `TvLazyWalk.enter` lands on the first row in view, not the first
+  row; a test that walks from the first row scrolls to the start first (`scrollListToStart`). Info's
+  Routing Inspector row (`TvSettingsRow.detail`) carries `RecordingClock` while a recording runs (TV80).
 - **Adding a config on the television** (K34, TV18 to TV22): the shelf's add tile and the empty Home's
   button call `pushTvAddConfig` (`features/home/presentation/tv/tv_add_config.dart`), not `showAddConfig`. It
   owns one `AddConfigFlow` for the whole walk, built as the phone's is (the routing handler, the reader
