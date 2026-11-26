@@ -136,3 +136,12 @@ TV, SS17, SS18, SM24–SM26, for the servers area) and the `flow-*.js` files. Ne
 b5de5b33 named the Inspector's frame files by flow and platform and called the Inspector's rows routes
 across the pages. A shared Chrome profile lock stalled the navigation script while other agents
 rendered; the views were checked by hand. Next: settings, then shell, notifications and the tablet.
+
+## The settings area, 2026-11-26
+
+6d1a7419 and a81e05f3 cut the ten `kit-settings-*.jsx` files and `screens-settings.jsx` into
+`cards/K13`–`K21` (K14–K16 split further), `system/settings-shared.jsx`, `system/settings-pages.jsx`,
+`data/settings-samples.js` and the two flow N screen files, and gave `#settings` its view; 874 of 874
+renders identical before and after; every other view rechecked by hand. Left at the root: `flow-N.js`
+(its TV and tablet rows), `kit-hotspot.jsx` (the notifications area). Next: shell, notifications and
+the tablet.
