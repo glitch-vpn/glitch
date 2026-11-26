@@ -233,7 +233,7 @@ class _TvScreenState extends State<TvScreen> {
                     Expanded(
                       child: Text(
                         widget.title,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: tokens.typography.display.copyWith(
                           color: tokens.colors.fg,

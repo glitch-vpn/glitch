@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/ui/tv_screen.dart';
 
 import '../../support/pump_screen.dart';
@@ -60,5 +61,54 @@ void main() {
 
     await pressKeys(tester, [_right, _down]);
     expect(focusedSpot(), 'content');
+  });
+
+  // K32's band: a title too long for one line wraps to a second inside the
+  // band, which keeps its height; only the second line ends in an ellipsis.
+  testWidgets('a long title wraps to two lines and the band stays 56', (
+    tester,
+  ) async {
+    Future<(Size, Offset, TextPainter)> measure(String title) async {
+      await pumpScreen(
+        tester,
+        TvScreen(
+          backLabel: 'Settings',
+          title: title,
+          child: Container(key: const Key('content'), height: 40),
+        ),
+        mode: ShellMode.television,
+      );
+      await tester.pump();
+      final text = tester.widget<Text>(find.text(title));
+      final size = tester.getSize(find.text(title));
+      final painter = TextPainter(
+        text: TextSpan(text: title, style: text.style),
+        maxLines: 2,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: size.width);
+      return (
+        size,
+        tester.getTopLeft(find.byKey(const Key('content'))),
+        painter,
+      );
+    }
+
+    final (shortSize, shortContent, _) = await measure('Routes');
+    final (longSize, longContent, painter) = await measure(
+      'A provider name long enough that it cannot stay on a single line of '
+      'the band, nor on two of them once it runs on far enough',
+    );
+
+    final scale = shortSize.height / 28;
+    expect(shortSize.height, 28 * scale, reason: 'display is 28 a line');
+    expect(
+      longSize.height,
+      TvLayout.band * scale,
+      reason: 'two lines of display fill the band exactly',
+    );
+    expect(longContent, shortContent, reason: 'the band does not grow');
+    expect(painter.computeLineMetrics(), hasLength(2));
+    expect(painter.didExceedMaxLines, isTrue);
   });
 }
