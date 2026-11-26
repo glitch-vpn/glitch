@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: every area cut and viewed; system.jsx and four large flows left
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
@@ -156,6 +155,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view a person and an agent can find their way in
 - [B-0588](backlog/B-0588-tv-mascot-jagged-edges.md) `app-ui` `design` The mascot draws without its outside strokes, as the person chose
 - [B-0583](backlog/B-0583-tv-band-title-cut-in-russian.md) `app-ui` `design` A TV screen's title is cut in Russian while room beside the way back goes unused
 - [B-0586](backlog/B-0586-type-roles-off-the-kit.md) `app-ui` The app draws its type off the kit's scale: the screen title too large, every Medium as Regular

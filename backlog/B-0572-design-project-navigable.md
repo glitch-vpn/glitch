@@ -168,3 +168,27 @@ pair compared equal. The «identical» figures recorded above for the info, link
 and last areas' cuts were never checked; the TV cards' cut is unknown. The last run compared in RGB
 against two base renders and found only its intended changes (K15's caption, F20's note). A run now
 re-renders each earlier series in RGB with a committed `tool/design/compare.py`.
+
+## The cuts re-verified, 2026-11-26
+
+98feb97b commits `tool/design/compare.py` (RGB, a second base render to mask what two renders of one
+tree disagree on, crops of what changed). Every earlier series was rendered again before and after,
+both themes, and compared with it: the TV cards (4afdf04f^ → bdfe0128, 431 ids), info and link
+(0ca79bb7^ → fdf677b6, 445), servers and add (3ef879d6^ → bd9b55ab, 447), settings (6d1a7419^ →
+a81e05f3, 447), the last areas and the flows (651aeca8^ → c3d2119d, 447). None changed anything on
+screen: what the tool flagged is the mascot's moving art, corner anti-aliasing and subpixel fringes
+that two renders of one tree also show, and the 43,470 px flow heads, which the capture tiles
+unreliably; the flows' data compared as JSON is identical in every series. The card's aims are met:
+every area has its view, no design file is over the size limit, and the cuts moved nothing.
+
+## Cost
+
+| Agent | Model, effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|
+| designer, start view, navigation, TV view | Opus, own | 403k | 304 | 38 | — |
+| designer, info and link | Opus, own | 353k | 183 | 88 | — |
+| designer, servers and add | Opus, own | 366k | 203 | 106 | — |
+| designer, settings | Opus, own | 303k | 138 | 39 | — |
+| designer, shell, notifications, tablet | Opus, own | 347k | 219 | 42 | — |
+| designer, system.jsx and the flows | Opus, own | 355k | 217 | 100 | — |
+| designer, the re-verification | Opus, own | 196k | 86 | 235 | — |
