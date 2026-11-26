@@ -73,6 +73,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0581](backlog/B-0581-countdown-ticker-ignores-ticker-mode.md) `app-ui` The device link's countdown ticks while its tickers are muted
 - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` Try a plain power button in place of the mascot on a weak TV
 - [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms
 - [B-0576](backlog/B-0576-tv-shelf-step-rebuilds-page.md) `app-ui` A step along the TV's shelf still rebuilds the whole Home page
