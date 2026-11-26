@@ -14,11 +14,13 @@ import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
+import '../application/inspector_recording.dart';
 import 'connection_strip.dart';
 import 'connection_summary_card.dart';
 import 'inspector_view.dart';
 import 'logs_view.dart';
 import 'record_details.dart';
+import 'recording_status.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 
 /// The Info destination (flow I): on the advanced desktop the connection strip
@@ -200,6 +202,7 @@ class _PhoneInfoState extends ConsumerState<_PhoneInfo> {
           onBack: _back,
           selected: _connection,
           onSelect: _showConnection,
+          bottomInset: inset,
         ),
       },
     );
@@ -208,7 +211,7 @@ class _PhoneInfoState extends ConsumerState<_PhoneInfo> {
 
 /// IM1: the title, the K22 connection card and, 24 under it, one F19 block of
 /// the rows that open Logs and the Routing Inspector.
-class _InfoScreen extends StatelessWidget {
+class _InfoScreen extends ConsumerWidget {
   const _InfoScreen({
     required this.selection,
     required this.onOpenLogs,
@@ -220,10 +223,13 @@ class _InfoScreen extends StatelessWidget {
   final VoidCallback onOpenInspector;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
+    final recordingEndsAt = ref.watch(
+      inspectorRecordingProvider.select((state) => state.endsAt),
+    );
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -252,6 +258,10 @@ class _InfoScreen extends StatelessWidget {
               GlitchSettingsRow(
                 icon: tokens.icons.inspector,
                 label: translations.inspector.title,
+                detail:
+                    recordingEndsAt == null
+                        ? null
+                        : RecordingClock(endsAt: recordingEndsAt),
                 trail: GlitchRowTrail.link,
                 onTap: onOpenInspector,
               ),

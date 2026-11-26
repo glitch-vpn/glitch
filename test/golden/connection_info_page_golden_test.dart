@@ -20,7 +20,9 @@ import '../support/pump_screen.dart';
 
 /// The Info destination as IP1–IP3 draw it on the advanced desktop (the strip
 /// and the tabs over the logs, a log open, the inspector with a connection
-/// open) and IM1 on the phone (the connection card and the two entries).
+/// open) and IM1 on the phone (the connection card and the two entries), and
+/// IM14, the entries while a recording runs. The recording's dot stands still,
+/// as under reduced motion.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -67,12 +69,17 @@ void main() {
   // The advanced body under the window header, beside the rail.
   const advancedBody = Size(1124, 690);
 
+  final epoch = DateTime.utc(2026, 11, 26, 12);
+  var now = epoch;
+
   Future<FakeVpnService> pumpPage(
     WidgetTester tester,
     ShellMode mode,
     ThemeVariant variant,
   ) async {
     final vpn = FakeVpnService()..loggedLines.addAll(lines);
+    now = epoch;
+    reduceMotion(tester);
     await pumpScreen(
       tester,
       framed(
@@ -85,7 +92,7 @@ void main() {
       size: mode == ShellMode.mobile ? null : advancedBody,
       variant: variant,
       overrides: [
-        ...inspectorOverrides(vpn),
+        ...inspectorOverrides(vpn, clock: () => now),
         connectionInfoProvider(
           ConnectionSelection.none,
         ).overrideWithValue(info),
@@ -106,6 +113,19 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile('goldens/info_mobile_${variant.key}.png'),
+      );
+    });
+
+    // IM14.
+    testWidgets('info phone recording ${variant.key}', (tester) async {
+      await pumpPage(tester, ShellMode.mobile, variant.value);
+      await startInspectorRecording(tester);
+      now = epoch.add(const Duration(minutes: 2, seconds: 29));
+      await tester.pump(const Duration(seconds: 1));
+      await pumpFrames(tester);
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile('goldens/info_recording_mobile_${variant.key}.png'),
       );
     });
 
