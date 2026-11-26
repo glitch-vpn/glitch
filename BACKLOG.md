@@ -74,6 +74,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0583](backlog/B-0583-tv-band-title-cut-in-russian.md) `app-ui` `design` A TV screen's title is cut in Russian while room beside the way back goes unused
+- [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
+- [B-0584](backlog/B-0584-marionette-cannot-name-tv-send.md) `app-ui` `repo` Marionette cannot name the TV band's Send
 - [B-0581](backlog/B-0581-countdown-ticker-ignores-ticker-mode.md) `app-ui` The device link's countdown ticks while its tickers are muted
 - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` Try a plain power button in place of the mascot on a weak TV
 - [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms

@@ -27,6 +27,10 @@ Related: none
 From the main checkout: `dart run build_runner build --delete-conflicting-outputs`, and watch it stop
 after `receiving_link_opener.dart`.
 
+## Evidence
+
+2026-11-26, B-0577's QA walk: `dart run build_runner build --delete-conflicting-outputs` in the main checkout sat 14 minutes at almost no CPU after writing `app_exit.g.dart`; the same command in a fresh worktree of the same commit finished in 74 s («wrote 2024 outputs»).
+
 ## Notes
 
 Suspected for 1: state under the main checkout's `.dart_tool/build` (a lock or a cache from an
