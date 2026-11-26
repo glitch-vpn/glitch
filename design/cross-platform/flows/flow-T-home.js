@@ -12,7 +12,14 @@ const labels = {
   7: 'Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel',
 };
 
-const frame = (n) => ({ id: 'TV' + n, label: labels[n] });
+// The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
+const status = {
+  TV1: 'approved 2026-11-16 B-0469', TV2: 'approved 2026-11-16 B-0469', TV3: 'approved 2026-11-16 B-0469',
+  TV4: 'approved 2026-11-16 B-0469', TV5: 'approved 2026-11-16 B-0469', TV6: 'approved 2026-11-16 B-0469',
+  TV7: 'approved 2026-11-16 B-0469',
+};
+
+const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
   { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 3, 4, 5, 6, 7].map(frame) },

@@ -28,7 +28,15 @@ const labels = {
   68: 'OK на «Through VPN» — радио перешло, список перечитан: те же строки в том же порядке, отмечен Twitch, а Kodi, Plex и VLC — в Bypass VPN: «Moves from Bypass VPN», отметить — перенести. Фокус остался на нажатой строке. D-pad: ↑ «Bypass VPN» (OK — вернуть); → — первая строка списка; Back — на строку Split tunneling (с поднятым туннелем и правкой — TV62)',
 };
 
-const frame = (n) => ({ id: 'TV' + n, label: labels[n] });
+// The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
+const status = {
+  TV23: 'approved 2026-11-16 B-0469', TV24: 'approved 2026-11-16 B-0469', TV25: 'approved 2026-11-16 B-0469',
+  TV26: 'approved 2026-11-16 B-0469', TV27: 'approved 2026-11-16 B-0469', TV28: 'approved 2026-11-16 B-0469',
+  TV31: 'approved 2026-11-16 B-0469', TV45: 'approved 2026-11-19 B-0469', TV46: 'approved 2026-11-19 B-0469',
+  TV47: 'approved 2026-11-19 B-0469', TV48: 'approved 2026-11-19 B-0469',
+};
+
+const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
   { name: 'Android TV · Settings, диагностика и Info', size: '960 × 540', note: 'K35; полоса с кнопкой назад — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 24, 66, 39, 46, 47, 25, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 32, 36].map(frame) },

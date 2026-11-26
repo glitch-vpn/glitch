@@ -27,19 +27,19 @@ const addConfig = {
       { id: 'AP9', label: 'Меню группы · Details' }, { id: 'AP10', label: 'Детали из меню' }, { id: 'AP13', label: 'Перенос подписки · подтверждение' }, { id: 'AP14', label: 'Перенос подписки · локальный адрес, отказ' }, { id: 'AP15', label: 'Перенос подписки · пришёл по http' },
     ] },
     { name: 'Desktop · simple — Send to TV', size: '744 × 730', note: 'Шаг глубже дровера добавления (← к шагу 1), над главной с серверами (SS1). Адрес и код набираются: у компьютера нет камеры, а ТВ не может прочесть его код.', w: '744px', h: '730px', r: '16px', frames: [
-      { id: 'AS21', label: 'Send to TV · адрес и код' }, { id: 'AS22', label: 'Send to TV · неверный код' }, { id: 'AS26', label: 'Send to TV · код истёк' }, { id: 'AS25', label: 'Send to TV · ТВ не ответил' },
-      { id: 'AS23', label: 'Send to TV · выбран конфиг, отправка' }, { id: 'AS24', label: 'Send to TV · отправлено' },
+      { id: 'AS21', label: 'Send to TV · адрес и код', status: 'approved 2026-11-18 B-0473' }, { id: 'AS22', label: 'Send to TV · неверный код', status: 'approved 2026-11-18 B-0473' }, { id: 'AS26', label: 'Send to TV · код истёк', status: 'approved 2026-11-18 B-0473' }, { id: 'AS25', label: 'Send to TV · ТВ не ответил', status: 'approved 2026-11-18 B-0473' },
+      { id: 'AS23', label: 'Send to TV · выбран конфиг, отправка', status: 'approved 2026-11-18 B-0473' }, { id: 'AS24', label: 'Send to TV · отправлено', status: 'approved 2026-11-18 B-0473' },
     ] },
     { name: 'Desktop · advanced — Send to TV', size: '1180 × 730', note: 'Тот же дровер над таблицей серверов; остальные шаги — как в simple.', w: '1180px', h: '730px', r: '16px', frames: [
-      { id: 'AP16', label: 'Send to TV · что отправить' },
+      { id: 'AP16', label: 'Send to TV · что отправить', status: 'approved 2026-11-18 B-0473' },
     ] },
     { name: 'Mobile — Send to TV', size: '390 × 844', note: 'Шаг глубже шторки добавления (← к шагу 1), над главной с серверами. Те же поля, что на desktop, и ссылка «Scan QR code» в шторку сканера; связь после скана и её сбои — в строке «QR».', w: '390px', h: '844px', r: '0px', frames: [
-      { id: 'AM24', label: 'Send to TV · адрес и код, ссылка «Scan QR code»' }, { id: 'AM34', label: '«Scan QR code» из формы · ← к полям, камера запрещена' }, { id: 'AM25', label: 'Send to TV · что отправить' }, { id: 'AM31', label: 'Send to TV · ТВ без имени' }, { id: 'AM26', label: 'Send to TV · отправлено' },
-      { id: 'AM29', label: 'Send to TV · набран неверный код' },
+      { id: 'AM24', label: 'Send to TV · адрес и код, ссылка «Scan QR code»', status: 'approved 2026-11-24 B-0473' }, { id: 'AM34', label: '«Scan QR code» из формы · ← к полям, камера запрещена', status: 'approved 2026-11-24 B-0473' }, { id: 'AM25', label: 'Send to TV · что отправить', status: 'approved 2026-11-18 B-0473' }, { id: 'AM31', label: 'Send to TV · ТВ без имени' }, { id: 'AM26', label: 'Send to TV · отправлено', status: 'approved 2026-11-18 B-0473' },
+      { id: 'AM29', label: 'Send to TV · набран неверный код', status: 'approved 2026-11-18 B-0473' },
     ] },
     { name: 'Mobile — QR', size: '390 × 844', note: 'Шторка «Scan QR code» — только на телефоне, открыта QR верхней панели над главной с серверами. Что она прочла, передаётся контейнеру назначения (шаг «QR · куда ведёт»): AM10, AM16, AM11, AM25, DM7.', w: '390px', h: '844px', r: '0px', frames: [
-      { id: 'AM8', label: 'QR · камера читает' }, { id: 'AM32', label: 'QR · не код Glitch' }, { id: 'AM33', label: 'QR · код ТВ, связь открывается' }, { id: 'AM27', label: 'QR · код ТВ истёк' }, { id: 'AM28', label: 'QR · ТВ не ответил' },
-      { id: 'AM9', label: 'QR · нет доступа к камере' }, { id: 'AM19', label: 'QR · камера недоступна' },
+      { id: 'AM8', label: 'QR · камера читает', status: 'approved 2026-11-24 B-0473' }, { id: 'AM32', label: 'QR · не код Glitch', status: 'approved 2026-11-24 B-0473' }, { id: 'AM33', label: 'QR · код ТВ, связь открывается', status: 'approved 2026-11-24 B-0473' }, { id: 'AM27', label: 'QR · код ТВ истёк', status: 'approved 2026-11-24 B-0473' }, { id: 'AM28', label: 'QR · ТВ не ответил', status: 'approved 2026-11-24 B-0473' },
+      { id: 'AM9', label: 'QR · нет доступа к камере', status: 'approved 2026-11-24 B-0473' }, { id: 'AM19', label: 'QR · камера недоступна', status: 'approved 2026-11-24 B-0473' },
     ] },
     { name: 'Mobile — ссылки и детали', size: '390 × 844', note: 'Всё — в шторке F6 без ×, до 675; длинное содержимое прокручивается под затуханием.', w: '390px', h: '844px', r: '0px', frames: [
       { id: 'AM10', label: 'Ссылка извне · подписка' },

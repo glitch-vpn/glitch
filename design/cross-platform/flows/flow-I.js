@@ -19,7 +19,14 @@ const infoSteps = [
   { n: '14', name: 'Routing Inspector · тулбар по-русски, запись открыта', rule: 'B-0577, K24, «Короткий тулбар desktop». Тулбар стоит во всю ширину тела (1124) над таблицей и колонкой деталей K25: открытая запись сужает таблицу до 780, а тулбар не двигается — клик по строке не перестраивает контролы над ней. По-русски, в самой длинной локали, поиск получает больше своего минимума 248 и при идущей записи («Осталось 4:12», «Остановить»), и при остановленной («1 284 маршрута», «Начать запись»). Короче строка бывает только от масштаба интерфейса (1,25 — 899, 1,5 — 749) или крупного системного текста: тогда поиск уходит на вторую строку тулбара, а Clear в крайнем случае отдаёт слово — образцы в K24.' },
 ];
 const infoLabels = { '14-recording': 'Routing Inspector по-русски, запись открыта, запись идёт', '14-stopped': 'Routing Inspector по-русски, запись открыта, запись остановлена', 10: 'Routing Inspector, до первой записи', 11: 'Routing Inspector, запись идёт', 12: 'Routing Inspector, запись остановлена', 13: 'Routing Inspector, вернулись во время записи', infoRow: 'Запись в фоне: строка Routing Inspector на экране Info', 9: 'Режим прокси, адрес и учётные данные', 1: 'Сведения о подключении', 2: 'Логи', 3: 'Логи, запись открыта', 4: 'Routing Inspector', 5: 'Routing Inspector, маршрут открыт', 6: 'Поделиться, имена приложений видны', 7: 'Поделиться, имена приложений скрыты', 8: 'Routing Inspector, фильтр по исходу' };
-const infoFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: infoLabels[step] }));
+// The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
+const status = {
+  IP8: 'approved 2026-11-25 B-0577', IP9: 'approved 2026-11-25 B-0577', IP10: 'approved 2026-11-25 B-0577',
+  IP11: 'approved 2026-11-25 B-0577', IM10: 'approved 2026-11-25 B-0577', IM11: 'approved 2026-11-25 B-0577',
+  IM12: 'approved 2026-11-25 B-0577', IM13: 'approved 2026-11-25 B-0577', IM14: 'approved 2026-11-25 B-0577',
+};
+
+const infoFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: infoLabels[step], status: status[prefix + frame] }));
 const connectionInfo = {
   id: 'I',
   name: 'Сведения о подключении',

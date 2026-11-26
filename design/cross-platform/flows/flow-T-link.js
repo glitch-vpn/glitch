@@ -18,7 +18,16 @@ const labels = {
   72: 'Отправка идёт (B-0553) — телефон доказал код, отчёт уходит: на месте QR карточка с лоадером и «Sending to Pixel 8», строка под QR, адрес и код — 0.4, срока нет. D-pad: фокус на «Diagnostics» в полосе (OK = Back — связь закрыта, отправка брошена); принял — сам к TV30',
 };
 
-const frame = (n) => ({ id: 'TV' + n, label: labels[n] });
+// The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
+const status = {
+  TV18: 'approved 2026-11-16 B-0469', TV19: 'approved 2026-11-16 B-0469', TV21: 'approved 2026-11-16 B-0469',
+  TV22: 'approved 2026-11-16 B-0469', TV29: 'approved 2026-11-16 B-0469', TV30: 'approved 2026-11-16 B-0469',
+  TV33: 'approved 2026-11-16 B-0469', TV20: 'approved 2026-11-19 B-0469', TV49: 'approved 2026-11-19 B-0469',
+  TV69: 'approved 2026-11-24 B-0473', TV70: 'approved 2026-11-24 B-0473', TV71: 'approved 2026-11-24 B-0473',
+  TV72: 'approved 2026-11-24 B-0473',
+};
+
+const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
   { name: 'Android TV · связь с устройством и добавить конфиг', size: '960 × 540', note: 'K34; полоса с кнопкой назад — K32.', w: '960px', h: '540px', r: '0px', frames: [18, 20, 49, 19, 71, 21, 22, 69, 29, 72, 30, 70, 33].map(frame) },

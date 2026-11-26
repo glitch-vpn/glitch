@@ -10,7 +10,13 @@ const labels = {
   80: 'Info во время записи — у строки Routing Inspector вторая строка: точка и «2:31 left»; вне приложения на TV знака нет. D-pad: фокус на Routing Inspector, OK открывает экран записи (TV79); ↑ с Logs — навигация',
 };
 
-const frame = (n) => ({ id: 'TV' + n, label: labels[n] });
+// The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
+const status = {
+  TV76: 'approved 2026-11-25 B-0577', TV77: 'approved 2026-11-25 B-0577', TV78: 'approved 2026-11-25 B-0577',
+  TV79: 'approved 2026-11-25 B-0577', TV80: 'approved 2026-11-25 B-0577',
+};
+
+const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
   { name: 'Android TV · Routing Inspector, запись', size: '960 × 540', note: 'K24 (блок «Запись»), K35; B-0577. Статус и кнопка записи — у конца строки вкладок исходов, Send — в полосе.', w: '960px', h: '540px', r: '0px', frames: [76, 77, 78, 79, 80].map(frame) },
