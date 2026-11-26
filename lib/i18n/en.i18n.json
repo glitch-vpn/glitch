@@ -86,11 +86,15 @@
     "search": "Search hosts",
     "networkHead": "Net",
     "hostHead": "Host",
-    "noConnections": "No connections",
-    "connections": "Connections",
-    "connectionCount": {
-      "one": "$n connection",
-      "other": "$n connections"
+    "startRecording": "Start recording",
+    "stopRecording": "Stop",
+    "timeLeft": "$time left",
+    "nothingRecorded": "Nothing recorded",
+    "noRoutes": "No routes",
+    "routes": "Routes",
+    "routeCount": {
+      "one": "$n route",
+      "other": "$n routes"
     }
   },
   "stream": {

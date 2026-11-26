@@ -256,20 +256,20 @@ void main() {
     ) async {
       await pumpHost(tester);
       await pumpFrames(tester);
-      expect(find.text('No connections'), findsOneWidget);
+      expect(find.text('No routes'), findsOneWidget);
 
       vpn.emitConnection(connectionSamples[0]);
       await pumpFrames(tester);
-      expect(find.text('No connections'), findsNothing);
+      expect(find.text('No routes'), findsNothing);
 
       await tester.tap(find.text('reject'));
       await pumpFrames(tester);
-      expect(find.text('No connections'), findsOneWidget);
+      expect(find.text('No routes'), findsOneWidget);
       expect(find.text('HOST'), findsOneWidget);
 
       await tester.tap(find.text('proxy'));
       await pumpFrames(tester);
-      expect(find.text('No connections'), findsNothing);
+      expect(find.text('No routes'), findsNothing);
       expect(find.text('api.telegram.org:443'), findsOneWidget);
     });
 

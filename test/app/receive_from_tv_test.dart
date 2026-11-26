@@ -343,10 +343,10 @@ void main() {
         );
       });
 
-      testWidgets('connections open as Connections', (tester) async {
+      testWidgets('routes open as Routes', (tester) async {
         await receive(tester, LinkDocumentKind.connections, _connections);
 
-        expect(find.text(_all.inspector.connections), findsOneWidget);
+        expect(find.text(_all.inspector.routes), findsOneWidget);
         expect(find.text(_all.shareSheet.hideAppNames), findsNothing);
       });
 

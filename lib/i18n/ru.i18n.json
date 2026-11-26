@@ -89,14 +89,18 @@
     "search": "Поиск по хостам",
     "networkHead": "Сеть",
     "hostHead": "Хост",
-    "noConnections": "Нет соединений",
-    "connections": "Соединения",
-    "connectionCount": {
-      "zero": "$n соединений",
-      "one": "$n соединение",
-      "few": "$n соединения",
-      "many": "$n соединений",
-      "other": "$n соединения"
+    "startRecording": "Начать запись",
+    "stopRecording": "Остановить",
+    "timeLeft": "Осталось $time",
+    "nothingRecorded": "Ничего не записано",
+    "noRoutes": "Нет маршрутов",
+    "routes": "Маршруты",
+    "routeCount": {
+      "zero": "$n маршрутов",
+      "one": "$n маршрут",
+      "few": "$n маршрута",
+      "many": "$n маршрутов",
+      "other": "$n маршрута"
     }
   },
   "stream": {

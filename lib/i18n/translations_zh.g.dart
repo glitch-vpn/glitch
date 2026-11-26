@@ -193,10 +193,14 @@ class _Translations$inspector$zh extends Translations$inspector$en {
 	@override String get search => '搜索主机';
 	@override String get networkHead => '网络';
 	@override String get hostHead => '主机';
-	@override String get noConnections => '无连接';
-	@override String get connections => '连接';
-	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '${n} 个连接',
+	@override String get startRecording => '开始录制';
+	@override String get stopRecording => '停止';
+	@override String timeLeft({required Object time}) => '剩余 ${time}';
+	@override String get nothingRecorded => '未录制任何内容';
+	@override String get noRoutes => '无路由';
+	@override String get routes => '路由';
+	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 条路由',
 	);
 }
 
@@ -2072,9 +2076,13 @@ extension on TranslationsZh {
 			'inspector.search' => '搜索主机',
 			'inspector.networkHead' => '网络',
 			'inspector.hostHead' => '主机',
-			'inspector.noConnections' => '无连接',
-			'inspector.connections' => '连接',
-			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个连接', ), 
+			'inspector.startRecording' => '开始录制',
+			'inspector.stopRecording' => '停止',
+			'inspector.timeLeft' => ({required Object time}) => '剩余 ${time}',
+			'inspector.nothingRecorded' => '未录制任何内容',
+			'inspector.noRoutes' => '无路由',
+			'inspector.routes' => '路由',
+			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条路由', ), 
 			'stream.pause' => '暂停',
 			'stream.resume' => '继续',
 			'stream.clear' => '清除',
@@ -2517,12 +2525,12 @@ extension on TranslationsZh {
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',
 			'routingImport.dnsThroughVpn' => '通过 VPN 的 DNS',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
 			'routingImport.nameTaken' => '已存在同名分组',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
-			_ => null,
-		} ?? switch (path) {
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',

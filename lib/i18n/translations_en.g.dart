@@ -298,16 +298,28 @@ class Translations$inspector$en {
 	/// en: 'Host'
 	String get hostHead => 'Host';
 
-	/// en: 'No connections'
-	String get noConnections => 'No connections';
+	/// en: 'Start recording'
+	String get startRecording => 'Start recording';
 
-	/// en: 'Connections'
-	String get connections => 'Connections';
+	/// en: 'Stop'
+	String get stopRecording => 'Stop';
 
-	/// en: '(one) {$n connection} (other) {$n connections}'
-	String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} connection',
-		other: '${n} connections',
+	/// en: '$time left'
+	String timeLeft({required Object time}) => '${time} left';
+
+	/// en: 'Nothing recorded'
+	String get nothingRecorded => 'Nothing recorded';
+
+	/// en: 'No routes'
+	String get noRoutes => 'No routes';
+
+	/// en: 'Routes'
+	String get routes => 'Routes';
+
+	/// en: '(one) {$n route} (other) {$n routes}'
+	String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} route',
+		other: '${n} routes',
 	);
 }
 
@@ -3496,9 +3508,13 @@ extension on Translations {
 			'inspector.search' => 'Search hosts',
 			'inspector.networkHead' => 'Net',
 			'inspector.hostHead' => 'Host',
-			'inspector.noConnections' => 'No connections',
-			'inspector.connections' => 'Connections',
-			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} connection', other: '${n} connections', ), 
+			'inspector.startRecording' => 'Start recording',
+			'inspector.stopRecording' => 'Stop',
+			'inspector.timeLeft' => ({required Object time}) => '${time} left',
+			'inspector.nothingRecorded' => 'Nothing recorded',
+			'inspector.noRoutes' => 'No routes',
+			'inspector.routes' => 'Routes',
+			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} route', other: '${n} routes', ), 
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Resume',
 			'stream.clear' => 'Clear',
@@ -3941,12 +3957,12 @@ extension on Translations {
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',
 			'routingImport.dnsThroughVpn' => 'DNS through VPN',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
 			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
-			_ => null,
-		} ?? switch (path) {
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',

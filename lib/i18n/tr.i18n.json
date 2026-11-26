@@ -85,10 +85,14 @@
     "search": "Hostlarda ara",
     "networkHead": "Ağ",
     "hostHead": "Host",
-    "noConnections": "Bağlantı yok",
-    "connections": "Bağlantılar",
-    "connectionCount": {
-      "other": "$n bağlantı"
+    "startRecording": "Kaydı başlat",
+    "stopRecording": "Durdur",
+    "timeLeft": "$time kaldı",
+    "nothingRecorded": "Hiçbir şey kaydedilmedi",
+    "noRoutes": "Rota yok",
+    "routes": "Rotalar",
+    "routeCount": {
+      "other": "$n rota"
     }
   },
   "stream": {

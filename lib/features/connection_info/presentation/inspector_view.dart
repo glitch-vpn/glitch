@@ -154,7 +154,7 @@ class InspectorNoConnections extends StatelessWidget {
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            context.t.inspector.noConnections,
+            context.t.inspector.noRoutes,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: tokens.typography.body.copyWith(

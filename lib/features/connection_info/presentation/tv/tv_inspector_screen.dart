@@ -56,8 +56,8 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
         backLabel: context.t.inspector.title,
         item: OutgoingItem(
           icon: context.tokens.icons.inspector,
-          name: context.t.inspector.connections,
-          facts: context.t.inspector.connectionCount(n: count),
+          name: context.t.inspector.routes,
+          facts: context.t.inspector.routeCount(n: count),
         ),
         textFor: controller.shareSnapshot(),
       ),

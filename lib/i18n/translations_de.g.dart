@@ -193,11 +193,15 @@ class _Translations$inspector$de extends Translations$inspector$en {
 	@override String get search => 'Hosts suchen';
 	@override String get networkHead => 'Net';
 	@override String get hostHead => 'Host';
-	@override String get noConnections => 'Keine Verbindungen';
-	@override String get connections => 'Verbindungen';
-	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: '${n} Verbindung',
-		other: '${n} Verbindungen',
+	@override String get startRecording => 'Aufzeichnung starten';
+	@override String get stopRecording => 'Stopp';
+	@override String timeLeft({required Object time}) => 'Noch ${time}';
+	@override String get nothingRecorded => 'Nichts aufgezeichnet';
+	@override String get noRoutes => 'Keine Routen';
+	@override String get routes => 'Routen';
+	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} Route',
+		other: '${n} Routen',
 	);
 }
 
@@ -2090,9 +2094,13 @@ extension on TranslationsDe {
 			'inspector.search' => 'Hosts suchen',
 			'inspector.networkHead' => 'Net',
 			'inspector.hostHead' => 'Host',
-			'inspector.noConnections' => 'Keine Verbindungen',
-			'inspector.connections' => 'Verbindungen',
-			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Verbindung', other: '${n} Verbindungen', ), 
+			'inspector.startRecording' => 'Aufzeichnung starten',
+			'inspector.stopRecording' => 'Stopp',
+			'inspector.timeLeft' => ({required Object time}) => 'Noch ${time}',
+			'inspector.nothingRecorded' => 'Nichts aufgezeichnet',
+			'inspector.noRoutes' => 'Keine Routen',
+			'inspector.routes' => 'Routen',
+			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Route', other: '${n} Routen', ), 
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Fortsetzen',
 			'stream.clear' => 'Leeren',
@@ -2535,12 +2543,12 @@ extension on TranslationsDe {
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Regeln',
 			'routingImport.dnsThroughVpn' => 'DNS über das VPN',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS am VPN vorbei',
 			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
 			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
-			_ => null,
-		} ?? switch (path) {
 			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
 			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
 			'routingLink.refused.profile' => 'Profil abgelehnt',

@@ -193,10 +193,14 @@ class _Translations$inspector$tr extends Translations$inspector$en {
 	@override String get search => 'Hostlarda ara';
 	@override String get networkHead => 'Ağ';
 	@override String get hostHead => 'Host';
-	@override String get noConnections => 'Bağlantı yok';
-	@override String get connections => 'Bağlantılar';
-	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: '${n} bağlantı',
+	@override String get startRecording => 'Kaydı başlat';
+	@override String get stopRecording => 'Durdur';
+	@override String timeLeft({required Object time}) => '${time} kaldı';
+	@override String get nothingRecorded => 'Hiçbir şey kaydedilmedi';
+	@override String get noRoutes => 'Rota yok';
+	@override String get routes => 'Rotalar';
+	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} rota',
 	);
 }
 
@@ -2073,9 +2077,13 @@ extension on TranslationsTr {
 			'inspector.search' => 'Hostlarda ara',
 			'inspector.networkHead' => 'Ağ',
 			'inspector.hostHead' => 'Host',
-			'inspector.noConnections' => 'Bağlantı yok',
-			'inspector.connections' => 'Bağlantılar',
-			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} bağlantı', ), 
+			'inspector.startRecording' => 'Kaydı başlat',
+			'inspector.stopRecording' => 'Durdur',
+			'inspector.timeLeft' => ({required Object time}) => '${time} kaldı',
+			'inspector.nothingRecorded' => 'Hiçbir şey kaydedilmedi',
+			'inspector.noRoutes' => 'Rota yok',
+			'inspector.routes' => 'Rotalar',
+			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} rota', ), 
 			'stream.pause' => 'Duraklat',
 			'stream.resume' => 'Sürdür',
 			'stream.clear' => 'Temizle',
@@ -2518,12 +2526,12 @@ extension on TranslationsTr {
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',
 			'routingImport.dnsThroughVpn' => 'VPN üzerinden DNS',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
 			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
-			_ => null,
-		} ?? switch (path) {
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			'routingLink.refused.profile' => 'Profil reddedildi',

@@ -76,8 +76,8 @@ void main() {
 
       expect(sender.opened, hasLength(1));
       expect(find.text(_t.deviceLink.sendToAnotherDevice), findsOneWidget);
-      expect(find.text(_t.inspector.connections), findsOneWidget);
-      expect(find.text(_t.inspector.connectionCount(n: 10)), findsOneWidget);
+      expect(find.text(_t.inspector.routes), findsOneWidget);
+      expect(find.text(_t.inspector.routeCount(n: 10)), findsOneWidget);
       expect(find.text(_t.shareSheet.hideAppNames), findsOneWidget);
       expect(focusedSpot(), _t.shareSheet.hideAppNames);
       expect(
@@ -139,7 +139,7 @@ void main() {
       expect(sent, isNot(contains('came-after-send')));
       expect(sent.split('\n'), hasLength(tvConnections.length));
       expect(
-        find.text(_t.inspector.connectionCount(n: tvConnections.length)),
+        find.text(_t.inspector.routeCount(n: tvConnections.length)),
         findsOneWidget,
       );
     });

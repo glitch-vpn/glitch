@@ -193,14 +193,18 @@ class _Translations$inspector$ru extends Translations$inspector$en {
 	@override String get search => 'Поиск по хостам';
 	@override String get networkHead => 'Сеть';
 	@override String get hostHead => 'Хост';
-	@override String get noConnections => 'Нет соединений';
-	@override String get connections => 'Соединения';
-	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: '${n} соединений',
-		one: '${n} соединение',
-		few: '${n} соединения',
-		many: '${n} соединений',
-		other: '${n} соединения',
+	@override String get startRecording => 'Начать запись';
+	@override String get stopRecording => 'Остановить';
+	@override String timeLeft({required Object time}) => 'Осталось ${time}';
+	@override String get nothingRecorded => 'Ничего не записано';
+	@override String get noRoutes => 'Нет маршрутов';
+	@override String get routes => 'Маршруты';
+	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} маршрутов',
+		one: '${n} маршрут',
+		few: '${n} маршрута',
+		many: '${n} маршрутов',
+		other: '${n} маршрута',
 	);
 }
 
@@ -2144,9 +2148,13 @@ extension on TranslationsRu {
 			'inspector.search' => 'Поиск по хостам',
 			'inspector.networkHead' => 'Сеть',
 			'inspector.hostHead' => 'Хост',
-			'inspector.noConnections' => 'Нет соединений',
-			'inspector.connections' => 'Соединения',
-			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} соединений', one: '${n} соединение', few: '${n} соединения', many: '${n} соединений', other: '${n} соединения', ), 
+			'inspector.startRecording' => 'Начать запись',
+			'inspector.stopRecording' => 'Остановить',
+			'inspector.timeLeft' => ({required Object time}) => 'Осталось ${time}',
+			'inspector.nothingRecorded' => 'Ничего не записано',
+			'inspector.noRoutes' => 'Нет маршрутов',
+			'inspector.routes' => 'Маршруты',
+			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} маршрутов', one: '${n} маршрут', few: '${n} маршрута', many: '${n} маршрутов', other: '${n} маршрута', ), 
 			'stream.pause' => 'Пауза',
 			'stream.resume' => 'Продолжить',
 			'stream.clear' => 'Очистить',
@@ -2589,12 +2597,12 @@ extension on TranslationsRu {
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',
 			'routingImport.dnsThroughVpn' => 'DNS через VPN',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
-			_ => null,
-		} ?? switch (path) {
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			'routingLink.refused.profile' => 'Профиль отклонён',

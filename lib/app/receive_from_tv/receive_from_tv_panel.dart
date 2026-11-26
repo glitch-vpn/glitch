@@ -138,7 +138,7 @@ GlitchPanelContent receiveFromTvContent(
         text: text,
       ),
       ReceivedConnections(:final text) => receivedRecordsContent(
-        title: t.inspector.connections,
+        title: t.inspector.routes,
         icon: tokens.icons.inspector,
         peer: flow.peer,
         text: text,

@@ -85,10 +85,14 @@
     "search": "搜索主机",
     "networkHead": "网络",
     "hostHead": "主机",
-    "noConnections": "无连接",
-    "connections": "连接",
-    "connectionCount": {
-      "other": "$n 个连接"
+    "startRecording": "开始录制",
+    "stopRecording": "停止",
+    "timeLeft": "剩余 $time",
+    "nothingRecorded": "未录制任何内容",
+    "noRoutes": "无路由",
+    "routes": "路由",
+    "routeCount": {
+      "other": "$n 条路由"
     }
   },
   "stream": {

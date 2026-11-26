@@ -86,11 +86,15 @@
     "search": "Buscar hosts",
     "networkHead": "Red",
     "hostHead": "Host",
-    "noConnections": "Sin conexiones",
-    "connections": "Conexiones",
-    "connectionCount": {
-      "one": "$n conexión",
-      "other": "$n conexiones"
+    "startRecording": "Iniciar grabación",
+    "stopRecording": "Detener",
+    "timeLeft": "Quedan $time",
+    "nothingRecorded": "Nada grabado",
+    "noRoutes": "Sin rutas",
+    "routes": "Rutas",
+    "routeCount": {
+      "one": "$n ruta",
+      "other": "$n rutas"
     }
   },
   "stream": {
