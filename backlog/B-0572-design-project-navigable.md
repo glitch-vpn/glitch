@@ -155,3 +155,16 @@ the views' fallback to the full page for an area with no view, which nothing use
 
 Left over the size limit: `system.jsx` (the UI-kit replicas, 1990 lines) and four flows (`flow-N.js`
 75 KB, `flow-T.js` 49 KB, `flow-S.js` 40 KB, `flow-A.js` 35 KB). A last run cuts them.
+
+## The last files, and the pixel checks corrected, 2026-11-26
+
+7a341982..077e6305 cut `system.jsx` into a replica file per kit card under `system/` and the four
+largest flows into parts that add to their head; 17b0d2c1 pointed the digest, the agents and the
+config editor's comment at the new files. No design file is over the size limit now.
+
+That run found the comparison the earlier cuts used was broken: their `compare.py` took
+`ImageChops.difference(...).getbbox()` on RGBA, which reads only the alpha channel, so every opaque
+pair compared equal. The «identical» figures recorded above for the info, link, servers, add, settings
+and last areas' cuts were never checked; the TV cards' cut is unknown. The last run compared in RGB
+against two base renders and found only its intended changes (K15's caption, F20's note). A run now
+re-renders each earlier series in RGB with a committed `tool/design/compare.py`.
