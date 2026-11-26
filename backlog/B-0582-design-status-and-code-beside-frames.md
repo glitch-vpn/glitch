@@ -61,3 +61,27 @@ that is drawn ahead of a Flutter app rather than shipped as a library:
   given to others. Its typed `.doc.mjs` per component: the `.rules.md` files work, and the status can
   live in their head line.
 - **When.** After B-0572 has cut the remaining areas, since every cut file gets its header line then.
+
+## Card
+
+Goal: A person and an agent can tell from the design which cards and frames bind the code, the views
+find their files without a hand-kept list, and each frame shows the app's own image of it.
+Out of scope: changing any drawing; the extension's pages; `tool/design/find.py` (later).
+Domains: design and repo — `design/views/` (model, menu, viewer), the cards' `.rules.md` heads and the
+flows' frame entries, `tool/design/design_index.py`, `tool/design/serve.py`, `docs/map/design.md`; the
+golden harness in `test/` names the frame each golden draws (part 3).
+Contract: one status per card and frame — `proposal`, `approved` (with the person's date), `built`
+(with its golden) — written where the id is defined (a card's `.rules.md` head, a frame's entry in its
+flow), read by the views and the index; an id with none reads as unmarked, never as approved.
+Design: the views' chips and filter use the kit's F-cards (a chip, the K14 segmented control or the
+menu's rows), as the menu does now.
+Copy: the views' own Russian labels, as the menu's are.
+Flows: none (the design's views).
+Done when: part 1 — every card and frame can carry a status, the views show it as a chip and filter by
+it, and `docs/map/design.md` says only approved and built ids bind the code; part 2 — `areas.js` keeps
+only the areas' names, lines and rows, and every view's files are generated beside the index from what
+the files define and the frames use, with every view still drawing every frame (checked by hand and
+with `tool/design/compare.py`); part 3 — golden tests name the frame they draw, a generated map from id
+to PNGs feeds the views, `serve.py` serves the goldens, and a frame with a golden is marked built. Each
+part's index regenerated, the areas check passing.
+Base: oss at the tip when each part starts.
