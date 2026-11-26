@@ -68,13 +68,19 @@ def rules_files(card):
 
 
 def flow_files():
-    """The flow files the page imports, in the page's order."""
+    """The flow files the page imports, in the page's order: each flow's own file, then the parts that add its
+    steps or its rows (`flow-N-steps-1-12.js`, `flow-T-home.js`)."""
     imports = re.search(r'component-from-global-scope="XpScreen" from="([^"]+)"', read(PAGE)).group(1).split()
-    return [os.path.join(chrome.DESIGN, path) for path in imports if re.search(r'/flow-\w+\.js$', path)]
+    return [os.path.join(chrome.DESIGN, path) for path in imports if re.search(r'/flow-[\w-]+\.js$', path)]
 
 
 def flow_id_of(path):
-    return re.search(r'flow-(\w+)\.js$', path).group(1)
+    return re.search(r'flow-([^-./\\]+)[\w-]*\.js$', path).group(1)
+
+
+def flow_ids():
+    """Each flow's id once, in the page's order."""
+    return list(dict.fromkeys(map(flow_id_of, flow_files())))
 
 
 def code_only(text):
@@ -226,7 +232,7 @@ def main():
 
     frame_order = []
     frame_place = {}
-    for flow_id in map(flow_id_of, flow_files()):
+    for flow_id in flow_ids():
         flow = flows.get(flow_id)
         if not flow:
             continue
@@ -344,9 +350,12 @@ def main():
         out.append('')
     out += ['## Flow texts', '']
     for path in flow_files():
+        steps = flow_steps(path)
+        if not steps:
+            continue
         flow_id = flow_id_of(path)
         out += ['### `%s` — %s %s' % (relative(path), flow_id, flows.get(flow_id, {}).get('name', '')), '']
-        for line, step_number, step_name in flow_steps(path):
+        for line, step_number, step_name in steps:
             out.append('- :%d — %s · %s' % (line, step_number, step_name))
         out.append('')
     text = '\n'.join(out).rstrip('\n') + '\n'

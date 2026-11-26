@@ -72,7 +72,8 @@ digest, rather than the pages.
   UI-kit page keeps only the F card list there, each card's id and label; a card's whole frame — its
   box, specimens and rules — is its file's. The Cross-platform page keeps only the K card list there:
   each flow's steps, labels and rows of frames are in `design/cross-platform/flows/flow-<id>.js`, which
-  registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded.
+  registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded. A large flow's
+  steps or rows are in parts beside it that load after it and add to it (`flow-N-steps-1-12.js`, `flow-T-link.js`).
 - Every file an `<x-import>` lists runs in a scope of its own, in the list's order: a name another file
   uses is published on `window`, and a new file goes into every `from` list on the page, after what it
   needs. What several settings cards share is `system/settings-shared.jsx`, loaded before them; what the
@@ -126,7 +127,7 @@ one view per area, a start view listing the areas, and in every view a side menu
   since moving to another area reloads the page. Rejected: a file per area, whose links would have to know the file
   and whose token block and loader would be copied into each.
 - **Nothing written twice.** The views read the token block and the K-cards' labels from `Cross-platform app.dc.html`
-  and the flows from `flows/flow-<id>.js`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does;
+  and the flows from `flows/`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does;
   what each area holds and which files its view runs is `design/views/areas.js`. How the views work and how the next
   area gets one: `design/cross-platform/README.md`, *Looking at it*.
 - **The full page stays** now that every area, the K-cards included, has its view: the views read its token block,
@@ -166,7 +167,7 @@ one view per area, a start view listing the areas, and in every view a side menu
   `cards/K28-diagnostics-result.jsx` on `system/diagnostics-wizard.jsx`, the device link's in
   `cards/K38-device-link.jsx`, the notification centre's in `cards/K30-notifications.jsx`, the Wi-Fi hotspot's in
   `cards/K37-hotspot-page.jsx` and `cards/K37-hotspot.jsx`; and the tablet's in `cards/K36-tablet.jsx` with its
-  stage and pages beside it (K36); the frames in `screens/`; each flow's text in `flows/flow-<id>.js`. What lives where, and
+  stage and pages beside it (K36); the frames in `screens/`; each flow's text in `flows/flow-<id>.js` and its parts. What lives where, and
   how the page is assembled: `design/cross-platform/README.md`. Android TV (flow T,
   frames `TV*`, K32–K35) is those files and `screens/T-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
   1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.
