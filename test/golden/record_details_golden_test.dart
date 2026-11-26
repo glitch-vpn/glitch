@@ -65,6 +65,7 @@ void main() {
     List<VpnConnEvent> events = const [],
   }) async {
     final service = vpn ?? FakeVpnService();
+    reduceMotion(tester);
     await pumpScreen(
       tester,
       framed(
@@ -76,7 +77,10 @@ void main() {
       mode: ShellMode.desktopAdvanced,
       size: tableFrame,
       variant: variant,
-      overrides: inspectorOverrides(service),
+      overrides: inspectorOverrides(
+        service,
+        clock: () => DateTime.utc(2026, 11, 26, 12),
+      ),
       settle: false,
       // The stored servers a chain names arrive through providers, which a
       // muted ticker leaves loading.

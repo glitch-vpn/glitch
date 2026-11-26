@@ -80,6 +80,29 @@ class _StreamActions extends ConsumerWidget {
   }
 }
 
+/// K24's `RecordingControl`, the desktop toolbar's recording after the search:
+/// the status, then the button.
+class _RecordingControl extends ConsumerWidget {
+  const _RecordingControl();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recording = ref.watch(inspectorRecordingProvider);
+    final notifier = ref.read(inspectorRecordingProvider.notifier);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: context.tokens.metrics.spacingSm,
+      children: [
+        RecordingStatus(recording: recording),
+        RecordingButton(
+          recording: recording.isRecording,
+          onPressed: recording.isRecording ? notifier.stop : notifier.start,
+        ),
+      ],
+    );
+  }
+}
+
 /// A toolbar strip's search: the F2 compact search across the line.
 class _HostSearch extends ConsumerWidget {
   const _HostSearch();
@@ -178,17 +201,22 @@ class InspectorNoRoutes extends StatelessWidget {
 }
 
 /// K24's table under a toolbar: the head on the columns [state] calls for, then
-/// the routes lazily, or the line a list with nothing to show says. Each
-/// shell draws its own row through [rowBuilder].
+/// the routes lazily, oldest first, or the line a list with nothing to show
+/// says. Each shell draws its own row through [rowBuilder].
 class InspectorTable extends StatelessWidget {
   const InspectorTable({
     required this.state,
     required this.rowBuilder,
     this.bottomInset = 0,
+    this.followsEnd = false,
     super.key,
   });
 
   final InspectorState state;
+
+  /// Whether the rows are a [FollowingList]: they open at the end and follow
+  /// it. Otherwise a plain list from the top, which the TV's D-pad walk reads.
+  final bool followsEnd;
 
   final Widget Function(
     BuildContext context,
@@ -225,14 +253,28 @@ class InspectorTable extends StatelessWidget {
               )
             else
               Expanded(
-                child: ListView.builder(
-                  itemCount: records.length,
-                  itemExtent: InspectorRow.height * metrics.scale,
-                  padding: EdgeInsets.only(bottom: bottomInset),
-                  itemBuilder:
-                      (context, index) =>
-                          rowBuilder(context, index, records[index], columns),
-                ),
+                child:
+                    followsEnd
+                        ? FollowingList<InspectorRecord>(
+                          items: records,
+                          rowHeight: InspectorRow.height,
+                          bottomInset: bottomInset,
+                          rowBuilder:
+                              (context, index, record) =>
+                                  rowBuilder(context, index, record, columns),
+                        )
+                        : ListView.builder(
+                          itemCount: records.length,
+                          itemExtent: InspectorRow.height * metrics.scale,
+                          padding: EdgeInsets.only(bottom: bottomInset),
+                          itemBuilder:
+                              (context, index) => rowBuilder(
+                                context,
+                                index,
+                                records[index],
+                                columns,
+                              ),
+                        ),
               ),
           ],
         );
@@ -241,8 +283,8 @@ class InspectorTable extends StatelessWidget {
   }
 }
 
-/// K24's table on the advanced Info tab (IP3): the toolbar, then the head and the
-/// routes lazily, scrolling under the head. [onSelect] hears a tap on a row;
+/// K24's table on the advanced Info tab (IP3): the toolbar, then the head and
+/// the routes lazily, scrolling under the head. [onSelect] hears a tap on a row;
 /// [selected] is the one the details column shows.
 class InspectorView extends ConsumerWidget {
   const InspectorView({required this.onSelect, this.selected, super.key});
@@ -274,6 +316,7 @@ class InspectorView extends ConsumerWidget {
               children: [
                 InspectorOutcomeTabs(fill: false),
                 Expanded(child: _HostSearch()),
+                _RecordingControl(),
                 _StreamActions(phone: false),
               ],
             ),
@@ -288,6 +331,7 @@ class InspectorView extends ConsumerWidget {
               ),
               child: InspectorTable(
                 state: state,
+                followsEnd: true,
                 rowBuilder:
                     (context, _, record, columns) => InspectorRow(
                       record: record,

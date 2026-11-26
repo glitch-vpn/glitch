@@ -20,9 +20,10 @@ import '../support/pump_screen.dart';
 /// an empty list, a row of each outcome (the proxy, direct, block, a named
 /// server, a group, a chain of two and of three, a server that is gone), the
 /// list on Xray-Core with no RULE column, a search and an open connection, the
-/// proxy tab (IP6, IM8) and a tab with nothing under it. The phone also draws
-/// the recording's four states, IM10 to IM13. The dot stands still, as under
-/// reduced motion, so an image does not depend on the frame it was taken at.
+/// proxy tab (IP6, IM8) and a tab with nothing under it. Both shells draw
+/// the recording's four states, IM10 to IM13 and IP8 to IP11. The dot stands
+/// still, as under reduced motion, so an image does not depend on the frame it
+/// was taken at.
 /// The simple shell has no Info screen.
 void main() {
   setUpAll(loadAppFonts);
@@ -149,50 +150,54 @@ void main() {
         await expectGolden(tester, 'tab_empty');
       });
 
-      if (shell.value == ShellMode.mobile) {
-        Future<void> countDownTo(WidgetTester tester, Duration left) async {
-          now = epoch.add(InspectorRecording.duration - left);
-          await tester.pump(const Duration(seconds: 1));
-          await pumpFrames(tester);
-        }
-
-        List<VpnConnEvent> routes(int count) => [
-          for (var index = 0; index < count; index++)
-            connectionSamples[index % connectionSamples.length],
-        ];
-
-        // IM10.
-        testWidgets('before the first recording $suffix', (tester) async {
-          await pump(tester, recording: false);
-          await expectGolden(tester, 'idle');
-        });
-
-        // IM11.
-        testWidgets('a recording just started $suffix', (tester) async {
-          await pump(tester, events: connectionSamples.take(4).toList());
-          await countDownTo(tester, const Duration(minutes: 4, seconds: 48));
-          await expectGolden(tester, 'recording');
-        });
-
-        // IM12: 1,284 routes, stopped, the view at the end.
-        testWidgets('a stopped buffer $suffix', (tester) async {
-          await pump(tester, events: routes(1284));
-          await tester.tap(find.text('Stop'));
-          await pumpFrames(tester);
-          await precacheVisibleImages(tester, settle: false);
-          await pumpFrames(tester);
-          await expectGolden(tester, 'stopped');
-        });
-
-        // IM13: back in the app, the list filled by other apps, at its end.
-        testWidgets('back during a recording $suffix', (tester) async {
-          await pump(tester, events: routes(60));
-          await countDownTo(tester, const Duration(minutes: 2, seconds: 31));
-          await precacheVisibleImages(tester, settle: false);
-          await pumpFrames(tester);
-          await expectGolden(tester, 'background');
-        });
+      Future<void> countDownTo(WidgetTester tester, Duration left) async {
+        now = epoch.add(InspectorRecording.duration - left);
+        await tester.pump(const Duration(seconds: 1));
+        await pumpFrames(tester);
       }
+
+      List<VpnConnEvent> routes(int count) => [
+        for (var index = 0; index < count; index++)
+          connectionSamples[index % connectionSamples.length],
+      ];
+
+      // IM10, IP8.
+      testWidgets('before the first recording $suffix', (tester) async {
+        await pump(tester, recording: false);
+        await expectGolden(tester, 'idle');
+      });
+
+      // IM11, IP9.
+      testWidgets('a recording just started $suffix', (tester) async {
+        await pump(tester, events: connectionSamples.take(4).toList());
+        await countDownTo(tester, const Duration(minutes: 4, seconds: 48));
+        await expectGolden(tester, 'recording');
+      });
+
+      // IM12, IP10: 1,284 routes, stopped, the view at the end.
+      testWidgets('a stopped buffer $suffix', (tester) async {
+        await pump(tester, events: routes(1284));
+        await tester.tap(find.text('Stop'));
+        await pumpFrames(tester);
+        await precacheVisibleImages(tester, settle: false);
+        await pumpFrames(tester);
+        await expectGolden(tester, 'stopped');
+      });
+
+      // IM13, IP11: back in the app, the list filled by other apps, at its
+      // end. The two frames read different moments of the clock.
+      testWidgets('back during a recording $suffix', (tester) async {
+        await pump(tester, events: routes(60));
+        await countDownTo(
+          tester,
+          shell.value == ShellMode.mobile
+              ? const Duration(minutes: 2, seconds: 31)
+              : const Duration(minutes: 1, seconds: 12),
+        );
+        await precacheVisibleImages(tester, settle: false);
+        await pumpFrames(tester);
+        await expectGolden(tester, 'background');
+      });
 
       testWidgets('a connection open $suffix', (tester) async {
         await pump(
