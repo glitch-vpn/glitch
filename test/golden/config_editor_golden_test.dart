@@ -52,7 +52,7 @@ const _xray =
     '  ]\n'
     '}';
 
-// F2's SAMPLE_XRAY and SAMPLE_MIHOMO as `design/cross-platform/kit-controls.jsx`
+// F2's SAMPLE_XRAY and SAMPLE_MIHOMO as `design/cross-platform/data/add-samples.js`
 // draws them folded.
 const _foldedXray =
     '{\n'
