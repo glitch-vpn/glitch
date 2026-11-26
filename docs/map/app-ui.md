@@ -897,20 +897,20 @@ components and the containers, and this file does not repeat them.
   (Back and reopen, a disguise switch: the process outlives the activity) would read disconnected over a
   running tunnel, so once `initialize()` has returned with no event heard it emits the service's `status`.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
-  `accent-bg-pink` error) with a 1px `border` outline; the phone's navigation pill
+  `accent-bg-pink` error), with no outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
 - **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them
-  and an `ImageFilter.dilate` ring costs several milliseconds on the phone's GLES. `BakedSvg`
-  (`core/ui/baked_svg.dart`) draws the dog, the visor's parts and their outside strokes from an image cut once
+  and a filter over one costs several milliseconds on the phone's GLES. `BakedSvg`
+  (`core/ui/baked_svg.dart`) draws the dog and the visor's parts, with no stroke outside the silhouettes, from an image cut once
   per size, colour and pixel ratio, with the vector standing in until it exists. A silhouette that stays
   on a home screen goes through it, never through a bare `SvgPicture` with a `colorFilter` or an
   `ImageFiltered`. A cost of a home's idle frame is measured on the phone in a profile build with the
   scene stacked until the frame runs past its budget, because the GPU's clock follows the load and a
   single idle frame's raster time does not compare between runs.
 - **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
-  `fg`; the three light themes put a dog in `accent-bg-green` with a 1px `accent-green` outline under a live
-  layer of the same fill. The pages derive these from tokens, and the widget does the same.
+  `fg`; the three light themes put a dog in `accent-bg-green` under a live
+  layer of the same fill, with no outline. The pages derive these from tokens, and the widget does the same.
 - **Choosing a server** is `showServerSelection` (`features/home/presentation/server_selection_panel.dart`):
   K10's provider list, and K11's servers swapped into the same container with ←. The home screen opens it
   and lists nothing itself. Providers are sorted by last use, servers by ping, an unmeasured one last

@@ -69,7 +69,7 @@ class ConnectButton extends StatefulWidget {
   static const frameCycleStart = 0.2;
   static const labelGlitch = Duration(milliseconds: 300);
 
-  /// The visor frame carries a one pixel outside stroke.
+  /// The hairline the visor's focus ring clears.
   static const outlineWidth = 1.0;
 
   final ConnectionPhase phase;
@@ -163,32 +163,24 @@ class _ConnectButtonState extends State<ConnectButton>
       ConnectionPhase.connected => _ConnectPalette(
         mascot: tokens.variant.isDark ? colors.fg : colors.accentBgGreen,
         mascotFill: tokens.variant.isDark ? null : colors.accentBgGreen,
-        mascotRing: tokens.variant.isDark ? null : colors.accentGreen,
         lens: colors.accentBgGreen,
         frame: GlitchColors.brandGreen,
-        frameStroke: colors.accentGreen,
       ),
       ConnectionPhase.error => _ConnectPalette(
         mascot: colors.accentBgPink,
-        mascotRing: colors.border,
         lens: colors.accentBgPink,
         frame: colors.danger,
-        frameStroke: colors.accentPink,
       ),
       ConnectionPhase.connecting ||
       ConnectionPhase.disconnecting => _ConnectPalette(
         mascot: colors.accentBgYellow,
-        mascotRing: colors.border,
         lens: colors.accentBgYellow,
         frame: GlitchColors.brandGold,
-        frameStroke: colors.accentYellow,
       ),
       ConnectionPhase.disconnected => _ConnectPalette(
         mascot: colors.accentBgBlue,
-        mascotRing: colors.border,
         lens: colors.accentBgBlue,
         frame: GlitchColors.brandBlue,
-        frameStroke: colors.accentBlue,
       ),
     };
   }
@@ -348,11 +340,7 @@ class _ConnectButtonState extends State<ConnectButton>
   Widget _idleMascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
     return KeyedSubtree(
       key: const ValueKey('mascot-idle'),
-      child: _OutlinedDog(
-        fill: palette.mascot,
-        ring: palette.mascotRing,
-        ringWidth: ConnectButton.outlineWidth * tokens.metrics.scale,
-      ),
+      child: _Dog(fill: palette.mascot),
     );
   }
 
@@ -367,55 +355,26 @@ class _ConnectButtonState extends State<ConnectButton>
       baseColor: palette.mascot,
     );
     final fill = palette.mascotFill;
-    final ring = palette.mascotRing;
     return Stack(
       key: const ValueKey('mascot-live'),
       alignment: Alignment.center,
-      children: [
-        if (fill != null && ring != null)
-          _OutlinedDog(
-            fill: fill,
-            ring: ring,
-            ringWidth: ConnectButton.outlineWidth * tokens.metrics.scale,
-          ),
-        live,
-      ],
+      children: [if (fill != null) _Dog(fill: fill), live],
     );
   }
 }
 
-/// The dog in [fill] with a ring outside its silhouette; no ring draws it
-/// plain.
-class _OutlinedDog extends StatelessWidget {
-  const _OutlinedDog({
-    required this.fill,
-    required this.ring,
-    required this.ringWidth,
-  });
+/// The dog's silhouette in [fill].
+class _Dog extends StatelessWidget {
+  const _Dog({required this.fill});
 
   final Color fill;
-  final Color? ring;
-  final double ringWidth;
 
   @override
   Widget build(BuildContext context) {
-    final ring = this.ring;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (ring != null)
-          BakedSvg(
-            assetPath: ConnectButton.mascotAsset,
-            color: ring,
-            grow: ringWidth,
-            fit: BoxFit.fitHeight,
-          ),
-        BakedSvg(
-          assetPath: ConnectButton.mascotAsset,
-          color: fill,
-          fit: BoxFit.fitHeight,
-        ),
-      ],
+    return BakedSvg(
+      assetPath: ConnectButton.mascotAsset,
+      color: fill,
+      fit: BoxFit.fitHeight,
     );
   }
 }
@@ -425,20 +384,15 @@ class _ConnectPalette {
     required this.mascot,
     required this.lens,
     required this.frame,
-    required this.frameStroke,
     this.mascotFill,
-    this.mascotRing,
   });
 
   final Color mascot;
 
-  /// The dog under the live layer, and its outline; null where the live layer
-  /// stands alone.
+  /// The dog under the live layer; null where the live layer stands alone.
   final Color? mascotFill;
-  final Color? mascotRing;
   final Color lens;
   final Color frame;
-  final Color frameStroke;
 }
 
 class _Headset extends StatelessWidget {
@@ -471,7 +425,6 @@ class _Headset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final outline = ConnectButton.outlineWidth * tokens.metrics.scale;
     final labelStyle = tokens.typography.connectLabel;
 
     final overlay = switch ((pressed, hovered)) {
@@ -484,13 +437,6 @@ class _Headset extends StatelessWidget {
       fit: StackFit.expand,
       clipBehavior: Clip.none,
       children: [
-        // The lens covers the part of the dilated frame that falls inside the
-        // frame's opening, leaving the stroke only where Figma draws it.
-        BakedSvg(
-          assetPath: ConnectButton.headsetOutlineAsset,
-          color: palette.frameStroke,
-          grow: outline,
-        ),
         BakedSvg(
           assetPath: ConnectButton.headsetCoverAsset,
           color: palette.lens,

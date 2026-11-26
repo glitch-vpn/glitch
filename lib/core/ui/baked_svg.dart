@@ -9,13 +9,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'svg_raster.dart';
 
-/// A white-silhouette SVG drawn in [color], optionally grown outward by
-/// [grow] (Figma draws a stroke outside the shape, and a dilated copy of the
-/// artwork reproduces it without a second exported asset).
+/// A white-silhouette SVG drawn in [color].
 ///
 /// The raster thread redraws the whole frame for any animation on screen —
 /// the wordmark's, the mascot's — and a vector path is tessellated again on
-/// every one of those frames, a dilate filter on top of it. The silhouette
+/// every one of those frames. The silhouette
 /// only changes with its size, colour and pixel ratio, so it is cut into an
 /// image once and drawn from that; the vector draw stands in for the frames
 /// before the image exists.
@@ -23,16 +21,12 @@ class BakedSvg extends StatefulWidget {
   const BakedSvg({
     required this.assetPath,
     required this.color,
-    this.grow = 0,
     this.fit = BoxFit.fill,
     super.key,
   });
 
   final String assetPath;
   final Color color;
-
-  /// How far the silhouette grows past its edge, in logical pixels.
-  final double grow;
 
   final BoxFit fit;
 
@@ -58,7 +52,6 @@ class _BakeRequestdSvgState extends State<BakedSvg> {
     final request = _BakeRequest(
       assetPath: widget.assetPath,
       color: widget.color,
-      grow: widget.grow,
       fit: widget.fit,
       size: size,
       devicePixelRatio: devicePixelRatio,
@@ -108,7 +101,6 @@ class _BakeRequestdSvgState extends State<BakedSvg> {
           child: CustomPaint(
             painter: _BakeRequestdPainter(
               image: image,
-              padding: _imageFor!.paddingPixels / devicePixelRatio,
               devicePixelRatio: devicePixelRatio,
             ),
           ),
@@ -118,20 +110,12 @@ class _BakeRequestdSvgState extends State<BakedSvg> {
   }
 
   Widget _vector(Size size) {
-    final vector = SvgPicture.asset(
+    return SvgPicture.asset(
       widget.assetPath,
       width: size.width,
       height: size.height,
       fit: widget.fit,
       colorFilter: ColorFilter.mode(widget.color, BlendMode.srcIn),
-    );
-    if (widget.grow == 0) return vector;
-    return ImageFiltered(
-      imageFilter: ui.ImageFilter.dilate(
-        radiusX: widget.grow,
-        radiusY: widget.grow,
-      ),
-      child: vector,
     );
   }
 }
@@ -142,7 +126,6 @@ class _BakeRequest {
   const _BakeRequest({
     required this.assetPath,
     required this.color,
-    required this.grow,
     required this.fit,
     required this.size,
     required this.devicePixelRatio,
@@ -150,44 +133,31 @@ class _BakeRequest {
 
   final String assetPath;
   final Color color;
-  final double grow;
   final BoxFit fit;
   final Size size;
   final double devicePixelRatio;
-
-  int get paddingPixels => (grow * devicePixelRatio).ceil();
 
   Future<ui.Image?> render() async {
     final pixelWidth = (size.width * devicePixelRatio).round();
     final pixelHeight = (size.height * devicePixelRatio).round();
     if (pixelWidth <= 0 || pixelHeight <= 0) return null;
 
-    final padding = paddingPixels;
     final box = Rect.fromLTWH(
       0,
       0,
       pixelWidth.toDouble(),
       pixelHeight.toDouble(),
     );
-    final growPixels = grow * devicePixelRatio;
     return rasterizeSvg(assetPath, (artworkSize) {
       final destination = Alignment.center.inscribe(
         applyBoxFit(fit, artworkSize, box.size).destination,
         box,
       );
       return SvgRasterPlan(
-        imageWidth: pixelWidth + padding * 2,
-        imageHeight: pixelHeight + padding * 2,
-        artwork: destination.shift(
-          Offset(padding.toDouble(), padding.toDouble()),
-        ),
+        imageWidth: pixelWidth,
+        imageHeight: pixelHeight,
+        artwork: destination,
         layers: [
-          if (grow > 0)
-            Paint()
-              ..imageFilter = ui.ImageFilter.dilate(
-                radiusX: growPixels,
-                radiusY: growPixels,
-              ),
           Paint()..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
         ],
       );
@@ -199,31 +169,27 @@ class _BakeRequest {
       other is _BakeRequest &&
       other.assetPath == assetPath &&
       other.color == color &&
-      other.grow == grow &&
       other.fit == fit &&
       other.size == size &&
       other.devicePixelRatio == devicePixelRatio;
 
   @override
   int get hashCode =>
-      Object.hash(assetPath, color, grow, fit, size, devicePixelRatio);
+      Object.hash(assetPath, color, fit, size, devicePixelRatio);
 }
 
 class _BakeRequestdPainter extends CustomPainter {
   const _BakeRequestdPainter({
     required this.image,
-    required this.padding,
     required this.devicePixelRatio,
   });
 
   final ui.Image image;
-  final double padding;
   final double devicePixelRatio;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas
-      ..translate(-padding, -padding)
       ..scale(1 / devicePixelRatio)
       ..drawImage(
         image,
@@ -234,7 +200,5 @@ class _BakeRequestdPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BakeRequestdPainter old) =>
-      old.image != image ||
-      old.padding != padding ||
-      old.devicePixelRatio != devicePixelRatio;
+      old.image != image || old.devicePixelRatio != devicePixelRatio;
 }

@@ -160,20 +160,14 @@ void main() {
       ThemeVariant.lightRose,
       ThemeVariant.lightCyan,
     ]) {
-      testWidgets('${variant.name}: a green dog and outline under it', (
+      testWidgets('${variant.name}: a green dog under it, with no outline', (
         tester,
       ) async {
         final tokens = await pumpConnected(tester, variant);
 
         expect(live(tester).baseColor, tokens.colors.accentBgGreen);
         final layers = tester.widgetList<BakedSvg>(dogs());
-        expect(
-          layers.map((svg) => (svg.color, svg.grow > 0)),
-          unorderedEquals([
-            (tokens.colors.accentGreen, true),
-            (tokens.colors.accentBgGreen, false),
-          ]),
-        );
+        expect(layers.map((svg) => svg.color), [tokens.colors.accentBgGreen]);
       });
     }
   });
@@ -224,11 +218,7 @@ void main() {
     int frameLayers(WidgetTester tester) =>
         tester
             .widgetList<BakedSvg>(find.byType(BakedSvg))
-            .where(
-              (svg) =>
-                  svg.assetPath == ConnectButton.headsetOutlineAsset &&
-                  svg.grow == 0,
-            )
+            .where((svg) => svg.assetPath == ConnectButton.headsetOutlineAsset)
             .length;
 
     testWidgets('the frame cycles while the focus stands, and rests after', (
