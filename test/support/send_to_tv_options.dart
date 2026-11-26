@@ -33,7 +33,8 @@ Future<void> openSendToTvFromOwnServerOptions(
 }
 
 /// Where the app keeps the Send to TV step a config's options opened, read from
-/// the shell's container.
+/// the shell's container. The shell is found even where a screen covers it:
+/// it stays built, offstage.
 OpenAddConfig openAddConfigOf(WidgetTester tester) => ProviderScope.containerOf(
-  tester.element(find.byType(HomeShell)),
+  tester.element(find.byType(HomeShell, skipOffstage: false)),
 ).read(openAddConfigProvider);
