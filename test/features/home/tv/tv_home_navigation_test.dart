@@ -4,6 +4,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/app_exit.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
@@ -289,6 +290,28 @@ void main() {
         expect(find.text(_labels.home.exit.title), findsOneWidget);
       },
     );
+
+    testWidgets('Exit in the dialog leaves through the app\'s exit', (
+      tester,
+    ) async {
+      var exits = 0;
+      await pumpTvHome(
+        tester,
+        extraOverrides: [
+          appExitProvider.overrideWithValue(() async => exits++),
+        ],
+      );
+      await pressKeys(tester, [_right, _down, _down, _down]);
+      await _back(tester);
+      await _back(tester);
+      await _back(tester);
+      expect(find.text(_labels.home.exit.title), findsOneWidget);
+
+      await tester.tap(find.text(_labels.home.exit.verb));
+      await pumpFrames(tester);
+
+      expect(exits, 1);
+    });
 
     testWidgets('from a country or the head, it unfolds the shelf too', (
       tester,

@@ -6,6 +6,9 @@ areas:
     what: The app's root — main(), its overrides, MaterialApp, theme and locale
     paths:
       - lib/main.dart
+      - lib/app/app_exit.dart
+      - lib/app/app_exit.g.dart
+      - test/app/app_exit_test.dart
       - lib/app/glitch_app.dart
       - lib/app/system_bars.dart
       - lib/app/os_link_listener.dart

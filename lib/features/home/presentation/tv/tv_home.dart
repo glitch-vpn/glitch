@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../../../app/app_exit.dart';
 import '../../../../app/shell/shell_destination.dart';
 import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
@@ -1009,7 +1010,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       tone: GlitchDialogTone.neutral,
       mode: ShellMode.television,
     );
-    if (exit) await SystemNavigator.pop();
+    if (exit) await ref.read(appExitProvider)();
   }
 
   // ───────────────────────────── what OK does ─────────────────────────────

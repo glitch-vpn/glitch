@@ -453,8 +453,8 @@ String shareText(Iterable<SharedLogLine> lines) => lines
     })
     .join('\n');
 
-/// The most connections the Routing Inspector holds; the oldest go first.
-const inspectorCapacity = 1000;
+/// The most routes the Routing Inspector holds; the oldest go first.
+const inspectorCapacity = 2000;
 
 /// The connections as plain text, one per line.
 String connectionsShareText(Iterable<SharedConnection> connections) =>
