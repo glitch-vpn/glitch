@@ -199,8 +199,8 @@ class _Translations$inspector$zh extends Translations$inspector$en {
 	@override String get nothingRecorded => '未录制任何内容';
 	@override String get noRoutes => '无路由';
 	@override String get routes => '路由';
-	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '${n} 条路由',
+	@override String routeCount({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${count} 条路由',
 	);
 }
 
@@ -2082,7 +2082,7 @@ extension on TranslationsZh {
 			'inspector.nothingRecorded' => '未录制任何内容',
 			'inspector.noRoutes' => '无路由',
 			'inspector.routes' => '路由',
-			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条路由', ), 
+			'inspector.routeCount' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${count} 条路由', ), 
 			'stream.pause' => '暂停',
 			'stream.resume' => '继续',
 			'stream.clear' => '清除',

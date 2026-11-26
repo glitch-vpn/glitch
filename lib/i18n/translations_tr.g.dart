@@ -199,8 +199,8 @@ class _Translations$inspector$tr extends Translations$inspector$en {
 	@override String get nothingRecorded => 'Hiçbir şey kaydedilmedi';
 	@override String get noRoutes => 'Rota yok';
 	@override String get routes => 'Rotalar';
-	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: '${n} rota',
+	@override String routeCount({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${count} rota',
 	);
 }
 
@@ -2083,7 +2083,7 @@ extension on TranslationsTr {
 			'inspector.nothingRecorded' => 'Hiçbir şey kaydedilmedi',
 			'inspector.noRoutes' => 'Rota yok',
 			'inspector.routes' => 'Rotalar',
-			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} rota', ), 
+			'inspector.routeCount' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${count} rota', ), 
 			'stream.pause' => 'Duraklat',
 			'stream.resume' => 'Sürdür',
 			'stream.clear' => 'Temizle',

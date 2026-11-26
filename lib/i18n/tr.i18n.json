@@ -92,7 +92,7 @@
     "noRoutes": "Rota yok",
     "routes": "Rotalar",
     "routeCount": {
-      "other": "$n rota"
+      "other": "$count rota"
     }
   },
   "stream": {

@@ -96,11 +96,11 @@
     "noRoutes": "Нет маршрутов",
     "routes": "Маршруты",
     "routeCount": {
-      "zero": "$n маршрутов",
-      "one": "$n маршрут",
-      "few": "$n маршрута",
-      "many": "$n маршрутов",
-      "other": "$n маршрута"
+      "zero": "$count маршрутов",
+      "one": "$count маршрут",
+      "few": "$count маршрута",
+      "many": "$count маршрутов",
+      "other": "$count маршрута"
     }
   },
   "stream": {

@@ -146,9 +146,21 @@ Future<void> startInspectorRecording(WidgetTester tester) {
   ).read(inspectorRecordingProvider.notifier).start();
 }
 
-/// The providers the inspector reads, standing in for the store.
-List<Override> inspectorOverrides(FakeVpnService vpn) => [
+/// Reduced motion for the pump that follows, as the system setting gives it.
+void reduceMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
+/// The providers the inspector reads, standing in for the store; [clock] is
+/// the moment a recording counts its time from.
+List<Override> inspectorOverrides(
+  FakeVpnService vpn, {
+  DateTime Function()? clock,
+}) => [
   vpnServiceProvider.overrideWithValue(vpn),
+  if (clock != null) inspectorRecordingClockProvider.overrideWithValue(clock),
   configGroupsProvider.overrideWith((ref) => Stream.value(inspectorProviders)),
   inspectorRuleGroupsProvider.overrideWith(
     (ref) => Stream.value(inspectorRuleGroups),

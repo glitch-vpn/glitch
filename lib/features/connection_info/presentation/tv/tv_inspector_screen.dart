@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/inspector_text.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -56,7 +57,7 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
         item: OutgoingItem(
           icon: context.tokens.icons.inspector,
           name: context.t.inspector.routes,
-          facts: context.t.inspector.routeCount(n: count),
+          facts: context.t.routeCountText(count),
         ),
         textFor: controller.shareSnapshot(),
       ),

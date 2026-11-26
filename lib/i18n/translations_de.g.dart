@@ -199,9 +199,9 @@ class _Translations$inspector$de extends Translations$inspector$en {
 	@override String get nothingRecorded => 'Nichts aufgezeichnet';
 	@override String get noRoutes => 'Keine Routen';
 	@override String get routes => 'Routen';
-	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: '${n} Route',
-		other: '${n} Routen',
+	@override String routeCount({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${count} Route',
+		other: '${count} Routen',
 	);
 }
 
@@ -2100,7 +2100,7 @@ extension on TranslationsDe {
 			'inspector.nothingRecorded' => 'Nichts aufgezeichnet',
 			'inspector.noRoutes' => 'Keine Routen',
 			'inspector.routes' => 'Routen',
-			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Route', other: '${n} Routen', ), 
+			'inspector.routeCount' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${count} Route', other: '${count} Routen', ), 
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Fortsetzen',
 			'stream.clear' => 'Leeren',

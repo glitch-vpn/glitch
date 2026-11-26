@@ -15,6 +15,7 @@ import '../layout/tv_layout.dart';
 import '../result.dart';
 import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
+import '../utils/timestamp_format.dart';
 import 'app_icons.dart';
 import 'glitch_button.dart';
 import 'glitch_button_loader.dart';
@@ -731,8 +732,8 @@ class _Spent extends StatelessWidget {
 class _Countdown extends StatefulWidget {
   const _Countdown({required this.link});
 
-  /// The longest time the line shows, 99:59, in seconds.
-  static const _longest = 5999;
+  /// The longest time the line shows.
+  static const _longest = Duration(minutes: 99, seconds: 59);
 
   /// Its `closesAt` is read afresh each second: a proven peer moves it.
   final ListeningLink<Object> link;
@@ -763,12 +764,9 @@ class _CountdownState extends State<_Countdown> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final left = widget.link.closesAt.difference(DateTime.now());
-    final seconds = (left.inMilliseconds / 1000).ceil().clamp(
-      0,
-      _Countdown._longest,
+    final time = formatTimeLeft(
+      left > _Countdown._longest ? _Countdown._longest : left,
     );
-    final time =
-        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
     return Text(
       context.t.deviceLink.closesIn(time: time),

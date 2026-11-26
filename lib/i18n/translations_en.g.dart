@@ -316,10 +316,10 @@ class Translations$inspector$en {
 	/// en: 'Routes'
 	String get routes => 'Routes';
 
-	/// en: '(one) {$n route} (other) {$n routes}'
-	String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} route',
-		other: '${n} routes',
+	/// en: '(one) {$count route} (other) {$count routes}'
+	String routeCount({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${count} route',
+		other: '${count} routes',
 	);
 }
 
@@ -3514,7 +3514,7 @@ extension on Translations {
 			'inspector.nothingRecorded' => 'Nothing recorded',
 			'inspector.noRoutes' => 'No routes',
 			'inspector.routes' => 'Routes',
-			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} route', other: '${n} routes', ), 
+			'inspector.routeCount' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} route', other: '${count} routes', ), 
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Resume',
 			'stream.clear' => 'Clear',

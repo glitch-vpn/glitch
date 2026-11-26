@@ -19,6 +19,7 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/logs_controller.dart';
+import 'following_list.dart';
 import 'info_toolbar.dart';
 import 'record_share.dart';
 
@@ -62,8 +63,8 @@ class LogsView extends ConsumerWidget {
         Expanded(
           child:
               phone
-                  ? LogList(
-                    lines: lines,
+                  ? FollowingList(
+                    items: lines,
                     rowHeight: _PhoneLogRow.height,
                     bottomInset: bottomInset,
                     rowBuilder:
@@ -311,8 +312,8 @@ class _LogsTable extends StatelessWidget {
         children: [
           const LogsTableHead(),
           Expanded(
-            child: LogList(
-              lines: lines,
+            child: FollowingList(
+              items: lines,
               rowHeight: LogRow.height,
               rowBuilder:
                   (context, _, line) => LogRow(
@@ -380,82 +381,6 @@ class LogsTableHead extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The lines, built lazily; it follows the newest line while the user is at the
-/// end and stays where they scrolled to otherwise.
-class LogList extends StatefulWidget {
-  const LogList({
-    required this.lines,
-    required this.rowHeight,
-    required this.rowBuilder,
-    this.bottomInset = 0,
-    this.padding = EdgeInsets.zero,
-    super.key,
-  });
-
-  final List<VpnLog> lines;
-
-  /// A row's height, in design pixels.
-  final double rowHeight;
-  final Widget Function(BuildContext context, int index, VpnLog line)
-  rowBuilder;
-  final double bottomInset;
-  final EdgeInsets padding;
-
-  @override
-  State<LogList> createState() => _LogListState();
-}
-
-class _LogListState extends State<LogList> {
-  final _scroll = ScrollController();
-  bool _following = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_trackFollowing);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToNewest());
-  }
-
-  void _jumpToNewest() {
-    if (_scroll.hasClients) {
-      _scroll.jumpTo(_scroll.position.maxScrollExtent);
-    }
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _trackFollowing() {
-    final position = _scroll.position;
-    _following = position.pixels >= position.maxScrollExtent - 1;
-  }
-
-  @override
-  void didUpdateWidget(LogList oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (_following && widget.lines.length != oldWidget.lines.length) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToNewest());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final lines = widget.lines;
-
-    return ListView.builder(
-      controller: _scroll,
-      itemExtent: widget.rowHeight * context.tokens.metrics.scale,
-      itemCount: lines.length,
-      padding: widget.padding + EdgeInsets.only(bottom: widget.bottomInset),
-      itemBuilder:
-          (context, index) => widget.rowBuilder(context, index, lines[index]),
     );
   }
 }

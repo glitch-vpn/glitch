@@ -42,4 +42,25 @@ void main() {
       expect(formatMonthAndYear(DateTime(2027, 2, 3)), '02.2027');
     });
   });
+
+  group('formatting the time that is left', () {
+    test('reads minutes unpadded and seconds to two digits', () {
+      expect(formatTimeLeft(const Duration(seconds: 252)), '4:12');
+      expect(formatTimeLeft(const Duration(seconds: 65)), '1:05');
+    });
+
+    test('rounds up to the next second', () {
+      expect(formatTimeLeft(const Duration(milliseconds: 4200)), '0:05');
+      expect(formatTimeLeft(const Duration(milliseconds: 1)), '0:01');
+    });
+
+    test('reads none for zero and for a negative time', () {
+      expect(formatTimeLeft(Duration.zero), '0:00');
+      expect(formatTimeLeft(const Duration(seconds: -3)), '0:00');
+    });
+
+    test('counts minutes past an hour', () {
+      expect(formatTimeLeft(const Duration(minutes: 99, seconds: 59)), '99:59');
+    });
+  });
 }

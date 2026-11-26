@@ -18,6 +18,7 @@ import '../../../../data/net/device_link/link_envelope.dart';
 import '../../../../data/vpn/session_records.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/logs_controller.dart';
+import '../following_list.dart';
 import '../logs_view.dart';
 
 /// K35's Logs under Info (TV32): the level above K23's rows across the safe
@@ -127,8 +128,8 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
               Expanded(
                 child: TvLazyAnchor(
                   walk: _walk,
-                  child: LogList(
-                    lines: state.visible,
+                  child: FollowingList(
+                    items: state.visible,
                     rowHeight: 32,
                     bottomInset: fade,
                     rowBuilder:

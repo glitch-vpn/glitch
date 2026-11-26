@@ -199,12 +199,12 @@ class _Translations$inspector$ru extends Translations$inspector$en {
 	@override String get nothingRecorded => 'Ничего не записано';
 	@override String get noRoutes => 'Нет маршрутов';
 	@override String get routes => 'Маршруты';
-	@override String routeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: '${n} маршрутов',
-		one: '${n} маршрут',
-		few: '${n} маршрута',
-		many: '${n} маршрутов',
-		other: '${n} маршрута',
+	@override String routeCount({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${count} маршрутов',
+		one: '${count} маршрут',
+		few: '${count} маршрута',
+		many: '${count} маршрутов',
+		other: '${count} маршрута',
 	);
 }
 
@@ -2154,7 +2154,7 @@ extension on TranslationsRu {
 			'inspector.nothingRecorded' => 'Ничего не записано',
 			'inspector.noRoutes' => 'Нет маршрутов',
 			'inspector.routes' => 'Маршруты',
-			'inspector.routeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} маршрутов', one: '${n} маршрут', few: '${n} маршрута', many: '${n} маршрутов', other: '${n} маршрута', ), 
+			'inspector.routeCount' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${count} маршрутов', one: '${count} маршрут', few: '${count} маршрута', many: '${count} маршрутов', other: '${count} маршрута', ), 
 			'stream.pause' => 'Пауза',
 			'stream.resume' => 'Продолжить',
 			'stream.clear' => 'Очистить',

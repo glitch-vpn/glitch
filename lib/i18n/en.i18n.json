@@ -93,8 +93,8 @@
     "noRoutes": "No routes",
     "routes": "Routes",
     "routeCount": {
-      "one": "$n route",
-      "other": "$n routes"
+      "one": "$count route",
+      "other": "$count routes"
     }
   },
   "stream": {

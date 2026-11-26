@@ -24,6 +24,15 @@ String formatTimeWithMilliseconds(DateTime value) =>
     '${formatTime(value)}:${_pad(value.second)}.'
     '${value.millisecond.toString().padLeft(3, '0')}';
 
+/// `4:12` for 252 seconds: the time that is left, minutes unpadded and seconds
+/// to two digits, rounded up to the next second so a clock does not read
+/// `0:00` before it is over. A negative time reads as none.
+String formatTimeLeft(Duration left) {
+  final seconds = left.isNegative ? 0 : (left.inMilliseconds + 999) ~/ 1000;
+  final remainder = (seconds % 60).toString().padLeft(2, '0');
+  return '${seconds ~/ 60}:$remainder';
+}
+
 /// `dd.MM`.
 String formatDayAndMonth(DateTime value) =>
     '${_pad(value.day)}.${_pad(value.month)}';

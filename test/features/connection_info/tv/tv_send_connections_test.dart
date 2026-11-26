@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/l10n/inspector_text.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
@@ -77,7 +78,7 @@ void main() {
       expect(sender.opened, hasLength(1));
       expect(find.text(_t.deviceLink.sendToAnotherDevice), findsOneWidget);
       expect(find.text(_t.inspector.routes), findsOneWidget);
-      expect(find.text(_t.inspector.routeCount(n: 10)), findsOneWidget);
+      expect(find.text(_t.routeCountText(10)), findsOneWidget);
       expect(find.text(_t.shareSheet.hideAppNames), findsOneWidget);
       expect(focusedSpot(), _t.shareSheet.hideAppNames);
       expect(
@@ -139,7 +140,7 @@ void main() {
       expect(sent, isNot(contains('came-after-send')));
       expect(sent.split('\n'), hasLength(tvConnections.length));
       expect(
-        find.text(_t.inspector.routeCount(n: tvConnections.length)),
+        find.text(_t.routeCountText(tvConnections.length)),
         findsOneWidget,
       );
     });
