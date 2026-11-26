@@ -119,3 +119,11 @@ merged at c199706b, and the TV view loads the Inspector's recording frames since
 having looked at it: «мне нравится навигация, режем так». Next: a view for each of the other nine
 areas, a few areas per designer run, with the remaining design files cut by the rule in
 `docs/map/design.md` as each area gets its view.
+
+## The info and link areas, 2026-11-26
+
+0ca79bb7 and fdf677b6 cut `kit-info.jsx`, `screens-info.jsx`, `kit-support.jsx`, `kit-link.jsx`,
+`screens-support.jsx` and flow A's and D's part of `screens-link.jsx` into `cards/`, `screens/`,
+`system/` and `data/`, and gave `#info` and `#link` their views; all 435 cards and frames rendered the
+same before and after in dark and Light Neutral. Left at the root: `screens-link.jsx` (flow S's Send to
+TV, SS17, SS18, SM24–SM26, for the servers area) and the `flow-*.js` files. Next: servers and add.
