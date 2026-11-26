@@ -67,6 +67,7 @@ void main() {
           tickersEnabled: true,
         );
         await pumpFrames(tester);
+        await startInspectorRecording(tester);
         for (final event in events) {
           vpn.emitConnection(event);
         }
@@ -101,13 +102,6 @@ void main() {
       testWidgets('rows on Xray-Core $suffix', (tester) async {
         await pump(tester, events: connectionSamples.map(withoutRule).toList());
         await expectGolden(tester, 'rows_xray');
-      });
-
-      testWidgets('paused $suffix', (tester) async {
-        await pump(tester, events: connectionSamples);
-        await tester.tap(find.bySemanticsLabel('Pause'));
-        await pumpFrames(tester);
-        await expectGolden(tester, 'paused');
       });
 
       testWidgets('searching $suffix', (tester) async {

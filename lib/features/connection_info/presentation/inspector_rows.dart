@@ -17,6 +17,7 @@ import '../../../data/repositories/route_target.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
+import '../application/inspector_recording.dart';
 
 /// K24's column widths for one table width. The time, network, inbound and
 /// outbound columns are fixed; host and source take what is left down to 120

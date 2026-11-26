@@ -135,6 +135,7 @@ void main() {
       );
       await tester.tap(find.text('Routing Inspector'));
       await pumpFrames(tester);
+      await startInspectorRecording(tester);
       for (final event in connectionSamples.take(4)) {
         vpn.emitConnection(event);
       }

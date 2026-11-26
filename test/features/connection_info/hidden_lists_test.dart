@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart'
     show inspectorCapacity;
-import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn/features/connection_info/application/logs_controller.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -32,10 +32,8 @@ void main() {
     () async {
       final container = makeContainer(db, overrides: inspectorOverrides(vpn));
       final logs = container.listen(logsControllerProvider, (_, _) {});
-      final inspector = container.listen(
-        inspectorControllerProvider,
-        (_, _) {},
-      );
+      final inspector = container.listen(inspectorRecordingProvider, (_, _) {});
+      await container.read(inspectorRecordingProvider.notifier).start();
       await pumpEventQueue();
 
       logs.pause();
@@ -76,7 +74,7 @@ void main() {
         hasLength(LogsController.capacity),
       );
       expect(
-        container.read(inspectorControllerProvider).records,
+        container.read(inspectorRecordingProvider).records,
         hasLength(inspectorCapacity),
       );
     },

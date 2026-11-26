@@ -45,39 +45,45 @@ void main() {
     tickersEnabled: true,
   );
 
-  testWidgets('the inspector is on only while its tab is open', (tester) async {
+  testWidgets('leaving the inspector tab leaves a recording running', (
+    tester,
+  ) async {
     await pumpPage(tester, ShellMode.desktopAdvanced);
     await pumpFrames(tester);
     expect(vpn.inspectorSwitches, isEmpty);
 
     await tester.tap(find.text('Routing Inspector'));
     await pumpFrames(tester);
+    expect(vpn.inspectorSwitches, isEmpty);
+    await startInspectorRecording(tester);
     expect(vpn.inspectorSwitches, [true]);
 
     await tester.tap(find.text('Logs'));
     await pumpFrames(tester);
-    expect(vpn.inspectorSwitches, [true, false]);
-  });
-
-  testWidgets('the phone\'s inspector is off once its screen is left', (
-    tester,
-  ) async {
-    await pumpPage(tester, ShellMode.mobile);
-    await pumpFrames(tester);
-
-    // The Info screen shows the connection card and the two entries.
-    expect(find.text('Connection info'), findsOneWidget);
-    expect(find.text('Logs'), findsOneWidget);
-
-    await tester.tap(find.text('Routing Inspector'));
-    await pumpFrames(tester);
     expect(vpn.inspectorSwitches, [true]);
-
-    await tester.tap(find.byIcon(const AppIcons().collapse));
-    await pumpFrames(tester);
-    expect(vpn.inspectorSwitches, [true, false]);
-    expect(find.text('Connection info'), findsOneWidget);
   });
+
+  testWidgets(
+    'the phone\'s inspector keeps recording once its screen is left',
+    (tester) async {
+      await pumpPage(tester, ShellMode.mobile);
+      await pumpFrames(tester);
+
+      // The Info screen shows the connection card and the two entries.
+      expect(find.text('Connection info'), findsOneWidget);
+      expect(find.text('Logs'), findsOneWidget);
+
+      await tester.tap(find.text('Routing Inspector'));
+      await pumpFrames(tester);
+      await startInspectorRecording(tester);
+      expect(vpn.inspectorSwitches, [true]);
+
+      await tester.tap(find.byIcon(const AppIcons().collapse));
+      await pumpFrames(tester);
+      expect(vpn.inspectorSwitches, [true]);
+      expect(find.text('Connection info'), findsOneWidget);
+    },
+  );
 
   testWidgets('a tapped record opens its details beside the table', (
     tester,
@@ -86,6 +92,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Routing Inspector'));
     await pumpFrames(tester);
+    await startInspectorRecording(tester);
 
     vpn.emitConnection(connectionSamples[2]);
     await pumpFrames(tester);
@@ -139,6 +146,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Routing Inspector'));
     await pumpFrames(tester);
+    await startInspectorRecording(tester);
     vpn.emitConnection(connectionSamples[2]);
     vpn.emitConnection(connectionSamples[1]);
     await pumpFrames(tester);

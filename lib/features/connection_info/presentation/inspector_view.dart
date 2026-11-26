@@ -13,11 +13,12 @@ import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
+import '../application/inspector_recording.dart';
 import 'info_toolbar.dart';
 import 'inspector_rows.dart';
 import 'record_share.dart';
 
-/// Pause, Clear and Share: the toolbar's on the desktop, the screen header's on
+/// Clear and Share: the toolbar's on the desktop, the screen header's on
 /// the phone.
 class _StreamActions extends ConsumerWidget {
   const _StreamActions({required this.phone});
@@ -29,10 +30,8 @@ class _StreamActions extends ConsumerWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final paused = ref.watch(
-      inspectorControllerProvider.select((state) => state.paused),
-    );
     final controller = ref.read(inspectorControllerProvider.notifier);
+    final recording = ref.read(inspectorRecordingProvider.notifier);
 
     // The desktop's icon-btn is 28.
     Widget box(Widget child) => SizedBox.square(
@@ -40,12 +39,6 @@ class _StreamActions extends ConsumerWidget {
       child: Center(child: child),
     );
 
-    final pause = GlitchButton.icon(
-      icon: paused ? tokens.icons.resumeStream : tokens.icons.pauseStream,
-      semanticLabel:
-          paused ? translations.stream.resume : translations.stream.pause,
-      onPressed: controller.togglePause,
-    );
     final share = GlitchButton.icon(
       icon: tokens.icons.share,
       semanticLabel: translations.accessibility.share,
@@ -57,11 +50,10 @@ class _StreamActions extends ConsumerWidget {
       return Row(
         spacing: metrics.spacingMd,
         children: [
-          pause,
           GlitchButton.icon(
             icon: tokens.icons.delete,
             semanticLabel: translations.stream.clear,
-            onPressed: controller.clear,
+            onPressed: recording.clear,
           ),
           share,
         ],
@@ -70,11 +62,10 @@ class _StreamActions extends ConsumerWidget {
     return Row(
       spacing: metrics.spacingSm,
       children: [
-        box(pause),
         GlitchButton.secondary(
           label: translations.stream.clear,
           icon: tokens.icons.delete,
-          onPressed: controller.clear,
+          onPressed: recording.clear,
         ),
         box(share),
       ],
@@ -231,9 +222,8 @@ class InspectorTable extends StatelessWidget {
 }
 
 /// K24's table on the advanced Info tab (IP3): the toolbar, then the head and the
-/// connections lazily, scrolling under the head. The core's inspector runs while
-/// this is built. [onSelect] hears a tap on a row; [selected] is the one the
-/// details column shows.
+/// routes lazily, scrolling under the head. [onSelect] hears a tap on a row;
+/// [selected] is the one the details column shows.
 class InspectorView extends ConsumerWidget {
   const InspectorView({required this.onSelect, this.selected, super.key});
 

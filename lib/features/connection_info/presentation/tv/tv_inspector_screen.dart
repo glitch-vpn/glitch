@@ -21,9 +21,8 @@ import '../inspector_rows.dart';
 import '../inspector_view.dart';
 
 /// K35's Routing Inspector under Info (TV36): the outcome tabs in the level's
-/// place above K24's rows, read with the remote. The core's inspector runs while
-/// the screen is open: the controller is watched here, so leaving the screen by
-/// Back or the way back, and the app going to the background, switch it off.
+/// place above K24's rows, read with the remote. Leaving the screen, by Back or
+/// the way back, leaves a recording running.
 Future<void> pushTvInspector(BuildContext context) =>
     pushTvScreen<void>(context, (_) => const _TvInspectorScreen());
 

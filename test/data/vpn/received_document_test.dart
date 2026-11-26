@@ -17,6 +17,8 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/diagnostics_run.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/inspector_host.dart';
 
 const _logs =
     '2026-11-13T09:30:05.000Z info core: started\n'
@@ -395,6 +397,47 @@ void main() {
       expect(
         _read(LinkDocumentKind.connections, 'a' * (maximumDocumentLine + 1)),
         isNull,
+      );
+    });
+
+    String fullBuffer({required String hostSuffix}) {
+      final redactor = FakeVpnService().recordRedactor;
+      return connectionsShareText([
+        for (var index = 0; index < inspectorCapacity; index++)
+          redactor.connection(
+            connectionEvent(
+              millisecond: index % 1000,
+              host: 'edge-$index$hostSuffix',
+              outbound: 'rt-s$index',
+              rule: 'GeoSite category-ads-all',
+            ),
+          ),
+      ]);
+    }
+
+    test('a full buffer of typical Routing Inspector rows goes through the '
+        'link whole', () {
+      final text = fullBuffer(hostSuffix: '.cdn.some-long-service-name.com');
+
+      expect(text.split('\n'), hasLength(inspectorCapacity));
+      expect(text.length, lessThan(maximumDocumentText));
+      expect(clippedToDocumentLimits(text), text);
+      expect(_read(LinkDocumentKind.connections, text), isNotNull);
+    });
+
+    test('a full buffer of 200-character hosts keeps its newest rows on the '
+        'link', () {
+      final text = fullBuffer(hostSuffix: '.${'a' * 190}.example');
+      final rows = text.split('\n');
+
+      final clipped = clippedToDocumentLimits(text).split('\n');
+
+      expect(text.length, greaterThan(maximumDocumentText));
+      expect(clipped.length, lessThan(rows.length));
+      expect(clipped, rows.sublist(rows.length - clipped.length));
+      expect(
+        _read(LinkDocumentKind.connections, clipped.join('\n')),
+        isNotNull,
       );
     });
 

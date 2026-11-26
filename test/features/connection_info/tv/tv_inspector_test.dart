@@ -18,8 +18,7 @@ import '../../../support/tv_harness.dart';
 import '../../../support/tv_info_harness.dart';
 
 // K35's Routing Inspector (TV36): the screen opens on the outcome tabs, ← and
-// → step them, ↓ walks the rows, ↑ from the tabs goes to the way back, and the
-// core's inspector runs only while the screen is open.
+// → step them, ↓ walks the rows, and ↑ from the tabs goes to the way back.
 
 const _up = LogicalKeyboardKey.arrowUp;
 const _down = LogicalKeyboardKey.arrowDown;
@@ -122,42 +121,37 @@ void main() {
     });
   });
 
-  testWidgets('the inspector runs only while the screen is open', (
+  testWidgets(
+    'the way back to Info closes the screen, and a recording runs on',
+    (tester) async {
+      await underAndroid(() async {
+        final vpn = await pumpTvInspector(tester);
+
+        await pressKeys(tester, [_up, _select]);
+
+        expect(find.byType(InspectorRow), findsNothing);
+        expect(vpn.inspectorSwitches, [true]);
+      });
+    },
+  );
+
+  testWidgets('leaving the screen, or the app, leaves a recording running', (
     tester,
   ) async {
     await underAndroid(() async {
       final vpn = await pumpTvInspector(tester);
       expect(vpn.inspectorSwitches, [true]);
 
-      await popTvRoute(tester);
-      expect(vpn.inspectorSwitches, [true, false]);
-    });
-  });
-
-  testWidgets('the way back to Info stops the inspector', (tester) async {
-    await underAndroid(() async {
-      final vpn = await pumpTvInspector(tester);
-
-      await pressKeys(tester, [_up, _select]);
-      expect(find.byType(InspectorRow), findsNothing);
-      expect(vpn.inspectorSwitches, [true, false]);
-    });
-  });
-
-  testWidgets('the app going to the background stops it', (tester) async {
-    await underAndroid(() async {
-      final vpn = await pumpTvInspector(tester);
-
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       await pumpFrames(tester, frames: 2);
-      expect(vpn.inspectorSwitches, [true, false]);
-
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await pumpFrames(tester, frames: 2);
-      expect(vpn.inspectorSwitches, [true, false, true]);
+      await popTvRoute(tester);
+
+      expect(vpn.inspectorSwitches, [true]);
     });
   });
 

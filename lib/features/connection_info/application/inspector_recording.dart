@@ -113,10 +113,8 @@ class InspectorRecording extends _$InspectorRecording {
   }
 
   /// Empties the buffer; a running recording keeps running.
-  void clear() => state = InspectorRecordingState(
-    phase: state.phase,
-    endsAt: state.endsAt,
-  );
+  void clear() =>
+      state = InspectorRecordingState(phase: state.phase, endsAt: state.endsAt);
 
   void _arm(DateTime endsAt) {
     _timer?.cancel();

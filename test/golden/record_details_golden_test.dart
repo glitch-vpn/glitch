@@ -83,6 +83,7 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    await startInspectorRecording(tester);
     events.forEach(service.emitConnection);
     await pumpFrames(tester);
     await precacheVisibleImages(tester, settle: false);

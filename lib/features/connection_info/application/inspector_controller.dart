@@ -2,10 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
-import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
@@ -15,17 +11,9 @@ import '../../../data/repositories/route_target.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
+import 'inspector_recording.dart';
 
 part 'inspector_controller.g.dart';
-
-/// One connection as the list draws it: the core's event, untouched, and where
-/// it went in the app's terms.
-class InspectorRecord {
-  const InspectorRecord({required this.event, required this.outcome});
-
-  final VpnConnEvent event;
-  final RouteOutcome outcome;
-}
 
 /// K24's outcome tabs. A connection falls under the tab of where it went:
 /// block and a rejected one under reject, direct under direct, and whatever
@@ -45,22 +33,28 @@ enum InspectorFilter {
   };
 }
 
+/// What the screen shows: the recording's routes, narrowed by the tab and the
+/// search, which live as long as the screen does.
 class InspectorState {
   const InspectorState({
-    this.records = const [],
-    this.paused = false,
+    required this.recording,
     this.query = '',
     this.filter = InspectorFilter.all,
   });
 
-  /// Oldest first, as the core reported them.
-  final List<InspectorRecord> records;
-
-  /// While held, [records] stays as it was; what arrives is kept and shown on
-  /// resume.
-  final bool paused;
+  final InspectorRecordingState recording;
   final String query;
   final InspectorFilter filter;
+
+  RecordingPhase get phase => recording.phase;
+
+  /// When a running recording stops; null unless one runs.
+  DateTime? get endsAt => recording.endsAt;
+
+  int get count => recording.count;
+
+  /// Oldest first, as the core reported them.
+  List<InspectorRecord> get records => recording.records;
 
   /// The rows the tab and the search leave.
   List<InspectorRecord> get visible {
@@ -76,92 +70,31 @@ class InspectorState {
   /// The RULE column exists only while the engine reports a rule: mihomo.
   bool get reportsRule =>
       records.any((record) => record.event.engine == 'mihomo');
-
-  InspectorState copyWith({
-    List<InspectorRecord>? records,
-    bool? paused,
-    String? query,
-    InspectorFilter? filter,
-  }) => InspectorState(
-    records: records ?? this.records,
-    paused: paused ?? this.paused,
-    query: query ?? this.query,
-    filter: filter ?? this.filter,
-  );
 }
 
-/// K24's list of routed connections. The core's inspector runs while something
-/// listens to this: it is switched on when the first listener arrives and off
-/// when the last one leaves — the tab changed, the screen popped, the shell
-/// switched to simple — and while the app is in the background.
+/// K24's list of routes: the session's [InspectorRecording] under the tab and
+/// the search of the screen showing it.
 @riverpod
 class InspectorController extends _$InspectorController {
-  var _held = <InspectorRecord>[];
-  var _closed = false;
-  var _hidden = false;
+  var _query = '';
+  var _filter = InspectorFilter.all;
 
   @override
-  InspectorState build() {
-    final service = ref.watch(vpnServiceProvider);
-    _closed = false;
-    _hidden = false;
-    _held = [];
+  InspectorState build() => _viewOf(ref.watch(inspectorRecordingProvider));
 
-    final subscription = service.onConnection.listen(_hear);
-    final lifecycle = AppLifecycleListener(
-      // The inspector cannot be left running in the background.
-      onHide: () {
-        _hidden = true;
-        unawaited(service.setInspector(on: false));
-      },
-      onShow: () {
-        _hidden = false;
-        unawaited(service.setInspector(on: true));
-      },
-    );
-    ref.onDispose(() {
-      _closed = true;
-      subscription.cancel();
-      lifecycle.dispose();
-      unawaited(service.setInspector(on: false));
-    });
+  // The query and the tab live in the fields, which a new recording state
+  // rebuilds the view around.
+  InspectorState _viewOf(InspectorRecordingState recording) =>
+      InspectorState(recording: recording, query: _query, filter: _filter);
 
-    // Nothing is switched on before the core has loaded, nor while hidden: a
-    // hide before the load left the core's switch untouched, and the next show
-    // switches it on.
-    ref.read(vpnInitializationProvider.future).then<void>((_) {
-      if (!_closed && !_hidden) unawaited(service.setInspector(on: true));
-    }, onError: (Object _) {});
-
-    return const InspectorState();
+  void search(String query) {
+    _query = query;
+    state = _viewOf(state.recording);
   }
 
-  void _hear(VpnConnEvent event) {
-    final service = ref.read(vpnServiceProvider);
-    final record = InspectorRecord(
-      event: event,
-      outcome: routeOutcomeOf(event, poolNames: service.sessionPoolNames),
-    );
-    _held = [..._held, record];
-    if (_held.length > inspectorCapacity) {
-      _held = _held.sublist(_held.length - inspectorCapacity);
-    }
-    if (!state.paused) state = state.copyWith(records: _held);
-  }
-
-  void search(String query) => state = state.copyWith(query: query);
-
-  void setFilter(InspectorFilter filter) =>
-      state = state.copyWith(filter: filter);
-
-  void togglePause() {
-    final paused = !state.paused;
-    state = state.copyWith(paused: paused, records: paused ? null : _held);
-  }
-
-  void clear() {
-    _held = [];
-    state = state.copyWith(records: const []);
+  void setFilter(InspectorFilter filter) {
+    _filter = filter;
+    state = _viewOf(state.recording);
   }
 
   /// What Share would hand the system: the rows the tab and the search show,

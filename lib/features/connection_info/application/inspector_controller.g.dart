@@ -8,24 +8,18 @@ part of 'inspector_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// K24's list of routed connections. The core's inspector runs while something
-/// listens to this: it is switched on when the first listener arrives and off
-/// when the last one leaves — the tab changed, the screen popped, the shell
-/// switched to simple — and while the app is in the background.
+/// K24's list of routes: the session's [InspectorRecording] under the tab and
+/// the search of the screen showing it.
 
 @ProviderFor(InspectorController)
 final inspectorControllerProvider = InspectorControllerProvider._();
 
-/// K24's list of routed connections. The core's inspector runs while something
-/// listens to this: it is switched on when the first listener arrives and off
-/// when the last one leaves — the tab changed, the screen popped, the shell
-/// switched to simple — and while the app is in the background.
+/// K24's list of routes: the session's [InspectorRecording] under the tab and
+/// the search of the screen showing it.
 final class InspectorControllerProvider
     extends $NotifierProvider<InspectorController, InspectorState> {
-  /// K24's list of routed connections. The core's inspector runs while something
-  /// listens to this: it is switched on when the first listener arrives and off
-  /// when the last one leaves — the tab changed, the screen popped, the shell
-  /// switched to simple — and while the app is in the background.
+  /// K24's list of routes: the session's [InspectorRecording] under the tab and
+  /// the search of the screen showing it.
   InspectorControllerProvider._()
     : super(
         from: null,
@@ -54,12 +48,10 @@ final class InspectorControllerProvider
 }
 
 String _$inspectorControllerHash() =>
-    r'32bbc6cd4435af63fdbc807a2b5598d2650bc8dd';
+    r'16f5084467f4fbf3681108e9c4452beacd0d0044';
 
-/// K24's list of routed connections. The core's inspector runs while something
-/// listens to this: it is switched on when the first listener arrives and off
-/// when the last one leaves — the tab changed, the screen popped, the shell
-/// switched to simple — and while the app is in the background.
+/// K24's list of routes: the session's [InspectorRecording] under the tab and
+/// the search of the screen showing it.
 
 abstract class _$InspectorController extends $Notifier<InspectorState> {
   InspectorState build();

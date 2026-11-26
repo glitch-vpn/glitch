@@ -2,11 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/widgets.dart' show Element;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import 'fake_vpn_service.dart';
@@ -128,6 +132,19 @@ final connectionSamples = [
     rule: 'GeoSite youtube',
   ),
 ];
+
+/// Starts the Routing Inspector's recording in the pumped app, as the person's
+/// Start would, so the routes a test emits afterwards are caught.
+Future<void> startInspectorRecording(WidgetTester tester) {
+  // The scope's own element is not below it; its child is.
+  Element? belowScope;
+  tester
+      .element(find.byType(UncontrolledProviderScope).first)
+      .visitChildren((child) => belowScope ??= child);
+  return ProviderScope.containerOf(
+    belowScope!,
+  ).read(inspectorRecordingProvider.notifier).start();
+}
 
 /// The providers the inspector reads, standing in for the store.
 List<Override> inspectorOverrides(FakeVpnService vpn) => [

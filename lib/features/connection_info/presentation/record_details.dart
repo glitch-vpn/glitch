@@ -16,7 +16,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/inspector_controller.dart';
+import '../application/inspector_recording.dart';
 import 'inspector_rows.dart';
 import 'logs_view.dart';
 

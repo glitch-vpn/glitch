@@ -146,6 +146,7 @@ Future<FakeVpnService> pumpTvInspector(
   );
   await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
   await pressKeys(tester, [LogicalKeyboardKey.select]);
+  await startInspectorRecording(tester);
   (connections ?? tvConnections).forEach(vpn.emitConnection);
   await pumpFrames(tester, frames: 3);
   return vpn;

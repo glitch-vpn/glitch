@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -27,13 +28,14 @@ void main() {
     late ProviderContainer container;
     late ProviderSubscription<InspectorState> listening;
 
-    setUp(() {
+    setUp(() async {
       vpn = FakeVpnService();
       container = ProviderContainer(
         overrides: [vpnServiceProvider.overrideWithValue(vpn)],
       );
       addTearDown(container.dispose);
       listening = container.listen(inspectorControllerProvider, (_, _) {});
+      await container.read(inspectorRecordingProvider.notifier).start();
     });
 
     InspectorState state() => container.read(inspectorControllerProvider);
@@ -45,18 +47,6 @@ void main() {
       }
       await _flush();
     }
-
-    test(
-      'switches the core on once it has loaded, and off when closed',
-      () async {
-        await _flush();
-        expect(vpn.inspectorSwitches, [true]);
-
-        listening.close();
-        await _flush();
-        expect(vpn.inspectorSwitches, [true, false]);
-      },
-    );
 
     test('reads each outcome of an event as the app names it', () async {
       await _flush();
@@ -74,35 +64,27 @@ void main() {
       ]);
     });
 
-    test(
-      'pause holds the list, and resume shows what came meanwhile',
-      () async {
-        await _flush();
-        vpn.emitConnection(connectionSamples[0]);
-        await _flush();
-        container.read(inspectorControllerProvider.notifier).togglePause();
-        vpn.emitConnection(connectionSamples[1]);
-        await _flush();
-
-        expect(state().paused, isTrue);
-        expect(state().records, hasLength(1));
-
-        container.read(inspectorControllerProvider.notifier).togglePause();
-        expect(state().paused, isFalse);
-        expect(state().records, hasLength(2));
-      },
-    );
-
-    test('clear empties the list and what was held', () async {
+    test('clear empties the list, and what arrives after it is kept', () async {
       await _flush();
       vpn.emitConnection(connectionSamples[0]);
       await _flush();
-      final controller = container.read(inspectorControllerProvider.notifier);
-      controller.clear();
+      container.read(inspectorRecordingProvider.notifier).clear();
       vpn.emitConnection(connectionSamples[1]);
       await _flush();
 
       expect(state().records, hasLength(1));
+      expect(state().count, 1);
+      expect(state().phase, RecordingPhase.recording);
+    });
+
+    test('the routes outlive the screen being left', () async {
+      await emitAll(connectionSamples.take(2));
+      listening.close();
+      await _flush();
+      listening = container.listen(inspectorControllerProvider, (_, _) {});
+
+      expect(state().records, hasLength(2));
+      expect(vpn.inspectorSwitches, [true]);
     });
 
     test('search keeps the hosts that contain it', () async {
@@ -192,19 +174,6 @@ void main() {
       expect(state().filter, InspectorFilter.all);
     });
 
-    test('keeps the newest connections up to its capacity', () async {
-      await _flush();
-      for (var index = 0; index < inspectorCapacity + 5; index++) {
-        vpn.emitConnection(
-          connectionEvent(millisecond: 0, host: 'host-$index.example'),
-        );
-      }
-      await _flush();
-
-      expect(state().records, hasLength(inspectorCapacity));
-      expect(state().records.first.event.host, 'host-5.example');
-    });
-
     test(
       'Share hands over the redactor\'s text and never the source',
       () async {
@@ -256,6 +225,9 @@ void main() {
     ) async {
       await pumpHost(tester);
       await pumpFrames(tester);
+      await ProviderScope.containerOf(
+        tester.element(find.byType(InspectorView)),
+      ).read(inspectorRecordingProvider.notifier).start();
       expect(find.text('No routes'), findsOneWidget);
 
       vpn.emitConnection(connectionSamples[0]);
@@ -273,77 +245,26 @@ void main() {
       expect(find.text('api.telegram.org:443'), findsOneWidget);
     });
 
-    testWidgets('is on while the tab is shown and off once it is left', (
+    testWidgets('leaving the screen leaves a recording running', (
       tester,
     ) async {
       await pumpHost(tester);
       await pumpFrames(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(InspectorView)),
+      );
+      await container.read(inspectorRecordingProvider.notifier).start();
       expect(vpn.inspectorSwitches, [true]);
 
       // A tab change and a switch to the simple shell both take the view away.
       shown.value = false;
       await pumpFrames(tester);
-      expect(vpn.inspectorSwitches, [true, false]);
-    });
 
-    testWidgets('is off when the pushed screen is popped', (tester) async {
-      await pumpScreen(
-        tester,
-        Builder(
-          builder:
-              (context) => TextButton(
-                onPressed:
-                    () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder:
-                            (context) => PhoneInspectorScreen(
-                              onBack: Navigator.of(context).pop,
-                              onSelect: (_) {},
-                            ),
-                      ),
-                    ),
-                child: const Text('open'),
-              ),
-        ),
-        overrides: inspectorOverrides(vpn),
-        settle: false,
-        tickersEnabled: true,
-      );
-      await tester.tap(find.text('open'));
-      await pumpFrames(tester);
       expect(vpn.inspectorSwitches, [true]);
-
-      Navigator.of(tester.element(find.byType(PhoneInspectorScreen))).pop();
-      // The route leaves the tree when its exit transition ends.
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      await pumpFrames(tester);
-      expect(vpn.inspectorSwitches, [true, false]);
-    });
-
-    testWidgets('is off while the app is in the background', (tester) async {
-      await pumpHost(tester);
-      await pumpFrames(tester);
-
-      for (final step in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(step);
-      }
-      await pumpFrames(tester);
-      expect(vpn.inspectorSwitches, [true, false]);
-
-      for (final step in [
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(step);
-      }
-      await pumpFrames(tester);
-      expect(vpn.inspectorSwitches, [true, false, true]);
+      expect(
+        container.read(inspectorRecordingProvider).phase,
+        RecordingPhase.recording,
+      );
     });
   });
 }
