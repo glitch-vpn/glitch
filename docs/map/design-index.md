@@ -62,9 +62,9 @@ and run `apply.py`, never the card's file.
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии; rules `design/cross-platform/cards/K23-logs.rules.md`
 - **K24** `design/cross-platform/cards/K24-inspector.jsx:189` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица соединений, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`
 - **K25** `design/cross-platform/cards/K25-record-details.jsx:104` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование; rules `design/cross-platform/cards/K25-record-details.rules.md`
-- **K26** `design/cross-platform/kit-support.jsx:400` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run
-- **K27** `design/cross-platform/kit-support.jsx:463` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ
-- **K28** `design/cross-platform/kit-support.jsx:514` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера
+- **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`
+- **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`
+- **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`
 - **K29** `design/cross-platform/kit-servers.jsx:1620` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
 - **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
 - **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
@@ -74,7 +74,7 @@ and run `apply.py`, never the card's file.
 - **K35** `design/cross-platform/cards/K35-tv-settings.jsx:364` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`
 - **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 - **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
-- **K38** `design/cross-platform/kit-link.jsx:325` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои
+- **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`
 
 ## Frames
 
@@ -124,24 +124,24 @@ and run `apply.py`, never the card's file.
 - **AP13** `design/cross-platform/screens-add-config-more.jsx:509` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · подтверждение
 - **AP14** `design/cross-platform/screens-add-config-more.jsx:510` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · локальный адрес, отказ
 - **AP15** `design/cross-platform/screens-add-config-more.jsx:511` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · пришёл по http
-- **AS21** `design/cross-platform/screens-link.jsx:18` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · адрес и код
-- **AS22** `design/cross-platform/screens-link.jsx:19` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · неверный код
-- **AS26** `design/cross-platform/screens-link.jsx:23` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · код истёк
-- **AS25** `design/cross-platform/screens-link.jsx:22` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · ТВ не ответил
-- **AS23** `design/cross-platform/screens-link.jsx:20` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · выбран конфиг, отправка
-- **AS24** `design/cross-platform/screens-link.jsx:21` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · отправлено
-- **AP16** `design/cross-platform/screens-link.jsx:25` — A Добавление конфига · Desktop · advanced — Send to TV · Send to TV · что отправить
-- **AM24** `design/cross-platform/screens-link.jsx:27` — A Добавление конфига · Mobile — Send to TV · Send to TV · адрес и код, ссылка «Scan QR code»
-- **AM34** `design/cross-platform/screens-link.jsx:29` — A Добавление конфига · Mobile — Send to TV · «Scan QR code» из формы · ← к полям, камера запрещена
-- **AM25** `design/cross-platform/screens-link.jsx:30` — A Добавление конфига · Mobile — Send to TV · Send to TV · что отправить
-- **AM31** `design/cross-platform/screens-link.jsx:31` — A Добавление конфига · Mobile — Send to TV · Send to TV · ТВ без имени
-- **AM26** `design/cross-platform/screens-link.jsx:32` — A Добавление конфига · Mobile — Send to TV · Send to TV · отправлено
-- **AM29** `design/cross-platform/screens-link.jsx:36` — A Добавление конфига · Mobile — Send to TV · Send to TV · набран неверный код
+- **AS21** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:9` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · адрес и код
+- **AS22** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:10` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · неверный код
+- **AS26** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:14` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · код истёк
+- **AS25** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:13` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · ТВ не ответил
+- **AS23** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:11` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · выбран конфиг, отправка
+- **AS24** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:12` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · отправлено
+- **AP16** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:16` — A Добавление конфига · Desktop · advanced — Send to TV · Send to TV · что отправить
+- **AM24** `design/cross-platform/screens/A-phone-send-to-tv.jsx:11` — A Добавление конфига · Mobile — Send to TV · Send to TV · адрес и код, ссылка «Scan QR code»
+- **AM34** `design/cross-platform/screens/A-phone-send-to-tv.jsx:13` — A Добавление конфига · Mobile — Send to TV · «Scan QR code» из формы · ← к полям, камера запрещена
+- **AM25** `design/cross-platform/screens/A-phone-send-to-tv.jsx:14` — A Добавление конфига · Mobile — Send to TV · Send to TV · что отправить
+- **AM31** `design/cross-platform/screens/A-phone-send-to-tv.jsx:15` — A Добавление конфига · Mobile — Send to TV · Send to TV · ТВ без имени
+- **AM26** `design/cross-platform/screens/A-phone-send-to-tv.jsx:16` — A Добавление конфига · Mobile — Send to TV · Send to TV · отправлено
+- **AM29** `design/cross-platform/screens/A-phone-send-to-tv.jsx:20` — A Добавление конфига · Mobile — Send to TV · Send to TV · набран неверный код
 - **AM8** `design/cross-platform/screens-add-config-more.jsx:516` — A Добавление конфига · Mobile — QR · QR · камера читает
 - **AM32** `design/cross-platform/screens-add-config-more.jsx:517` — A Добавление конфига · Mobile — QR · QR · не код Glitch
-- **AM33** `design/cross-platform/screens-link.jsx:33` — A Добавление конфига · Mobile — QR · QR · код ТВ, связь открывается
-- **AM27** `design/cross-platform/screens-link.jsx:34` — A Добавление конфига · Mobile — QR · QR · код ТВ истёк
-- **AM28** `design/cross-platform/screens-link.jsx:35` — A Добавление конфига · Mobile — QR · QR · ТВ не ответил
+- **AM33** `design/cross-platform/screens/A-phone-send-to-tv.jsx:17` — A Добавление конфига · Mobile — QR · QR · код ТВ, связь открывается
+- **AM27** `design/cross-platform/screens/A-phone-send-to-tv.jsx:18` — A Добавление конфига · Mobile — QR · QR · код ТВ истёк
+- **AM28** `design/cross-platform/screens/A-phone-send-to-tv.jsx:19` — A Добавление конфига · Mobile — QR · QR · ТВ не ответил
 - **AM9** `design/cross-platform/screens-add-config-more.jsx:518` — A Добавление конфига · Mobile — QR · QR · нет доступа к камере
 - **AM19** `design/cross-platform/screens-add-config-more.jsx:519` — A Добавление конфига · Mobile — QR · QR · камера недоступна
 - **AM10** `design/cross-platform/screens-add-config-more.jsx:520` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка
@@ -171,8 +171,8 @@ and run `apply.py`, never the card's file.
 - **SS14** `design/cross-platform/screens-server-selection.jsx:290` — S Выбор сервера · Desktop · simple · Auto избранного
 - **SS15** `design/cross-platform/screens-server-selection.jsx:291` — S Выбор сервера · Desktop · simple · Сервер из избранного
 - **SS16** `design/cross-platform/screens-server-selection.jsx:292` — S Выбор сервера · Desktop · simple · Опции своего сервера: Send to TV после Share
-- **SS17** `design/cross-platform/screens-link.jsx:50` — S Выбор сервера · Desktop · simple · Send to TV из опций подписки: подписка выбрана, адрес и код
-- **SS18** `design/cross-platform/screens-link.jsx:51` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна
+- **SS17** `design/cross-platform/screens-link.jsx:13` — S Выбор сервера · Desktop · simple · Send to TV из опций подписки: подписка выбрана, адрес и код
+- **SS18** `design/cross-platform/screens-link.jsx:14` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна
 - **SP1** `design/cross-platform/screens-server-selection.jsx:294` — S Выбор сервера · Desktop · advanced · Главная, не подключено
 - **SP2** `design/cross-platform/screens-server-selection.jsx:295` — S Выбор сервера · Desktop · advanced · Главная, подключено
 - **SP3** `design/cross-platform/screens-server-selection.jsx:296` — S Выбор сервера · Desktop · advanced · Share своего сервера
@@ -209,9 +209,9 @@ and run `apply.py`, never the card's file.
 - **SM21** `design/cross-platform/screens-server-selection.jsx:331` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера
 - **SM22** `design/cross-platform/screens-server-selection.jsx:335` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто
 - **SM23** `design/cross-platform/screens-server-selection.jsx:334` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete
-- **SM24** `design/cross-platform/screens-link.jsx:53` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код
-- **SM25** `design/cross-platform/screens-link.jsx:54` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна
-- **SM26** `design/cross-platform/screens-link.jsx:55` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код
+- **SM24** `design/cross-platform/screens-link.jsx:16` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код
+- **SM25** `design/cross-platform/screens-link.jsx:17` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна
+- **SM26** `design/cross-platform/screens-link.jsx:18` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код
 - **NS1** `design/cross-platform/screens-settings.jsx:282` — N Настройки · Desktop · simple · General
 - **NS8** `design/cross-platform/screens-settings.jsx:254` — N Настройки · Desktop · simple · Language
 - **NS9** `design/cross-platform/screens-settings.jsx:265` — N Настройки · Desktop · simple · Mode
@@ -351,28 +351,28 @@ and run `apply.py`, never the card's file.
 - **IM12** `design/cross-platform/screens/I-inspector-phone.jsx:9` — I Сведения о подключении · Mobile · Routing Inspector, запись остановлена
 - **IM13** `design/cross-platform/screens/I-inspector-phone.jsx:10` — I Сведения о подключении · Mobile · Routing Inspector, вернулись во время записи
 - **IM14** `design/cross-platform/screens/I-inspector-phone.jsx:11` — I Сведения о подключении · Mobile · Запись в фоне: строка Routing Inspector на экране Info
-- **DS1** `design/cross-platform/screens-support.jsx:38` — D Диагностика для поддержки · Desktop · simple · Провайдер
-- **DS2** `design/cross-platform/screens-support.jsx:39` — D Диагностика для поддержки · Desktop · simple · Адреса проверки
-- **DS3** `design/cross-platform/screens-support.jsx:40` — D Диагностика для поддержки · Desktop · simple · Прогон
-- **DS4** `design/cross-platform/screens-support.jsx:41` — D Диагностика для поддержки · Desktop · simple · Итог, ссылка поддержки
-- **DS5** `design/cross-platform/screens-support.jsx:42` — D Диагностика для поддержки · Desktop · simple · Итог, закрыть без сохранения
-- **DS6** `design/cross-platform/screens-link.jsx:71` — D Диагностика для поддержки · Desktop · simple · Receive from TV, адрес и код
-- **DS7** `design/cross-platform/screens-link.jsx:72` — D Диагностика для поддержки · Desktop · simple · Пришёл отчёт
-- **DS8** `design/cross-platform/screens-link.jsx:73` — D Диагностика для поддержки · Desktop · simple · Пришли соединения
-- **DP1** `design/cross-platform/screens-support.jsx:44` — D Диагностика для поддержки · Desktop · advanced · Провайдер
-- **DP2** `design/cross-platform/screens-support.jsx:45` — D Диагностика для поддержки · Desktop · advanced · Прогон
-- **DP3** `design/cross-platform/screens-support.jsx:46` — D Диагностика для поддержки · Desktop · advanced · Итог
-- **DP4** `design/cross-platform/screens-link.jsx:75` — D Диагностика для поддержки · Desktop · advanced · Пришли логи
-- **DM1** `design/cross-platform/screens-support.jsx:48` — D Диагностика для поддержки · Mobile · Провайдер
-- **DM2** `design/cross-platform/screens-support.jsx:49` — D Диагностика для поддержки · Mobile · Адреса проверки
-- **DM5** `design/cross-platform/screens-support.jsx:50` — D Диагностика для поддержки · Mobile · Адреса проверки, правка: адрес удалён
-- **DM3** `design/cross-platform/screens-support.jsx:51` — D Диагностика для поддержки · Mobile · Прогон
-- **DM4** `design/cross-platform/screens-support.jsx:52` — D Диагностика для поддержки · Mobile · Итог
-- **DM6** `design/cross-platform/screens-link.jsx:77` — D Диагностика для поддержки · Mobile · Receive from TV, адрес и код, ссылка «Scan QR code»
-- **DM7** `design/cross-platform/screens-link.jsx:78` — D Диагностика для поддержки · Mobile · Receive from TV, приём
-- **DM11** `design/cross-platform/screens-link.jsx:79` — D Диагностика для поддержки · Mobile · Receive from TV, приём с ТВ без имени
-- **DM8** `design/cross-platform/screens-link.jsx:80` — D Диагностика для поддержки · Mobile · Пришёл отчёт
-- **DM9** `design/cross-platform/screens-link.jsx:81` — D Диагностика для поддержки · Mobile · Пришли логи
+- **DS1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:23` — D Диагностика для поддержки · Desktop · simple · Провайдер
+- **DS2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:24` — D Диагностика для поддержки · Desktop · simple · Адреса проверки
+- **DS3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:25` — D Диагностика для поддержки · Desktop · simple · Прогон
+- **DS4** `design/cross-platform/screens/D-desktop-diagnostics.jsx:26` — D Диагностика для поддержки · Desktop · simple · Итог, ссылка поддержки
+- **DS5** `design/cross-platform/screens/D-desktop-diagnostics.jsx:27` — D Диагностика для поддержки · Desktop · simple · Итог, закрыть без сохранения
+- **DS6** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:14` — D Диагностика для поддержки · Desktop · simple · Receive from TV, адрес и код
+- **DS7** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:15` — D Диагностика для поддержки · Desktop · simple · Пришёл отчёт
+- **DS8** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:16` — D Диагностика для поддержки · Desktop · simple · Пришли соединения
+- **DP1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:29` — D Диагностика для поддержки · Desktop · advanced · Провайдер
+- **DP2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:30` — D Диагностика для поддержки · Desktop · advanced · Прогон
+- **DP3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:31` — D Диагностика для поддержки · Desktop · advanced · Итог
+- **DP4** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:18` — D Диагностика для поддержки · Desktop · advanced · Пришли логи
+- **DM1** `design/cross-platform/screens/D-phone-diagnostics.jsx:21` — D Диагностика для поддержки · Mobile · Провайдер
+- **DM2** `design/cross-platform/screens/D-phone-diagnostics.jsx:22` — D Диагностика для поддержки · Mobile · Адреса проверки
+- **DM5** `design/cross-platform/screens/D-phone-diagnostics.jsx:23` — D Диагностика для поддержки · Mobile · Адреса проверки, правка: адрес удалён
+- **DM3** `design/cross-platform/screens/D-phone-diagnostics.jsx:24` — D Диагностика для поддержки · Mobile · Прогон
+- **DM4** `design/cross-platform/screens/D-phone-diagnostics.jsx:25` — D Диагностика для поддержки · Mobile · Итог
+- **DM6** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:8` — D Диагностика для поддержки · Mobile · Receive from TV, адрес и код, ссылка «Scan QR code»
+- **DM7** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:9` — D Диагностика для поддержки · Mobile · Receive from TV, приём
+- **DM11** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:10` — D Диагностика для поддержки · Mobile · Receive from TV, приём с ТВ без имени
+- **DM8** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:11` — D Диагностика для поддержки · Mobile · Пришёл отчёт
+- **DM9** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:12` — D Диагностика для поддержки · Mobile · Пришли логи
 - **TV1** `design/cross-platform/screens-tv-shell.jsx:19` — T Android TV · Android TV · оболочка и Home · Home, не подключено — D-pad: старт на маскоте (кольцо strong-muted по визору в поясе bg и hover F4: рамка переливается, подпись мигает glitch при приходе фокуса); → полка; ↑ навигация над маскотом; ↓ сервер в силе; OK подключает; Back — диалог выхода
 - **TV2** `design/cross-platform/screens-tv-shell.jsx:26` — T Android TV · Android TV · оболочка и Home · Навигация в lead — D-pad: ←→ Home / Info / Settings, подпись идёт за фокусом (активный Home — синий, без слова); OK — на страницу; ↓ маскот; → с последнего пункта — полка; Back — маскот
 - **TV3** `design/cross-platform/screens-tv-shell.jsx:33` — T Android TV · Android TV · оболочка и Home · Home, подключение — D-pad: фокус на маскоте, OK заблокирован, Back отменяет подключение
@@ -486,7 +486,7 @@ and run `apply.py`, never the card's file.
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
 - `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
-- `rulesFrom` :114 — used by K22, K23, K24, K25, K31, K32, K33, K34, K35
+- `rulesFrom` :114 — used by K22, K23, K24, K25, K26, K27, K28, K31, K32, K33, K34, K35 and 1 more (13 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -557,6 +557,28 @@ and run `apply.py`, never the card's file.
 - `LogDetails` :64 — A log: named by its time; the level in its colour, the component, the whole message. — used by K25, IP2, IM3
 - `splitAddress` :77 — host:port, IPv6 in brackets, as the core writes it → the host and the port. — used by K25, IP3, IM5
 - `ConnectionDetails` :87 — A connection: named by its host; the port, network, source, inbound, the outbound in its colour or its named target, the engine, the time and the rule. — used by K25, IP3, IM5
+
+### `design/cross-platform/cards/K26-diagnostics-provider.jsx`
+
+- `DiagnosticsProviderList` :10 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `CheckAddressRow` :25 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
+- `CheckAddressesSection` :40 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
+- `DiagnosticsProviderStep` :73 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+
+### `design/cross-platform/cards/K27-diagnostics-run.jsx`
+
+- `Millis` :21 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
+- `ChecksPassed` :31 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
+- `DiagnosticServerRow` :39 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
+- `DiagnosticsListHead` :69 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
+- `DiagnosticsProgress` :82 — «12 of 30 servers», one body-s muted-fg line: the step indicator above is the only bar. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 3 more (1 cards, 14 frames)
+- `DiagnosticsList` :89 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3, DP4 and 12 more (0 cards, 24 frames)
+
+### `design/cross-platform/cards/K28-diagnostics-result.jsx`
+
+- `DiagnosticsSummary` :9 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
+- `failureCounts` :30 — The failures of a finished run, counted by kind. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
+- `DiagnosticsActions` :41 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 11 more (1 cards, 22 frames)
 
 ### `design/cross-platform/cards/K31-record-share.jsx`
 
@@ -658,6 +680,30 @@ and run `apply.py`, never the card's file.
 - `TvInfoLinks` :350 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31, TV80
 - `tvSettingsCell` :362 — used by K35
 
+### `design/cross-platform/cards/K38-device-link.jsx`
+
+- `tvName` :12 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
+- `LinkField` :24 — One labelled field of the form: the label in label, 8, the F2 config field on one line (code 14/20: an address and a code are values typed from the TV's scre… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
+- `LinkCodeForm` :43 — The two fields Send to TV and Receive from TV open on, on the phone and the desktop alike: Address and Code, as the TV labels them under its QR (K34), 16 apart. — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
+- `LinkFailure` :83 — used by K38, AM27, AM28
+- `LinkConnecting` :104 — The link opening after a scan, in the camera's place: the code read is a TV's, and the sheet connects to it at once — the scan is the person's action, there… — used by K38, AM33
+- `LinkPeerAddress` :122 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
+- `LinkPeer` :130 — The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to go, «From <TV>» over what came — body muted… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
+- `LinkConfigChoice` :152 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
+- `LinkChosenConfig` :175 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
+- `LinkSent` :190 — Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body muted-fg — the config waits at the TV's K7 ste… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
+- `LinkReceiving` :205 — Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred, and 4 under the name its address, as in LinkPeer. — used by K38, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
+- `LinkContainer` :221 — The phone's sheet (F6, no ×) and the desktop's drawer (F12). — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 14 more (0 cards, 26 frames)
+- `linkAction` :237 — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 14 more (0 cards, 26 frames)
+- `SendToTv` :246 — Send to TV, step by step. — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 5 more (0 cards, 17 frames)
+- `ReceiveFromTv` :270 — used by DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
+- `linkSheetStage` :318 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
+- `linkDrawerStage` :319 — used by K38
+
+### `design/cross-platform/data/diagnostics-samples.js`
+
+- `sampleRun` :25 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
+
 ### `design/cross-platform/data/inspector-samples.js`
 
 - `recordedConnection` :4 — used by IP9, IP11, IM11, IM12, IM13, TV77, TV79
@@ -693,26 +739,6 @@ and run `apply.py`, never the card's file.
 - `DeviceRow` :230 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 - `HotspotDevices` :246 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 - `HotspotPage` :268 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-
-### `design/cross-platform/kit-link.jsx`
-
-- `tvName` :14 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkField` :26 — One labelled field of the form: the label in label, 8, the F2 config field on one line (code 14/20: an address and a code are values typed from the TV's scre… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkCodeForm` :45 — The two fields Send to TV and Receive from TV open on, on the phone and the desktop alike: Address and Code, as the TV labels them under its QR (K34), 16 apart. — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkFailure` :85 — used by K38, AM27, AM28
-- `LinkConnecting` :106 — The link opening after a scan, in the camera's place: the code read is a TV's, and the sheet connects to it at once — the scan is the person's action, there… — used by K38, AM33
-- `LinkPeerAddress` :124 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
-- `LinkPeer` :132 — The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to go, «From <TV>» over what came — body muted… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkConfigChoice` :154 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
-- `LinkChosenConfig` :177 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
-- `LinkSent` :192 — Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body muted-fg — the config waits at the TV's K7 ste… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
-- `LinkReceiving` :207 — Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred, and 4 under the name its address, as in LinkPeer. — used by K38, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
-- `LinkContainer` :223 — The phone's sheet (F6, no ×) and the desktop's drawer (F12). — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 14 more (0 cards, 26 frames)
-- `linkAction` :239 — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 14 more (0 cards, 26 frames)
-- `SendToTv` :248 — Send to TV, step by step. — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 5 more (0 cards, 17 frames)
-- `ReceiveFromTv` :272 — used by DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
-- `linkSheetStage` :322 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
-- `linkDrawerStage` :323 — used by K38
 
 ### `design/cross-platform/kit-notifications.jsx`
 
@@ -1071,27 +1097,6 @@ and run `apply.py`, never the card's file.
 - `MobileHome` :799 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM10, AM16 and 4 more (0 cards, 16 frames)
 - `Stage` :818 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 19 more (31 cards, 0 frames)
 
-### `design/cross-platform/kit-support.jsx`
-
-- `DiagnosticsProviderList` :37 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `CheckAddressRow` :52 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `CheckAddressesSection` :67 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `DiagnosticsProviderStep` :100 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `Millis` :132 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `ChecksPassed` :142 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticServerRow` :150 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticsListHead` :180 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticsProgress` :193 — «12 of 30 servers», one body-s muted-fg line: the step indicator above is the only bar. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 3 more (1 cards, 14 frames)
-- `sampleRun` :213 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticsList` :232 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3, DP4 and 12 more (0 cards, 24 frames)
-- `DiagnosticsSummary` :270 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
-- `failureCounts` :291 — The failures of a finished run, counted by kind. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
-- `DiagnosticsActions` :302 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 11 more (1 cards, 22 frames)
-- `DiagnosticsWizard` :324 — step: provider | run | done. — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
-- `DiscardReportDialog` :371 — Closing step 3 before the report was saved or shared: the F13 dialog. — used by DS5
-- `supportStage` :377 — used by K26, K27, K28
-- `desktopSupportStage` :384 — The drawer's specimens, in the desktop scope of the tokens. — used by K26, K27, K28
-
 ### `design/cross-platform/kit-tablet.jsx`
 
 - `tabletGeometry` :29 — The lead column holds the hero, the settings' sections or the connection card; the main column the rest. — used by K36, TB19, TB18, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 7 more (1 cards, 18 frames)
@@ -1165,13 +1170,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/screens-link.jsx`
 
-- `sendSimple` :10 — The home under the container has servers: what goes to the TV is a config this device already holds. — used by AS21, AS22, AS26, AS25, AS23, AS24
-- `sendPhone` :11 — used by AM24, AM25, AM31, AM26, AM29
-- `scanPhone` :13 — The «Scan QR code» sheet after it read a TV's code, over the home it was opened from by the top bar's QR. — used by AM33, AM27, AM28
-- `fromOptionsSimple` :45 — «Send to TV» in a subscription's options (AS11, AP9, AM13) or a server's of the user's own (SS16, SP13, SM23) opens Send to TV a step deeper in the same cont… — used by SS17, SS18
-- `fromOptionsPhone` :46 — used by SM24, SM25, SM26
-- `DesktopReceive` :60 — used by DS6, DS7, DS8, DP4
-- `PhoneReceive` :68 — used by DM6, DM7, DM11, DM8, DM9
+- `fromOptionsSimple` :8 — «Send to TV» in a subscription's options (AS11, AP9, AM13) or a server's of the user's own (SS16, SP13, SM23) opens Send to TV a step deeper in the same cont… — used by SS17, SS18
+- `fromOptionsPhone` :9 — used by SM24, SM25, SM26
 
 ### `design/cross-platform/screens-server-selection.jsx`
 
@@ -1210,11 +1210,6 @@ and run `apply.py`, never the card's file.
 - `PhoneAdvanced` :239 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 9 more (0 cards, 21 frames)
 - `GeneralTab` :246 — The General tab: its rows (K14), then 24 under them the providers' notification switches (K30). — used by NS1, NS8, NS9, NP1, NP18, NP24, NP30
 
-### `design/cross-platform/screens-support.jsx`
-
-- `DesktopDiagnostics` :6 — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
-- `PhoneDiagnostics` :15 — `toast`: an F8 toast over the sheet, where the phone's toast layer puts it (MOBILE_TOAST_BOX). — used by DM1, DM2, DM5, DM3, DM4
-
 ### `design/cross-platform/screens-tablet.jsx`
 
 - `TabletHomeList` :6 — Home's main column: the open tile's head with the provider's ⋮, and its servers beside the countries column. — used by TB1, TB2, TB3, TB6, TB7, TB8, TB10, TB15, TB17
@@ -1235,6 +1230,31 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/screens-tv-shell.jsx`
 
 - `TvHomeList` :5 — Home's main column at rest: the open tile's head and its servers, with the countries beside them. — used by TV1, TV2, TV3, TV4, TV5, TV7, TV34
+
+### `design/cross-platform/screens/A-desktop-send-to-tv.jsx`
+
+- `sendSimple` :6 — The home under the container has servers: what goes to the TV is a config this device already holds. — used by AS21, AS22, AS26, AS25, AS23, AS24
+
+### `design/cross-platform/screens/A-phone-send-to-tv.jsx`
+
+- `sendPhone` :6 — used by AM24, AM25, AM31, AM26, AM29
+- `scanPhone` :8 — The «Scan QR code» sheet after it read a TV's code, over the home it was opened from by the top bar's QR. — used by AM33, AM27, AM28
+
+### `design/cross-platform/screens/D-desktop-diagnostics.jsx`
+
+- `DesktopDiagnostics` :5 — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
+
+### `design/cross-platform/screens/D-desktop-receive-from-tv.jsx`
+
+- `DesktopReceive` :5 — used by DS6, DS7, DS8, DP4
+
+### `design/cross-platform/screens/D-phone-diagnostics.jsx`
+
+- `PhoneDiagnostics` :6 — `toast`: an F8 toast over the sheet, where the phone's toast layer puts it (MOBILE_TOAST_BOX). — used by DM1, DM2, DM5, DM3, DM4
+
+### `design/cross-platform/screens/D-phone-receive-from-tv.jsx`
+
+- `PhoneReceive` :5 — used by DM6, DM7, DM11, DM8, DM9
 
 ### `design/cross-platform/screens/I-desktop-info.jsx`
 
@@ -1322,6 +1342,13 @@ and run `apply.py`, never the card's file.
 - `InboxText` :1879 — used by K30, US1, US2, UP1, UM1, UM2, UM4
 - `InboxCard` :1893 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
 - `SummaryRow` :1931 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, IM14, TV31, TV80, TB14
+
+### `design/cross-platform/system/diagnostics-wizard.jsx`
+
+- `DiagnosticsWizard` :30 — step: provider | run | done. — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
+- `DiscardReportDialog` :77 — Closing step 3 before the report was saved or shared: the F13 dialog. — used by DS5
+- `supportStage` :81 — used by K26, K27, K28
+- `desktopSupportStage` :88 — The drawer's specimens, in the desktop scope of the tokens. — used by K26, K27, K28
 
 ### `design/cross-platform/system/info-shared.jsx`
 

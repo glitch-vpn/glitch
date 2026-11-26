@@ -133,3 +133,23 @@ The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `
 | `flow-I.js` | Flow I's steps and rows of frames (not cut yet) |
 
 Each card's rules are in `.rules.md` beside it.
+
+## Diagnostics and the device link (flow D and flow A's Send to TV, the view `#link`)
+
+| File | Holds |
+|---|---|
+| `data/diagnostics-samples.js` | The default check addresses, a provider's servers in a run with their results |
+| `system/diagnostics-wizard.jsx` | The wizard «Diagnostics» in its drawer and sheet, what its three steps share, the discard dialog, the cards' stages |
+| `cards/K26-diagnostics-provider.jsx` | K26, step 1: the provider, the check addresses, Run |
+| `cards/K27-diagnostics-run.jsx` | K27, step 2: the progress, the head and a server's row, the run's list |
+| `cards/K28-diagnostics-result.jsx` | K28, step 3: the summary, the failures by kind, Save and Share, the support link |
+| `data/link-samples.js` | The TV at the other end, named or not, and the form before anything is typed |
+| `cards/K38-device-link.jsx` | K38, Send to TV and Receive from TV: the form, the failures, the peer, what to send, sent, receiving, their containers |
+| `screens/D-desktop-diagnostics.jsx`, `screens/D-phone-diagnostics.jsx` | DS1–DS5, DP1–DP3 and DM1–DM5, the diagnostics wizard over Settings › About |
+| `screens/D-desktop-receive-from-tv.jsx`, `screens/D-phone-receive-from-tv.jsx` | DS6–DS8, DP4 and DM6–DM11, Receive from TV |
+| `screens/A-desktop-send-to-tv.jsx`, `screens/A-phone-send-to-tv.jsx` | AS21–AS26, AP16 and AM24–AM34, Send to TV and a TV's QR read by the scanner |
+| `screens-link.jsx` | SS17, SS18, SM24–SM26, Send to TV from a config's options in flow S — the servers' frames, cut with them |
+| `flow-D.js`, `flow-A.js` | The flows' steps and rows of frames (not cut yet; flow A is shared with adding a config) |
+
+Each card's rules are in `.rules.md` beside it. The Receive frames open K28's report and K31's preview, so the view
+`#link` also runs the info files.

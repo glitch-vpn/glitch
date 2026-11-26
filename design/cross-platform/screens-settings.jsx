@@ -611,5 +611,6 @@ Object.assign(XP.screens, {
   NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
 });
 
-// The diagnostics flow (screens-support.jsx) opens its wizard over these.
+// The diagnostics flow (screens/D-desktop-diagnostics.jsx, screens/D-phone-diagnostics.jsx) opens its wizard over
+// these.
 Object.assign(window, { SettingsWindow, SettingsPage, AboutPage, MobileSettings, ABOUT_CUT });

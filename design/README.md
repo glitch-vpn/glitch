@@ -109,12 +109,13 @@ project as it was first downloaded:
   - `cards/K22-connection-info.jsx` to `cards/K31-record-share.jsx`: connection info — the connection strip and the
     phone's connection card, the logs, the Routing Inspector and its recording, a record's details and Share (K22–K25,
     K31), on `system/info-shared.jsx` and `data/info-samples.js`.
-  - `kit-support.jsx`: diagnostics for a provider's support — the provider and the check addresses, the
-    run's server rows, the result with Save and Share (K26–K28).
+  - `cards/K26-diagnostics-provider.jsx` to `cards/K28-diagnostics-result.jsx`: diagnostics for a provider's support
+    — the provider and the check addresses, the run's server rows, the result with Save and Share (K26–K28), in the
+    wizard of `system/diagnostics-wizard.jsx`; `cards/K38-device-link.jsx`, Send to TV and Receive from TV (K38).
   - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
     centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30).
   - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-server-selection.jsx`, `screens-settings.jsx`,
-    `screens-support.jsx`, `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of each flow. The
+    `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of each flow. The
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
     Settings on the phone.
 - **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is

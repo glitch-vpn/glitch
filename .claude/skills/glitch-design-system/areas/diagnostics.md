@@ -79,7 +79,7 @@ Step rules:
    phone swipe and back) while the report is neither saved nor shared opens the F13 dialog «Discard
    the report?» with «Cancel» and «Discard» (danger), DS5; after Save or Share × closes at once.
 
-K-card rules of the flow (from the cards in `design/cross-platform/kit-support.jsx`,
+K-card rules of the flow (from the cards in `design/cross-platform/cards/K26-diagnostics-provider.jsx` to `K28-diagnostics-result.jsx`,
 `design/cross-platform/kit-settings-about.jsx` and `design/cross-platform/kit-servers.jsx`):
 
 - **K20 Support:** the entry to diagnostics for a provider's support (K26–K28): the «Support» row with

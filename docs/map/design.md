@@ -150,12 +150,14 @@ one view per area, a start view listing the areas, and in every view a side menu
   by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
   of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, `kit-controls.jsx`,
-  `kit-servers.jsx`, `kit-support.jsx` and one file per settings card —
+  `kit-servers.jsx` and one file per settings card —
   `kit-settings-page.jsx` (K13), `-interface` (K14), `-connection` (K15), `-routing` (K16), `-geo`
   (K17), `-split-tunneling` (K18), `-dns` (K19), `-about` (K20), `-phone` (K21), on
   `kit-settings-shared.jsx`; Android TV's cards in `cards/K32-tv-shell.jsx` to `cards/K35-tv-settings.jsx` on
   `system/tv-stage.jsx` and `data/tv-samples.js`; connection info's in `cards/K22-connection-info.jsx` to
-  `cards/K31-record-share.jsx` on `system/info-shared.jsx`; and the tablet's in
+  `cards/K31-record-share.jsx` on `system/info-shared.jsx`, diagnostics' in `cards/K26-diagnostics-provider.jsx` to
+  `cards/K28-diagnostics-result.jsx` on `system/diagnostics-wizard.jsx`, the device link's in
+  `cards/K38-device-link.jsx`; and the tablet's in
   `kit-tablet.jsx` (K36); the frames in `screens-*.jsx` and `screens/`; each flow's text in `flow-<id>.js`. What lives where, and
   how the page is assembled: `design/cross-platform/README.md`. Android TV (flow T,
   frames `TV*`, K32–K35) is those files and `screens-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
