@@ -60,3 +60,15 @@ Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the test
 a test for each: an outside link with no flow open lands on TV21 with Add focused; one arriving while
 TV18–TV21 are open with typed text does not silently replace it; a security review (deep-link input).
 Base: oss at 639b1c85.
+
+## Walked, 2026-11-26: an early OK still adds
+
+Merged at 5d54c3cc (security-reviewed twice, domain-reviewed, the whole suite green at 7016). The walk on
+the stick (debug build): TV21 opens on the link's confirmation, a subscription shows show and copy, an
+untouched TV18 goes on to TV21, a link during typing leaves the typed text, a link over TV21 changes
+nothing. One failure: `am start … glitchvpn://import/<made-up>` then `input keyevent DPAD_CENTER` 0.15–
+0.4 s later added the server, 2 of 2 at 0.4 s, though TV21 appears only 1.6–2.2 s after the intent on
+this build. Suspected: the OK, pressed while Home still shows, waits in the queue while the UI thread
+builds TV21, and is handled after `ExternalInputHold`'s 500 ms guard (a `Timer`, which fires late when
+the thread is busy) has let Add take the ring. A key pressed before the screen was seen must never act
+on it.
