@@ -129,6 +129,14 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
     return KeyEventResult.handled;
   }
 
+  /// ↓ from Send: to the recording button, which stands under it at the end of
+  /// the tabs' line.
+  KeyEventResult _onSendKey(FocusNode node, KeyEvent event) {
+    if (tvDirectionOf(event) != TvDirection.down) return KeyEventResult.ignored;
+    _recordingButton.requestFocus();
+    return KeyEventResult.handled;
+  }
+
   /// ↑ from the list's first row, the one press the list leaves to its screen:
   /// to the stop of the tabs' line it was entered from.
   KeyEventResult _onListKey(FocusNode node, KeyEvent event) {
@@ -168,13 +176,18 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
       main: false,
       backFocusNode: _back,
       actions: [
-        tvSendAction(
-          context,
-          focusNode: _send,
-          onSelect:
-              state.visible.isEmpty
-                  ? null
-                  : () => _sendRoutes(context, controller),
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _onSendKey,
+          child: tvSendAction(
+            context,
+            focusNode: _send,
+            onSelect:
+                state.visible.isEmpty
+                    ? null
+                    : () => _sendRoutes(context, controller),
+          ),
         ),
       ],
       child: TvFocusRoom.fading(

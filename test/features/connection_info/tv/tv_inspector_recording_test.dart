@@ -192,14 +192,14 @@ void main() {
     });
 
     testWidgets('up from the button reaches Send, and down from Send the '
-        'tabs', (tester) async {
+        'button', (tester) async {
       await underAndroid(() async {
         await openRecording(tester);
 
         await pressKeys(tester, [_up]);
         expect(focusedSpot(), _send);
         await pressKeys(tester, [_down]);
-        expect(focusedSpot(), _tabs);
+        expect(focusedSpot(), _button);
       });
     });
 
