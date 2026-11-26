@@ -122,9 +122,9 @@ class InspectorOutcomeTabs extends ConsumerWidget {
 }
 
 /// What a list with nothing to show says: a tab no record falls under, a list
-/// just cleared, no connection yet.
-class InspectorNoConnections extends StatelessWidget {
-  const InspectorNoConnections({
+/// just cleared, no route yet.
+class InspectorNoRoutes extends StatelessWidget {
+  const InspectorNoRoutes({
     required this.height,
     required this.inset,
     super.key,
@@ -159,7 +159,7 @@ class InspectorNoConnections extends StatelessWidget {
 }
 
 /// K24's table under a toolbar: the head on the columns [state] calls for, then
-/// the connections lazily, or the line a list with nothing to show says. Each
+/// the routes lazily, or the line a list with nothing to show says. Each
 /// shell draws its own row through [rowBuilder].
 class InspectorTable extends StatelessWidget {
   const InspectorTable({
@@ -199,7 +199,7 @@ class InspectorTable extends StatelessWidget {
           children: [
             InspectorTableHead(columns: columns),
             if (records.isEmpty)
-              InspectorNoConnections(
+              InspectorNoRoutes(
                 height: InspectorRow.height,
                 inset: metrics.spacingMd,
               )
@@ -350,7 +350,7 @@ class PhoneInspectorScreen extends ConsumerWidget {
           if (records.isEmpty)
             Padding(
               padding: listInsets,
-              child: InspectorNoConnections(
+              child: InspectorNoRoutes(
                 height: PhoneInspectorRow.height,
                 inset: metrics.spacingSm,
               ),

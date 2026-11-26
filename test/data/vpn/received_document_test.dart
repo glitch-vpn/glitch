@@ -402,7 +402,7 @@ void main() {
 
     String fullBuffer({required String hostSuffix}) {
       final redactor = FakeVpnService().recordRedactor;
-      return connectionsShareText([
+      return routesShareText([
         for (var index = 0; index < inspectorCapacity; index++)
           redactor.connection(
             connectionEvent(

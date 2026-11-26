@@ -381,11 +381,11 @@ void main() {
         );
         expect(connection.outbound.value, 'proxy');
         expect(
-          connectionsShareText([connection]),
+          routesShareText([connection]),
           contains('[ProcessName(chrome.exe)]'),
         );
         expect(
-          connectionsShareText([
+          routesShareText([
             _redactor.connection(
               _connection(engine: 'mihomo', rule: 'ProcessName(chrome.exe)'),
             ),
@@ -523,7 +523,7 @@ void main() {
       );
       final connection = _redactor.connection(_connection(rule: 'MATCH'));
       expect(
-        connectionsShareText([connection]),
+        routesShareText([connection]),
         '2026-11-11T00:00:00.000Z accepted xray tcp example.com:443 (tun) '
         '-> proxy [MATCH]',
       );

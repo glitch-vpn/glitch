@@ -15,7 +15,7 @@ import 'inspector_recording.dart';
 
 part 'inspector_controller.g.dart';
 
-/// K24's outcome tabs. A connection falls under the tab of where it went:
+/// K24's outcome tabs. A route falls under the tab of where it went:
 /// block and a rejected one under reject, direct under direct, and whatever
 /// leaves through a server (the pool, a named server, group or chain) under
 /// proxy. The core's own plumbing falls under none, so only All shows it.
@@ -107,7 +107,7 @@ class InspectorController extends _$InspectorController {
   String Function({required bool hideAppNames}) shareSnapshot() {
     final redactor = ref.read(vpnServiceProvider).recordRedactor;
     final records = List.of(state.visible);
-    return ({required hideAppNames}) => connectionsShareText([
+    return ({required hideAppNames}) => routesShareText([
       for (final record in records)
         redactor.connection(record.event, hideAppNames: hideAppNames),
     ]);
@@ -115,7 +115,7 @@ class InspectorController extends _$InspectorController {
 }
 
 /// What the stored servers and rules say a core id (`s12`, `g3`, `n7`, `c9`) is,
-/// so a connection a rule sent to a named server, group or chain is written by
+/// so a route a rule sent to a named server, group or chain is written by
 /// its name.
 class InspectorTargets {
   const InspectorTargets({required this.providers, required this.ruleGroups});

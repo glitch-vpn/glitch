@@ -151,7 +151,7 @@ void main() {
             ..setFilter(InspectorFilter.proxy)
             ..search('example.org');
 
-      final expected = connectionsShareText([
+      final expected = routesShareText([
         for (final record in state().visible)
           vpn.recordRedactor.connection(record.event),
       ]);
@@ -180,7 +180,7 @@ void main() {
         await emitAll(connectionSamples.take(4));
 
         final shown = state().visible.map((record) => record.event);
-        final expected = connectionsShareText([
+        final expected = routesShareText([
           for (final event in shown) vpn.recordRedactor.connection(event),
         ]);
         final text = container

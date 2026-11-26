@@ -456,16 +456,15 @@ String shareText(Iterable<SharedLogLine> lines) => lines
 /// The most routes the Routing Inspector holds; the oldest go first.
 const inspectorCapacity = 2000;
 
-/// The connections as plain text, one per line.
-String connectionsShareText(Iterable<SharedConnection> connections) =>
-    connections
-        .map((c) {
-          final rule = c.rule.value.isEmpty ? '' : ' [${c.rule.value}]';
-          return '${c.at.toUtc().toIso8601String()} ${c.status} ${c.engine} '
-              '${c.network} ${c.host.value}:${c.port} (${c.inbound}) -> '
-              '${c.outbound.value}$rule';
-        })
-        .join('\n');
+/// The routes as plain text, one per line.
+String routesShareText(Iterable<SharedConnection> routes) => routes
+    .map((route) {
+      final rule = route.rule.value.isEmpty ? '' : ' [${route.rule.value}]';
+      return '${route.at.toUtc().toIso8601String()} ${route.status} ${route.engine} '
+          '${route.network} ${route.host.value}:${route.port} (${route.inbound}) -> '
+          '${route.outbound.value}$rule';
+    })
+    .join('\n');
 
 /// A record, or a list of them, as JSON. Anything that is not a [SharedLogLine]
 /// or a [SharedConnection] is refused: Copy JSON has no other way to produce a
