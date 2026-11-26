@@ -189,3 +189,37 @@ it runs the info files K22 needs.
 
 Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM28, AM33) are in
 `screens/A-phone-send-to-tv.jsx`, so the view `#add` also runs `data/link-samples.js` and `cards/K38-device-link.jsx`.
+
+## Settings (flow N without the TV's and the tablet's rows, the view `#settings`)
+
+| File | Holds |
+|---|---|
+| `data/settings-samples.js` | The proxy's port and credentials, Standard's entries and providers, the countries, the servers the preview opens for, the rules of the tables and the text view, the apps and processes, a DNS server and records that do not read, the versions, the phone's rules |
+| `system/settings-shared.jsx` | What the settings cards share: a setting row's text, the lead icon and the chevron, a list of field rows, the columns and stages, the routing rule helpers, and the small pieces of the lists and panels (a section, a chip, a choice row and list, a country's mark) |
+| `cards/K13-settings-page.jsx` | K13, the settings page: the desktop tab strip, the setting rows and card, the phone's section overline |
+| `cards/K14-interface.jsx` | K14, Interface: the segmented control, mode and engine, the selects, language, the balancer strategies, the General tab's rows |
+| `cards/K14-interface-appearance.jsx` | K14: the theme swatches, the scale slider, Mimic to app, the phone's INTERFACE group |
+| `cards/K15-connection.jsx` | K15, Connection: HWID, IPv6 and UDP, the phone's CONNECTION group with the kill switch, the Connection tab |
+| `cards/K15-connection-tls-ping.jsx` | K15: the TLS fingerprint and the ping address, their rows, choices, sheet and drawer |
+| `cards/K15-connection-updates.jsx` | K15: Download updates, the route's choices with the proxy field and the server |
+| `cards/K15-connection-mode.jsx` | K15: the connection mode, the Proxy row and its panel, the Wi-Fi hotspot's switch, turning auth off |
+| `cards/K16-routing.jsx` | K16, Routing: the card's specimens, drawn with the parts below |
+| `cards/K16-routing-outcomes.jsx` | K16: the outbounds, a rule's named outcome and its picker, Catch All, the disclosure row, the Split tunneling link |
+| `cards/K16-routing-standard.jsx` | K16: Standard — the routing mode, the list sections and their rows, the ads preset, the providers' rules, Priority, the toolbar |
+| `cards/K16-routing-add-rule.jsx` | K16: the «Add rule» wizard's steps and footer in the drawer and the sheet, the toasts after an edit |
+| `cards/K16-routing-groups.jsx` | K16: Advanced's ordered groups, a group's header, menu and profile state, Applies to, Delete and New group |
+| `cards/K16-routing-preview.jsx` | K16: what applies to a server, the read-only preview |
+| `cards/K16-routing-rules.jsx` | K16: the rules table and its rows, a rule's types and drawer, the toolbar, the text view, the Rules section |
+| `cards/K17-geo-files.jsx` | K17, Geo files: the row that expands in place, a geodat's states |
+| `cards/K18-split-tunneling.jsx` | K18, Split tunneling: the rule type, an app's row, the running processes and a typed name, the picker's body |
+| `cards/K19-dns.jsx` | K19, DNS: a routing group's DNS section and its panel, Standard's DNS server section |
+| `cards/K20-about.jsx` | K20, About: the versions, Support, Receive from TV, the open-source licences |
+| `cards/K21-phone-routing.jsx` | K21, the phone's Routing screen: the link rows, the CONNECTION page, Advanced with its rule rows, bar and form |
+| `system/settings-pages.jsx` | The settings window and page every frame over Settings stands on — here and in the diagnostics flow — on the desktop and the phone, the frames' samples and the cuts their scrolled pages stand at |
+| `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | NS1–NS15, NP1–NP36 and NM1–NM50 |
+| `flow-N.js` | Flow N's steps and rows of frames (not cut yet; its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
+
+Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's main file. The General tab ends in K30's
+switches and the ping address falls back to the first of diagnostics' check addresses, so the view `#settings` also
+runs `kit-notifications.jsx` and `data/diagnostics-samples.js`. The TV's Settings frames (TV40–TV43, K35) and the tablet's (TB18, TB19)
+draw the settings cards from the TV's and the tablet's files.
