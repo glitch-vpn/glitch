@@ -4,9 +4,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/bottom_bar.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
@@ -17,9 +19,11 @@ import '../support/pump_screen.dart';
 /// K24 as IP3 draws it on the advanced Info tab and IM4 and IM5 on the phone:
 /// an empty list, a row of each outcome (the proxy, direct, block, a named
 /// server, a group, a chain of two and of three, a server that is gone), the
-/// list on Xray-Core with no RULE column, a held stream, a search and an open
-/// connection, the proxy tab (IP6, IM8) and a tab with nothing under it. The
-/// simple shell has no Info screen.
+/// list on Xray-Core with no RULE column, a search and an open connection, the
+/// proxy tab (IP6, IM8) and a tab with nothing under it. The phone also draws
+/// the recording's four states, IM10 to IM13. The dot stands still, as under
+/// reduced motion, so an image does not depend on the frame it was taken at.
+/// The simple shell has no Info screen.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -41,14 +45,21 @@ void main() {
     at: event.at,
   );
 
+  final epoch = DateTime.utc(2026, 11, 26, 12);
+
   for (final shell in shells.entries) {
     for (final variant in goldenVariants.entries) {
+      var now = epoch;
+
       Future<FakeVpnService> pump(
         WidgetTester tester, {
         List<VpnConnEvent> events = const [],
         VpnConnEvent? selected,
+        bool recording = true,
       }) async {
         final vpn = FakeVpnService();
+        now = epoch;
+        reduceMotion(tester);
         await pumpScreen(
           tester,
           framed(
@@ -57,17 +68,18 @@ void main() {
                   onBack: () {},
                   onSelect: (_) {},
                   selected: selected,
+                  bottomInset: GlitchBottomBar.clearance,
                 )
                 : InspectorView(onSelect: (_) {}, selected: selected),
           ),
           mode: shell.value,
           variant: variant.value,
-          overrides: inspectorOverrides(vpn),
+          overrides: [...inspectorOverrides(vpn, clock: () => now)],
           settle: false,
           tickersEnabled: true,
         );
         await pumpFrames(tester);
-        await startInspectorRecording(tester);
+        if (recording) await startInspectorRecording(tester);
         for (final event in events) {
           vpn.emitConnection(event);
         }
@@ -89,7 +101,7 @@ void main() {
 
       final suffix = '${shell.key} ${variant.key}';
 
-      testWidgets('empty $suffix', (tester) async {
+      testWidgets('empty while recording $suffix', (tester) async {
         await pump(tester);
         await expectGolden(tester, 'empty');
       });
@@ -136,6 +148,51 @@ void main() {
         await pumpFrames(tester);
         await expectGolden(tester, 'tab_empty');
       });
+
+      if (shell.value == ShellMode.mobile) {
+        Future<void> countDownTo(WidgetTester tester, Duration left) async {
+          now = epoch.add(InspectorRecording.duration - left);
+          await tester.pump(const Duration(seconds: 1));
+          await pumpFrames(tester);
+        }
+
+        List<VpnConnEvent> routes(int count) => [
+          for (var index = 0; index < count; index++)
+            connectionSamples[index % connectionSamples.length],
+        ];
+
+        // IM10.
+        testWidgets('before the first recording $suffix', (tester) async {
+          await pump(tester, recording: false);
+          await expectGolden(tester, 'idle');
+        });
+
+        // IM11.
+        testWidgets('a recording just started $suffix', (tester) async {
+          await pump(tester, events: connectionSamples.take(4).toList());
+          await countDownTo(tester, const Duration(minutes: 4, seconds: 48));
+          await expectGolden(tester, 'recording');
+        });
+
+        // IM12: 1,284 routes, stopped, the view at the end.
+        testWidgets('a stopped buffer $suffix', (tester) async {
+          await pump(tester, events: routes(1284));
+          await tester.tap(find.text('Stop'));
+          await pumpFrames(tester);
+          await precacheVisibleImages(tester, settle: false);
+          await pumpFrames(tester);
+          await expectGolden(tester, 'stopped');
+        });
+
+        // IM13: back in the app, the list filled by other apps, at its end.
+        testWidgets('back during a recording $suffix', (tester) async {
+          await pump(tester, events: routes(60));
+          await countDownTo(tester, const Duration(minutes: 2, seconds: 31));
+          await precacheVisibleImages(tester, settle: false);
+          await pumpFrames(tester);
+          await expectGolden(tester, 'background');
+        });
+      }
 
       testWidgets('a connection open $suffix', (tester) async {
         await pump(

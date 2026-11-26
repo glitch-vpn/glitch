@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
+import '../../../app/shell/bottom_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -19,10 +20,6 @@ import 'inspector_view.dart';
 import 'logs_view.dart';
 import 'record_details.dart';
 import '../../../core/ui/glitch_focus_group.dart';
-
-/// The room the floating navigation takes at the foot of a phone screen
-/// (F5's 120 container).
-const _phoneNavigationClearance = 120.0;
 
 /// The Info destination (flow I): on the advanced desktop the connection strip
 /// over the Logs and Routing Inspector tabs, on the phone the connection card
@@ -180,7 +177,7 @@ class _PhoneInfoState extends ConsumerState<_PhoneInfo> {
 
   @override
   Widget build(BuildContext context) {
-    final inset = _phoneNavigationClearance * context.tokens.metrics.scale;
+    final inset = GlitchBottomBar.clearance * context.tokens.metrics.scale;
 
     return PopScope(
       canPop: _screen == _PhoneScreen.info,
@@ -233,7 +230,7 @@ class _InfoScreen extends StatelessWidget {
         metrics.spacingMd,
         metrics.spacingMd,
         metrics.spacingMd,
-        _phoneNavigationClearance * metrics.scale,
+        GlitchBottomBar.clearance * metrics.scale,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

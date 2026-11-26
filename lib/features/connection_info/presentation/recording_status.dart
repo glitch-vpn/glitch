@@ -70,7 +70,8 @@ class _RecordingDotState extends State<RecordingDot>
 
   @override
   Widget build(BuildContext context) {
-    final size = RecordingDot.size * context.tokens.metrics.scale;
+    final tokens = context.tokens;
+    final size = RecordingDot.size * tokens.metrics.scale;
     return ExcludeSemantics(
       child: FadeTransition(
         opacity: _opacity,
@@ -79,7 +80,7 @@ class _RecordingDotState extends State<RecordingDot>
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: context.tokens.colors.danger,
+            color: tokens.colors.danger,
           ),
         ),
       ),

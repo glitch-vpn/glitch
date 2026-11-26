@@ -53,6 +53,10 @@ class InspectorState {
 
   int get count => recording.count;
 
+  /// Before the first recording and after Clear: nothing on the screen has
+  /// anything to act on.
+  bool get isIdle => !recording.isRecording && count == 0;
+
   /// Oldest first, as the core reported them.
   List<InspectorRecord> get records => recording.records;
 

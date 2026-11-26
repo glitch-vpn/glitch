@@ -14,9 +14,11 @@ import '../../../core/ui/glitch_segmented.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
 import '../application/inspector_recording.dart';
+import 'following_list.dart';
 import 'info_toolbar.dart';
 import 'inspector_rows.dart';
 import 'record_share.dart';
+import 'recording_status.dart';
 
 /// Clear and Share: the toolbar's on the desktop, the screen header's on
 /// the phone.
@@ -32,6 +34,9 @@ class _StreamActions extends ConsumerWidget {
     final translations = context.t;
     final controller = ref.read(inspectorControllerProvider.notifier);
     final recording = ref.read(inspectorRecordingProvider.notifier);
+    final idle = ref.watch(
+      inspectorControllerProvider.select((state) => state.isIdle),
+    );
 
     // The desktop's icon-btn is 28.
     Widget box(Widget child) => SizedBox.square(
@@ -43,7 +48,9 @@ class _StreamActions extends ConsumerWidget {
       icon: tokens.icons.share,
       semanticLabel: translations.accessibility.share,
       onPressed:
-          () => showRecordShare(context, textFor: controller.textToShare),
+          idle
+              ? null
+              : () => showRecordShare(context, textFor: controller.textToShare),
     );
 
     if (phone) {
@@ -53,7 +60,7 @@ class _StreamActions extends ConsumerWidget {
           GlitchButton.icon(
             icon: tokens.icons.delete,
             semanticLabel: translations.stream.clear,
-            onPressed: recording.clear,
+            onPressed: idle ? null : recording.clear,
           ),
           share,
         ],
@@ -65,7 +72,7 @@ class _StreamActions extends ConsumerWidget {
         GlitchButton.secondary(
           label: translations.stream.clear,
           icon: tokens.icons.delete,
-          onPressed: recording.clear,
+          onPressed: idle ? null : recording.clear,
         ),
         box(share),
       ],
@@ -80,6 +87,8 @@ class _HostSearch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => GlitchSearchField(
     compact: true,
+    enabled:
+        !ref.watch(inspectorControllerProvider.select((state) => state.isIdle)),
     placeholder: context.t.inspector.search,
     onChanged: ref.read(inspectorControllerProvider.notifier).search,
   );
@@ -115,20 +124,28 @@ class InspectorOutcomeTabs extends ConsumerWidget {
           inspectorControllerProvider.select((state) => state.filter),
         ),
         onSelected: ref.read(inspectorControllerProvider.notifier).setFilter,
+        enabled:
+            !ref.watch(
+              inspectorControllerProvider.select((state) => state.isIdle),
+            ),
         itemWidth: _itemWidth,
         height: InfoToolbar.controlHeight,
         fill: fill,
       );
 }
 
-/// What a list with nothing to show says: a tab no record falls under, a list
-/// just cleared, no route yet.
+/// What a list with nothing to show says: one line for an empty buffer (no
+/// route yet, a list just cleared), another for a tab or a search that leaves
+/// no route of a buffer that has some.
 class InspectorNoRoutes extends StatelessWidget {
   const InspectorNoRoutes({
     required this.height,
     required this.inset,
+    required this.bufferIsEmpty,
     super.key,
   });
+
+  final bool bufferIsEmpty;
 
   /// The row height it stands in for, in design pixels, and the side padding
   /// that row gives its text, already resolved.
@@ -145,7 +162,9 @@ class InspectorNoRoutes extends StatelessWidget {
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            context.t.inspector.noRoutes,
+            bufferIsEmpty
+                ? context.t.inspector.nothingRecorded
+                : context.t.inspector.noRoutes,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: tokens.typography.body.copyWith(
@@ -202,6 +221,7 @@ class InspectorTable extends StatelessWidget {
               InspectorNoRoutes(
                 height: InspectorRow.height,
                 inset: metrics.spacingMd,
+                bufferIsEmpty: state.count == 0,
               )
             else
               Expanded(
@@ -284,14 +304,48 @@ class InspectorView extends ConsumerWidget {
   }
 }
 
-/// IM4 and IM5: the phone's own Routing Inspector screen under the ← header,
-/// with the stream actions in the header, and the outcome tabs and the search
-/// as the toolbar's two lines.
+/// K24's recording line, the phone toolbar's first: the status at the left
+/// and the compact button at the right edge, on one centre line.
+class _PhoneRecordingLine extends ConsumerWidget {
+  const _PhoneRecordingLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final recording = ref.watch(inspectorRecordingProvider);
+    final notifier = ref.read(inspectorRecordingProvider.notifier);
+
+    return SizedBox(
+      height: InfoToolbar.controlHeight * metrics.scale,
+      child: Row(
+        spacing: metrics.spacingSm,
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: RecordingStatus(recording: recording),
+            ),
+          ),
+          RecordingButton(
+            recording: recording.isRecording,
+            size: GlitchButtonSize.compact,
+            onPressed: recording.isRecording ? notifier.stop : notifier.start,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// IM10 to IM13: the phone's own Routing Inspector screen under the ← header,
+/// with Clear and Share in the header, and the recording, the outcome tabs and
+/// the search as the toolbar's three lines.
 class PhoneInspectorScreen extends ConsumerWidget {
   const PhoneInspectorScreen({
     required this.onBack,
     required this.onSelect,
     this.selected,
+    this.bottomInset = 0,
     super.key,
   });
 
@@ -299,13 +353,15 @@ class PhoneInspectorScreen extends ConsumerWidget {
   final ValueChanged<VpnConnEvent> onSelect;
   final VpnConnEvent? selected;
 
+  /// Room under the list for the floating navigation.
+  final double bottomInset;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final records = ref.watch(
-      inspectorControllerProvider.select((state) => state.visible),
-    );
+    final state = ref.watch(inspectorControllerProvider);
+    final records = state.visible;
     // A row's own spacingSm puts its text on the toolbar's spacingMd.
     final listInsets = EdgeInsets.fromLTRB(
       metrics.spacing2xs,
@@ -338,6 +394,7 @@ class PhoneInspectorScreen extends ConsumerWidget {
               child: Column(
                 spacing: metrics.spacingSm,
                 children: [
+                  const _PhoneRecordingLine(),
                   const InspectorOutcomeTabs(fill: true),
                   SizedBox(
                     height: InfoToolbar.controlHeight * metrics.scale,
@@ -353,22 +410,21 @@ class PhoneInspectorScreen extends ConsumerWidget {
               child: InspectorNoRoutes(
                 height: PhoneInspectorRow.height,
                 inset: metrics.spacingSm,
+                bufferIsEmpty: state.count == 0,
               ),
             )
           else
             Expanded(
-              child: ListView.builder(
-                padding: listInsets.copyWith(
-                  // The floating navigation's container.
-                  bottom: 120 * metrics.scale,
-                ),
-                itemCount: records.length,
-                itemExtent: PhoneInspectorRow.height * metrics.scale,
-                itemBuilder:
-                    (context, index) => PhoneInspectorRow(
-                      record: records[index],
-                      selected: identical(records[index].event, selected),
-                      onTap: () => onSelect(records[index].event),
+              child: FollowingList<InspectorRecord>(
+                items: records,
+                rowHeight: PhoneInspectorRow.height,
+                padding: listInsets,
+                bottomInset: bottomInset,
+                rowBuilder:
+                    (context, _, record) => PhoneInspectorRow(
+                      record: record,
+                      selected: identical(record.event, selected),
+                      onTap: () => onSelect(record.event),
                     ),
               ),
             ),

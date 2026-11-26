@@ -22,6 +22,7 @@ class GlitchSearchField extends StatefulWidget {
     required this.onChanged,
     this.controller,
     this.compact = false,
+    this.enabled = true,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class GlitchSearchField extends StatefulWidget {
   /// The 32 search of a phone toolbar, where every control of the row has one
   /// height.
   final bool compact;
+
+  /// False draws F2's disabled state, for a search with nothing to search.
+  final bool enabled;
 
   @override
   State<GlitchSearchField> createState() => _GlitchSearchFieldState();
@@ -75,6 +79,7 @@ class _GlitchSearchFieldState extends State<GlitchSearchField> {
   Widget build(BuildContext context) => GlitchField(
     type: GlitchFieldType.search,
     compact: widget.compact,
+    enabled: widget.enabled,
     controller: _controller,
     focusNode: _focusNode,
     placeholder: widget.placeholder,

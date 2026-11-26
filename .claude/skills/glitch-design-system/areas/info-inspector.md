@@ -166,11 +166,26 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-con
   field). A `border` line under the toolbar; the list scrolls under it. Row 48, padding 8 12, radius 12,
   two code-s lines: time `muted-fg` and the level in its colour 8 apart, under them the message `fg` on
   one line with an ellipsis. The component and the whole message are in the details sheet (K25).
-- **K24 inspector:** the Routing Inspector tab or screen switches the core's inspector on
-  (`setConnectionInspector`), leaving switches it off: it cannot be left running in the background,
-  so there is no memory warning. The toolbar is the logs' 48 strip without the level — the level
-  drives logs, not the inspector. In the level's place stand the outcome tabs «All | direct | proxy | reject»
-  (below), then the F2 compact search «Search hosts», pause, Clear, Share (opens K31).
+- **K24 inspector:** the core's inspector records only while a recording runs, one the person started
+  with Start recording (`K24-inspector-recording.rules.md`). A recording lasts 5 minutes by the clock and
+  runs in the background too, whether the screen is open or not; it ends by itself or at Stop, and what it
+  caught stays to read, Share and, on the TV, Send. The Inspector lists routes, not connections. The buffer
+  is the newest 2000 routes; a new recording appends to it, the oldest drop off when it is full, with no
+  warning. Clear empties it and a running recording goes on. Order as in Logs: oldest at the top, the view
+  follows the end and holds still under a scrolled-up person. No pause: Stop ends the recording, the scroll
+  holds the reading. Disconnecting stops nothing.
+  The toolbar is the logs' 48 strip without the level. In the level's place stand the outcome tabs
+  «All | direct | proxy | reject» (below) and the F2 compact search «Search hosts»; Clear and Share stand
+  where Logs' do, with no pause (Share opens K31). The recording status and button take the pause's place:
+  desktop after the search, 12 apart; phone a line of 32 first in the toolbar, status at the left and the F1
+  secondary compact button at the right; TV at the end of the tabs' line.
+  The status is the dot (8, `danger`, breathing 1 to 0.35 over 1.6 s, still under reduced motion), 8, then
+  «4:12 left» with the minutes and seconds in `code-s` `fg` and the word in `body-s` `strong-muted`; once
+  stopped it is the count, `body-s` `muted-fg`, digits grouped by the locale («1,284 routes», «1 route»), and
+  during a recording there is none. The button is Stop while it runs and Start recording otherwise. Before
+  the first recording, and after Clear without one, the status is empty, Start recording stands in its place,
+  and the tabs, the search, Clear and Share are disabled (0.4). Info's Routing Inspector row (phone) carries
+  the dot and the time as a second line while a recording runs; nothing shows outside the app.
 - **K24 outcome tabs** (`OutcomeFilter`, `OUTCOME_FILTERS`, `outcomeOf`): «All | direct | proxy | reject»
   leave in the list the records of one outcome; All by default, not remembered. K14's `Segmented` at 32 — the
   toolbar controls' height — with four tabs of one width, 72, at the start of the strip before the search; on
@@ -188,9 +203,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-con
   chain (the server outcome, K16); under proxy such a record is written as everywhere, by its target's name
   in `fg` with its glyph. The core's own plumbing (dns-out, exitecho) has no outcome: no tab but All shows it,
   and its outbound is `strong-muted`.
-  Empty — no record falls under the tab, the list was cleared or there is no connection yet: the table's head
-  stands and under it one line «No connections» (DRAFT), body `muted-fg` on the rows' text inset (16; on the
-  phone 12, a 48 row), no illustration — as K16's empty list «No rules» and K30's «No notifications» read.
+  Empty — no route falls under the tab or the search: the table's head stands and under it one line «No
+  routes», body `muted-fg` on the rows' text inset (16; on the phone 12, a 48 row), no illustration. An empty
+  buffer (no recording yet, or just cleared) reads «Nothing recorded» the same way — as K16's empty list «No
+  rules» and K30's «No notifications» read.
 - **K24 table:** overline head Time 88, Net 32, Host 152, Source 136, Inbound 64, Outbound 128, Rule the
   rest, at least 120: beside the details column (the table at 780) Host and Source give way to it, down to
   120 each; gap 8. Row 32, padding 0 16, radius 12, code-s on one line with an ellipsis: time and network

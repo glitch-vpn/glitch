@@ -228,10 +228,12 @@ void main() {
       await ProviderScope.containerOf(
         tester.element(find.byType(InspectorView)),
       ).read(inspectorRecordingProvider.notifier).start();
-      expect(find.text('No routes'), findsOneWidget);
+      expect(find.text('Nothing recorded'), findsOneWidget);
+      expect(find.text('No routes'), findsNothing);
 
       vpn.emitConnection(connectionSamples[0]);
       await pumpFrames(tester);
+      expect(find.text('Nothing recorded'), findsNothing);
       expect(find.text('No routes'), findsNothing);
 
       await tester.tap(find.text('reject'));
