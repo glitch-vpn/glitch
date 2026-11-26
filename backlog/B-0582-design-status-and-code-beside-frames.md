@@ -85,3 +85,13 @@ with `tool/design/compare.py`); part 3 — golden tests name the frame they draw
 to PNGs feeds the views, `serve.py` serves the goldens, and a frame with a golden is marked built. Each
 part's index regenerated, the areas check passing.
 Base: oss at the tip when each part starts.
+
+## Part 1 done, 2026-11-26
+
+08ad4cf3 (one status grammar read by the views and the index: `proposal [B-NNNN]`, `approved
+YYYY-MM-DD B-NNNN`, `built <golden>`; a card's in its `.rules.md` head, a frame's in its flow entry;
+chips in the views, a status filter in the side menu, the rule in `docs/map/design.md` *Status*),
+8909f69b (113 marks, each citing the card that records the person's approval or the open review:
+TV1–TV31, TV33, TV20, TV45–TV59, TV69–TV80, the device link's and scanner's frames, IM10–IM14, IP8–IP11;
+K36 and TB1–TB17 as proposals; nothing built). The designer's definition now marks new frames as
+proposals. Parts 2 and 3 wait for the next budget.

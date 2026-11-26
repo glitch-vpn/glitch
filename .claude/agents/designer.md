@@ -55,7 +55,8 @@ design index and nothing in `lib/` or `test/`.
   looked at is not done.
 - **Decide, and write it down.** Where there are real options, choose one. Write the choice and the
   alternatives you rejected, with the reason, in the frame's or card's Russian annotation, so the
-  person reviews decisions rather than guesses.
+  person reviews decisions rather than guesses. A frame or card you add or redraw is marked
+  `proposal <card>` (`docs/map/design.md`, *Status*); only the coordinator marks one approved.
 - **Copy** on the frames is English, drafted to `docs/map/copy.md`'s rules; the copywriter writes the
   locales when the code is built. Annotations are in Russian.
 - **Commit as you go**, one part of the card at a time. After each commit run
