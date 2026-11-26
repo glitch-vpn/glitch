@@ -8,6 +8,7 @@ const SOURCE = './cross-platform/';
 const SIDE_WIDTH = 280;
 const THEME_KEY = 'glitch-design-theme';
 const ZOOM_KEY = 'glitch-design-zoom';
+const STATUS_KEY = 'glitch-design-status';
 const ZOOMS = [
   { id: '0.5', label: '50%' },
   { id: '0.75', label: '75%' },
@@ -16,6 +17,52 @@ const ZOOMS = [
 const RESULTS_LIMIT = 80;
 const KIND_RANK = { card: 0, area: 1, step: 2, row: 3, frame: 4 };
 const KIND_NAME = { card: 'карточка', area: 'раздел', step: 'шаг', row: 'ряд кадров', frame: 'кадр' };
+
+// ── Status ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// A card's or a frame's status, as design/cross-platform/README.md, *Status*, writes it: `proposal [B-NNNN]`,
+// `approved YYYY-MM-DD B-NNNN` or `built <golden>`. tool/design/design_index.py reads the same grammar. A status
+// that does not read is unmarked, as no status is: neither ever reads as approved.
+const STATUS_GRAMMAR = {
+  proposal: /^proposal(?: (B-\d{4}))?$/,
+  approved: /^approved (\d{4}-\d{2}-\d{2}) (B-\d{4})$/,
+  built: /^built (\S.*)$/,
+};
+const STATUS_FILTERS = [
+  { id: 'all', label: 'все' },
+  { id: 'proposal', label: 'предложение' },
+  { id: 'approved', label: 'одобрено' },
+  { id: 'built', label: 'в коде' },
+  { id: 'none', label: 'без статуса' },
+];
+const STATUS_NAME = Object.fromEntries(STATUS_FILTERS.map((filter) => [filter.id, filter.label]));
+
+function parseStatus(text, owner) {
+  if (text == null) return null;
+  const value = String(text).trim();
+  for (const kind of Object.keys(STATUS_GRAMMAR)) {
+    const match = value.match(STATUS_GRAMMAR[kind]);
+    if (!match) continue;
+    if (kind === 'proposal') return { kind, card: match[1] || null, text: value };
+    if (kind === 'approved') return { kind, date: match[1], card: match[2], text: value };
+    return { kind, golden: match[1], text: value };
+  }
+  console.warn(`${owner}: status «${value}» does not read; shown as unmarked`);
+  return null;
+}
+
+// A card's status is the `Status:` line under the title of the .rules.md beside the file that registers it.
+function statusOfRules(text, owner) {
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith('## ')) break;
+    const match = line.match(/^Status: (.*)$/);
+    if (match) return parseStatus(match[1], owner);
+  }
+  return null;
+}
+
+const statusKind = (status) => (status ? status.kind : 'none');
+const statusPasses = (filter, status) => filter === 'all' || statusKind(status) === filter;
 
 // Browser storage holds only this viewer's own choices, the theme and the frames' scale; it may be missing.
 const stored = {
@@ -43,15 +90,34 @@ async function fetchText(path) {
   return response.text();
 }
 
+// The file that registered each card, by id: its rules, and so its status, are in the .rules.md beside it.
+const cardFiles = {};
+const registeredCards = () => Object.keys((window.XP && window.XP.specs) || {});
+
 // Each file runs in a scope of its own and publishes on window what others read, as the full page runs them.
 function runFile(path, source) {
   const code = path.endsWith('.jsx') ? Babel.transform(source, { filename: path, presets: ['react', 'typescript'] }).code : source;
+  const before = new Set(registeredCards());
   new Function('React', 'module', 'exports', 'require', code)(React, { exports: {} }, {}, () => ({}));
+  registeredCards().forEach((id) => before.has(id) || (cardFiles[id] = path));
 }
 
 async function runFiles(paths) {
   const sources = await Promise.all(paths.map((path) => fetchText(SOURCE + path)));
   paths.forEach((path, index) => runFile(path, sources[index]));
+}
+
+// The statuses of the cards a view has run, read from their rules into model.statuses.
+async function readCardStatuses(model, cards) {
+  await Promise.all(cards.map(async (card) => {
+    const file = cardFiles[card.id];
+    if (!file) return;
+    try {
+      model.statuses[card.id] = statusOfRules(await fetchText(SOURCE + file.replace(/\.jsx$/, '.rules.md')), card.id);
+    } catch (error) {
+      model.statuses[card.id] = null;
+    }
+  }));
 }
 
 // What the views read from the full page: its token block, the K-cards' labels and the order its files load in.
@@ -93,6 +159,12 @@ function buildModel(labels) {
     return area;
   });
 
+  // The frames' statuses are their flow entries'; the cards' are added once a view has run its files.
+  const statuses = {};
+  areas.forEach((area) => area.frames.forEach((frame) => {
+    statuses[frame.id] = parseStatus(frame.status, frame.id);
+  }));
+
   const entries = [];
   const byId = {};
   const add = (entry) => {
@@ -111,7 +183,7 @@ function buildModel(labels) {
       byId[id] = byId[id] || { id, title: id, kind: 'section', area };
     });
   }
-  return { areas, entries, byId, areaById: Object.fromEntries(areas.map((area) => [area.id, area])) };
+  return { areas, entries, byId, statuses, areaById: Object.fromEntries(areas.map((area) => [area.id, area])) };
 }
 
 const hrefOf = (entry) => '#' + entry.id;
@@ -164,7 +236,8 @@ function idRuns(ids) {
 }
 
 window.DesignViews = {
-  PAGE, PAGE_URL, SOURCE, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, ZOOMS, RESULTS_LIMIT, KIND_RANK, KIND_NAME, stored,
-  fetchText, runFile, runFiles, readPage, cardNumber, wordsIn, rowPicked, capitalized, shortLabel, buildModel,
-  hrefOf, routeOf, search, idRuns,
+  PAGE, PAGE_URL, SOURCE, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, RESULTS_LIMIT, KIND_RANK, KIND_NAME,
+  STATUS_FILTERS, STATUS_NAME, stored, parseStatus, statusOfRules, statusKind, statusPasses, fetchText, runFile,
+  runFiles, readCardStatuses, readPage, cardNumber, wordsIn, rowPicked, capitalized, shortLabel, buildModel, hrefOf,
+  routeOf, search, idRuns,
 };

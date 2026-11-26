@@ -4,7 +4,8 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 const {
-  SIDE_WIDTH, ZOOMS, RESULTS_LIMIT, KIND_NAME, shortLabel, hrefOf, search, idRuns,
+  SIDE_WIDTH, ZOOMS, RESULTS_LIMIT, KIND_NAME, STATUS_FILTERS, STATUS_NAME, shortLabel, hrefOf, search, idRuns,
+  statusKind, statusPasses,
 } = window.DesignViews;
 
 // ── Small parts ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -23,6 +24,43 @@ function IdChip({ id, label = id, href, title, plate = 'var(--surface2)' }) {
   const [hover, hoverOn] = useHover();
   const look = { ...T.codeS, height: 24, padding: '0 8px', borderRadius: 4, display: 'inline-flex', alignItems: 'center', flexShrink: 0, color: 'var(--fg)', background: href && hover ? 'var(--surface3)' : plate };
   return href ? <a href={href} title={title} style={look} {...hoverOn}>{label}</a> : <span title={title} style={look}>{label}</span>;
+}
+
+// The colour of a status's word on its chip: a proposal in the warning's words, since it binds nothing yet; approved
+// in the success green; built in the info blue.
+const STATUS_TONE = { proposal: 'var(--warning-fg)', approved: 'var(--accent-green-fg)', built: 'var(--accent-blue-fg)' };
+
+function statusTitle(status) {
+  if (status.kind === 'approved') return `Одобрено человеком ${status.date}, записано в ${status.card}`;
+  if (status.kind === 'proposal') return 'Предложение: нарисовано, чтобы человек посмотрел; код по нему не строят' + (status.card ? `, ${status.card}` : '');
+  return `В коде, золотой снимок ${status.golden}`;
+}
+
+// A card's or a frame's status as a chip of the desktop's size, 24: the word in its tone, an approval's date or a
+// proposal's card after it in code-s. A click shows only the ids of that status. An id with no status draws none.
+function StatusChip({ status, setFilter }) {
+  const [hover, hoverOn] = useHover();
+  if (!status) return null;
+  return (
+    <span data-platform="desktop" data-status={status.kind} title={statusTitle(status)} onClick={() => setFilter(status.kind)} {...hoverOn} style={{ display: 'inline-flex', flexShrink: 0, cursor: 'pointer' }}>
+      <Chip label={STATUS_NAME[status.kind]} count={status.date || status.card || undefined} tone={STATUS_TONE[status.kind]} hover={hover} />
+    </span>
+  );
+}
+
+// The status filter: one chip per status with the count of the view's cards and frames that carry it, the chosen
+// one in the picked green.
+function StatusFilter({ counts, filter, setFilter }) {
+  const [hover, setHover] = useState(null);
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '0 12px' }} onMouseLeave={() => setHover(null)}>
+      {STATUS_FILTERS.map((option) => (
+        <span key={option.id} data-status-filter={option.id} onClick={() => setFilter(option.id)} onMouseEnter={() => setHover(option.id)} style={{ display: 'inline-flex', cursor: 'pointer' }}>
+          <Chip label={option.label} count={counts[option.id]} selected={filter === option.id} hover={hover === option.id} />
+        </span>
+      ))}
+    </div>
+  );
 }
 
 // A row of the side menu: the F18 item's height and padding, a list row's fills — surface2 under the pointer, the
@@ -136,7 +174,7 @@ class RenderGuard extends React.Component {
 
 // ── The side menu ──────────────────────────────────────────────────────────────────────────────────────────────
 
-function Side({ model, area, current, theme, setTheme, zoom, setZoom }) {
+function Side({ model, area, current, theme, setTheme, zoom, setZoom, filter, setFilter }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(0);
   const inputRef = useRef(null);
@@ -187,7 +225,7 @@ function Side({ model, area, current, theme, setTheme, zoom, setZoom }) {
         {query ? (
           <SearchResults results={results} picked={picked} area={area} open={open} />
         ) : area ? (
-          <AreaMenu area={area} current={current} />
+          <AreaMenu area={area} current={current} statuses={model.statuses} filter={filter} setFilter={setFilter} />
         ) : (
           <StartMenu model={model} />
         )}
@@ -253,14 +291,25 @@ function StartMenu({ model }) {
   );
 }
 
-function AreaMenu({ area, current }) {
+function AreaMenu({ area, current, statuses, filter, setFilter }) {
+  const ids = [...area.cards.map((card) => card.id), ...area.frames.map((frame) => frame.id)];
+  const counts = { all: ids.length };
+  ids.forEach((id) => {
+    const kind = statusKind(statuses[id]);
+    counts[kind] = (counts[kind] || 0) + 1;
+  });
+  STATUS_FILTERS.forEach((option) => (counts[option.id] = counts[option.id] || 0));
+  const shown = (id) => statusPasses(filter, statuses[id]);
+  const cards = area.cards.filter((card) => shown(card.id));
   return (
     <React.Fragment>
-      <NavGroupTitle>Карточки</NavGroupTitle>
-      {area.cards.map((card) => (
+      <NavGroupTitle>Статус</NavGroupTitle>
+      <StatusFilter counts={counts} filter={filter} setFilter={setFilter} />
+      {cards.length > 0 && <NavGroupTitle>Карточки</NavGroupTitle>}
+      {cards.map((card) => (
         <NavRow key={card.id} href={'#' + card.id} id={card.id} label={shortLabel(card.label)} title={card.label} current={current === card.id} />
       ))}
-      {area.flows.map((flow) => (
+      {filter === 'all' && area.flows.map((flow) => (
         <React.Fragment key={flow.id}>
           <NavGroupTitle>Шаги флоу {flow.id}</NavGroupTitle>
           {area.steps.filter((step) => step.flow === flow).map(({ id, step }) => (
@@ -268,9 +317,10 @@ function AreaMenu({ area, current }) {
           ))}
         </React.Fragment>
       ))}
-      {area.rows.length > 0 && <NavGroupTitle>Кадры</NavGroupTitle>}
+      {area.rows.some((entry) => entry.row.frames.some((frame) => shown(frame.id))) && <NavGroupTitle>Кадры</NavGroupTitle>}
       {area.rows.map((entry) => {
-        const runs = idRuns(entry.row.frames.map((frame) => frame.id));
+        const runs = idRuns(entry.row.frames.filter((frame) => shown(frame.id)).map((frame) => frame.id));
+        if (!runs.length) return null;
         return (
           <NavRow
             key={entry.id}
@@ -287,5 +337,5 @@ function AreaMenu({ area, current }) {
 }
 
 Object.assign(window.DesignViews, {
-  useHover, overline, IdChip, RenderGuard, Side,
+  useHover, overline, IdChip, StatusChip, RenderGuard, Side,
 });

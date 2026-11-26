@@ -3,7 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Writes docs/map/design-index.md from the design files: where each UI-kit card is drawn, where each
-# Cross-platform card, frame, component and flow step is, and which cards and frames use each component.
+# Cross-platform card, frame, component and flow step is, each card's and frame's status, and which cards and
+# frames use each component.
 # Deterministic: a second run changes nothing. Reads the flows' frames through headless Chrome, since
 # the flow files build them.
 #   python -I tool/design/design_index.py
@@ -43,6 +44,13 @@ CARD_ID = re.compile(r'K\d+')
 UIKIT_CARD = re.compile(r'^UIKIT\.cards\.(F\d+) =')
 GENERATED = re.compile(re.escape(jsx.GENERATED_BY) + r'(\w+\.py)')
 RULES_FROM = re.compile(r"rulesFrom\('([^']+)'\)")
+# A card's or a frame's status (design/cross-platform/README.md, *Status*); views/model.js reads the same grammar.
+STATUS_GRAMMAR = {
+    'proposal': re.compile(r'^proposal(?: (B-\d{4}))?$'),
+    'approved': re.compile(r'^approved (\d{4}-\d{2}-\d{2}) (B-\d{4})$'),
+    'built': re.compile(r'^built (\S.*)$'),
+}
+RULES_STATUS = re.compile(r'^Status: (.*)$')
 
 
 def relative(path):
@@ -65,6 +73,31 @@ def design_files():
 def rules_files(card):
     """The Markdown files a card reads its rules from (`rulesFrom('cards/…rules.md')`)."""
     return ['design/cross-platform/' + name for name in RULES_FROM.findall(card['body'])]
+
+
+def status_text(value, owner):
+    """A status as the index writes it, or 'unmarked'; a status that does not read stops the run, since the views
+    would show it as unmarked and the writer meant something."""
+    if value is None:
+        return 'unmarked'
+    value = value.strip()
+    if not any(grammar.match(value) for grammar in STATUS_GRAMMAR.values()):
+        raise SystemExit('%s: status «%s» does not read as proposal [B-NNNN], approved YYYY-MM-DD B-NNNN or built '
+                         '<golden>' % (owner, value))
+    return value
+
+
+def card_status(card):
+    """The `Status:` line under the title of the .rules.md beside the file that registers the card."""
+    rules = os.path.splitext(card['file'])[0] + '.rules.md'
+    if os.path.exists(rules):
+        for line in read(rules).split('\n'):
+            if line.startswith('## '):
+                break
+            match = RULES_STATUS.match(line)
+            if match:
+                return status_text(match.group(1), card['name'])
+    return status_text(None, card['name'])
 
 
 def flow_files():
@@ -232,6 +265,7 @@ def main():
 
     frame_order = []
     frame_place = {}
+    frame_status = {}
     for flow_id in flow_ids():
         flow = flows.get(flow_id)
         if not flow:
@@ -240,6 +274,7 @@ def main():
             for frame in row['frames']:
                 frame_order.append(frame['id'])
                 frame_place[frame['id']] = '%s %s · %s · %s' % (flow_id, flow['name'], row['name'], frame['label'])
+                frame_status[frame['id']] = status_text(frame.get('status'), frame['id'])
     frame_rank = {frame_id: rank for rank, frame_id in enumerate(frame_order)}
 
     def frame_sort(frame_id):
@@ -310,7 +345,9 @@ def main():
         'Generated from `design/ui-kit/`, `design/cross-platform/` and their pages, «UI-kit - Design System.dc.html»',
         'and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`; run it again after any change',
         'to a design file. Line numbers are 1-based. A component\'s users are the cards and frames that reach it,',
-        'directly or through other components.',
+        'directly or through other components. Each card and frame ends in its status: `proposal`, `approved` with the',
+        'person\'s date and the card that records it, `built` with its golden, or `unmarked`; only approved and built bind',
+        'the code (`docs/map/design.md`, *Status*).',
         '',
         '## UI-kit cards',
         '',
@@ -327,17 +364,19 @@ def main():
                    key=lambda card: card_number(card['name']))
     for card in cards:
         rules = ''.join('; rules `%s`' % name for name in rules_files(card))
-        out.append('- **%s** %s — %s%s' % (card['name'], place(card), labels.get(card['name'], 'not in the page\'s kit list'), rules))
+        out.append('- **%s** %s — %s%s; %s' % (card['name'], place(card), labels.get(card['name'], 'not in the page\'s kit list'),
+                                               rules, card_status(card)))
     out += ['', '## Frames', '']
     screens = sorted((definition for definition in definitions if definition['kind'] == 'screen'),
                      key=lambda screen: frame_sort(screen['name']))
     drawn = set()
     for screen in screens:
         drawn.add(screen['name'])
-        out.append('- **%s** %s — %s' % (screen['name'], place(screen), frame_place.get(screen['name'], 'not on the page')))
+        status = ('; ' + frame_status[screen['name']]) if screen['name'] in frame_status else ''
+        out.append('- **%s** %s — %s%s' % (screen['name'], place(screen), frame_place.get(screen['name'], 'not on the page'), status))
     for frame_id in frame_order:
         if frame_id not in drawn:
-            out.append('- **%s** — %s; no `XP.screens` entry draws it' % (frame_id, frame_place[frame_id]))
+            out.append('- **%s** — %s; no `XP.screens` entry draws it; %s' % (frame_id, frame_place[frame_id], frame_status[frame_id]))
     out += ['', '## Components', '']
     for path in design_files():
         functions = [definition for definition in definitions if definition['file'] == path and definition['kind'] == 'function']

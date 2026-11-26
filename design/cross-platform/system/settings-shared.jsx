@@ -231,8 +231,8 @@ function Sections({ children, style }) {
 // A chip: the compact control's height — 32 on the phone, 24 on the desktop (--control-compact) — padding
 // 0 12 (desktop 0 8), radius 8, the border ring, the label in label-s (the F1 compact secondary's look).
 // `count` follows in code-s. Selected is the picked green; `tone` colours the label (the action bar's
-// outbounds, Delete).
-function Chip({ label, count, selected = false, tone }) {
+// outbounds, Delete); `hover` lifts an unselected ring to fg, as a field's ring under the pointer.
+function Chip({ label, count, selected = false, tone, hover = false }) {
   const color = selected ? PICKED.text : tone || 'var(--fg)';
   return (
     <span
@@ -249,7 +249,7 @@ function Chip({ label, count, selected = false, tone }) {
         gap: 8,
         flexShrink: 0,
         background: selected ? PICKED.fill : 'transparent',
-        boxShadow: ring(selected ? PICKED.ring : 'var(--border)'),
+        boxShadow: ring(selected ? PICKED.ring : hover ? 'var(--fg)' : 'var(--border)'),
         color,
       }}
     >

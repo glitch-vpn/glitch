@@ -9,8 +9,9 @@
 
 const { useState, useEffect, useRef } = React;
 const {
-  PAGE_URL, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, ZOOMS, stored, fetchText, runFile, runFiles, readPage, buildModel,
-  hrefOf, routeOf, idRuns, useHover, overline, IdChip, RenderGuard, Side,
+  PAGE_URL, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, STATUS_FILTERS, stored, fetchText, runFile, runFiles,
+  readCardStatuses, readPage, buildModel, hrefOf, routeOf, idRuns, statusPasses, useHover, overline, IdChip, StatusChip,
+  RenderGuard, Side,
 } = window.DesignViews;
 
 // ── The start view ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -97,11 +98,12 @@ function Section({ id, title, line, meta, children }) {
   );
 }
 
-// A card's or frame's id and title over it, as on the full page.
-function ItemTitle({ id, label, width }) {
+// A card's or frame's id, its status and its title, as on the full page.
+function ItemTitle({ id, label, width, status, setFilter }) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, maxWidth: width }}>
       <IdChip id={id} href={'#' + id} title={'Ссылка на ' + id} plate="var(--surface3)" />
+      <StatusChip status={status} setFilter={setFilter} />
       <span style={{ ...T.bodyS, color: 'var(--strong-muted)', paddingTop: 4 }}>{label}</span>
     </div>
   );
@@ -111,7 +113,7 @@ const TARGET_RING = { outline: '2px solid var(--focus)', outlineOffset: 4 };
 
 // A card's height is rounded up to a whole pixel: its rules wrap to a fractional height, and every card and frame
 // below it would otherwise stand between pixels and draw its edges unlike the full page.
-function Card({ card, theme, zoom, target }) {
+function Card({ card, theme, zoom, target, status, setFilter }) {
   const body = useRef(null);
   const [height, setHeight] = useState(null);
   useEffect(() => {
@@ -122,7 +124,7 @@ function Card({ card, theme, zoom, target }) {
   return (
     <div id={card.id} style={{ height: height || undefined, maxWidth: '100%' }}>
       <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
-        <ItemTitle id={card.id} label={card.label} width={960} />
+        <ItemTitle id={card.id} label={card.label} width={960} status={status} setFilter={setFilter} />
         <div style={{ maxWidth: '100%', overflowX: 'auto', padding: 6, margin: -6 }}>
           <div style={{ zoom: +zoom, borderRadius: 10, boxShadow: '0 0 0 1px var(--border)', background: 'var(--surface)', padding: '22px 24px', ...(target ? TARGET_RING : null) }}>
             <RenderGuard id={card.id}>
@@ -137,7 +139,7 @@ function Card({ card, theme, zoom, target }) {
 
 // A frame draws once it nears the screen and stays drawn: its box keeps its size, so nothing below it moves. Its id
 // and title stand under it, so the frames of one line of a row stand level whatever the length of their titles.
-function Frame({ frame, row, theme, zoom, target }) {
+function Frame({ frame, row, theme, zoom, target, status, setFilter }) {
   const holder = useRef(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -161,12 +163,17 @@ function Frame({ frame, row, theme, zoom, target }) {
           )}
         </div>
       </div>
-      <ItemTitle id={frame.id} label={frame.label} width={width * scale} />
+      <ItemTitle id={frame.id} label={frame.label} width={width * scale} status={status} setFilter={setFilter} />
     </div>
   );
 }
 
-function AreaView({ area, theme, zoom, target }) {
+// The status filter keeps the cards and frames of one status, and the rows that hold one; the flows' steps carry no
+// status, so they stand only when nothing is filtered.
+function AreaView({ area, theme, zoom, target, statuses, filter, setFilter }) {
+  const shown = (id) => statusPasses(filter, statuses[id]);
+  const cards = area.cards.filter((card) => shown(card.id));
+  const rows = area.rows.map((entry) => ({ entry, frames: entry.row.frames.filter((frame) => shown(frame.id)) })).filter(({ frames }) => frames.length);
   const runs = idRuns([...area.cards.map((card) => card.id), ...area.frames.map((frame) => frame.id)]);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 64 }}>
@@ -180,14 +187,19 @@ function AreaView({ area, theme, zoom, target }) {
           ))}
         </div>
       </header>
-      <Section id={`${area.id}-cards`} title="Карточки" line={area.view.cardsLine}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
-          {area.cards.map((card) => (
-            <Card key={card.id} card={card} theme={theme} zoom={zoom} target={target === card.id} />
-          ))}
-        </div>
-      </Section>
-      {area.flows.map((flow) => (
+      {cards.length > 0 && (
+        <Section id={`${area.id}-cards`} title="Карточки" line={area.view.cardsLine}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+            {cards.map((card) => (
+              <Card key={card.id} card={card} theme={theme} zoom={zoom} target={target === card.id} status={statuses[card.id]} setFilter={setFilter} />
+            ))}
+          </div>
+        </Section>
+      )}
+      {!cards.length && !rows.length && (
+        <p style={{ ...T.body, color: 'var(--muted-fg)', margin: 0 }}>В разделе нет карточек и кадров с этим статусом.</p>
+      )}
+      {filter === 'all' && area.flows.map((flow) => (
         <Section key={flow.id} id={`${area.id}-steps-${flow.id}`} title={`Шаги флоу ${flow.id}, ${flow.name}`} line={area.view.stepsLine}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px 24px', maxWidth: 1400 }}>
             {area.steps.filter((step) => step.flow === flow).map(({ id, step }) => (
@@ -202,7 +214,7 @@ function AreaView({ area, theme, zoom, target }) {
           </div>
         </Section>
       ))}
-      {area.rows.map((entry) => (
+      {rows.map(({ entry, frames }) => (
         <Section
           key={entry.id}
           id={entry.id}
@@ -216,8 +228,8 @@ function AreaView({ area, theme, zoom, target }) {
           }
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 24px', alignItems: 'flex-start' }}>
-            {entry.row.frames.map((frame) => (
-              <Frame key={frame.id} frame={frame} row={entry.row} theme={theme} zoom={zoom} target={target === frame.id} />
+            {frames.map((frame) => (
+              <Frame key={frame.id} frame={frame} row={entry.row} theme={theme} zoom={zoom} target={target === frame.id} status={statuses[frame.id]} setFilter={setFilter} />
             ))}
           </div>
         </Section>
@@ -258,9 +270,22 @@ function useCurrent(area) {
   return current;
 }
 
+// Whether an address's target stands in the view under a filter: a card or frame of that status, a row holding one,
+// the cards' heading while a card does; the steps only unfiltered.
+function shownUnder(filter, id, model) {
+  const entry = id && model.byId[id];
+  if (!entry || filter === 'all') return true;
+  const passes = (itemId) => statusPasses(filter, model.statuses[itemId]);
+  if (entry.kind === 'card' || entry.kind === 'frame') return passes(id);
+  if (entry.kind === 'row') return entry.area.rows.some((row) => row.id === id && row.row.frames.some((frame) => passes(frame.id)));
+  if (id === `${entry.area.id}-cards`) return entry.area.cards.some((card) => passes(card.id));
+  return false;
+}
+
 function App({ model, start }) {
   const [theme, setThemeState] = useState(start.theme);
   const [zoom, setZoomState] = useState(start.zoom);
+  const [filter, setFilterState] = useState(shownUnder(start.filter, start.route.target, model) ? start.filter : 'all');
   const [target, setTarget] = useState(start.route.target);
   const area = start.route.area;
   const current = useCurrent(area);
@@ -272,6 +297,12 @@ function App({ model, start }) {
     stored.set(ZOOM_KEY, next);
     setZoomState(next);
   };
+  const setFilter = (next) => {
+    stored.set(STATUS_KEY, next);
+    setFilterState(next);
+  };
+  const filterNow = useRef(filter);
+  filterNow.current = filter;
 
   useEffect(() => {
     const onHash = () => {
@@ -280,6 +311,8 @@ function App({ model, start }) {
         location.reload();
         return;
       }
+      // An address names what the reader wants to see: a filter that hides it gives way.
+      if (!shownUnder(filterNow.current, route.target, model)) setFilter('all');
       setTarget(route.target);
       scrollToTarget(route.target);
     };
@@ -298,9 +331,9 @@ function App({ model, start }) {
 
   return (
     <div data-theme={theme} style={{ height: '100vh', background: 'var(--surface2)', color: 'var(--fg)', fontFamily: FONT.fira }}>
-      <Side model={model} area={area} current={current} theme={theme} setTheme={setTheme} zoom={zoom} setZoom={setZoom} />
+      <Side model={model} area={area} current={current} theme={theme} setTheme={setTheme} zoom={zoom} setZoom={setZoom} filter={filter} setFilter={setFilter} />
       <main id="view" style={{ marginLeft: SIDE_WIDTH, height: '100vh', boxSizing: 'border-box', overflow: 'auto', padding: '40px 40px 120px' }}>
-        {area ? <AreaView area={area} theme={theme} zoom={zoom} target={target} /> : <StartView model={model} />}
+        {area ? <AreaView area={area} theme={theme} zoom={zoom} target={target} statuses={model.statuses} filter={filter} setFilter={setFilter} /> : <StartView model={model} />}
       </main>
     </div>
   );
@@ -349,12 +382,14 @@ async function boot() {
     const route = routeOf(location.hash, model);
     const wanted = [...window.DESIGN_VIEW_BASE, ...(route.area ? route.area.view.files : [])];
     await runFiles(inOrder(wanted).filter((path) => !flowsFirst.includes(path)));
+    if (route.area) await readCardStatuses(model, route.area.cards);
     await Promise.all(['400 16px Tektur', '500 16px Tektur', '400 16px "Fira Sans"', '500 16px "Fira Sans"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '16px "Glitch Icons"'].map((font) => document.fonts.load(font)));
     const query = new URLSearchParams(location.search);
     const theme = query.get('theme') || stored.get(THEME_KEY) || 'dark';
     const zoom = query.get('zoom') || stored.get(ZOOM_KEY) || '1';
+    const filter = query.get('status') || stored.get(STATUS_KEY) || 'all';
     followPause();
-    ReactDOM.createRoot(root).render(<App model={model} start={{ route, theme, zoom: ZOOMS.some((item) => item.id === zoom) ? zoom : '1' }} />);
+    ReactDOM.createRoot(root).render(<App model={model} start={{ route, theme, zoom: ZOOMS.some((item) => item.id === zoom) ? zoom : '1', filter: STATUS_FILTERS.some((item) => item.id === filter) ? filter : 'all' }} />);
     document.body.setAttribute('data-ready', '1');
   } catch (error) {
     root.textContent = String((error && error.stack) || error);

@@ -32,8 +32,8 @@ what it holds and its cards and frames by id, and opens one area at a time as a 
   the K-cards' labels from this page, so nothing is written twice.
 - **The view's files**: `views/model.js` (the areas read with the flows, the addresses, the search, the loading),
   `views/menu.jsx` (the side menu, built from the kit's replicas: the F2 search, F18 item heights, the list row's fills,
-  F1 secondary, the K14 swatches and segmented control) and `views/viewer.jsx` (the start view, an area's view, the
-  page). They never draw a card or a frame themselves: those come from `XpSpec` and `XpScreen`, as on this page.
+  F1 secondary, the K14 swatches and segmented control, and the status's chips) and `views/viewer.jsx` (the start
+  view, an area's view, the page). They never draw a card or a frame themselves: those come from `XpSpec` and `XpScreen`, as on this page.
 
 A new area gets its view in the same change: add `view` to its entry in `views/areas.js` — `cardsLine`, `stepsLine` and `files`, the
 files its cards and frames read in this page's order — then open it, scroll through every frame and check that none
@@ -104,6 +104,34 @@ which takes:
 ```
 
 The rules are in Russian, as all the page's annotations; the product copy in the frames is English.
+
+## Status
+
+Every card and frame can carry one status, which says whether it binds the code (`docs/map/design.md`, *Status*):
+
+| Status | Written | Means |
+|---|---|---|
+| `proposal B-0477` | `proposal`, then the card that asks for the review, if one does | Drawn for the person to look at; no code is built from it |
+| `approved 2026-11-25 B-0577` | `approved`, the person's date, the card that records the answer | The person approved it; the code is held to it |
+| `built test/golden/goldens/…png` | `built`, then its golden | In the code, with the golden that shows it |
+
+- **A card's status** is a line under the title of the `.rules.md` beside the file that registers it
+  (`cards/K36-tablet.rules.md` for `cards/K36-tablet.jsx`): `Status: proposal B-0477`. `rulesFrom()` reads only
+  the `## ` columns, so the line does not show among the rules.
+- **A frame's status** is `status` in its entry in its flow: `{ id: 'DS6', label: '…', status: 'approved
+  2026-11-18 B-0473' }`. A flow file that builds its entries with a helper keeps a `status` map by frame id beside
+  its labels, and the helper puts each frame's into its entry (`flows/flow-T-inspector.js`).
+- **No status is unmarked**, and so is a status that does not read: neither is ever read as approved. Nothing is
+  marked approved that the person did not approve on a card.
+- **Where it shows.** Each card and frame of a view carries a chip with its status beside its id: `предложение`,
+  `одобрено` with the date, `в коде`; a click on it shows only that status. Unmarked draws nothing: most ids are
+  unmarked, and a mark on each would be noise, while approval always draws its chip, so a missing chip never reads
+  as approved. The side menu's «Статус» filters the view — все, предложение, одобрено, в коде, без статуса — with
+  the count of each; a filtered view hides the flows' steps, which carry no status, and an address to an id the
+  filter hides clears it. The index (`docs/map/design-index.md`) ends each card's and frame's line in its status, or
+  `unmarked`, and stops on a status that does not read.
+- The grammar is read in two places, `views/model.js` (`STATUS_GRAMMAR`) and `tool/design/design_index.py`
+  (`STATUS_GRAMMAR`): a change goes into both.
 
 ## The UI-kit's replicas
 

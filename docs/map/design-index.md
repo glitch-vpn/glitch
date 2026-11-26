@@ -7,7 +7,9 @@ tool/design/design_index.py; never edited by hand. -->
 Generated from `design/ui-kit/`, `design/cross-platform/` and their pages, «UI-kit - Design System.dc.html»
 and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`; run it again after any change
 to a design file. Line numbers are 1-based. A component's users are the cards and frames that reach it,
-directly or through other components.
+directly or through other components. Each card and frame ends in its status: `proposal`, `approved` with the
+person's date and the card that records it, `built` with its golden, or `unmarked`; only approved and built bind
+the code (`docs/map/design.md`, *Status*).
 
 ## UI-kit cards
 
@@ -37,446 +39,446 @@ and run `apply.py`, never the card's file.
 
 ## Cards
 
-- **K1** `design/cross-platform/cards/K1-window-header.jsx:204` — Окно и шапка — win-header simple / advanced / под диалогом, шапка мобильного; rules `design/cross-platform/cards/K1-window-header.rules.md`
-- **K2** `design/cross-platform/cards/K2-rail.jsx:122` — Rail — 56 в advanced и simple, quick-theme-toggler; rules `design/cross-platform/cards/K2-rail.rules.md`
-- **K3** `design/cross-platform/cards/K3-empty-state.jsx:23` — Пустое состояние — No servers; rules `design/cross-platform/cards/K3-empty-state.rules.md`
-- **K4** `design/cross-platform/cards/K4-status-bar.jsx:210` — bottom-status-bar — статус подписки и футер advanced; rules `design/cross-platform/cards/K4-status-bar.rules.md`
-- **K5** `design/cross-platform/cards/K5-advanced-table.jsx:144` — Advanced — шапка таблицы серверов и детали подключения; rules `design/cross-platform/cards/K5-advanced-table.rules.md`
-- **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — список форматов; rules `design/cross-platform/cards/K6-supported-formats.rules.md`
-- **K7** `design/cross-platform/cards/K7-add-stepper.jsx:188` — add-config-stepper — 7 шагов добавления; rules `design/cross-platform/cards/K7-add-stepper.rules.md`
-- **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:57` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`
-- **K9** `design/cross-platform/cards/K9-mascot-status.jsx:83` — Статус под маскотом — desktop simple и mobile, четыре состояния; rules `design/cross-platform/cards/K9-mascot-status.rules.md`
-- **K10** `design/cross-platform/cards/K10-provider-choice.jsx:140` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка; rules `design/cross-platform/cards/K10-provider-choice.rules.md`
-- **K11** `design/cross-platform/cards/K11-server-choice.jsx:189` — Выбор сервера — choose-server: сводка подписки, серверы; rules `design/cross-platform/cards/K11-server-choice.rules.md`
-- **K12** `design/cross-platform/cards/K12-servers-table.jsx:215` — Таблица серверов advanced — строки, группы, чип Automatic; rules `design/cross-platform/cards/K12-servers-table.rules.md`
-- **K13** `design/cross-platform/cards/K13-settings-page.jsx:74` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19); rules `design/cross-platform/cards/K13-settings-page.rules.md`
-- **K14** `design/cross-platform/cards/K14-interface.jsx:290` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app; rules `design/cross-platform/cards/K14-interface.rules.md`
-- **K15** `design/cross-platform/cards/K15-connection.jsx:94` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi; rules `design/cross-platform/cards/K15-connection.rules.md`
-- **K16** `design/cross-platform/cards/K16-routing.jsx:5` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, Add rule, дровер Add rule и Edit rule, текст; исход — сервер, группа, цепочка, выбор Route to; rules `design/cross-platform/cards/K16-routing.rules.md`
-- **K17** `design/cross-platform/cards/K17-geo-files.jsx:112` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; строка Geo files со значением и тело её панели; rules `design/cross-platform/cards/K17-geo-files.rules.md`
-- **K18** `design/cross-platform/cards/K18-split-tunneling.jsx:162` — Раздельное туннелирование — тип правила, строка приложения, на Windows запущенные процессы, набранное имя и файл, дровер и шторка; rules `design/cross-platform/cards/K18-split-tunneling.rules.md`
-- **K19** `design/cross-platform/cards/K19-dns.jsx:217` — DNS — строка группы маршрутизации со значением и её панель: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing; rules `design/cross-platform/cards/K19-dns.rules.md`
-- **K20** `design/cross-platform/cards/K20-about.jsx:281` — О приложении — версии, копирование и вход в диагностику Support, открытые лицензии; rules `design/cross-platform/cards/K20-about.rules.md`
-- **K21** `design/cross-platform/cards/K21-phone-routing.jsx:239` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер; rules `design/cross-platform/cards/K21-phone-routing.rules.md`
-- **K22** `design/cross-platform/cards/K22-connection-info.jsx:203` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус; rules `design/cross-platform/cards/K22-connection-info.rules.md`
-- **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии; rules `design/cross-platform/cards/K23-logs.rules.md`
-- **K24** `design/cross-platform/cards/K24-inspector.jsx:220` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица маршрутов, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`
-- **K25** `design/cross-platform/cards/K25-record-details.jsx:104` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование; rules `design/cross-platform/cards/K25-record-details.rules.md`
-- **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`
-- **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`
-- **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`
-- **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»; rules `design/cross-platform/cards/K29-share-server.rules.md`
-- **K30** `design/cross-platform/cards/K30-notifications.jsx:66` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках; rules `design/cross-platform/cards/K30-notifications.rules.md`
-- **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
-- **K32** `design/cross-platform/cards/K32-tv-shell.jsx:164` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
-- **K33** `design/cross-platform/cards/K33-tv-home.jsx:96` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`
-- **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`
-- **K35** `design/cross-platform/cards/K35-tv-settings.jsx:364` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`
-- **K36** `design/cross-platform/cards/K36-tablet.jsx:47` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет; rules `design/cross-platform/cards/K36-tablet.rules.md`
-- **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`
-- **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`
+- **K1** `design/cross-platform/cards/K1-window-header.jsx:204` — Окно и шапка — win-header simple / advanced / под диалогом, шапка мобильного; rules `design/cross-platform/cards/K1-window-header.rules.md`; unmarked
+- **K2** `design/cross-platform/cards/K2-rail.jsx:122` — Rail — 56 в advanced и simple, quick-theme-toggler; rules `design/cross-platform/cards/K2-rail.rules.md`; unmarked
+- **K3** `design/cross-platform/cards/K3-empty-state.jsx:23` — Пустое состояние — No servers; rules `design/cross-platform/cards/K3-empty-state.rules.md`; unmarked
+- **K4** `design/cross-platform/cards/K4-status-bar.jsx:210` — bottom-status-bar — статус подписки и футер advanced; rules `design/cross-platform/cards/K4-status-bar.rules.md`; unmarked
+- **K5** `design/cross-platform/cards/K5-advanced-table.jsx:144` — Advanced — шапка таблицы серверов и детали подключения; rules `design/cross-platform/cards/K5-advanced-table.rules.md`; unmarked
+- **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — список форматов; rules `design/cross-platform/cards/K6-supported-formats.rules.md`; unmarked
+- **K7** `design/cross-platform/cards/K7-add-stepper.jsx:188` — add-config-stepper — 7 шагов добавления; rules `design/cross-platform/cards/K7-add-stepper.rules.md`; unmarked
+- **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:57` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`; unmarked
+- **K9** `design/cross-platform/cards/K9-mascot-status.jsx:83` — Статус под маскотом — desktop simple и mobile, четыре состояния; rules `design/cross-platform/cards/K9-mascot-status.rules.md`; unmarked
+- **K10** `design/cross-platform/cards/K10-provider-choice.jsx:140` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка; rules `design/cross-platform/cards/K10-provider-choice.rules.md`; unmarked
+- **K11** `design/cross-platform/cards/K11-server-choice.jsx:189` — Выбор сервера — choose-server: сводка подписки, серверы; rules `design/cross-platform/cards/K11-server-choice.rules.md`; unmarked
+- **K12** `design/cross-platform/cards/K12-servers-table.jsx:215` — Таблица серверов advanced — строки, группы, чип Automatic; rules `design/cross-platform/cards/K12-servers-table.rules.md`; unmarked
+- **K13** `design/cross-platform/cards/K13-settings-page.jsx:74` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19); rules `design/cross-platform/cards/K13-settings-page.rules.md`; unmarked
+- **K14** `design/cross-platform/cards/K14-interface.jsx:290` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app; rules `design/cross-platform/cards/K14-interface.rules.md`; unmarked
+- **K15** `design/cross-platform/cards/K15-connection.jsx:94` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi; rules `design/cross-platform/cards/K15-connection.rules.md`; unmarked
+- **K16** `design/cross-platform/cards/K16-routing.jsx:5` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, Add rule, дровер Add rule и Edit rule, текст; исход — сервер, группа, цепочка, выбор Route to; rules `design/cross-platform/cards/K16-routing.rules.md`; unmarked
+- **K17** `design/cross-platform/cards/K17-geo-files.jsx:112` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; строка Geo files со значением и тело её панели; rules `design/cross-platform/cards/K17-geo-files.rules.md`; unmarked
+- **K18** `design/cross-platform/cards/K18-split-tunneling.jsx:162` — Раздельное туннелирование — тип правила, строка приложения, на Windows запущенные процессы, набранное имя и файл, дровер и шторка; rules `design/cross-platform/cards/K18-split-tunneling.rules.md`; unmarked
+- **K19** `design/cross-platform/cards/K19-dns.jsx:217` — DNS — строка группы маршрутизации со значением и её панель: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing; rules `design/cross-platform/cards/K19-dns.rules.md`; unmarked
+- **K20** `design/cross-platform/cards/K20-about.jsx:281` — О приложении — версии, копирование и вход в диагностику Support, открытые лицензии; rules `design/cross-platform/cards/K20-about.rules.md`; unmarked
+- **K21** `design/cross-platform/cards/K21-phone-routing.jsx:239` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер; rules `design/cross-platform/cards/K21-phone-routing.rules.md`; unmarked
+- **K22** `design/cross-platform/cards/K22-connection-info.jsx:203` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус; rules `design/cross-platform/cards/K22-connection-info.rules.md`; unmarked
+- **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии; rules `design/cross-platform/cards/K23-logs.rules.md`; unmarked
+- **K24** `design/cross-platform/cards/K24-inspector.jsx:220` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица маршрутов, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
+- **K25** `design/cross-platform/cards/K25-record-details.jsx:104` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование; rules `design/cross-platform/cards/K25-record-details.rules.md`; unmarked
+- **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`; unmarked
+- **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`; unmarked
+- **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`; unmarked
+- **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»; rules `design/cross-platform/cards/K29-share-server.rules.md`; unmarked
+- **K30** `design/cross-platform/cards/K30-notifications.jsx:66` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках; rules `design/cross-platform/cards/K30-notifications.rules.md`; unmarked
+- **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`; unmarked
+- **K32** `design/cross-platform/cards/K32-tv-shell.jsx:164` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`; unmarked
+- **K33** `design/cross-platform/cards/K33-tv-home.jsx:96` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`; unmarked
+- **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`; unmarked
+- **K35** `design/cross-platform/cards/K35-tv-settings.jsx:364` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`; unmarked
+- **K36** `design/cross-platform/cards/K36-tablet.jsx:47` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет; rules `design/cross-platform/cards/K36-tablet.rules.md`; unmarked
+- **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
+- **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 
 ## Frames
 
-- **AS0** `design/cross-platform/screens/A-desktop-add.jsx:23` — A Добавление конфига · Desktop · simple · Нет серверов
-- **AS1** `design/cross-platform/screens/A-desktop-add.jsx:24` — A Добавление конфига · Desktop · simple · Шаг 1 · пустое поле
-- **AS2** `design/cross-platform/screens/A-desktop-add.jsx:25` — A Добавление конфига · Desktop · simple · Шаг 2.1 · вставлен конфиг
-- **AS3** `design/cross-platform/screens/A-desktop-add.jsx:26` — A Добавление конфига · Desktop · simple · Шаг 2.2 · вставлена подписка
-- **AS4** `design/cross-platform/screens/A-desktop-add.jsx:27` — A Добавление конфига · Desktop · simple · Шаг 2.3 · предупреждение
-- **AS5** `design/cross-platform/screens/A-desktop-add.jsx:28` — A Добавление конфига · Desktop · simple · Шаг 3 · загрузка
-- **AS13** `design/cross-platform/screens/A-desktop-add.jsx:31` — A Добавление конфига · Desktop · simple · Шаг 3.1 · загрузка не удалась
-- **AS16** `design/cross-platform/screens/A-desktop-add.jsx:32` — A Добавление конфига · Desktop · simple · Шаг 3.1 → закрыть · диалог
-- **AS6** `design/cross-platform/screens/A-desktop-add.jsx:29` — A Добавление конфига · Desktop · simple · Шаг 4 · подписка добавлена
-- **AS7** `design/cross-platform/screens/A-desktop-add.jsx:30` — A Добавление конфига · Desktop · simple · Шаг 2.2 → закрыть · диалог
-- **AP0** `design/cross-platform/screens/A-desktop-add.jsx:34` — A Добавление конфига · Desktop · advanced · Нет серверов
-- **AP1** `design/cross-platform/screens/A-desktop-add.jsx:35` — A Добавление конфига · Desktop · advanced · Шаг 1 · пустое поле
-- **AP2** `design/cross-platform/screens/A-desktop-add.jsx:36` — A Добавление конфига · Desktop · advanced · Шаг 2.1 · вставлен конфиг
-- **AP3** `design/cross-platform/screens/A-desktop-add.jsx:37` — A Добавление конфига · Desktop · advanced · Шаг 2.2 · вставлена подписка
-- **AP5** `design/cross-platform/screens/A-desktop-add.jsx:38` — A Добавление конфига · Desktop · advanced · Шаг 3 · загрузка
-- **AP11** `design/cross-platform/screens/A-desktop-add.jsx:40` — A Добавление конфига · Desktop · advanced · Шаг 3.1 · загрузка не удалась
-- **AP6** `design/cross-platform/screens/A-desktop-add.jsx:39` — A Добавление конфига · Desktop · advanced · Шаг 4 · подписка добавлена
-- **AM0** `design/cross-platform/screens/A-phone-add.jsx:20` — A Добавление конфига · Mobile · Нет серверов
-- **AM1** `design/cross-platform/screens/A-phone-add.jsx:21` — A Добавление конфига · Mobile · Шаг 1 · пустое поле
-- **AM2** `design/cross-platform/screens/A-phone-add.jsx:22` — A Добавление конфига · Mobile · Шаг 2.1 · вставлен конфиг
-- **AM3** `design/cross-platform/screens/A-phone-add.jsx:23` — A Добавление конфига · Mobile · Шаг 2.2 · вставлена подписка
-- **AM4** `design/cross-platform/screens/A-phone-add.jsx:24` — A Добавление конфига · Mobile · Шаг 2.3 · предупреждение
-- **AM5** `design/cross-platform/screens/A-phone-add.jsx:25` — A Добавление конфига · Mobile · Шаг 3 · загрузка
-- **AM15** `design/cross-platform/screens/A-phone-add.jsx:28` — A Добавление конфига · Mobile · Шаг 3.1 · загрузка не удалась
-- **AM18** `design/cross-platform/screens/A-phone-add.jsx:29` — A Добавление конфига · Mobile · Шаг 3.1 → закрыть · диалог
-- **AM6** `design/cross-platform/screens/A-phone-add.jsx:26` — A Добавление конфига · Mobile · Шаг 4 · подписка добавлена
-- **AM7** `design/cross-platform/screens/A-phone-add.jsx:27` — A Добавление конфига · Mobile · Шаг 2.2 → закрыть · диалог
-- **AS8** `design/cross-platform/screens/A-desktop-links-details.jsx:53` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка
-- **AS14** `design/cross-platform/screens/A-desktop-links-details.jsx:58` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · один сервер
-- **AS17** `design/cross-platform/screens/A-desktop-links-details.jsx:59` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка по http
-- **AS15** `design/cross-platform/screens/A-desktop-links-details.jsx:63` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт
-- **AS9** `design/cross-platform/screens/A-desktop-links-details.jsx:54` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка на маршрутизацию · имя группы
-- **AS10** `design/cross-platform/screens/A-desktop-links-details.jsx:55` — A Добавление конфига · Desktop · simple — ссылки и детали · Шаг 4 · детали подписки
-- **AS11** `design/cross-platform/screens/A-desktop-links-details.jsx:56` — A Добавление конфига · Desktop · simple — ссылки и детали · Меню провайдера · Details
-- **AS12** `design/cross-platform/screens/A-desktop-links-details.jsx:57` — A Добавление конфига · Desktop · simple — ссылки и детали · Детали из меню · адрес раскрыт, скопирован
-- **AS18** `design/cross-platform/screens/A-desktop-links-details.jsx:60` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · подтверждение
-- **AS19** `design/cross-platform/screens/A-desktop-links-details.jsx:61` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · локальный адрес, отказ
-- **AS20** `design/cross-platform/screens/A-desktop-links-details.jsx:62` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · пришёл по http
-- **AP7** `design/cross-platform/screens/A-desktop-links-details.jsx:65` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка
-- **AP12** `design/cross-platform/screens/A-desktop-links-details.jsx:66` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка по http
-- **AP8** `design/cross-platform/screens/A-desktop-links-details.jsx:70` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка на маршрутизацию · имя группы
-- **AP9** `design/cross-platform/screens/A-desktop-links-details.jsx:71` — A Добавление конфига · Desktop · advanced — ссылки и детали · Меню группы · Details
-- **AP10** `design/cross-platform/screens/A-desktop-links-details.jsx:72` — A Добавление конфига · Desktop · advanced — ссылки и детали · Детали из меню
-- **AP13** `design/cross-platform/screens/A-desktop-links-details.jsx:67` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · подтверждение
-- **AP14** `design/cross-platform/screens/A-desktop-links-details.jsx:68` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · локальный адрес, отказ
-- **AP15** `design/cross-platform/screens/A-desktop-links-details.jsx:69` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · пришёл по http
-- **AS21** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:9` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · адрес и код
-- **AS22** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:10` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · неверный код
-- **AS26** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:14` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · код истёк
-- **AS25** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:13` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · ТВ не ответил
-- **AS23** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:11` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · выбран конфиг, отправка
-- **AS24** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:12` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · отправлено
-- **AP16** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:16` — A Добавление конфига · Desktop · advanced — Send to TV · Send to TV · что отправить
-- **AM24** `design/cross-platform/screens/A-phone-send-to-tv.jsx:11` — A Добавление конфига · Mobile — Send to TV · Send to TV · адрес и код, ссылка «Scan QR code»
-- **AM34** `design/cross-platform/screens/A-phone-send-to-tv.jsx:13` — A Добавление конфига · Mobile — Send to TV · «Scan QR code» из формы · ← к полям, камера запрещена
-- **AM25** `design/cross-platform/screens/A-phone-send-to-tv.jsx:14` — A Добавление конфига · Mobile — Send to TV · Send to TV · что отправить
-- **AM31** `design/cross-platform/screens/A-phone-send-to-tv.jsx:15` — A Добавление конфига · Mobile — Send to TV · Send to TV · ТВ без имени
-- **AM26** `design/cross-platform/screens/A-phone-send-to-tv.jsx:16` — A Добавление конфига · Mobile — Send to TV · Send to TV · отправлено
-- **AM29** `design/cross-platform/screens/A-phone-send-to-tv.jsx:20` — A Добавление конфига · Mobile — Send to TV · Send to TV · набран неверный код
-- **AM8** `design/cross-platform/screens/A-phone-scanner.jsx:11` — A Добавление конфига · Mobile — QR · QR · камера читает
-- **AM32** `design/cross-platform/screens/A-phone-scanner.jsx:12` — A Добавление конфига · Mobile — QR · QR · не код Glitch
-- **AM33** `design/cross-platform/screens/A-phone-send-to-tv.jsx:17` — A Добавление конфига · Mobile — QR · QR · код ТВ, связь открывается
-- **AM27** `design/cross-platform/screens/A-phone-send-to-tv.jsx:18` — A Добавление конфига · Mobile — QR · QR · код ТВ истёк
-- **AM28** `design/cross-platform/screens/A-phone-send-to-tv.jsx:19` — A Добавление конфига · Mobile — QR · QR · ТВ не ответил
-- **AM9** `design/cross-platform/screens/A-phone-scanner.jsx:13` — A Добавление конфига · Mobile — QR · QR · нет доступа к камере
-- **AM19** `design/cross-platform/screens/A-phone-scanner.jsx:14` — A Добавление конфига · Mobile — QR · QR · камера недоступна
-- **AM10** `design/cross-platform/screens/A-phone-links-details.jsx:39` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка
-- **AM16** `design/cross-platform/screens/A-phone-links-details.jsx:45` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · один сервер
-- **AM20** `design/cross-platform/screens/A-phone-links-details.jsx:44` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка по http
-- **AM17** `design/cross-platform/screens/A-phone-links-details.jsx:49` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт
-- **AM11** `design/cross-platform/screens/A-phone-links-details.jsx:40` — A Добавление конфига · Mobile — ссылки и детали · Ссылка на маршрутизацию · имя группы
-- **AM12** `design/cross-platform/screens/A-phone-links-details.jsx:41` — A Добавление конфига · Mobile — ссылки и детали · Шаг 4 · детали подписки
-- **AM13** `design/cross-platform/screens/A-phone-links-details.jsx:42` — A Добавление конфига · Mobile — ссылки и детали · Меню провайдера · Details
-- **AM14** `design/cross-platform/screens/A-phone-links-details.jsx:43` — A Добавление конфига · Mobile — ссылки и детали · Детали из меню · выбор TLS fingerprint
-- **AM21** `design/cross-platform/screens/A-phone-links-details.jsx:46` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · подтверждение
-- **AM22** `design/cross-platform/screens/A-phone-links-details.jsx:47` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · локальный адрес, отказ
-- **AM23** `design/cross-platform/screens/A-phone-links-details.jsx:48` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · пришёл по http
-- **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Выбор сервера · Desktop · simple · Главная, не подключено
-- **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Выбор сервера · Desktop · simple · Главная, подключено
-- **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Выбор сервера · Desktop · simple · Выбор провайдера
-- **SS4** `design/cross-platform/screens/S-desktop-servers.jsx:72` — S Выбор сервера · Desktop · simple · Выбор сервера
-- **SS5** `design/cross-platform/screens/S-desktop-servers.jsx:73` — S Выбор сервера · Desktop · simple · Share своего сервера
-- **SS6** `design/cross-platform/screens/S-desktop-servers.jsx:75` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
-- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:76` — S Выбор сервера · Desktop · simple · Главная, режим Proxy
-- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:78` — S Выбор сервера · Desktop · simple · Главная, режим Proxy, адрес открыт
-- **SS9** `design/cross-platform/screens/S-desktop-servers.jsx:79` — S Выбор сервера · Desktop · simple · Избранное
-- **SS10** `design/cross-platform/screens/S-desktop-servers.jsx:80` — S Выбор сервера · Desktop · simple · Опции сервера
-- **SS11** `design/cross-platform/screens/S-desktop-servers.jsx:81` — S Выбор сервера · Desktop · simple · Пинг одного сервера
-- **SS12** `design/cross-platform/screens/S-desktop-servers.jsx:82` — S Выбор сервера · Desktop · simple · Снята последняя звезда
-- **SS13** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Выбор сервера · Desktop · simple · Избранного нет
-- **SS14** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Выбор сервера · Desktop · simple · Auto избранного
-- **SS15** `design/cross-platform/screens/S-desktop-servers.jsx:85` — S Выбор сервера · Desktop · simple · Сервер из избранного
-- **SS16** `design/cross-platform/screens/S-desktop-servers.jsx:86` — S Выбор сервера · Desktop · simple · Опции своего сервера: Send to TV после Share
-- **SS17** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:10` — S Выбор сервера · Desktop · simple · Send to TV из опций подписки: подписка выбрана, адрес и код
-- **SS18** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:11` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна
-- **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:88` — S Выбор сервера · Desktop · advanced · Главная, не подключено
-- **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:89` — S Выбор сервера · Desktop · advanced · Главная, подключено
-- **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:90` — S Выбор сервера · Desktop · advanced · Share своего сервера
-- **SP4** `design/cross-platform/screens/S-desktop-servers.jsx:92` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
-- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:93` — S Выбор сервера · Desktop · advanced · Чип режима
-- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:94` — S Выбор сервера · Desktop · advanced · Чип режима, меню
-- **SP7** `design/cross-platform/screens/S-desktop-servers.jsx:95` — S Выбор сервера · Desktop · advanced · Опции сервера
-- **SP8** `design/cross-platform/screens/S-desktop-servers.jsx:96` — S Выбор сервера · Desktop · advanced · Пинг одного сервера
-- **SP9** `design/cross-platform/screens/S-desktop-servers.jsx:97` — S Выбор сервера · Desktop · advanced · Снята последняя звезда
-- **SP10** `design/cross-platform/screens/S-desktop-servers.jsx:98` — S Выбор сервера · Desktop · advanced · Избранного нет
-- **SP11** `design/cross-platform/screens/S-desktop-servers.jsx:99` — S Выбор сервера · Desktop · advanced · Auto избранного
-- **SP12** `design/cross-platform/screens/S-desktop-servers.jsx:100` — S Выбор сервера · Desktop · advanced · Сервер из избранного
-- **SP13** `design/cross-platform/screens/S-desktop-servers.jsx:102` — S Выбор сервера · Desktop · advanced · Опции своего сервера: Send to TV после Share
-- **SM9** `design/cross-platform/screens/S-phone-servers.jsx:64` — S Выбор сервера · Mobile · Главная, запуск
-- **SM1** `design/cross-platform/screens/S-phone-servers.jsx:56` — S Выбор сервера · Mobile · Главная, не подключено
-- **SM2** `design/cross-platform/screens/S-phone-servers.jsx:57` — S Выбор сервера · Mobile · Главная, подключено
-- **SM6** `design/cross-platform/screens/S-phone-servers.jsx:61` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
-- **SM7** `design/cross-platform/screens/S-phone-servers.jsx:62` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
-- **SM3** `design/cross-platform/screens/S-phone-servers.jsx:58` — S Выбор сервера · Mobile · Выбор провайдера
-- **SM4** `design/cross-platform/screens/S-phone-servers.jsx:59` — S Выбор сервера · Mobile · Выбор сервера
-- **SM10** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Выбор сервера · Mobile · Свои серверы, замер пинга
-- **SM11** `design/cross-platform/screens/S-phone-servers.jsx:66` — S Выбор сервера · Mobile · Свой сервер, переименование
-- **SM5** `design/cross-platform/screens/S-phone-servers.jsx:60` — S Выбор сервера · Mobile · Share своего сервера
-- **SM8** `design/cross-platform/screens/S-phone-servers.jsx:63` — S Выбор сервера · Mobile · Auto, исключённые серверы
-- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:67` — S Выбор сервера · Mobile · Главная, режим Proxy
-- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:69` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт
-- **SM14** `design/cross-platform/screens/S-phone-servers.jsx:70` — S Выбор сервера · Mobile · Избранное
-- **SM15** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Выбор сервера · Mobile · Опции сервера
-- **SM16** `design/cross-platform/screens/S-phone-servers.jsx:72` — S Выбор сервера · Mobile · Пинг одного сервера
-- **SM17** `design/cross-platform/screens/S-phone-servers.jsx:73` — S Выбор сервера · Mobile · Снята последняя звезда
-- **SM18** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Выбор сервера · Mobile · Избранного нет
-- **SM19** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Выбор сервера · Mobile · Главная, Auto избранного
-- **SM20** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Выбор сервера · Mobile · Избранное, выбран Auto
-- **SM21** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера
-- **SM22** `design/cross-platform/screens/S-phone-servers.jsx:81` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто
-- **SM23** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete
-- **SM24** `design/cross-platform/screens/S-phone-send-to-tv.jsx:11` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код
-- **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна
-- **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код
-- **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:31` — N Настройки · Desktop · simple · General
-- **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Настройки · Desktop · simple · Language
-- **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Настройки · Desktop · simple · Mode
-- **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:38` — N Настройки · Desktop · simple · Routing, Standard
-- **NS3** `design/cross-platform/screens/N-desktop-settings.jsx:45` — N Настройки · Desktop · simple · Add rule, тип
-- **NS4** `design/cross-platform/screens/N-desktop-settings.jsx:52` — N Настройки · Desktop · simple · Add rule, страна
-- **NS5** `design/cross-platform/screens/N-desktop-settings.jsx:59` — N Настройки · Desktop · simple · Add rule, сайт
-- **NS6** `design/cross-platform/screens/N-desktop-settings.jsx:66` — N Настройки · Desktop · simple · Routing, Standard, DNS server
-- **NS7** `design/cross-platform/screens/N-desktop-settings.jsx:73` — N Настройки · Desktop · simple · About
-- **NS10** `design/cross-platform/screens/N-desktop-settings.jsx:254` — N Настройки · Desktop · simple · Open-source licences
-- **NS11** `design/cross-platform/screens/N-desktop-settings.jsx:259` — N Настройки · Desktop · simple · Open-source licences, Mihomo
-- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:268` — N Настройки · Desktop · simple · Режим подключения, Proxy
-- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:275` — N Настройки · Desktop · simple · Панель Proxy
-- **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:292` — N Настройки · Desktop · simple · Wi-Fi hotspot
-- **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:299` — N Настройки · Desktop · simple · Wi-Fi hotspot недоступна
-- **NP1** `design/cross-platform/screens/N-desktop-settings.jsx:78` — N Настройки · Desktop · advanced · General
-- **NP18** `design/cross-platform/screens/N-desktop-settings.jsx:11` — N Настройки · Desktop · advanced · Language
-- **NP24** `design/cross-platform/screens/N-desktop-settings.jsx:21` — N Настройки · Desktop · advanced · Mode
-- **NP30** `design/cross-platform/screens/N-desktop-settings.jsx:26` — N Настройки · Desktop · advanced · Стратегия балансировщика
-- **NP2** `design/cross-platform/screens/N-desktop-settings.jsx:85` — N Настройки · Desktop · advanced · Connection
-- **NP19** `design/cross-platform/screens/N-desktop-settings.jsx:113` — N Настройки · Desktop · advanced · TLS fingerprint
-- **NP27** `design/cross-platform/screens/N-desktop-settings.jsx:120` — N Настройки · Desktop · advanced · Ping address
-- **NP28** `design/cross-platform/screens/N-desktop-settings.jsx:127` — N Настройки · Desktop · advanced · Ping address, свой адрес
-- **NP29** `design/cross-platform/screens/N-desktop-settings.jsx:134` — N Настройки · Desktop · advanced · Ping address, адрес не читается
-- **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:92` — N Настройки · Desktop · advanced · Connection, Download updates, свой прокси
-- **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:99` — N Настройки · Desktop · advanced · Connection, Download updates, сервер
-- **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:106` — N Настройки · Desktop · advanced · Connection, Download updates, выбор сервера
-- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:282` — N Настройки · Desktop · advanced · Режим подключения, System proxy, панель
-- **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:306` — N Настройки · Desktop · advanced · Wi-Fi hotspot недоступна
-- **NP3** `design/cross-platform/screens/N-desktop-settings.jsx:141` — N Настройки · Desktop · advanced · Routing, группа провайдера
-- **NP6** `design/cross-platform/screens/N-desktop-settings.jsx:181` — N Настройки · Desktop · advanced · Routing, My rules, DNS
-- **NP8** `design/cross-platform/screens/N-desktop-settings.jsx:146` — N Настройки · Desktop · advanced · Routing, Geo files
-- **NP33** `design/cross-platform/screens/N-desktop-settings.jsx:151` — N Настройки · Desktop · advanced · Routing, Applies to
-- **NP34** `design/cross-platform/screens/N-desktop-settings.jsx:156` — N Настройки · Desktop · advanced · Routing, DNS группы провайдера
-- **NP4** `design/cross-platform/screens/N-desktop-settings.jsx:161` — N Настройки · Desktop · advanced · Routing, текст
-- **NP5** `design/cross-platform/screens/N-desktop-settings.jsx:166` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование
-- **NP25** `design/cross-platform/screens/N-desktop-settings.jsx:171` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, набранное имя
-- **NP26** `design/cross-platform/screens/N-desktop-settings.jsx:176` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, запущенные
-- **NP9** `design/cross-platform/screens/N-desktop-settings.jsx:186` — N Настройки · Desktop · advanced · Routing, ⋮ своей группы
-- **NP10** `design/cross-platform/screens/N-desktop-settings.jsx:191` — N Настройки · Desktop · advanced · Routing, удаление группы
-- **NP11** `design/cross-platform/screens/N-desktop-settings.jsx:196` — N Настройки · Desktop · advanced · Routing, New group
-- **NP12** `design/cross-platform/screens/N-desktop-settings.jsx:201` — N Настройки · Desktop · advanced · Routing, What applies
-- **NP13** `design/cross-platform/screens/N-desktop-settings.jsx:206` — N Настройки · Desktop · advanced · Routing, профиль по http ждёт Apply
-- **NP14** `design/cross-platform/screens/N-desktop-settings.jsx:211` — N Настройки · Desktop · advanced · Routing, записи за бортом
-- **NP20** `design/cross-platform/screens/N-desktop-settings.jsx:216` — N Настройки · Desktop · advanced · Routing, исход — сервер
-- **NP21** `design/cross-platform/screens/N-desktop-settings.jsx:221` — N Настройки · Desktop · advanced · Routing, Route to
-- **NP22** `design/cross-platform/screens/N-desktop-settings.jsx:226` — N Настройки · Desktop · advanced · Routing, Route to, серверы провайдера
-- **NP23** `design/cross-platform/screens/N-desktop-settings.jsx:231` — N Настройки · Desktop · advanced · Routing, Route to, цепочка
-- **NP31** `design/cross-platform/screens/N-desktop-settings.jsx:236` — N Настройки · Desktop · advanced · Routing, Add rule
-- **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:241` — N Настройки · Desktop · advanced · Routing, Edit rule
-- **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:246` — N Настройки · Desktop · advanced · About
-- **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Настройки · Mobile · Интерфейс
-- **NM27** `design/cross-platform/screens/N-phone-settings.jsx:6` — N Настройки · Mobile · Language
-- **NM34** `design/cross-platform/screens/N-phone-settings.jsx:7` — N Настройки · Mobile · Mode
-- **NM35** `design/cross-platform/screens/N-phone-settings.jsx:8` — N Настройки · Mobile · Mimic to app, смена облика
-- **NM2** `design/cross-platform/screens/N-phone-settings.jsx:10` — N Настройки · Mobile · Подключение
-- **NM33** `design/cross-platform/screens/N-phone-settings.jsx:17` — N Настройки · Mobile · Подключение, Advanced
-- **NM36** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Настройки · Mobile · Engine
-- **NM40** `design/cross-platform/screens/N-phone-settings.jsx:44` — N Настройки · Mobile · Стратегия балансировщика
-- **NM28** `design/cross-platform/screens/N-phone-settings.jsx:48` — N Настройки · Mobile · TLS fingerprint
-- **NM37** `design/cross-platform/screens/N-phone-settings.jsx:45` — N Настройки · Mobile · Ping address
-- **NM38** `design/cross-platform/screens/N-phone-settings.jsx:46` — N Настройки · Mobile · Ping address, свой адрес
-- **NM39** `design/cross-platform/screens/N-phone-settings.jsx:47` — N Настройки · Mobile · Ping address, адрес не читается
-- **NM3** `design/cross-platform/screens/N-phone-settings.jsx:18` — N Настройки · Mobile · Routing, Standard
-- **NM4** `design/cross-platform/screens/N-phone-settings.jsx:19` — N Настройки · Mobile · Add rule, тип
-- **NM5** `design/cross-platform/screens/N-phone-settings.jsx:20` — N Настройки · Mobile · Add rule, приложение
-- **NM6** `design/cross-platform/screens/N-phone-settings.jsx:21` — N Настройки · Mobile · Routing, Standard, DNS server
-- **NM7** `design/cross-platform/screens/N-phone-settings.jsx:22` — N Настройки · Mobile · Routing, Advanced, текст
-- **NM23** `design/cross-platform/screens/N-phone-settings.jsx:35` — N Настройки · Mobile · Routing, правила
-- **NM8** `design/cross-platform/screens/N-phone-settings.jsx:23` — N Настройки · Mobile · Routing, Advanced, выбор
-- **NM24** `design/cross-platform/screens/N-phone-settings.jsx:36` — N Настройки · Mobile · Routing, Add rule
-- **NM25** `design/cross-platform/screens/N-phone-settings.jsx:37` — N Настройки · Mobile · Routing, Add rule, заполнено
-- **NM26** `design/cross-platform/screens/N-phone-settings.jsx:38` — N Настройки · Mobile · Routing, Edit rule
-- **NM29** `design/cross-platform/screens/N-phone-settings.jsx:39` — N Настройки · Mobile · Routing, исход — сервер
-- **NM30** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Настройки · Mobile · Routing, Add rule, server
-- **NM31** `design/cross-platform/screens/N-phone-settings.jsx:41` — N Настройки · Mobile · Routing, Route to
-- **NM32** `design/cross-platform/screens/N-phone-settings.jsx:42` — N Настройки · Mobile · Routing, Route to, цепочка
-- **NM9** `design/cross-platform/screens/N-phone-settings.jsx:24` — N Настройки · Mobile · Routing, группа провайдера
-- **NM10** `design/cross-platform/screens/N-phone-settings.jsx:25` — N Настройки · Mobile · Routing, My rules, DNS
-- **NM41** `design/cross-platform/screens/N-phone-settings.jsx:26` — N Настройки · Mobile · Routing, Applies to
-- **NM42** `design/cross-platform/screens/N-phone-settings.jsx:27` — N Настройки · Mobile · Routing, DNS группы провайдера
-- **NM43** `design/cross-platform/screens/N-phone-settings.jsx:28` — N Настройки · Mobile · Routing, Geo files
-- **NM11** `design/cross-platform/screens/N-phone-settings.jsx:29` — N Настройки · Mobile · Routing, ⋮ своей группы
-- **NM12** `design/cross-platform/screens/N-phone-settings.jsx:30` — N Настройки · Mobile · Routing, удаление группы
-- **NM13** `design/cross-platform/screens/N-phone-settings.jsx:31` — N Настройки · Mobile · Routing, New group
-- **NM14** `design/cross-platform/screens/N-phone-settings.jsx:34` — N Настройки · Mobile · Routing, What applies
-- **NM15** `design/cross-platform/screens/N-phone-settings.jsx:32` — N Настройки · Mobile · Routing, профиль по http ждёт Apply
-- **NM16** `design/cross-platform/screens/N-phone-settings.jsx:33` — N Настройки · Mobile · Routing, записи за бортом
-- **NM17** `design/cross-platform/screens/N-phone-settings.jsx:49` — N Настройки · Mobile · Download updates
-- **NM18** `design/cross-platform/screens/N-phone-settings.jsx:50` — N Настройки · Mobile · Download updates, свой прокси
-- **NM19** `design/cross-platform/screens/N-phone-settings.jsx:51` — N Настройки · Mobile · Download updates, сервер
-- **NM20** `design/cross-platform/screens/N-phone-settings.jsx:52` — N Настройки · Mobile · Download updates, выбор сервера
-- **NM21** `design/cross-platform/screens/N-phone-settings.jsx:53` — N Настройки · Mobile · Download updates, сброс на Auto
-- **NM22** `design/cross-platform/screens/N-phone-settings.jsx:54` — N Настройки · Mobile · Download updates, сброс на Direct
-- **NM44** `design/cross-platform/screens/N-phone-settings.jsx:14` — N Настройки · Mobile · Open-source licences
-- **NM45** `design/cross-platform/screens/N-phone-settings.jsx:15` — N Настройки · Mobile · Open-source licences, пакеты Flutter
-- **NM46** `design/cross-platform/screens/N-phone-settings.jsx:16` — N Настройки · Mobile · Open-source licences, Mihomo
-- **NM47** `design/cross-platform/screens/N-phone-settings.jsx:59` — N Настройки · Mobile · Режим подключения, Proxy
-- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:60` — N Настройки · Mobile · Панель Proxy
-- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:61` — N Настройки · Mobile · Выключение Auth
-- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:62` — N Настройки · Mobile · Android: блокировка без VPN
-- **TV42** `design/cross-platform/screens/N-tv-settings.jsx:6` — N Настройки · Android TV · Settings › Connection, Proxy — под блоком режима — блок TLS fingerprint (общая настройка, в любом режиме, без выбора по провайдеру; решение человека 2026-11-23). D-pad: на строке Proxy, OK открывает экран Proxy (TV43); ↑ — строка режима, ←→ на ней между VPN и Proxy; ↓ — TLS fingerprint, OK открывает экран выбора (TV66); ← — раздел Connection в lead
-- **TV43** `design/cross-platform/screens/N-tv-settings.jsx:13` — N Настройки · Android TV · Proxy, экран под Settings — D-pad: на Wi-Fi в LISTEN ON, OK выбирает; ↑↓ по строкам колонки, ← в левую колонку на Auth; порт, логин и пароль — для чтения, у пароля «New password»; Back и «Settings» — строка Proxy
-- **TV40** `design/cross-platform/screens/N-tv-settings.jsx:22` — N Настройки · Android TV · Open-source licences, экран под Settings — D-pad: ↑↓ строки (OK открывает текст, TV41); ↑ с первой строки — «Settings» в полосе; Back — About, строка лицензий
-- **TV41** `design/cross-platform/screens/N-tv-settings.jsx:31` — N Настройки · Android TV · Лицензия Mihomo, экран под списком — D-pad: на тексте, ↑↓ прокручивают; ↑ у начала текста — «Licences» в полосе; Back — список на Mihomo
-- **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:7` — N Настройки · Планшет · Settings › Connection, Proxy — строка Proxy открыла панель прокси в drawer touch справа; копирование логина подтвердила сама кнопка; ×, тап по скриму или системный back закрывают
-- **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:25` — N Настройки · Планшет · Settings › About, Open-source licences — список в drawer справа, строки 56; тап по строке открывает текст в том же drawer с ←
-- **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:6` — U Уведомления · Desktop · simple · Объявление провайдера
-- **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Уведомления · Desktop · simple · Самое длинное объявление
-- **UP1** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Уведомления · Desktop · advanced · Объявление провайдера
-- **UM1** `design/cross-platform/screens/U-phone-notifications.jsx:6` — U Уведомления · Mobile · Объявление провайдера
-- **UM2** `design/cross-platform/screens/U-phone-notifications.jsx:7` — U Уведомления · Mobile · Самое длинное объявление
-- **UM4** `design/cross-platform/screens/U-phone-notifications.jsx:9` — U Уведомления · Mobile · Пусто
-- **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Уведомления · Mobile · Настройки, переключатели провайдеров
-- **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи
-- **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта
-- **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, маршрут открыт
-- **IP6** `design/cross-platform/screens/I-desktop-info.jsx:52` — I Сведения о подключении · Desktop · advanced · Routing Inspector, фильтр по исходу
-- **IP4** `design/cross-platform/screens/I-desktop-info.jsx:57` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений видны
-- **IP5** `design/cross-platform/screens/I-desktop-info.jsx:62` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений скрыты
-- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:37` — I Сведения о подключении · Desktop · advanced · Режим прокси, адрес и учётные данные
-- **IP8** `design/cross-platform/screens/I-desktop-inspector.jsx:10` — I Сведения о подключении · Desktop · advanced · Routing Inspector, до первой записи
-- **IP9** `design/cross-platform/screens/I-desktop-inspector.jsx:15` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись идёт
-- **IP10** `design/cross-platform/screens/I-desktop-inspector.jsx:20` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись остановлена
-- **IP11** `design/cross-platform/screens/I-desktop-inspector.jsx:25` — I Сведения о подключении · Desktop · advanced · Routing Inspector, вернулись во время записи
-- **IP12** `design/cross-platform/screens/I-desktop-inspector.jsx:30` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись идёт
-- **IP13** `design/cross-platform/screens/I-desktop-inspector.jsx:35` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись остановлена
-- **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Сведения о подключении · Mobile · Сведения о подключении
-- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Сведения о подключении · Mobile · Режим прокси, адрес и учётные данные
-- **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Сведения о подключении · Mobile · Логи
-- **IM3** `design/cross-platform/screens/I-phone-info.jsx:78` — I Сведения о подключении · Mobile · Логи, запись открыта
-- **IM4** `design/cross-platform/screens/I-phone-info.jsx:79` — I Сведения о подключении · Mobile · Routing Inspector
-- **IM5** `design/cross-platform/screens/I-phone-info.jsx:80` — I Сведения о подключении · Mobile · Routing Inspector, маршрут открыт
-- **IM8** `design/cross-platform/screens/I-phone-info.jsx:81` — I Сведения о подключении · Mobile · Routing Inspector, фильтр по исходу
-- **IM6** `design/cross-platform/screens/I-phone-info.jsx:82` — I Сведения о подключении · Mobile · Поделиться, имена приложений видны
-- **IM7** `design/cross-platform/screens/I-phone-info.jsx:83` — I Сведения о подключении · Mobile · Поделиться, имена приложений скрыты
-- **IM10** `design/cross-platform/screens/I-phone-inspector.jsx:7` — I Сведения о подключении · Mobile · Routing Inspector, до первой записи
-- **IM11** `design/cross-platform/screens/I-phone-inspector.jsx:8` — I Сведения о подключении · Mobile · Routing Inspector, запись идёт
-- **IM12** `design/cross-platform/screens/I-phone-inspector.jsx:9` — I Сведения о подключении · Mobile · Routing Inspector, запись остановлена
-- **IM13** `design/cross-platform/screens/I-phone-inspector.jsx:10` — I Сведения о подключении · Mobile · Routing Inspector, вернулись во время записи
-- **IM14** `design/cross-platform/screens/I-phone-inspector.jsx:11` — I Сведения о подключении · Mobile · Запись в фоне: строка Routing Inspector на экране Info
-- **DS1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:23` — D Диагностика для поддержки · Desktop · simple · Провайдер
-- **DS2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:24` — D Диагностика для поддержки · Desktop · simple · Адреса проверки
-- **DS3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:25` — D Диагностика для поддержки · Desktop · simple · Прогон
-- **DS4** `design/cross-platform/screens/D-desktop-diagnostics.jsx:26` — D Диагностика для поддержки · Desktop · simple · Итог, ссылка поддержки
-- **DS5** `design/cross-platform/screens/D-desktop-diagnostics.jsx:27` — D Диагностика для поддержки · Desktop · simple · Итог, закрыть без сохранения
-- **DS6** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:14` — D Диагностика для поддержки · Desktop · simple · Receive from TV, адрес и код
-- **DS7** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:15` — D Диагностика для поддержки · Desktop · simple · Пришёл отчёт
-- **DS8** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:16` — D Диагностика для поддержки · Desktop · simple · Пришли маршруты
-- **DP1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:29` — D Диагностика для поддержки · Desktop · advanced · Провайдер
-- **DP2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:30` — D Диагностика для поддержки · Desktop · advanced · Прогон
-- **DP3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:31` — D Диагностика для поддержки · Desktop · advanced · Итог
-- **DP4** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:18` — D Диагностика для поддержки · Desktop · advanced · Пришли логи
-- **DM1** `design/cross-platform/screens/D-phone-diagnostics.jsx:21` — D Диагностика для поддержки · Mobile · Провайдер
-- **DM2** `design/cross-platform/screens/D-phone-diagnostics.jsx:22` — D Диагностика для поддержки · Mobile · Адреса проверки
-- **DM5** `design/cross-platform/screens/D-phone-diagnostics.jsx:23` — D Диагностика для поддержки · Mobile · Адреса проверки, правка: адрес удалён
-- **DM3** `design/cross-platform/screens/D-phone-diagnostics.jsx:24` — D Диагностика для поддержки · Mobile · Прогон
-- **DM4** `design/cross-platform/screens/D-phone-diagnostics.jsx:25` — D Диагностика для поддержки · Mobile · Итог
-- **DM6** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:8` — D Диагностика для поддержки · Mobile · Receive from TV, адрес и код, ссылка «Scan QR code»
-- **DM7** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:9` — D Диагностика для поддержки · Mobile · Receive from TV, приём
-- **DM11** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:10` — D Диагностика для поддержки · Mobile · Receive from TV, приём с ТВ без имени
-- **DM8** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:11` — D Диагностика для поддержки · Mobile · Пришёл отчёт
-- **DM9** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:12` — D Диагностика для поддержки · Mobile · Пришли логи
-- **TV1** `design/cross-platform/screens/T-tv-home.jsx:19` — T Android TV · Android TV · оболочка и Home · Home, не подключено — D-pad: старт на маскоте (кольцо strong-muted по визору в поясе bg и hover F4: рамка переливается, подпись мигает glitch при приходе фокуса); → полка; ↑ навигация над маскотом; ↓ сервер в силе; OK подключает; Back — диалог выхода
-- **TV2** `design/cross-platform/screens/T-tv-home.jsx:26` — T Android TV · Android TV · оболочка и Home · Навигация в lead — D-pad: ←→ Home / Info / Settings, подпись идёт за фокусом (активный Home — синий, без слова); OK — на страницу; ↓ маскот; → с последнего пункта — полка; Back — маскот
-- **TV3** `design/cross-platform/screens/T-tv-home.jsx:33` — T Android TV · Android TV · оболочка и Home · Home, подключение — D-pad: фокус на маскоте, OK заблокирован, Back отменяет подключение
-- **TV4** `design/cross-platform/screens/T-tv-home.jsx:40` — T Android TV · Android TV · оболочка и Home · Home, подключено — D-pad: маскот (OK — отключить; кольцо strong-muted в поясе bg читается и на белом арте пса тёмной темы, F4); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»
-- **TV5** `design/cross-platform/screens/T-tv-home.jsx:47` — T Android TV · Android TV · оболочка и Home · Home, ошибка — D-pad: маскот RETRY (OK — повтор); → полка
-- **TV6** `design/cross-platform/screens/T-tv-home.jsx:54` — T Android TV · Android TV · оболочка и Home · Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода
-- **TV7** `design/cross-platform/screens/T-tv-home.jsx:63` — T Android TV · Android TV · оболочка и Home · Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel
-- **TV8** `design/cross-platform/screens/T-tv-servers.jsx:10` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Glitch VPN — D-pad: ←→ по полке, серверы под ней меняются сразу; за ключевой линией ряд едет под фокусом (Auto срезан слева); ↓ или OK — в список на строку в силе; ↑ навигация в lead; ← с первой плитки — маскот. Вход: с маскота по → или Back из любого места списка; выход: Back — маскот.
-- **TV9** `design/cross-platform/screens/T-tv-servers.jsx:21` — T Android TV · Android TV · провайдер и сервер на Home · Список, строка Amsterdam 2 — D-pad: ↑↓ по серверам (головы стран пропускаются); → ★, затем пинг; ← столбец стран, он разворачивается с кольцом на стране в виде; OK выбирает и переподключает; ↑ с верха — Auto Glitch VPN, затем голова, затем полка. Пока D-pad в серверах, столбец стран свёрнут до флагов (страна в виде — surface3, её голова у верха списка), строки взяли ширину; Auto по всему провайдеру закреплён под головой. Вход: с TV8 по ↓ или OK — фокус на строке в силе, полка свернулась в полосу над головой; выход: ↑ с верхней строки — Auto, ещё ↑ — голова, ещё ↑ — полоса разворачивается в полку (TV8); Back — сразу полка, на открытой плитке.
-- **TV73** `design/cross-platform/screens/T-tv-servers.jsx:33` — T Android TV · Android TV · провайдер и сервер на Home · Список без фокуса — D-pad ушёл со строки Frankfurt 2 по ← на столбец стран и ещё ← на маскот: полка развернулась, столбец стран развернулся с Germany в виде, список стоит там, где его оставили. Ни одна строка не держит D-pad — у строк нет слота кнопки пинга, остался слот ★ (залитая ★ у избранного), а пинг каждой строки стоит у правого края, под пингом Auto и под Ping all головы: у края ничего не пустует (B-0565). Выбрано: пинг в конце строки в любом состоянии, кнопки ★ и пинг перед ним. Отвергнуто: прежний порядок «пинг, ★, кнопка пинга» со слотом ★ одним (у не-избранных у края пусто 36 — та же дыра, меньше); кнопки только у строки в фокусе (пинг строки в фокусе прыгал бы при каждом шаге D-pad); не разворачивать столбец стран (дыру справа это не закрывает, а страны теряют имена). D-pad: OK — отключить; ↓ Auto в силе, ещё ↓ — первая строка страны в виде (TV74); → полка. Вход: со строки списка ← на столбец стран, ещё ← — маскот; выход: ↓ — Auto, затем список (TV74).
-- **TV74** `design/cross-platform/screens/T-tv-servers.jsx:45` — T Android TV · Android TV · провайдер и сервер на Home · Снова в списке, строка Frankfurt 1 — полка свернулась в полосу, столбец — до флагов, и у всех строк сразу открылся слот кнопки пинга: ★ встали одной колонкой, у строки в фокусе обе кнопки, пинги остались у края и не сдвинулись. Перестройка одна, вместе со сворачиванием столбца и на его кривой (200ms; при reduced motion — скачком). D-pad: ↑↓ по серверам; → ★, ещё → — кнопка пинга; ← столбец стран; OK выбирает. Вход: с маскота (TV73) ↓ на Auto, ещё ↓ — первая строка страны в виде; выход: ← ← — маскот (TV73); Back — полка (TV8).
-- **TV75** `design/cross-platform/screens/T-tv-servers.jsx:56` — T Android TV · Android TV · провайдер и сервер на Home · Последний сервер — D-pad на Ankara 2, последней строке Glitch VPN (B-0564): список прокрутился до конца, и нижнее затухание ушло — оно стоит, только пока ниже есть строки, гаснет (opacity 150ms), когда последняя строка входит в вид, и возвращается, когда список уходит от конца. Ankara 2 стоит на нижнем крае области, под ней запас под кольцо, кольцо целое. Выше конца список держит строку в фокусе на 36 над затуханием. Верхняя строка срезана под закреплённой головой страны — так список стоит в конце. Отвергнуто: пустое место высотой затухания после последней строки (затухание легло бы на пустоту и говорило бы «ниже ещё», где ничего нет; конец каждого списка терял бы строку); затухание короче у конца (строка в фокусе всё равно под пеленой). D-pad: ↑ Ankara 1; ↓ — дальше некуда; ← столбец стран. Вход: ↓ по Türkiye до последней строки (или CH+ до Türkiye и ↓); выход: Back — полка (TV8).
-- **TV10** `design/cross-platform/screens/T-tv-servers.jsx:66` — T Android TV · Android TV · провайдер и сервер на Home · Кнопка ★ у Amsterdam 3 (контур: не в избранном) — D-pad: OK — в избранное (залитая ★) и обратно; → пинг; ← строка; ↑↓ та же кнопка соседних строк. Вход: с TV9 по → со строки; выход: ← — строка (TV9); Back — полка (TV8), как из любого места списка.
-- **TV11** `design/cross-platform/screens/T-tv-servers.jsx:76` — T Android TV · Android TV · провайдер и сервер на Home · Пинг одного сервера — D-pad: лоадер в кнопке, фокус остаётся; число встанет в слот пинга; ← ★. Вход: с TV10 по → и OK на пинге; выход: ← — ★ (TV10); Back — полка (TV8), замер доходит до конца.
-- **TV12** `design/cross-platform/screens/T-tv-servers.jsx:87` — T Android TV · Android TV · провайдер и сервер на Home · Столбец стран, Germany — D-pad: ↑↓ страна, список следует сразу; → первый сервер страны (столбец снова сворачивается до флагов); ← маскот; CH± — то же из списка. Столбец развёрнут: фокус в нём. Auto по всему Glitch VPN закреплён под головой и со страной не уезжает. Вход: со строки списка по ← (столбец разворачивается, кольцо на стране в виде), затем ↓ до Germany; выход: → — первый сервер страны; ↑ с первой страны — Auto, затем голова, затем полка; Back — полка (TV8).
-- **TV13** `design/cross-platform/screens/T-tv-servers.jsx:97` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Auto — D-pad: ↓ строка Auto (OK — выбрать Auto по всем провайдерам); ↓ строка «left out», OK раскрывает; ↑ голова: Update all, Ping all. Вход: с полки (TV8) по ← до первой плитки; выход: → — Favourites; ↓ — строка Auto; ← — маскот; ↑ — навигация; Back — маскот.
-- **TV14** `design/cross-platform/screens/T-tv-servers.jsx:129` — T Android TV · Android TV · провайдер и сервер на Home · Favourites, строка Frankfurt 1 — под головой закреплён Auto избранного «Least ping across Favourites», как Auto провайдера; D-pad: ↑↓ избранное всех провайдеров; → ★ (снять) и пинг; OK выбирает; без столбца стран. Вход: на полке плитка Favourites, затем ↓ — полка свернулась в полосу; выход: ↑ с первой строки — Auto избранного (OK выбирает его), ещё ↑ — Ping all в голове, ещё ↑ — полка на Favourites; Back — сразу туда же.
-- **TV15** `design/cross-platform/screens/T-tv-servers.jsx:143` — T Android TV · Android TV · провайдер и сервер на Home · Ping all идёт — D-pad: фокус на кнопке, ↓ в список; порядок строк не меняется; Back не прерывает замер. Вход: ↑ из списка на голову и → на Ping all, OK (или Play/Pause где угодно на Home); выход: ↓ — список; ↑ — полка; Back — полка (TV8), замер идёт дальше.
-- **TV16** `design/cross-platform/screens/T-tv-servers.jsx:153` — T Android TV · Android TV · провайдер и сервер на Home · Обновление не удалось — D-pad: фокус на Update, OK повторяет; предупреждение не фокусируется; ↓ в список. Вход: OK на Update в голове (↑ из списка) или обновление по расписанию не прошло; выход: ↓ — список; → — Ping all; ↑ — полка; Back — полка (TV8).
-- **TV17** `design/cross-platform/screens/T-tv-servers.jsx:165` — T Android TV · Android TV · провайдер и сервер на Home · Пустой провайдер — D-pad: фокус на Update в голове (своей кнопки у пустого состояния нет); Ping all недоступна, её пропускает; ↑ полка, она стоит там, где её оставил фокус. Вход: с полки → до SecureNet VPN и ↓ — в пустом списке нечего взять, фокус встаёт на Update; выход: ↑ или Back — полка на SecureNet VPN; ← — маскот.
-- **TV34** `design/cross-platform/screens/T-tv-servers.jsx:179` — T Android TV · Android TV · провайдер и сервер на Home · Десять подписок, полка у начала — D-pad: фокус на маскоте; → полка с Auto; плитка за краем экрана и бегунок под полкой говорят, что есть ещё; Glitch VPN (выбор в силе) — третья. Вход: Home открывается с фокусом на маскоте; выход: → — полка на Auto; ↑ — навигация; Back — диалог выхода (TV7).
-- **TV35** `design/cross-platform/screens/T-tv-servers.jsx:205` — T Android TV · Android TV · провайдер и сервер на Home · Фокус на десятой плитке — D-pad: ряд доехал до конца и стоит, фокус дошёл до своей плитки; → «+»; ← ряд едет обратно под фокусом (удержание — автоповтор, список ждёт 300 мс покоя); длинное имя срезано на плитке и целиком в голове; ↓ в список Finland. Вход: с TV34 → на полку и → до десятой плитки (или удержание →); выход: ← — ряд едет обратно; ↓ — список Finland; ↑ — навигация; Back — маскот.
-- **TV59** `design/cross-platform/screens/T-tv-servers.jsx:408` — T Android TV · Android TV · провайдер и сервер на Home · Длинное имя под D-pad — свой сервер с именем длиннее строки, середина бега: через 1 с после прихода фокуса имя едет влево до конца, стоит 1.5 с, за 300 мс возвращается к началу, ждёт 1 с и снова, пока фокус стоит; скрытые края гаснут в заливку. Пунктир со стрелкой под именем — пометка страницы, не TV. Строки не в фокусе — с многоточием; при выключенных анимациях бега нет (K32)
-- **TV50** `design/cross-platform/screens/T-tv-servers.jsx:246` — T Android TV · Android TV · опции и удаление · My own servers, D-pad на строке Office — свой сервер: долгий OK (или клавиша Menu пульта) открывает его меню у строки (TV51); видимой ⋮ нет, в строке только ★ и пинг, как у любой. OK — выбрать сервер; → ★, пинг. Вход: плитка My own servers, ↓ в список; Back — полка на My own servers
-- **TV51** `design/cross-platform/screens/T-tv-servers.jsx:257` — T Android TV · Android TV · опции и удаление · Долгий OK на Office — меню F18 у строки, правым краем на её кнопках, над ней: под ней перешло бы низ безопасной зоны. Строка поднята без кольца, кольцо в меню. D-pad: ↑↓ Rename, Share, Delete (пункт под D-pad — surface3 и кольцо); OK: Rename — оверлей набора K34 с именем, Share — экран TV58, Delete — диалог TV52; Back закрывает меню, кольцо на строке Office
-- **TV52** `design/cross-platform/screens/T-tv-servers.jsx:267` — T Android TV · Android TV · опции и удаление · Delete server? — F13, имя в scope, Cancel в фокусе (как TV7). D-pad: → Delete; OK на Cancel или Back — закрыть, кольцо на строке Office; OK на Delete — сервер удалён (TV53)
-- **TV53** `design/cross-platform/screens/T-tv-servers.jsx:284` — T Android TV · Android TV · опции и удаление · Сервер удалён — без тоста: строки сомкнулись, кольцо сразу на Helsinki VPS, строке, вставшей на место Office (удалён последний в списке — на строку над ним; последний в стране — на первую строку следующей). D-pad: как в списке
-- **TV54** `design/cross-platform/screens/T-tv-servers.jsx:295` — T Android TV · Android TV · опции и удаление · Удалена последняя конфигурация — без тоста: Home пуст (K3), кольцо сразу на Add configuration, тот же Home, что TV6. Последний провайдер уходит так же
-- **TV55** `design/cross-platform/screens/T-tv-servers.jsx:319` — T Android TV · Android TV · опции и удаление · SpeedyVPN, трафик кончился, долгий OK на его плитке — меню F18 под плиткой, левым краем на ней, поверх головы; плитка поднята без кольца. D-pad: ↑↓ Details, Delete; OK: Details — детали подписки экраном под Home, Delete — TV56; Back — меню закрыто, кольцо на плитке SpeedyVPN
-- **TV56** `design/cross-platform/screens/T-tv-servers.jsx:331` — T Android TV · Android TV · опции и удаление · Delete provider? — F13: «Its servers and routing group are deleted too.», имя в scope, Cancel в фокусе. D-pad: → Delete; OK на Cancel или Back — кольцо на плитке SpeedyVPN; OK на Delete — провайдер удалён (TV57)
-- **TV57** `design/cross-platform/screens/T-tv-servers.jsx:352` — T Android TV · Android TV · опции и удаление · SpeedyVPN удалён — его плитка ушла, кольцо на плитке, вставшей на её место (My own servers), её серверы уже под полкой; тоста нет. D-pad: как TV8 — ←→ по полке, ↓ в список. Удалена плитка последней перед «+» — кольцо на предыдущей, не на «+»
-- **TV58** `design/cross-platform/screens/T-tv-servers.jsx:363` — T Android TV · Android TV · опции и удаление · Share своего сервера — экран под Home: код K29 для камеры телефона, ссылка целиком, без Copy и Share. Выбирать нечего: кольцо на «Home» в полосе; OK или Back — Home, кольцо на строке Office
-- **TV63** `design/cross-platform/screens/T-tv-servers.jsx:382` — T Android TV · Android TV · детали подписки · Детали подписки SpeedyVPN, экран под Home — OK на Details в меню плитки (TV55). Заголовок — имя провайдера, как у текста лицензии (TV41). В lead то, что подписка есть: адрес под маской без показа и копирования, число серверов — не фокусируется. В main то, что действует, первым: Update (F1 secondary со словом) и Interval, затем ROUTING PROFILE и DNS. TLS fingerprint не переносится: на TV это общая настройка Settings › Connection, без выбора по провайдеру (решение человека 2026-11-23; TV42, TV66). D-pad: экран открывается на Update (OK — обновить, лоадер в кнопке); ↓ Interval (←→ выбирают сразу, как на телефоне); ↓ блок профиля, ↓ блок DNS — остановки для чтения; ↑ с Update — «Home» в полосе; Back и «Home» — плитка SpeedyVPN
-- **TV64** `design/cross-platform/screens/T-tv-servers.jsx:390` — T Android TV · Android TV · детали подписки · Блок DNS — остановка для чтения: заливка hover и кольцо снаружи блока, колонка доехала до конца и держит блок целиком; OK ничего не делает. Адреса — code-s, переносятся по токенам и не режутся, поэтому длина блоков — провайдерская. D-pad: ↑ — блок профиля, ещё ↑ — Interval; Back — плитка SpeedyVPN
-- **TV65** `design/cross-platform/screens/T-tv-servers.jsx:400` — T Android TV · Android TV · детали подписки · Обновление не прошло — предупреждение TV16 под блоком Updates, стоит до следующего обновления, фокусом не берётся; D-pad остаётся на Update, OK повторяет. ↓ Interval; Back — плитка SpeedyVPN
-- **TV18** `design/cross-platform/screens/T-tv-link.jsx:6` — T Android TV · Android TV · связь с устройством и добавить конфиг · Добавить конфиг (плитка «+» или пустой Home) — D-pad: ↑↓ Receive from phone or computer / Import from file / Type a link; OK открывает; ↑ с первой строки — «Home» в полосе; Back — Home, фокус на «+»
-- **TV20** `design/cross-platform/screens/T-tv-link.jsx:36` — T Android TV · Android TV · связь с устройством и добавить конфиг · Type a link — оверлей набора K34 над TV18, панель во всю безопасную зону: длинная ссылка переносится по токенам, панель доросла до верха безопасной зоны, поле прокручивается внутри и показывает конец с кареткой. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля. Done со ссылкой, что читается, — шаг 2.2 K7 (TV21); с нечитаемой — оверлей стоит, «This link could not be read»; на пустой — как Cancel. Первый Back прячет клавиатуру (Cancel и Save, как TV48), второй — TV18 на строке «Type a link», набранное не хранится
-- **TV49** `design/cross-platform/screens/T-tv-link.jsx:44` — T Android TV · Android TV · связь с устройством и добавить конфиг · Файл не прочёлся — снова TV18, фокус на Import from file, сообщение второй строкой строки в danger-fg: «This file could not be read». D-pad: OK — снова выбор файла; ↑↓ другие способы, сообщение уходит; Back — Home, фокус на «+»
-- **TV19** `design/cross-platform/screens/T-tv-link.jsx:17` — T Android TV · Android TV · связь с устройством и добавить конфиг · Receive from phone or computer — D-pad: на экране выбирать нечего, фокус на «Add configuration» в полосе (OK = Back, связь закрывается); пришёл конфиг — сам к шагу 2.2 K7 (TV21)
-- **TV71** `design/cross-platform/screens/T-tv-link.jsx:26` — T Android TV · Android TV · связь с устройством и добавить конфиг · Приём идёт (B-0553) — компьютер доказал код, конфиг идёт: на месте QR карточка с лоадером и «Receiving from DESKTOP-4F7K2QX», строка под QR, адрес и код — 0.4, срока нет (слушатель на паузе, и «Closes in» прыгал к 2:00). D-pad: фокус на «Add configuration» в полосе (OK = Back — связь закрыта, передача брошена); пришёл — сам к шагу 2.2 K7 (TV21)
-- **TV21** `design/cross-platform/screens/T-tv-link.jsx:52` — T Android TV · Android TV · связь с устройством и добавить конфиг · Пришёл конфиг, шаг 2.2 K7 — D-pad: ↑↓ Supported formats, Add (в фокусе, OK добавляет); ↑ — «Home» в полосе; Back или «Home» — диалог «Stop adding?» (F13)
-- **TV22** `design/cross-platform/screens/T-tv-link.jsx:59` — T Android TV · Android TV · связь с устройством и добавить конфиг · Код закрыт (время вышло или три неверных кода) — D-pad: «New code» в фокусе (новые порт и ключ); ↑ — «Add configuration» в полосе; Back — способы
-- **TV69** `design/cross-platform/screens/T-tv-link.jsx:68` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети (B-0551) — у TV нет адреса на Wi-Fi или Ethernet, код не открылся: на месте QR карточка TV22 с wifi_off, «No network connection» и «Connect the TV to Wi-Fi or Ethernet». Было: сразу «Connection closed». D-pad: «New code» в фокусе (OK — снова открыть, когда сеть есть; без сети — та же карточка); ↑ — «Add configuration» в полосе; Back — способы
-- **TV29** `design/cross-platform/screens/T-tv-link.jsx:78` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка отчёта — D-pad: выбирать нечего, фокус на «Diagnostics» в полосе (OK = Back, связь закрывается); телефон или компьютер принял — сам к TV30
-- **TV72** `design/cross-platform/screens/T-tv-link.jsx:89` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка идёт (B-0553) — телефон доказал код, отчёт уходит: на месте QR карточка с лоадером и «Sending to Pixel 8», строка под QR, адрес и код — 0.4, срока нет. D-pad: фокус на «Diagnostics» в полосе (OK = Back — связь закрыта, отправка брошена); принял — сам к TV30
-- **TV30** `design/cross-platform/screens/T-tv-link.jsx:106` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправлено — D-pad: фокус на «Diagnostics» в полосе; OK и Back — к результату диагностики
-- **TV70** `design/cross-platform/screens/T-tv-link.jsx:98` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети при Send (B-0551) — та же карточка, что TV69, на месте QR; что уходит, стоит слева. Так же на экранах отправки логов и маршрутов (TV33, TV36). D-pad: «New code» в фокусе; ↑ — «Diagnostics» в полосе; Back — результат диагностики
-- **TV33** `design/cross-platform/screens/T-tv-link.jsx:117` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs
-- **TV23** `design/cross-platform/screens/T-tv-settings.jsx:7` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead
-- **TV24** `design/cross-platform/screens/T-tv-settings.jsx:14` — T Android TV · Android TV · Settings, диагностика и Info · Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений
-- **TV66** `design/cross-platform/screens/T-tv-settings.jsx:57` — T Android TV · Android TV · Settings, диагностика и Info · TLS fingerprint, экран под Settings — со строки TLS fingerprint в Connection (TV42), как выбор языка (TV24): «From the server» и имена K15 при Engine Auto, пункты F18, текущий отмечен. Список длиннее колонки и уходит под её низ в затухание. Общая настройка, без выбора по провайдеру (решение человека 2026-11-23). D-pad: экран открывается на текущем; ↑↓ по именам, список прокручивается за фокусом; OK применяет и возвращает на строку TLS fingerprint; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений
-- **TV39** `design/cross-platform/screens/T-tv-settings.jsx:32` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, экран под Settings — D-pad: ↑↓ серверы и Custom (свой адрес — второй строкой); OK на готовом применяет и возвращает на строку DNS server; OK на Custom — оверлей набора (TV46); ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений
-- **TV46** `design/cross-platform/screens/T-tv-settings.jsx:40` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, OK на Custom, своего адреса ещё нет — оверлей набора: «DNS server», поле пустое с плейсхолдером, под ним строка форматов K19. D-pad: у клавиатуры. Done (или Save без клавиатуры) с адресом, что читается, выбирает Custom и возвращает на строку DNS server в Routing; на пустом — как Cancel: на строку Custom, выбор не меняется; первый Back прячет клавиатуру, второй — как Cancel
-- **TV47** `design/cross-platform/screens/T-tv-settings.jsx:48` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, Done или Save с адресом, что не читается — оверлей стоит: кольцо danger и «Not a DNS server address» в строке сообщения, клавиатура на месте (после Save возвращается сама); набор снимает ошибку. Первый Back прячет клавиатуру, второй или Cancel закрывают: Custom не выбран, сохранённый адрес прежний
-- **TV25** `design/cross-platform/screens/T-tv-settings.jsx:64` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Routing — D-pad: ↑↓ Routing mode (←→ сегменты), Ads and trackers (OK переключает), Split tunneling › (TV60), DNS server › (TV39); ← разделы
-- **TV60** `design/cross-platform/screens/T-tv-settings.jsx:82` — T Android TV · Android TV · Settings, диагностика и Info · Split tunneling, экран под Settings — со строки Split tunneling в Routing. В lead «Hide system apps» (чекбокс F3, включён по умолчанию, не запоминается) и под ним тип правила — строки выбора «Bypass VPN» и «Through VPN», как списки Standard; режим маршрутизации All through VPN, поэтому экран открылся на Bypass VPN. В main приложения по имени одним блоком F19 под надчертой «Choose apps», отмеченные не поднимаются; отмечены те, что в списке Bypass VPN. Twitch — в Through VPN: «Moves from Through VPN», отметить — перенести. D-pad: экран открывается на первой строке, здесь он на Spotify; ↑↓ по строкам (по одной за нажатие, удержание — автоповтор), OK ставит или снимает галочку, строка не уезжает; ← — строка lead, с которой D-pad ушёл (в первый раз — тип в силе); ↑ с первой строки — «Settings» в полосе; Back и «Settings» — на строку Split tunneling (с поднятым туннелем и правкой — TV62)
-- **TV61** `design/cross-platform/screens/T-tv-settings.jsx:91` — T Android TV · Android TV · Settings, диагностика и Info · «Hide system apps» снят — D-pad на нём: список — все пакеты по имени, системные среди приложений (Chromecast built-in — то, через что идёт трансляция с телефона; запускаемых у него нет). Список начинается снова с верха. D-pad: OK — снова скрыть; ↓ — тип правила; → — первая строка списка; ↑ — «Settings» в полосе; Back — на строку Split tunneling
-- **TV67** `design/cross-platform/screens/T-tv-settings.jsx:100` — T Android TV · Android TV · Settings, диагностика и Info · ↓ с «Bypass VPN» на «Through VPN» — проход ничего не меняет: кольцо и заливка hover на «Through VPN», радио и список остаются у Bypass VPN. Отвергнуто: сегменты — стрелки по ним меняют выбор, и → к списку переключало бы тип по пути. D-pad: OK — выбрать (TV68); ↑ — «Bypass VPN», ещё ↑ — «Hide system apps»; → — первая строка списка; Back — на строку Split tunneling
-- **TV68** `design/cross-platform/screens/T-tv-settings.jsx:109` — T Android TV · Android TV · Settings, диагностика и Info · OK на «Through VPN» — радио перешло, список перечитан: те же строки в том же порядке, отмечен Twitch, а Kodi, Plex и VLC — в Bypass VPN: «Moves from Bypass VPN», отметить — перенести. Фокус остался на нажатой строке. D-pad: ↑ «Bypass VPN» (OK — вернуть); → — первая строка списка; Back — на строку Split tunneling (с поднятым туннелем и правкой — TV62)
-- **TV62** `design/cross-platform/screens/T-tv-settings.jsx:118` — T Android TV · Android TV · Settings, диагностика и Info · Назад в Routing после правки списка, туннель поднят — тост K16 «Applies on next connection», фокус сразу на «Reconnect»; строка показывает новое число. Тост поднимается один раз, при выходе с экрана, а не на каждую галочку или смену типа: тост на TV забирает фокус, и каждая галочка стоила бы Back. D-pad: OK — переподключиться; Back — закрыть без переподключения; после — фокус на строке Split tunneling
-- **TV44** `design/cross-platform/screens/T-tv-settings.jsx:134` — T Android TV · Android TV · Settings, диагностика и Info · Тост K16 после Ads and trackers, туннель поднят — D-pad: фокус сразу на «Reconnect» в тосте, стрелки его не уводят; OK — переподключиться, тост уходит, фокус на строку Ads and trackers; Back — закрыть тост без переподключения, фокус на ту же строку. Так же после Routing mode и DNS server
-- **TV26** `design/cross-platform/screens/T-tv-settings.jsx:149` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Announcements — D-pad: ↑↓ провайдеры, OK переключает; ← разделы
-- **TV27** `design/cross-platform/screens/T-tv-settings.jsx:156` — T Android TV · Android TV · Settings, диагностика и Info · Settings, About — D-pad: версии не фокусируются; фокус на «Collect diagnostics», OK — диагностика (TV37); ↓ — Open-source licences, OK — их экран (TV40, флоу N); ← разделы
-- **TV37** `design/cross-platform/screens/T-tv-settings.jsx:185` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1 — D-pad: ↑↓ провайдеры (OK ставит радио и переводит фокус на Run), Check addresses (OK раскрывает), Run; ↑ с первой строки — «Settings» в полосе; Back — About
-- **TV45** `design/cross-platform/screens/T-tv-settings.jsx:196` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1, OK на адресе проверки — оверлей набора K34 над TV37: экран под scrim, панель «Check addresses» с полем в фокусе стоит на клавиатуре системы. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля; ↑ ↓ никуда. Done записывает и закрывает, фокус — на строке этого адреса; первый Back прячет клавиатуру (TV48)
-- **TV48** `design/cross-platform/screens/T-tv-settings.jsx:206` — T Android TV · Android TV · Settings, диагностика и Info · Первый Back над TV45 — клавиатуру убрала система, панель стоит с набранным и на прежнем месте, под полем Cancel и Save, фокус на Save. D-pad: ← → Cancel / Save; ↑ — поле, OK на нём возвращает клавиатуру (TV45); OK на Save записывает, как Done; Cancel и второй Back закрывают без записи — адрес остаётся прежним; фокус — на строке этого адреса
-- **TV38** `design/cross-platform/screens/T-tv-settings.jsx:218` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 2, прогон — D-pad: Stop в фокусе (OK — остановить и к результату); ← «Settings»: тоже останавливает и ведёт к результату; Back — то же
-- **TV28** `design/cross-platform/screens/T-tv-settings.jsx:232` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to another device» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»
-- **TV31** `design/cross-platform/screens/T-tv-settings.jsx:245` — T Android TV · Android TV · Settings, диагностика и Info · Info — D-pad: строки Logs и Routing Inspector — в lead под навигацией, как разделы Settings; ↑↓ по ним, OK открывает; ↑ с Logs — навигация; карточка K22 в main не фокусируется
-- **TV32** `design/cross-platform/screens/T-tv-settings.jsx:255` — T Android TV · Android TV · Settings, диагностика и Info · Logs, D-pad поднялся в полосу — D-pad: фокус на «Info» (OK = Back — на Info, фокус на строке Logs); → Send (связь, TV33); ↓ уровень (←→ Off / Errors / Info / Debug), затем строки, прокрутка. Экран открывается с фокусом на уровне
-- **TV36** `design/cross-platform/screens/T-tv-settings.jsx:276` — T Android TV · Android TV · Settings, диагностика и Info · Routing Inspector — D-pad: экран открывается на вкладке исхода в силе (All); ←→ вкладки, список следует сразу; ↓ строки, прокрутка; ↑ — полоса: «Info», → Send (связь с «Hide app names», как TV33); Back — Info
-- **TV76** `design/cross-platform/screens/T-tv-inspector.jsx:53` — T Android TV · Android TV · Routing Inspector, запись · Routing Inspector до первой записи (B-0577) — Start recording уже у конца строки вкладок, как в TV78, список — шапка и «Nothing recorded»; вкладки и Send выключены. D-pad: фокус на Start recording в строке вкладок (единственная остановка); ↑ — «Info» в полосе; Back — Info
-- **TV77** `design/cross-platform/screens/T-tv-inspector.jsx:54` — T Android TV · Android TV · Routing Inspector, запись · Запись идёт — у конца строки вкладок точка, «4:48 left» и Stop, список наполняется. D-pad: фокус на Stop (встал на место Start); ← вкладки исходов; ↑ — Send в полосе; ↓ строки; Home на пульте — запись идёт дальше
-- **TV78** `design/cross-platform/screens/T-tv-inspector.jsx:55` — T Android TV · Android TV · Routing Inspector, запись · Запись остановлена — «1,284 routes» и Start recording у конца строки вкладок; новая запись пишет в тот же буфер. D-pad: кончилась при открытом экране — фокус на Start recording (на месте Stop); ↑ — Send (связь с «Hide app names», как TV33); Back — Info
-- **TV79** `design/cross-platform/screens/T-tv-inspector.jsx:56` — T Android TV · Android TV · Routing Inspector, запись · Вернулись из другого приложения во время записи — список полон трафиком видео и мессенджера, вид у конца, «2:31 left». D-pad: фокус там, где был, — на Stop; Back — Info
-- **TV80** `design/cross-platform/screens/T-tv-inspector.jsx:57` — T Android TV · Android TV · Routing Inspector, запись · Info во время записи — у строки Routing Inspector вторая строка: точка и «2:31 left»; вне приложения на TV знака нет. D-pad: фокус на Routing Inspector, OK открывает экран записи (TV79); ↑ с Logs — навигация
-- **TB1** `design/cross-platform/screens/B-tablet-layout.jsx:19` — B Планшет · Планшет · Home, альбомный · Home, не подключено — тап по маскоту подключает; тап по плитке открывает её серверы; тап по строке выбирает сервер; свайп по полке листает её
-- **TB2** `design/cross-platform/screens/B-tablet-layout.jsx:26` — B Планшет · Планшет · Home, альбомный · Home, подключено — Auto выбран (surface3), Amsterdam 1 — узел туннеля («Connected»); у колокольчика точка непрочитанного
-- **TB3** `design/cross-platform/screens/B-tablet-layout.jsx:33` — B Планшет · Планшет · Home, альбомный · Тап по Germany в столбце стран — список уехал к Germany, столбец стоит; страна в виде — surface3
-- **TB4** `design/cross-platform/screens/B-tablet-layout.jsx:41` — B Планшет · Планшет · Home, альбомный · Плитка Favourites — под головой закреплён Auto избранного «Least ping across Favourites», как у провайдера (тап выбирает его); ниже избранное всех провайдеров, второй строкой провайдер; тап по ★ снимает; без столбца стран и ⋮
-- **TB5** `design/cross-platform/screens/B-tablet-layout.jsx:55` — B Планшет · Планшет · Home, альбомный · Плитка Auto — строка Auto по всем провайдерам и раскрытая строка «left out»; в голове Update all и Ping all
-- **TB6** `design/cross-platform/screens/B-tablet-layout.jsx:73` — B Планшет · Планшет · Home, альбомный · Долгое нажатие на Amsterdam 2 — строка pressed, под ней меню F18: Remove from favourites, Check ping; у своего сервера ещё Rename, Share, Send to TV и Delete
-- **TB7** `design/cross-platform/screens/B-tablet-layout.jsx:80` — B Планшет · Планшет · Home, альбомный · Ping all идёт — лоадер в кнопке и в слоте пинга у ещё не измеренных; порядок строк не меняется
-- **TB8** `design/cross-platform/screens/B-tablet-layout.jsx:90` — B Планшет · Планшет · Home, альбомный · Десять подписок, полка под пальцем — ряд уехал на две с половиной плитки, срезанные плитки по обе стороны, бегунок виден, пока ряд едет; Glitch VPN (открыта) ушла влево наполовину
-- **TB9** `design/cross-platform/screens/B-tablet-layout.jsx:97` — B Планшет · Планшет · Home, альбомный · Серверов нет — маскот 60 % и не нажимается, пустое состояние K3 с «Add configuration» в main, полки нет
-- **TB10** `design/cross-platform/screens/B-tablet-layout.jsx:106` — B Планшет · Планшет · Home, альбомный · ⋮ провайдера в голове — меню F18 K10: Account, Support, Details, Send to TV, Delete; то же — долгим нажатием на плитку
-- **TB11** `design/cross-platform/screens/B-tablet-layout.jsx:113` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Interface — разделы в lead (тап выбирает), блок INTERFACE телефона в колонке 640
-- **TB12** `design/cross-platform/screens/B-tablet-layout.jsx:119` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Routing, Standard — экран Routing телефона разделом; колонка прокручивается сама
-- **TB13** `design/cross-platform/screens/B-tablet-layout.jsx:126` — B Планшет · Планшет · Settings, Info и контейнеры · Language — выбор в drawer справа, пункты F18 по 48, текущий с check; × , скрим или back закрывают
-- **TB14** `design/cross-platform/screens/B-tablet-layout.jsx:141` — B Планшет · Планшет · Settings, Info и контейнеры · Info › Logs — карточка K22 в lead; вкладки и справа пауза, Clear, Share; уровень и поиск одной строкой; строки телефона во всю ширину, тап открывает детали в drawer
-- **TB15** `design/cross-platform/screens/B-tablet-layout.jsx:153` — B Планшет · Планшет · Settings, Info и контейнеры · Add configuration с клавиатурой — ссылка вставлена и прочитана (K7, шаг 2.2), drawer кончается над клавиатурой: заголовок, поле и Paste видны
-- **TB16** `design/cross-platform/screens/B-tablet-layout.jsx:168` — B Планшет · Планшет · портрет · Портрет 800 × 1280 — оболочка телефона: шапка, маскот и K9, колонка 500 с кнопкой сервера и статусом подписки, F5 внизу
-- **TB17** `design/cross-platform/screens/B-tablet-layout.jsx:172` — B Планшет · Планшет · малый альбомный · Альбомный 960 × 600 — lead 240, маскот D 168, страны 160; в списке Auto и около четырёх серверов
-- **HS1** `design/cross-platform/screens/H-desktop-hotspot.jsx:25` — H Точка доступа Wi-Fi · Desktop · simple · Работает, устройства в сети
-- **HS2** `design/cross-platform/screens/H-desktop-hotspot.jsx:30` — H Точка доступа Wi-Fi · Desktop · simple · Работает, никого
-- **HS3** `design/cross-platform/screens/H-desktop-hotspot.jsx:35` — H Точка доступа Wi-Fi · Desktop · simple · Работает, VPN отключён
-- **HS4** `design/cross-platform/screens/H-desktop-hotspot.jsx:40` — H Точка доступа Wi-Fi · Desktop · simple · Запускается
-- **HS5** `design/cross-platform/screens/H-desktop-hotspot.jsx:45` — H Точка доступа Wi-Fi · Desktop · simple · Не запустилась
-- **HS6** `design/cross-platform/screens/H-desktop-hotspot.jsx:50` — H Точка доступа Wi-Fi · Desktop · simple · Сеть: панель
-- **HS7** `design/cross-platform/screens/H-desktop-hotspot.jsx:55` — H Точка доступа Wi-Fi · Desktop · simple · Поделиться Wi-Fi
-- **HP1** `design/cross-platform/screens/H-desktop-hotspot.jsx:60` — H Точка доступа Wi-Fi · Desktop · advanced · Работает, устройства в сети
-- **HP2** `design/cross-platform/screens/H-desktop-hotspot.jsx:65` — H Точка доступа Wi-Fi · Desktop · advanced · Сеть: панель
+- **AS0** `design/cross-platform/screens/A-desktop-add.jsx:23` — A Добавление конфига · Desktop · simple · Нет серверов; unmarked
+- **AS1** `design/cross-platform/screens/A-desktop-add.jsx:24` — A Добавление конфига · Desktop · simple · Шаг 1 · пустое поле; unmarked
+- **AS2** `design/cross-platform/screens/A-desktop-add.jsx:25` — A Добавление конфига · Desktop · simple · Шаг 2.1 · вставлен конфиг; unmarked
+- **AS3** `design/cross-platform/screens/A-desktop-add.jsx:26` — A Добавление конфига · Desktop · simple · Шаг 2.2 · вставлена подписка; unmarked
+- **AS4** `design/cross-platform/screens/A-desktop-add.jsx:27` — A Добавление конфига · Desktop · simple · Шаг 2.3 · предупреждение; unmarked
+- **AS5** `design/cross-platform/screens/A-desktop-add.jsx:28` — A Добавление конфига · Desktop · simple · Шаг 3 · загрузка; unmarked
+- **AS13** `design/cross-platform/screens/A-desktop-add.jsx:31` — A Добавление конфига · Desktop · simple · Шаг 3.1 · загрузка не удалась; unmarked
+- **AS16** `design/cross-platform/screens/A-desktop-add.jsx:32` — A Добавление конфига · Desktop · simple · Шаг 3.1 → закрыть · диалог; unmarked
+- **AS6** `design/cross-platform/screens/A-desktop-add.jsx:29` — A Добавление конфига · Desktop · simple · Шаг 4 · подписка добавлена; unmarked
+- **AS7** `design/cross-platform/screens/A-desktop-add.jsx:30` — A Добавление конфига · Desktop · simple · Шаг 2.2 → закрыть · диалог; unmarked
+- **AP0** `design/cross-platform/screens/A-desktop-add.jsx:34` — A Добавление конфига · Desktop · advanced · Нет серверов; unmarked
+- **AP1** `design/cross-platform/screens/A-desktop-add.jsx:35` — A Добавление конфига · Desktop · advanced · Шаг 1 · пустое поле; unmarked
+- **AP2** `design/cross-platform/screens/A-desktop-add.jsx:36` — A Добавление конфига · Desktop · advanced · Шаг 2.1 · вставлен конфиг; unmarked
+- **AP3** `design/cross-platform/screens/A-desktop-add.jsx:37` — A Добавление конфига · Desktop · advanced · Шаг 2.2 · вставлена подписка; unmarked
+- **AP5** `design/cross-platform/screens/A-desktop-add.jsx:38` — A Добавление конфига · Desktop · advanced · Шаг 3 · загрузка; unmarked
+- **AP11** `design/cross-platform/screens/A-desktop-add.jsx:40` — A Добавление конфига · Desktop · advanced · Шаг 3.1 · загрузка не удалась; unmarked
+- **AP6** `design/cross-platform/screens/A-desktop-add.jsx:39` — A Добавление конфига · Desktop · advanced · Шаг 4 · подписка добавлена; unmarked
+- **AM0** `design/cross-platform/screens/A-phone-add.jsx:20` — A Добавление конфига · Mobile · Нет серверов; unmarked
+- **AM1** `design/cross-platform/screens/A-phone-add.jsx:21` — A Добавление конфига · Mobile · Шаг 1 · пустое поле; unmarked
+- **AM2** `design/cross-platform/screens/A-phone-add.jsx:22` — A Добавление конфига · Mobile · Шаг 2.1 · вставлен конфиг; unmarked
+- **AM3** `design/cross-platform/screens/A-phone-add.jsx:23` — A Добавление конфига · Mobile · Шаг 2.2 · вставлена подписка; unmarked
+- **AM4** `design/cross-platform/screens/A-phone-add.jsx:24` — A Добавление конфига · Mobile · Шаг 2.3 · предупреждение; unmarked
+- **AM5** `design/cross-platform/screens/A-phone-add.jsx:25` — A Добавление конфига · Mobile · Шаг 3 · загрузка; unmarked
+- **AM15** `design/cross-platform/screens/A-phone-add.jsx:28` — A Добавление конфига · Mobile · Шаг 3.1 · загрузка не удалась; unmarked
+- **AM18** `design/cross-platform/screens/A-phone-add.jsx:29` — A Добавление конфига · Mobile · Шаг 3.1 → закрыть · диалог; unmarked
+- **AM6** `design/cross-platform/screens/A-phone-add.jsx:26` — A Добавление конфига · Mobile · Шаг 4 · подписка добавлена; unmarked
+- **AM7** `design/cross-platform/screens/A-phone-add.jsx:27` — A Добавление конфига · Mobile · Шаг 2.2 → закрыть · диалог; unmarked
+- **AS8** `design/cross-platform/screens/A-desktop-links-details.jsx:53` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка; unmarked
+- **AS14** `design/cross-platform/screens/A-desktop-links-details.jsx:58` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · один сервер; unmarked
+- **AS17** `design/cross-platform/screens/A-desktop-links-details.jsx:59` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка по http; unmarked
+- **AS15** `design/cross-platform/screens/A-desktop-links-details.jsx:63` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт; unmarked
+- **AS9** `design/cross-platform/screens/A-desktop-links-details.jsx:54` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка на маршрутизацию · имя группы; unmarked
+- **AS10** `design/cross-platform/screens/A-desktop-links-details.jsx:55` — A Добавление конфига · Desktop · simple — ссылки и детали · Шаг 4 · детали подписки; unmarked
+- **AS11** `design/cross-platform/screens/A-desktop-links-details.jsx:56` — A Добавление конфига · Desktop · simple — ссылки и детали · Меню провайдера · Details; unmarked
+- **AS12** `design/cross-platform/screens/A-desktop-links-details.jsx:57` — A Добавление конфига · Desktop · simple — ссылки и детали · Детали из меню · адрес раскрыт, скопирован; unmarked
+- **AS18** `design/cross-platform/screens/A-desktop-links-details.jsx:60` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · подтверждение; unmarked
+- **AS19** `design/cross-platform/screens/A-desktop-links-details.jsx:61` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · локальный адрес, отказ; unmarked
+- **AS20** `design/cross-platform/screens/A-desktop-links-details.jsx:62` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · пришёл по http; unmarked
+- **AP7** `design/cross-platform/screens/A-desktop-links-details.jsx:65` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка; unmarked
+- **AP12** `design/cross-platform/screens/A-desktop-links-details.jsx:66` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка по http; unmarked
+- **AP8** `design/cross-platform/screens/A-desktop-links-details.jsx:70` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка на маршрутизацию · имя группы; unmarked
+- **AP9** `design/cross-platform/screens/A-desktop-links-details.jsx:71` — A Добавление конфига · Desktop · advanced — ссылки и детали · Меню группы · Details; unmarked
+- **AP10** `design/cross-platform/screens/A-desktop-links-details.jsx:72` — A Добавление конфига · Desktop · advanced — ссылки и детали · Детали из меню; unmarked
+- **AP13** `design/cross-platform/screens/A-desktop-links-details.jsx:67` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · подтверждение; unmarked
+- **AP14** `design/cross-platform/screens/A-desktop-links-details.jsx:68` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · локальный адрес, отказ; unmarked
+- **AP15** `design/cross-platform/screens/A-desktop-links-details.jsx:69` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · пришёл по http; unmarked
+- **AS21** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:9` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · адрес и код; unmarked
+- **AS22** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:10` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · неверный код; unmarked
+- **AS26** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:14` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · код истёк; unmarked
+- **AS25** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:13` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · ТВ не ответил; unmarked
+- **AS23** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:11` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · выбран конфиг, отправка; unmarked
+- **AS24** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:12` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · отправлено; unmarked
+- **AP16** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:16` — A Добавление конфига · Desktop · advanced — Send to TV · Send to TV · что отправить; unmarked
+- **AM24** `design/cross-platform/screens/A-phone-send-to-tv.jsx:11` — A Добавление конфига · Mobile — Send to TV · Send to TV · адрес и код, ссылка «Scan QR code»; unmarked
+- **AM34** `design/cross-platform/screens/A-phone-send-to-tv.jsx:13` — A Добавление конфига · Mobile — Send to TV · «Scan QR code» из формы · ← к полям, камера запрещена; unmarked
+- **AM25** `design/cross-platform/screens/A-phone-send-to-tv.jsx:14` — A Добавление конфига · Mobile — Send to TV · Send to TV · что отправить; unmarked
+- **AM31** `design/cross-platform/screens/A-phone-send-to-tv.jsx:15` — A Добавление конфига · Mobile — Send to TV · Send to TV · ТВ без имени; unmarked
+- **AM26** `design/cross-platform/screens/A-phone-send-to-tv.jsx:16` — A Добавление конфига · Mobile — Send to TV · Send to TV · отправлено; unmarked
+- **AM29** `design/cross-platform/screens/A-phone-send-to-tv.jsx:20` — A Добавление конфига · Mobile — Send to TV · Send to TV · набран неверный код; unmarked
+- **AM8** `design/cross-platform/screens/A-phone-scanner.jsx:11` — A Добавление конфига · Mobile — QR · QR · камера читает; unmarked
+- **AM32** `design/cross-platform/screens/A-phone-scanner.jsx:12` — A Добавление конфига · Mobile — QR · QR · не код Glitch; unmarked
+- **AM33** `design/cross-platform/screens/A-phone-send-to-tv.jsx:17` — A Добавление конфига · Mobile — QR · QR · код ТВ, связь открывается; unmarked
+- **AM27** `design/cross-platform/screens/A-phone-send-to-tv.jsx:18` — A Добавление конфига · Mobile — QR · QR · код ТВ истёк; unmarked
+- **AM28** `design/cross-platform/screens/A-phone-send-to-tv.jsx:19` — A Добавление конфига · Mobile — QR · QR · ТВ не ответил; unmarked
+- **AM9** `design/cross-platform/screens/A-phone-scanner.jsx:13` — A Добавление конфига · Mobile — QR · QR · нет доступа к камере; unmarked
+- **AM19** `design/cross-platform/screens/A-phone-scanner.jsx:14` — A Добавление конфига · Mobile — QR · QR · камера недоступна; unmarked
+- **AM10** `design/cross-platform/screens/A-phone-links-details.jsx:39` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка; unmarked
+- **AM16** `design/cross-platform/screens/A-phone-links-details.jsx:45` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · один сервер; unmarked
+- **AM20** `design/cross-platform/screens/A-phone-links-details.jsx:44` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка по http; unmarked
+- **AM17** `design/cross-platform/screens/A-phone-links-details.jsx:49` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт; unmarked
+- **AM11** `design/cross-platform/screens/A-phone-links-details.jsx:40` — A Добавление конфига · Mobile — ссылки и детали · Ссылка на маршрутизацию · имя группы; unmarked
+- **AM12** `design/cross-platform/screens/A-phone-links-details.jsx:41` — A Добавление конфига · Mobile — ссылки и детали · Шаг 4 · детали подписки; unmarked
+- **AM13** `design/cross-platform/screens/A-phone-links-details.jsx:42` — A Добавление конфига · Mobile — ссылки и детали · Меню провайдера · Details; unmarked
+- **AM14** `design/cross-platform/screens/A-phone-links-details.jsx:43` — A Добавление конфига · Mobile — ссылки и детали · Детали из меню · выбор TLS fingerprint; unmarked
+- **AM21** `design/cross-platform/screens/A-phone-links-details.jsx:46` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · подтверждение; unmarked
+- **AM22** `design/cross-platform/screens/A-phone-links-details.jsx:47` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · локальный адрес, отказ; unmarked
+- **AM23** `design/cross-platform/screens/A-phone-links-details.jsx:48` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · пришёл по http; unmarked
+- **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Выбор сервера · Desktop · simple · Главная, не подключено; unmarked
+- **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Выбор сервера · Desktop · simple · Главная, подключено; unmarked
+- **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Выбор сервера · Desktop · simple · Выбор провайдера; unmarked
+- **SS4** `design/cross-platform/screens/S-desktop-servers.jsx:72` — S Выбор сервера · Desktop · simple · Выбор сервера; unmarked
+- **SS5** `design/cross-platform/screens/S-desktop-servers.jsx:73` — S Выбор сервера · Desktop · simple · Share своего сервера; unmarked
+- **SS6** `design/cross-platform/screens/S-desktop-servers.jsx:75` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы; unmarked
+- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:76` — S Выбор сервера · Desktop · simple · Главная, режим Proxy; unmarked
+- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:78` — S Выбор сервера · Desktop · simple · Главная, режим Proxy, адрес открыт; unmarked
+- **SS9** `design/cross-platform/screens/S-desktop-servers.jsx:79` — S Выбор сервера · Desktop · simple · Избранное; unmarked
+- **SS10** `design/cross-platform/screens/S-desktop-servers.jsx:80` — S Выбор сервера · Desktop · simple · Опции сервера; unmarked
+- **SS11** `design/cross-platform/screens/S-desktop-servers.jsx:81` — S Выбор сервера · Desktop · simple · Пинг одного сервера; unmarked
+- **SS12** `design/cross-platform/screens/S-desktop-servers.jsx:82` — S Выбор сервера · Desktop · simple · Снята последняя звезда; unmarked
+- **SS13** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Выбор сервера · Desktop · simple · Избранного нет; unmarked
+- **SS14** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Выбор сервера · Desktop · simple · Auto избранного; unmarked
+- **SS15** `design/cross-platform/screens/S-desktop-servers.jsx:85` — S Выбор сервера · Desktop · simple · Сервер из избранного; unmarked
+- **SS16** `design/cross-platform/screens/S-desktop-servers.jsx:86` — S Выбор сервера · Desktop · simple · Опции своего сервера: Send to TV после Share; unmarked
+- **SS17** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:10` — S Выбор сервера · Desktop · simple · Send to TV из опций подписки: подписка выбрана, адрес и код; unmarked
+- **SS18** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:11` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна; unmarked
+- **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:88` — S Выбор сервера · Desktop · advanced · Главная, не подключено; unmarked
+- **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:89` — S Выбор сервера · Desktop · advanced · Главная, подключено; unmarked
+- **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:90` — S Выбор сервера · Desktop · advanced · Share своего сервера; unmarked
+- **SP4** `design/cross-platform/screens/S-desktop-servers.jsx:92` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы; unmarked
+- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:93` — S Выбор сервера · Desktop · advanced · Чип режима; unmarked
+- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:94` — S Выбор сервера · Desktop · advanced · Чип режима, меню; unmarked
+- **SP7** `design/cross-platform/screens/S-desktop-servers.jsx:95` — S Выбор сервера · Desktop · advanced · Опции сервера; unmarked
+- **SP8** `design/cross-platform/screens/S-desktop-servers.jsx:96` — S Выбор сервера · Desktop · advanced · Пинг одного сервера; unmarked
+- **SP9** `design/cross-platform/screens/S-desktop-servers.jsx:97` — S Выбор сервера · Desktop · advanced · Снята последняя звезда; unmarked
+- **SP10** `design/cross-platform/screens/S-desktop-servers.jsx:98` — S Выбор сервера · Desktop · advanced · Избранного нет; unmarked
+- **SP11** `design/cross-platform/screens/S-desktop-servers.jsx:99` — S Выбор сервера · Desktop · advanced · Auto избранного; unmarked
+- **SP12** `design/cross-platform/screens/S-desktop-servers.jsx:100` — S Выбор сервера · Desktop · advanced · Сервер из избранного; unmarked
+- **SP13** `design/cross-platform/screens/S-desktop-servers.jsx:102` — S Выбор сервера · Desktop · advanced · Опции своего сервера: Send to TV после Share; unmarked
+- **SM9** `design/cross-platform/screens/S-phone-servers.jsx:64` — S Выбор сервера · Mobile · Главная, запуск; unmarked
+- **SM1** `design/cross-platform/screens/S-phone-servers.jsx:56` — S Выбор сервера · Mobile · Главная, не подключено; unmarked
+- **SM2** `design/cross-platform/screens/S-phone-servers.jsx:57` — S Выбор сервера · Mobile · Главная, подключено; unmarked
+- **SM6** `design/cross-platform/screens/S-phone-servers.jsx:61` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено; unmarked
+- **SM7** `design/cross-platform/screens/S-phone-servers.jsx:62` — S Выбор сервера · Mobile · Главная, свой сервер, подключено; unmarked
+- **SM3** `design/cross-platform/screens/S-phone-servers.jsx:58` — S Выбор сервера · Mobile · Выбор провайдера; unmarked
+- **SM4** `design/cross-platform/screens/S-phone-servers.jsx:59` — S Выбор сервера · Mobile · Выбор сервера; unmarked
+- **SM10** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Выбор сервера · Mobile · Свои серверы, замер пинга; unmarked
+- **SM11** `design/cross-platform/screens/S-phone-servers.jsx:66` — S Выбор сервера · Mobile · Свой сервер, переименование; unmarked
+- **SM5** `design/cross-platform/screens/S-phone-servers.jsx:60` — S Выбор сервера · Mobile · Share своего сервера; unmarked
+- **SM8** `design/cross-platform/screens/S-phone-servers.jsx:63` — S Выбор сервера · Mobile · Auto, исключённые серверы; unmarked
+- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:67` — S Выбор сервера · Mobile · Главная, режим Proxy; unmarked
+- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:69` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт; unmarked
+- **SM14** `design/cross-platform/screens/S-phone-servers.jsx:70` — S Выбор сервера · Mobile · Избранное; unmarked
+- **SM15** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Выбор сервера · Mobile · Опции сервера; unmarked
+- **SM16** `design/cross-platform/screens/S-phone-servers.jsx:72` — S Выбор сервера · Mobile · Пинг одного сервера; unmarked
+- **SM17** `design/cross-platform/screens/S-phone-servers.jsx:73` — S Выбор сервера · Mobile · Снята последняя звезда; unmarked
+- **SM18** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Выбор сервера · Mobile · Избранного нет; unmarked
+- **SM19** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Выбор сервера · Mobile · Главная, Auto избранного; unmarked
+- **SM20** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Выбор сервера · Mobile · Избранное, выбран Auto; unmarked
+- **SM21** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера; unmarked
+- **SM22** `design/cross-platform/screens/S-phone-servers.jsx:81` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто; unmarked
+- **SM23** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete; unmarked
+- **SM24** `design/cross-platform/screens/S-phone-send-to-tv.jsx:11` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код; unmarked
+- **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна; unmarked
+- **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код; unmarked
+- **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:31` — N Настройки · Desktop · simple · General; unmarked
+- **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Настройки · Desktop · simple · Language; unmarked
+- **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Настройки · Desktop · simple · Mode; unmarked
+- **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:38` — N Настройки · Desktop · simple · Routing, Standard; unmarked
+- **NS3** `design/cross-platform/screens/N-desktop-settings.jsx:45` — N Настройки · Desktop · simple · Add rule, тип; unmarked
+- **NS4** `design/cross-platform/screens/N-desktop-settings.jsx:52` — N Настройки · Desktop · simple · Add rule, страна; unmarked
+- **NS5** `design/cross-platform/screens/N-desktop-settings.jsx:59` — N Настройки · Desktop · simple · Add rule, сайт; unmarked
+- **NS6** `design/cross-platform/screens/N-desktop-settings.jsx:66` — N Настройки · Desktop · simple · Routing, Standard, DNS server; unmarked
+- **NS7** `design/cross-platform/screens/N-desktop-settings.jsx:73` — N Настройки · Desktop · simple · About; unmarked
+- **NS10** `design/cross-platform/screens/N-desktop-settings.jsx:254` — N Настройки · Desktop · simple · Open-source licences; unmarked
+- **NS11** `design/cross-platform/screens/N-desktop-settings.jsx:259` — N Настройки · Desktop · simple · Open-source licences, Mihomo; unmarked
+- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:268` — N Настройки · Desktop · simple · Режим подключения, Proxy; unmarked
+- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:275` — N Настройки · Desktop · simple · Панель Proxy; unmarked
+- **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:292` — N Настройки · Desktop · simple · Wi-Fi hotspot; unmarked
+- **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:299` — N Настройки · Desktop · simple · Wi-Fi hotspot недоступна; unmarked
+- **NP1** `design/cross-platform/screens/N-desktop-settings.jsx:78` — N Настройки · Desktop · advanced · General; unmarked
+- **NP18** `design/cross-platform/screens/N-desktop-settings.jsx:11` — N Настройки · Desktop · advanced · Language; unmarked
+- **NP24** `design/cross-platform/screens/N-desktop-settings.jsx:21` — N Настройки · Desktop · advanced · Mode; unmarked
+- **NP30** `design/cross-platform/screens/N-desktop-settings.jsx:26` — N Настройки · Desktop · advanced · Стратегия балансировщика; unmarked
+- **NP2** `design/cross-platform/screens/N-desktop-settings.jsx:85` — N Настройки · Desktop · advanced · Connection; unmarked
+- **NP19** `design/cross-platform/screens/N-desktop-settings.jsx:113` — N Настройки · Desktop · advanced · TLS fingerprint; unmarked
+- **NP27** `design/cross-platform/screens/N-desktop-settings.jsx:120` — N Настройки · Desktop · advanced · Ping address; unmarked
+- **NP28** `design/cross-platform/screens/N-desktop-settings.jsx:127` — N Настройки · Desktop · advanced · Ping address, свой адрес; unmarked
+- **NP29** `design/cross-platform/screens/N-desktop-settings.jsx:134` — N Настройки · Desktop · advanced · Ping address, адрес не читается; unmarked
+- **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:92` — N Настройки · Desktop · advanced · Connection, Download updates, свой прокси; unmarked
+- **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:99` — N Настройки · Desktop · advanced · Connection, Download updates, сервер; unmarked
+- **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:106` — N Настройки · Desktop · advanced · Connection, Download updates, выбор сервера; unmarked
+- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:282` — N Настройки · Desktop · advanced · Режим подключения, System proxy, панель; unmarked
+- **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:306` — N Настройки · Desktop · advanced · Wi-Fi hotspot недоступна; unmarked
+- **NP3** `design/cross-platform/screens/N-desktop-settings.jsx:141` — N Настройки · Desktop · advanced · Routing, группа провайдера; unmarked
+- **NP6** `design/cross-platform/screens/N-desktop-settings.jsx:181` — N Настройки · Desktop · advanced · Routing, My rules, DNS; unmarked
+- **NP8** `design/cross-platform/screens/N-desktop-settings.jsx:146` — N Настройки · Desktop · advanced · Routing, Geo files; unmarked
+- **NP33** `design/cross-platform/screens/N-desktop-settings.jsx:151` — N Настройки · Desktop · advanced · Routing, Applies to; unmarked
+- **NP34** `design/cross-platform/screens/N-desktop-settings.jsx:156` — N Настройки · Desktop · advanced · Routing, DNS группы провайдера; unmarked
+- **NP4** `design/cross-platform/screens/N-desktop-settings.jsx:161` — N Настройки · Desktop · advanced · Routing, текст; unmarked
+- **NP5** `design/cross-platform/screens/N-desktop-settings.jsx:166` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование; unmarked
+- **NP25** `design/cross-platform/screens/N-desktop-settings.jsx:171` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, набранное имя; unmarked
+- **NP26** `design/cross-platform/screens/N-desktop-settings.jsx:176` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, запущенные; unmarked
+- **NP9** `design/cross-platform/screens/N-desktop-settings.jsx:186` — N Настройки · Desktop · advanced · Routing, ⋮ своей группы; unmarked
+- **NP10** `design/cross-platform/screens/N-desktop-settings.jsx:191` — N Настройки · Desktop · advanced · Routing, удаление группы; unmarked
+- **NP11** `design/cross-platform/screens/N-desktop-settings.jsx:196` — N Настройки · Desktop · advanced · Routing, New group; unmarked
+- **NP12** `design/cross-platform/screens/N-desktop-settings.jsx:201` — N Настройки · Desktop · advanced · Routing, What applies; unmarked
+- **NP13** `design/cross-platform/screens/N-desktop-settings.jsx:206` — N Настройки · Desktop · advanced · Routing, профиль по http ждёт Apply; unmarked
+- **NP14** `design/cross-platform/screens/N-desktop-settings.jsx:211` — N Настройки · Desktop · advanced · Routing, записи за бортом; unmarked
+- **NP20** `design/cross-platform/screens/N-desktop-settings.jsx:216` — N Настройки · Desktop · advanced · Routing, исход — сервер; unmarked
+- **NP21** `design/cross-platform/screens/N-desktop-settings.jsx:221` — N Настройки · Desktop · advanced · Routing, Route to; unmarked
+- **NP22** `design/cross-platform/screens/N-desktop-settings.jsx:226` — N Настройки · Desktop · advanced · Routing, Route to, серверы провайдера; unmarked
+- **NP23** `design/cross-platform/screens/N-desktop-settings.jsx:231` — N Настройки · Desktop · advanced · Routing, Route to, цепочка; unmarked
+- **NP31** `design/cross-platform/screens/N-desktop-settings.jsx:236` — N Настройки · Desktop · advanced · Routing, Add rule; unmarked
+- **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:241` — N Настройки · Desktop · advanced · Routing, Edit rule; unmarked
+- **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:246` — N Настройки · Desktop · advanced · About; unmarked
+- **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Настройки · Mobile · Интерфейс; unmarked
+- **NM27** `design/cross-platform/screens/N-phone-settings.jsx:6` — N Настройки · Mobile · Language; unmarked
+- **NM34** `design/cross-platform/screens/N-phone-settings.jsx:7` — N Настройки · Mobile · Mode; unmarked
+- **NM35** `design/cross-platform/screens/N-phone-settings.jsx:8` — N Настройки · Mobile · Mimic to app, смена облика; unmarked
+- **NM2** `design/cross-platform/screens/N-phone-settings.jsx:10` — N Настройки · Mobile · Подключение; unmarked
+- **NM33** `design/cross-platform/screens/N-phone-settings.jsx:17` — N Настройки · Mobile · Подключение, Advanced; unmarked
+- **NM36** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Настройки · Mobile · Engine; unmarked
+- **NM40** `design/cross-platform/screens/N-phone-settings.jsx:44` — N Настройки · Mobile · Стратегия балансировщика; unmarked
+- **NM28** `design/cross-platform/screens/N-phone-settings.jsx:48` — N Настройки · Mobile · TLS fingerprint; unmarked
+- **NM37** `design/cross-platform/screens/N-phone-settings.jsx:45` — N Настройки · Mobile · Ping address; unmarked
+- **NM38** `design/cross-platform/screens/N-phone-settings.jsx:46` — N Настройки · Mobile · Ping address, свой адрес; unmarked
+- **NM39** `design/cross-platform/screens/N-phone-settings.jsx:47` — N Настройки · Mobile · Ping address, адрес не читается; unmarked
+- **NM3** `design/cross-platform/screens/N-phone-settings.jsx:18` — N Настройки · Mobile · Routing, Standard; unmarked
+- **NM4** `design/cross-platform/screens/N-phone-settings.jsx:19` — N Настройки · Mobile · Add rule, тип; unmarked
+- **NM5** `design/cross-platform/screens/N-phone-settings.jsx:20` — N Настройки · Mobile · Add rule, приложение; unmarked
+- **NM6** `design/cross-platform/screens/N-phone-settings.jsx:21` — N Настройки · Mobile · Routing, Standard, DNS server; unmarked
+- **NM7** `design/cross-platform/screens/N-phone-settings.jsx:22` — N Настройки · Mobile · Routing, Advanced, текст; unmarked
+- **NM23** `design/cross-platform/screens/N-phone-settings.jsx:35` — N Настройки · Mobile · Routing, правила; unmarked
+- **NM8** `design/cross-platform/screens/N-phone-settings.jsx:23` — N Настройки · Mobile · Routing, Advanced, выбор; unmarked
+- **NM24** `design/cross-platform/screens/N-phone-settings.jsx:36` — N Настройки · Mobile · Routing, Add rule; unmarked
+- **NM25** `design/cross-platform/screens/N-phone-settings.jsx:37` — N Настройки · Mobile · Routing, Add rule, заполнено; unmarked
+- **NM26** `design/cross-platform/screens/N-phone-settings.jsx:38` — N Настройки · Mobile · Routing, Edit rule; unmarked
+- **NM29** `design/cross-platform/screens/N-phone-settings.jsx:39` — N Настройки · Mobile · Routing, исход — сервер; unmarked
+- **NM30** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Настройки · Mobile · Routing, Add rule, server; unmarked
+- **NM31** `design/cross-platform/screens/N-phone-settings.jsx:41` — N Настройки · Mobile · Routing, Route to; unmarked
+- **NM32** `design/cross-platform/screens/N-phone-settings.jsx:42` — N Настройки · Mobile · Routing, Route to, цепочка; unmarked
+- **NM9** `design/cross-platform/screens/N-phone-settings.jsx:24` — N Настройки · Mobile · Routing, группа провайдера; unmarked
+- **NM10** `design/cross-platform/screens/N-phone-settings.jsx:25` — N Настройки · Mobile · Routing, My rules, DNS; unmarked
+- **NM41** `design/cross-platform/screens/N-phone-settings.jsx:26` — N Настройки · Mobile · Routing, Applies to; unmarked
+- **NM42** `design/cross-platform/screens/N-phone-settings.jsx:27` — N Настройки · Mobile · Routing, DNS группы провайдера; unmarked
+- **NM43** `design/cross-platform/screens/N-phone-settings.jsx:28` — N Настройки · Mobile · Routing, Geo files; unmarked
+- **NM11** `design/cross-platform/screens/N-phone-settings.jsx:29` — N Настройки · Mobile · Routing, ⋮ своей группы; unmarked
+- **NM12** `design/cross-platform/screens/N-phone-settings.jsx:30` — N Настройки · Mobile · Routing, удаление группы; unmarked
+- **NM13** `design/cross-platform/screens/N-phone-settings.jsx:31` — N Настройки · Mobile · Routing, New group; unmarked
+- **NM14** `design/cross-platform/screens/N-phone-settings.jsx:34` — N Настройки · Mobile · Routing, What applies; unmarked
+- **NM15** `design/cross-platform/screens/N-phone-settings.jsx:32` — N Настройки · Mobile · Routing, профиль по http ждёт Apply; unmarked
+- **NM16** `design/cross-platform/screens/N-phone-settings.jsx:33` — N Настройки · Mobile · Routing, записи за бортом; unmarked
+- **NM17** `design/cross-platform/screens/N-phone-settings.jsx:49` — N Настройки · Mobile · Download updates; unmarked
+- **NM18** `design/cross-platform/screens/N-phone-settings.jsx:50` — N Настройки · Mobile · Download updates, свой прокси; unmarked
+- **NM19** `design/cross-platform/screens/N-phone-settings.jsx:51` — N Настройки · Mobile · Download updates, сервер; unmarked
+- **NM20** `design/cross-platform/screens/N-phone-settings.jsx:52` — N Настройки · Mobile · Download updates, выбор сервера; unmarked
+- **NM21** `design/cross-platform/screens/N-phone-settings.jsx:53` — N Настройки · Mobile · Download updates, сброс на Auto; unmarked
+- **NM22** `design/cross-platform/screens/N-phone-settings.jsx:54` — N Настройки · Mobile · Download updates, сброс на Direct; unmarked
+- **NM44** `design/cross-platform/screens/N-phone-settings.jsx:14` — N Настройки · Mobile · Open-source licences; unmarked
+- **NM45** `design/cross-platform/screens/N-phone-settings.jsx:15` — N Настройки · Mobile · Open-source licences, пакеты Flutter; unmarked
+- **NM46** `design/cross-platform/screens/N-phone-settings.jsx:16` — N Настройки · Mobile · Open-source licences, Mihomo; unmarked
+- **NM47** `design/cross-platform/screens/N-phone-settings.jsx:59` — N Настройки · Mobile · Режим подключения, Proxy; unmarked
+- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:60` — N Настройки · Mobile · Панель Proxy; unmarked
+- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:61` — N Настройки · Mobile · Выключение Auth; unmarked
+- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:62` — N Настройки · Mobile · Android: блокировка без VPN; unmarked
+- **TV42** `design/cross-platform/screens/N-tv-settings.jsx:6` — N Настройки · Android TV · Settings › Connection, Proxy — под блоком режима — блок TLS fingerprint (общая настройка, в любом режиме, без выбора по провайдеру; решение человека 2026-11-23). D-pad: на строке Proxy, OK открывает экран Proxy (TV43); ↑ — строка режима, ←→ на ней между VPN и Proxy; ↓ — TLS fingerprint, OK открывает экран выбора (TV66); ← — раздел Connection в lead; unmarked
+- **TV43** `design/cross-platform/screens/N-tv-settings.jsx:13` — N Настройки · Android TV · Proxy, экран под Settings — D-pad: на Wi-Fi в LISTEN ON, OK выбирает; ↑↓ по строкам колонки, ← в левую колонку на Auth; порт, логин и пароль — для чтения, у пароля «New password»; Back и «Settings» — строка Proxy; unmarked
+- **TV40** `design/cross-platform/screens/N-tv-settings.jsx:22` — N Настройки · Android TV · Open-source licences, экран под Settings — D-pad: ↑↓ строки (OK открывает текст, TV41); ↑ с первой строки — «Settings» в полосе; Back — About, строка лицензий; unmarked
+- **TV41** `design/cross-platform/screens/N-tv-settings.jsx:31` — N Настройки · Android TV · Лицензия Mihomo, экран под списком — D-pad: на тексте, ↑↓ прокручивают; ↑ у начала текста — «Licences» в полосе; Back — список на Mihomo; unmarked
+- **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:7` — N Настройки · Планшет · Settings › Connection, Proxy — строка Proxy открыла панель прокси в drawer touch справа; копирование логина подтвердила сама кнопка; ×, тап по скриму или системный back закрывают; unmarked
+- **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:25` — N Настройки · Планшет · Settings › About, Open-source licences — список в drawer справа, строки 56; тап по строке открывает текст в том же drawer с ←; unmarked
+- **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:6` — U Уведомления · Desktop · simple · Объявление провайдера; unmarked
+- **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Уведомления · Desktop · simple · Самое длинное объявление; unmarked
+- **UP1** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Уведомления · Desktop · advanced · Объявление провайдера; unmarked
+- **UM1** `design/cross-platform/screens/U-phone-notifications.jsx:6` — U Уведомления · Mobile · Объявление провайдера; unmarked
+- **UM2** `design/cross-platform/screens/U-phone-notifications.jsx:7` — U Уведомления · Mobile · Самое длинное объявление; unmarked
+- **UM4** `design/cross-platform/screens/U-phone-notifications.jsx:9` — U Уведомления · Mobile · Пусто; unmarked
+- **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Уведомления · Mobile · Настройки, переключатели провайдеров; unmarked
+- **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи; unmarked
+- **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта; unmarked
+- **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, маршрут открыт; unmarked
+- **IP6** `design/cross-platform/screens/I-desktop-info.jsx:52` — I Сведения о подключении · Desktop · advanced · Routing Inspector, фильтр по исходу; unmarked
+- **IP4** `design/cross-platform/screens/I-desktop-info.jsx:57` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений видны; unmarked
+- **IP5** `design/cross-platform/screens/I-desktop-info.jsx:62` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений скрыты; unmarked
+- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:37` — I Сведения о подключении · Desktop · advanced · Режим прокси, адрес и учётные данные; unmarked
+- **IP8** `design/cross-platform/screens/I-desktop-inspector.jsx:10` — I Сведения о подключении · Desktop · advanced · Routing Inspector, до первой записи; unmarked
+- **IP9** `design/cross-platform/screens/I-desktop-inspector.jsx:15` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись идёт; unmarked
+- **IP10** `design/cross-platform/screens/I-desktop-inspector.jsx:20` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись остановлена; unmarked
+- **IP11** `design/cross-platform/screens/I-desktop-inspector.jsx:25` — I Сведения о подключении · Desktop · advanced · Routing Inspector, вернулись во время записи; unmarked
+- **IP12** `design/cross-platform/screens/I-desktop-inspector.jsx:30` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись идёт; unmarked
+- **IP13** `design/cross-platform/screens/I-desktop-inspector.jsx:35` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись остановлена; unmarked
+- **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Сведения о подключении · Mobile · Сведения о подключении; unmarked
+- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Сведения о подключении · Mobile · Режим прокси, адрес и учётные данные; unmarked
+- **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Сведения о подключении · Mobile · Логи; unmarked
+- **IM3** `design/cross-platform/screens/I-phone-info.jsx:78` — I Сведения о подключении · Mobile · Логи, запись открыта; unmarked
+- **IM4** `design/cross-platform/screens/I-phone-info.jsx:79` — I Сведения о подключении · Mobile · Routing Inspector; unmarked
+- **IM5** `design/cross-platform/screens/I-phone-info.jsx:80` — I Сведения о подключении · Mobile · Routing Inspector, маршрут открыт; unmarked
+- **IM8** `design/cross-platform/screens/I-phone-info.jsx:81` — I Сведения о подключении · Mobile · Routing Inspector, фильтр по исходу; unmarked
+- **IM6** `design/cross-platform/screens/I-phone-info.jsx:82` — I Сведения о подключении · Mobile · Поделиться, имена приложений видны; unmarked
+- **IM7** `design/cross-platform/screens/I-phone-info.jsx:83` — I Сведения о подключении · Mobile · Поделиться, имена приложений скрыты; unmarked
+- **IM10** `design/cross-platform/screens/I-phone-inspector.jsx:7` — I Сведения о подключении · Mobile · Routing Inspector, до первой записи; unmarked
+- **IM11** `design/cross-platform/screens/I-phone-inspector.jsx:8` — I Сведения о подключении · Mobile · Routing Inspector, запись идёт; unmarked
+- **IM12** `design/cross-platform/screens/I-phone-inspector.jsx:9` — I Сведения о подключении · Mobile · Routing Inspector, запись остановлена; unmarked
+- **IM13** `design/cross-platform/screens/I-phone-inspector.jsx:10` — I Сведения о подключении · Mobile · Routing Inspector, вернулись во время записи; unmarked
+- **IM14** `design/cross-platform/screens/I-phone-inspector.jsx:11` — I Сведения о подключении · Mobile · Запись в фоне: строка Routing Inspector на экране Info; unmarked
+- **DS1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:23` — D Диагностика для поддержки · Desktop · simple · Провайдер; unmarked
+- **DS2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:24` — D Диагностика для поддержки · Desktop · simple · Адреса проверки; unmarked
+- **DS3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:25` — D Диагностика для поддержки · Desktop · simple · Прогон; unmarked
+- **DS4** `design/cross-platform/screens/D-desktop-diagnostics.jsx:26` — D Диагностика для поддержки · Desktop · simple · Итог, ссылка поддержки; unmarked
+- **DS5** `design/cross-platform/screens/D-desktop-diagnostics.jsx:27` — D Диагностика для поддержки · Desktop · simple · Итог, закрыть без сохранения; unmarked
+- **DS6** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:14` — D Диагностика для поддержки · Desktop · simple · Receive from TV, адрес и код; unmarked
+- **DS7** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:15` — D Диагностика для поддержки · Desktop · simple · Пришёл отчёт; unmarked
+- **DS8** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:16` — D Диагностика для поддержки · Desktop · simple · Пришли маршруты; unmarked
+- **DP1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:29` — D Диагностика для поддержки · Desktop · advanced · Провайдер; unmarked
+- **DP2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:30` — D Диагностика для поддержки · Desktop · advanced · Прогон; unmarked
+- **DP3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:31` — D Диагностика для поддержки · Desktop · advanced · Итог; unmarked
+- **DP4** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:18` — D Диагностика для поддержки · Desktop · advanced · Пришли логи; unmarked
+- **DM1** `design/cross-platform/screens/D-phone-diagnostics.jsx:21` — D Диагностика для поддержки · Mobile · Провайдер; unmarked
+- **DM2** `design/cross-platform/screens/D-phone-diagnostics.jsx:22` — D Диагностика для поддержки · Mobile · Адреса проверки; unmarked
+- **DM5** `design/cross-platform/screens/D-phone-diagnostics.jsx:23` — D Диагностика для поддержки · Mobile · Адреса проверки, правка: адрес удалён; unmarked
+- **DM3** `design/cross-platform/screens/D-phone-diagnostics.jsx:24` — D Диагностика для поддержки · Mobile · Прогон; unmarked
+- **DM4** `design/cross-platform/screens/D-phone-diagnostics.jsx:25` — D Диагностика для поддержки · Mobile · Итог; unmarked
+- **DM6** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:8` — D Диагностика для поддержки · Mobile · Receive from TV, адрес и код, ссылка «Scan QR code»; unmarked
+- **DM7** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:9` — D Диагностика для поддержки · Mobile · Receive from TV, приём; unmarked
+- **DM11** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:10` — D Диагностика для поддержки · Mobile · Receive from TV, приём с ТВ без имени; unmarked
+- **DM8** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:11` — D Диагностика для поддержки · Mobile · Пришёл отчёт; unmarked
+- **DM9** `design/cross-platform/screens/D-phone-receive-from-tv.jsx:12` — D Диагностика для поддержки · Mobile · Пришли логи; unmarked
+- **TV1** `design/cross-platform/screens/T-tv-home.jsx:19` — T Android TV · Android TV · оболочка и Home · Home, не подключено — D-pad: старт на маскоте (кольцо strong-muted по визору в поясе bg и hover F4: рамка переливается, подпись мигает glitch при приходе фокуса); → полка; ↑ навигация над маскотом; ↓ сервер в силе; OK подключает; Back — диалог выхода; unmarked
+- **TV2** `design/cross-platform/screens/T-tv-home.jsx:26` — T Android TV · Android TV · оболочка и Home · Навигация в lead — D-pad: ←→ Home / Info / Settings, подпись идёт за фокусом (активный Home — синий, без слова); OK — на страницу; ↓ маскот; → с последнего пункта — полка; Back — маскот; unmarked
+- **TV3** `design/cross-platform/screens/T-tv-home.jsx:33` — T Android TV · Android TV · оболочка и Home · Home, подключение — D-pad: фокус на маскоте, OK заблокирован, Back отменяет подключение; unmarked
+- **TV4** `design/cross-platform/screens/T-tv-home.jsx:40` — T Android TV · Android TV · оболочка и Home · Home, подключено — D-pad: маскот (OK — отключить; кольцо strong-muted в поясе bg читается и на белом арте пса тёмной темы, F4); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»; unmarked
+- **TV5** `design/cross-platform/screens/T-tv-home.jsx:47` — T Android TV · Android TV · оболочка и Home · Home, ошибка — D-pad: маскот RETRY (OK — повтор); → полка; unmarked
+- **TV6** `design/cross-platform/screens/T-tv-home.jsx:54` — T Android TV · Android TV · оболочка и Home · Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода; unmarked
+- **TV7** `design/cross-platform/screens/T-tv-home.jsx:63` — T Android TV · Android TV · оболочка и Home · Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel; unmarked
+- **TV8** `design/cross-platform/screens/T-tv-servers.jsx:10` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Glitch VPN — D-pad: ←→ по полке, серверы под ней меняются сразу; за ключевой линией ряд едет под фокусом (Auto срезан слева); ↓ или OK — в список на строку в силе; ↑ навигация в lead; ← с первой плитки — маскот. Вход: с маскота по → или Back из любого места списка; выход: Back — маскот.; unmarked
+- **TV9** `design/cross-platform/screens/T-tv-servers.jsx:21` — T Android TV · Android TV · провайдер и сервер на Home · Список, строка Amsterdam 2 — D-pad: ↑↓ по серверам (головы стран пропускаются); → ★, затем пинг; ← столбец стран, он разворачивается с кольцом на стране в виде; OK выбирает и переподключает; ↑ с верха — Auto Glitch VPN, затем голова, затем полка. Пока D-pad в серверах, столбец стран свёрнут до флагов (страна в виде — surface3, её голова у верха списка), строки взяли ширину; Auto по всему провайдеру закреплён под головой. Вход: с TV8 по ↓ или OK — фокус на строке в силе, полка свернулась в полосу над головой; выход: ↑ с верхней строки — Auto, ещё ↑ — голова, ещё ↑ — полоса разворачивается в полку (TV8); Back — сразу полка, на открытой плитке.; unmarked
+- **TV73** `design/cross-platform/screens/T-tv-servers.jsx:33` — T Android TV · Android TV · провайдер и сервер на Home · Список без фокуса — D-pad ушёл со строки Frankfurt 2 по ← на столбец стран и ещё ← на маскот: полка развернулась, столбец стран развернулся с Germany в виде, список стоит там, где его оставили. Ни одна строка не держит D-pad — у строк нет слота кнопки пинга, остался слот ★ (залитая ★ у избранного), а пинг каждой строки стоит у правого края, под пингом Auto и под Ping all головы: у края ничего не пустует (B-0565). Выбрано: пинг в конце строки в любом состоянии, кнопки ★ и пинг перед ним. Отвергнуто: прежний порядок «пинг, ★, кнопка пинга» со слотом ★ одним (у не-избранных у края пусто 36 — та же дыра, меньше); кнопки только у строки в фокусе (пинг строки в фокусе прыгал бы при каждом шаге D-pad); не разворачивать столбец стран (дыру справа это не закрывает, а страны теряют имена). D-pad: OK — отключить; ↓ Auto в силе, ещё ↓ — первая строка страны в виде (TV74); → полка. Вход: со строки списка ← на столбец стран, ещё ← — маскот; выход: ↓ — Auto, затем список (TV74).; unmarked
+- **TV74** `design/cross-platform/screens/T-tv-servers.jsx:45` — T Android TV · Android TV · провайдер и сервер на Home · Снова в списке, строка Frankfurt 1 — полка свернулась в полосу, столбец — до флагов, и у всех строк сразу открылся слот кнопки пинга: ★ встали одной колонкой, у строки в фокусе обе кнопки, пинги остались у края и не сдвинулись. Перестройка одна, вместе со сворачиванием столбца и на его кривой (200ms; при reduced motion — скачком). D-pad: ↑↓ по серверам; → ★, ещё → — кнопка пинга; ← столбец стран; OK выбирает. Вход: с маскота (TV73) ↓ на Auto, ещё ↓ — первая строка страны в виде; выход: ← ← — маскот (TV73); Back — полка (TV8).; unmarked
+- **TV75** `design/cross-platform/screens/T-tv-servers.jsx:56` — T Android TV · Android TV · провайдер и сервер на Home · Последний сервер — D-pad на Ankara 2, последней строке Glitch VPN (B-0564): список прокрутился до конца, и нижнее затухание ушло — оно стоит, только пока ниже есть строки, гаснет (opacity 150ms), когда последняя строка входит в вид, и возвращается, когда список уходит от конца. Ankara 2 стоит на нижнем крае области, под ней запас под кольцо, кольцо целое. Выше конца список держит строку в фокусе на 36 над затуханием. Верхняя строка срезана под закреплённой головой страны — так список стоит в конце. Отвергнуто: пустое место высотой затухания после последней строки (затухание легло бы на пустоту и говорило бы «ниже ещё», где ничего нет; конец каждого списка терял бы строку); затухание короче у конца (строка в фокусе всё равно под пеленой). D-pad: ↑ Ankara 1; ↓ — дальше некуда; ← столбец стран. Вход: ↓ по Türkiye до последней строки (или CH+ до Türkiye и ↓); выход: Back — полка (TV8).; unmarked
+- **TV10** `design/cross-platform/screens/T-tv-servers.jsx:66` — T Android TV · Android TV · провайдер и сервер на Home · Кнопка ★ у Amsterdam 3 (контур: не в избранном) — D-pad: OK — в избранное (залитая ★) и обратно; → пинг; ← строка; ↑↓ та же кнопка соседних строк. Вход: с TV9 по → со строки; выход: ← — строка (TV9); Back — полка (TV8), как из любого места списка.; unmarked
+- **TV11** `design/cross-platform/screens/T-tv-servers.jsx:76` — T Android TV · Android TV · провайдер и сервер на Home · Пинг одного сервера — D-pad: лоадер в кнопке, фокус остаётся; число встанет в слот пинга; ← ★. Вход: с TV10 по → и OK на пинге; выход: ← — ★ (TV10); Back — полка (TV8), замер доходит до конца.; unmarked
+- **TV12** `design/cross-platform/screens/T-tv-servers.jsx:87` — T Android TV · Android TV · провайдер и сервер на Home · Столбец стран, Germany — D-pad: ↑↓ страна, список следует сразу; → первый сервер страны (столбец снова сворачивается до флагов); ← маскот; CH± — то же из списка. Столбец развёрнут: фокус в нём. Auto по всему Glitch VPN закреплён под головой и со страной не уезжает. Вход: со строки списка по ← (столбец разворачивается, кольцо на стране в виде), затем ↓ до Germany; выход: → — первый сервер страны; ↑ с первой страны — Auto, затем голова, затем полка; Back — полка (TV8).; unmarked
+- **TV13** `design/cross-platform/screens/T-tv-servers.jsx:97` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Auto — D-pad: ↓ строка Auto (OK — выбрать Auto по всем провайдерам); ↓ строка «left out», OK раскрывает; ↑ голова: Update all, Ping all. Вход: с полки (TV8) по ← до первой плитки; выход: → — Favourites; ↓ — строка Auto; ← — маскот; ↑ — навигация; Back — маскот.; unmarked
+- **TV14** `design/cross-platform/screens/T-tv-servers.jsx:129` — T Android TV · Android TV · провайдер и сервер на Home · Favourites, строка Frankfurt 1 — под головой закреплён Auto избранного «Least ping across Favourites», как Auto провайдера; D-pad: ↑↓ избранное всех провайдеров; → ★ (снять) и пинг; OK выбирает; без столбца стран. Вход: на полке плитка Favourites, затем ↓ — полка свернулась в полосу; выход: ↑ с первой строки — Auto избранного (OK выбирает его), ещё ↑ — Ping all в голове, ещё ↑ — полка на Favourites; Back — сразу туда же.; unmarked
+- **TV15** `design/cross-platform/screens/T-tv-servers.jsx:143` — T Android TV · Android TV · провайдер и сервер на Home · Ping all идёт — D-pad: фокус на кнопке, ↓ в список; порядок строк не меняется; Back не прерывает замер. Вход: ↑ из списка на голову и → на Ping all, OK (или Play/Pause где угодно на Home); выход: ↓ — список; ↑ — полка; Back — полка (TV8), замер идёт дальше.; unmarked
+- **TV16** `design/cross-platform/screens/T-tv-servers.jsx:153` — T Android TV · Android TV · провайдер и сервер на Home · Обновление не удалось — D-pad: фокус на Update, OK повторяет; предупреждение не фокусируется; ↓ в список. Вход: OK на Update в голове (↑ из списка) или обновление по расписанию не прошло; выход: ↓ — список; → — Ping all; ↑ — полка; Back — полка (TV8).; unmarked
+- **TV17** `design/cross-platform/screens/T-tv-servers.jsx:165` — T Android TV · Android TV · провайдер и сервер на Home · Пустой провайдер — D-pad: фокус на Update в голове (своей кнопки у пустого состояния нет); Ping all недоступна, её пропускает; ↑ полка, она стоит там, где её оставил фокус. Вход: с полки → до SecureNet VPN и ↓ — в пустом списке нечего взять, фокус встаёт на Update; выход: ↑ или Back — полка на SecureNet VPN; ← — маскот.; unmarked
+- **TV34** `design/cross-platform/screens/T-tv-servers.jsx:179` — T Android TV · Android TV · провайдер и сервер на Home · Десять подписок, полка у начала — D-pad: фокус на маскоте; → полка с Auto; плитка за краем экрана и бегунок под полкой говорят, что есть ещё; Glitch VPN (выбор в силе) — третья. Вход: Home открывается с фокусом на маскоте; выход: → — полка на Auto; ↑ — навигация; Back — диалог выхода (TV7).; unmarked
+- **TV35** `design/cross-platform/screens/T-tv-servers.jsx:205` — T Android TV · Android TV · провайдер и сервер на Home · Фокус на десятой плитке — D-pad: ряд доехал до конца и стоит, фокус дошёл до своей плитки; → «+»; ← ряд едет обратно под фокусом (удержание — автоповтор, список ждёт 300 мс покоя); длинное имя срезано на плитке и целиком в голове; ↓ в список Finland. Вход: с TV34 → на полку и → до десятой плитки (или удержание →); выход: ← — ряд едет обратно; ↓ — список Finland; ↑ — навигация; Back — маскот.; unmarked
+- **TV59** `design/cross-platform/screens/T-tv-servers.jsx:408` — T Android TV · Android TV · провайдер и сервер на Home · Длинное имя под D-pad — свой сервер с именем длиннее строки, середина бега: через 1 с после прихода фокуса имя едет влево до конца, стоит 1.5 с, за 300 мс возвращается к началу, ждёт 1 с и снова, пока фокус стоит; скрытые края гаснут в заливку. Пунктир со стрелкой под именем — пометка страницы, не TV. Строки не в фокусе — с многоточием; при выключенных анимациях бега нет (K32); unmarked
+- **TV50** `design/cross-platform/screens/T-tv-servers.jsx:246` — T Android TV · Android TV · опции и удаление · My own servers, D-pad на строке Office — свой сервер: долгий OK (или клавиша Menu пульта) открывает его меню у строки (TV51); видимой ⋮ нет, в строке только ★ и пинг, как у любой. OK — выбрать сервер; → ★, пинг. Вход: плитка My own servers, ↓ в список; Back — полка на My own servers; unmarked
+- **TV51** `design/cross-platform/screens/T-tv-servers.jsx:257` — T Android TV · Android TV · опции и удаление · Долгий OK на Office — меню F18 у строки, правым краем на её кнопках, над ней: под ней перешло бы низ безопасной зоны. Строка поднята без кольца, кольцо в меню. D-pad: ↑↓ Rename, Share, Delete (пункт под D-pad — surface3 и кольцо); OK: Rename — оверлей набора K34 с именем, Share — экран TV58, Delete — диалог TV52; Back закрывает меню, кольцо на строке Office; unmarked
+- **TV52** `design/cross-platform/screens/T-tv-servers.jsx:267` — T Android TV · Android TV · опции и удаление · Delete server? — F13, имя в scope, Cancel в фокусе (как TV7). D-pad: → Delete; OK на Cancel или Back — закрыть, кольцо на строке Office; OK на Delete — сервер удалён (TV53); unmarked
+- **TV53** `design/cross-platform/screens/T-tv-servers.jsx:284` — T Android TV · Android TV · опции и удаление · Сервер удалён — без тоста: строки сомкнулись, кольцо сразу на Helsinki VPS, строке, вставшей на место Office (удалён последний в списке — на строку над ним; последний в стране — на первую строку следующей). D-pad: как в списке; unmarked
+- **TV54** `design/cross-platform/screens/T-tv-servers.jsx:295` — T Android TV · Android TV · опции и удаление · Удалена последняя конфигурация — без тоста: Home пуст (K3), кольцо сразу на Add configuration, тот же Home, что TV6. Последний провайдер уходит так же; unmarked
+- **TV55** `design/cross-platform/screens/T-tv-servers.jsx:319` — T Android TV · Android TV · опции и удаление · SpeedyVPN, трафик кончился, долгий OK на его плитке — меню F18 под плиткой, левым краем на ней, поверх головы; плитка поднята без кольца. D-pad: ↑↓ Details, Delete; OK: Details — детали подписки экраном под Home, Delete — TV56; Back — меню закрыто, кольцо на плитке SpeedyVPN; unmarked
+- **TV56** `design/cross-platform/screens/T-tv-servers.jsx:331` — T Android TV · Android TV · опции и удаление · Delete provider? — F13: «Its servers and routing group are deleted too.», имя в scope, Cancel в фокусе. D-pad: → Delete; OK на Cancel или Back — кольцо на плитке SpeedyVPN; OK на Delete — провайдер удалён (TV57); unmarked
+- **TV57** `design/cross-platform/screens/T-tv-servers.jsx:352` — T Android TV · Android TV · опции и удаление · SpeedyVPN удалён — его плитка ушла, кольцо на плитке, вставшей на её место (My own servers), её серверы уже под полкой; тоста нет. D-pad: как TV8 — ←→ по полке, ↓ в список. Удалена плитка последней перед «+» — кольцо на предыдущей, не на «+»; unmarked
+- **TV58** `design/cross-platform/screens/T-tv-servers.jsx:363` — T Android TV · Android TV · опции и удаление · Share своего сервера — экран под Home: код K29 для камеры телефона, ссылка целиком, без Copy и Share. Выбирать нечего: кольцо на «Home» в полосе; OK или Back — Home, кольцо на строке Office; unmarked
+- **TV63** `design/cross-platform/screens/T-tv-servers.jsx:382` — T Android TV · Android TV · детали подписки · Детали подписки SpeedyVPN, экран под Home — OK на Details в меню плитки (TV55). Заголовок — имя провайдера, как у текста лицензии (TV41). В lead то, что подписка есть: адрес под маской без показа и копирования, число серверов — не фокусируется. В main то, что действует, первым: Update (F1 secondary со словом) и Interval, затем ROUTING PROFILE и DNS. TLS fingerprint не переносится: на TV это общая настройка Settings › Connection, без выбора по провайдеру (решение человека 2026-11-23; TV42, TV66). D-pad: экран открывается на Update (OK — обновить, лоадер в кнопке); ↓ Interval (←→ выбирают сразу, как на телефоне); ↓ блок профиля, ↓ блок DNS — остановки для чтения; ↑ с Update — «Home» в полосе; Back и «Home» — плитка SpeedyVPN; unmarked
+- **TV64** `design/cross-platform/screens/T-tv-servers.jsx:390` — T Android TV · Android TV · детали подписки · Блок DNS — остановка для чтения: заливка hover и кольцо снаружи блока, колонка доехала до конца и держит блок целиком; OK ничего не делает. Адреса — code-s, переносятся по токенам и не режутся, поэтому длина блоков — провайдерская. D-pad: ↑ — блок профиля, ещё ↑ — Interval; Back — плитка SpeedyVPN; unmarked
+- **TV65** `design/cross-platform/screens/T-tv-servers.jsx:400` — T Android TV · Android TV · детали подписки · Обновление не прошло — предупреждение TV16 под блоком Updates, стоит до следующего обновления, фокусом не берётся; D-pad остаётся на Update, OK повторяет. ↓ Interval; Back — плитка SpeedyVPN; unmarked
+- **TV18** `design/cross-platform/screens/T-tv-link.jsx:6` — T Android TV · Android TV · связь с устройством и добавить конфиг · Добавить конфиг (плитка «+» или пустой Home) — D-pad: ↑↓ Receive from phone or computer / Import from file / Type a link; OK открывает; ↑ с первой строки — «Home» в полосе; Back — Home, фокус на «+»; unmarked
+- **TV20** `design/cross-platform/screens/T-tv-link.jsx:36` — T Android TV · Android TV · связь с устройством и добавить конфиг · Type a link — оверлей набора K34 над TV18, панель во всю безопасную зону: длинная ссылка переносится по токенам, панель доросла до верха безопасной зоны, поле прокручивается внутри и показывает конец с кареткой. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля. Done со ссылкой, что читается, — шаг 2.2 K7 (TV21); с нечитаемой — оверлей стоит, «This link could not be read»; на пустой — как Cancel. Первый Back прячет клавиатуру (Cancel и Save, как TV48), второй — TV18 на строке «Type a link», набранное не хранится; unmarked
+- **TV49** `design/cross-platform/screens/T-tv-link.jsx:44` — T Android TV · Android TV · связь с устройством и добавить конфиг · Файл не прочёлся — снова TV18, фокус на Import from file, сообщение второй строкой строки в danger-fg: «This file could not be read». D-pad: OK — снова выбор файла; ↑↓ другие способы, сообщение уходит; Back — Home, фокус на «+»; unmarked
+- **TV19** `design/cross-platform/screens/T-tv-link.jsx:17` — T Android TV · Android TV · связь с устройством и добавить конфиг · Receive from phone or computer — D-pad: на экране выбирать нечего, фокус на «Add configuration» в полосе (OK = Back, связь закрывается); пришёл конфиг — сам к шагу 2.2 K7 (TV21); unmarked
+- **TV71** `design/cross-platform/screens/T-tv-link.jsx:26` — T Android TV · Android TV · связь с устройством и добавить конфиг · Приём идёт (B-0553) — компьютер доказал код, конфиг идёт: на месте QR карточка с лоадером и «Receiving from DESKTOP-4F7K2QX», строка под QR, адрес и код — 0.4, срока нет (слушатель на паузе, и «Closes in» прыгал к 2:00). D-pad: фокус на «Add configuration» в полосе (OK = Back — связь закрыта, передача брошена); пришёл — сам к шагу 2.2 K7 (TV21); unmarked
+- **TV21** `design/cross-platform/screens/T-tv-link.jsx:52` — T Android TV · Android TV · связь с устройством и добавить конфиг · Пришёл конфиг, шаг 2.2 K7 — D-pad: ↑↓ Supported formats, Add (в фокусе, OK добавляет); ↑ — «Home» в полосе; Back или «Home» — диалог «Stop adding?» (F13); unmarked
+- **TV22** `design/cross-platform/screens/T-tv-link.jsx:59` — T Android TV · Android TV · связь с устройством и добавить конфиг · Код закрыт (время вышло или три неверных кода) — D-pad: «New code» в фокусе (новые порт и ключ); ↑ — «Add configuration» в полосе; Back — способы; unmarked
+- **TV69** `design/cross-platform/screens/T-tv-link.jsx:68` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети (B-0551) — у TV нет адреса на Wi-Fi или Ethernet, код не открылся: на месте QR карточка TV22 с wifi_off, «No network connection» и «Connect the TV to Wi-Fi or Ethernet». Было: сразу «Connection closed». D-pad: «New code» в фокусе (OK — снова открыть, когда сеть есть; без сети — та же карточка); ↑ — «Add configuration» в полосе; Back — способы; unmarked
+- **TV29** `design/cross-platform/screens/T-tv-link.jsx:78` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка отчёта — D-pad: выбирать нечего, фокус на «Diagnostics» в полосе (OK = Back, связь закрывается); телефон или компьютер принял — сам к TV30; unmarked
+- **TV72** `design/cross-platform/screens/T-tv-link.jsx:89` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка идёт (B-0553) — телефон доказал код, отчёт уходит: на месте QR карточка с лоадером и «Sending to Pixel 8», строка под QR, адрес и код — 0.4, срока нет. D-pad: фокус на «Diagnostics» в полосе (OK = Back — связь закрыта, отправка брошена); принял — сам к TV30; unmarked
+- **TV30** `design/cross-platform/screens/T-tv-link.jsx:106` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправлено — D-pad: фокус на «Diagnostics» в полосе; OK и Back — к результату диагностики; unmarked
+- **TV70** `design/cross-platform/screens/T-tv-link.jsx:98` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети при Send (B-0551) — та же карточка, что TV69, на месте QR; что уходит, стоит слева. Так же на экранах отправки логов и маршрутов (TV33, TV36). D-pad: «New code» в фокусе; ↑ — «Diagnostics» в полосе; Back — результат диагностики; unmarked
+- **TV33** `design/cross-platform/screens/T-tv-link.jsx:117` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs; unmarked
+- **TV23** `design/cross-platform/screens/T-tv-settings.jsx:7` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead; unmarked
+- **TV24** `design/cross-platform/screens/T-tv-settings.jsx:14` — T Android TV · Android TV · Settings, диагностика и Info · Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; unmarked
+- **TV66** `design/cross-platform/screens/T-tv-settings.jsx:57` — T Android TV · Android TV · Settings, диагностика и Info · TLS fingerprint, экран под Settings — со строки TLS fingerprint в Connection (TV42), как выбор языка (TV24): «From the server» и имена K15 при Engine Auto, пункты F18, текущий отмечен. Список длиннее колонки и уходит под её низ в затухание. Общая настройка, без выбора по провайдеру (решение человека 2026-11-23). D-pad: экран открывается на текущем; ↑↓ по именам, список прокручивается за фокусом; OK применяет и возвращает на строку TLS fingerprint; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; unmarked
+- **TV39** `design/cross-platform/screens/T-tv-settings.jsx:32` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, экран под Settings — D-pad: ↑↓ серверы и Custom (свой адрес — второй строкой); OK на готовом применяет и возвращает на строку DNS server; OK на Custom — оверлей набора (TV46); ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; unmarked
+- **TV46** `design/cross-platform/screens/T-tv-settings.jsx:40` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, OK на Custom, своего адреса ещё нет — оверлей набора: «DNS server», поле пустое с плейсхолдером, под ним строка форматов K19. D-pad: у клавиатуры. Done (или Save без клавиатуры) с адресом, что читается, выбирает Custom и возвращает на строку DNS server в Routing; на пустом — как Cancel: на строку Custom, выбор не меняется; первый Back прячет клавиатуру, второй — как Cancel; unmarked
+- **TV47** `design/cross-platform/screens/T-tv-settings.jsx:48` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, Done или Save с адресом, что не читается — оверлей стоит: кольцо danger и «Not a DNS server address» в строке сообщения, клавиатура на месте (после Save возвращается сама); набор снимает ошибку. Первый Back прячет клавиатуру, второй или Cancel закрывают: Custom не выбран, сохранённый адрес прежний; unmarked
+- **TV25** `design/cross-platform/screens/T-tv-settings.jsx:64` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Routing — D-pad: ↑↓ Routing mode (←→ сегменты), Ads and trackers (OK переключает), Split tunneling › (TV60), DNS server › (TV39); ← разделы; unmarked
+- **TV60** `design/cross-platform/screens/T-tv-settings.jsx:82` — T Android TV · Android TV · Settings, диагностика и Info · Split tunneling, экран под Settings — со строки Split tunneling в Routing. В lead «Hide system apps» (чекбокс F3, включён по умолчанию, не запоминается) и под ним тип правила — строки выбора «Bypass VPN» и «Through VPN», как списки Standard; режим маршрутизации All through VPN, поэтому экран открылся на Bypass VPN. В main приложения по имени одним блоком F19 под надчертой «Choose apps», отмеченные не поднимаются; отмечены те, что в списке Bypass VPN. Twitch — в Through VPN: «Moves from Through VPN», отметить — перенести. D-pad: экран открывается на первой строке, здесь он на Spotify; ↑↓ по строкам (по одной за нажатие, удержание — автоповтор), OK ставит или снимает галочку, строка не уезжает; ← — строка lead, с которой D-pad ушёл (в первый раз — тип в силе); ↑ с первой строки — «Settings» в полосе; Back и «Settings» — на строку Split tunneling (с поднятым туннелем и правкой — TV62); unmarked
+- **TV61** `design/cross-platform/screens/T-tv-settings.jsx:91` — T Android TV · Android TV · Settings, диагностика и Info · «Hide system apps» снят — D-pad на нём: список — все пакеты по имени, системные среди приложений (Chromecast built-in — то, через что идёт трансляция с телефона; запускаемых у него нет). Список начинается снова с верха. D-pad: OK — снова скрыть; ↓ — тип правила; → — первая строка списка; ↑ — «Settings» в полосе; Back — на строку Split tunneling; unmarked
+- **TV67** `design/cross-platform/screens/T-tv-settings.jsx:100` — T Android TV · Android TV · Settings, диагностика и Info · ↓ с «Bypass VPN» на «Through VPN» — проход ничего не меняет: кольцо и заливка hover на «Through VPN», радио и список остаются у Bypass VPN. Отвергнуто: сегменты — стрелки по ним меняют выбор, и → к списку переключало бы тип по пути. D-pad: OK — выбрать (TV68); ↑ — «Bypass VPN», ещё ↑ — «Hide system apps»; → — первая строка списка; Back — на строку Split tunneling; unmarked
+- **TV68** `design/cross-platform/screens/T-tv-settings.jsx:109` — T Android TV · Android TV · Settings, диагностика и Info · OK на «Through VPN» — радио перешло, список перечитан: те же строки в том же порядке, отмечен Twitch, а Kodi, Plex и VLC — в Bypass VPN: «Moves from Bypass VPN», отметить — перенести. Фокус остался на нажатой строке. D-pad: ↑ «Bypass VPN» (OK — вернуть); → — первая строка списка; Back — на строку Split tunneling (с поднятым туннелем и правкой — TV62); unmarked
+- **TV62** `design/cross-platform/screens/T-tv-settings.jsx:118` — T Android TV · Android TV · Settings, диагностика и Info · Назад в Routing после правки списка, туннель поднят — тост K16 «Applies on next connection», фокус сразу на «Reconnect»; строка показывает новое число. Тост поднимается один раз, при выходе с экрана, а не на каждую галочку или смену типа: тост на TV забирает фокус, и каждая галочка стоила бы Back. D-pad: OK — переподключиться; Back — закрыть без переподключения; после — фокус на строке Split tunneling; unmarked
+- **TV44** `design/cross-platform/screens/T-tv-settings.jsx:134` — T Android TV · Android TV · Settings, диагностика и Info · Тост K16 после Ads and trackers, туннель поднят — D-pad: фокус сразу на «Reconnect» в тосте, стрелки его не уводят; OK — переподключиться, тост уходит, фокус на строку Ads and trackers; Back — закрыть тост без переподключения, фокус на ту же строку. Так же после Routing mode и DNS server; unmarked
+- **TV26** `design/cross-platform/screens/T-tv-settings.jsx:149` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Announcements — D-pad: ↑↓ провайдеры, OK переключает; ← разделы; unmarked
+- **TV27** `design/cross-platform/screens/T-tv-settings.jsx:156` — T Android TV · Android TV · Settings, диагностика и Info · Settings, About — D-pad: версии не фокусируются; фокус на «Collect diagnostics», OK — диагностика (TV37); ↓ — Open-source licences, OK — их экран (TV40, флоу N); ← разделы; unmarked
+- **TV37** `design/cross-platform/screens/T-tv-settings.jsx:185` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1 — D-pad: ↑↓ провайдеры (OK ставит радио и переводит фокус на Run), Check addresses (OK раскрывает), Run; ↑ с первой строки — «Settings» в полосе; Back — About; unmarked
+- **TV45** `design/cross-platform/screens/T-tv-settings.jsx:196` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1, OK на адресе проверки — оверлей набора K34 над TV37: экран под scrim, панель «Check addresses» с полем в фокусе стоит на клавиатуре системы. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля; ↑ ↓ никуда. Done записывает и закрывает, фокус — на строке этого адреса; первый Back прячет клавиатуру (TV48); unmarked
+- **TV48** `design/cross-platform/screens/T-tv-settings.jsx:206` — T Android TV · Android TV · Settings, диагностика и Info · Первый Back над TV45 — клавиатуру убрала система, панель стоит с набранным и на прежнем месте, под полем Cancel и Save, фокус на Save. D-pad: ← → Cancel / Save; ↑ — поле, OK на нём возвращает клавиатуру (TV45); OK на Save записывает, как Done; Cancel и второй Back закрывают без записи — адрес остаётся прежним; фокус — на строке этого адреса; unmarked
+- **TV38** `design/cross-platform/screens/T-tv-settings.jsx:218` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 2, прогон — D-pad: Stop в фокусе (OK — остановить и к результату); ← «Settings»: тоже останавливает и ведёт к результату; Back — то же; unmarked
+- **TV28** `design/cross-platform/screens/T-tv-settings.jsx:232` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to another device» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»; unmarked
+- **TV31** `design/cross-platform/screens/T-tv-settings.jsx:245` — T Android TV · Android TV · Settings, диагностика и Info · Info — D-pad: строки Logs и Routing Inspector — в lead под навигацией, как разделы Settings; ↑↓ по ним, OK открывает; ↑ с Logs — навигация; карточка K22 в main не фокусируется; unmarked
+- **TV32** `design/cross-platform/screens/T-tv-settings.jsx:255` — T Android TV · Android TV · Settings, диагностика и Info · Logs, D-pad поднялся в полосу — D-pad: фокус на «Info» (OK = Back — на Info, фокус на строке Logs); → Send (связь, TV33); ↓ уровень (←→ Off / Errors / Info / Debug), затем строки, прокрутка. Экран открывается с фокусом на уровне; unmarked
+- **TV36** `design/cross-platform/screens/T-tv-settings.jsx:276` — T Android TV · Android TV · Settings, диагностика и Info · Routing Inspector — D-pad: экран открывается на вкладке исхода в силе (All); ←→ вкладки, список следует сразу; ↓ строки, прокрутка; ↑ — полоса: «Info», → Send (связь с «Hide app names», как TV33); Back — Info; unmarked
+- **TV76** `design/cross-platform/screens/T-tv-inspector.jsx:53` — T Android TV · Android TV · Routing Inspector, запись · Routing Inspector до первой записи (B-0577) — Start recording уже у конца строки вкладок, как в TV78, список — шапка и «Nothing recorded»; вкладки и Send выключены. D-pad: фокус на Start recording в строке вкладок (единственная остановка); ↑ — «Info» в полосе; Back — Info; unmarked
+- **TV77** `design/cross-platform/screens/T-tv-inspector.jsx:54` — T Android TV · Android TV · Routing Inspector, запись · Запись идёт — у конца строки вкладок точка, «4:48 left» и Stop, список наполняется. D-pad: фокус на Stop (встал на место Start); ← вкладки исходов; ↑ — Send в полосе; ↓ строки; Home на пульте — запись идёт дальше; unmarked
+- **TV78** `design/cross-platform/screens/T-tv-inspector.jsx:55` — T Android TV · Android TV · Routing Inspector, запись · Запись остановлена — «1,284 routes» и Start recording у конца строки вкладок; новая запись пишет в тот же буфер. D-pad: кончилась при открытом экране — фокус на Start recording (на месте Stop); ↑ — Send (связь с «Hide app names», как TV33); Back — Info; unmarked
+- **TV79** `design/cross-platform/screens/T-tv-inspector.jsx:56` — T Android TV · Android TV · Routing Inspector, запись · Вернулись из другого приложения во время записи — список полон трафиком видео и мессенджера, вид у конца, «2:31 left». D-pad: фокус там, где был, — на Stop; Back — Info; unmarked
+- **TV80** `design/cross-platform/screens/T-tv-inspector.jsx:57` — T Android TV · Android TV · Routing Inspector, запись · Info во время записи — у строки Routing Inspector вторая строка: точка и «2:31 left»; вне приложения на TV знака нет. D-pad: фокус на Routing Inspector, OK открывает экран записи (TV79); ↑ с Logs — навигация; unmarked
+- **TB1** `design/cross-platform/screens/B-tablet-layout.jsx:19` — B Планшет · Планшет · Home, альбомный · Home, не подключено — тап по маскоту подключает; тап по плитке открывает её серверы; тап по строке выбирает сервер; свайп по полке листает её; unmarked
+- **TB2** `design/cross-platform/screens/B-tablet-layout.jsx:26` — B Планшет · Планшет · Home, альбомный · Home, подключено — Auto выбран (surface3), Amsterdam 1 — узел туннеля («Connected»); у колокольчика точка непрочитанного; unmarked
+- **TB3** `design/cross-platform/screens/B-tablet-layout.jsx:33` — B Планшет · Планшет · Home, альбомный · Тап по Germany в столбце стран — список уехал к Germany, столбец стоит; страна в виде — surface3; unmarked
+- **TB4** `design/cross-platform/screens/B-tablet-layout.jsx:41` — B Планшет · Планшет · Home, альбомный · Плитка Favourites — под головой закреплён Auto избранного «Least ping across Favourites», как у провайдера (тап выбирает его); ниже избранное всех провайдеров, второй строкой провайдер; тап по ★ снимает; без столбца стран и ⋮; unmarked
+- **TB5** `design/cross-platform/screens/B-tablet-layout.jsx:55` — B Планшет · Планшет · Home, альбомный · Плитка Auto — строка Auto по всем провайдерам и раскрытая строка «left out»; в голове Update all и Ping all; unmarked
+- **TB6** `design/cross-platform/screens/B-tablet-layout.jsx:73` — B Планшет · Планшет · Home, альбомный · Долгое нажатие на Amsterdam 2 — строка pressed, под ней меню F18: Remove from favourites, Check ping; у своего сервера ещё Rename, Share, Send to TV и Delete; unmarked
+- **TB7** `design/cross-platform/screens/B-tablet-layout.jsx:80` — B Планшет · Планшет · Home, альбомный · Ping all идёт — лоадер в кнопке и в слоте пинга у ещё не измеренных; порядок строк не меняется; unmarked
+- **TB8** `design/cross-platform/screens/B-tablet-layout.jsx:90` — B Планшет · Планшет · Home, альбомный · Десять подписок, полка под пальцем — ряд уехал на две с половиной плитки, срезанные плитки по обе стороны, бегунок виден, пока ряд едет; Glitch VPN (открыта) ушла влево наполовину; unmarked
+- **TB9** `design/cross-platform/screens/B-tablet-layout.jsx:97` — B Планшет · Планшет · Home, альбомный · Серверов нет — маскот 60 % и не нажимается, пустое состояние K3 с «Add configuration» в main, полки нет; unmarked
+- **TB10** `design/cross-platform/screens/B-tablet-layout.jsx:106` — B Планшет · Планшет · Home, альбомный · ⋮ провайдера в голове — меню F18 K10: Account, Support, Details, Send to TV, Delete; то же — долгим нажатием на плитку; unmarked
+- **TB11** `design/cross-platform/screens/B-tablet-layout.jsx:113` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Interface — разделы в lead (тап выбирает), блок INTERFACE телефона в колонке 640; unmarked
+- **TB12** `design/cross-platform/screens/B-tablet-layout.jsx:119` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Routing, Standard — экран Routing телефона разделом; колонка прокручивается сама; unmarked
+- **TB13** `design/cross-platform/screens/B-tablet-layout.jsx:126` — B Планшет · Планшет · Settings, Info и контейнеры · Language — выбор в drawer справа, пункты F18 по 48, текущий с check; × , скрим или back закрывают; unmarked
+- **TB14** `design/cross-platform/screens/B-tablet-layout.jsx:141` — B Планшет · Планшет · Settings, Info и контейнеры · Info › Logs — карточка K22 в lead; вкладки и справа пауза, Clear, Share; уровень и поиск одной строкой; строки телефона во всю ширину, тап открывает детали в drawer; unmarked
+- **TB15** `design/cross-platform/screens/B-tablet-layout.jsx:153` — B Планшет · Планшет · Settings, Info и контейнеры · Add configuration с клавиатурой — ссылка вставлена и прочитана (K7, шаг 2.2), drawer кончается над клавиатурой: заголовок, поле и Paste видны; unmarked
+- **TB16** `design/cross-platform/screens/B-tablet-layout.jsx:168` — B Планшет · Планшет · портрет · Портрет 800 × 1280 — оболочка телефона: шапка, маскот и K9, колонка 500 с кнопкой сервера и статусом подписки, F5 внизу; unmarked
+- **TB17** `design/cross-platform/screens/B-tablet-layout.jsx:172` — B Планшет · Планшет · малый альбомный · Альбомный 960 × 600 — lead 240, маскот D 168, страны 160; в списке Auto и около четырёх серверов; unmarked
+- **HS1** `design/cross-platform/screens/H-desktop-hotspot.jsx:25` — H Точка доступа Wi-Fi · Desktop · simple · Работает, устройства в сети; unmarked
+- **HS2** `design/cross-platform/screens/H-desktop-hotspot.jsx:30` — H Точка доступа Wi-Fi · Desktop · simple · Работает, никого; unmarked
+- **HS3** `design/cross-platform/screens/H-desktop-hotspot.jsx:35` — H Точка доступа Wi-Fi · Desktop · simple · Работает, VPN отключён; unmarked
+- **HS4** `design/cross-platform/screens/H-desktop-hotspot.jsx:40` — H Точка доступа Wi-Fi · Desktop · simple · Запускается; unmarked
+- **HS5** `design/cross-platform/screens/H-desktop-hotspot.jsx:45` — H Точка доступа Wi-Fi · Desktop · simple · Не запустилась; unmarked
+- **HS6** `design/cross-platform/screens/H-desktop-hotspot.jsx:50` — H Точка доступа Wi-Fi · Desktop · simple · Сеть: панель; unmarked
+- **HS7** `design/cross-platform/screens/H-desktop-hotspot.jsx:55` — H Точка доступа Wi-Fi · Desktop · simple · Поделиться Wi-Fi; unmarked
+- **HP1** `design/cross-platform/screens/H-desktop-hotspot.jsx:60` — H Точка доступа Wi-Fi · Desktop · advanced · Работает, устройства в сети; unmarked
+- **HP2** `design/cross-platform/screens/H-desktop-hotspot.jsx:65` — H Точка доступа Wi-Fi · Desktop · advanced · Сеть: панель; unmarked
 
 ## Components
 

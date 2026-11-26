@@ -29,6 +29,17 @@ digest, rather than the pages.
 - The pages' annotations and rule text are in Russian and are documentation. The product copy the
   app's frames draw is English, quoted from `lib/i18n/en.i18n.json`.
 
+### Status
+
+- **Only approved and built ids bind the code** (B-0582, the person, 2026-11-26). Every card and frame can carry one
+  status: `proposal` — drawn for the person to look at, binding nothing; `approved` — by the person, with the date
+  and the card that records it; `built` — in the code, with its golden. An id with none is unmarked, and unmarked is
+  never read as approved.
+- **The coordinator sets `approved`**, when the person's answer is recorded on the id's card with the date, and in
+  the same commit; a designer draws a new frame or card as `proposal` when a card asks for the person's review.
+  Nothing is marked approved that a card does not record.
+- Where the status is written and how the views and the index show it: `design/cross-platform/README.md`, *Status*.
+
 ### Reading the pages
 
 - **The assembled frame decides the container.** Before building a screen, check what holds it — a
@@ -136,7 +147,7 @@ one view per area, a start view listing the areas, and in every view a side menu
   labels and load order, the tools render from it, and the start view links it. It scrolls to the id in its address
   once it has drawn it.
 - **The menu speaks the design's language**: the kit's replicas (F2 search, F18 item height, list row fills, F1, K14
-  swatches and segmented control) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: keeping
+  swatches and segmented control, the settings' chip for the status) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: keeping
   the full page's beige canvas, which stays light in every theme and is none of the tokens.
 - **A frame renders as on the full page**: in a sample compared pixel for pixel with `xp-preview.html` through
   `shot.ps1`, the frames differ only in the anti-aliasing of a few rounded corners (at most 8 of 255) and in what moves
