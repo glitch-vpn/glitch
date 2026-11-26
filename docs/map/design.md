@@ -111,6 +111,8 @@ their way from there (the person, 2026-11-25).
 - **Cutting changes nothing on screen.** Every frame and card a cut file draws is rendered before and after, in
   dark and a light theme, and the two match pixel for pixel; `probe_page.py` stays clean; the index is
   regenerated in the same commit.
+- **Renders are compared in RGB**, with `tool/design/compare.py` and a second render of the base to mask the
+  mascot's art: on RGBA, Pillow's `getbbox()` reads the alpha channel alone and calls opaque renders of any colour equal.
 - The UI-kit's replicas are one file per kit card, `system/F<n>-<slug>.jsx`, named as the kit's own file in
   `design/ui-kit/` (`system/F3-toggles.jsx`); the containers F6, F12 and F13, which share a heading and a fade, are one.
 - `base.jsx`, the registry, stays at the folder's root; every other file is in a folder above.
