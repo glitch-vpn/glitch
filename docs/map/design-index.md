@@ -68,7 +68,7 @@ and run `apply.py`, never the card's file.
 - **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»; rules `design/cross-platform/cards/K29-share-server.rules.md`
 - **K30** `design/cross-platform/cards/K30-notifications.jsx:66` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках; rules `design/cross-platform/cards/K30-notifications.rules.md`
 - **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
-- **K32** `design/cross-platform/cards/K32-tv-shell.jsx:146` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
+- **K32** `design/cross-platform/cards/K32-tv-shell.jsx:164` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
 - **K33** `design/cross-platform/cards/K33-tv-home.jsx:96` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`
 - **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`
 - **K35** `design/cross-platform/cards/K35-tv-settings.jsx:364` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`
@@ -944,11 +944,12 @@ and run `apply.py`, never the card's file.
 - `TvPage` :23 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV42, TV23, TV25, TV62, TV44, TV26, TV27, TV31, TV80
 - `TvBack` :42 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 29 more (1 cards, 40 frames)
 - `TvScreen` :52 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19, TV71 and 28 more (0 cards, 40 frames)
-- `TvScreenBand` :66 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 29 more (1 cards, 40 frames)
-- `MarqueeMark` :86 — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9 and 34 more (3 cards, 43 frames)
-- `TvMarquee` :94 — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9 and 34 more (3 cards, 43 frames)
-- `tvCell` :121 — used by K32
-- `TvCanvasDiagram` :123 — used by K32
+- `TvScreenBand` :73 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 29 more (1 cards, 40 frames)
+- `TvBandSpecimen` :87 — The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed line is an annotation, not product. — used by K32
+- `MarqueeMark` :104 — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9 and 34 more (3 cards, 43 frames)
+- `TvMarquee` :112 — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9 and 34 more (3 cards, 43 frames)
+- `tvCell` :139 — used by K32
+- `TvCanvasDiagram` :141 — used by K32
 
 ### `design/cross-platform/cards/K33-tv-home-provider.jsx`
 

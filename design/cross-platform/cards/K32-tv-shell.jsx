@@ -62,15 +62,33 @@ function TvScreen({ back, backFocus = false, title, actions, main = false, child
   );
 }
 
+// Two display lines are the band's own height (2 × 28 = TV_BAND), so a title that wraps never grows the band.
+const TV_TITLE_LINES = 2;
+
 // A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end.
+// The title always starts at the main column's edge. Every title the app ships fits there on one line in every
+// locale; one that does not — a name from data, a provider's or a licence's — wraps to a second line in the same
+// place. A word with no space breaks at any character; only past the second line is the title cut (K32, «Длинный
+// заголовок полосы»).
 function TvScreenBand({ back, backFocus = false, title, actions }) {
   return (
     <div style={{ height: TV_BAND, display: 'flex', alignItems: 'center', gap: TV_GUTTER, flexShrink: 0 }}>
       <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
         <TvBack to={back} focus={backFocus} />
       </div>
-      <span style={{ ...T.display, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+      <span style={{ ...T.display, flex: 1, minWidth: 0, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TV_TITLE_LINES, overflow: 'hidden', overflowWrap: 'anywhere' }}>{title}</span>
       {actions}
+    </div>
+  );
+}
+
+// The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed
+// line is an annotation, not product.
+function TvBandSpecimen(props) {
+  return (
+    <div style={{ position: 'relative' }}>
+      <TvScreenBand {...props} />
+      <span aria-hidden="true" style={{ position: 'absolute', top: -6, bottom: -6, left: TV_LEAD + TV_GUTTER - 1, borderLeft: '1px dashed var(--accent-blue-fg)' }} />
     </div>
   );
 }
@@ -165,6 +183,12 @@ XP.specs.K32 = () => (
           tvCell('кнопка · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
           tvCell('полоса экрана · назад, покой', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),
           tvCell('полоса экрана · назад, focus', <TvScreenBand back="Settings" backFocus title="Language" />, TV_BOX.width + 16),
+          tvCell('длинный заголовок · TV36 ru: 289 из 342', <TvBandSpecimen back="Инфо" title="Инспектор маршрутов" actions={<BtnSecondary label="Отправить" icon="send" />} />, TV_BOX.width + 16),
+          tvCell('длинный заголовок · TV36 de: 227 из 375', <TvBandSpecimen back="Info" title="Routing-Inspektor" actions={<BtnSecondary label="Senden" icon="send" />} />, TV_BOX.width + 16),
+          tvCell('самый длинный · как TV33, отправка из Inspector, ru: 422 из 529', <TvBandSpecimen back="Инспектор маршрутов" title="Отправить на другое устройство" />, TV_BOX.width + 16),
+          tvCell('самый длинный · TV19 de: 385 из 529', <TvBandSpecimen back="Hinzufügen" title="Von anderem Gerät empfangen" />, TV_BOX.width + 16),
+          tvCell('имя длиннее места · TV41, две строки', <TvBandSpecimen back="Лицензии" title="flutter_local_notifications_platform_interface" />, TV_BOX.width + 16),
+          tvCell('имя длиннее двух строк · TV63, многоточие после второй', <TvBandSpecimen back="Главная" title="SpeedyVPN Premium Europe, Asia and the Americas for every device in the family, unlimited" />, TV_BOX.width + 16),
         ]}
       />
     </div>
