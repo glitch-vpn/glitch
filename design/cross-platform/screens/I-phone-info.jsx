@@ -1,6 +1,6 @@
 // IM1–IM9 · Connection info on the phone: the Info screen is the connection card and two link cards; Logs and the
 // Routing Inspector are pushed screens, and a record's details and Share are F6 sheets. The Routing Inspector's
-// recording is I-inspector-phone.jsx.
+// recording is I-phone-inspector.jsx.
 
 // ── Mobile: header 100, the scrolling body under the floating bottom nav with Info active ──
 

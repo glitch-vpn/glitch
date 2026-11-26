@@ -1,7 +1,7 @@
 // IP1–IP7 · Connection info on the desktop: the Info page — the connection strip (K22) under the window header, K13's
 // tabs Logs and Routing Inspector, the tab's toolbar and its table to the window's bottom; a selected row opens the
 // details column (K25) inline at the right, and the table narrows beside it; Share opens K31 in the F12 drawer over
-// the page. The Routing Inspector's recording is I-inspector-desktop.jsx.
+// the page. The Routing Inspector's recording is I-desktop-inspector.jsx.
 
 // ── Desktop: header 40, rail 56 with Info active, no status bar ──
 

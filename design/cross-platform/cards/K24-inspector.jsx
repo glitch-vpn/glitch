@@ -233,7 +233,7 @@ XP.specs.K24 = () => (
         <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
           {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} rule={false} />)}
         </Specimen>
-        <Specimen caption="вкладка proxy — proxy, proxy-2 и соединения на названный сервер, группу и цепочку: всё, что ушло через сервер">
+        <Specimen caption="вкладка proxy — proxy, proxy-2 и маршруты на названный сервер, группу и цепочку: всё, что ушло через сервер">
           {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 16)} filter="proxy" />)}
         </Specimen>
         <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No routes» (ЧЕРНОВИК)">

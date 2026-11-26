@@ -38,7 +38,7 @@ window.DESIGN_AREAS = [
   {
     id: 'info',
     name: 'Сведения и Routing Inspector',
-    line: 'Полоса и карточка подключения, логи с открытой записью, Routing Inspector с вкладками исходов, детали записи и Share логов и соединений.',
+    line: 'Полоса и карточка подключения, логи с открытой записью, Routing Inspector с вкладками исходов, детали записи и Share логов и маршрутов.',
     cards: ['K22', 'K23', 'K24', 'K25', 'K31'],
     rows: [{ flow: 'I' }],
     view: {
@@ -50,7 +50,7 @@ window.DESIGN_AREAS = [
         'kit-settings-connection.jsx', 'kit-settings-routing.jsx', 'kit-settings-phone.jsx', 'screens-server-selection.jsx',
         'data/info-samples.js', 'system/info-shared.jsx', 'cards/K22-connection-info.jsx', 'cards/K23-logs.jsx', 'cards/K24-inspector.jsx',
         'cards/K25-record-details.jsx', 'cards/K31-record-share.jsx', 'screens/I-desktop-info.jsx', 'screens/I-phone-info.jsx',
-        'data/inspector-samples.js', 'cards/K24-inspector-recording.jsx', 'screens/I-inspector-desktop.jsx', 'screens/I-inspector-phone.jsx',
+        'data/inspector-samples.js', 'cards/K24-inspector-recording.jsx', 'screens/I-desktop-inspector.jsx', 'screens/I-phone-inspector.jsx',
       ],
     },
   },

@@ -60,14 +60,14 @@ and run `apply.py`, never the card's file.
 - **K21** `design/cross-platform/kit-settings-phone.jsx:252` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
 - **K22** `design/cross-platform/cards/K22-connection-info.jsx:203` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус; rules `design/cross-platform/cards/K22-connection-info.rules.md`
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии; rules `design/cross-platform/cards/K23-logs.rules.md`
-- **K24** `design/cross-platform/cards/K24-inspector.jsx:220` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица соединений, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`
+- **K24** `design/cross-platform/cards/K24-inspector.jsx:220` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица маршрутов, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`
 - **K25** `design/cross-platform/cards/K25-record-details.jsx:104` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование; rules `design/cross-platform/cards/K25-record-details.rules.md`
 - **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`
 - **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`
 - **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`
 - **K29** `design/cross-platform/kit-servers.jsx:1620` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
 - **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
-- **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
+- **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
 - **K32** `design/cross-platform/cards/K32-tv-shell.jsx:146` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
 - **K33** `design/cross-platform/cards/K33-tv-home.jsx:96` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`
 - **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`
@@ -328,31 +328,31 @@ and run `apply.py`, never the card's file.
 - **UM3** `design/cross-platform/screens-notifications.jsx:16` — U Уведомления · Mobile · Настройки, переключатели провайдеров
 - **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи
 - **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта
-- **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, соединение открыто
+- **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, маршрут открыт
 - **IP6** `design/cross-platform/screens/I-desktop-info.jsx:52` — I Сведения о подключении · Desktop · advanced · Routing Inspector, фильтр по исходу
 - **IP4** `design/cross-platform/screens/I-desktop-info.jsx:57` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений видны
 - **IP5** `design/cross-platform/screens/I-desktop-info.jsx:62` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений скрыты
 - **IP7** `design/cross-platform/screens/I-desktop-info.jsx:37` — I Сведения о подключении · Desktop · advanced · Режим прокси, адрес и учётные данные
-- **IP8** `design/cross-platform/screens/I-inspector-desktop.jsx:10` — I Сведения о подключении · Desktop · advanced · Routing Inspector, до первой записи
-- **IP9** `design/cross-platform/screens/I-inspector-desktop.jsx:15` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись идёт
-- **IP10** `design/cross-platform/screens/I-inspector-desktop.jsx:20` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись остановлена
-- **IP11** `design/cross-platform/screens/I-inspector-desktop.jsx:25` — I Сведения о подключении · Desktop · advanced · Routing Inspector, вернулись во время записи
-- **IP12** `design/cross-platform/screens/I-inspector-desktop.jsx:30` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись идёт
-- **IP13** `design/cross-platform/screens/I-inspector-desktop.jsx:35` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись остановлена
+- **IP8** `design/cross-platform/screens/I-desktop-inspector.jsx:10` — I Сведения о подключении · Desktop · advanced · Routing Inspector, до первой записи
+- **IP9** `design/cross-platform/screens/I-desktop-inspector.jsx:15` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись идёт
+- **IP10** `design/cross-platform/screens/I-desktop-inspector.jsx:20` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись остановлена
+- **IP11** `design/cross-platform/screens/I-desktop-inspector.jsx:25` — I Сведения о подключении · Desktop · advanced · Routing Inspector, вернулись во время записи
+- **IP12** `design/cross-platform/screens/I-desktop-inspector.jsx:30` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись идёт
+- **IP13** `design/cross-platform/screens/I-desktop-inspector.jsx:35` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись остановлена
 - **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Сведения о подключении · Mobile · Сведения о подключении
 - **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Сведения о подключении · Mobile · Режим прокси, адрес и учётные данные
 - **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Сведения о подключении · Mobile · Логи
 - **IM3** `design/cross-platform/screens/I-phone-info.jsx:78` — I Сведения о подключении · Mobile · Логи, запись открыта
 - **IM4** `design/cross-platform/screens/I-phone-info.jsx:79` — I Сведения о подключении · Mobile · Routing Inspector
-- **IM5** `design/cross-platform/screens/I-phone-info.jsx:80` — I Сведения о подключении · Mobile · Routing Inspector, соединение открыто
+- **IM5** `design/cross-platform/screens/I-phone-info.jsx:80` — I Сведения о подключении · Mobile · Routing Inspector, маршрут открыт
 - **IM8** `design/cross-platform/screens/I-phone-info.jsx:81` — I Сведения о подключении · Mobile · Routing Inspector, фильтр по исходу
 - **IM6** `design/cross-platform/screens/I-phone-info.jsx:82` — I Сведения о подключении · Mobile · Поделиться, имена приложений видны
 - **IM7** `design/cross-platform/screens/I-phone-info.jsx:83` — I Сведения о подключении · Mobile · Поделиться, имена приложений скрыты
-- **IM10** `design/cross-platform/screens/I-inspector-phone.jsx:7` — I Сведения о подключении · Mobile · Routing Inspector, до первой записи
-- **IM11** `design/cross-platform/screens/I-inspector-phone.jsx:8` — I Сведения о подключении · Mobile · Routing Inspector, запись идёт
-- **IM12** `design/cross-platform/screens/I-inspector-phone.jsx:9` — I Сведения о подключении · Mobile · Routing Inspector, запись остановлена
-- **IM13** `design/cross-platform/screens/I-inspector-phone.jsx:10` — I Сведения о подключении · Mobile · Routing Inspector, вернулись во время записи
-- **IM14** `design/cross-platform/screens/I-inspector-phone.jsx:11` — I Сведения о подключении · Mobile · Запись в фоне: строка Routing Inspector на экране Info
+- **IM10** `design/cross-platform/screens/I-phone-inspector.jsx:7` — I Сведения о подключении · Mobile · Routing Inspector, до первой записи
+- **IM11** `design/cross-platform/screens/I-phone-inspector.jsx:8` — I Сведения о подключении · Mobile · Routing Inspector, запись идёт
+- **IM12** `design/cross-platform/screens/I-phone-inspector.jsx:9` — I Сведения о подключении · Mobile · Routing Inspector, запись остановлена
+- **IM13** `design/cross-platform/screens/I-phone-inspector.jsx:10` — I Сведения о подключении · Mobile · Routing Inspector, вернулись во время записи
+- **IM14** `design/cross-platform/screens/I-phone-inspector.jsx:11` — I Сведения о подключении · Mobile · Запись в фоне: строка Routing Inspector на экране Info
 - **DS1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:23` — D Диагностика для поддержки · Desktop · simple · Провайдер
 - **DS2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:24` — D Диагностика для поддержки · Desktop · simple · Адреса проверки
 - **DS3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:25` — D Диагностика для поддержки · Desktop · simple · Прогон
@@ -360,7 +360,7 @@ and run `apply.py`, never the card's file.
 - **DS5** `design/cross-platform/screens/D-desktop-diagnostics.jsx:27` — D Диагностика для поддержки · Desktop · simple · Итог, закрыть без сохранения
 - **DS6** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:14` — D Диагностика для поддержки · Desktop · simple · Receive from TV, адрес и код
 - **DS7** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:15` — D Диагностика для поддержки · Desktop · simple · Пришёл отчёт
-- **DS8** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:16` — D Диагностика для поддержки · Desktop · simple · Пришли соединения
+- **DS8** `design/cross-platform/screens/D-desktop-receive-from-tv.jsx:16` — D Диагностика для поддержки · Desktop · simple · Пришли маршруты
 - **DP1** `design/cross-platform/screens/D-desktop-diagnostics.jsx:29` — D Диагностика для поддержки · Desktop · advanced · Провайдер
 - **DP2** `design/cross-platform/screens/D-desktop-diagnostics.jsx:30` — D Диагностика для поддержки · Desktop · advanced · Прогон
 - **DP3** `design/cross-platform/screens/D-desktop-diagnostics.jsx:31` — D Диагностика для поддержки · Desktop · advanced · Итог
@@ -421,7 +421,7 @@ and run `apply.py`, never the card's file.
 - **TV29** `design/cross-platform/screens-tv-add.jsx:78` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка отчёта — D-pad: выбирать нечего, фокус на «Diagnostics» в полосе (OK = Back, связь закрывается); телефон или компьютер принял — сам к TV30
 - **TV72** `design/cross-platform/screens-tv-add.jsx:89` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка идёт (B-0553) — телефон доказал код, отчёт уходит: на месте QR карточка с лоадером и «Sending to Pixel 8», строка под QR, адрес и код — 0.4, срока нет. D-pad: фокус на «Diagnostics» в полосе (OK = Back — связь закрыта, отправка брошена); принял — сам к TV30
 - **TV30** `design/cross-platform/screens-tv-add.jsx:106` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправлено — D-pad: фокус на «Diagnostics» в полосе; OK и Back — к результату диагностики
-- **TV70** `design/cross-platform/screens-tv-add.jsx:98` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети при Send (B-0551) — та же карточка, что TV69, на месте QR; что уходит, стоит слева. Так же на экранах отправки логов и соединений (TV33, TV36). D-pad: «New code» в фокусе; ↑ — «Diagnostics» в полосе; Back — результат диагностики
+- **TV70** `design/cross-platform/screens-tv-add.jsx:98` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети при Send (B-0551) — та же карточка, что TV69, на месте QR; что уходит, стоит слева. Так же на экранах отправки логов и маршрутов (TV33, TV36). D-pad: «New code» в фокусе; ↑ — «Diagnostics» в полосе; Back — результат диагностики
 - **TV33** `design/cross-platform/screens-tv-add.jsx:117` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs
 - **TV23** `design/cross-platform/screens-tv-settings.jsx:7` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead
 - **TV24** `design/cross-platform/screens-tv-settings.jsx:14` — T Android TV · Android TV · Settings, диагностика и Info · Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений
@@ -1514,7 +1514,7 @@ and run `apply.py`, never the card's file.
 - :7 — 2 · Логи
 - :8 — 3 · Логи · запись открыта
 - :9 — 4 · Routing Inspector
-- :10 — 5 · Routing Inspector · соединение открыто
+- :10 — 5 · Routing Inspector · маршрут открыт
 - :11 — 6 · Поделиться
 - :12 — 7 · Поделиться · имена скрыты
 - :13 — 8 · Routing Inspector · фильтр по исходу

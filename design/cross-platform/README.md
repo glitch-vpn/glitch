@@ -129,7 +129,7 @@ The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `
 | `cards/K25-record-details.jsx` | K25, a record's details: the column beside the advanced table and the phone's sheet |
 | `cards/K31-record-share.jsx` | K31, Share logs and connections: the preview of what leaves, Hide app names, Copy and Share |
 | `screens/I-desktop-info.jsx`, `screens/I-phone-info.jsx` | IP1–IP7 and IM1–IM9: the Info page and screen, Logs, the Inspector, the details, Share |
-| `screens/I-inspector-desktop.jsx`, `screens/I-inspector-phone.jsx` | IP8–IP11 and IM10–IM14, the recording |
+| `screens/I-desktop-inspector.jsx`, `screens/I-phone-inspector.jsx` | IP8–IP11 and IM10–IM14, the recording |
 | `flow-I.js` | Flow I's steps and rows of frames (not cut yet) |
 
 Each card's rules are in `.rules.md` beside it.

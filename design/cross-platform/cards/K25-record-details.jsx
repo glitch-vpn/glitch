@@ -107,13 +107,13 @@ XP.specs.K25 = () => (
       <Specimen caption="колонка advanced — запись лога, 344">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><LogDetails /></Stage>
       </Specimen>
-      <Specimen caption="соединение · Mihomo — правило">
+      <Specimen caption="маршрут · Mihomo — правило">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails /></Stage>
       </Specimen>
-      <Specimen caption="соединение · Xray-Core — пометка вместо правила; JSON скопирован">
+      <Specimen caption="маршрут · Xray-Core — пометка вместо правила; JSON скопирован">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails engine="xray" copied /></Stage>
       </Specimen>
-      <Specimen caption="соединение · выход — цепочка из трёх: серверы по одному в строке с номером, выходной всегда виден">
+      <Specimen caption="маршрут · выход — цепочка из трёх: серверы по одному в строке с номером, выходной всегда виден">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails connection={SAMPLE_CONNECTIONS[8]} /></Stage>
       </Specimen>
     </div>
@@ -121,7 +121,7 @@ XP.specs.K25 = () => (
       <Specimen caption="шторка телефона F6 без × — запись лога">
         <Stage width={390} height={480}><LogDetails log={SAMPLE_LOGS[10]} container="sheet" /></Stage>
       </Specimen>
-      <Specimen caption="шторка телефона — соединение · Xray-Core">
+      <Specimen caption="шторка телефона — маршрут · Xray-Core">
         <Stage width={390} height={480}><ConnectionDetails container="sheet" engine="xray" /></Stage>
       </Specimen>
       <Specimen caption="шторка — хост IPv6: заголовок в роли title F6, без многоточия">
