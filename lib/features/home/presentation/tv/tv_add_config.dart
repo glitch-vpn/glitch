@@ -60,8 +60,10 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
 
 /// A link from outside, opened at TV21 with its text already read and Add
 /// holding the ring, taking no input until it has settled
-/// (`AddConfigFlow.holdInput`). A flow already open is left as it is: the
-/// person is mid-way through it, and any app or web page can send a link.
+/// (`AddConfigFlow.holdInput`). A flow already open takes it as the phone's
+/// stepper does: one not in use (`AddConfigFlow.isInUse`) shows the link, and
+/// TV18 goes on to TV21; one in use is left as it is, since any app or web page
+/// can send a link.
 Future<void> pushTvIncomingConfig(
   BuildContext context,
   WidgetRef ref, {
@@ -69,7 +71,17 @@ Future<void> pushTvIncomingConfig(
   IncomingConfigs? incomingServers,
 }) async {
   final existing = ref.read(openAddConfigProvider).flow;
-  if (existing != null && !existing.isDisposed) return;
+  if (existing != null && !existing.isDisposed) {
+    if (existing.isInUse) return;
+    if (incomingServers != null &&
+        existing.fillIncomingServers(incomingServers.blob, replacing: false)) {
+      existing.holdInput();
+    }
+    if (incoming != null && existing.confirmIncoming(incoming)) {
+      existing.holdInput();
+    }
+    return;
+  }
 
   await _runTvAddFlow(
     context,
@@ -154,14 +166,25 @@ class _TvAddWaysState extends State<_TvAddWays> {
   void initState() {
     super.initState();
     _importRow.addListener(_forgetFileFailure);
+    _flow.addListener(_onFlowChanged);
   }
 
   @override
   void dispose() {
+    _flow.removeListener(_onFlowChanged);
     _importRow
       ..removeListener(_forgetFileFailure)
       ..dispose();
     super.dispose();
+  }
+
+  /// A link from outside filled the flow while TV18 is the screen shown: it
+  /// goes on to TV21, as a typed or imported link does.
+  void _onFlowChanged() {
+    if (!mounted || !_flow.inputHeld) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      unawaited(_pushReadStep(context));
+    }
   }
 
   /// The message stays while the D-pad is on the row.
@@ -423,17 +446,17 @@ class _TvInputHold extends StatefulWidget {
 
 class _TvInputHoldState extends State<_TvInputHold> {
   @override
-  void initState() {
-    super.initState();
-    // The screen has no transition, so the hold's guard starts once it is drawn.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!widget.flow.isDisposed) widget.flow.endInputTransition();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final held = widget.flow.inputHeld;
+    if (held) {
+      // The screen has no transition, so the hold's guard starts once it is
+      // drawn.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !widget.flow.isDisposed) {
+          widget.flow.endInputTransition();
+        }
+      });
+    }
     return KeyedSubtree(
       key: ValueKey(held),
       child: IgnorePointer(

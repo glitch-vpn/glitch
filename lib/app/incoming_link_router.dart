@@ -25,7 +25,7 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// confirmation, several servers to its field, a routing profile to its import.
 ///
 /// On the television a subscription or servers open the TV's own add flow at
-/// its step 2.2 (`pushTvIncomingConfig`), and a flow already open stays as it is.
+/// its step 2.2 (`pushTvIncomingConfig`); an open flow in use stays as it is.
 ///
 /// A device link's invitation differs between the two. From outside it only
 /// fills Send to TV or Receive from TV and waits for Connect, since any app or

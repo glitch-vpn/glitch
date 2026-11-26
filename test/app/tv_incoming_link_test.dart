@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +33,7 @@ const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=tcp&security=none#Amsterdam%201';
 final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
-const _typed = 'vless://11111111-2222-3333-4444-555555555555@mine:443#Mine';
+const _typed = 'https://sub.example.net/api/v1/client/subscribe?token=ab12';
 
 /// Where the flow is registered, read from the container taken while the
 /// shell is built: it is not built while TV21 covers it.
@@ -75,7 +77,7 @@ void main() {
     expect(_focused(), _labels.submit);
   });
 
-  testWidgets('over TV21 on typed text leaves the text', (tester) async {
+  Future<void> openTvAddFlow(WidgetTester tester) async {
     await app.pump(
       tester,
       ShellMode.television,
@@ -88,8 +90,34 @@ void main() {
     );
     _takeContainer(tester);
     final shell = tester.element(find.byType(HomeShell));
-    pushTvAddConfig(shell, shell as WidgetRef);
+    unawaited(pushTvAddConfig(shell, shell as WidgetRef));
     await pumpFrames(tester);
+  }
+
+  testWidgets('over TV18, with nothing typed, goes on to TV21 on the link', (
+    tester,
+  ) async {
+    await openTvAddFlow(tester);
+    final flow = _openAddConfig(tester).flow!;
+    expect(find.text(_labels.tvTypeLink), findsOneWidget);
+
+    await app.deliver(tester, _serverLink);
+
+    expect(_openAddConfig(tester).flow, same(flow));
+    expect(flow.confirming, isNotNull);
+    expect(find.text(_labels.tvTypeLink), findsNothing);
+    expect(find.text(_labels.submit), findsOneWidget);
+
+    await tester.pump(
+      GlitchContainerMotion.externalInputGuard + const Duration(seconds: 1),
+    );
+    await pumpFrames(tester);
+    expect(_focused(), _labels.submit);
+  });
+
+  testWidgets('over TV21 on a typed subscription, a flow in use, leaves the '
+      'text', (tester) async {
+    await openTvAddFlow(tester);
     await pressKeys(tester, [
       LogicalKeyboardKey.arrowDown,
       LogicalKeyboardKey.arrowDown,
@@ -100,6 +128,7 @@ void main() {
     await pressKeyboardDone(tester);
     final flow = _openAddConfig(tester).flow!;
     expect(flow.input.text, _typed);
+    expect(flow.isInUse, isTrue);
 
     await app.deliver(tester, _serverLink);
 
