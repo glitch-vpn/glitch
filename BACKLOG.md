@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: TV, info and link done, servers and add in work
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0577](backlog/B-0577-inspector-records-on-demand.md) `app-ui` `vpn` `design` `copy` The Routing Inspector records on demand, in the background too, on every platform
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
@@ -31,7 +32,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
-- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages and their digest are too large to find one's way in, for a person or an agent — the digest is split; cutting the design files waits on the person's rule
+- [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design says which frames are approved, finds its files itself, and shows the app beside each frame
 - [B-0524](backlog/B-0524-fork-follows-upstream-sing-tun.md) `vpn` The sing-tun fork has not taken upstream's changes since v0.4.28
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside

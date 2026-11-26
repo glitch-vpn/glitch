@@ -1,0 +1,63 @@
+# B-0582: The design says which frames are approved, finds its files itself, and shows the app beside each frame
+
+Domain: design, repo
+Kind: idea
+Weight: gets in the way
+Found: 2026-11-26, the person, after reading how Meta's Astryx design system is laid out
+Related: B-0572, B-0574
+
+## What happens
+
+- **Approved and proposed frames look alike.** The pages hold approved frames and proposals side by
+  side: B-0577's IM14, a proposal for Android's notification shade, sat among approved frames until
+  the person turned it down. Neither a person nor an agent can tell from the pages which frames bind
+  the code.
+- **The views rely on a list kept by hand.** Which files each area's view loads is a list in
+  `design/views/areas.js` (`view.files`). It drifts from the files: the TV view drew nothing for
+  TV76–TV80 until the Inspector's recording files were added to it by hand (593a46e7).
+- **The app and the frame live apart.** Whether the app draws a frame as the pages do is seen only by
+  opening a golden PNG beside a render of the frame.
+
+## What should happen
+
+Three changes, in this order (the person, 2026-11-26), each taken from Astryx where it fits a design
+that is drawn ahead of a Flutter app rather than shipped as a library:
+
+1. **A status on every card and frame.** It is one of:
+   - proposal — drawn for the person to look at;
+   - approved — by the person, with the date;
+   - built — in the code, with its golden.
+
+   The views show it as a chip on the card or frame and can filter by it. The rule in
+   `docs/map/design.md` says that only approved and built frames bind the code, and that a proposal
+   is drawn for review. The coordinator sets approved when the person's answer is recorded on its
+   card.
+2. **The files say where they belong, and nothing lists them by hand.** Each design file's first line
+   already names its ids. It names its area too, and the views' file lists are generated beside the
+   index from what the files define and what each frame uses. `design_index.py` already knows the
+   components each frame uses. `areas.js` keeps only the areas' names, lines and rows. This follows
+   Astryx's rule of no catalog file: a manifest only points at folders.
+3. **The app's golden beside each frame.** Under a frame in its view, the golden of the same state:
+   the dark and a light theme, opening large on a click. Golden tests name the frame they draw, and a
+   generated map from frame id to PNG feeds the view. `tool/design/serve.py` serves the goldens as
+   well. A frame with no golden says so.
+
+## How to see it
+
+`python -I tool/design/serve.py`, then open `#info` or `#tv`.
+
+## Notes
+
+- **Existing frames.** A frame whose golden names it can be marked built. Every other frame starts
+  unmarked, not approved: an approval the person did not give is not written down. The person may
+  approve frames area by area from the views later.
+- **Golden names.** The TV's goldens already carry the frame id (`tv_home_tv1`); most others do not
+  (`inspector_idle_mobile`). Tagging the frame in the golden harness call is cheaper than renaming
+  every PNG.
+- **Later, not now.** A `tool/design/find.py <id>` that gives an agent, in one answer, the file and
+  line, the rules, the frames, the code that cites the id and its goldens, built on the index. Astryx
+  has a CLI and an MCP server for this; a script over the index is enough here.
+- **Not taken from Astryx.** Its npm packages, StyleX and its CLI as a product: those serve a library
+  given to others. Its typed `.doc.mjs` per component: the `.rules.md` files work, and the status can
+  live in their head line.
+- **When.** After B-0572 has cut the remaining areas, since every cut file gets its header line then.

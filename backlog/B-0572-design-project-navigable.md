@@ -4,7 +4,7 @@ Domain: design, repo
 Kind: debt
 Weight: gets in the way
 Found: 2026-11-24, the person, after asking why a design round costs 250–400k tokens
-Related: none
+Related: B-0582
 
 ## What happens
 
