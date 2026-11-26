@@ -37,3 +37,26 @@ flow in `openAddConfigProvider`, so `showAddConfig` takes the existing-flow bran
 (`add_config_panel.dart:61-67`) and silently feeds the outside link into the TV's flow
 (`confirmIncoming` or `fillIncomingServers`): no panel opens, and the next TV21 shows the outside
 link's confirmation instead of what the user typed.
+
+## Card
+
+Goal: On the TV, a config or subscription link from outside opens the TV's own add flow at TV21 (K7's
+step 2.2), with Add holding the ring, as a typed link or an imported file reaches it; never the
+phone's panel.
+Out of scope: the phone's and the desktop's outside links (B-0556 settled them); a device link
+(`glitchvpn://link/…`, which `routeDeviceLink` routes); the system camera opening the browser (B-0571).
+Domains: app-ui — `lib/app/incoming_link_router.dart` (`openIncomingLink`) and `lib/app/home_shell.dart`
+send an outside link on the TV shell to the TV flow; `lib/features/home/presentation/tv/tv_add_config.dart`
+gains the entry that starts at TV21 with the text already read.
+Contract: the existing one router, `openIncomingLink`, and the TV's flow registered in
+`openAddConfigProvider` while it is open — an outside link is the same `incoming` / `incomingServers`
+the phone's flow takes, read into TV21 instead of a panel. The hold and its guard (`ExternalInputHold`)
+and `AddConfigFlow.isInUse` apply as on the phone: a flow in use asks before replacing what is typed.
+Design: TV18–TV21 (flow T, step 4), K34's rules; the TV's add flow's frames in `screens/T-tv-link.jsx`.
+Copy: none.
+Flows: AF-01/shells; walked on the stick with `adb shell am start -a android.intent.action.VIEW -d
+<made-up config link>` with the TV flow closed, and again with TV21 open on typed text.
+Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the tests the areas tool lists;
+a test for each: an outside link with no flow open lands on TV21 with Add focused; one arriving while
+TV18–TV21 are open with typed text does not silently replace it; a security review (deep-link input).
+Base: oss at 639b1c85.
