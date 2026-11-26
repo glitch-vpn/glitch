@@ -41,3 +41,22 @@ Done when: `flutter analyze` clean; `dart run tool/areas.dart --check` passes; t
 rest, a running name waits on its timers between slides), not the old contract; goldens that moved are
 looked at and redrawn only where the wordmark moved them.
 Base: oss at 782d333a.
+
+## Done
+
+9a1e52f4 (K32 draws `<LogoText />`; `LogoText` lost its `still` option; the K32 rules and the design
+skill's TV area say the mascot's cycle is the only motion of the focus at rest, not the only motion),
+3fa207b6 (`tv_lead_head.dart`'s `GlitchAnimator` runs; `docs/map/app-ui.md` says the wordmark animates
+on every home; `tv_home_idle_test.dart` pins one ticker at rest for the wordmark, a second for the
+focused mascot's cycle, and none added by a running name while it waits, with its precondition
+checked), ebf9fd7a (112 TV goldens, 28 subjects in four themes, changed only inside the wordmark's
+line: the review's pixel diff of all 112 found every changed pixel in x 138–266, y 36–67; three runs
+drew the same frames). Every commit analyzed and passed the areas check; the whole suite passed at
+ebf9fd7a (6878 tests). Not walked on the stick yet: it goes with the TV fixes' walk.
+
+## Cost
+
+| Agent | Model, effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|
+| fullstack, three rounds | Sonnet, own | about 110k | 66 | 24 | 0 (two should-fix, four nits) |
+| domain-reviewer | Opus, xhigh | 189k | 70 | 14 | — |

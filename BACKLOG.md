@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
-  - [B-0580](backlog/B-0580-tv-wordmark-runs-again.md) `app-ui` `design` The TV's wordmark runs its glitch again
   - [B-0577](backlog/B-0577-inspector-records-on-demand.md) `app-ui` `vpn` `design` `copy` The Routing Inspector records on demand, in the background too, on every platform
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
@@ -153,6 +152,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0580](backlog/B-0580-tv-wordmark-runs-again.md) `app-ui` `design` The TV's wordmark runs its glitch again
 - [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard
 - [B-0560](backlog/B-0560-swapped-body-loses-focus.md) `app-ui` A body swapped inside an open container gets no initial focus
 - [B-0556](backlog/B-0556-link-from-outside-hold-edges.md) `app-ui` Three edges of a device link from outside: a busy add stepper, a slow sheet, the code's dash
