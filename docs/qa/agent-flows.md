@@ -45,7 +45,8 @@ named ones before walking Setup: one that needs another's work says so.
 - Build from the merged commit, and check the build holds it: the binary's time is later than the
   commit's, and `dart run build_runner build --delete-conflicting-outputs` and `dart run slang` leave
   the tree's content unchanged: slang rewrites its date line and build_runner may write LF line endings,
-  so compare with `git diff --ignore-cr-at-eol` and restore those files.
+  so compare with `git diff --ignore-cr-at-eol` and restore those files. Run that check in a fresh
+  worktree of the commit, not the main checkout, where build_runner can sit idle for good (B-0557).
 - A connection a flow makes goes through a server the person has added for testing; a flow never
   adds a real subscription of its own, and never prints a config link, a key or a subscription address
   into its report.

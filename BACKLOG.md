@@ -73,6 +73,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused
 - [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
 - [B-0584](backlog/B-0584-marionette-cannot-name-tv-send.md) `app-ui` `repo` Marionette cannot name the TV band's Send
 - [B-0581](backlog/B-0581-countdown-ticker-ignores-ticker-mode.md) `app-ui` The device link's countdown ticks while its tickers are muted
