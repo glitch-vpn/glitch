@@ -4,7 +4,7 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 const {
-  PAGE_URL, SIDE_WIDTH, ZOOMS, RESULTS_LIMIT, KIND_NAME, shortLabel, hrefOf, search, idRuns,
+  SIDE_WIDTH, ZOOMS, RESULTS_LIMIT, KIND_NAME, shortLabel, hrefOf, search, idRuns,
 } = window.DesignViews;
 
 // ── Small parts ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -212,7 +212,6 @@ function SearchResults({ results, picked, area, open }) {
     <React.Fragment>
       <NavGroupTitle>Найдено{results.length === RESULTS_LIMIT ? ', первые ' + RESULTS_LIMIT : ': ' + results.length}</NavGroupTitle>
       {results.map((entry, index) => {
-        const away = !entry.area.view;
         const where = entry.area === area ? KIND_NAME[entry.kind] : `${KIND_NAME[entry.kind]}, ${entry.area.name}`;
         return (
           <NavRow
@@ -221,13 +220,12 @@ function SearchResults({ results, picked, area, open }) {
             id={entry.kind === 'area' || entry.kind === 'row' ? null : entry.id}
             label={entry.title}
             title={entry.title}
-            twoLine={away ? where + ', общая страница' : where}
+            twoLine={where}
             current={index === picked}
             onClick={(event) => {
               event.preventDefault();
               open(entry);
             }}
-            trailing={away ? <Icon name="arrow_outward" size={12} color="var(--muted-fg)" style={{ marginTop: 4 }} /> : null}
           />
         );
       })}
@@ -242,9 +240,9 @@ function StartMenu({ model }) {
       {model.areas.map((area) => (
         <NavRow
           key={area.id}
-          href={area.view ? '#' + area.id : PAGE_URL + '#' + area.pageAnchor}
+          href={'#' + area.id}
           label={area.name}
-          trailing={<Icon name={area.view ? 'arrow_forward_ios' : 'arrow_outward'} size={12} color="var(--muted-fg)" />}
+          trailing={<Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />}
         />
       ))}
       <NavGroupTitle>Страницы</NavGroupTitle>

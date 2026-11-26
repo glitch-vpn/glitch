@@ -35,7 +35,7 @@ what it holds and its cards and frames by id, and opens one area at a time as a 
   F1 secondary, the K14 swatches and segmented control) and `views/viewer.jsx` (the start view, an area's view, the
   page). They never draw a card or a frame themselves: those come from `XpSpec` and `XpScreen`, as on this page.
 
-To give the next area a view: add `view` to its entry in `views/areas.js` — `cardsLine`, `stepsLine` and `files`, the
+A new area gets its view in the same change: add `view` to its entry in `views/areas.js` — `cardsLine`, `stepsLine` and `files`, the
 files its cards and frames read in this page's order — then open it, scroll through every frame and check that none
 shows a render error (`[data-render-error]`) or «ещё не собран», and compare a sample with `tool/design/shot.ps1`.
 

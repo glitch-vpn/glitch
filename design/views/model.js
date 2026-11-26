@@ -90,8 +90,6 @@ function buildModel(labels) {
     // A flow's steps belong to the area that holds the flow whole, not a few of its rows.
     area.flows = spec.rows.filter((pick) => !pick.with && !pick.without && flows[pick.flow]).map((pick) => flows[pick.flow]);
     area.steps = area.flows.flatMap((flow) => flow.steps.map((step) => ({ id: `${flow.id}-${step.n}`, flow, step })));
-    const firstFlow = spec.rows[0] && spec.rows[0].flow;
-    area.pageAnchor = spec.cards === 'all' ? 'gK' : firstFlow ? 'g' + firstFlow : area.cards[0] && area.cards[0].id;
     return area;
   });
 
@@ -103,21 +101,20 @@ function buildModel(labels) {
     entries.push(entry);
   };
   for (const area of areas) {
-    add({ id: area.id, title: area.name, text: area.line, kind: 'area', area, anchor: area.pageAnchor });
+    add({ id: area.id, title: area.name, text: area.line, kind: 'area', area });
     area.cards.forEach((card) => add({ id: card.id, title: card.label, kind: 'card', area }));
-    area.steps.forEach(({ id, flow, step }) => add({ id, title: `${flow.name}: ${step.name}`, text: step.rule, kind: 'step', area, anchor: 'g' + flow.id }));
-    area.rows.forEach((entry) => add({ id: entry.id, title: entry.title, text: entry.row.note, kind: 'row', area, anchor: 'g' + entry.flow.id }));
+    area.steps.forEach(({ id, flow, step }) => add({ id, title: `${flow.name}: ${step.name}`, text: step.rule, kind: 'step', area }));
+    area.rows.forEach((entry) => add({ id: entry.id, title: entry.title, text: entry.row.note, kind: 'row', area }));
     area.frames.forEach((frame) => add({ id: frame.id, title: frame.label, kind: 'frame', area }));
     // The headings of a view's cards and steps are addresses too, though the search does not list them.
     [`${area.id}-cards`, ...area.flows.map((flow) => `${area.id}-steps-${flow.id}`)].forEach((id) => {
-      byId[id] = byId[id] || { id, title: id, kind: 'section', area, anchor: area.pageAnchor };
+      byId[id] = byId[id] || { id, title: id, kind: 'section', area };
     });
   }
   return { areas, entries, byId, areaById: Object.fromEntries(areas.map((area) => [area.id, area])) };
 }
 
-// An address inside a view stays on this page; one in an area with no view yet goes to the full page.
-const hrefOf = (entry) => (entry.area.view ? '#' + entry.id : PAGE_URL + '#' + (entry.anchor || entry.id));
+const hrefOf = (entry) => '#' + entry.id;
 
 function routeOf(hash, model) {
   const id = decodeURIComponent(hash.replace(/^#/, ''));

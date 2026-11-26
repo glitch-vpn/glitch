@@ -31,14 +31,14 @@ function IdLine({ caption, runs, hrefFor }) {
 
 function AreaBlock({ area, model }) {
   const [hover, hoverOn] = useHover();
-  const areaHref = area.view ? '#' + area.id : PAGE_URL + '#' + area.pageAnchor;
+  const areaHref = '#' + area.id;
   const hrefFor = (id) => hrefOf(model.byId[id]);
   return (
     <div style={{ background: 'var(--surface)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <a href={areaHref} style={{ ...T.title, color: 'var(--fg)' }}>{area.name}</a>
         <a href={areaHref} {...hoverOn} style={{ flexShrink: 0 }}>
-          <BtnLink label={area.view ? 'Открыть' : 'Общая страница'} external={!area.view} state={hover ? 'hover' : 'calm'} />
+          <BtnLink label="Открыть" state={hover ? 'hover' : 'calm'} />
         </a>
       </div>
       <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>{area.line}</p>
@@ -55,7 +55,7 @@ function StartView({ model }) {
         <span style={overline()}>Glitch VPN</span>
         <h1 style={{ ...T.display, margin: 0 }}>Дизайн приложения</h1>
         <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>
-          Приложение для Android, Windows, Android TV и планшета по разделам: в каждом его карточки K и кадры флоу. Кадр или карточку находит поиск слева — по id или названию, клавиша «/»; адрес с id, как …#TV19, открывает раздел сразу на нём. Свой вид пока у Android TV; остальные разделы открываются на общей странице.
+          Приложение для Android, Windows, Android TV и планшета по разделам: в каждом его карточки K и кадры флоу. Кадр или карточку находит поиск слева — по id или названию, клавиша «/»; адрес с id, как …#TV19, открывает раздел сразу на нём.
         </p>
       </header>
       <Section id="areas" title="Разделы" line="Что в каждом разделе и его карточки и кадры по id.">
@@ -347,10 +347,6 @@ async function boot() {
     await runFiles(flowsFirst);
     const model = buildModel(page.labels);
     const route = routeOf(location.hash, model);
-    if (route.area && !route.area.view) {
-      location.replace(PAGE_URL + '#' + (route.target || route.area.pageAnchor));
-      return;
-    }
     const wanted = [...window.DESIGN_VIEW_BASE, ...(route.area ? route.area.view.files : [])];
     await runFiles(inOrder(wanted).filter((path) => !flowsFirst.includes(path)));
     await Promise.all(['400 16px Tektur', '500 16px Tektur', '400 16px "Fira Sans"', '500 16px "Fira Sans"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '16px "Glitch Icons"'].map((font) => document.fonts.load(font)));
