@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/result.dart';
+import '../../../core/time/clock.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
@@ -77,7 +78,7 @@ class InspectorRecording extends _$InspectorRecording {
     return const InspectorRecordingState();
   }
 
-  DateTime Function() get _now => ref.read(inspectorRecordingClockProvider);
+  DateTime Function() get _now => ref.read(clockProvider);
 
   /// Starts a recording into the buffer it already holds. Nothing is switched
   /// on before the core has loaded; a recording that runs already is left as
@@ -153,7 +154,3 @@ class InspectorRecording extends _$InspectorRecording {
     );
   }
 }
-
-/// The wall clock the recording reads; a test sets it.
-@Riverpod(keepAlive: true)
-DateTime Function() inspectorRecordingClock(Ref ref) => DateTime.now;

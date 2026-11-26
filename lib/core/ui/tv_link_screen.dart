@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/net/device_link/link_code.dart';
 import '../../data/net/device_link/link_failure.dart';
@@ -14,6 +15,7 @@ import '../../i18n/translations.g.dart';
 import '../layout/tv_layout.dart';
 import '../result.dart';
 import '../theme/glitch_tokens.dart';
+import '../time/clock.dart';
 import '../utils/isolated_name.dart';
 import '../utils/timestamp_format.dart';
 import 'app_icons.dart';
@@ -729,7 +731,7 @@ class _Spent extends StatelessWidget {
 
 /// How long the code has left, redrawn each second on its own so the QR beside
 /// it is not.
-class _Countdown extends StatefulWidget {
+class _Countdown extends ConsumerStatefulWidget {
   const _Countdown({required this.link});
 
   /// The longest time the line shows.
@@ -739,10 +741,10 @@ class _Countdown extends StatefulWidget {
   final ListeningLink<Object> link;
 
   @override
-  State<_Countdown> createState() => _CountdownState();
+  ConsumerState<_Countdown> createState() => _CountdownState();
 }
 
-class _CountdownState extends State<_Countdown> {
+class _CountdownState extends ConsumerState<_Countdown> {
   late final Timer _ticker;
 
   @override
@@ -763,7 +765,7 @@ class _CountdownState extends State<_Countdown> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final left = widget.link.closesAt.difference(DateTime.now());
+    final left = widget.link.closesAt.difference(ref.read(clockProvider)());
     final time = formatTimeLeft(
       left > _Countdown._longest ? _Countdown._longest : left,
     );

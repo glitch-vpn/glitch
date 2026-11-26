@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inspector_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../i18n/translations.g.dart';
@@ -120,7 +121,7 @@ class _RecordingClockState extends ConsumerState<RecordingClock> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final now = ref.read(inspectorRecordingClockProvider)();
+    final now = ref.read(clockProvider)();
     final left = widget.endsAt.difference(now);
     final time = formatTimeLeft(left);
     final words = context.t.inspector.timeLeft(time: time);

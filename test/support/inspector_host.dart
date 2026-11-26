@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show Element;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/time/clock.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
@@ -160,7 +161,7 @@ List<Override> inspectorOverrides(
   DateTime Function()? clock,
 }) => [
   vpnServiceProvider.overrideWithValue(vpn),
-  if (clock != null) inspectorRecordingClockProvider.overrideWithValue(clock),
+  if (clock != null) clockProvider.overrideWithValue(clock),
   configGroupsProvider.overrideWith((ref) => Stream.value(inspectorProviders)),
   inspectorRuleGroupsProvider.overrideWith(
     (ref) => Stream.value(inspectorRuleGroups),

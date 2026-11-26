@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_button_look.dart';
+import 'package:glitch_vpn/core/time/clock.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/recording_status.dart';
@@ -29,7 +30,7 @@ void main() {
     tester,
     Material(child: Center(child: child)),
     locale: locale,
-    overrides: [inspectorRecordingClockProvider.overrideWithValue(() => now)],
+    overrides: [clockProvider.overrideWithValue(() => now)],
     settle: false,
     tickersEnabled: true,
   );

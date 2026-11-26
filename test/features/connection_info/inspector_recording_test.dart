@@ -8,6 +8,7 @@ import 'dart:ui' show AppExitResponse, AppLifecycleState;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/time/clock.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
@@ -46,7 +47,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         vpnServiceProvider.overrideWithValue(vpn),
-        inspectorRecordingClockProvider.overrideWithValue(() => now),
+        clockProvider.overrideWithValue(() => now),
       ],
     );
     addTearDown(container.dispose);

@@ -6,7 +6,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'clock.g.dart';
 
-/// The moment the widgets count their times from. They read no clock, and a
-/// test overrides this one.
+/// The app's clock: the one place the wall clock is read. Whatever counts a
+/// time reads this, directly or through [currentMoment], and a test overrides
+/// this provider alone.
+@Riverpod(keepAlive: true)
+DateTime Function() clock(Ref ref) => DateTime.now;
+
+/// The moment the widgets count their times from, read from [clock] when they
+/// are built.
 @riverpod
-DateTime currentMoment(Ref ref) => DateTime.now();
+DateTime currentMoment(Ref ref) => ref.watch(clockProvider)();
