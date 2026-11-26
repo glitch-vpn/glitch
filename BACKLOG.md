@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
@@ -70,7 +71,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused
 - [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
 - [B-0584](backlog/B-0584-marionette-cannot-name-tv-send.md) `app-ui` `repo` Marionette cannot name the TV band's Send
 - [B-0581](backlog/B-0581-countdown-ticker-ignores-ticker-mode.md) `app-ui` The device link's countdown ticks while its tickers are muted

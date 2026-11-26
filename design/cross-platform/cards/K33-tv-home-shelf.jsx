@@ -12,6 +12,7 @@
 // density (K36) a tile is 152 wide, with the kit's hover surface2 and pressed surface3 and no ring; open is the tile
 // tapped last, and the pointer leaves it as it is, as a selected row.
 const TILE = { width: 140, height: 72, gap: 12 };
+const LABEL_FIT_TILE_WIDTH = 172;
 
 const TILE_LOOK = {
   rest: { background: 'var(--surface)' },
@@ -24,15 +25,17 @@ const TILE_LOOK = {
 
 // `look` 'menu' is the tile whose options a long OK has opened: lit, with no ring, the ring gone into the menu. `run`
 // and `mark` are the long name's marquee under the D-pad, as the row's (K32).
-function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density }) {
+function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density, tileWidth, fitLabels = false }) {
   const d = useDensity(density);
+  const auto = tile.id === 'auto';
+  const nameRuns = run != null && (!fitLabels || !tile.appNamed);
   return (
     <div
       style={{
-        width: d.tile,
+        width: tileWidth ?? d.tile,
         height: TILE.height,
         boxSizing: 'border-box',
-        padding: 12,
+        padding: fitLabels ? 'var(--spacing-xs) var(--spacing-sm)' : 12,
         borderRadius: 12,
         display: 'flex',
         flexDirection: 'column',
@@ -43,12 +46,12 @@ function TvTile({ tile, look = 'rest', selected = false, run = null, mark = fals
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
         {tile.icon && <Icon name={tile.icon} size={16} />}
-        {run ? <TvMarquee text={tile.name} run={run} mark={mark} style={{ flex: 1 }} /> : <span style={{ ...ROW_TEXT, flex: 1 }}>{tile.name}</span>}
+        {nameRuns ? <TvMarquee text={tile.name} run={run} mark={mark} style={{ flex: 1 }} /> : <span style={{ ...ROW_TEXT, flex: 1 }}>{tile.name}</span>}
         {selected && <Icon name="check" size={16} color="var(--accent-green-fg)" />}
       </span>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+      <span style={{ display: 'flex', alignItems: fitLabels ? 'flex-end' : 'center', gap: 8, minWidth: 0 }}>
         <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
-          <MetaLine {...tile} />
+          <MetaLine {...tile} style={fitLabels && auto ? { whiteSpace: 'normal' } : undefined} />
         </span>
         <Ping ms={tile.ping} />
       </span>
@@ -73,16 +76,18 @@ const SHELF_FADE = 36;
 // Where the row stands: past the keyline, a tile and a half from the left, the tiles slide under the focus and the
 // focus stays put, so a cut tile shows on both sides of it and the eye does not chase the ring; at either end the
 // row stops and the focus walks to the edge.
-const SHELF_KEYLINE = 1.5 * (TILE.width + TILE.gap);
+const SHELF_KEYLINE_TILES = 1.5;
 
 // `add` is the Add tile at the end: the TV's only way to add; a tablet adds from the band (K36) and has none.
 function shelfLength(tiles, tile = TILE.width, add = true) {
   return tiles.length * (tile + TILE.gap) + (add ? TILE.height : -TILE.gap);
 }
 
-function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add = true) {
+function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add = true, fitLabels = false) {
   const end = Math.max(0, shelfLength(tiles, tile, add) - main);
-  return Math.min(end, Math.max(0, focusIndex * (tile + TILE.gap) - SHELF_KEYLINE));
+  const preferredKeyline = SHELF_KEYLINE_TILES * ((fitLabels ? tile : TILE.width) + TILE.gap);
+  const keyline = fitLabels ? Math.min(preferredKeyline, main - tile - FOCUS_ROOM) : preferredKeyline;
+  return Math.min(end, Math.max(0, focusIndex * (tile + TILE.gap) - keyline));
 }
 
 // The shelf: `focus` the tile the D-pad is on ('add' for Add), `open` the tile whose servers are below, `selected`
@@ -95,11 +100,12 @@ function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add =
 // there is more. `press` is the tile under the finger; it has no Add tile (`add`).
 // `menu` is a provider's options, opened by a long OK on the tile `menuAt`: the panel hangs under the tile, 4 from it,
 // left edge on the tile, over the head and the list; it stands outside the row's clip, which would cut it.
-function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density }) {
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, fitLabels = false, focusedRun = null }) {
   const d = useDensity(density);
-  const total = shelfLength(tiles, d.tile, add);
+  const tileWidth = fitLabels ? LABEL_FIT_TILE_WIDTH : d.tile;
+  const total = shelfLength(tiles, tileWidth, add);
   const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
-  const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, d.tile, d.main, add);
+  const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, tileWidth, d.main, add, fitLabels);
   const more = { left: offset > 0, right: offset + d.main < total };
   const thumb = d.touch ? swiping : total > d.main;
   const look = (id) => (menuAt === id ? 'menu' : focus === id ? 'focused' : open === id ? 'open' : press === id ? 'pressed' : 'rest');
@@ -112,7 +118,7 @@ function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected
       <div style={{ position: 'relative', margin: -FOCUS_ROOM, marginRight: -d.bleed, padding: FOCUS_ROOM, overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: TILE.gap, transform: `translateX(${-offset}px)` }}>
           {tiles.map((t) => (
-            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} />
+            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} tileWidth={tileWidth} fitLabels={fitLabels} run={focus === t.id ? focusedRun : null} />
           ))}
           {add && <TvAddTile focused={focus === 'add'} />}
         </div>
@@ -121,7 +127,7 @@ function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected
       </div>
       {thumb && <ShelfThumb offset={offset} total={total} width={d.main} floating={d.touch} />}
       {menu && menuIndex >= 0 && (
-        <div style={{ position: 'absolute', zIndex: 10, top: TILE.height, height: 0, left: menuIndex * (d.tile + TILE.gap) - offset }}>{menu}</div>
+        <div style={{ position: 'absolute', zIndex: 10, top: TILE.height, height: 0, left: menuIndex * (tileWidth + TILE.gap) - offset }}>{menu}</div>
       )}
     </div>
   );

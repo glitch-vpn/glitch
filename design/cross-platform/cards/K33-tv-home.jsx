@@ -73,13 +73,13 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, empty 
 // the head stands under it and the list takes the rest. The hero stays: ← from the countries or the list reaches the
 // mascot.
 // `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, overlay, children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, fitShelfLabels = false, focusedTileRun = null, overlay, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
         <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} empty={empty} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
-          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} />}
+          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} fitLabels={fitShelfLabels} focusedRun={focusedTileRun} />}
           {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} start={shelfStart} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>

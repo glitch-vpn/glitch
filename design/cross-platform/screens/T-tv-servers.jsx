@@ -1,4 +1,4 @@
-// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, choosing a provider and a server on Home,
+// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV81–TV82 · Android TV, choosing a provider and a server on Home,
 // a server's or a provider's options and delete, a subscription's details (K33). The choice in force is Glitch VPN's
 // Auto and the tunnel runs through its node Amsterdam 1, as on TV4.
 
@@ -206,6 +206,36 @@ XP.screens.TV35 = () => (
   <TvHome state="connected" tiles={TV_MANY_TILES} tileFocus="Northern Lights Secure Network" open="Northern Lights Secure Network">
     <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />
     <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ pool: 'Northern Lights Secure Network', selected: false, ping: 148 }}>
+      <TvServerList countries={NORTHERN_COUNTRIES} />
+    </TvListArea>
+  </TvHome>
+);
+
+const TV_LONG_PROVIDER = TV_MANY_TILES.at(-1);
+const TV_RUSSIAN_SHELF = [
+  { ...TV_TILES[0], name: 'Авто', count: 'Все провайдеры' },
+  { ...TV_TILES[1], name: 'Избранное', count: '4 сервера', ping: 61 },
+  TV_LONG_PROVIDER,
+  ...TV_TILES.slice(2),
+];
+
+XP.screens.TV81 = () => (
+  <TvHome state="connected" focus="mascot" tiles={TV_RUSSIAN_SHELF} open="favourites" selected="favourites" fitShelfLabels>
+    <TvPaneHead name={TV_RUSSIAN_SHELF[1].name} update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{TV_RUSSIAN_SHELF[1].count}</span>} />
+    <TvListArea columns={false} auto={{ ...TV_FAVOURITES_AUTO, selected: true }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {TV_FAVOURITES.map((server, index) => (
+          <TvServerRow key={server.name} {...server} name={index === 0 ? 'Amsterdam 1' : server.name} connected={index === 0} />
+        ))}
+      </div>
+    </TvListArea>
+  </TvHome>
+);
+
+XP.screens.TV82 = () => (
+  <TvHome state="connected" tiles={TV_RUSSIAN_SHELF} open={TV_LONG_PROVIDER.id} selected="favourites" tileFocus={TV_LONG_PROVIDER.id} fitShelfLabels focusedTileRun="mid">
+    <TvPaneHead name={TV_LONG_PROVIDER.name} facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />
+    <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ pool: TV_LONG_PROVIDER.name, selected: false, ping: 148 }}>
       <TvServerList countries={NORTHERN_COUNTRIES} />
     </TvListArea>
   </TvHome>

@@ -23,9 +23,9 @@ function providerFact({ count, used, limit, ended, expiresIn }) {
   return { text: count, tone: 'muted' };
 }
 
-function MetaLine(provider) {
+function MetaLine({ style, ...provider }) {
   const fact = providerFact(provider);
-  return <span style={{ ...ROW_META, color: META_TONE[fact.tone] }}>{fact.text}</span>;
+  return <span style={{ ...ROW_META, color: META_TONE[fact.tone], ...style }}>{fact.text}</span>;
 }
 
 // K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line,

@@ -3,12 +3,12 @@
 
 // The providers on Home's shelf (K33): Auto, Favourites, then the providers by last use.
 const TV_TILES = [
-  { id: 'auto', icon: 'vpn_lock', name: 'Auto', count: 'All providers', ping: 87 },
-  { id: 'favourites', icon: 'star', name: 'Favourites', count: '4 servers', ping: 87 },
+  { id: 'auto', icon: 'vpn_lock', name: 'Auto', appNamed: true, count: 'All providers', ping: 87 },
+  { id: 'favourites', icon: 'star', name: 'Favourites', appNamed: true, count: '4 servers', ping: 87 },
   { id: 'Glitch VPN', name: 'Glitch VPN', used: 12.5, limit: 20, ping: 87 },
   { id: 'SecureNet VPN', name: 'SecureNet VPN', used: 2.3, limit: 30, ping: 112 },
   { id: 'SpeedyVPN', name: 'SpeedyVPN', ended: true, ping: 87 },
-  { id: 'My own servers', name: 'My own servers', count: '5 servers', ping: 61 },
+  { id: 'My own servers', name: 'My own servers', appNamed: true, count: '5 servers', ping: 61 },
 ];
 
 // Ten subscriptions and more: seven providers by last use, My own servers among them, with Auto, Favourites and
@@ -19,7 +19,7 @@ const TV_MANY_TILES = [
   TV_TILES[1],
   { id: 'Glitch VPN', name: 'Glitch VPN', used: 12.5, limit: 20, ping: 87 },
   { id: 'SecureNet VPN', name: 'SecureNet VPN', used: 2.3, limit: 30, ping: 112 },
-  { id: 'My own servers', name: 'My own servers', count: '5 servers', ping: 61 },
+  TV_TILES[5],
   { id: 'Mug VPN', name: 'Mug VPN', used: 41, limit: 50, ping: 94 },
   { id: 'StreamGuard VPN', name: 'StreamGuard VPN', expiresIn: 5, ping: 131 },
   { id: 'SpeedyVPN', name: 'SpeedyVPN', ended: true, ping: 87 },
