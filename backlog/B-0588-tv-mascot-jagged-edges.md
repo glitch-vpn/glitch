@@ -42,3 +42,23 @@ dark stroke (`palette.frameStroke`) and the grey contour round the dog (`palette
 `_OutlinedDog`'s ring) — read better: «так лучше». Both go, on every shell, the pages first. The TV's
 focus mark is `VisorFocusRing` round the visor and stays. With no dilated stroke left, `BakedSvg`'s
 `grow` and its dilate go too, if nothing else uses them.
+
+## Card
+
+Goal: The mascot draws without its two outside strokes, on every shell, as the person chose.
+Out of scope: the TV's focus mark (`VisorFocusRing`), the visor's coloured frame and its frame cycle,
+the dog's fill, the stick's whole-page raster (B-0578).
+Domains: app-ui — `lib/core/ui/connect_button.dart` loses the visor's outside stroke
+(`headsetOutlineAsset` in `palette.frameStroke` with `grow`) and `_OutlinedDog`'s ring, with what only
+they used (`outline`, `ringWidth`, `ring`, `frameStroke`, `mascotRing`); `lib/core/ui/baked_svg.dart`
+loses `grow`, its dilate and its padding if nothing else uses them; design — the mascot on the pages
+(F4's replica `design/cross-platform/system/F4-connect-button.jsx`, K9, the UI-kit's F4) loses the same
+two strokes.
+Contract: none.
+Design: F4, K9; the pages change in the same task.
+Copy: none.
+Flows: AF-01/shells; seen on the stick and the phone.
+Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the whole suite with every golden
+the mascot moves redrawn and looked at by sampling each suite; the design's renders of F4 and K9
+without the strokes.
+Base: oss at c9e263ae.

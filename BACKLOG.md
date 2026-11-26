@@ -9,7 +9,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: every area cut and viewed; system.jsx and four large flows left
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
-  - [B-0588](backlog/B-0588-tv-mascot-jagged-edges.md) `app-ui` The mascot's edges look pixelated on the TV
+  - [B-0588](backlog/B-0588-tv-mascot-jagged-edges.md) `app-ui` `design` The mascot draws without its outside strokes, as the person chose
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
