@@ -16,6 +16,7 @@ import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
+import '../../support/inspector_tab.dart';
 import '../../support/pump_screen.dart';
 
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
@@ -210,9 +211,7 @@ void main() {
         valueListenable: shown,
         builder:
             (context, visible, _) =>
-                visible
-                    ? InspectorView(onSelect: (_) {})
-                    : const SizedBox.shrink(),
+                visible ? const InspectorTab() : const SizedBox.shrink(),
       ),
       mode: ShellMode.desktopAdvanced,
       overrides: inspectorOverrides(vpn),

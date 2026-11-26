@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 
 /// The desktop's toolbar line of an Info tab, the logs' and the inspector's:
 /// [children] in a row across a [height]-high box. A border under the line is
@@ -30,6 +31,51 @@ class InfoToolbar extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
         child: Row(spacing: metrics.spacingSm, children: children),
       ),
+    );
+  }
+}
+
+/// An advanced Info tab's body: the [toolbar] across the whole width with its
+/// border under it, then the [table] and, beside it, the record's [details]
+/// column (K25) while one is open. Opening the column narrows only the table.
+class InfoTabBody extends StatelessWidget {
+  const InfoTabBody({
+    required this.toolbar,
+    required this.table,
+    this.details,
+    super.key,
+  });
+
+  final Widget toolbar;
+  final Widget table;
+  final Widget? details;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: tokens.colors.border,
+                width: tokens.metrics.scale,
+              ),
+            ),
+          ),
+          child: toolbar,
+        ),
+        Expanded(
+          child: Row(
+            children: [
+              Expanded(child: GlitchFocusGroup(child: table)),
+              if (details case final column?) GlitchFocusGroup(child: column),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

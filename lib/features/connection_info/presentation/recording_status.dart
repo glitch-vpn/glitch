@@ -119,10 +119,20 @@ class _RecordingClockState extends ConsumerState<RecordingClock> {
   }
 
   @override
+  Widget build(BuildContext context) => RecordingTimeLeft(
+    left: widget.endsAt.difference(ref.read(clockProvider)()),
+  );
+}
+
+/// The dot and the words of a time left, `left` ahead of a recording's end.
+class RecordingTimeLeft extends StatelessWidget {
+  const RecordingTimeLeft({required this.left, super.key});
+
+  final Duration left;
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final now = ref.read(clockProvider)();
-    final left = widget.endsAt.difference(now);
     final time = formatTimeLeft(left);
     final words = context.t.inspector.timeLeft(time: time);
     final at = words.indexOf(time);

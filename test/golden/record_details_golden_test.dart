@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/info_toolbar.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_toolbar.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/record_details.dart';
@@ -58,6 +60,7 @@ void main() {
 
   Future<void> pumpBeside(
     WidgetTester tester, {
+    required Widget toolbar,
     required Widget table,
     required Widget details,
     ThemeVariant variant = ThemeVariant.dark,
@@ -71,7 +74,7 @@ void main() {
       framed(
         Material(
           type: MaterialType.transparency,
-          child: Row(children: [Expanded(child: table), details]),
+          child: InfoTabBody(toolbar: toolbar, table: table, details: details),
         ),
       ),
       mode: ShellMode.desktopAdvanced,
@@ -100,6 +103,7 @@ void main() {
     testWidgets('log details advanced ${variant.key}', (tester) async {
       await pumpBeside(
         tester,
+        toolbar: const LogsToolbar(),
         table: LogsView(selected: log, onSelected: (_) {}),
         details: LogDetailsColumn(log: log, onClose: () {}),
         variant: variant.value,
@@ -116,6 +120,7 @@ void main() {
           '${variant.key}', (tester) async {
         await pumpBeside(
           tester,
+          toolbar: const InspectorToolbar(),
           table: InspectorView(selected: connection.value, onSelect: (_) {}),
           events: [connection.value],
           details: ConnectionDetailsColumn(
@@ -168,6 +173,7 @@ void main() {
     captureClipboard((_) {});
     await pumpBeside(
       tester,
+      toolbar: const InspectorToolbar(),
       table: InspectorView(selected: xray, onSelect: (_) {}),
       events: [xray],
       details: ConnectionDetailsColumn(event: xray, onClose: () {}),

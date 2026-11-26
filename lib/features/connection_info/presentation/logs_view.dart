@@ -31,9 +31,9 @@ Color logLevelColor(GlitchColors colors, VpnLogLevel level) => switch (level) {
   VpnLogLevel.debug => colors.strongMuted,
 };
 
-/// K23, IP1 and IM2 under the screen's header: the toolbar and the list of the
-/// core's lines. The desktop's toolbar carries the stream actions; the phone's
-/// are in [LogsScreen]'s header. A tap on a line calls [onSelected], which
+/// K23, IP1 and IM2: the list of the core's lines. On the desktop it is the
+/// table alone, under [LogsToolbar]; on the phone it is the toolbar and the
+/// list, with the stream actions in [LogsScreen]'s header. A tap on a line calls [onSelected], which
 /// opens K25 (the caller's, since the details are not this widget's).
 class LogsView extends ConsumerWidget {
   const LogsView({
@@ -56,32 +56,29 @@ class LogsView extends ConsumerWidget {
     final state = ref.watch(logsControllerProvider);
     final lines = state.visible;
 
+    if (!phone) {
+      return _LogsTable(
+        lines: lines,
+        selected: selected,
+        onSelected: onSelected,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _LogsToolbar(state: state, phone: phone),
+        _PhoneLogsToolbar(state: state),
         Expanded(
-          child:
-              phone
-                  ? FollowingList(
-                    items: lines,
-                    rowHeight: _PhoneLogRow.height,
-                    bottomInset: bottomInset,
-                    rowBuilder:
-                        (context, _, line) => _PhoneLogRow(
-                          line: line,
-                          selected: identical(line, selected),
-                          onTap:
-                              onSelected == null
-                                  ? null
-                                  : () => onSelected!(line),
-                        ),
-                  )
-                  : _LogsTable(
-                    lines: lines,
-                    selected: selected,
-                    onSelected: onSelected,
-                  ),
+          child: FollowingList(
+            items: lines,
+            rowHeight: _PhoneLogRow.height,
+            bottomInset: bottomInset,
+            rowBuilder:
+                (context, _, line) => _PhoneLogRow(
+                  line: line,
+                  selected: identical(line, selected),
+                  onTap: onSelected == null ? null : () => onSelected!(line),
+                ),
+          ),
         ),
       ],
     );
@@ -176,101 +173,103 @@ class LogLevelSegmented extends StatelessWidget {
   }
 }
 
-/// The one toolbar line (48) on the desktop, the two lines of the phone (12 / 16
-/// padding): «Log level» and the level, then the search.
-class _LogsToolbar extends ConsumerWidget {
-  const _LogsToolbar({required this.state, required this.phone});
+/// The Logs tab's toolbar on the advanced desktop (IP2), one 48 line across the
+/// whole Info body: «Log level» and the level, the search, pause, Clear and
+/// Share. It keeps its one line at every body: at 749 the search is 145 in
+/// Russian, under F2's 248, and fits without overflow.
+class LogsToolbar extends ConsumerWidget {
+  const LogsToolbar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final state = ref.watch(logsControllerProvider);
+    final controller = ref.read(logsControllerProvider.notifier);
+    final box = InfoToolbar.controlHeight * tokens.metrics.scale;
+
+    return InfoToolbar(
+      children: [
+        _LevelLabel(),
+        LogLevelSegmented(
+          selected: state.level,
+          onSelected: controller.setLevel,
+        ),
+        Expanded(
+          child: GlitchSearchField(
+            placeholder: translations.logs.search,
+            onChanged: controller.setQuery,
+            compact: true,
+          ),
+        ),
+        SizedBox.square(
+          dimension: box,
+          child: Center(
+            child: GlitchButton.icon(
+              icon:
+                  state.paused
+                      ? tokens.icons.resumeStream
+                      : tokens.icons.pauseStream,
+              semanticLabel:
+                  state.paused
+                      ? translations.stream.resume
+                      : translations.stream.pause,
+              onPressed: controller.togglePause,
+            ),
+          ),
+        ),
+        GlitchButton.secondary(
+          label: translations.stream.clear,
+          icon: tokens.icons.delete,
+          onPressed: controller.clear,
+        ),
+        SizedBox.square(
+          dimension: box,
+          child: Center(
+            child: GlitchButton.icon(
+              icon: tokens.icons.share,
+              semanticLabel: translations.accessibility.share,
+              onPressed:
+                  () =>
+                      showRecordShare(context, textFor: controller.textToShare),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LevelLabel extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Text(
+      context.t.logs.level,
+      maxLines: 1,
+      style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
+    );
+  }
+}
+
+/// The phone's two toolbar lines (12 / 16 padding): «Log level» and the level,
+/// then the search.
+class _PhoneLogsToolbar extends ConsumerWidget {
+  const _PhoneLogsToolbar({required this.state});
 
   final LogsState state;
-  final bool phone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final translations = context.t;
     final controller = ref.read(logsControllerProvider.notifier);
     final box = InfoToolbar.controlHeight * metrics.scale;
-
-    Widget level({required bool fill}) => LogLevelSegmented(
-      selected: state.level,
-      onSelected: controller.setLevel,
-      fill: fill,
-    );
-
-    final levelLabel = Text(
-      translations.logs.level,
-      maxLines: 1,
-      style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
-    );
-    final search = GlitchSearchField(
-      placeholder: translations.logs.search,
-      onChanged: controller.setQuery,
-      compact: true,
-    );
 
     Widget line(List<Widget> children) => SizedBox(
       height: box,
       child: Row(spacing: metrics.spacingSm, children: children),
     );
-
-    final content =
-        phone
-            ? Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: metrics.spacingMd,
-                vertical: metrics.spacingSm,
-              ),
-              child: Column(
-                spacing: metrics.spacingSm,
-                children: [
-                  line([levelLabel, Expanded(child: level(fill: true))]),
-                  line([Expanded(child: search)]),
-                ],
-              ),
-            )
-            : InfoToolbar(
-              children: [
-                levelLabel,
-                level(fill: false),
-                Expanded(child: search),
-                SizedBox.square(
-                  dimension: box,
-                  child: Center(
-                    child: GlitchButton.icon(
-                      icon:
-                          state.paused
-                              ? tokens.icons.resumeStream
-                              : tokens.icons.pauseStream,
-                      semanticLabel:
-                          state.paused
-                              ? translations.stream.resume
-                              : translations.stream.pause,
-                      onPressed: controller.togglePause,
-                    ),
-                  ),
-                ),
-                GlitchButton.secondary(
-                  label: translations.stream.clear,
-                  icon: tokens.icons.delete,
-                  onPressed: controller.clear,
-                ),
-                SizedBox.square(
-                  dimension: box,
-                  child: Center(
-                    child: GlitchButton.icon(
-                      icon: tokens.icons.share,
-                      semanticLabel: translations.accessibility.share,
-                      onPressed:
-                          () => showRecordShare(
-                            context,
-                            textFor: controller.textToShare,
-                          ),
-                    ),
-                  ),
-                ),
-              ],
-            );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -278,7 +277,36 @@ class _LogsToolbar extends ConsumerWidget {
           bottom: BorderSide(color: tokens.colors.border, width: metrics.scale),
         ),
       ),
-      child: content,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.spacingMd,
+          vertical: metrics.spacingSm,
+        ),
+        child: Column(
+          spacing: metrics.spacingSm,
+          children: [
+            line([
+              _LevelLabel(),
+              Expanded(
+                child: LogLevelSegmented(
+                  selected: state.level,
+                  onSelected: controller.setLevel,
+                  fill: true,
+                ),
+              ),
+            ]),
+            line([
+              Expanded(
+                child: GlitchSearchField(
+                  placeholder: context.t.logs.search,
+                  onChanged: controller.setQuery,
+                  compact: true,
+                ),
+              ),
+            ]),
+          ],
+        ),
+      ),
     );
   }
 }

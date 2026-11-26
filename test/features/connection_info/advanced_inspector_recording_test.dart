@@ -10,11 +10,11 @@ import 'package:glitch_vpn/core/ui/glitch_search_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/recording_status.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
+import '../../support/inspector_tab.dart';
 import '../../support/pump_screen.dart';
 
 /// The advanced desktop's Routing Inspector with the recording (IP8 to IP11):
@@ -36,7 +36,7 @@ void main() {
   Future<void> pumpInspector(WidgetTester tester) async {
     await pumpScreen(
       tester,
-      InspectorView(onSelect: (_) {}),
+      const InspectorTab(),
       mode: ShellMode.desktopAdvanced,
       overrides: inspectorOverrides(vpn, clock: () => now),
       settle: false,

@@ -9,11 +9,13 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart'
+    show PhoneInspectorScreen;
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/inspector_host.dart';
+import '../support/inspector_tab.dart';
 import '../support/pump_screen.dart';
 
 /// K24 as IP3 draws it on the advanced Info tab and IM4 and IM5 on the phone:
@@ -71,7 +73,7 @@ void main() {
                   selected: selected,
                   bottomInset: GlitchBottomBar.clearance,
                 )
-                : InspectorView(onSelect: (_) {}, selected: selected),
+                : InspectorTab(selected: selected),
           ),
           mode: shell.value,
           variant: variant.value,

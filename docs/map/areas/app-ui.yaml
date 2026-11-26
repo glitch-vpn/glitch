@@ -390,6 +390,7 @@ areas:
       - test/golden/goldens/connection_card_*
       - test/features/connection_info/**
       - test/support/inspector_host.dart
+      - test/support/inspector_tab.dart
       - test/golden/logs_golden_test.dart
       - test/golden/inspector_golden_test.dart
       - test/golden/goldens/logs_*

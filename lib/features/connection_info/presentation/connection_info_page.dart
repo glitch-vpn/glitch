@@ -17,11 +17,12 @@ import '../application/connection_info.dart';
 import '../application/inspector_recording.dart';
 import 'connection_strip.dart';
 import 'connection_summary_card.dart';
+import 'info_toolbar.dart';
+import 'inspector_toolbar.dart';
 import 'inspector_view.dart';
 import 'logs_view.dart';
 import 'record_details.dart';
 import 'recording_status.dart';
-import '../../../core/ui/glitch_focus_group.dart';
 
 /// The Info destination (flow I): on the advanced desktop the connection strip
 /// over the Logs and Routing Inspector tabs, on the phone the connection card
@@ -93,43 +94,33 @@ class _AdvancedInfoState extends State<_AdvancedInfo> {
         ),
         Expanded(
           child: switch (_tab) {
-            _InfoTab.logs => Row(
-              children: [
-                Expanded(
-                  child: GlitchFocusGroup(
-                    child: LogsView(
-                      selected: _log,
-                      onSelected: (line) => setState(() => _log = line),
-                    ),
-                  ),
+            _InfoTab.logs => InfoTabBody(
+              toolbar: const LogsToolbar(),
+              table: LogsView(
+                selected: _log,
+                onSelected: (line) => setState(() => _log = line),
+              ),
+              details: switch (_log) {
+                final line? => LogDetailsColumn(
+                  log: line,
+                  onClose: () => setState(() => _log = null),
                 ),
-                if (_log case final line?)
-                  GlitchFocusGroup(
-                    child: LogDetailsColumn(
-                      log: line,
-                      onClose: () => setState(() => _log = null),
-                    ),
-                  ),
-              ],
+                null => null,
+              },
             ),
-            _InfoTab.inspector => Row(
-              children: [
-                Expanded(
-                  child: GlitchFocusGroup(
-                    child: InspectorView(
-                      selected: _connection,
-                      onSelect: (event) => setState(() => _connection = event),
-                    ),
-                  ),
+            _InfoTab.inspector => InfoTabBody(
+              toolbar: const InspectorToolbar(),
+              table: InspectorView(
+                selected: _connection,
+                onSelect: (event) => setState(() => _connection = event),
+              ),
+              details: switch (_connection) {
+                final event? => ConnectionDetailsColumn(
+                  event: event,
+                  onClose: () => setState(() => _connection = null),
                 ),
-                if (_connection case final event?)
-                  GlitchFocusGroup(
-                    child: ConnectionDetailsColumn(
-                      event: event,
-                      onClose: () => setState(() => _connection = null),
-                    ),
-                  ),
-              ],
+                null => null,
+              },
             ),
           },
         ),

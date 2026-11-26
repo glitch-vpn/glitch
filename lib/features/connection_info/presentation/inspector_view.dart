@@ -20,92 +20,57 @@ import 'inspector_rows.dart';
 import 'record_share.dart';
 import 'recording_status.dart';
 
-/// Clear and Share: the toolbar's on the desktop, the screen header's on
-/// the phone.
-class _StreamActions extends ConsumerWidget {
-  const _StreamActions({required this.phone});
-
-  final bool phone;
+/// The Share button of a Routing Inspector's toolbar: the share sheet over what
+/// the list holds, disabled while nothing was recorded.
+class InspectorShareButton extends ConsumerWidget {
+  const InspectorShareButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final translations = context.t;
     final controller = ref.read(inspectorControllerProvider.notifier);
-    final recording = ref.read(inspectorRecordingProvider.notifier);
     final idle = ref.watch(
       inspectorControllerProvider.select((state) => state.isIdle),
     );
-
-    // The desktop's icon-btn is 28.
-    Widget box(Widget child) => SizedBox.square(
-      dimension: InfoToolbar.controlHeight * metrics.scale,
-      child: Center(child: child),
-    );
-
-    final share = GlitchButton.icon(
-      icon: tokens.icons.share,
-      semanticLabel: translations.accessibility.share,
+    return GlitchButton.icon(
+      icon: context.tokens.icons.share,
+      semanticLabel: context.t.accessibility.share,
       onPressed:
           idle
               ? null
               : () => showRecordShare(context, textFor: controller.textToShare),
     );
-
-    if (phone) {
-      return Row(
-        spacing: metrics.spacingMd,
-        children: [
-          GlitchButton.icon(
-            icon: tokens.icons.delete,
-            semanticLabel: translations.stream.clear,
-            onPressed: idle ? null : recording.clear,
-          ),
-          share,
-        ],
-      );
-    }
-    return Row(
-      spacing: metrics.spacingSm,
-      children: [
-        GlitchButton.secondary(
-          label: translations.stream.clear,
-          icon: tokens.icons.delete,
-          onPressed: idle ? null : recording.clear,
-        ),
-        box(share),
-      ],
-    );
   }
 }
 
-/// K24's `RecordingControl`, the desktop toolbar's recording after the search:
-/// the status, then the button.
-class _RecordingControl extends ConsumerWidget {
-  const _RecordingControl();
+/// Clear and Share as the phone's icon buttons in the screen header.
+class _PhoneStreamActions extends ConsumerWidget {
+  const _PhoneStreamActions();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recording = ref.watch(inspectorRecordingProvider);
-    final notifier = ref.read(inspectorRecordingProvider.notifier);
+    final tokens = context.tokens;
+    final recording = ref.read(inspectorRecordingProvider.notifier);
+    final idle = ref.watch(
+      inspectorControllerProvider.select((state) => state.isIdle),
+    );
+
     return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: context.tokens.metrics.spacingSm,
+      spacing: tokens.metrics.spacingMd,
       children: [
-        RecordingStatus(recording: recording),
-        RecordingButton(
-          recording: recording.isRecording,
-          onPressed: recording.isRecording ? notifier.stop : notifier.start,
+        GlitchButton.icon(
+          icon: tokens.icons.delete,
+          semanticLabel: context.t.stream.clear,
+          onPressed: idle ? null : recording.clear,
         ),
+        const InspectorShareButton(),
       ],
     );
   }
 }
 
-/// A toolbar strip's search: the F2 compact search across the line.
-class _HostSearch extends ConsumerWidget {
-  const _HostSearch();
+/// A toolbar's search: the F2 compact search across the line.
+class InspectorSearch extends ConsumerWidget {
+  const InspectorSearch({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => GlitchSearchField(
@@ -264,9 +229,10 @@ class InspectorTable extends StatelessWidget {
   }
 }
 
-/// K24's table on the advanced Info tab (IP3): the toolbar, then the head and
-/// the routes lazily, scrolling under the head. [onSelect] hears a tap on a row;
-/// [selected] is the one the details column shows.
+/// K24's table on the advanced Info tab (IP3): the head and the routes lazily,
+/// scrolling under the head. [InfoTabBody] puts [InspectorToolbar] over it.
+/// [onSelect] hears a tap on a row; [selected] is the one the details column
+/// shows.
 class InspectorView extends ConsumerWidget {
   const InspectorView({required this.onSelect, this.selected, super.key});
 
@@ -275,54 +241,28 @@ class InspectorView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
+    final metrics = context.tokens.metrics;
     final state = ref.watch(inspectorControllerProvider);
 
     return Material(
       type: MaterialType.transparency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: tokens.colors.border,
-                  width: metrics.scale,
-                ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          metrics.spacingXs,
+          metrics.spacingXs,
+          metrics.spacingXs,
+          0,
+        ),
+        child: InspectorTable(
+          state: state,
+          rowBuilder:
+              (context, _, record, columns) => InspectorRow(
+                record: record,
+                columns: columns,
+                selected: identical(record.event, selected),
+                onTap: () => onSelect(record.event),
               ),
-            ),
-            child: const InfoToolbar(
-              children: [
-                InspectorOutcomeTabs(fill: false),
-                Expanded(child: _HostSearch()),
-                _RecordingControl(),
-                _StreamActions(phone: false),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                metrics.spacingXs,
-                metrics.spacingXs,
-                metrics.spacingXs,
-                0,
-              ),
-              child: InspectorTable(
-                state: state,
-                rowBuilder:
-                    (context, _, record, columns) => InspectorRow(
-                      record: record,
-                      columns: columns,
-                      selected: identical(record.event, selected),
-                      onTap: () => onSelect(record.event),
-                    ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -397,7 +337,7 @@ class PhoneInspectorScreen extends ConsumerWidget {
     return GlitchPushedScreen(
       title: context.t.inspector.title,
       onBack: onBack,
-      actions: const [_StreamActions(phone: true)],
+      actions: const [_PhoneStreamActions()],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -422,7 +362,7 @@ class PhoneInspectorScreen extends ConsumerWidget {
                   const InspectorOutcomeTabs(fill: true),
                   SizedBox(
                     height: InfoToolbar.controlHeight * metrics.scale,
-                    child: const _HostSearch(),
+                    child: const InspectorSearch(),
                   ),
                 ],
               ),

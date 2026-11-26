@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/logs_controller.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/info_toolbar.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
@@ -69,6 +70,20 @@ const _shells = {
 Widget _frame(Widget child) =>
     framed(Material(type: MaterialType.transparency, child: child));
 
+/// The advanced Info's Logs tab as the page builds it: the toolbar over the
+/// table.
+class _LogsTab extends StatelessWidget {
+  const _LogsTab({this.selected});
+
+  final VpnLog? selected;
+
+  @override
+  Widget build(BuildContext context) => InfoTabBody(
+    toolbar: const LogsToolbar(),
+    table: LogsView(selected: selected, onSelected: (_) {}),
+  );
+}
+
 typedef _Act = Future<void> Function(WidgetTester tester);
 
 Future<void> _pause(WidgetTester tester) async {
@@ -105,7 +120,7 @@ void main() {
           final phone = shell.value == ShellMode.mobile;
           await pumpScreen(
             tester,
-            _frame(phone ? LogsScreen(onBack: () {}) : const LogsView()),
+            _frame(phone ? LogsScreen(onBack: () {}) : const _LogsTab()),
             mode: shell.value,
             // The advanced body: the window less the rail, under the strip and
             // the tabs.
@@ -143,7 +158,7 @@ void main() {
                 selected: selected,
                 onSelected: (_) {},
               )
-              : LogsView(selected: selected, onSelected: (_) {}),
+              : _LogsTab(selected: selected),
         ),
         mode: shell.value,
         size: phone ? null : const Size(1124, 420),
