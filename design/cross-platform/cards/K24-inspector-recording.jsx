@@ -2,17 +2,31 @@
 // before the first recording, and the recording on Info's row. Its rules: K24-inspector-recording.rules.md; the rest
 // of K24 is in K24-inspector.jsx.
 
-// The words are drafts; the copywriter writes the final ones. The Inspector lists routes, not connections (the
-// person, 2026-11-25): the count reads «1,284 routes».
-const RECORDING_WORDS = {
-  start: 'Start recording',
-  stop: 'Stop',
-  left: 'left',
+// The recording's words, and the toolbar's around them, in the locales its width is checked in: English, which every
+// frame draws; Russian, the longest line; German, the longest button. Quoted from lib/i18n/{en,ru,de}.i18n.json
+// (inspector.*, stream.clear, settings.routing.filter.all), as the person approved them on 2026-11-25. The Inspector
+// lists routes, not connections. `left` is the time-left string around its time: the Russian and the German put the
+// word first («Осталось 4:12», «Noch 4:12»).
+const ruPlural = (n, one, few, many) => {
+  const tens = n % 100;
+  const units = n % 10;
+  if (tens >= 11 && tens <= 14) return many;
+  if (units === 1) return one;
+  return units >= 2 && units <= 4 ? few : many;
+};
+const INSPECTOR_WORDS = {
+  en: { all: 'All', search: 'Search hosts', start: 'Start recording', stop: 'Stop', clear: 'Clear', left: ['', 'left'], count: (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'route' : 'routes'}` },
+  ru: { all: 'Все', search: 'Поиск по хостам', start: 'Начать запись', stop: 'Остановить', clear: 'Очистить', left: ['Осталось', ''], count: (n) => `${n.toLocaleString('ru-RU')} ${ruPlural(n, 'маршрут', 'маршрута', 'маршрутов')}` },
+  de: { all: 'Alle', search: 'Hosts suchen', start: 'Aufzeichnung starten', stop: 'Stopp', clear: 'Leeren', left: ['Noch', ''], count: (n) => `${n.toLocaleString('de-DE')} ${n === 1 ? 'Route' : 'Routen'}` },
 };
 
 // The advanced Info page's body (1180 − the rail's 56); system/info-shared.jsx keeps the same number as
 // ADVANCED_BODY.
 const RECORDING_DESKTOP_BODY = 1124;
+// The toolbar's line where it is short: 780, the width the brief measured, which the body's 1124 comes to at an
+// interface scale of about 1.44; and 749, the body at the scale's last stop, 1.5 (1124 / 1.5).
+const RECORDING_NARROW_LINE = 780;
+const RECORDING_SCALED_LINE = 749;
 
 // The dot is the one sign of a recording that runs: 8, round, the `danger` fill, breathing from 1 to 0.35 and back
 // over 1.6 s. Still under reduced motion, and while the page's «пауза» pill holds every loop.
@@ -32,45 +46,49 @@ function RecordingDot() {
 // The time left: the dot, 8, then «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as
 // they count, the word in body-s strong-muted. One string with the time in it (`$time left`); the Russian puts the
 // word first («Осталось 4:12»), which the string carries.
-function RecordingClock({ time = '4:12' }) {
+function RecordingClock({ time = '4:12', lang = 'en' }) {
+  const [before, after] = INSPECTOR_WORDS[lang].left;
+  const word = (text) => <span style={{ ...T.bodyS, color: 'var(--strong-muted)' }}>{text}</span>;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0, whiteSpace: 'nowrap' }}>
       <RecordingDot />
       <span>
+        {before && word(`${before} `)}
         <span style={{ ...T.codeS, color: 'var(--fg)' }}>{time}</span>
-        <span style={{ ...T.bodyS, color: 'var(--strong-muted)' }}> {RECORDING_WORDS.left}</span>
+        {after && word(` ${after}`)}
       </span>
     </span>
   );
 }
 
-const recordingCount = (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'route' : 'routes'}`;
+const recordingCount = (count, lang = 'en') => INSPECTOR_WORDS[lang].count(count);
 
 // What the buffer holds once the recording has stopped: body-s muted-fg.
-function RecordingCount({ count }) {
-  return <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: 0 }}>{recordingCount(count)}</span>;
+function RecordingCount({ count, lang = 'en' }) {
+  return <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: 0 }}>{recordingCount(count, lang)}</span>;
 }
 
 // state: recording — the time left; stopped — the count; idle, before the first recording — nothing: Start recording
 // stands alone in its place, and the list under it says «No routes».
-function RecordingStatus({ state, time, count }) {
-  if (state === 'recording') return <RecordingClock time={time} />;
-  if (state === 'stopped') return <RecordingCount count={count} />;
+function RecordingStatus({ state, time, count, lang = 'en' }) {
+  if (state === 'recording') return <RecordingClock time={time} lang={lang} />;
+  if (state === 'stopped') return <RecordingCount count={count} lang={lang} />;
   return <span />;
 }
 
 // Stop while it runs, Start recording before the first and once it has stopped: one F1 secondary in one place. `size` compact on the
 // phone's line; `focus` is the D-pad's ring on the TV.
-function RecordingButton({ state, size, focus = false }) {
-  return <BtnSecondary label={state === 'recording' ? RECORDING_WORDS.stop : RECORDING_WORDS.start} size={size} state={focus ? 'focus' : 'calm'} />;
+function RecordingButton({ state, size, focus = false, lang = 'en' }) {
+  const words = INSPECTOR_WORDS[lang];
+  return <BtnSecondary label={state === 'recording' ? words.stop : words.start} size={size} state={focus ? 'focus' : 'calm'} />;
 }
 
 // The desktop toolbar's recording, in the place pause holds in Logs: the status, 12, the button.
-function RecordingControl({ state, time, count }) {
+function RecordingControl({ state, time, count, lang = 'en' }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-      <RecordingStatus state={state} time={time} count={count} />
-      <RecordingButton state={state} />
+      <RecordingStatus state={state} time={time} count={count} lang={lang} />
+      <RecordingButton state={state} lang={lang} />
     </div>
   );
 }
@@ -117,6 +135,26 @@ function InspectorRecordingSpecimens() {
       <Specimen caption="запись остановлена — число записей в буфере и Start recording на том же месте">
         <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="stopped" count={1284} /></Stage>
       </Specimen>
+      <Specimen caption="по-русски, самая длинная локаль, 1124 — одна строка: поиску остаётся больше 248, и открытая запись (K25) его не сужает: тулбар над таблицей и колонкой (IP12, IP13)">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="recording" time="4:12" lang="ru" /></Stage>
+          <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="stopped" count={1284} lang="ru" /></Stage>
+        </div>
+      </Specimen>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="780 · по-русски, запись идёт — поиску меньше 248: он на второй строке во всю ширину">
+          <Stage platform="desktop" width={RECORDING_NARROW_LINE}><InspectorToolbar recording="recording" time="4:12" lang="ru" wrap /></Stage>
+        </Specimen>
+        <Specimen caption="780 · по-русски, остановлена — число и «Начать запись» на месте времени и Stop">
+          <Stage platform="desktop" width={RECORDING_NARROW_LINE}><InspectorToolbar recording="stopped" count={1284} lang="ru" wrap /></Stage>
+        </Specimen>
+        <Specimen caption="780 · по-немецки, остановлена — самая длинная кнопка">
+          <Stage platform="desktop" width={RECORDING_NARROW_LINE}><InspectorToolbar recording="stopped" count={1284} lang="de" wrap /></Stage>
+        </Specimen>
+        <Specimen caption="749, масштаб 1,5 · по-немецки — первой строке тесно: Clear становится icon-btn">
+          <Stage platform="desktop" width={RECORDING_SCALED_LINE}><InspectorToolbar recording="stopped" count={1284} lang="de" wrap clearIcon /></Stage>
+        </Specimen>
+      </div>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <Specimen caption="телефон до первой записи — строка записи со Start, остальное выключено">{phone('idle')}</Specimen>
         <Specimen caption="телефон, запись идёт">{phone('recording', '4:12')}</Specimen>
@@ -130,7 +168,7 @@ function InspectorRecordingSpecimens() {
 }
 
 Object.assign(window, {
-  RECORDING_WORDS,
+  INSPECTOR_WORDS,
   RecordingDot,
   RecordingClock,
   RecordingCount,

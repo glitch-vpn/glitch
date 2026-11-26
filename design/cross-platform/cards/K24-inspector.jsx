@@ -34,9 +34,10 @@ const byOutcome = (rows, filter) => (filter === 'all' ? rows : rows.filter((row)
 // K14's segmented control, one colour, as the log level is: the selected tab is the picked green, the others
 // strong-muted, and the outcomes keep their colours on the records under it. It stands at the toolbar's
 // control height, 32 on both platforms, its four tabs one width — 72 holds the longest word; on the phone it
-// fills its line.
-function OutcomeFilter({ selected = 'all', hover = null, fill = false, disabled = false }) {
-  return <Segmented options={OUTCOME_FILTERS} selected={selected} hover={hover} itemWidth={72} fill={fill} disabled={disabled} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
+// fills its line. `lang` translates «All» alone: the outcomes are the engine's words.
+function OutcomeFilter({ selected = 'all', hover = null, fill = false, disabled = false, lang = 'en' }) {
+  const options = OUTCOME_FILTERS.map((option) => (option.id === 'all' ? { ...option, label: INSPECTOR_WORDS[lang].all } : option));
+  return <Segmented options={options} selected={selected} hover={hover} itemWidth={72} fill={fill} disabled={disabled} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
 }
 
 // The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome
@@ -47,10 +48,18 @@ function OutcomeFilter({ selected = 'all', hover = null, fill = false, disabled 
 // Share, which have nothing to act on, are disabled; the list under them is the plain empty line. The phone
 // puts the recording on a line of its own over the filter, the filter on its own line over the search, which
 // has its line to itself; Clear and Share are in the screen's header (PhoneInspectorActions).
-function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = false, recording = 'stopped', time, count = SAMPLE_CONNECTIONS.length }) {
+//
+// The desktop's line is the Info page's body, over the table and the details column alike: opening a record's
+// details narrows the table, never the toolbar (B-0577). Where the line is short anyway — the interface scale at
+// 1.25 or 1.5, a larger system text — `wrap` gives it two lines of 48 (INSPECTOR_SEARCH_MINIMUM says when): the tabs,
+// the recording, Clear and Share on the first, at their places at the line's two ends; the search alone across the
+// second, over the table it narrows. `clearIcon`, where even the first line is short: Clear keeps its glyph and gives
+// up its word, an icon-btn as Share beside it. `lang` en | ru | de: the words, INSPECTOR_WORDS.
+function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = false, recording = 'stopped', time, count = SAMPLE_CONNECTIONS.length, lang = 'en', wrap = false, clearIcon = false }) {
   const idle = recording === 'idle';
-  const search = <ToolbarSearch placeholder="Search hosts" value={query} disabled={idle} />;
-  const outcomes = <OutcomeFilter selected={filter} hover={filterHover} fill={phone} disabled={idle} />;
+  const words = INSPECTOR_WORDS[lang];
+  const search = <ToolbarSearch placeholder={words.search} value={query} disabled={idle} />;
+  const outcomes = <OutcomeFilter selected={filter} hover={filterHover} fill={phone} disabled={idle} lang={lang} />;
   if (phone) {
     return (
       <ToolbarStrip phone>
@@ -60,16 +69,38 @@ function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = f
       </ToolbarStrip>
     );
   }
+  const actionState = idle ? 'disabled' : 'calm';
+  const recordingAndActions = (
+    <>
+      <RecordingControl state={recording} time={time} count={count} lang={lang} />
+      {clearIcon ? <IconBtn icon="delete_forever" style={TOOLBAR_ICON_BTN} state={actionState} /> : <BtnSecondary icon="delete_forever" label={words.clear} state={actionState} />}
+      <IconBtn icon="share" style={TOOLBAR_ICON_BTN} state={actionState} />
+    </>
+  );
+  if (wrap) {
+    return (
+      <ToolbarStrip wrap>
+        <ToolbarLine>
+          {outcomes}
+          <span style={{ flex: '1 1 0' }} />
+          {recordingAndActions}
+        </ToolbarLine>
+        <ToolbarLine>{search}</ToolbarLine>
+      </ToolbarStrip>
+    );
+  }
   return (
     <ToolbarStrip>
       {outcomes}
       {search}
-      <RecordingControl state={recording} time={time} count={count} />
-      <BtnSecondary icon="delete_forever" label="Clear" state={idle ? 'disabled' : 'calm'} />
-      <IconBtn icon="share" style={TOOLBAR_ICON_BTN} state={idle ? 'disabled' : 'calm'} />
+      {recordingAndActions}
     </ToolbarStrip>
   );
 }
+
+// The search's least width on the desktop's one line: F2's 200 of text (its «Ширина и перенос») and the field's 48
+// around it — the padding 12 at each end, the glyph 16 and its gap 8. Below it the toolbar takes its second line.
+const INSPECTOR_SEARCH_MINIMUM = 248;
 
 // The Inspector lists routes (the person, 2026-11-25). An empty buffer — before the first recording, or just
 // cleared — reads «Nothing recorded»; a tab or a search that leaves no route of a buffer that has some reads «No
@@ -248,6 +279,7 @@ Object.assign(window, {
   OUTCOME_FILTERS,
   OutcomeFilter,
   InspectorToolbar,
+  INSPECTOR_SEARCH_MINIMUM,
   NoConnections,
   InspectorTableHead,
   NamedOutbound,

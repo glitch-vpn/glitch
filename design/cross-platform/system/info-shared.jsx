@@ -31,18 +31,20 @@ const INFO_TABS = [
 
 // advanced: one 48 strip, padding 0 24, a 1 px border line under it, every control 32 on its centre line,
 // 12 apart: the level, the search, the icon-btns in a 32 box and Clear at the desktop's control size. The phone's toolbar stacks its lines 12 apart in the same padding and line; its search has a
-// line of its own, across the column, and the stream actions go into the screen's header.
-function ToolbarStrip({ phone = false, children }) {
+// line of its own, across the column, and the stream actions go into the screen's header. `wrap`: the desktop's
+// strip in two lines, each the 48 band of the one-line strip — padding 8 24, the lines 16 apart (K24's short line).
+function ToolbarStrip({ phone = false, wrap = false, children }) {
+  const stacked = phone || wrap;
   return (
     <div
       style={{
         boxSizing: 'border-box',
-        padding: phone ? '12px 16px' : '0 24px',
-        height: phone ? undefined : TOOLBAR_HEIGHT,
+        padding: phone ? '12px 16px' : wrap ? '8px 24px' : '0 24px',
+        height: stacked ? undefined : TOOLBAR_HEIGHT,
         display: 'flex',
-        flexDirection: phone ? 'column' : 'row',
-        alignItems: phone ? 'stretch' : 'center',
-        gap: 12,
+        flexDirection: stacked ? 'column' : 'row',
+        alignItems: stacked ? 'stretch' : 'center',
+        gap: wrap ? 16 : 12,
         boxShadow: STRIP_LINE,
         flexShrink: 0,
         minWidth: 0,
