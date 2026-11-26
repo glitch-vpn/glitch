@@ -382,6 +382,24 @@ void main() {
     });
   });
 
+  group('a link with one server', () {
+    testWidgets('from outside leaves a single server the person typed', (
+      tester,
+    ) async {
+      final source = FakeOsLinkSource();
+      await _pump(tester, source);
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), _vless);
+      await _awaitWorkers(tester);
+
+      source.controller.add(_serverLink);
+      await _awaitWorkers(tester);
+
+      expect(_fieldText(tester), _vless);
+    });
+  });
+
   group('a routing link', () {
     testWidgets('opens the routing import and not the add stepper', (
       tester,
