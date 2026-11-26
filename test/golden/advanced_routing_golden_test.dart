@@ -77,6 +77,8 @@ void main() {
         await expectPage(tester, 'routing_advanced_group_$suffix');
       });
 
+      // Design golden: NP3 goldens/routing_advanced_provider_advanced
+      // Design golden: NM9 goldens/routing_advanced_provider_mobile
       testWidgets('routing advanced provider ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -113,6 +115,8 @@ void main() {
         await expectPage(tester, 'routing_advanced_texterror_$suffix');
       });
 
+      // Design golden: NP6 goldens/routing_advanced_dns_advanced
+      // Design golden: NM10 goldens/routing_advanced_dns_mobile
       testWidgets('routing advanced dns ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -126,6 +130,8 @@ void main() {
         await expectScreen(tester, 'routing_advanced_dns_$suffix');
       });
 
+      // Design golden: NP34 goldens/routing_advanced_dnsprovider_advanced
+      // Design golden: NM42 goldens/routing_advanced_dnsprovider_mobile
       testWidgets('routing advanced dns provider ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -140,6 +146,8 @@ void main() {
         await expectScreen(tester, 'routing_advanced_dnsprovider_$suffix');
       });
 
+      // Design golden: NP8 goldens/routing_advanced_geo_advanced
+      // Design golden: NM43 goldens/routing_advanced_geo_mobile
       testWidgets('routing advanced geo ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -156,6 +164,7 @@ void main() {
         await expectScreen(tester, 'routing_advanced_georeadonly_$suffix');
       });
 
+      // Design golden: NP12 goldens/routing_advanced_whatapplies_advanced
       testWidgets('routing advanced what applies ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -190,6 +199,7 @@ void main() {
         );
       });
 
+      // Design golden: NM13 goldens/routing_advanced_newgroup_mobile
       testWidgets('routing advanced new group ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -206,6 +216,8 @@ void main() {
         await expectScreen(tester, 'routing_advanced_newgroupcopy_$suffix');
       });
 
+      // Design golden: NP33 goldens/routing_advanced_appliesto_advanced
+      // Design golden: NM41 goldens/routing_advanced_appliesto_mobile
       testWidgets('routing advanced applies to ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -227,6 +239,8 @@ void main() {
         await expectPage(tester, 'routing_advanced_appliesnone_$suffix');
       });
 
+      // Design golden: NP10 goldens/routing_advanced_delete_advanced
+      // Design golden: NM12 goldens/routing_advanced_delete_mobile
       testWidgets('routing advanced delete ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -248,6 +262,7 @@ void main() {
           await expectScreen(tester, 'routing_advanced_ruleform_$suffix');
         });
 
+        // Design golden: NM8 goldens/routing_advanced_selection_mobile
         testWidgets('routing advanced selection ${variant.key}', (
           tester,
         ) async {

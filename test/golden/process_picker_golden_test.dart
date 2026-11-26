@@ -16,6 +16,7 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     testWidgets(
+      // Design golden: NP5 goldens/process_picker_installed_advanced
       'process picker installed advanced ${variant.key}',
       (tester) async {
         await openWindowsSplitTunneling(tester, variant: variant.value);
@@ -31,6 +32,7 @@ void main() {
     );
 
     testWidgets(
+      // Design golden: NP25 goldens/process_picker_typed_advanced
       'process picker typed advanced ${variant.key}',
       (tester) async {
         await openWindowsSplitTunneling(tester, variant: variant.value);
@@ -49,6 +51,7 @@ void main() {
     );
 
     testWidgets(
+      // Design golden: NP26 goldens/process_picker_running_advanced
       'process picker running advanced ${variant.key}',
       (tester) async {
         await openWindowsSplitTunneling(tester, variant: variant.value);

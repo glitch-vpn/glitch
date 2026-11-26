@@ -13,12 +13,24 @@ kept yesterday's copy shows the old frames even after a hard reload.
 import functools
 import http.server
 import pathlib
+import re
 import sys
+from urllib.parse import urlsplit
 
 DESIGN = pathlib.Path(__file__).resolve().parents[2] / "design"
+GOLDENS = DESIGN.parent / "test" / "golden" / "goldens"
+GOLDEN_PATH = re.compile(r"/goldens/([A-Za-z0-9_]+\.png)")
 
 
 class NoStoreHandler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        golden = GOLDEN_PATH.fullmatch(urlsplit(path).path)
+        if golden:
+            png = GOLDENS / golden[1]
+            if png.resolve().parent == GOLDENS:
+                return str(png)
+        return super().translate_path(path)
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, max-age=0")
         super().end_headers()

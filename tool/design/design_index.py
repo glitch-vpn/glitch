@@ -4,7 +4,7 @@
 
 # Writes docs/map/design-index.md from the design files: where each UI-kit card is drawn, where each
 # Cross-platform card, frame, component and flow step is, each card's and frame's status, and which cards and
-# frames use each component. Also writes the file lists for the design views.
+# frames use each component. Also writes the script and golden lists for the design views.
 # Deterministic: a second run changes nothing. Reads the flows' frames through headless Chrome, since
 # the flow files build them.
 #   python -I tool/design/design_index.py
@@ -17,6 +17,7 @@ import re
 import sys
 import tempfile
 import uuid
+from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +35,8 @@ VIEWS = os.path.join(chrome.DESIGN, 'views')
 VIEW_INDEX = os.path.join(VIEWS, 'index.json')
 PAGE_IMPORTS = re.compile(r'(component-from-global-scope="Xp(?:Screen|Spec)" from=")([^"]+)(")')
 AREA_HEADER = re.compile(r'^// Area: ([a-z][a-z0-9-]*) \| ')
+GOLDEN_TESTS = Path(chrome.REPO) / 'test' / 'golden'
+GOLDEN_TAG = re.compile(r'// Design golden: ([A-Z]{2}\d+) (goldens/[A-Za-z0-9_]+)')
 USERS_SHOWN = 12
 DOC_LENGTH = 160
 
@@ -271,7 +274,42 @@ def load_order(scripts, eager):
     return list(ordered)
 
 
-def write_view_index(scripts, foundation, file_areas, navigation, definitions, references, eager, identity, menu):
+def frame_goldens(frame_statuses):
+    goldens = {}
+    themes = {'dark': ('dark',), 'light': ('light', 'neutral', 'rose', 'cyan')}
+    for test in sorted(GOLDEN_TESTS.glob('*_golden_test.dart')):
+        for line_number, line in enumerate(read(test).splitlines(), 1):
+            line = line.strip()
+            if not line.startswith('// Design golden:'):
+                continue
+            source = f'{relative(test)}:{line_number}'
+            match = GOLDEN_TAG.fullmatch(line)
+            if not match:
+                raise SystemExit(f'{source}: expected // Design golden: FRAME goldens/stem')
+            frame_id, stem = match.groups()
+            if frame_id not in frame_statuses:
+                raise SystemExit(f'{source}: no frame {frame_id} in the design flows')
+            if frame_statuses[frame_id].startswith('proposal'):
+                raise SystemExit(f'{source}: {frame_id} is a proposal')
+            if frame_id in goldens:
+                raise SystemExit(f'{source}: {frame_id} already names a golden')
+            images = {}
+            for theme, suffixes in themes.items():
+                for suffix in suffixes:
+                    png = test.parent / f'{stem}_{suffix}.png'
+                    if png.is_file():
+                        images[theme] = relative(png)
+                        break
+            if not images:
+                raise SystemExit(f'{source}: no golden PNGs for {stem}')
+            goldens[frame_id] = {
+                'status': 'built ' + (images.get('dark') or images['light']),
+                'images': images,
+            }
+    return dict(sorted(goldens.items()))
+
+
+def write_view_index(scripts, foundation, file_areas, navigation, definitions, references, eager, identity, menu, goldens):
     def source_path(path):
         return os.path.relpath(path, SOURCE).replace(os.sep, '/')
 
@@ -320,6 +358,7 @@ def write_view_index(scripts, foundation, file_areas, navigation, definitions, r
         'foundation': [source_path(path) for path in foundation],
         'menu': [source_path(path) for path in scripts if path in base],
         'areas': area_index,
+        'goldens': goldens,
     }
     text = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
     io.open(VIEW_INDEX, 'w', encoding='utf-8', newline='\n').write(text)
@@ -391,6 +430,12 @@ def main():
             for frame in row['frames']:
                 frame_place[frame['id']] = '%s %s · %s · %s' % (flow_id, flow['name'], row['name'], frame['label'])
                 frame_status[frame['id']] = status_text(frame.get('status'), frame['id'])
+    goldens = frame_goldens(frame_status)
+    for frame_id, status in frame_status.items():
+        if status.startswith('built ') and status != goldens.get(frame_id, {}).get('status'):
+            raise SystemExit(f'{frame_id}: built status must match its tagged golden')
+    for frame_id, golden in goldens.items():
+        frame_status[frame_id] = golden['status']
     frame_rank = {frame_id: rank for rank, frame_id in enumerate(frame_place)}
 
     def frame_sort(frame_id):
@@ -401,7 +446,8 @@ def main():
     foundation = [os.path.join(SOURCE, 'base.jsx'), *ordered_flows]
     scripts_in_order = load_order([path for path in scripts if path not in foundation], eager)
     scripts_in_order = [path for path in scripts_in_order if path not in foundation]
-    write_view_index(scripts_in_order, foundation, file_areas, navigation, definitions, references, eager, identity, menu)
+    write_view_index(scripts_in_order, foundation, file_areas, navigation, definitions, references, eager, identity, menu,
+                     goldens)
 
     users = {}
     for definition in definitions:
@@ -441,8 +487,8 @@ def main():
         '# Design index',
         '',
         'Generated from `design/ui-kit/`, `design/cross-platform/` and their pages, «UI-kit - Design System.dc.html»',
-        'and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`; run it again after any change',
-        'to a design file. Line numbers are 1-based. A component\'s users are the cards and frames that reach it,',
+        'and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`. Rerun after changes to',
+        'design files or golden tags. Line numbers are 1-based. A component\'s users are the cards and frames that reach it,',
         'directly or through other components. Each card and frame ends in its status: `proposal`, `approved` with the',
         'person\'s date and the card that records it, `built` with its golden, or `unmarked`; only approved and built bind',
         'the code (`docs/map/design.md`, *Status*).',

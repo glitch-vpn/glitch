@@ -134,7 +134,7 @@ const rowPicked = (pick, name) => (pick.with ? wordsIn(name, pick.with) : true) 
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const shortLabel = (label) => capitalized(label.split(' — ')[0].replace(/^Android TV: /, ''));
 
-function buildModel(labels, areaCards) {
+function buildModel(labels, areaCards, goldens = {}) {
   const flows = (window.XP && window.XP.flows) || {};
   const areas = window.DESIGN_AREAS.map((spec) => {
     const area = { ...spec, cards: (areaCards[spec.id] || []).map((id) => ({ id, label: labels[id] || '' })) };
@@ -155,10 +155,9 @@ function buildModel(labels, areaCards) {
     return area;
   });
 
-  // The frames' statuses are their flow entries'; the cards' are added once a view has run its files.
   const statuses = {};
   areas.forEach((area) => area.frames.forEach((frame) => {
-    statuses[frame.id] = parseStatus(frame.status, frame.id);
+    statuses[frame.id] = parseStatus(goldens[frame.id]?.status || frame.status, frame.id);
   }));
 
   const entries = [];
@@ -179,7 +178,7 @@ function buildModel(labels, areaCards) {
       byId[id] = byId[id] || { id, title: id, kind: 'section', area };
     });
   }
-  return { areas, entries, byId, statuses, areaById: Object.fromEntries(areas.map((area) => [area.id, area])) };
+  return { areas, entries, byId, statuses, goldens, areaById: Object.fromEntries(areas.map((area) => [area.id, area])) };
 }
 
 const hrefOf = (entry) => '#' + entry.id;

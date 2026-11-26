@@ -30,6 +30,8 @@ void main() {
 
   final screens =
       <String, Future<void> Function(WidgetTester, ShellMode, ThemeVariant)>{
+        // Design golden: HS1 goldens/hotspot_running_simple
+        // Design golden: HP1 goldens/hotspot_running_advanced
         'running':
             (tester, mode, variant) => pumpHotspotScreen(
               tester,
@@ -42,6 +44,7 @@ void main() {
                         : HotspotBandChoice.auto,
               ),
             ),
+        // Design golden: HS2 goldens/hotspot_nobody_simple
         'nobody':
             (tester, mode, variant) => pumpHotspotScreen(
               tester,
@@ -49,6 +52,7 @@ void main() {
               variant: variant,
               snapshot: hotspotSnapshot(devices: const []),
             ),
+        // Design golden: HS3 goldens/hotspot_vpn_off_blocked_simple
         'vpn_off_blocked':
             (tester, mode, variant) => pumpHotspotScreen(
               tester,
@@ -64,6 +68,7 @@ void main() {
               tunnelUp: false,
               settings: storedHotspotSettings(blockWhileVpnOff: false),
             ),
+        // Design golden: HS4 goldens/hotspot_starting_simple
         'starting':
             (tester, mode, variant) => pumpHotspotScreen(
               tester,
@@ -74,6 +79,7 @@ void main() {
                 devices: const [],
               ),
             ),
+        // Design golden: HS5 goldens/hotspot_failed_reason_simple
         'failed_reason':
             (tester, mode, variant) => pumpHotspotScreen(
               tester,
@@ -130,6 +136,7 @@ void main() {
         });
       }
 
+      // Design golden: HS6 goldens/hotspot_network_panel_simple
       testWidgets('hotspot network panel $suffix', (tester) async {
         await pumpHotspotScreen(
           tester,
@@ -150,6 +157,7 @@ void main() {
         );
       });
 
+      // Design golden: HP2 goldens/hotspot_network_panel_short_password_advanced
       testWidgets('hotspot network panel short password $suffix', (
         tester,
       ) async {
@@ -237,6 +245,7 @@ void main() {
         );
       });
 
+      // Design golden: NS14 goldens/hotspot_switch_on_simple
       testWidgets('hotspot switch on $suffix', (tester) async {
         await pumpHotspotConnection(
           tester,
@@ -266,6 +275,7 @@ void main() {
       });
 
       for (final reason in [
+        // Design golden: NS15 goldens/hotspot_switch_unavailable_noAdapter_simple
         HotspotUnavailableReason.noAdapter,
         HotspotUnavailableReason.hardware,
         HotspotUnavailableReason.noConnection,

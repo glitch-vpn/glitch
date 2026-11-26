@@ -80,12 +80,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         switch (mode) {
+          // Design golden: AS12 goldens/subscription_details_simple
           case ShellMode.desktopSimple:
             final labels = _translations.accessibility;
             await tester.tap(findIconButton(labels.showAddress));
             await tester.pump(const Duration(milliseconds: 300));
             await tester.tap(findIconButton(labels.copy));
             await tester.pump(const Duration(milliseconds: 300));
+          // Design golden: AM14 goldens/subscription_details_mobile
           case ShellMode.mobile:
             final select = find.text(
               _translations.subscriptionDetails.fromSettings,
@@ -97,6 +99,7 @@ void main() {
             // frame carries it to full opacity.
             await tester.pump(const Duration(milliseconds: 400));
             await tester.pump(const Duration(milliseconds: 400));
+          // Design golden: AP10 goldens/subscription_details_advanced
           case ShellMode.desktopAdvanced || ShellMode.television:
             break;
         }

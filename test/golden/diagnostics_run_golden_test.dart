@@ -48,6 +48,9 @@ final _cases = <_Case>[
     stop: false,
     shells: {'simple', 'mobile'},
   ),
+  // Design golden: DS3 goldens/diagnostics_run_mixed_simple
+  // Design golden: DP2 goldens/diagnostics_run_mixed_advanced
+  // Design golden: DM3 goldens/diagnostics_run_mixed_mobile
   // DS3, DP2, DM3: twelve servers answered, one is being checked.
   (
     name: 'mixed',

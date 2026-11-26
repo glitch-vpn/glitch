@@ -30,14 +30,23 @@ enum _State { form, wrongCode, expired, unreached, choose, sending, sent }
 
 const _states = {
   ShellMode.desktopSimple: [
+    // Design golden: AS21 goldens/send_to_tv_form_simple
     _State.form,
+    // Design golden: AS22 goldens/send_to_tv_wrongCode_simple
     _State.wrongCode,
+    // Design golden: AS26 goldens/send_to_tv_expired_simple
     _State.expired,
+    // Design golden: AS25 goldens/send_to_tv_unreached_simple
     _State.unreached,
+    // Design golden: AS23 goldens/send_to_tv_sending_simple
     _State.sending,
+    // Design golden: AS24 goldens/send_to_tv_sent_simple
     _State.sent,
   ],
+  // Design golden: AP16 goldens/send_to_tv_choose_advanced
   ShellMode.desktopAdvanced: [_State.choose],
+  // Design golden: AM25 goldens/send_to_tv_choose_mobile
+  // Design golden: AM26 goldens/send_to_tv_sent_mobile
   ShellMode.mobile: [_State.choose, _State.sent],
 };
 

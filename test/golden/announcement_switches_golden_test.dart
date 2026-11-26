@@ -48,6 +48,9 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final shell in goldenShells.entries) {
+      // Design golden: NS1 goldens/announcement_switches_simple
+      // Design golden: NP1 goldens/announcement_switches_advanced
+      // Design golden: UM3 goldens/announcement_switches_mobile
       testWidgets('switches ${shell.key} ${variant.key}', (tester) async {
         await pumpScreen(
           tester,

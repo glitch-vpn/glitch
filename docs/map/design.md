@@ -38,7 +38,8 @@ digest, rather than the pages.
 - **The coordinator sets `approved`**, when the person's answer is recorded on the id's card with the date, and in
   the same commit; a designer draws a new frame or card as `proposal` when a card asks for the person's review.
   Nothing is marked approved that a card does not record.
-- Where the status is written and how the views and the index show it: `design/cross-platform/README.md`, *Status*.
+- The test that captures a frame records its golden. A linked golden marks the frame built in the view and index.
+  See `design/cross-platform/README.md`, *Status* and *App goldens*.
 
 ### Reading the pages
 
@@ -163,8 +164,8 @@ one view per area, a start view listing the areas, and in every view a side menu
 ### Where it is
 
 - `design/README.md` — what the copy holds and the one-system rules.
-- `design/index.html` and `design/views/` — the start view and the areas' views: `areas.js` (what each area holds,
-  the files a view runs), `model.js`, `menu.jsx`, `viewer.jsx`.
+- `design/index.html` and `design/views/` — the start view and the area's views. `areas.js` describes the areas
+  and picks their rows. The generated `index.json` lists their scripts and frame goldens.
 - `design/UI-kit - Design System.dc.html` and `design/ui-kit/` — the system: the token block and the
   keyframes, `renderVals()` with the F card list, S1 palette, S2 type, geometry and icons; each F card in
   a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written

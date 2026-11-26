@@ -49,6 +49,9 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final (:subject, :server, :shells) in [
+    // Design golden: SS5 goldens/share_server_simple
+    // Design golden: SP3 goldens/share_server_advanced
+    // Design golden: SM5 goldens/share_server_mobile
     (subject: 'share', server: _server, shells: goldenShells),
     (
       subject: 'share_config',

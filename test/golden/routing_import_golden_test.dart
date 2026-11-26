@@ -116,6 +116,9 @@ void main() {
         // the advanced drawer is the simple one.
         if (state != _State.filled && shell.key == 'advanced') continue;
 
+        // Design golden: AS9 goldens/routing_import_filled_simple
+        // Design golden: AP8 goldens/routing_import_filled_advanced
+        // Design golden: AM11 goldens/routing_import_filled_mobile
         testWidgets('routing import ${state.name} ${shell.key} ${variant.key}', (
           tester,
         ) async {

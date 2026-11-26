@@ -136,9 +136,33 @@ function Card({ card, theme, zoom, target, status, setFilter }) {
   );
 }
 
+function FrameGoldens({ id, images, aspectRatio }) {
+  const caption = { ...T.bodyS, color: 'var(--muted-fg)' };
+  if (!images) return <div style={caption}>Нет эталонного снимка</div>;
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+      {Object.entries({ dark: 'Тёмная тема', light: 'Светлая тема' }).map(([theme, label]) => {
+        const image = images[theme];
+        const url = image && (location.protocol === 'file:' ? '../' + image : 'goldens/' + image.split('/').pop());
+        return (
+          <figure key={theme} style={{ margin: 0 }}>
+            {url && (
+              <a href={url} target="_blank" rel="noopener">
+                <img src={url} alt={`Приложение, ${id}, ${label.toLowerCase()}`} loading="lazy" decoding="async"
+                  style={{ display: 'block', width: '100%', aspectRatio, objectFit: 'contain', borderRadius: 'var(--round-card)' }} />
+              </a>
+            )}
+            <figcaption style={{ ...caption, marginTop: url ? 4 : 0 }}>{url ? label : `${label}: нет эталонного снимка`}</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
 // A frame draws once it nears the screen and stays drawn: its box keeps its size, so nothing below it moves. Its id
 // and title stand under it, so the frames of one line of a row stand level whatever the length of their titles.
-function Frame({ frame, row, theme, zoom, target, status, setFilter }) {
+function Frame({ frame, row, theme, zoom, target, status, setFilter, goldens }) {
   const holder = useRef(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -163,13 +187,14 @@ function Frame({ frame, row, theme, zoom, target, status, setFilter }) {
         </div>
       </div>
       <ItemTitle id={frame.id} label={frame.label} width={width * scale} status={status} setFilter={setFilter} />
+      <FrameGoldens id={frame.id} images={goldens} aspectRatio={width / height} />
     </div>
   );
 }
 
 // The status filter keeps the cards and frames of one status, and the rows that hold one; the flows' steps carry no
 // status, so they stand only when nothing is filtered.
-function AreaView({ area, theme, zoom, target, statuses, filter, setFilter }) {
+function AreaView({ area, theme, zoom, target, statuses, goldens, filter, setFilter }) {
   const shown = (id) => statusPasses(filter, statuses[id]);
   const cards = area.cards.filter((card) => shown(card.id));
   const rows = area.rows.map((entry) => ({ entry, frames: entry.row.frames.filter((frame) => shown(frame.id)) })).filter(({ frames }) => frames.length);
@@ -228,7 +253,7 @@ function AreaView({ area, theme, zoom, target, statuses, filter, setFilter }) {
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 24px', alignItems: 'flex-start' }}>
             {frames.map((frame) => (
-              <Frame key={frame.id} frame={frame} row={entry.row} theme={theme} zoom={zoom} target={target === frame.id} status={statuses[frame.id]} setFilter={setFilter} />
+              <Frame key={frame.id} frame={frame} row={entry.row} theme={theme} zoom={zoom} target={target === frame.id} status={statuses[frame.id]} setFilter={setFilter} goldens={goldens[frame.id]?.images} />
             ))}
           </div>
         </Section>
@@ -332,7 +357,7 @@ function App({ model, start }) {
     <div data-theme={theme} style={{ height: '100vh', background: 'var(--surface2)', color: 'var(--fg)', fontFamily: FONT.fira }}>
       <Side model={model} area={area} current={current} theme={theme} setTheme={setTheme} zoom={zoom} setZoom={setZoom} filter={filter} setFilter={setFilter} />
       <main id="view" style={{ marginLeft: SIDE_WIDTH, height: '100vh', boxSizing: 'border-box', overflow: 'auto', padding: '40px 40px 120px' }}>
-        {area ? <AreaView area={area} theme={theme} zoom={zoom} target={target} statuses={model.statuses} filter={filter} setFilter={setFilter} /> : <StartView model={model} />}
+        {area ? <AreaView area={area} theme={theme} zoom={zoom} target={target} statuses={model.statuses} goldens={model.goldens} filter={filter} setFilter={setFilter} /> : <StartView model={model} />}
       </main>
     </div>
   );
@@ -379,7 +404,7 @@ async function boot() {
     runFile('views/areas.js', areasText);
     await runFiles(index.foundation);
     const areaCards = Object.fromEntries(Object.entries(index.areas).map(([id, area]) => [id, area.cards]));
-    const model = buildModel(page.labels, areaCards);
+    const model = buildModel(page.labels, areaCards, index.goldens);
     const route = routeOf(location.hash, model);
     await runFiles(index.areas[route.area?.id]?.files || index.menu);
     if (route.area) await readCardStatuses(model, route.area.cards);

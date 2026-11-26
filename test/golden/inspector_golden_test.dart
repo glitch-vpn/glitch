@@ -164,12 +164,16 @@ void main() {
       ];
 
       // IM10, IP8.
+      // Design golden: IM10 goldens/inspector_idle_mobile
+      // Design golden: IP8 goldens/inspector_idle_advanced
       testWidgets('before the first recording $suffix', (tester) async {
         await pump(tester, recording: false);
         await expectGolden(tester, 'idle');
       });
 
       // IM11, IP9.
+      // Design golden: IM11 goldens/inspector_recording_mobile
+      // Design golden: IP9 goldens/inspector_recording_advanced
       testWidgets('a recording just started $suffix', (tester) async {
         await pump(tester, events: connectionSamples.take(4).toList());
         await countDownTo(tester, const Duration(minutes: 4, seconds: 48));
@@ -177,6 +181,8 @@ void main() {
       });
 
       // IM12, IP10: 1,284 routes, stopped, the view at the end.
+      // Design golden: IM12 goldens/inspector_stopped_mobile
+      // Design golden: IP10 goldens/inspector_stopped_advanced
       testWidgets('a stopped buffer $suffix', (tester) async {
         await pump(tester, events: routes(1284));
         await tester.tap(find.text('Stop'));
@@ -188,6 +194,8 @@ void main() {
 
       // IM13, IP11: back in the app, the list filled by other apps, at its
       // end. The two frames read different moments of the clock.
+      // Design golden: IM13 goldens/inspector_background_mobile
+      // Design golden: IP11 goldens/inspector_background_advanced
       testWidgets('back during a recording $suffix', (tester) async {
         await pump(tester, events: routes(60));
         await countDownTo(

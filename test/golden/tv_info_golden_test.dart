@@ -89,12 +89,14 @@ void main() {
   setUpAll(loadAppFonts);
 
   // TV31: the D-pad on Logs.
+  // Design golden: TV31 goldens/tv_info_tv31
   _frames('tv31', 'Info', (tester, variant) async {
     await pumpTvInfo(tester, variant: variant);
   });
 
   // TV32: Logs opened from Info, the D-pad gone up from the level to the way
   // back.
+  // Design golden: TV32 goldens/tv_info_tv32
   _frames('tv32', 'Logs', (tester, variant) async {
     await pumpTvInfo(tester, variant: variant);
     await pressKeys(tester, [
@@ -126,6 +128,7 @@ void main() {
 
   // TV36: the Routing Inspector with a stopped buffer of 18 routes, the D-pad
   // on the tab in force.
+  // Design golden: TV36 goldens/tv_info_tv36
   _frames('tv36', 'Routing Inspector', _pumpStopped);
 
   // TV36 with the D-pad on a connection among others.
@@ -142,6 +145,7 @@ void main() {
   });
 
   // TV76: before the first recording, the D-pad on Start recording.
+  // Design golden: TV76 goldens/tv_info_tv76
   _frames('tv76', 'Routing Inspector before the first recording', (
     tester,
     variant,
@@ -155,6 +159,7 @@ void main() {
   });
 
   // TV77: a recording that has just started, the D-pad on Stop.
+  // Design golden: TV77 goldens/tv_info_tv77
   _frames('tv77', 'Routing Inspector, a recording just started', (
     tester,
     variant,
@@ -172,6 +177,7 @@ void main() {
 
   // TV78: 1,284 routes, stopped, the list at its end, the D-pad on Start
   // recording.
+  // Design golden: TV78 goldens/tv_info_tv78
   _frames('tv78', 'Routing Inspector, a stopped buffer', (
     tester,
     variant,
@@ -188,6 +194,7 @@ void main() {
   });
 
   // TV79: back in the app during a recording, the list filled by other apps.
+  // Design golden: TV79 goldens/tv_info_tv79
   _frames('tv79', 'Routing Inspector, back during a recording', (
     tester,
     variant,
@@ -204,6 +211,7 @@ void main() {
   });
 
   // TV80: Info while a recording runs, the D-pad on Routing Inspector.
+  // Design golden: TV80 goldens/tv_info_tv80
   _frames('tv80', 'Info during a recording', (tester, variant) async {
     _still(tester);
     await pumpTvInfo(tester, variant: variant, extraOverrides: _clock);

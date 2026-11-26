@@ -27,6 +27,8 @@ import '../support/scan_flow.dart';
 // Code with the focus in Address and the «Scan QR code» link, and AM31 the
 // choice «To TV» for a TV that sent no name, with its host once under it.
 
+// Design golden: AM24 goldens/send_to_tv_am24_mobile
+// Design golden: AM31 goldens/send_to_tv_am31_mobile
 enum _Frame { am24, am31 }
 
 void main() {

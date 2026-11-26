@@ -78,6 +78,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   // TV23: Interface, the D-pad on Language.
+  // Design golden: TV23 goldens/tv_settings_tv23
   _frames('tv23', 'Interface', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_right]);
@@ -85,6 +86,7 @@ void main() {
 
   // TV24: the language choice, a screen of its own; the current language holds
   // the D-pad.
+  // Design golden: TV24 goldens/tv_settings_tv24
   _frames('tv24', 'the language choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_right, _select]);
@@ -98,12 +100,14 @@ void main() {
 
   // TV66: the TLS fingerprint choice, a screen of its own; From the server is
   // in force and holds the D-pad, and the list runs under the column's foot.
+  // Design golden: TV66 goldens/tv_settings_tv66
   _frames('tv66', 'the TLS fingerprint choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _right, _select]);
   });
 
   // TV25: Routing, the D-pad on the ads preset.
+  // Design golden: TV25 goldens/tv_settings_tv25
   _frames('tv25', 'Routing', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _down, _right, _down]);
@@ -119,6 +123,7 @@ void main() {
 
   // TV44: Routing, the ads preset just changed with the tunnel up: K16's toast
   // at the foot of the main column holds the D-pad on Reconnect.
+  // Design golden: TV44 goldens/tv_settings_tv44
   _frames('tv44', 'the Reconnect toast', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant, sessionUp: true);
     await pressKeys(tester, [_down, _down, _right, _down, _select]);
@@ -126,23 +131,27 @@ void main() {
 
   // TV60: split tunnelling in All through VPN, so it opens on Bypass VPN; the
   // D-pad on the first app.
+  // Design golden: TV60 goldens/tv_settings_tv60
   _frames('tv60', 'Split tunneling', (tester, variant) async {
     await openTvSplitTunneling(tester, variant: variant);
   });
 
   // TV61: Hide system apps unticked, the D-pad on its row.
+  // Design golden: TV61 goldens/tv_settings_tv61
   _frames('tv61', 'Hide system apps off', (tester, variant) async {
     await openTvSplitTunneling(tester, variant: variant);
     await pressKeys(tester, [_left, _up, _select]);
   });
 
   // TV67: down from Bypass VPN, the ring on Through VPN and the choice kept.
+  // Design golden: TV67 goldens/tv_settings_tv67
   _frames('tv67', 'passing Through VPN', (tester, variant) async {
     await openTvSplitTunneling(tester, variant: variant);
     await pressKeys(tester, [_left, _down]);
   });
 
   // TV68: OK on Through VPN, the list ticks what goes through the VPN.
+  // Design golden: TV68 goldens/tv_settings_tv68
   _frames('tv68', 'Through VPN chosen', (tester, variant) async {
     await openTvSplitTunneling(tester, variant: variant);
     await pressKeys(tester, [_left, _down, _select]);
@@ -150,6 +159,7 @@ void main() {
 
   // TV62: back on Routing after a tick with the tunnel up, the toast holding
   // the D-pad on Reconnect.
+  // Design golden: TV62 goldens/tv_settings_tv62
   _frames('tv62', 'the Reconnect toast after split tunneling', (
     tester,
     variant,
@@ -160,12 +170,14 @@ void main() {
   });
 
   // TV26: Announcements, the D-pad on the second provider.
+  // Design golden: TV26 goldens/tv_settings_tv26
   _frames('tv26', 'Announcements', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _down, _down, _right, _down]);
   });
 
   // TV27: About, the D-pad on Collect diagnostics.
+  // Design golden: TV27 goldens/tv_settings_tv27
   _frames('tv27', 'About', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _down, _down, _down, _right]);
@@ -173,6 +185,7 @@ void main() {
 
   // TV39: the DNS server, the D-pad on Cloudflare, Automatic in force and an
   // address of one's own kept from an earlier visit.
+  // Design golden: TV39 goldens/tv_settings_tv39
   _frames('tv39', 'the DNS server', (tester, variant) async {
     await _openDnsServer(
       tester,
@@ -183,6 +196,7 @@ void main() {
   });
 
   // TV46: OK on Custom with nothing typed yet: the overlay over TV39.
+  // Design golden: TV46 goldens/tv_settings_tv46
   _frames('tv46', 'Custom, empty', (tester, variant) async {
     await _openDnsServer(tester, variant);
     await downTo(tester, _labels.settings.routing.dnsServer.custom);
@@ -190,6 +204,7 @@ void main() {
   });
 
   // TV47: Done met an address that does not read.
+  // Design golden: TV47 goldens/tv_settings_tv47
   _frames('tv47', 'Custom, an address that does not read', (
     tester,
     variant,
@@ -218,6 +233,7 @@ void main() {
   });
 
   // TV41: a licence's text, held by the D-pad.
+  // Design golden: TV41 goldens/tv_settings_tv41
   _frames('tv41', 'a licence text', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [
@@ -235,6 +251,7 @@ void main() {
 
   // TV37: the diagnostics' first step, the D-pad one provider down from the
   // one picked.
+  // Design golden: TV37 goldens/tv_settings_tv37
   _frames('tv37', 'the diagnostics providers', (tester, variant) async {
     await pumpTvDiagnostics(tester, variant: variant);
     await pressKeys(tester, [_down]);
@@ -251,6 +268,7 @@ void main() {
   });
 
   // TV45: OK on a check address: the overlay over TV37 with the stored address.
+  // Design golden: TV45 goldens/tv_settings_tv45
   _frames('tv45', 'typing a check address', (tester, variant) async {
     await _openAddresses(tester, variant);
     await pressKeys(tester, [_down, _select]);
@@ -258,6 +276,7 @@ void main() {
 
   // TV48: the first Back over TV45: the keyboard away, Cancel and Save under the
   // field, the D-pad on Save.
+  // Design golden: TV48 goldens/tv_settings_tv48
   _frames('tv48', 'the keyboard hidden', (tester, variant) async {
     await _openAddresses(tester, variant);
     await pressKeys(tester, [_down, _select]);
@@ -276,6 +295,7 @@ void main() {
 
   // TV38: twelve of thirty servers checked and one being checked, Stop holding
   // the D-pad.
+  // Design golden: TV38 goldens/tv_settings_tv38
   _frames('tv38', 'the diagnostics run', (tester, variant) async {
     await pumpTvDiagnostics(
       tester,
@@ -287,6 +307,7 @@ void main() {
   });
 
   // TV28: the result of a finished run.
+  // Design golden: TV28 goldens/tv_settings_tv28
   _frames('tv28', 'the diagnostics result', (tester, variant) async {
     late FakeDiagnosticsRun started;
     await pumpTvDiagnostics(

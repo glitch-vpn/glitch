@@ -21,8 +21,17 @@ void main() {
   setUpAll(loadAppFonts);
 
   const frames = {
+    // Design golden: AS18 goldens/subscription_move_simple
+    // Design golden: AP13 goldens/subscription_move_advanced
+    // Design golden: AM21 goldens/subscription_move_mobile
     '': (target: _target, stored: moveStoredAddress),
+    // Design golden: AS19 goldens/subscription_move_refused_simple
+    // Design golden: AP14 goldens/subscription_move_refused_advanced
+    // Design golden: AM22 goldens/subscription_move_refused_mobile
     '_refused': (target: _localTarget, stored: moveStoredAddress),
+    // Design golden: AS20 goldens/subscription_move_insecure_simple
+    // Design golden: AP15 goldens/subscription_move_insecure_advanced
+    // Design golden: AM23 goldens/subscription_move_insecure_mobile
     '_insecure': (target: _target, stored: _httpStored),
   };
 

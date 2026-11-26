@@ -136,7 +136,11 @@ void main() {
   for (final variant in goldenVariants.entries) {
     for (final shell in goldenShells.entries) {
       for (final (subject, servers) in [
+        // Design golden: SS3 goldens/server_selection_providers_simple
+        // Design golden: SM3 goldens/server_selection_providers_mobile
         ('providers', false),
+        // Design golden: SS4 goldens/server_selection_servers_simple
+        // Design golden: SM4 goldens/server_selection_servers_mobile
         ('servers', true),
         ('own', false),
       ]) {

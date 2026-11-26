@@ -120,7 +120,8 @@ Every card and frame can carry one status, which says whether it binds the code 
   the `## ` columns, so the line does not show among the rules.
 - **A frame's status** is `status` in its entry in its flow: `{ id: 'DS6', label: '…', status: 'approved
   2026-11-18 B-0473' }`. A flow file that builds its entries with a helper keeps a `status` map by frame id beside
-  its labels, and the helper puts each frame's into its entry (`flows/flow-T-inspector.js`).
+  its labels, and the helper puts each frame's into its entry (`flows/flow-T-inspector.js`). A golden linked
+  to a frame makes it `built` in the view and index. The flow keeps any recorded approval and its date.
 - **No status is unmarked**, and so is a status that does not read: neither is ever read as approved. Nothing is
   marked approved that the person did not approve on a card.
 - **Where it shows.** Each card and frame of a view carries a chip with its status beside its id: `предложение`,
@@ -132,6 +133,17 @@ Every card and frame can carry one status, which says whether it binds the code 
   `unmarked`, and stops on a status that does not read.
 - The grammar is read in two places, `views/model.js` (`STATUS_GRAMMAR`) and `tool/design/design_index.py`
   (`STATUS_GRAMMAR`): a change goes into both.
+
+## App goldens
+
+In a golden test, place `// Design golden: TV1 goldens/tv_home_tv1` beside the capture that draws the same
+frame state. The path is relative to the test, with the theme suffix and `.png` omitted. Each frame has one
+golden stem. Run `python -I tool/design/design_index.py` after adding or changing a link. It checks the frame
+id, the status and the files, and adds the theme paths to `design/views/index.json`.
+
+The area view puts the dark and light app captures under the frame. It uses the neutral light variant when
+available and opens each image at full size on a click. A missing image is labelled in its slot. The notes
+and labels are design documentation.
 
 ## The UI-kit's replicas
 

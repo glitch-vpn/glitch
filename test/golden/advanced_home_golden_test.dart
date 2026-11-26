@@ -216,6 +216,7 @@ void main() {
   for (final variant in goldenVariants.entries) {
     for (final (name, connected, size) in [
       ('idle', false, null),
+      // Design golden: SP2 goldens/advanced_home_connected
       ('connected', true, null),
       ('connected_wide', true, wideAdvancedWindow),
     ]) {
@@ -285,13 +286,20 @@ void main() {
   // to TV; AP9: a subscription group's options.
   for (final variant in goldenVariants.entries) {
     for (final name in [
+      // Design golden: SP1 goldens/advanced_home_favourites
       'favourites',
+      // Design golden: SP7 goldens/advanced_home_options
       'options',
+      // Design golden: SP8 goldens/advanced_home_pinging
       'pinging',
+      // Design golden: SP10 goldens/advanced_home_empty
       'empty',
       'favourites_auto',
+      // Design golden: SP12 goldens/advanced_home_favourites_picked
       'favourites_picked',
+      // Design golden: SP13 goldens/advanced_home_options_own
       'options_own',
+      // Design golden: AP9 goldens/advanced_home_options_group
       'options_group',
     ]) {
       testWidgets('advanced home $name ${variant.key}', (tester) async {

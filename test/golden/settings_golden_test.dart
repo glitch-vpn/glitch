@@ -177,12 +177,16 @@ void main() {
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
+      // Design golden: NM1 goldens/settings_mobile
       testWidgets('settings ${shell.key} ${variant.key}', (tester) async {
         await pumpSettings(tester, shell.value, variant.value);
 
         await expectFrame(tester, 'settings_$suffix');
       });
 
+      // Design golden: NS8 goldens/settings_language_simple
+      // Design golden: NP18 goldens/settings_language_advanced
+      // Design golden: NM27 goldens/settings_language_mobile
       testWidgets('settings language ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -197,6 +201,9 @@ void main() {
       });
 
       // NM34, NS9 and NP24: the Mode choice in its container.
+      // Design golden: NS9 goldens/settings_mode_simple
+      // Design golden: NP24 goldens/settings_mode_advanced
+      // Design golden: NM34 goldens/settings_mode_mobile
       testWidgets('settings mode ${shell.key} ${variant.key}', (tester) async {
         await pumpSettings(tester, shell.value, variant.value);
 
@@ -227,6 +234,7 @@ void main() {
 
         // NM36, and the same sheet with Mihomo missing from the build.
         for (final (name, linked) in [
+          // Design golden: NM36 goldens/settings_engine_mobile
           ('', const {VpnEngine.xray, VpnEngine.mihomo}),
           ('_unlinked', const {VpnEngine.xray}),
         ]) {
@@ -257,6 +265,8 @@ void main() {
       // NM40 draws Mihomo's sheet and NP30 Xray's drawer: the strategies as
       // choice rows, the one in force marked.
       if (shell.value != ShellMode.desktopSimple) {
+        // Design golden: NM40 goldens/settings_balancer_mobile
+        // Design golden: NP30 goldens/settings_balancer_advanced
         testWidgets('settings balancer ${shell.key} ${variant.key}', (
           tester,
         ) async {
@@ -282,6 +292,7 @@ void main() {
       }
 
       if (shell.value == ShellMode.desktopAdvanced) {
+        // Design golden: NP2 goldens/settings_connection_advanced
         testWidgets('settings connection ${shell.key} ${variant.key}', (
           tester,
         ) async {
@@ -308,6 +319,7 @@ void main() {
       }
 
       if (shell.value == ShellMode.desktopAdvanced) {
+        // Design golden: NP15 goldens/settings_updates_advanced
         testWidgets('settings updates drawer ${shell.key} ${variant.key}', (
           tester,
         ) async {
@@ -328,6 +340,8 @@ void main() {
         });
 
         // NP16, and NP17 once the server button has replaced its content.
+        // Design golden: NP16 goldens/settings_updates_server_advanced
+        // Design golden: NP17 goldens/settings_updates_picker_advanced
         for (final picker in [false, true]) {
           testWidgets('settings updates drawer ${picker ? 'picker' : 'server'} '
               '${shell.key} ${variant.key}', (tester) async {
@@ -383,6 +397,9 @@ void main() {
           });
         }
 
+        // Design golden: NM17 goldens/settings_updates_sheet_directly_mobile
+        // Design golden: NM18 goldens/settings_updates_sheet_proxy_mobile
+        // Design golden: NM19 goldens/settings_updates_sheet_server_mobile
         for (final route in UpdateRouteChoice.values) {
           testWidgets('settings updates sheet ${route.name} ${variant.key}', (
             tester,
@@ -419,6 +436,7 @@ void main() {
           });
         }
 
+        // Design golden: NM20 goldens/settings_updates_picker_mobile
         testWidgets('settings updates picker ${variant.key}', (tester) async {
           await pumpSettings(
             tester,
@@ -455,6 +473,8 @@ void main() {
           ),
           ('own', UpdateRouteChoice.directly, UpdateRouteReset.directly),
         ]) {
+          // Design golden: NM21 goldens/settings_updates_toast_provider_mobile
+          // Design golden: NM22 goldens/settings_updates_toast_own_mobile
           testWidgets('settings updates toast $name ${variant.key}', (
             tester,
           ) async {
@@ -517,6 +537,7 @@ void main() {
           );
         });
 
+        // Design golden: NM3 goldens/settings_routing_screen_mobile
         testWidgets('settings routing screen ${variant.key}', (tester) async {
           await pumpSettings(tester, shell.value, variant.value);
 

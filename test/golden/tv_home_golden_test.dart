@@ -55,12 +55,14 @@ void main() {
   });
 
   // TV1: the D-pad starts on the mascot, the one main action.
+  // Design golden: TV1 goldens/tv_home_tv1
   _frames('tv1', 'Home, not connected', (tester, variant) async {
     await pumpTvHome(tester, variant: variant);
   });
 
   // TV4: connected, the focus where it was; Auto is the choice, Amsterdam 1
   // the live node.
+  // Design golden: TV4 goldens/tv_home_tv4
   _frames('tv4', 'Home, connected', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -71,6 +73,7 @@ void main() {
   });
 
   // TV8: the D-pad on the Glitch VPN tile, its servers already under the shelf.
+  // Design golden: TV8 goldens/tv_home_tv8
   _frames('tv8', 'the D-pad on a tile', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -84,6 +87,7 @@ void main() {
 
   // TV9: down in the list on Amsterdam 2, the shelf folded into its strip and
   // the countries into their flags.
+  // Design golden: TV9 goldens/tv_home_tv9
   _frames('tv9', 'down in the list', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -97,6 +101,7 @@ void main() {
 
   // TV12: the D-pad in the countries column, on Germany: the column has
   // unfolded and the list followed it.
+  // Design golden: TV12 goldens/tv_home_tv12
   _frames('tv12', 'on a country', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -111,6 +116,7 @@ void main() {
   // TV14: Favourites with the D-pad on its second server: its Auto pinned under
   // the head as a provider's is, then the starred servers, each with its
   // provider.
+  // Design golden: TV14 goldens/tv_home_tv14
   _frames('tv14', 'Favourites, on its second server', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -129,6 +135,7 @@ void main() {
   // TV73: the D-pad went ← ← from Frankfurt 2 to the mascot: no row holds it,
   // so the rows keep the star's slot alone and their pings stand at the list's
   // right edge, under Auto's.
+  // Design golden: TV73 goldens/tv_home_tv73
   _frames('tv73', 'the list without the D-pad', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -143,6 +150,7 @@ void main() {
 
   // TV74: back in the list, ↓ ↓ from the mascot to the first row of the country
   // in view: every row has opened its ping button's slot, the pings unmoved.
+  // Design golden: TV74 goldens/tv_home_tv74
   _frames('tv74', 'back in the list', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -158,6 +166,7 @@ void main() {
   // TV75: connected, the D-pad on the last server of Glitch VPN's long list: the
   // list has scrolled to its end and the bottom fade has gone, the last row on
   // the area's foot with its ring whole.
+  // Design golden: TV75 goldens/tv_home_tv75
   _frames('tv75', 'the last server', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -179,6 +188,7 @@ void main() {
 
   // TV35: ten subscriptions, the D-pad far right on the last tile: the row has
   // slid under the focus and stopped at its end, a cut tile fades at the left.
+  // Design golden: TV35 goldens/tv_home_tv35
   _frames('tv35', 'ten subscriptions, the last tile', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -198,6 +208,7 @@ void main() {
   // TV59: connected, the D-pad on a long own server's row, its name halfway
   // through its run, the hidden sides faded. A run never settles, so the pump
   // walks to the run's middle instead of settling.
+  // Design golden: TV59 goldens/tv_home_tv59
   _frames('tv59', 'a long name running', (tester, variant) async {
     await pumpTvHome(
       tester,
@@ -213,6 +224,7 @@ void main() {
 
   // TV55: a long OK on a subscription's tile; the menu under it, left edge on
   // it, the tile raised without a ring, the D-pad on Delete.
+  // Design golden: TV55 goldens/tv_home_tv55
   _frames('tv55', 'a tile options', (tester, variant) async {
     CountingRefresh.reset();
     await pumpTvProviders(tester, variant: variant);
@@ -223,6 +235,7 @@ void main() {
   });
 
   // TV56: OK on Delete, F13 with Cancel in focus.
+  // Design golden: TV56 goldens/tv_home_tv56
   _frames('tv56', 'Delete provider', (tester, variant) async {
     CountingRefresh.reset();
     await pumpTvProviders(tester, variant: variant);
@@ -233,6 +246,7 @@ void main() {
   });
 
   // TV57: SecureNet deleted, the ring on the tile that took its place.
+  // Design golden: TV57 goldens/tv_home_tv57
   _frames('tv57', 'a provider deleted', (tester, variant) async {
     CountingRefresh.reset();
     final providers = await pumpTvProviders(tester, variant: variant);
@@ -253,9 +267,11 @@ void main() {
   }
 
   // TV63: Details, the D-pad on Update.
+  // Design golden: TV63 goldens/tv_home_tv63
   _frames('tv63', 'a subscription details', openDetails);
 
   // TV64: ↓ past Interval to the DNS, the column moved up to hold it whole.
+  // Design golden: TV64 goldens/tv_home_tv64
   _frames('tv64', 'the DNS as a reading stop', (tester, variant) async {
     await openDetails(tester, variant);
     await pressKeys(tester, [_down, _down, _down]);
@@ -264,6 +280,7 @@ void main() {
 
   // TV65: Update did not go through; the warning under Updates, the D-pad
   // still on Update.
+  // Design golden: TV65 goldens/tv_home_tv65
   _frames('tv65', 'an update that failed', (tester, variant) async {
     await openDetails(tester, variant);
     CountingRefresh.fetchFails = true;

@@ -127,6 +127,7 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final state in states.entries) {
+      // Design golden: IP4 goldens/share_logs_advanced_visible
       testWidgets('share logs advanced ${state.key} ${variant.key}', (
         tester,
       ) async {
@@ -145,6 +146,7 @@ void main() {
         );
       });
 
+      // Design golden: IP5 goldens/share_inspector_advanced_hidden
       testWidgets('share inspector advanced ${state.key} ${variant.key}', (
         tester,
       ) async {
@@ -163,6 +165,8 @@ void main() {
         );
       });
 
+      // Design golden: IM6 goldens/share_logs_mobile_visible
+      // Design golden: IM7 goldens/share_logs_mobile_hidden
       testWidgets('share logs mobile ${state.key} ${variant.key}', (
         tester,
       ) async {

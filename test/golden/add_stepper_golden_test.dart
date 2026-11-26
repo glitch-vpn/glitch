@@ -334,11 +334,15 @@ void main() {
         Future<void> pump(WidgetTester tester) =>
             _pumpEmptyHome(tester, mode: shell.value, variant: variant.value);
 
+        // Design golden: AS0 goldens/add_stepper_as0
+        // Design golden: AM0 goldens/add_stepper_am0
         testWidgets('${prefix.toUpperCase()}0 the empty home', (tester) async {
           await pump(tester);
           await _expect(tester, '${prefix}0_${variant.key}');
         });
 
+        // Design golden: AS1 goldens/add_stepper_as1
+        // Design golden: AM1 goldens/add_stepper_am1
         testWidgets('${prefix.toUpperCase()}1 empty', (tester) async {
           await pump(tester);
           await _drive(
@@ -349,6 +353,8 @@ void main() {
           await _expect(tester, '${prefix}1_${variant.key}');
         });
 
+        // Design golden: AS3 goldens/add_stepper_as3
+        // Design golden: AM3 goldens/add_stepper_am3
         testWidgets('${prefix.toUpperCase()}3 a subscription link', (
           tester,
         ) async {
@@ -357,6 +363,8 @@ void main() {
           await _expect(tester, '${prefix}3_${variant.key}');
         });
 
+        // Design golden: AS4 goldens/add_stepper_as4
+        // Design golden: AM4 goldens/add_stepper_am4
         testWidgets('${prefix.toUpperCase()}4 an http link', (tester) async {
           await pump(tester);
           await _drive(tester, _Frame.step22, link: _httpLink);
@@ -371,12 +379,16 @@ void main() {
           await _expect(tester, '${prefix}4_local_${variant.key}');
         });
 
+        // Design golden: AS5 goldens/add_stepper_as5
+        // Design golden: AM5 goldens/add_stepper_am5
         testWidgets('${prefix.toUpperCase()}5 fetching', (tester) async {
           await pump(tester);
           await _drive(tester, _Frame.step3);
           await _expect(tester, '${prefix}5_${variant.key}');
         });
 
+        // Design golden: AS13 goldens/add_stepper_as13
+        // Design golden: AM15 goldens/add_stepper_am15
         testWidgets('${failedId.toUpperCase()} the first fetch failed', (
           tester,
         ) async {
@@ -386,6 +398,8 @@ void main() {
         });
 
         testWidgets(
+          // Design golden: AS16 goldens/add_stepper_as16
+          // Design golden: AM18 goldens/add_stepper_am18
           '${closingFailedId.toUpperCase()} closing the failed fetch',
           (tester) async {
             await pump(tester);
@@ -394,6 +408,8 @@ void main() {
           },
         );
 
+        // Design golden: AS6 goldens/add_stepper_as6
+        // Design golden: AM6 goldens/add_stepper_am6
         testWidgets('${prefix.toUpperCase()}6 added', (tester) async {
           await pump(tester);
           await _drive(tester, _Frame.step4);
@@ -404,6 +420,8 @@ void main() {
         final serverId = shell.key == 'simple' ? 'as14' : 'am16';
         final linkedFetchId = shell.key == 'simple' ? 'as15' : 'am17';
 
+        // Design golden: AS8 goldens/add_stepper_as8
+        // Design golden: AM10 goldens/add_stepper_am10
         testWidgets('${confirmId.toUpperCase()} a subscription link from '
             'outside', (tester) async {
           await pump(tester);
@@ -411,6 +429,8 @@ void main() {
           await _expect(tester, '${confirmId}_${variant.key}');
         });
 
+        // Design golden: AS14 goldens/add_stepper_as14
+        // Design golden: AM16 goldens/add_stepper_am16
         testWidgets('${serverId.toUpperCase()} a server link from outside', (
           tester,
         ) async {
@@ -421,6 +441,8 @@ void main() {
 
         final warnedId = shell.key == 'simple' ? 'as17' : 'am20';
 
+        // Design golden: AS17 goldens/add_stepper_as17
+        // Design golden: AM20 goldens/add_stepper_am20
         testWidgets('${warnedId.toUpperCase()} an http subscription link '
             'from outside', (tester) async {
           await pump(tester);
@@ -435,6 +457,8 @@ void main() {
           await _expect(tester, '${warnedId}_local_${variant.key}');
         });
 
+        // Design golden: AS15 goldens/add_stepper_as15
+        // Design golden: AM17 goldens/add_stepper_am17
         testWidgets('${linkedFetchId.toUpperCase()} the first fetch of a '
             'link from outside', (tester) async {
           await pump(tester);
@@ -442,6 +466,8 @@ void main() {
           await _expect(tester, '${linkedFetchId}_${variant.key}');
         });
 
+        // Design golden: AS7 goldens/add_stepper_as7
+        // Design golden: AM7 goldens/add_stepper_am7
         testWidgets('${prefix.toUpperCase()}7 closing over a link', (
           tester,
         ) async {
@@ -453,6 +479,7 @@ void main() {
     }
   }
 
+  // Design golden: AP12 goldens/add_stepper_ap12
   testWidgets('AP12 an http subscription link from outside', (tester) async {
     await _pumpEmptyHome(
       tester,
@@ -463,6 +490,7 @@ void main() {
     await _expect(tester, 'ap12_dark');
   });
 
+  // Design golden: AP11 goldens/add_stepper_ap11
   testWidgets('AP11 the first fetch failed', (tester) async {
     await _pumpEmptyHome(
       tester,
@@ -483,6 +511,9 @@ void main() {
         ShellMode.desktopAdvanced => 'ap2',
         ShellMode.television => throw UnsupportedError('no TV frame'),
       };
+      // Design golden: AS2 goldens/add_stepper_as2
+      // Design golden: AM2 goldens/add_stepper_am2
+      // Design golden: AP2 goldens/add_stepper_ap2
       testWidgets('${id.toUpperCase()} a pasted config, ${variant.key}', (
         tester,
       ) async {

@@ -34,16 +34,25 @@ enum _Frame { form, receiving, nameless, report, logs, connections }
 
 const _frames = {
   ShellMode.desktopSimple: {
+    // Design golden: DS6 goldens/receive_from_tv_ds6_simple
     'DS6': _Frame.form,
+    // Design golden: DS7 goldens/receive_from_tv_ds7_simple
     'DS7': _Frame.report,
+    // Design golden: DS8 goldens/receive_from_tv_ds8_simple
     'DS8': _Frame.connections,
   },
+  // Design golden: DP4 goldens/receive_from_tv_dp4_advanced
   ShellMode.desktopAdvanced: {'DP4': _Frame.logs},
   ShellMode.mobile: {
+    // Design golden: DM6 goldens/receive_from_tv_dm6_mobile
     'DM6': _Frame.form,
+    // Design golden: DM7 goldens/receive_from_tv_dm7_mobile
     'DM7': _Frame.receiving,
+    // Design golden: DM8 goldens/receive_from_tv_dm8_mobile
     'DM8': _Frame.report,
+    // Design golden: DM9 goldens/receive_from_tv_dm9_mobile
     'DM9': _Frame.logs,
+    // Design golden: DM11 goldens/receive_from_tv_dm11_mobile
     'DM11': _Frame.nameless,
   },
 };

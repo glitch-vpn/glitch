@@ -188,6 +188,8 @@ void main() {
   ];
   for (final variant in goldenVariants.entries) {
     for (final state in ['running', 'stopped']) {
+      // Design golden: IP12 goldens/inspector_toolbar_running_details_ru_advanced
+      // Design golden: IP13 goldens/inspector_toolbar_stopped_details_ru_advanced
       testWidgets('toolbar beside details $state advanced ${variant.key}', (
         tester,
       ) async {

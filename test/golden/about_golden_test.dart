@@ -90,6 +90,8 @@ void main() {
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
+      // Design golden: NS7 goldens/about_simple
+      // Design golden: NP7 goldens/about_advanced
       testWidgets('about ${shell.key} ${variant.key}', (tester) async {
         await pumpAbout(
           tester,

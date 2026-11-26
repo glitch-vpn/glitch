@@ -40,12 +40,17 @@ enum _Frame { form, formWithCodeFocused, choose }
 /// of its own that the design draws no frame of, so it has none here.
 const _frames = {
   'mobile': [
+    // Design golden: SM24 goldens/send_to_tv_from_options_sm24_mobile
     (name: 'sm24', frame: _Frame.form, subscription: false),
+    // Design golden: SM25 goldens/send_to_tv_from_options_sm25_mobile
     (name: 'sm25', frame: _Frame.choose, subscription: false),
+    // Design golden: SM26 goldens/send_to_tv_from_options_sm26_mobile
     (name: 'sm26', frame: _Frame.form, subscription: true),
   ],
   'simple': [
+    // Design golden: SS17 goldens/send_to_tv_from_options_ss17_simple
     (name: 'ss17', frame: _Frame.formWithCodeFocused, subscription: true),
+    // Design golden: SS18 goldens/send_to_tv_from_options_ss18_simple
     (name: 'ss18', frame: _Frame.choose, subscription: true),
   ],
 };

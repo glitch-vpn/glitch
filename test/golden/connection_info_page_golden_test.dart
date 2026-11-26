@@ -108,6 +108,7 @@ void main() {
   }
 
   for (final variant in goldenVariants.entries) {
+    // Design golden: IM1 goldens/info_mobile
     testWidgets('info phone ${variant.key}', (tester) async {
       await pumpPage(tester, ShellMode.mobile, variant.value);
       await expectLater(
@@ -117,6 +118,7 @@ void main() {
     });
 
     // IM14.
+    // Design golden: IM14 goldens/info_recording_mobile
     testWidgets('info phone recording ${variant.key}', (tester) async {
       await pumpPage(tester, ShellMode.mobile, variant.value);
       await startInspectorRecording(tester);
@@ -129,6 +131,7 @@ void main() {
       );
     });
 
+    // Design golden: IP1 goldens/info_logs_advanced
     testWidgets('info logs advanced ${variant.key}', (tester) async {
       await pumpPage(tester, ShellMode.desktopAdvanced, variant.value);
       await expectLater(
@@ -137,6 +140,7 @@ void main() {
       );
     });
 
+    // Design golden: IP2 goldens/info_log_open_advanced
     testWidgets('info log open advanced ${variant.key}', (tester) async {
       await pumpPage(tester, ShellMode.desktopAdvanced, variant.value);
       await tester.tap(find.text('connection reset by peer'));
@@ -147,6 +151,7 @@ void main() {
       );
     });
 
+    // Design golden: IP3 goldens/info_inspector_open_advanced
     testWidgets('info inspector open advanced ${variant.key}', (tester) async {
       final vpn = await pumpPage(
         tester,

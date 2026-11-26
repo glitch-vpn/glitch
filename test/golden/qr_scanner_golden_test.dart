@@ -27,6 +27,14 @@ import '../support/pump_screen.dart';
 // AM9 and AM19 no access to the camera and no camera, AM34 the scanner a form
 // opened, a step deeper with ← (its camera off, as the frame draws it).
 
+// Design golden: AM8 goldens/qr_scanner_am8_mobile
+// Design golden: AM9 goldens/qr_scanner_am9_mobile
+// Design golden: AM19 goldens/qr_scanner_am19_mobile
+// Design golden: AM27 goldens/qr_scanner_am27_mobile
+// Design golden: AM28 goldens/qr_scanner_am28_mobile
+// Design golden: AM32 goldens/qr_scanner_am32_mobile
+// Design golden: AM33 goldens/qr_scanner_am33_mobile
+// Design golden: AM34 goldens/qr_scanner_am34_mobile
 enum _Frame { am8, am32, am33, am27, am28, am9, am19, am34 }
 
 const _toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';

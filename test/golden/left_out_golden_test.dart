@@ -92,6 +92,9 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final shell in goldenShells.entries) {
+      // Design golden: SS6 goldens/left_out_simple
+      // Design golden: SP4 goldens/left_out_advanced
+      // Design golden: SM8 goldens/left_out_mobile
       testWidgets('left out ${shell.key} ${variant.key}', (tester) async {
         if (shell.value == ShellMode.desktopAdvanced) {
           await pumpScreen(

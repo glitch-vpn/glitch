@@ -33,7 +33,7 @@ const STATUS_TONE = { proposal: 'var(--warning-fg)', approved: 'var(--accent-gre
 function statusTitle(status) {
   if (status.kind === 'approved') return `Одобрено человеком ${status.date}, записано в ${status.card}`;
   if (status.kind === 'proposal') return 'Предложение: нарисовано, чтобы человек посмотрел; код по нему не строят' + (status.card ? `, ${status.card}` : '');
-  return `В коде, золотой снимок ${status.golden}`;
+  return `В коде, эталонный снимок ${status.golden}`;
 }
 
 // A card's or a frame's status as a chip of the desktop's size, 24: the word in its tone, an approval's date or a

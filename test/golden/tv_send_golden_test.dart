@@ -71,24 +71,29 @@ void _frames(
 void main() {
   setUpAll(loadAppFonts);
 
+  // Design golden: TV29 goldens/tv_send_tv29
   _frames('tv29', 'the report waiting', _openReport);
 
+  // Design golden: TV30 goldens/tv_send_tv30
   _frames('tv30', 'the report taken', (tester, variant) async {
     final sender = await _openReport(tester, variant);
     sender.peerTook('Pixel 8');
     await pumpFrames(tester);
   });
 
+  // Design golden: TV70 goldens/tv_send_tv70
   _frames('tv70', 'no network', (tester, variant) async {
     await _openReport(tester, variant, failToOpen: const LinkCannotListen());
   });
 
+  // Design golden: TV72 goldens/tv_send_tv72
   _frames('tv72', 'the report being sent', (tester, variant) async {
     final sender = await _openReport(tester, variant);
     sender.latest.peerArrives('Pixel 8');
     await pumpFrames(tester);
   });
 
+  // Design golden: TV33 goldens/tv_send_tv33
   _frames('tv33', 'the logs waiting', (tester, variant) async {
     final sender = FakeSendingListener(remaining: const Duration(seconds: 118));
     await pumpTvInfo(

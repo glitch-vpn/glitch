@@ -113,6 +113,7 @@ void main() {
   for (final shell in _shells.entries) {
     for (final state in states.entries) {
       for (final variant in goldenVariants.entries) {
+        // Design golden: IM2 goldens/logs_info_mobile
         testWidgets('logs ${state.key} ${shell.key} ${variant.key}', (
           tester,
         ) async {

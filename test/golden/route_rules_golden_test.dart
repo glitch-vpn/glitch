@@ -87,6 +87,8 @@ void main() {
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
+      // Design golden: NP20 goldens/route_rules_advanced
+      // Design golden: NM29 goldens/route_rules_mobile
       testWidgets('route rules ${shell.key} ${variant.key}', (tester) async {
         await pump(tester, shell.value, variant.value);
         await expectLater(
@@ -104,12 +106,15 @@ void main() {
         await expectScreen(tester, 'route_form_$suffix');
       });
 
+      // Design golden: NP21 goldens/route_to_advanced
+      // Design golden: NM31 goldens/route_to_mobile
       testWidgets('route to ${shell.key} ${variant.key}', (tester) async {
         await pump(tester, shell.value, variant.value);
         await openRouteTo(tester, shell.value);
         await expectScreen(tester, 'route_to_$suffix');
       });
 
+      // Design golden: NP22 goldens/route_to_server_advanced
       testWidgets('route to server ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -120,6 +125,8 @@ void main() {
         await expectScreen(tester, 'route_to_server_$suffix');
       });
 
+      // Design golden: NP23 goldens/route_to_chain_advanced
+      // Design golden: NM32 goldens/route_to_chain_mobile
       testWidgets('route to chain ${shell.key} ${variant.key}', (tester) async {
         await pump(tester, shell.value, variant.value);
         await openRouteTo(tester, shell.value, chain: true);

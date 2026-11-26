@@ -99,6 +99,8 @@ void main() {
         );
       });
 
+      // Design golden: NP27 goldens/ping_address_panel_default_advanced
+      // Design golden: NM37 goldens/ping_address_panel_default_mobile
       testWidgets('ping address panel default ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -111,6 +113,8 @@ void main() {
         );
       });
 
+      // Design golden: NP28 goldens/ping_address_panel_own_advanced
+      // Design golden: NM38 goldens/ping_address_panel_own_mobile
       testWidgets('ping address panel own ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -123,6 +127,8 @@ void main() {
         );
       });
 
+      // Design golden: NP29 goldens/ping_address_panel_invalid_advanced
+      // Design golden: NM39 goldens/ping_address_panel_invalid_mobile
       testWidgets('ping address panel invalid ${shell.key} ${variant.key}', (
         tester,
       ) async {

@@ -147,6 +147,12 @@ Future<void> _openCentre(
 void main() {
   setUpAll(loadAppFonts);
 
+  // Design golden: US1 goldens/notification_centre_announcements_simple
+  // Design golden: UP1 goldens/notification_centre_announcements_advanced
+  // Design golden: UM1 goldens/notification_centre_announcements_mobile
+  // Design golden: US2 goldens/notification_centre_at_limit_simple
+  // Design golden: UM2 goldens/notification_centre_at_limit_mobile
+  // Design golden: UM4 goldens/notification_centre_empty_mobile
   final scenes =
       <String, ({List<SubscriptionWithProvider> shown, bool phoneOnly})>{
         'announcements': (shown: [_maintenance, _newServers], phoneOnly: false),

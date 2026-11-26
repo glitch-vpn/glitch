@@ -87,6 +87,7 @@ void main() {
   }
 
   for (final theme in allThemeVariants.entries) {
+    // Design golden: NS10 goldens/licences_list_simple
     testWidgets('licences list simple ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.desktopSimple, theme.value);
 
@@ -96,6 +97,7 @@ void main() {
       );
     });
 
+    // Design golden: NS11 goldens/licences_text_simple
     testWidgets('licences text simple ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.desktopSimple, theme.value);
       await openMihomo(tester);
@@ -106,6 +108,7 @@ void main() {
       );
     });
 
+    // Design golden: NM44 goldens/licences_list_mobile
     testWidgets('licences list mobile ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.mobile, theme.value);
 
@@ -115,6 +118,7 @@ void main() {
       );
     });
 
+    // Design golden: NM45 goldens/licences_packages_mobile
     testWidgets('licences packages mobile ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.mobile, theme.value);
       await tester.scrollUntilVisible(
@@ -130,6 +134,7 @@ void main() {
       );
     });
 
+    // Design golden: NM46 goldens/licences_text_mobile
     testWidgets('licences text mobile ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.mobile, theme.value);
       await openMihomo(tester);

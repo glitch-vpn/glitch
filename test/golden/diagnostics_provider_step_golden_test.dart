@@ -94,9 +94,14 @@ void main() {
   const bothThemes = ['dark', 'light'];
   const phoneAndSimple = [ShellMode.mobile, ShellMode.desktopSimple];
 
+  // Design golden: DS1 goldens/diagnostics_step_collapsed_simple
+  // Design golden: DP1 goldens/diagnostics_step_collapsed_advanced
+  // Design golden: DM1 goldens/diagnostics_step_collapsed_mobile
   states('collapsed', shells: allShells, variants: bothThemes, setup: _picked);
 
   states(
+    // Design golden: DS2 goldens/diagnostics_step_expanded_simple
+    // Design golden: DM2 goldens/diagnostics_step_expanded_mobile
     'expanded',
     shells: allShells,
     variants: bothThemes,
@@ -164,6 +169,7 @@ void main() {
     },
   );
 
+  // Design golden: DM5 goldens/diagnostics_step_edit_mobile
   // DM5: the phone's Edit mode a moment after Microsoft's address was removed.
   states(
     'edit',

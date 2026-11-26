@@ -67,11 +67,13 @@ void main() {
   setUpAll(loadAppFonts);
 
   // TV50: the D-pad on Office, an own server; nothing marks the long OK.
+  // Design golden: TV50 goldens/tv_options_tv50
   _frames('tv50', 'the D-pad on an own server', (tester, variant) async {
     await _onOffice(tester, variant);
   });
 
   // TV51: a long OK, the menu at the row with the ring on Delete.
+  // Design golden: TV51 goldens/tv_options_tv51
   _frames('tv51', 'its options', (tester, variant) async {
     await _onOffice(tester, variant, servers: tvOwnServersOfficeThird, row: 3);
     await holdOk(tester);
@@ -83,6 +85,7 @@ void main() {
   });
 
   // TV52: OK on Delete, the dialog with Cancel in focus.
+  // Design golden: TV52 goldens/tv_options_tv52
   _frames('tv52', 'Delete asks first', (tester, variant) async {
     await _onOffice(tester, variant, servers: tvOwnServersOfficeThird, row: 3);
     await holdOk(tester);
@@ -92,6 +95,7 @@ void main() {
   });
 
   // TV53: Office gone, the ring on Helsinki VPS, which took its place.
+  // Design golden: TV53 goldens/tv_options_tv53
   _frames('tv53', 'after the delete', (tester, variant) async {
     final own = await _onOffice(tester, variant);
     await holdOk(tester);
@@ -108,6 +112,7 @@ void main() {
   });
 
   // TV54: the last configuration deleted, the ring on Add configuration.
+  // Design golden: TV54 goldens/tv_options_tv54
   _frames('tv54', 'the last configuration', (tester, variant) async {
     final own = await _onOffice(
       tester,
@@ -129,6 +134,7 @@ void main() {
   });
 
   // TV58: Share of Office, the code beside its link, the ring on the way back.
+  // Design golden: TV58 goldens/tv_options_tv58
   _frames('tv58', 'Share', (tester, variant) async {
     await pumpScreen(
       tester,

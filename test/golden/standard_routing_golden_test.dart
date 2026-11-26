@@ -243,6 +243,8 @@ void main() {
         await expectPage(tester, 'standard_routing_empty_$suffix');
       });
 
+      // Design golden: NS3 goldens/standard_routing_add_type_simple
+      // Design golden: NM4 goldens/standard_routing_add_type_mobile
       testWidgets('add rule type ${shell.key} ${variant.key}', (tester) async {
         await pumpRouting(tester, mode, variant.value);
 
@@ -251,6 +253,7 @@ void main() {
         await expectScreen(tester, 'standard_routing_add_type_$suffix');
       });
 
+      // Design golden: NS5 goldens/standard_routing_add_site_simple
       testWidgets('add rule site ${shell.key} ${variant.key}', (tester) async {
         await pumpRouting(tester, mode, variant.value);
 
@@ -262,6 +265,7 @@ void main() {
         await expectScreen(tester, 'standard_routing_add_site_$suffix');
       });
 
+      // Design golden: NS4 goldens/standard_routing_add_country_simple
       testWidgets('add rule country ${shell.key} ${variant.key}', (
         tester,
       ) async {
@@ -277,6 +281,7 @@ void main() {
         await expectScreen(tester, 'standard_routing_add_country_$suffix');
       });
 
+      // Design golden: NM5 goldens/standard_routing_add_app_mobile
       testWidgets('add rule app ${shell.key} ${variant.key}', (tester) async {
         await pumpRouting(tester, mode, variant.value);
 

@@ -69,9 +69,11 @@ void main() {
   setUpAll(loadAppFonts);
 
   // TV18: the D-pad on the first way.
+  // Design golden: TV18 goldens/tv_add_tv18
   _frames('tv18', 'the ways to add', (tester, receiver) async {});
 
   // TV20: the overlay over TV18 with a long link typed in it.
+  // Design golden: TV20 goldens/tv_add_tv20
   _frames('tv20', 'type a link', (tester, receiver) async {
     await openTypeLink(tester);
     await enterLink(tester, _longLink);
@@ -79,17 +81,20 @@ void main() {
 
   // TV49: a picked file did not read; TV18 again, the D-pad on Import from file
   // and the message as that row's second line.
+  // Design golden: TV49 goldens/tv_add_tv49
   _frames('tv49', 'a file that did not read', (tester, receiver) async {
     await openImportFromFile(tester);
   }, picked: const PickedUnreadable());
 
   // TV19: the TV waits with its code, K38's other end.
+  // Design golden: TV19 goldens/tv_add_tv19
   _frames('tv19', 'receive from phone or computer', (tester, receiver) async {
     await openReceive(tester);
     await pumpFrames(tester);
   });
 
   // TV22: the code closed, and New code holds the ring.
+  // Design golden: TV22 goldens/tv_add_tv22
   _frames('tv22', 'a code that closed', (tester, receiver) async {
     await openReceive(tester);
     await pumpFrames(tester);
@@ -98,6 +103,7 @@ void main() {
   });
 
   // TV69: the TV has no address to listen on.
+  // Design golden: TV69 goldens/tv_add_tv69
   _frames('tv69', 'no network', (tester, receiver) async {
     receiver.failToOpen = const LinkCannotListen();
     await openReceive(tester);
@@ -105,6 +111,7 @@ void main() {
   });
 
   // TV71: a computer proved the code and is being served.
+  // Design golden: TV71 goldens/tv_add_tv71
   _frames('tv71', 'receiving from a device', (tester, receiver) async {
     await openReceive(tester);
     await pumpFrames(tester);
@@ -113,6 +120,7 @@ void main() {
   });
 
   // TV21: the link read, Add holding the ring.
+  // Design golden: TV21 goldens/tv_add_tv21
   _frames('tv21', 'step 2.2', (tester, receiver) async {
     await openTypeLink(tester);
     await enterLink(tester, tvAddedLink);

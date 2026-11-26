@@ -30,6 +30,7 @@ typedef _Case =
     });
 
 final _cases = <_Case>[
+  // Design golden: DS4 goldens/diagnostics_result_failed_simple
   // DS4: Glitch VPN set a support address, two kinds of failure.
   (
     name: 'failed',
@@ -44,6 +45,8 @@ final _cases = <_Case>[
     dialog: false,
     shells: {'simple', 'mobile'},
   ),
+  // Design golden: DP3 goldens/diagnostics_result_answered_advanced
+  // Design golden: DM4 goldens/diagnostics_result_answered_mobile
   // DP3 and DM4: no support address.
   (
     name: 'answered',
@@ -52,6 +55,7 @@ final _cases = <_Case>[
     dialog: false,
     shells: {'advanced', 'mobile'},
   ),
+  // Design golden: DS5 goldens/diagnostics_result_stopped_simple
   // DS5: stopped at the twelfth server, closing before saving.
   (
     name: 'stopped',

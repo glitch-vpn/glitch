@@ -133,6 +133,8 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final shell in _shells) {
+      // Design golden: SS1 goldens/home_select_server_simple
+      // Design golden: SM1 goldens/home_select_server_mobile
       testWidgets('home $shell ${variant.key}', (tester) async {
         final mode = goldenShells[shell]!;
         await pumpScreen(
@@ -158,6 +160,9 @@ void main() {
   for (final variant in goldenVariants.entries) {
     for (final connected in [false, true]) {
       for (final subscription in [false, true]) {
+        // Design golden: SM2 goldens/home_select_server_mobile_connected_subscription
+        // Design golden: SM6 goldens/home_select_server_mobile_idle_own
+        // Design golden: SM7 goldens/home_select_server_mobile_connected_own
         if (!connected && subscription) continue;
         final state =
             '${connected ? 'connected' : 'idle'}'

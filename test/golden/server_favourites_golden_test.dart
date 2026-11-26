@@ -204,6 +204,7 @@ void main() {
 
       // Flow S step 21: the Favourites row stands selected while its Auto is the
       // choice (SS14), and the opened list marks that Auto (SM20).
+      // Design golden: SS14 goldens/server_favourites_providers_auto_simple
       testWidgets(label('providers, favourites\' Auto chosen'), (tester) async {
         await frame(
           tester,
@@ -217,6 +218,7 @@ void main() {
         );
       });
 
+      // Design golden: SM20 goldens/server_favourites_list_auto_mobile
       testWidgets(label('favourites, their Auto chosen'), (tester) async {
         await frame(
           tester,
@@ -233,6 +235,8 @@ void main() {
       // Flow S step 22: a server picked from the favourites keeps the Favourites
       // row and its own row there selected (SS15, SM21, SM22), and no row under
       // its provider.
+      // Design golden: SS15 goldens/server_favourites_providers_picked_simple
+      // Design golden: SM21 goldens/server_favourites_providers_picked_mobile
       testWidgets(label('providers, a server picked from favourites'), (
         tester,
       ) async {
@@ -246,6 +250,7 @@ void main() {
         );
       });
 
+      // Design golden: SM22 goldens/server_favourites_list_picked_mobile
       testWidgets(label('favourites, a server picked from them'), (
         tester,
       ) async {
@@ -259,6 +264,8 @@ void main() {
         );
       });
 
+      // Design golden: SS9 goldens/server_favourites_list_simple
+      // Design golden: SM14 goldens/server_favourites_list_mobile
       testWidgets(label('favourites'), (tester) async {
         await frame(
           tester,
@@ -270,6 +277,8 @@ void main() {
 
       // The phone opens the options by a long press, the desktop by a right
       // click; both leave the row where it stood.
+      // Design golden: SS16 goldens/server_favourites_options_simple
+      // Design golden: SM23 goldens/server_favourites_options_mobile
       testWidgets(label('options of an own server'), (tester) async {
         await frame(
           tester,
@@ -295,6 +304,8 @@ void main() {
       // advanced table draws its group's menu itself (AP9, advanced home), so
       // this one test skips that shell while the others run on every shell.
       if (shell.value != ShellMode.desktopAdvanced) {
+        // Design golden: AS11 goldens/server_favourites_providers_menu_simple
+        // Design golden: AM13 goldens/server_favourites_providers_menu_mobile
         testWidgets(label('options of a subscription'), (tester) async {
           await frame(
             tester,
@@ -360,6 +371,8 @@ void main() {
         );
       });
 
+      // Design golden: SS12 goldens/server_favourites_unstarred_simple
+      // Design golden: SM17 goldens/server_favourites_unstarred_mobile
       testWidgets(label('the last star removed'), (tester) async {
         final store = await storeWithGroups(names: ['Alpha', 'Beta']);
         await markFavourite(store.db, 'Beta');
@@ -390,6 +403,8 @@ void main() {
         );
       });
 
+      // Design golden: SS13 goldens/server_favourites_empty_simple
+      // Design golden: SM18 goldens/server_favourites_empty_mobile
       testWidgets(label('no favourites'), (tester) async {
         await frame(
           tester,
