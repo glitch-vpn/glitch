@@ -66,14 +66,14 @@ and run `apply.py`, never the card's file.
 - **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`
 - **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`
 - **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»; rules `design/cross-platform/cards/K29-share-server.rules.md`
-- **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
+- **K30** `design/cross-platform/cards/K30-notifications.jsx:66` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках; rules `design/cross-platform/cards/K30-notifications.rules.md`
 - **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
 - **K32** `design/cross-platform/cards/K32-tv-shell.jsx:146` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
 - **K33** `design/cross-platform/cards/K33-tv-home.jsx:96` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`
 - **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`
 - **K35** `design/cross-platform/cards/K35-tv-settings.jsx:364` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`
 - **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
-- **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
+- **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`
 
 ## Frames
@@ -319,13 +319,13 @@ and run `apply.py`, never the card's file.
 - **TV41** `design/cross-platform/screens/N-tv-settings.jsx:31` — N Настройки · Android TV · Лицензия Mihomo, экран под списком — D-pad: на тексте, ↑↓ прокручивают; ↑ у начала текста — «Licences» в полосе; Back — список на Mihomo
 - **TB19** `design/cross-platform/screens-tablet.jsx:121` — N Настройки · Планшет · Settings › Connection, Proxy — строка Proxy открыла панель прокси в drawer touch справа; копирование логина подтвердила сама кнопка; ×, тап по скриму или системный back закрывают
 - **TB18** `design/cross-platform/screens-tablet.jsx:198` — N Настройки · Планшет · Settings › About, Open-source licences — список в drawer справа, строки 56; тап по строке открывает текст в том же drawer с ←
-- **US1** `design/cross-platform/screens-notifications.jsx:11` — U Уведомления · Desktop · simple · Объявление провайдера
-- **US2** `design/cross-platform/screens-notifications.jsx:12` — U Уведомления · Desktop · simple · Самое длинное объявление
-- **UP1** `design/cross-platform/screens-notifications.jsx:13` — U Уведомления · Desktop · advanced · Объявление провайдера
-- **UM1** `design/cross-platform/screens-notifications.jsx:14` — U Уведомления · Mobile · Объявление провайдера
-- **UM2** `design/cross-platform/screens-notifications.jsx:15` — U Уведомления · Mobile · Самое длинное объявление
-- **UM4** `design/cross-platform/screens-notifications.jsx:17` — U Уведомления · Mobile · Пусто
-- **UM3** `design/cross-platform/screens-notifications.jsx:16` — U Уведомления · Mobile · Настройки, переключатели провайдеров
+- **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:6` — U Уведомления · Desktop · simple · Объявление провайдера
+- **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Уведомления · Desktop · simple · Самое длинное объявление
+- **UP1** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Уведомления · Desktop · advanced · Объявление провайдера
+- **UM1** `design/cross-platform/screens/U-phone-notifications.jsx:6` — U Уведомления · Mobile · Объявление провайдера
+- **UM2** `design/cross-platform/screens/U-phone-notifications.jsx:7` — U Уведомления · Mobile · Самое длинное объявление
+- **UM4** `design/cross-platform/screens/U-phone-notifications.jsx:9` — U Уведомления · Mobile · Пусто
+- **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Уведомления · Mobile · Настройки, переключатели провайдеров
 - **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи
 - **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта
 - **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, маршрут открыт
@@ -468,15 +468,15 @@ and run `apply.py`, never the card's file.
 - **TB15** `design/cross-platform/screens-tablet.jsx:171` — B Планшет · Планшет · Settings, Info и контейнеры · Add configuration с клавиатурой — ссылка вставлена и прочитана (K7, шаг 2.2), drawer кончается над клавиатурой: заголовок, поле и Paste видны
 - **TB16** `design/cross-platform/screens-tablet.jsx:186` — B Планшет · Планшет · портрет · Портрет 800 × 1280 — оболочка телефона: шапка, маскот и K9, колонка 500 с кнопкой сервера и статусом подписки, F5 внизу
 - **TB17** `design/cross-platform/screens-tablet.jsx:190` — B Планшет · Планшет · малый альбомный · Альбомный 960 × 600 — lead 240, маскот D 168, страны 160; в списке Auto и около четырёх серверов
-- **HS1** `design/cross-platform/screens-hotspot.jsx:25` — H Точка доступа Wi-Fi · Desktop · simple · Работает, устройства в сети
-- **HS2** `design/cross-platform/screens-hotspot.jsx:30` — H Точка доступа Wi-Fi · Desktop · simple · Работает, никого
-- **HS3** `design/cross-platform/screens-hotspot.jsx:35` — H Точка доступа Wi-Fi · Desktop · simple · Работает, VPN отключён
-- **HS4** `design/cross-platform/screens-hotspot.jsx:40` — H Точка доступа Wi-Fi · Desktop · simple · Запускается
-- **HS5** `design/cross-platform/screens-hotspot.jsx:45` — H Точка доступа Wi-Fi · Desktop · simple · Не запустилась
-- **HS6** `design/cross-platform/screens-hotspot.jsx:50` — H Точка доступа Wi-Fi · Desktop · simple · Сеть: панель
-- **HS7** `design/cross-platform/screens-hotspot.jsx:55` — H Точка доступа Wi-Fi · Desktop · simple · Поделиться Wi-Fi
-- **HP1** `design/cross-platform/screens-hotspot.jsx:60` — H Точка доступа Wi-Fi · Desktop · advanced · Работает, устройства в сети
-- **HP2** `design/cross-platform/screens-hotspot.jsx:65` — H Точка доступа Wi-Fi · Desktop · advanced · Сеть: панель
+- **HS1** `design/cross-platform/screens/H-desktop-hotspot.jsx:25` — H Точка доступа Wi-Fi · Desktop · simple · Работает, устройства в сети
+- **HS2** `design/cross-platform/screens/H-desktop-hotspot.jsx:30` — H Точка доступа Wi-Fi · Desktop · simple · Работает, никого
+- **HS3** `design/cross-platform/screens/H-desktop-hotspot.jsx:35` — H Точка доступа Wi-Fi · Desktop · simple · Работает, VPN отключён
+- **HS4** `design/cross-platform/screens/H-desktop-hotspot.jsx:40` — H Точка доступа Wi-Fi · Desktop · simple · Запускается
+- **HS5** `design/cross-platform/screens/H-desktop-hotspot.jsx:45` — H Точка доступа Wi-Fi · Desktop · simple · Не запустилась
+- **HS6** `design/cross-platform/screens/H-desktop-hotspot.jsx:50` — H Точка доступа Wi-Fi · Desktop · simple · Сеть: панель
+- **HS7** `design/cross-platform/screens/H-desktop-hotspot.jsx:55` — H Точка доступа Wi-Fi · Desktop · simple · Поделиться Wi-Fi
+- **HP1** `design/cross-platform/screens/H-desktop-hotspot.jsx:60` — H Точка доступа Wi-Fi · Desktop · advanced · Работает, устройства в сети
+- **HP2** `design/cross-platform/screens/H-desktop-hotspot.jsx:65` — H Точка доступа Wi-Fi · Desktop · advanced · Сеть: панель
 
 ## Components
 
@@ -488,7 +488,7 @@ and run `apply.py`, never the card's file.
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
 - `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
-- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 23 more (35 cards, 0 frames)
+- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 25 more (37 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -915,6 +915,14 @@ and run `apply.py`, never the card's file.
 
 - `EmptyState` :8 — ── Empty state "No servers" ── layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button). — used by K3, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 35 more (1 cards, 46 frames)
 
+### `design/cross-platform/cards/K30-notifications.jsx`
+
+- `AnnouncementCard` :11 — One provider's announcement: the F8 inbox card titled with the provider's name, its text as the body, the time it arrived in the footer; no action, since an… — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `NotificationCentre` :17 — The centre's body: the announcements newest first, 12 apart; with none, one line in body muted-fg. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `NotificationsDrawer` :30 — used by US1, US2, UP1, UM1, UM2, UM4
+- `AnnouncementSwitches` :41 — Settings, desktop: the section «Announcements» under General's block, one F19 block with a 40 row per provider with a subscription — the provider's name as t… — used by K30, NS1, NS8, NS9, NP1, NP18, NP24, NP30
+- `PhoneAnnouncementSwitches` :54 — Settings, phone: the same section as one F19 block after INTERFACE, a 48 row per provider. — used by K30, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38 and 25 more (1 cards, 36 frames)
+
 ### `design/cross-platform/cards/K31-record-share.jsx`
 
 - `asShown` :10 — used by IP4, IP5, IM6, IM7
@@ -1015,6 +1023,26 @@ and run `apply.py`, never the card's file.
 - `TvInfoLinks` :350 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31, TV80
 - `tvSettingsCell` :362 — used by K35
 
+### `design/cross-platform/cards/K37-hotspot-page.jsx`
+
+- `hotspotState` :41 — Running is told by the tunnel and the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `bandLabel` :57 — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `wifiQrText` :61 — The text the Share Wi-Fi code carries: the standard a phone's camera reads (WPA, the name, the password), with \ ; , : " in the name or the password escaped… — used by K37
+- `HotspotStateAction` :69 — The state's one action, at the state row's end: an F1 secondary, 32 (the desktop's --control), in every state — on the air, with the tunnel up or down, «Shar… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotStateRow` :78 — The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the row's end; a failed start reads «Couldn't start… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotNetworkRow` :95 — The network on the screen: one F19 facts row — Network name, Password masked in code (read whole in Share Wi-Fi or in the panel), Band — and one › on its cen… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `BlockWithoutVpnRow` :112 — What the devices get while the tunnel is down: an F19 row of 40, the label and the F3 toggler, a press anywhere on the row toggles it. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotBlock` :118 — The hotspot's block: the state, the network, the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotNetworkSettings` :133 — The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. — used by K37, HS6, HP2
+- `hotspotSave` :161 — Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value has an error. — used by K37, HS6, HP2
+- `HotspotNetworkDrawer` :164 — The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen. — used by HS6, HP2
+- `HotspotShare` :176 — Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block — Network name in body fg and Password in code f… — used by K37, HS7
+- `HotspotShareDrawer` :193 — Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it. — used by HS7
+- `DeviceFacts` :203 — A device's second line: the address and the MAC in code-s, two slots 8 apart with no separator; a blocked device shows «Blocked» in place of the address — it… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `DeviceRow` :215 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotDevices` :231 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotPage` :253 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+
 ### `design/cross-platform/cards/K38-device-link.jsx`
 
 - `tvName` :12 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
@@ -1087,34 +1115,6 @@ and run `apply.py`, never the card's file.
 
 - `recordedConnection` :4 — used by IP9, IP11, IM11, IM12, IM13, TV77, TV79
 
-### `design/cross-platform/kit-hotspot.jsx`
-
-- `hotspotState` :44 — Running is told by the tunnel and the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `bandLabel` :62 — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `wifiQrText` :66 — The text the Share Wi-Fi code carries: the standard a phone's camera reads (WPA, the name, the password), with \ ; , : " in the name or the password escaped… — used by K37
-- `HotspotStateAction` :84 — The state's one action, at the state row's end: an F1 secondary, 32 (the desktop's --control), in every state — on the air, with the tunnel up or down, «Shar… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotStateRow` :93 — The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the row's end; a failed start reads «Couldn't start… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotNetworkRow` :110 — The network on the screen: one F19 facts row — Network name, Password masked in code (read whole in Share Wi-Fi or in the panel), Band — and one › on its cen… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `BlockWithoutVpnRow` :127 — What the devices get while the tunnel is down: an F19 row of 40, the label and the F3 toggler, a press anywhere on the row toggles it. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotBlock` :133 — The hotspot's block: the state, the network, the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotNetworkSettings` :148 — The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. — used by K37, HS6, HP2
-- `hotspotSave` :176 — Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value has an error. — used by K37, HS6, HP2
-- `HotspotNetworkDrawer` :179 — The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen. — used by HS6, HP2
-- `HotspotShare` :191 — Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block — Network name in body fg and Password in code f… — used by K37, HS7
-- `HotspotShareDrawer` :208 — Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it. — used by HS7
-- `DeviceFacts` :218 — A device's second line: the address and the MAC in code-s, two slots 8 apart with no separator; a blocked device shows «Blocked» in place of the address — it… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `DeviceRow` :230 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotDevices` :246 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotPage` :268 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-
-### `design/cross-platform/kit-notifications.jsx`
-
-- `AnnouncementCard` :55 — One provider's announcement: the F8 inbox card titled with the provider's name, its text as the body, the time it arrived in the footer; no action, since an… — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `NotificationCentre` :61 — The centre's body: the announcements newest first, 12 apart; with none, one line in body muted-fg. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `NotificationsDrawer` :74 — used by US1, US2, UP1, UM1, UM2, UM4
-- `AnnouncementSwitches` :92 — Settings, desktop: the section «Announcements» under General's block, one F19 block with a 40 row per provider with a subscription — the provider's name as t… — used by K30, NS1, NS8, NS9, NP1, NP18, NP24, NP30
-- `PhoneAnnouncementSwitches` :105 — Settings, phone: the same section as one F19 block after INTERFACE, a 48 row per provider. — used by K30, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38 and 25 more (1 cards, 36 frames)
-
 ### `design/cross-platform/kit-tablet.jsx`
 
 - `tabletGeometry` :29 — The lead column holds the hero, the settings' sections or the connection card; the main column the rest. — used by K36, TB19, TB18, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 7 more (1 cards, 18 frames)
@@ -1138,10 +1138,6 @@ and run `apply.py`, never the card's file.
 - `TabletDiagram` :290 — used by K36
 - `TabletCell` :320 — A specimen stands on the page's bg in the phone scope, inside the tablet's geometry. — used by K36
 - `tabletCell` :328 — used by K36
-
-### `design/cross-platform/screens-hotspot.jsx`
-
-- `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
 ### `design/cross-platform/screens-tablet.jsx`
 
@@ -1208,6 +1204,10 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/screens/D-phone-receive-from-tv.jsx`
 
 - `PhoneReceive` :5 — used by DM6, DM7, DM11, DM8, DM9
+
+### `design/cross-platform/screens/H-desktop-hotspot.jsx`
+
+- `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
 ### `design/cross-platform/screens/I-desktop-info.jsx`
 

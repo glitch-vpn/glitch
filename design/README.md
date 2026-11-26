@@ -116,9 +116,11 @@ project as it was first downloaded:
   - `cards/K26-diagnostics-provider.jsx` to `cards/K28-diagnostics-result.jsx`: diagnostics for a provider's support
     — the provider and the check addresses, the run's server rows, the result with Save and Share (K26–K28), in the
     wizard of `system/diagnostics-wizard.jsx`; `cards/K38-device-link.jsx`, Send to TV and Receive from TV (K38).
-  - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
-    centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30).
-  - `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of each flow, the homes with
+  - `cards/K30-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
+    centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30), on
+    `data/notify-samples.js`; `cards/K37-hotspot-page.jsx` and `cards/K37-hotspot.jsx`, the Wi-Fi hotspot on Windows
+    (K37), on `data/hotspot-samples.js`.
+  - The files under `screens/`: the frames of each flow, the homes with
     a selected server in `system/servers-homes.jsx`, what flow A's frames share in `system/add-shared.jsx`, the
     settings' window and pages in `system/settings-pages.jsx`. The
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is

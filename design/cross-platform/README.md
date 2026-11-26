@@ -225,7 +225,7 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 
 Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's main file. The General tab ends in K30's
 switches and the ping address falls back to the first of diagnostics' check addresses, so the view `#settings` also
-runs `kit-notifications.jsx` and `data/diagnostics-samples.js`. The TV's Settings frames (TV40–TV43, K35) and the tablet's (TB18, TB19)
+runs `cards/K30-notifications.jsx` and `data/diagnostics-samples.js`. The TV's Settings frames (TV40–TV43, K35) and the tablet's (TB18, TB19)
 draw the settings cards from the TV's and the tablet's files.
 
 ## Home and the shell (K1–K5 and K9, the view `#shell`)
@@ -243,3 +243,20 @@ Each card's rules are in `.rules.md` beside it. These files load right after `sy
 frame stands on them. K9, the status under the mascot, is `cards/K9-mascot-status.jsx` among the servers' files, so the
 view `#shell` also runs those and what K15's connection mode and K22's proxy line bring with them. The area has no
 flow of its own: every flow's frames show the shell.
+
+## Notifications and the hotspot (flows U and H, the view `#notify`)
+
+| File | Holds |
+|---|---|
+| `data/notify-samples.js` | The providers' announcements — with a live link and a link as text, at the 300-character budget in Russian and English, the advanced table's providers' —, the centres the frames open, the providers whose switches Settings shows |
+| `cards/K30-notifications.jsx` | K30, the notification centre: the announcement as an F8 inbox card, the centre and its drawer, the empty centre, the providers' switches in Settings |
+| `screens/U-desktop-notifications.jsx`, `screens/U-phone-notifications.jsx` | US1, US2, UP1 and UM1–UM4: the centre over the home, the switches in Settings |
+| `data/hotspot-samples.js` | The hotspot's network as first started, a long name and an edited one, the devices on it |
+| `cards/K37-hotspot-page.jsx` | K37, what the hotspot's screen is built from: its words, its states and errors, the bands, the Share Wi-Fi code's text, the state's row, the network's row and panel, the block switch, Share Wi-Fi, the devices, the page |
+| `cards/K37-hotspot.jsx` | K37, the card's specimens |
+| `screens/H-desktop-hotspot.jsx` | HS1–HS7 and HP1, HP2: the hotspot's screen in the window, Windows only |
+
+Each card's rules are in `.rules.md` beside it; K30's rules write the 300-character budget as a number, a second copy
+of `ANNOUNCE_BUDGET`, since Markdown cannot read the constant. The hotspot's files load among the settings cards,
+after K15, whose connection mode carries the hotspot's switch; the homes the frames stand on are the servers' and the
+settings', so the view `#notify` runs those too.

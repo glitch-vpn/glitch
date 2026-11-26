@@ -82,7 +82,7 @@ function buildModel(labels) {
       if (!flow) continue;
       flow.rows.forEach((row) => {
         if (!rowPicked(pick, row.name)) return;
-        const title = pick.title || capitalized(row.name.replace(area.name + ' · ', ''));
+        const title = pick.title || (pick.prefix || '') + capitalized(row.name.replace(area.name + ' · ', ''));
         area.rows.push({ id: `${area.id}-row-${area.rows.length + 1}`, flow, row, title });
       });
     }

@@ -1,4 +1,4 @@
-// Cross-platform app — the «Точка доступа Wi-Fi» flow's frames (HS* simple, HP* advanced; Windows only). The rail
+// HS1–HS7, HP1, HP2 · The Wi-Fi hotspot's frames on the desktop, simple and advanced; Windows only. The rail
 // carries the hotspot's screen while its switch in Settings › Connection is on (K15, frames NS14, NS15, NP36); the
 // screen is a settings-like page in the 640 column (K37), with the bottom-status-bar under it on simple. Its panels —
 // the network's and Share Wi-Fi — are F12 drawers over the screen itself.
