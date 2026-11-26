@@ -253,6 +253,92 @@ void main() {
     });
   });
 
+  group('with a row in focus while routes arrive', () {
+    Future<FakeVpnService> enterRows(WidgetTester tester) async {
+      final vpn = await pumpTvInspector(
+        tester,
+        onTabs: false,
+        connections: [
+          for (var index = 0; index < 40; index++)
+            connectionEvent(millisecond: 100 + index, host: 'a$index.test'),
+        ],
+      );
+      await settleTv(tester);
+      await pressKeys(tester, [_down]);
+      await settleTv(tester);
+      expect(focusedSpot(), isNot(_button));
+      return vpn;
+    }
+
+    void expectOnARow() {
+      expect(
+        find.byWidgetPredicate((w) => w is InspectorRow && w.lifted),
+        findsOneWidget,
+        reason: 'the D-pad keeps its row',
+      );
+      expect(focusedSpot(), isNot(_button));
+      expect(focusedSpot(), isNot(_send));
+    }
+
+    testWidgets('one route at a time', (tester) async {
+      await underAndroid(() async {
+        final vpn = await enterRows(tester);
+        for (var index = 0; index < 25; index++) {
+          vpn.emitConnection(
+            connectionEvent(millisecond: 300 + index, host: 'b$index.test'),
+          );
+          await settleTv(tester);
+          expectOnARow();
+        }
+      });
+    });
+
+    testWidgets('in batches of ten', (tester) async {
+      await underAndroid(() async {
+        final vpn = await enterRows(tester);
+        for (var round = 0; round < 6; round++) {
+          for (var index = 0; index < 10; index++) {
+            vpn.emitConnection(
+              connectionEvent(
+                millisecond: 300 + round * 10 + index,
+                host: 'b$round-$index.test',
+              ),
+            );
+          }
+          await settleTv(tester);
+          expectOnARow();
+        }
+      });
+    });
+
+    testWidgets('and the list follows again once the D-pad leaves the rows', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final vpn = await enterRows(tester);
+        for (var index = 0; index < 20; index++) {
+          vpn.emitConnection(
+            connectionEvent(millisecond: 300 + index, host: 'b$index.test'),
+          );
+        }
+        await settleTv(tester);
+        for (var step = 0; step < 60 && focusedSpot() != _button; step++) {
+          await pressKeys(tester, [_up]);
+        }
+        expect(focusedSpot(), _button);
+
+        vpn.emitConnection(connectionEvent(millisecond: 400, host: 'z.test'));
+        await settleTv(tester);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is InspectorRow && w.record.event.host == 'z.test',
+          ),
+          findsOneWidget,
+        );
+      });
+    });
+  });
+
   testWidgets("Info's Routing Inspector row carries the time left while a "
       'recording runs', (tester) async {
     await underAndroid(() async {

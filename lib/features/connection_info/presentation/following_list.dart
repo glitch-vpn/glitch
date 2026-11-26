@@ -11,7 +11,10 @@ import '../../../core/theme/glitch_tokens.dart';
 /// A list of one-height rows, oldest at the top and newest at the bottom, built
 /// lazily. It opens at the end and follows new rows while the view is at the
 /// end; scrolled up, the rows the view shows stay where they are, also when the
-/// oldest ones drop off the top.
+/// oldest ones drop off the top. While the focus is on one of its rows the view
+/// holds the same way, so the row under the D-pad does not slide out and take
+/// the focus with it; once the focus leaves, a list that was following follows
+/// again.
 class FollowingList<T> extends StatefulWidget {
   const FollowingList({
     required this.items,
@@ -37,6 +40,8 @@ class FollowingList<T> extends StatefulWidget {
 class _FollowingListState<T> extends State<FollowingList<T>> {
   final _scroll = ScrollController();
   bool _following = true;
+  bool _focusInside = false;
+  bool _followedBeforeFocus = true;
 
   @override
   void initState() {
@@ -59,7 +64,25 @@ class _FollowingListState<T> extends State<FollowingList<T>> {
 
   void _trackFollowing() {
     final position = _scroll.position;
-    _following = position.pixels >= position.maxScrollExtent - 1;
+    _following =
+        !_focusInside && position.pixels >= position.maxScrollExtent - 1;
+  }
+
+  void _trackFocus(bool hasFocus) {
+    if (hasFocus == _focusInside) return;
+    _focusInside = hasFocus;
+    if (hasFocus) {
+      _followedBeforeFocus = _following;
+      _following = false;
+      return;
+    }
+    final position = _scroll.hasClients ? _scroll.position : null;
+    _following =
+        _followedBeforeFocus ||
+        (position != null && position.pixels >= position.maxScrollExtent - 1);
+    if (_following) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToNewest());
+    }
   }
 
   @override
@@ -104,13 +127,18 @@ class _FollowingListState<T> extends State<FollowingList<T>> {
   Widget build(BuildContext context) {
     final items = widget.items;
 
-    return ListView.builder(
-      controller: _scroll,
-      itemExtent: widget.rowHeight * context.tokens.metrics.scale,
-      itemCount: items.length,
-      padding: widget.padding + EdgeInsets.only(bottom: widget.bottomInset),
-      itemBuilder:
-          (context, index) => widget.rowBuilder(context, index, items[index]),
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: _trackFocus,
+      child: ListView.builder(
+        controller: _scroll,
+        itemExtent: widget.rowHeight * context.tokens.metrics.scale,
+        itemCount: items.length,
+        padding: widget.padding + EdgeInsets.only(bottom: widget.bottomInset),
+        itemBuilder:
+            (context, index) => widget.rowBuilder(context, index, items[index]),
+      ),
     );
   }
 }

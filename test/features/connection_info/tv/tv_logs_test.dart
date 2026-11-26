@@ -231,4 +231,36 @@ void main() {
       expect(focused.bottom, lessThanOrEqualTo(fade.top));
     });
   });
+
+  testWidgets('the D-pad keeps its row while lines arrive at the end', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      VpnLog line(int second, String message) => VpnLog(
+        at: DateTime(2026, 11, 11, 12, 0, second),
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: message,
+      );
+      final vpn = await pumpTvInfo(
+        tester,
+        lines: [
+          for (var index = 0; index < 40; index++) line(index, 'a$index'),
+        ],
+      );
+      await pressKeys(tester, [_select, _down]);
+      await settleTv(tester);
+      expect(_focusedLine(), isNotNull);
+
+      for (var round = 0; round < 4; round++) {
+        for (var index = 0; index < 10; index++) {
+          vpn.emitLog(line(round * 10 + index, 'b$round-$index'));
+          if (round.isEven) await settleTv(tester);
+        }
+        await settleTv(tester);
+        expect(_focusedLine(), isNotNull, reason: 'round $round');
+        expect(focusedSpot(), isNot(_level));
+      }
+    });
+  });
 }

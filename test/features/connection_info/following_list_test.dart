@@ -158,4 +158,46 @@ void main() {
 
     expect(position(tester).pixels, 1000);
   });
+
+  group('with the focus on a row', () {
+    final node = FocusNode(debugLabel: 'row 39');
+    tearDownAll(node.dispose);
+
+    Future<void> pumpFocusable(WidgetTester tester, List<_Row> items) =>
+        pumpScreen(
+          tester,
+          Material(
+            child: FollowingList<_Row>(
+              items: items,
+              rowHeight: rowHeight,
+              rowBuilder:
+                  (context, _, row) => Focus(
+                    focusNode: row.name == 'row 39' ? node : null,
+                    child: Text(row.name),
+                  ),
+            ),
+          ),
+        );
+
+    testWidgets('holds at the end while rows arrive, and follows again once '
+        'the focus leaves', (tester) async {
+      await pumpFocusable(tester, rows);
+      node.requestFocus();
+      await tester.pump();
+      final held = position(tester).pixels;
+      final shown = tester.getTopLeft(find.text('row 39')).dy;
+
+      await pumpFocusable(tester, [...rows, const _Row('row 40')]);
+      expect(position(tester).pixels, held);
+      expect(tester.getTopLeft(find.text('row 39')).dy, shown);
+      expect(node.hasFocus, isTrue);
+
+      node.unfocus();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(position(tester).pixels, position(tester).maxScrollExtent);
+      expect(find.text('row 40'), findsOneWidget);
+    });
+  });
 }
