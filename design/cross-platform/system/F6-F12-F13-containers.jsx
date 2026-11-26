@@ -1,0 +1,282 @@
+// F6, F12, F13 · The containers: the sheet, the right drawer and the dialog, with the heading and the fade they share —
+// replicas of the UI-kit's F6, F12 and F13.
+
+// ── Containers: F6 sheet, F12 drawer, F13 dialog ──
+
+// The heading of every container, in the title role: it wraps and never runs past two lines, so a
+// header grows from one line to two and localized titles are chosen to fit the budget.
+const CONTAINER_TITLE = { ...T.title, color: 'var(--fg)', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' };
+const TITLE_IN_ROW = { ...CONTAINER_TITLE, flex: 1, minWidth: 0 };
+
+// Tracks whether a scrolling body still hides content below its fold. The content sits in its own
+// box so that growth past the max height, which no longer resizes the scroller, is still seen.
+function useMoreBelow() {
+  const scroller = React.useRef(null);
+  const content = React.useRef(null);
+  const [moreBelow, setMoreBelow] = React.useState(false);
+  const measure = React.useCallback(() => {
+    const el = scroller.current;
+    if (el) setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
+  }, []);
+  React.useLayoutEffect(() => {
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    [scroller.current, content.current].forEach((el) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, [measure]);
+  return { scroller, content, moreBelow, measure };
+}
+
+// ── F6 ──
+
+// UI-kit F6 — sheet. The scrim (flat overlay) covers the box it is placed in; the panel, at most
+// 500 wide, hugs its content up to `maxHeight` and then scrolls its body under a 36 px surface fade.
+// The handle sits 8 from the top, so the panel pads 8 there and 16 elsewhere.
+// close: the × — on a desktop or in a browser always, on a phone never (swipe, back or the scrim).
+// back: a step into replaced content (a provider's servers) puts the ← icon-btn before the title, in
+// the icon's place, as the F12 drawer does.
+// footer: actions pinned under a scrolling body; a stepper keeps its own inside the body.
+// actions: the content's own F1 ghost icon-btns in the header row, between the title and the close.
+// What the panel takes around its body, so a body that must fit the cap can be held to it: padding 8,
+// the handle 4, gap 12, the header 32, gap 12, padding 16.
+const SHEET_CHROME = 8 + 4 + 12 + 32 + 12 + 16;
+// What a footer of one row of F1 buttons adds to it: the panel's gap 12 and the button's --control.
+const SHEET_FOOTER = 'calc(12px + var(--control))';
+
+function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = true, maxHeight = '80%', footer, actions, children }) {
+  const { scroller, content, moreBelow, measure } = useMoreBelow();
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 20,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        background: 'var(--overlay)',
+        overflow: 'hidden',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 500,
+          maxHeight,
+          boxSizing: 'border-box',
+          padding: '8px 16px 16px',
+          borderRadius: '24px 24px 0 0',
+          background: 'var(--surface)',
+          boxShadow: `${ring('var(--border)')}, inset 0 1px 0 0 var(--divider)`,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+          color: 'var(--fg)',
+        }}
+      >
+        <div style={{ alignSelf: 'center', width: 48, height: 4, borderRadius: 999, background: 'var(--divider)', opacity: 0.8, flexShrink: 0 }} />
+        <div style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {back && <IconBtn icon="arrow_back" />}
+          {icon && !back && (
+            <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon name={icon} size={16} color={iconColor} />
+            </div>
+          )}
+          <span style={TITLE_IN_ROW}>{title}</span>
+          {actions}
+          {close && <IconBtn icon="close" />}
+        </div>
+        {/* The scroller clips to its box, so it is 4 larger each side (the focus ring's 2px and its offset 2) and inset by the same: a focused field's ring is not cut and nothing moves. */}
+        <div style={{ position: 'relative', flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div ref={scroller} onScroll={measure} style={{ flex: '0 1 auto', minHeight: 0, margin: '-4px', padding: '4px', overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'thin' }}>
+            <div ref={content} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {children}
+            </div>
+          </div>
+          {moreBelow && (
+            <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 36, background: 'linear-gradient(to top, var(--surface), transparent)', pointerEvents: 'none' }} />
+          )}
+        </div>
+        {footer && <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── F12 ──
+
+const DRAWER_WIDTH = 536;
+
+// The body's scrollbar is thin and shows only under the pointer.
+function DrawerBody({ children }) {
+  const [hovered, setHovered] = React.useState(false);
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        flex: '1 1 0',
+        minHeight: 0,
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        overflowX: 'hidden',
+        overflowY: 'auto',
+        scrollbarWidth: 'thin',
+        scrollbarColor: hovered ? 'var(--surface3) transparent' : 'transparent transparent',
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. It fills the box it is placed in
+// (the window body right of the rail, its full height): the flat overlay scrim takes what
+// the 536 panel leaves — 152 in the 744 window (SIMPLE_WINDOW), the servers table's side in the 1180 one. The panel
+// is 504 of body + 2 × 16 padding; its 1 px left border is an inset ring that takes no width: header 48 (← when `back`, the title in
+// up to two lines, ×, both ghost icon-btns), a body that fills the rest and scrolls, and an optional footer. It is the
+// desktop scope of the page's tokens; K30 constrains its width to the phone viewport. `touch` keeps the scope it
+// stands in — on a tablet in landscape (K36) the drawer takes the place of every F6 sheet, at the phone's sizes:
+// controls 40, icon-btns 32 with their 48 hit areas, rows 48.
+function RightDrawer({ title = 'Add configuration', back = false, footer, actions, touch = false, children }) {
+  return (
+    <div data-platform={touch ? undefined : 'desktop'} style={{ position: 'absolute', inset: 0, zIndex: 20, display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}>
+      <div style={{ flex: '1 0 0', minWidth: 0, background: 'var(--overlay)' }} />
+      <div
+        style={{
+          width: DRAWER_WIDTH,
+          maxWidth: '100%',
+          flexShrink: 0,
+          height: '100%',
+          boxSizing: 'border-box',
+          padding: 'var(--spacing-sm) var(--spacing-md)',
+          display: 'flex',
+          flexDirection: 'column',
+          background: 'var(--surface)',
+          boxShadow: 'inset 1px 0 0 0 var(--border)',
+          color: 'var(--fg)',
+        }}
+      >
+        <div style={{ minHeight: 48, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          {back && <IconBtn icon="arrow_back" />}
+          <span style={TITLE_IN_ROW}>{title}</span>
+          {actions}
+          <IconBtn icon="close" />
+        </div>
+        <DrawerBody>{children}</DrawerBody>
+        {footer && <div style={{ flexShrink: 0, paddingTop: 12, display: 'flex', gap: 12 }}>{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── F13 ──
+
+const DIALOG_BODY = { ...T.body, color: 'var(--muted-fg)' };
+const SCOPE_NAME = { ...T.body, color: 'var(--fg)' };
+const SCOPE_DETAIL = { ...T.bodyS, color: 'var(--muted-fg)' };
+
+// The affected object as a two-line card: the name in one line, the detail under it in at most two;
+// the icon sits on the first line. A string is the name alone.
+function DialogScope({ scope }) {
+  const { icon, name, detail } = typeof scope === 'string' ? { name: scope } : scope;
+  return (
+    <div
+      style={{
+        boxSizing: 'border-box',
+        padding: 12,
+        borderRadius: 12,
+        background: 'var(--bg)',
+        boxShadow: ring('var(--border)'),
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 8,
+        minWidth: 0,
+        flexShrink: 0,
+      }}
+    >
+      {icon && <Icon name={icon} size={16} color="var(--muted-fg)" style={{ marginTop: 2 }} />}
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span style={{ ...SCOPE_NAME, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+        {detail && (
+          <span style={{ ...SCOPE_DETAIL, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{detail}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// UI-kit F13 — dialog. The scrim (flat overlay) covers the box it is placed in and a tap on it does
+// nothing; the card has the ring and no shadow, is 400 wide on desktop and the column minus 16 a
+// side elsewhere, and its height is its content's. On desktop the box is the window under its top
+// bar: the bar stays outside the scrim with its app buttons disabled (WinHeader `blocked`), and the
+// dialog opens the desktop scope of the page's tokens.
+// tone destructive: the icon sits on accent-bg-pink in accent-pink and the verb is the danger button;
+// neutral, a confirmation of a step that destroys nothing but has a consequence to accept first (the
+// disguise closes the app): the icon in fg on surface2, with no hue, and the verb the primary button.
+// scope: the affected object, as { icon, name, detail } or a name alone.
+const DIALOG_TONE = {
+  destructive: { plate: 'var(--accent-bg-pink)', ink: 'var(--accent-pink)', Verb: BtnDanger },
+  neutral: { plate: 'var(--surface2)', ink: 'var(--fg)', Verb: BtnPrimary },
+};
+
+// `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32).
+function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', desktop = false, focus = null }) {
+  const look = DIALOG_TONE[tone];
+  return (
+    <div
+      data-platform={desktop ? 'desktop' : undefined}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 30,
+        boxSizing: 'border-box',
+        padding: desktop ? 0 : '0 16px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'var(--overlay)',
+      }}
+    >
+      <div
+        role="alertdialog"
+        style={{
+          width: desktop ? 400 : '100%',
+          boxSizing: 'border-box',
+          padding: 24,
+          borderRadius: 16,
+          background: 'var(--surface)',
+          boxShadow: ring('var(--border)'),
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
+          color: 'var(--fg)',
+        }}
+      >
+        {icon && (
+          <div style={{ width: 40, height: 40, borderRadius: 8, background: look.plate, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={icon} size={24} color={look.ink} />
+          </div>
+        )}
+        <span style={CONTAINER_TITLE}>{title}</span>
+        {body && <span style={DIALOG_BODY}>{body}</span>}
+        {scope && <DialogScope scope={scope} />}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />
+          <look.Verb label={verb} block state={focus === 'verb' ? 'focus' : 'calm'} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, {
+  Sheet,
+  SHEET_CHROME,
+  SHEET_FOOTER,
+  RightDrawer,
+  Dialog,
+});

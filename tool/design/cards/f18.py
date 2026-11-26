@@ -8,7 +8,7 @@ from common import *
 
 ANCHOR = 32
 GAP = 4
-# The item on the desktop: twice the control less 32, as MENU_ITEM_HEIGHT in design/cross-platform/system.jsx.
+# The item on the desktop: twice the control less 32, as MENU_ITEM_HEIGHT in design/cross-platform/system/F18-menu.jsx.
 DESK_MENU_ITEM = 2 * DESK_CONTROL - 32
 ITEM_LOOK = {
     'calm': '',

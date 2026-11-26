@@ -1,6 +1,6 @@
 // K8–K12, K29 · What the servers' cards share: the picked green and the selected row, the flag, a row's options
 // and their menu, the list row and its two lines, the rename field, the trailing slot, the Auto row, the servers
-// a pool leaves out, and the cards' stages. Ping, Menu, Field and the buttons are the system.jsx replicas; the
+// a pool leaves out, and the cards' stages. Ping, Menu, Field and the buttons are the UI-kit's replicas (system/F*.jsx); the
 // rows here and in the cards are what the screens are built from.
 
 // The picked green of a control — a segment, a filter chip, the Automatic chip, the chosen rule type:

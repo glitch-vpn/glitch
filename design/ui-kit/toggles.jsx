@@ -7,7 +7,7 @@ const { cell, rowc, GridCard } = UIKIT.grid;
 const tgInk = (on, st) => (st === 'hover' ? 'var(--strong-muted)' : on ? 'var(--fg)' : 'var(--muted-fg)');
 const tg = (on, st) => cell({ isToggle: true, track: on ? tgInk(on, st) : 'transparent', ring: on ? '' : tgInk(on, st), knob: on ? 'var(--bg)' : tgInk(on, st), j: on ? 'flex-end' : 'flex-start', ol: st === 'focus' ? '2px solid var(--focus)' : 'none', op: st === 'disabled' ? 0.4 : 1, hasCap: true, cap: (on ? 'on · ' : 'off · ') + st, mh: '48px' });
 const ck = (on, st) => cell({ isCheck: true, bg: 'transparent', ring: on ? 'var(--accent-green-fg)' : 'var(--fg)', icon: 'check', ic: on ? 'var(--accent-green)' : 'transparent', ol: st === 'focus' ? '2px solid var(--focus)' : 'none', op: st === 'disabled' ? 0.4 : 1, hasCap: true, cap: (on ? 'on · ' : 'off · ') + st, mh: '40px' });
-// As Radio in cross-platform/system.jsx draws it: a 16 circle with no fill, off a 1px fg ring, on the ring
+// As Radio in cross-platform/system/F3-toggles.jsx draws it: a 16 circle with no fill, off a 1px fg ring, on the ring
 // and a dot 8 in accent-green; hover changes nothing, as on the checkbox.
 const radioDot = (on, st) => (
   <div style={{ width: 16, height: 16, boxSizing: 'border-box', borderRadius: '50%', boxShadow: `inset 0 0 0 1px ${on ? 'var(--accent-green-fg)' : 'var(--fg)'}`, outline: st === 'focus' ? '2px solid var(--focus)' : 'none', outlineOffset: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

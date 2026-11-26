@@ -193,7 +193,7 @@ function CardSpecimen({ c }) {
 }
 
 // The pill's two sizes: regular is the phone's and the desktop's, compact the TV's, under the mascot's visor (K32).
-// The Cross-platform replica holds the same numbers in NAV_SIZE (design/cross-platform/system.jsx).
+// The Cross-platform replica holds the same numbers in NAV_SIZE (design/cross-platform/system/F5-cards.jsx).
 const NAV_PILL = {
   regular: { height: 56, padding: 8, gap: 12, item: 40, icon: 24 },
   compact: { height: 40, padding: 4, gap: 8, item: 32, icon: 20 },

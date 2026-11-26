@@ -1,6 +1,6 @@
 // F2 — fields: every type in every state, search compact, the config editor's formats and its height
 // limit, and config on one line. The config rows are drawn by the app page's F2 replica, `Field` in
-// cross-platform/system.jsx, so the card and the screens wrap, number, colour and fit a value one way. Every type is drawn at its real width
+// cross-platform/system/F2-fields.jsx and F2-config-editor.jsx, so the card and the screens wrap, number, colour and fit a value one way. Every type is drawn at its real width
 // (FIELD_WIDTH), in bands of three states, since seven columns of 400 do not fit the card.
 
 const { cell, head, rowc, fieldBase, GridCard } = UIKIT.grid;

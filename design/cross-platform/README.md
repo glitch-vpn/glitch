@@ -2,7 +2,7 @@
 
 Everything `design/Cross-platform app.dc.html` draws: the app's own cards (K1 and up), the flows' frames and
 their steps, for the phone, the desktop, the tablet and Android TV. The UI-kit's components it reuses are
-replicas in `system.jsx`; the kit itself is `design/UI-kit - Design System.dc.html`.
+replicas in `system/F<n>-*.jsx`, one file per kit card; the kit itself is `design/UI-kit - Design System.dc.html`.
 
 To find a card, a frame or a component, search `docs/map/design-index.md` by its id (`**K33**`, `**TV19**`) or
 its name (`TvServerRow`) and open the file and line it names. Never read the index whole.
@@ -48,7 +48,7 @@ shows a render error (`[data-render-error]`) or «ещё не собран», an
   use with `Object.assign(window, { … })` at its end. A new file goes into both lists, after the files it reads
   from at load time.
 - `base.jsx` comes first: the `XP` registry, `Icon`, the type scale `T`, the card helpers (`Spec`, `SpecGrid`,
-  `Specimen`, `SpecRules`) and `rulesFrom()`. Then the flows' steps, `system.jsx`, the cards and the frames.
+  `Specimen`, `SpecRules`) and `rulesFrom()`. Then the flows, the UI-kit's replicas (`system/F1-buttons.jsx` to `system/F8-notifications.jsx`), the cards and the frames.
 - A card registers itself as `XP.specs.K<n>`, a frame as `XP.screens.<id>`, a flow as `XP.flows.<id>`.
 - `tool/design/xp-preview.html` renders one card or frame from the `XpScreen` list, and `tool/design/shot.ps1`
   screenshots it (`tool/design/README.md`).
@@ -64,9 +64,7 @@ shows a render error (`[data-render-error]`) or «ещё не собран», an
 | `data/` | Sample names, addresses and configs several files share, as plain `.js` |
 | `art/` | The mascot's and the providers' artwork |
 
-Two files stay at the folder's root: `base.jsx`, the registry and the card helpers every file runs on, and
-`system.jsx`, the UI-kit's replicas, which the docs, the agents and a comment in the app's code name by that path.
-`system.jsx` is over the size limit; cutting it into `system/` by F card is a change of its own.
+One file stays at the folder's root: `base.jsx`, the registry and the card helpers every file runs on.
 
 ## How files are named
 
@@ -76,6 +74,9 @@ Two files stay at the folder's root: `base.jsx`, the registry and the card helpe
   the same card adds its part's name — `cards/K34-tv-link-typing.rules.md`.
 - A flow's frames on one platform: `screens/<flow>-<slug>.jsx` — `screens/T-tv-link.jsx`.
 - A flow's steps: `flows/flow-<id>.js` — `flows/flow-T.js`.
+- A replica of a UI-kit card: `system/F<n>-<slug>.jsx`, named as the kit's own file in `design/ui-kit/` —
+  `system/F3-toggles.jsx`; a card too large for one file is cut by its parts (`system/F2-config-editor.jsx`), and
+  the kit's containers, which share a heading and a fade, are one file (`system/F6-F12-F13-containers.jsx`).
 - A shared piece: `system/<platform>-<thing>.jsx`, sample data `data/<platform>-<thing>.js` — `system/tv-stage.jsx`,
   `data/tv-samples.js`.
 - Every file opens with a line naming its ids and its title:
@@ -98,6 +99,28 @@ which takes:
 ```
 
 The rules are in Russian, as all the page's annotations; the product copy in the frames is English.
+
+## The UI-kit's replicas
+
+The components the kit draws and the app's frames reuse, one file per kit card, loaded in this order before the
+cards. A replica mirrors its kit card (`design/ui-kit/`): a variant goes into both together.
+
+| File | Holds |
+|---|---|
+| `system/F1-buttons.jsx` | F1: `ring`, the focus outline (`FOCUS_OUTLINE`), `Loader`, primary, secondary, secondary-icon and danger, `IconBtn` and its toggle, the link (`BtnLink`) |
+| `system/F2-fields.jsx` | F2: `Field` in its types and states, the rings (`FIELD_RING`, `SEARCH_LOOK`), the samples and messages, the rename's actions, the caret, how a value wraps at its tokens (`breakAtTokens`) |
+| `system/F2-config-editor.jsx` | F2's config editor, which `Field` draws for K7: the colours of INI, YAML and JSON (`FLOW_TOKEN`), folding, numbered lines, the thumb, `ConfigEditor` |
+| `system/F3-toggles.jsx` | F3: `Toggle`, `Checkbox`, `Radio` |
+| `system/F4-connect-button.jsx` | F4: `ConnectBtn`, the mascot, its visor, the visor's focus ring and hover |
+| `system/F5-cards.jsx` | F5: the bottom navigation (`BottomNav`, `NAV_SIZE`), the ping (K8's `Ping`, `pingColor`), `SelectServerBtn`, `ContentWarning`, the phone card's `SummaryRow` |
+| `system/F18-menu.jsx` | F18: `MenuItem`, `MenuPanel`, `Menu`, `MENU_ITEM_HEIGHT` |
+| `system/F19-settings-group.jsx` | F19: `SettingsGroup` and its rows, the value row and the facts row |
+| `system/F20-camera.jsx` | F20: `CameraView`, `QrScanner`, `QrScanSheet` |
+| `system/F6-F12-F13-containers.jsx` | F6, F12, F13: the containers' heading and fade, `Sheet`, `RightDrawer`, `Dialog` |
+| `system/F8-notifications.jsx` | F8: `Toast`, `ToastStack`, `InboxCard` |
+
+Each file runs in a scope of its own, so what another file reads it publishes at its end; the UI-kit page loads the
+same files before its own cards, since some of its specimens are drawn by these replicas.
 
 ## Android TV
 
@@ -242,7 +265,7 @@ draw the settings cards from the TV's and the tablet's files.
 | `cards/K4-status-bar.jsx` | K4, bottom-status-bar: the traffic bar, the status row and its details, the subscriptions' bar, the advanced footer, the connection mode's chip and line |
 | `cards/K5-advanced-table.jsx` | K5, the servers table's measures and columns, its toolbar and head, the connection details |
 
-Each card's rules are in `.rules.md` beside it. These files load right after `system.jsx`, since every other card and
+Each card's rules are in `.rules.md` beside it. These files load right after the UI-kit's replicas, since every other card and
 frame stands on them. K9, the status under the mascot, is `cards/K9-mascot-status.jsx` among the servers' files, so the
 view `#shell` also runs those and what K15's connection mode and K22's proxy line bring with them. The area has no
 flow of its own: every flow's frames show the shell.

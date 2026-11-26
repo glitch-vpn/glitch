@@ -1,7 +1,7 @@
 // K7 · add-config-stepper, the seven add steps (1, 2.1–2.3, 3, 3.1, 4): the F2 config editor per step, Paste and
 // QR, the fetch and its failure, the added subscription, and the confirm that closing opens. The geometry is
 // Figma's (add-config-stepper 109:19306); the field, the buttons and the containers the stepper sits in — sheet F6
-// on the phone, drawer F12 on desktop — are the UI-kit's (system.jsx). Its rules: K7-add-stepper.rules.md.
+// on the phone, drawer F12 on desktop — are the UI-kit's (system/F6-F12-F13-containers.jsx). Its rules: K7-add-stepper.rules.md.
 
 // The F2 config editor per step: a value that reads keeps the neutral ring, the http link rings yellow
 // with its warning under the field, fetching disables it. The field reserves no message line: the line appears

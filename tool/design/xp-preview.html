@@ -51,7 +51,7 @@ div{box-sizing:border-box}
     const h = React.createElement;
     let tree;
     if (q.get('spec') === 'system') {
-      // Every state of the system.jsx replicas, to hold against the UI-kit's F1 / F2 / F4 / F5 / F6.
+      // Every state of the UI-kit's replicas (cross-platform/system/F*.jsx), to hold against the UI-kit's F1 / F2 / F4 / F5 / F6.
       const states = ['calm', 'hover', 'pressed', 'focus', 'loading', 'disabled'];
       const fstates = ['default', 'hover', 'focused', 'filled', 'error', 'disabled'];
       const row = (label, cells, w) => h('div', { style: { display: 'grid', gridTemplateColumns: '110px repeat(' + cells.length + ', ' + w + 'px)', gap: 14, alignItems: 'center' } },

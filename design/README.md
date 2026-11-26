@@ -92,11 +92,13 @@ project as it was first downloaded:
   Tweaks.
 - **The visuals** are React components in `cross-platform/*.jsx`, loaded in this order:
   - `base.jsx`: icon glyph, app text styles, spec-card helpers, the card and frame registry.
-  - `system.jsx`: the UI-kit components the app screens use. They are F1 buttons and loader, F2
-    `config`, `search`, `rename` and `app-input` fields, F4 connect-btn, F5 bottom navigation, select-server-btn and
-    the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19 settings group
-    (`SettingsGroup`, `SettingsGroupRow`, `SettingsGroupValueRow` and `SettingsGroupFactsRow`), F20 camera view (`CameraView`), F1 link and F3
-    toggler and checkbox, and the K8 ping that select-server-btn shows. They mirror the UI-kit page, so a change to one goes into the other.
+  - `system/F1-buttons.jsx` to `system/F8-notifications.jsx`: the UI-kit components the app screens use, one file
+    per kit card. They are F1 buttons, loader and link, F2 `config`, `search`, `rename` and `app-input` fields and
+    the config editor, F3 toggler, checkbox and radio, F4 connect-btn, F5 bottom navigation, select-server-btn, the
+    content warning and the K8 ping that select-server-btn shows, F18 menu, F19 settings group (`SettingsGroup`,
+    `SettingsGroupRow`, `SettingsGroupValueRow` and `SettingsGroupFactsRow`), F20 camera view (`CameraView`), F6
+    sheet, F12 drawer and F13 dialog, and F8 toast and inbox card. They mirror the UI-kit page, so a change to one
+    goes into the other.
   - `system/shell-layout.jsx` and `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx`: the boxes and homes
     every frame stands on, the window header, rail, empty state, status bar and advanced table (K1–K5).
   - `cards/K6-supported-formats.jsx`, `cards/K7-add-stepper.jsx`: supported formats and the add-config stepper (K6–K7),
@@ -136,5 +138,5 @@ project as it was first downloaded:
 1. Add its frames to `flows` in `renderVals()`.
 2. Add one `screens-<flow>.jsx` and append it to every `from="…"` list on the page.
 3. For each component on those screens, check the UI-kit first. If it is there, use its
-   `system.jsx` replica. If only a variant is missing, add the variant to the UI-kit card and the
+   replica in `cross-platform/system/F<n>-*.jsx`. If only a variant is missing, add the variant to the UI-kit card and the
    replica together. Only a component unique to the app becomes a K card.

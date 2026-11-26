@@ -1,7 +1,7 @@
 // K1–K5 · What every frame of the app stands on: the boxes a drawer, a dialog, a sheet and a toast are placed in,
 // the simple window's width and the slide its body makes for a drawer, a scrolled frame's end, the homes with no
 // servers on desktop simple, advanced and the phone, and the stage a card shows its components on.
-// Shared parts (buttons, fields, connect-btn, nav pill) come from system.jsx.
+// Shared parts (buttons, fields, connect-btn, nav pill) come from the UI-kit's replicas, system/F*.jsx.
 
 // ── The boxes overlays stand in ──
 const FILL = { position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg)', color: 'var(--fg)', overflow: 'hidden' };

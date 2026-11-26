@@ -22,7 +22,7 @@ digest, rather than the pages.
   owns structure, sizes, type, icons and the colour tokens, in four themes. A product page —
   «Extension New», «Cross-platform app» — holds only what is unique to its platform, and a shared
   component redrawn on a product page is a bug. A variant the kit lacks is added to its card and to
-  its replica in `design/cross-platform/system.jsx` together.
+  its replica in `design/cross-platform/system/F<n>-*.jsx` together.
 - The pages' colours are CSS variables named as the `GlitchTheme` tokens; which way the tokens flow:
   CLAUDE.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
   (`design/glitch-icons.js`, built from `assets/icons_src/`).
@@ -110,8 +110,9 @@ their way from there (the person, 2026-11-25).
 - **Cutting changes nothing on screen.** Every frame and card a cut file draws is rendered before and after, in
   dark and a light theme, and the two match pixel for pixel; `probe_page.py` stays clean; the index is
   regenerated in the same commit.
-- `base.jsx` and `system.jsx` stay at the folder's root: the registry, and the UI-kit's replicas, which a comment in
-  the app's code names by that path. Every other file is in a folder above.
+- The UI-kit's replicas are one file per kit card, `system/F<n>-<slug>.jsx`, named as the kit's own file in
+  `design/ui-kit/` (`system/F3-toggles.jsx`); the containers F6, F12 and F13, which share a heading and a fade, are one.
+- `base.jsx`, the registry, stays at the folder's root; every other file is in a folder above.
 
 ### The views a person looks at
 
@@ -153,8 +154,8 @@ one view per area, a start view listing the areas, and in every view a side menu
   keyframes, `renderVals()` with the F card list, S1 palette, S2 type, geometry and icons; each F card in
   a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written
   by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
-- `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
-  of kit components), `base.jsx`, the shell's cards in `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx` on
+- `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `base.jsx`, the kit's replicas in
+  `system/F1-buttons.jsx` to `system/F8-notifications.jsx`, the shell's cards in `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx` on
   `system/shell-layout.jsx`, adding's in `cards/K6-supported-formats.jsx` and `cards/K7-add-stepper.jsx`, the servers' in
   `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx` on
   `system/servers-shared.jsx` and `data/servers-samples.js`, and the settings' in
