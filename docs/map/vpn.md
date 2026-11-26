@@ -93,7 +93,9 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   `NOTIFICATIONS_DENIED`) and the engine start codes. The service maps `DENIED`, `NOTIFICATIONS_DENIED`
   and the engine start codes, and the rest read as a tunnel that never came up.
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
-  Inspector alone and is turned off on leaving that screen. It sends nothing before `initialize()` has
+  Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,
+  `docs/map/app-ui.md`, *connection_info*), five minutes by the wall clock, and neither the app's hiding nor a
+  disconnect turns it off, and the app quitting does. It sends nothing before `initialize()` has
   succeeded: the plugin initialises itself when asked first, registering its callbacks a second time.
 - `VpnService.setLogLevel(LogLevelChoice)` wraps `setLogsVerbosity(level)`: `-1` off (the default),
   `0` errors, `1` info and warnings, `2` all — the OFF / ERRORS / INFO / DEBUG control. The level is
