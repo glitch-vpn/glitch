@@ -45,7 +45,7 @@ named in the rules of K32–K35.
   already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus) and stands in F4's `bg` band, 2 inside and 2 outside (2.5 dp), so it reads on the dark theme's connected dog, whose live art is `fg` (TV4) and stays `fg`: it is the sign of «connected» on every screen, not only under focus; the visor
   is the button. A remote has no hover, so the mascot's focus on the TV takes F4's hover with the ring: the
   frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on it, and the label gives a glitch
-  shadow, 0.3s, as the focus arrives. The cycle is the only motion on Home at rest, so the eye finds the focus at
+  shadow, 0.3s, as the focus arrives. The cycle is the only motion of the focus on Home at rest, so the eye finds the focus at
   once, even when the ring is small for the room. Rejected: the label's glitch on a loop (a twitching word on a screen
   watched for long); a ring thicker than 3 (the visor's ring is already 3.75 dp, thicker it argues with the
   frame). On the tablet (K36) there is no focus; with a keyboard, the ring alone. The navigation: the ring round the item, and the item in focus names itself (F5 focus).
