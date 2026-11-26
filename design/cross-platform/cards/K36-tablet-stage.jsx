@@ -1,4 +1,4 @@
-// K36 · The app on an Android tablet, its stage: the frame's geometry and the grid it takes from the TV at `touch`
+// Area: tablet | K36 · The app on an Android tablet, its stage: the frame's geometry and the grid it takes from the TV at `touch`
 // density, the system's status and gesture bars, the keyboard's place, the stage a frame stands in, the band.
 
 // 1280 × 800 dp is a 10-inch tablet in landscape — the emulator Medium_Tablet, 2560 × 1600 at xhdpi. The layout

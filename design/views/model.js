@@ -120,28 +120,24 @@ async function readCardStatuses(model, cards) {
   }));
 }
 
-// What the views read from the full page: its token block, the K-cards' labels and the order its files load in.
 function readPage(page) {
   const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/html,body\{[^}]*\}/, '').replace(/a(:hover)?\{color:[^}]*\}/g, '');
   const labels = {};
   for (const match of page.matchAll(/\{ id: '(K\d+)', label: '((?:[^'\\]|\\.)*)'/g)) labels[match[1]] = match[2].replace(/\\'/g, "'");
-  const order = page.match(/component-from-global-scope="XpScreen" from="([^"]+)"/)[1].trim().split(/\s+/).map((path) => path.replace(/^\.\/cross-platform\//, ''));
-  return { css, labels, order };
+  return { css, labels };
 }
 
 // ── The model: areas, their sections and the search's entries ──────────────────────────────────────────────────
 
-const cardNumber = (id) => +id.slice(1);
 const wordsIn = (name, words) => [].concat(words).some((word) => name.includes(word));
 const rowPicked = (pick, name) => (pick.with ? wordsIn(name, pick.with) : true) && (pick.without ? !wordsIn(name, pick.without) : true);
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const shortLabel = (label) => capitalized(label.split(' — ')[0].replace(/^Android TV: /, ''));
 
-function buildModel(labels) {
+function buildModel(labels, areaCards) {
   const flows = (window.XP && window.XP.flows) || {};
-  const allCards = Object.keys(labels).sort((a, b) => cardNumber(a) - cardNumber(b));
   const areas = window.DESIGN_AREAS.map((spec) => {
-    const area = { ...spec, cards: (spec.cards === 'all' ? allCards : spec.cards).map((id) => ({ id, label: labels[id] || '' })) };
+    const area = { ...spec, cards: (areaCards[spec.id] || []).map((id) => ({ id, label: labels[id] || '' })) };
     area.rows = [];
     for (const pick of spec.rows) {
       const flow = flows[pick.flow];
@@ -238,6 +234,6 @@ function idRuns(ids) {
 window.DesignViews = {
   PAGE, PAGE_URL, SOURCE, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, RESULTS_LIMIT, KIND_RANK, KIND_NAME,
   STATUS_FILTERS, STATUS_NAME, stored, parseStatus, statusOfRules, statusKind, statusPasses, fetchText, runFile,
-  runFiles, readCardStatuses, readPage, cardNumber, wordsIn, rowPicked, capitalized, shortLabel, buildModel, hrefOf,
+  runFiles, readCardStatuses, readPage, wordsIn, rowPicked, capitalized, shortLabel, buildModel, hrefOf,
   routeOf, search, idRuns,
 };

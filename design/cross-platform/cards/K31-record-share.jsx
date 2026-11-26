@@ -1,4 +1,4 @@
-// K31 · Share logs and connections: the preview of what leaves, Hide app names, Copy and Share, in a drawer and a
+// Area: info | K31 · Share logs and connections: the preview of what leaves, Hide app names, Copy and Share, in a drawer and a
 // sheet; the same container shows what a TV sent (K38). Its rules: K31-record-share.rules.md.
 
 // ── K31: Share — a preview of what leaves, with app names or without ──

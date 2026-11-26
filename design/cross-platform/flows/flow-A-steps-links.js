@@ -1,4 +1,4 @@
-// A · Add Config, flow A's steps for links and details: a link from outside, a routing profile's link, a
+// Area: add | A · Add Config, flow A's steps for links and details: a link from outside, a routing profile's link, a
 // subscription's details on adding and from the provider's menu, a provider moving its subscription.
 // The strings are the page's documentation, in Russian.
 

@@ -1,4 +1,4 @@
-// K17 · Geo files: the Geo files row that expands in place and a geodat's states. Its rules:
+// Area: settings | K17 · Geo files: the Geo files row that expands in place and a geodat's states. Its rules:
 // K17-geo-files.rules.md.
 
 const GEO_FILES = {

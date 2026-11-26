@@ -1,4 +1,4 @@
-// K10–K12, K29 · The servers' samples several files share: the providers, a provider's servers, the favourites,
+// Area: servers | K10–K12, K29 · The servers' samples several files share: the providers, a provider's servers, the favourites,
 // the servers Auto leaves out, the advanced table's groups, and the user's own servers to share.
 
 const PROVIDERS = [

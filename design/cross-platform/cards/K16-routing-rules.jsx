@@ -1,4 +1,4 @@
-// K16 · Routing, the rules: the table and its rows, a rule's types and its drawer, the toolbar, the text view,
+// Area: settings | K16 · Routing, the rules: the table and its rows, a rule's types and its drawer, the toolbar, the text view,
 // the Rules section of a group.
 
 // ── The rules table ──

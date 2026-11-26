@@ -1,4 +1,4 @@
-// K15 · Connection: HWID, IPv6 and UDP, the desktop's rows, the phone's CONNECTION group with the kill switch,
+// Area: settings | K15 · Connection: HWID, IPv6 and UDP, the desktop's rows, the phone's CONNECTION group with the kill switch,
 // the Connection tab. The TLS fingerprint and the ping address, the updates' route and the connection mode are
 // in the K15-connection-*.jsx beside it. Its rules: K15-connection.rules.md.
 

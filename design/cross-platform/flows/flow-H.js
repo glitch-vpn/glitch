@@ -1,4 +1,4 @@
-// Cross-platform app — flow H, the Wi-Fi hotspot («Точка доступа Wi-Fi», B-0486, Windows only): the step rules, the
+// Area: notify | Cross-platform app — flow H, the Wi-Fi hotspot («Точка доступа Wi-Fi», B-0486, Windows only): the step rules, the
 // frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows; the
 // strings are the page's documentation, in Russian.
 

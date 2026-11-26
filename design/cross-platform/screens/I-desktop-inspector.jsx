@@ -1,4 +1,4 @@
-// IP8–IP13 · Connection info on the advanced desktop, the Routing Inspector's recording (B-0577): before the first
+// Area: info | IP8–IP13 · Connection info on the advanced desktop, the Routing Inspector's recording (B-0577): before the first
 // recording, a recording that has just started, the stopped buffer, the window brought back while a recording still
 // runs, and the toolbar in Russian, its longest locale, over an open record's details — running and stopped. The
 // Info page is I-desktop-info.jsx's, its toolbar and its table K22–K24's.

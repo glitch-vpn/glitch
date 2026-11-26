@@ -1,4 +1,4 @@
-// K37 · The Wi-Fi hotspot (B-0486, Windows only), what its screen is built from: the screen's words, the hotspot's
+// Area: notify | K37 · The Wi-Fi hotspot (B-0486, Windows only), what its screen is built from: the screen's words, the hotspot's
 // states and why it did not start, the bands, the Share Wi-Fi code's text; the state's row and its one action,
 // the network's facts row, the block switch, the network's and Share Wi-Fi's panels, the devices, the page.
 // The strings are drafts until the copywriter.

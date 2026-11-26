@@ -1,4 +1,4 @@
-// K21 · The phone's Routing screen: the link rows, the CONNECTION page, and Advanced routing with its groups,
+// Area: settings | K21 · The phone's Routing screen: the link rows, the CONNECTION page, and Advanced routing with its groups,
 // rule rows, bar and form. Its rules: K21-phone-routing.rules.md.
 
 // Settings main opens Routing as its own screen, and the Info screen opens Logs and the Routing Inspector

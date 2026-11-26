@@ -1,4 +1,4 @@
-// K32–K36 · Android TV's stage: the 960 × 540 canvas, its grid at TV_SCALE, the focus ring and the density every
+// Area: tv | K32–K36 · Android TV's stage: the 960 × 540 canvas, its grid at TV_SCALE, the focus ring and the density every
 // TV part reads. A TV stage is the desktop scope of the tokens (a remote has no pointer and the desktop's rows are
 // 48, not 56) at TV_SCALE, so every row, button and glyph of the other cards stands on it as it does there, larger.
 

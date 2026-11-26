@@ -1,4 +1,4 @@
-// K2 · Rail: the 56 rail in advanced and simple with the Wi-Fi hotspot's item, the quick theme toggler, and the
+// Area: shell | K2 · Rail: the 56 rail in advanced and simple with the Wi-Fi hotspot's item, the quick theme toggler, and the
 // phone's bottom navigation. Its rules: K2-rail.rules.md.
 
 // ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ──

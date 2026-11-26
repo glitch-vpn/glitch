@@ -1,4 +1,4 @@
-// K30 · The notification centre: a provider's announcement as an F8 inbox card, the centre in its container (the
+// Area: notify | K30 · The notification centre: a provider's announcement as an F8 inbox card, the centre in its container (the
 // viewport-bounded F12 right drawer on every shell), the empty centre, and the providers' switches in Settings.
 // The header's bell that opens it is K1's. Its rules: K30-notifications.rules.md.
 

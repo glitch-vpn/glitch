@@ -1,4 +1,4 @@
-// K11 · Server choice: a server's row and its actions, the subscription summary, the count head of My own servers
+// Area: servers | K11 · Server choice: a server's row and its actions, the subscription summary, the count head of My own servers
 // and Favourites, the list. Its rules: K11-server-choice.rules.md.
 
 // K11 — a server's actions in Home's choice (B-0471, B-0472): the favourite, an F1 icon-btn · toggle (`star_outline`

@@ -1,4 +1,4 @@
-// K22–K25, K31 · What Info's cards share: the type and the measures of the Info page, its tabs, the toolbar strip
+// Area: info | K22–K25, K31 · What Info's cards share: the type and the measures of the Info page, its tabs, the toolbar strip
 // and its stream actions, a table's head and body, the phone's list and row, and the cards' stages. The buttons,
 // the search, the segmented control, the tab strip and the setting card are the replicas and K cards they are
 // named after; nothing here knows its window.

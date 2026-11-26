@@ -1,4 +1,4 @@
-// K18 · Split tunneling: the rule type, an app's row, on Windows the running processes and a typed name, the
+// Area: settings | K18 · Split tunneling: the rule type, an app's row, on Windows the running processes and a typed name, the
 // picker's body in the drawer and the sheet. Its rules: K18-split-tunneling.rules.md.
 
 // «Rule type»: which list the picked apps join, direct or proxy (never reject — VpnService cannot).

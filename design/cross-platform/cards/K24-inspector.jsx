@@ -1,4 +1,4 @@
-// K24 · Routing Inspector: a connection's outcome, its colour and the outcome tabs, the toolbar, the table and its
+// Area: info | K24 · Routing Inspector: a connection's outcome, its colour and the outcome tabs, the toolbar, the table and its
 // row, the phone's list. Its rules: K24-inspector.rules.md; the recording is K24-inspector-recording.jsx.
 
 // ── K24: the Routing Inspector ──

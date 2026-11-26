@@ -1,4 +1,4 @@
-// K26–K28 · Diagnostics' samples: the default check addresses, and a provider's servers in a run with their results.
+// Area: link | K26–K28 · Diagnostics' samples: the default check addresses, and a provider's servers in a run with their results.
 
 // The default check addresses: the no-content pages of Google, Cloudflare, Microsoft and Apple, and the
 // exit's IPv4 and IPv6 echo — the core's own echo hosts.

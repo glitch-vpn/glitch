@@ -1,4 +1,4 @@
-// TV76–TV80 · Android TV, the Routing Inspector's recording (B-0577): before the first recording, a recording that
+// Area: tv | TV76–TV80 · Android TV, the Routing Inspector's recording (B-0577): before the first recording, a recording that
 // has just started, the stopped buffer, the screen found again after another app while the recording runs, and
 // Info's row while it runs. The screen is TV36's (K35): the band with «Info» and Send, the outcome tabs, K24's rows
 // of an Xray-Core session; the recording's pieces are K24's.

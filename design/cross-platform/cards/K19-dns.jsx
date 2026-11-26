@@ -1,4 +1,4 @@
-// K19 · DNS: a routing group's DNS section (the servers through and bypassing the VPN, Domain Strategy, the
+// Area: settings | K19 · DNS: a routing group's DNS section (the servers through and bypassing the VPN, Domain Strategy, the
 // default group's own records), and Standard's DNS server section, a section of Standard's Routing. Its rules:
 // K19-dns.rules.md.
 

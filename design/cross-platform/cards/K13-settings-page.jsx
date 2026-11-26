@@ -1,4 +1,4 @@
-// K13 · The settings page: the desktop tab strip, the setting rows and the stand-alone setting card of the
+// Area: settings | K13 · The settings page: the desktop tab strip, the setting rows and the stand-alone setting card of the
 // desktop tabs, and the section overline of the phone's page. The frames (screens/N-*-settings.jsx) compose
 // these; nothing here knows its window. Its rules: K13-settings-page.rules.md.
 

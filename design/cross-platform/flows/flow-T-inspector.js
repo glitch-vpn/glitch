@@ -1,4 +1,4 @@
-// TV76–TV80 · Android TV, the Routing Inspector's recording: flow T's row of frames and their labels, drawn by
+// Area: tv | TV76–TV80 · Android TV, the Routing Inspector's recording: flow T's row of frames and their labels, drawn by
 // screens/T-tv-inspector.jsx.
 // The strings are the page's documentation, in Russian.
 

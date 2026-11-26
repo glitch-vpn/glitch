@@ -1,4 +1,4 @@
-// K26 · Diagnostics, step 1: the provider as K10's choice rows, the check addresses — a section with no card, an
+// Area: link | K26 · Diagnostics, step 1: the provider as K10's choice rows, the check addresses — a section with no card, an
 // overline with a disclosure over F2 config fields that wrap — and Run. Its rules: K26-diagnostics-provider.rules.md.
 
 // ── K26: step 1, the provider and the check addresses ──

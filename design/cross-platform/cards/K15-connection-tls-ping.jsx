@@ -1,4 +1,4 @@
-// K15 · Connection, the TLS fingerprint and the ping address: their rows on the desktop and the phone, their
+// Area: settings | K15 · Connection, the TLS fingerprint and the ping address: their rows on the desktop and the phone, their
 // choices, sheet and drawer.
 
 // ── K15: TLS fingerprint ──

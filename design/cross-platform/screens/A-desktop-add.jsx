@@ -1,4 +1,4 @@
-// AS0–AS7, AS13, AS16, AP0–AP3, AP5, AP6, AP11 · Adding a config on the desktop, simple and advanced: the empty home,
+// Area: add | AS0–AS7, AS13, AS16, AP0–AP3, AP5, AP6, AP11 · Adding a config on the desktop, simple and advanced: the empty home,
 // then the stepper's steps (K7) in the F12 drawer over the body, with no QR. AS7 is step 2.2 being closed: the F13
 // exit dialog over the container. AS13 and AP11 are step 3.1, the first fetch failed; AS16 is step 3.1 being closed.
 // The titles and the exit's work are system/add-shared.jsx's.

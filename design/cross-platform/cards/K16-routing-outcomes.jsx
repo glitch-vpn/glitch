@@ -1,4 +1,4 @@
-// K16 · Routing, the outcomes: the outbounds and their selector and chip, a rule's named outcome — a server, a
+// Area: settings | K16 · Routing, the outcomes: the outbounds and their selector and chip, a rule's named outcome — a server, a
 // provider's group, a chain — and the picker it opens, Catch All, the disclosure row, the Split tunneling link.
 
 // Each outbound's colours (rule-out, 1:2233): its accent fills the selected segment, its accent-bg tints

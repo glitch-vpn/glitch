@@ -1,4 +1,4 @@
-// S · Server selection («Выбор сервера»): flow S's head, the frame labels and the rows of frames the page draws
+// Area: servers | S · Server selection («Выбор сервера»): flow S's head, the frame labels and the rows of frames the page draws
 // for it. Its steps are in flow-S-steps-choice.js and flow-S-steps-favourites.js, which load after this file and
 // add to `steps`. The page's renderVals() reads it from XP.flows; the strings are the page's documentation, in Russian.
 

@@ -1,4 +1,4 @@
-// N-1…N-12 · Settings, flow N's steps 1–12: the desktop's tabs — General, Connection, Routing's Standard with
+// Area: settings | N-1…N-12 · Settings, flow N's steps 1–12: the desktop's tabs — General, Connection, Routing's Standard with
 // Add rule and its DNS server, About — and Routing's provider group, text view, split tunnelling and a group's DNS.
 // The strings are the page's documentation, in Russian.
 

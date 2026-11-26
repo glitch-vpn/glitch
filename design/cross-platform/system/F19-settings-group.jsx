@@ -1,4 +1,4 @@
-// F19 · The settings group: the block, a row, the value row and the facts row — the replica of the UI-kit's F19.
+// Area: shared | F19 · The settings group: the block, a row, the value row and the facts row — the replica of the UI-kit's F19.
 
 // ── F19 ──
 

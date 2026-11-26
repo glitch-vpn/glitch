@@ -1,4 +1,4 @@
-// AM24–AM34 · Send to TV on the phone (K38, B-0473), a step of the add-config sheet: the address and the code, the
+// Area: link | AM24–AM34 · Send to TV on the phone (K38, B-0473), a step of the add-config sheet: the address and the code, the
 // camera turned down, the configs to send, a TV with no name, sent; and a TV's QR read in the one «Scan QR code»
 // sheet (F20) — connecting and its failures (AM33, AM27, AM28), the sheet itself with flow A's scanner (AM8). The
 // TV's end is TV18–TV22 (K34).

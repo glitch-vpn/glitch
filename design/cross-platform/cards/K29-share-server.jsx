@@ -1,4 +1,4 @@
-// K29 · Share a server of the user's own: its QR code, the link or the config with Copy, the system Share. Its
+// Area: servers | K29 · Share a server of the user's own: its QR code, the link or the config with Copy, the system Share. Its
 // rules: K29-share-server.rules.md.
 
 // A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart.

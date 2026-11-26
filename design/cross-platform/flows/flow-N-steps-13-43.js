@@ -1,4 +1,4 @@
-// N-13…N-43 · Settings, flow N's steps 13–43: the phone's settings and Routing screens, Geo files, a group's menu,
+// Area: settings | N-13…N-43 · Settings, flow N's steps 13–43: the phone's settings and Routing screens, Geo files, a group's menu,
 // delete and New group, What applies, the http profile, Download updates on both, the phone's rules and Add rule.
 // The strings are the page's documentation, in Russian.
 

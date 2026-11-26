@@ -1,4 +1,4 @@
-// F20 · The QR scanner's camera view and the «Scan QR code» sheet, the phone's only — the replica of the UI-kit's F20.
+// Area: shared | F20 · The QR scanner's camera view and the «Scan QR code» sheet, the phone's only — the replica of the UI-kit's F20.
 
 // ── F20 camera view ──
 

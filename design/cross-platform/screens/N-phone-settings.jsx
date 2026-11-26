@@ -1,4 +1,4 @@
-// NM1–NM50 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM50 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences. The page and the pushed screen are
 // system/settings-pages.jsx.
 

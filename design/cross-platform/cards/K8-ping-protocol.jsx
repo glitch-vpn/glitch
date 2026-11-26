@@ -1,4 +1,4 @@
-// K8 · Ping and protocol: the protocol's colour by transport family, the protocol line, the mark of a server that
+// Area: servers | K8 · Ping and protocol: the protocol's colour by transport family, the protocol line, the mark of a server that
 // sends in the clear. Its rules: K8-ping-protocol.rules.md.
 
 // Colour by transport family: TLS-based blue, QUIC-based green, WireGuard-based yellow; shadowsocks and

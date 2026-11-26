@@ -485,7 +485,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/base.jsx`
 
 - `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 425 more (38 cards, 399 frames)
-- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16 and 351 more (26 cards, 337 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 423 more (36 cards, 399 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
@@ -606,7 +606,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K15-connection-tls-ping.jsx`
 
-- `tlsFingerprintsFor` :14 — used by no card or frame
+- `tlsFingerprintsFor` :14 — used by K15, AS8, AS14, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM20 and 18 more (1 cards, 29 frames)
 - `fingerprintOptions` :22 — used by K15, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28, NP29, NP15, NP16 and 4 more (1 cards, 15 frames)
 - `FingerprintDesktopRow` :30 — used by K15, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28, NP29, NP15, NP16 and 3 more (1 cards, 14 frames)
 - `FingerprintRow` :46 — The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet of the names, as Language does — the list is too long t… — used by K15, K21, K35, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28 and 29 more (3 cards, 38 frames)
@@ -1146,7 +1146,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/data/inspector-samples.js`
 
-- `recordedConnection` :4 — used by IP9, IP11, IM11, IM12, IM13, TV77, TV79
+- `recordedConnection` :4 — used by IP9, IP10, IP11, IM11, IM12, IM13, TV77, TV78, TV79
 
 ### `design/cross-platform/screens/A-desktop-add.jsx`
 
@@ -1348,7 +1348,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
-- `maskOf` :8 — used by no card or frame
+- `maskOf` :8 — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
 - `VisorFocusRing` :50 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
 - `Visor` :87 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
 - `ConnectBtn` :131 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
@@ -1432,7 +1432,7 @@ and run `apply.py`, never the card's file.
 - `serverMenu` :63 — used by K8, K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, AP16, SS4 and 35 more (5 cards, 42 frames)
 - `ServerMenu` :74 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 14 more (4 cards, 22 frames)
 - `autoAcross` :88 — used by K10, K11, K12, K15, K16, K21, K33, AS11, AP9, AP10, AP13, AP14 and 93 more (7 cards, 98 frames)
-- `rowLook` :100 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by no card or frame
+- `rowLook` :100 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)
 - `ChoiceListRow` :111 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (system/settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radiu… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 50 more (7 cards, 55 frames)
 - `TwoLines` :134 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)
 - `RowRename` :146 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)

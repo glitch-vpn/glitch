@@ -1,4 +1,4 @@
-// K15 · Connection, how the phone downloads updates: Download updates' row, the route's choices with the proxy
+// Area: settings | K15 · Connection, how the phone downloads updates: Download updates' row, the route's choices with the proxy
 // field and the server, its sheet and drawer.
 
 // ── K15: how the phone downloads updates ──

@@ -1,4 +1,4 @@
-// K15–K21 · The settings' samples several files share: the proxy's port and credentials, Standard's entries and
+// Area: settings | K15–K21 · The settings' samples several files share: the proxy's port and credentials, Standard's entries and
 // providers, the countries, the servers the preview opens for, the rules of the tables and the text view, the
 // apps and processes, a DNS server and records that do not read, the versions, the phone's rules. Plain data.
 

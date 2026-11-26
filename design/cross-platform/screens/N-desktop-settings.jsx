@@ -1,4 +1,4 @@
-// NS1–NS15, NP1–NP36 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS15, NP1–NP36 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
 // licences. The window and page are system/settings-pages.jsx.
 

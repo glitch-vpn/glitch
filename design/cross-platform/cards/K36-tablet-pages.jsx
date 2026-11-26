@@ -1,4 +1,4 @@
-// K36 · The app on an Android tablet, its pages: Home from the TV's parts at `touch` density (TvDensity) with the
+// Area: tablet | K36 · The app on an Android tablet, its pages: Home from the TV's parts at `touch` density (TvDensity) with the
 // head and the provider's menu, a page and its lead and scroll, Settings and Info as a list and its detail, the
 // Logs' toolbar, and the portrait home in the phone's shell.
 

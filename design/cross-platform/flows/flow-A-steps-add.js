@@ -1,4 +1,4 @@
-// A · Add Config, flow A's steps from the empty home through the stepper to closing without adding, and
+// Area: add | A · Add Config, flow A's steps from the empty home through the stepper to closing without adding, and
 // the «Scan QR code» sheet with what a read leads to.
 // The strings are the page's documentation, in Russian.
 

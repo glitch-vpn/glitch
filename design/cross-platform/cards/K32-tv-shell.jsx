@@ -1,4 +1,4 @@
-// K32 · Android TV, the shell and the focus language: the lead column's head, a page and a screen with their band
+// Area: tv | K32 · Android TV, the shell and the focus language: the lead column's head, a page and a screen with their band
 // and the way up, the long name's marquee, and the card's specimens. Its rules: K32-tv-shell.rules.md.
 
 // ── K32: the shell ──

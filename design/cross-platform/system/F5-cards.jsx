@@ -1,4 +1,4 @@
-// F5 · Cards, list rows, navigation, messages: the bottom navigation pill, the ping (K8), select-server-btn, the
+// Area: shared | F5 · Cards, list rows, navigation, messages: the bottom navigation pill, the ping (K8), select-server-btn, the
 // warning in the content and the phone card's label and value row — replicas of the UI-kit's F5.
 
 // ── F5 ──

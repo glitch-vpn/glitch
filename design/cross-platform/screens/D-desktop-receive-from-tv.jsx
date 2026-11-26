@@ -1,4 +1,4 @@
-// DS6–DS8, DP4 · Receive from TV on the desktop (K38, B-0473): Settings › About opens it in the F12 drawer over the
+// Area: link | DS6–DS8, DP4 · Receive from TV on the desktop (K38, B-0473): Settings › About opens it in the F12 drawer over the
 // About tab — the address and the code, then what came: a diagnostics report, connections, logs. The TV's end is
 // TV29, TV30, TV33 (K34).
 

@@ -1,4 +1,4 @@
-// SM24–SM26 · Send to TV from a config's options on the phone (K38, B-0559), in flow S. «Send to TV» in a
+// Area: servers | SM24–SM26 · Send to TV from a config's options on the phone (K38, B-0559), in flow S. «Send to TV» in a
 // subscription's options (AM13) or a server's of the user's own (SM23) opens Send to TV a step deeper in the same
 // sheet, with ← back to the list it was opened from, as Share does (SM5). The config stands at the top, chosen: the
 // form, then «To <TV>» with Send enabled, then sent as AM26. The device link's other frames are in

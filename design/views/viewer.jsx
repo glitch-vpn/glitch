@@ -1,6 +1,5 @@
 // Views · the design's start view and one view per area, and the page that chooses between them by address (#TV19).
-// Run by design/index.html after views/model.js and views/menu.jsx; the areas and what each view loads are
-// views/areas.js.
+// Run by design/index.html after views/model.js and views/menu.jsx.
 //
 // One page, one view at a time, chosen by location.hash: empty is the start view, an area's id (#tv) its view, and
 // a card's, frame's or section's id (#K34, #TV19, #tv-row-2) the view that holds it, scrolled to it. A hash that
@@ -371,17 +370,18 @@ async function boot() {
   // The address decides where a view opens; a reload must not put back the scroll it had before.
   history.scrollRestoration = 'manual';
   try {
-    const page = readPage(await fetchText(PAGE_URL));
+    const [pageText, areasText, indexText] = await Promise.all([
+      fetchText(PAGE_URL), fetchText('views/areas.js'), fetchText('views/index.json'),
+    ]);
+    const page = readPage(pageText);
+    const index = JSON.parse(indexText);
     document.getElementById('tokens').textContent = page.css;
-    runFile('views/areas.js', await fetchText('views/areas.js'));
-    const inOrder = (paths) => page.order.filter((path) => paths.includes(path));
-    // The flows come first: the address decides the area, and the area which files run next.
-    const flowsFirst = inOrder(window.DESIGN_VIEW_BASE).filter((path) => path === 'base.jsx' || path.startsWith('flows/'));
-    await runFiles(flowsFirst);
-    const model = buildModel(page.labels);
+    runFile('views/areas.js', areasText);
+    await runFiles(index.foundation);
+    const areaCards = Object.fromEntries(Object.entries(index.areas).map(([id, area]) => [id, area.cards]));
+    const model = buildModel(page.labels, areaCards);
     const route = routeOf(location.hash, model);
-    const wanted = [...window.DESIGN_VIEW_BASE, ...(route.area ? route.area.view.files : [])];
-    await runFiles(inOrder(wanted).filter((path) => !flowsFirst.includes(path)));
+    await runFiles(index.areas[route.area?.id]?.files || index.menu);
     if (route.area) await readCardStatuses(model, route.area.cards);
     await Promise.all(['400 16px Tektur', '500 16px Tektur', '400 16px "Fira Sans"', '500 16px "Fira Sans"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '16px "Glitch Icons"'].map((font) => document.fonts.load(font)));
     const query = new URLSearchParams(location.search);

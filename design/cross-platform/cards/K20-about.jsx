@@ -1,4 +1,4 @@
-// K20 · About: the versions with copying, the Support row that opens diagnostics, Receive from TV, the
+// Area: settings | K20 · About: the versions with copying, the Support row that opens diagnostics, Receive from TV, the
 // open-source licences in their drawer and sheet. Its rules: K20-about.rules.md.
 
 // One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s

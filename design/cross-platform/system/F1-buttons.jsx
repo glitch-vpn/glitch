@@ -1,4 +1,4 @@
-// F1 · Buttons: the loader, primary, secondary, danger, the icon buttons and their toggle, the link — replicas of
+// Area: shared | F1 · Buttons: the loader, primary, secondary, danger, the icon buttons and their toggle, the link — replicas of
 // the UI-kit's F1 the app's frames use. Structure, sizes and type are the kit's, every colour its token.
 
 const ring = (color) => `inset 0 0 0 1px ${color}`;

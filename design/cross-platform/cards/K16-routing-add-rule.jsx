@@ -1,4 +1,4 @@
-// K16 · Routing, the «Add rule» wizard: its steps (type, text, country, app), its footer, the drawer on the
+// Area: settings | K16 · Routing, the «Add rule» wizard: its steps (type, text, country, app), its footer, the drawer on the
 // desktop and the sheet on the phone, and the toasts after an edit.
 
 // ── The «Add rule» wizard: the F12 drawer on desktop, the F6 sheet on the phone ──

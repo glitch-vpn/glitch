@@ -1,4 +1,4 @@
-// K32–K36 · Android TV sample data: the providers on the shelf, their countries and servers, the user's own
+// Area: tv | K32–K36 · Android TV sample data: the providers on the shelf, their countries and servers, the user's own
 // servers, a subscription, the device link's address and code, the apps. Made up; no key here is real.
 
 // The providers on Home's shelf (K33): Auto, Favourites, then the providers by last use.

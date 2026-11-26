@@ -1,4 +1,4 @@
-// K16 · Routing, Standard: the routing mode, the list sections and their entry rows, the ads preset, the
+// Area: settings | K16 · Routing, Standard: the routing mode, the list sections and their entry rows, the ads preset, the
 // providers' rules, Priority, the toolbar and the whole Standard column.
 
 // ── Routing · Standard ──

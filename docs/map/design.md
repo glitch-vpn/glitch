@@ -118,7 +118,7 @@ their way from there (the person, 2026-11-25).
   and its specimens (`K33-tv-home.jsx`) beside the shelf, the servers and the open provider (`K33-tv-home-shelf.jsx`,
   `-servers.jsx`, `-provider.jsx`).
 - **Navigation.** `design/cross-platform/README.md` names what lives where, how the page is assembled and how files
-  are named. Every file opens with a line naming its ids and its title. The generated index points at the files.
+  are named. Each script's first line names its area, ids and title. The generated index points at the files.
 - **Cutting changes nothing on screen.** Every frame and card a cut file draws is rendered before and after, in
   dark and a light theme, and the two match pixel for pixel; `probe_page.py` stays clean; the index is
   regenerated in the same commit.
@@ -140,11 +140,12 @@ one view per area, a start view listing the areas, and in every view a side menu
   since moving to another area reloads the page. Rejected: a file per area, whose links would have to know the file
   and whose token block and loader would be copied into each.
 - **Nothing written twice.** The views read the token block and the K-cards' labels from `Cross-platform app.dc.html`
-  and the flows from `flows/`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does;
-  what each area holds and which files its view runs is `design/views/areas.js`. How the views work and how the next
+  and the flows from `flows/`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does.
+  `design/views/areas.js` describes each area and picks its flow rows. The index generator discovers each area's cards
+  and script dependencies in `design/cross-platform/` and writes `design/views/index.json`. How the next
   area gets one: `design/cross-platform/README.md`, *Looking at it*.
-- **The full page stays** now that every area, the K-cards included, has its view: the views read its token block,
-  labels and load order, the tools render from it, and the start view links it. It scrolls to the id in its address
+- **The full page** supplies the token block and labels. The generator uses its script order to break ties between
+  independent files. The tools render from it, and the start view links it. It scrolls to the id in its address
   once it has drawn it.
 - **The menu speaks the design's language**: the kit's replicas (F2 search, F18 item height, list row fills, F1, K14
   swatches and segmented control, the settings' chip for the status) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: keeping

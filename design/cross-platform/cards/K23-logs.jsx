@@ -1,4 +1,4 @@
-// K23 · Logs: the level, the toolbar, the table and its row, the phone's two-line row. Its rules: K23-logs.rules.md.
+// Area: info | K23 · Logs: the level, the toolbar, the table and its row, the phone's two-line row. Its rules: K23-logs.rules.md.
 
 // ── K23: logs ──
 

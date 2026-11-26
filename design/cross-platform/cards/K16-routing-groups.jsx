@@ -1,4 +1,4 @@
-// K16 · Routing, Advanced's groups: the ordered groups and the settings that belong to none, a group's header,
+// Area: settings | K16 · Routing, Advanced's groups: the ordered groups and the settings that belong to none, a group's header,
 // menu and profile state, Applies to, Delete and New group.
 
 // ── Routing · Advanced ──

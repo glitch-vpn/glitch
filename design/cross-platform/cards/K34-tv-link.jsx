@@ -1,4 +1,4 @@
-// K34 · Android TV, the device link and adding a config without a keyboard: the link's code and its states, the
+// Area: tv | K34 · Android TV, the device link and adding a config without a keyboard: the link's code and its states, the
 // ways to add, the typing overlay, and the card's specimens. Its rules: K34-tv-link.rules.md and
 // K34-tv-link-typing.rules.md.
 

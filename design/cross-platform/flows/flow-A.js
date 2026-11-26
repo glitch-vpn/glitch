@@ -1,4 +1,4 @@
-// A · Add Config («Добавление конфига»): flow A's head, the frame labels and the rows of frames the page draws for
+// Area: add | A · Add Config («Добавление конфига»): flow A's head, the frame labels and the rows of frames the page draws for
 // it. Its steps are in flow-A-steps-add.js, -links.js and -tv.js, which load after this file and add to `steps`.
 // The page's renderVals() reads it from XP.flows; the strings are the page's documentation, in Russian.
 

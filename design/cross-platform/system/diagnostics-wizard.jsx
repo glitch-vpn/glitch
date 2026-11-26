@@ -1,4 +1,4 @@
-// K26–K28 · The wizard «Diagnostics» that Settings › About › Support opens, in its container — the F12 drawer on the
+// Area: link | K26–K28 · The wizard «Diagnostics» that Settings › About › Support opens, in its container — the F12 drawer on the
 // desktop, the F6 sheet without × on the phone — and what its three steps share: the type, the measures, the
 // full-width primary, the discard dialog and the cards' stages. The steps are K26–K28; the drawer, the sheet, the
 // buttons, the fields, the loader and the ping are the UI-kit's replicas (system/F*.jsx), the step indicator is Add rule's (K16).

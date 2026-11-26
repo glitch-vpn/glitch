@@ -1,4 +1,4 @@
-// K16 · Routing, what applies to a server: the read-only preview of the rules a connection ends up with, in its
+// Area: settings | K16 · Routing, what applies to a server: the read-only preview of the rules a connection ends up with, in its
 // drawer or sheet.
 
 // ── What applies to a server: a read-only preview ──

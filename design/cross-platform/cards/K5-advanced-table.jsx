@@ -1,4 +1,4 @@
-// K5 · Advanced: the servers table's measures and columns, its toolbar, its head with the column handles, and the
+// Area: shell | K5 · Advanced: the servers table's measures and columns, its toolbar, its head with the column handles, and the
 // connection details. Its rules: K5-advanced-table.rules.md.
 
 // ── Advanced: servers-table head and details ──

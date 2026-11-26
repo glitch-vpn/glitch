@@ -1,4 +1,4 @@
-// AS8–AS12, AS14, AS15, AS17–AS20, AP7–AP15 · Flow A on the desktop around the stepper (K7), in the F12 drawer: a
+// Area: add | AS8–AS12, AS14, AS15, AS17–AS20, AP7–AP15 · Flow A on the desktop around the stepper (K7), in the F12 drawer: a
 // glitchvpn:// link opened from outside, a routing link that adds a rule group of the user's own, a subscription's
 // details after step 4 and behind Details in the provider's menu, and a provider moving a subscription to another
 // address. What these frames share with the phone's is system/add-shared.jsx.

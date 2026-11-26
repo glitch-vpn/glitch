@@ -1,4 +1,4 @@
-// K16 · Routing: the card's specimens, drawn with the parts in the K16-routing-*.jsx beside it — the outcomes,
+// Area: settings | K16 · Routing: the card's specimens, drawn with the parts in the K16-routing-*.jsx beside it — the outcomes,
 // Standard, the Add rule wizard, Advanced's groups, the preview of what applies, the rules table and its text
 // view. Its rules: K16-routing.rules.md.
 

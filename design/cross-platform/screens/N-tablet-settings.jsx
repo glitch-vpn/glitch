@@ -1,4 +1,4 @@
-// TB18, TB19 · Settings on an Android tablet, flow N's tablet row: the proxy's panel from Connection and the
+// Area: tablet | TB18, TB19 · Settings on an Android tablet, flow N's tablet row: the proxy's panel from Connection and the
 // open-source licences from About, each in the right drawer at touch density over the 640 column (K36).
 
 // TB19 Settings › Connection in Proxy (K15, B-0030): the phone's CONNECTION — the mode's block with the Proxy row,

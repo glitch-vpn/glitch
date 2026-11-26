@@ -1,4 +1,4 @@
-// T · Android TV («Android TV»): flow T's head and steps. Its rows of frames, with their labels, are in
+// Area: tv | T · Android TV («Android TV»): flow T's head and steps. Its rows of frames, with their labels, are in
 // flow-T-home.js, -servers.js, -link.js, -settings.js and -inspector.js, which load after this file and add to
 // `rows`; every frame's label ends with its D-pad order. The page's renderVals() reads it from XP.flows;
 // the strings are the page's documentation, in Russian.

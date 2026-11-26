@@ -1,4 +1,4 @@
-// K13–K21 · What the settings cards share: the text styles of a setting row, the lead icon and the chevron, a list
+// Area: settings | K13–K21 · What the settings cards share: the text styles of a setting row, the lead icon and the chevron, a list
 // of field rows, the columns and stages the cards are drawn in, the routing rule helpers the desktop tabs and the
 // phone's screens both read, and the small pieces of their lists and panels — a section, a chip, a choice row
 // and list, a country's mark. Each card's own pieces are in its file under cards/.

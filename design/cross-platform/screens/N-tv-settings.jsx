@@ -1,4 +1,4 @@
-// TV40–TV43 · Android TV, flow N's TV row: Settings › Connection in Proxy with the Proxy row, the proxy's panel as a
+// Area: tv | TV40–TV43 · Android TV, flow N's TV row: Settings › Connection in Proxy with the Proxy row, the proxy's panel as a
 // screen under Settings, and the open-source licences and a licence's text under About (K35, K15, K20). Every screen's
 // band names the page Back returns to (K32).
 

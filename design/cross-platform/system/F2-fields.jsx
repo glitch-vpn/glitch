@@ -1,4 +1,4 @@
-// F2 · Fields: app input, config, search and rename, their rings, samples and messages, and how a value wraps —
+// Area: shared | F2 · Fields: app input, config, search and rename, their rings, samples and messages, and how a value wraps —
 // replicas of the UI-kit's F2 the app's frames use. The config editor's lines are F2-config-editor.jsx.
 
 // ── F2 ──

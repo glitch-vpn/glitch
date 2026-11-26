@@ -1,4 +1,4 @@
-// K15 · Connection, the connection mode (VPN, Proxy, System proxy): its row and block, the Proxy row and its
+// Area: settings | K15 · Connection, the connection mode (VPN, Proxy, System proxy): its row and block, the Proxy row and its
 // panel in a sheet or a drawer, the Wi-Fi hotspot's switch, turning auth off.
 
 // ── K15: the connection mode ──

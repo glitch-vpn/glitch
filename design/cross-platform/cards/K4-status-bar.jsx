@@ -1,4 +1,4 @@
-// K4 · bottom-status-bar: the traffic bar, the desktop status row and its details, the subscriptions' status bar,
+// Area: shell | K4 · bottom-status-bar: the traffic bar, the desktop status row and its details, the subscriptions' status bar,
 // the advanced footer, the connection mode's chip and line. Its rules: K4-status-bar.rules.md.
 
 // ── bottom-status-bar (11:6747) ──

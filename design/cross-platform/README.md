@@ -19,25 +19,24 @@ what it holds and its cards and frames by id, and opens one area at a time as a 
   it with the focus ring round it. An id that belongs to another area reloads the page into that area's view.
 - **Every area has a view**, the K-cards' too (`#cards`, all of K1–K38 on one page). An area listed without one would
   send the reader to this full page at the same id (`Cross-platform app.dc.html#NS1`), which scrolls to it once it
-  has drawn it. The full page stays: the views read its token block, its K-cards' labels and its load order, the
+  has drawn it. The full page stays: the views read its token block and its K-cards' labels, the
   render and index tools draw from it, and the start view links it for the whole canvas at once.
 - **In a view**: the side menu lists its cards, its flow's steps and its rows of frames, and marks the one being
   read; the search (`/` or Ctrl+K) takes an id or a few words of a title — `TV19`, `K34`, «Send to TV» — over every
   area, and Enter opens the first result; the theme switch sets all four themes, the scale switch draws frames at 50,
   75 or 100 %. Every section has a heading and a line on what it holds; every frame its id and title under it.
-- **What a view loads**: `design/views/areas.js` names each area's cards and its flows' rows, and for an area with a
-  view the files it runs (`view.files`), which are what its cards and frames draw with — for the TV most of the kit,
-  since its frames are built from the other cards' components, but none of the other areas' frames. The views run them
-  in the order of this page's `from` lists, draw a frame only when it nears the screen, and read the token block and
-  the K-cards' labels from this page, so nothing is written twice.
+- **What a view loads.** `design/views/areas.js` names the areas and picks their flow rows. The index generator scans
+  the scripts under `cross-platform/`, reads each card's area from its file's first line, and follows the components
+  its cards and frames use. It writes those lists to `design/views/index.json`. Each view loads its list and draws a
+  frame when it nears the screen.
 - **The view's files**: `views/model.js` (the areas read with the flows, the addresses, the search, the loading),
   `views/menu.jsx` (the side menu, built from the kit's replicas: the F2 search, F18 item heights, the list row's fills,
   F1 secondary, the K14 swatches and segmented control, and the status's chips) and `views/viewer.jsx` (the start
   view, an area's view, the page). They never draw a card or a frame themselves: those come from `XpSpec` and `XpScreen`, as on this page.
 
-A new area gets its view in the same change: add `view` to its entry in `views/areas.js` — `cardsLine`, `stepsLine` and `files`, the
-files its cards and frames read in this page's order — then open it, scroll through every frame and check that none
-shows a render error (`[data-render-error]`) or «ещё не собран», and compare a sample with `tool/design/shot.ps1`.
+A new area gets its view in the same change. Add its description and row selectors to `views/areas.js`, declare
+its id in the files' first lines, then run `python -I tool/design/design_index.py`. Open the view, check each
+frame for render errors (`[data-render-error]`) or «ещё не собран», and compare a sample with `tool/design/shot.ps1`.
 
 ## How the page is assembled
 
@@ -84,8 +83,9 @@ One file stays at the folder's root: `base.jsx`, the registry and the card helpe
   the kit's containers, which share a heading and a fade, are one file (`system/F6-F12-F13-containers.jsx`).
 - A shared piece: `system/<platform>-<thing>.jsx`, sample data `data/<platform>-<thing>.js` — `system/tv-stage.jsx`,
   `data/tv-samples.js`.
-- Every file opens with a line naming its ids and its title:
-  `// K34 · Android TV, the device link and adding a config without a keyboard: …`.
+- Every script opens with its area id, the ids it holds and its title.
+  `// Area: tv | K34 · Android TV, the device link and adding a config without a keyboard: …`.
+  Use `shared` for foundations and kit replicas that have no area of their own.
 
 A file over about 600 lines or 30 KB is cut further on the same principle. The whole rule is in
 `docs/map/design.md`, *How the design files are cut*.

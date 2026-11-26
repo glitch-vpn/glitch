@@ -1,4 +1,4 @@
-// K38 · The device link's samples: the TV at the other end, named or not, and the form before anything is typed.
+// Area: link | K38 · The device link's samples: the TV at the other end, named or not, and the form before anything is typed.
 
 // The TV of the samples: the address and the code are K34's TV_LINK, the name is the one the TV gives itself.
 const LINKED_TV = { name: 'Mi TV Stick', host: '192.168.1.24', address: '192.168.1.24:41873', code: 'K7Q-M2X' };

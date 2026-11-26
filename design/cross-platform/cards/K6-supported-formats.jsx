@@ -1,4 +1,4 @@
-// K6 · Supported formats: the toggle's line and what stands at its right end, the formats by group, the link to the
+// Area: add | K6 · Supported formats: the toggle's line and what stands at its right end, the formats by group, the link to the
 // docs. App-unique and redesigned (Max: «reinvent it»). Its rules: K6-supported-formats.rules.md.
 
 const DOCS_HOST = 'glitch-vpn.github.io/docs';

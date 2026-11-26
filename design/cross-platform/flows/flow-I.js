@@ -1,4 +1,4 @@
-// Cross-platform app — flow I, Connection info («Сведения о подключении»): the step rules, the frame labels
+// Area: info | Cross-platform app — flow I, Connection info («Сведения о подключении»): the step rules, the frame labels
 // and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows; the strings
 // are the page's documentation, in Russian.
 

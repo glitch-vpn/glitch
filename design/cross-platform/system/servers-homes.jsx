@@ -1,4 +1,4 @@
-// S · The homes with a selected server, which the frames of every flow stand on: desktop simple with the mascot
+// Area: servers | S · The homes with a selected server, which the frames of every flow stand on: desktop simple with the mascot
 // (F4), the status under it (K9) and the select-server-btn (F5); advanced with the servers table (K5 + K12); the
 // phone's with its select column; and the height of the phone's sheet.
 

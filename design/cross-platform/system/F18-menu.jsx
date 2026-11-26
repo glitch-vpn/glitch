@@ -1,4 +1,4 @@
-// F18 · The ⋮ menu: its items, panel and placement — the replica of the UI-kit's F18.
+// Area: shared | F18 · The ⋮ menu: its items, panel and placement — the replica of the UI-kit's F18.
 
 // ── F18 ──
 

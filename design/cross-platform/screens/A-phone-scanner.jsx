@@ -1,4 +1,4 @@
-// AM8, AM9, AM19, AM32 · The «Scan QR code» sheet, phone only (B-0024, B-0473): the camera reading, a code that is
+// Area: add | AM8, AM9, AM19, AM32 · The «Scan QR code» sheet, phone only (B-0024, B-0473): the camera reading, a code that is
 // not Glitch's, the camera denied or unavailable. A TV's code read here is in screens/A-phone-send-to-tv.jsx.
 
 // The one scanner (F20's QrScanSheet), opened by the home's top-bar QR: a config or a subscription goes on to Add

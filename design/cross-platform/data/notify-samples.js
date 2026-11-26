@@ -1,4 +1,4 @@
-// U · The notifications' samples: the providers' announcements — one with a live link and one with a link as text,
+// Area: notify | U · The notifications' samples: the providers' announcements — one with a live link and one with a link as text,
 // one at the 300-character budget in Russian and in English, the advanced table's providers' — the centres the
 // frames open, and the providers whose switches Settings shows. Made up.
 

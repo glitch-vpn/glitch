@@ -1,4 +1,4 @@
-// TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72 · Android TV, the device link and adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72 · Android TV, the device link and adding a config without a
 // keyboard: flow T's row of frames and their labels, drawn by screens/T-tv-link.jsx.
 // The strings are the page's documentation, in Russian.
 

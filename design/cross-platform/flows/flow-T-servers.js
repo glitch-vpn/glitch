@@ -1,4 +1,4 @@
-// TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, the provider and the server on Home, the
+// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, the provider and the server on Home, the
 // options and delete, a subscription's details: flow T's rows of frames and their labels, drawn by
 // screens/T-tv-servers.jsx.
 // The strings are the page's documentation, in Russian.

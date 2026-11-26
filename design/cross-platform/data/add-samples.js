@@ -1,4 +1,4 @@
-// K7, A · Flow A's samples: a subscription's link over https and over http, made-up configs for the editor — AmneziaWG,
+// Area: add | K7, A · Flow A's samples: a subscription's link over https and over http, made-up configs for the editor — AmneziaWG,
 // WireGuard, mihomo, xray, a provider's long profile —, and what the frames around the stepper show.
 
 const SAMPLE_LINK = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';

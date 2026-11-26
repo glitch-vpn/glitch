@@ -1,4 +1,4 @@
-// S-1…S-15 · Server selection, flow S's steps 1–15: Home before and after connecting, the provider and the server
+// Area: servers | S-1…S-15 · Server selection, flow S's steps 1–15: Home before and after connecting, the provider and the server
 // choice, Share, the user's own servers, Auto's left-out servers, the proxy mode and its address.
 // The strings are the page's documentation, in Russian.
 

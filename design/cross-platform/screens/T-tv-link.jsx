@@ -1,4 +1,4 @@
-// TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72 · Android TV, the device link (K34): adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72 · Android TV, the device link (K34): adding a config without a
 // keyboard, and sending the diagnostics report or the logs to another device of the user's. Every screen's band
 // names the page Back returns to (K32, TvBack).
 

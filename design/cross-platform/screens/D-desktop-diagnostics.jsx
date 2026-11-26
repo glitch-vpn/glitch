@@ -1,4 +1,4 @@
-// DS1–DS5, DP1–DP3 · Diagnostics for a provider's support on the desktop, simple and advanced: Settings › About ›
+// Area: link | DS1–DS5, DP1–DP3 · Diagnostics for a provider's support on the desktop, simple and advanced: Settings › About ›
 // Support opens the wizard «Diagnostics» (K26–K28) over the About tab in the F12 drawer, in three steps — the provider
 // and the check addresses, the run, the result.
 

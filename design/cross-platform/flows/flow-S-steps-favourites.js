@@ -1,4 +1,4 @@
-// S-16…S-23 · Server selection, flow S's steps 16–23: favourites, a server's options and its ping, Auto of the
+// Area: servers | S-16…S-23 · Server selection, flow S's steps 16–23: favourites, a server's options and its ping, Auto of the
 // favourites, a server from them, Send to TV from the options.
 // The strings are the page's documentation, in Russian.
 

@@ -1,4 +1,4 @@
-// K38 · The device link on the phone and the desktop (B-0473), the other end of K34: Send to TV and Receive from TV —
+// Area: link | K38 · The device link on the phone and the desktop (B-0473), the other end of K34: Send to TV and Receive from TV —
 // the address and the code, the link to the scanner, what to send, sent, receiving, the failures — and their
 // containers. Its rules: K38-device-link.rules.md.
 //

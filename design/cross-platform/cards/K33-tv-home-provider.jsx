@@ -1,4 +1,4 @@
-// K33 · Android TV Home, the open provider: its head and facts, the options a long OK opens, and its Details.
+// Area: tv | K33 · Android TV Home, the open provider: its head and facts, the options a long OK opens, and its Details.
 
 // ── K33: the open tile's head ──
 

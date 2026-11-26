@@ -1,4 +1,4 @@
-// F4 · connect-btn, the mascot with its visor, the visor's focus ring and hover — the replica of the UI-kit's F4.
+// Area: shared | F4 · connect-btn, the mascot with its visor, the visor's focus ring and hover — the replica of the UI-kit's F4.
 
 // ── F4 ──
 

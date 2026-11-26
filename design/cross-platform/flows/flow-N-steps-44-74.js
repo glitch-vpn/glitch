@@ -1,4 +1,4 @@
-// N-44…N-74 · Settings, flow N's steps 44–74: Language, the TLS fingerprint, a rule's outcome and Route to, Mode,
+// Area: settings | N-44…N-74 · Settings, flow N's steps 44–74: Language, the TLS fingerprint, a rule's outcome and Route to, Mode,
 // Mimic, the running apps, Engine, the ping address, the licences, the balancer, the connection mode and Proxy,
 // Android's block without VPN, the Wi-Fi hotspot.
 // The strings are the page's documentation, in Russian.

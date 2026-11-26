@@ -1,4 +1,4 @@
-// K3 · The empty state, No servers. Its rules: K3-empty-state.rules.md.
+// Area: shell | K3 · The empty state, No servers. Its rules: K3-empty-state.rules.md.
 
 // ── Empty state "No servers" ──
 // layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button).

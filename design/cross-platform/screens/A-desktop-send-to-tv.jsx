@@ -1,4 +1,4 @@
-// AS21–AS26, AP16 · Send to TV on the desktop (K38, B-0473), a step of the add-config drawer in simple and advanced:
+// Area: link | AS21–AS26, AP16 · Send to TV on the desktop (K38, B-0473), a step of the add-config drawer in simple and advanced:
 // the address and the code, a wrong or expired code, a TV not reached, the configs to send, sent. The TV's end is
 // TV18–TV22 (K34).
 

@@ -1,4 +1,4 @@
-// K33 · Android TV Home, the servers: the server row, Auto's row, the countries column and the list area.
+// Area: tv | K33 · Android TV Home, the servers: the server row, Auto's row, the countries column and the list area.
 
 // ── K33: the server row ──
 

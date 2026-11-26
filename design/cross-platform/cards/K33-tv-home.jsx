@@ -1,4 +1,4 @@
-// K33 · Android TV Home: the providers as tiles and their servers. The hero, the page, and the card's specimens;
+// Area: tv | K33 · Android TV Home: the providers as tiles and their servers. The hero, the page, and the card's specimens;
 // the shelf, the servers and the open provider are K33-tv-home-shelf.jsx, -servers.jsx and -provider.jsx. Its rules:
 // K33-tv-home.rules.md and K33-tv-home-provider.rules.md.
 

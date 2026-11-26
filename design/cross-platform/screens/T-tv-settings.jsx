@@ -1,4 +1,4 @@
-// TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
+// Area: tv | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
 // Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are pages with
 // the navigation; what opens from them is a screen whose band names the page Back returns to (K32). Flow N's TV
 // row, TV40–TV43, is in N-tv-settings.jsx.

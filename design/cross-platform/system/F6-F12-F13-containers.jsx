@@ -1,4 +1,4 @@
-// F6, F12, F13 · The containers: the sheet, the right drawer and the dialog, with the heading and the fade they share —
+// Area: shared | F6, F12, F13 · The containers: the sheet, the right drawer and the dialog, with the heading and the fade they share —
 // replicas of the UI-kit's F6, F12 and F13.
 
 // ── Containers: F6 sheet, F12 drawer, F13 dialog ──

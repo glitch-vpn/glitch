@@ -1,4 +1,4 @@
-// K27 · Diagnostics, step 2: the progress, the head and a server's row — waiting, checking, done, failed — and the
+// Area: link | K27 · Diagnostics, step 2: the progress, the head and a server's row — waiting, checking, done, failed — and the
 // run's list. Its rules: K27-diagnostics-run.rules.md.
 
 // ── K27: step 2, the run ──

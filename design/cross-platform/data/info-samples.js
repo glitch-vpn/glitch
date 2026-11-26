@@ -1,4 +1,4 @@
-// K22–K25 · Connection info's samples: the session the strip and the card show, the log lines at Info and the
+// Area: info | K22–K25 · Connection info's samples: the session the strip and the card show, the log lines at Info and the
 // connections the Routing Inspector lists.
 
 const CONNECTION_SAMPLE = {

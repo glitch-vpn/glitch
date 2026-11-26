@@ -1,4 +1,4 @@
-// K37 · The Wi-Fi hotspot (B-0486, Windows only): Windows Mobile Hotspot, running while its switch is on whatever
+// Area: notify | K37 · The Wi-Fi hotspot (B-0486, Windows only): Windows Mobile Hotspot, running while its switch is on whatever
 // the tunnel does. While the tunnel is up whatever joins it goes through the tunnel and the user's routing; while
 // it is down «Block connections without VPN» decides: no internet, or out directly. Its switch is the last row of
 // the connection mode's block in Settings › Connection (K15, HotspotSwitchRow); while the switch is on, the rail

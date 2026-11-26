@@ -1,4 +1,4 @@
-// TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, choosing a provider and a server on Home,
+// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, choosing a provider and a server on Home,
 // a server's or a provider's options and delete, a subscription's details (K33). The choice in force is Glitch VPN's
 // Auto and the tunnel runs through its node Amsterdam 1, as on TV4.
 

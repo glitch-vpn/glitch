@@ -1,4 +1,4 @@
-// K35 · Android TV, Settings and Info for a remote: the sections, the bodies of each section, the choice screens,
+// Area: tv | K35 · Android TV, Settings and Info for a remote: the sections, the bodies of each section, the choice screens,
 // split tunnelling, the toast, About and the licences, and the card's specimens. Its rules: K35-tv-settings.rules.md.
 
 // ── K35: Settings and Info for a remote ──

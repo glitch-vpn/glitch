@@ -1,4 +1,4 @@
-// F3 · Toggler, checkbox and radio — replicas of the UI-kit's F3 the app's frames use.
+// Area: shared | F3 · Toggler, checkbox and radio — replicas of the UI-kit's F3 the app's frames use.
 
 // ── F3 ──
 

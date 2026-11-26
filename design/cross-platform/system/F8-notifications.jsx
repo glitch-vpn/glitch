@@ -1,4 +1,4 @@
-// F8 · Notifications: the app toast, its timer and stack, and the inbox card of the notification centre — replicas
+// Area: shared | F8 · Notifications: the app toast, its timer and stack, and the inbox card of the notification centre — replicas
 // of the UI-kit's F8.
 
 // ── F8 toast ──

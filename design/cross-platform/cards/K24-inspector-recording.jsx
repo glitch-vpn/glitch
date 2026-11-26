@@ -1,4 +1,4 @@
-// K24 · Routing Inspector, the recording (B-0577): Start, the time left and Stop, the buffer's count, what the row says
+// Area: info | K24 · Routing Inspector, the recording (B-0577): Start, the time left and Stop, the buffer's count, what the row says
 // before the first recording, and the recording on Info's row. Its rules: K24-inspector-recording.rules.md; the rest
 // of K24 is in K24-inspector.jsx.
 

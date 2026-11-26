@@ -1,4 +1,4 @@
-// US1, US2, UP1 · Notifications on the desktop, simple and advanced: the header's bell opens the notification centre
+// Area: notify | US1, US2, UP1 · Notifications on the desktop, simple and advanced: the header's bell opens the notification centre
 // (K30) over the home, the viewport-bounded F12 right drawer. The bell keeps its dot while the centre is open: what it
 // shows is read when it closes. The providers' switches stand in Settings, frames NS1 and NP1.
 

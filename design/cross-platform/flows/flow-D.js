@@ -1,4 +1,4 @@
-// Cross-platform app — flow D, Diagnostics for support («Диагностика для поддержки»): the step rules, the
+// Area: link | Cross-platform app — flow D, Diagnostics for support («Диагностика для поддержки»): the step rules, the
 // frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from
 // XP.flows; the strings are the page's documentation, in Russian.
 

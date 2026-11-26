@@ -1,4 +1,4 @@
-// K36 · The app on an Android tablet: in landscape the TV Home's frame at a finger's density, Settings and Info as a
+// Area: tablet | K36 · The app on an Android tablet: in landscape the TV Home's frame at a finger's density, Settings and Info as a
 // list and its detail, the right drawer standing for every sheet; in portrait the phone's shell. The card's
 // specimens, drawn with K36-tablet-stage.jsx and K36-tablet-pages.jsx. Its rules: K36-tablet.rules.md.
 

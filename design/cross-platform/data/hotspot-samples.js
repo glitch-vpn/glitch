@@ -1,4 +1,4 @@
-// H · The Wi-Fi hotspot's samples: the network as first started, a long name and an edited one, and the devices on
+// Area: notify | H · The Wi-Fi hotspot's samples: the network as first started, a long name and an edited one, and the devices on
 // it, a blocked one among them. Made up.
 
 // The network as first started: the name is «Glitch» and four characters, so two computers differ; the password

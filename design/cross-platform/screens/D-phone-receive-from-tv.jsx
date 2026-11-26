@@ -1,4 +1,4 @@
-// DM6–DM11 · Receive from TV on the phone (K38, B-0473): Settings › About opens it in the F6 sheet over the settings
+// Area: link | DM6–DM11 · Receive from TV on the phone (K38, B-0473): Settings › About opens it in the F6 sheet over the settings
 // page — the address and the code, receiving from a named TV and a nameless one, then what came: a diagnostics
 // report, logs. The TV's end is TV29, TV30, TV33 (K34).
 

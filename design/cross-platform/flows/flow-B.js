@@ -1,4 +1,4 @@
-// Cross-platform app — flow B, the app on an Android tablet («Планшет»): the step rules, the frame labels and the
+// Area: tablet | Cross-platform app — flow B, the app on an Android tablet («Планшет»): the step rules, the frame labels and the
 // frames the page draws for it. The page's renderVals() reads it from XP.flows; the strings are the page's
 // documentation, in Russian. Every frame's label says what a finger does on it.
 

@@ -1,4 +1,4 @@
-// N · The settings window and page every frame over Settings stands on, here and in the diagnostics flow. The
+// Area: settings | N · The settings window and page every frame over Settings stands on, here and in the diagnostics flow. The
 // desktop page is the tab strip (K13) over the tab's content, with the bottom-status-bar under it on simple. Simple
 // is the Standard mode: every tab is one 640 column of sections centred under the tabs, and «Add rule» opens its
 // wizard in the F12 drawer. Advanced splits Routing into the groups column, headed by the settings that belong to

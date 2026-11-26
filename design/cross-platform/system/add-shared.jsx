@@ -1,4 +1,4 @@
-// A · What flow A's frames share on the desktop and the phone: the containers' titles, a subscription's address as a
+// Area: add | A · What flow A's frames share on the desktop and the phone: the containers' titles, a subscription's address as a
 // value row, masked until revealed, a section of the details, the confirmation of a link opened from outside, the
 // move of a subscription to another address, the routing profile a link adds, and a subscription's details. The
 // frames hold them in the F12 drawer on the desktop in both modes and the F6 sheet without × on the phone, at most

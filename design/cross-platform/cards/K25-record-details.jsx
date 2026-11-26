@@ -1,4 +1,4 @@
-// K25 · A record's details: the column beside the advanced table and the phone's sheet, a log's fields and a
+// Area: info | K25 · A record's details: the column beside the advanced table and the phone's sheet, a log's fields and a
 // connection's. Its rules: K25-record-details.rules.md.
 
 // ── K25: the record's details ──

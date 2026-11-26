@@ -1,4 +1,4 @@
-// K1 · Window and header: the logo and its art, the window controls, the header's bell, win-header simple and
+// Area: shell | K1 · Window and header: the logo and its art, the window controls, the header's bell, win-header simple and
 // advanced, the iOS status bar, the phone's header and a pushed screen's header. Its rules: K1-window-header.rules.md.
 
 // Single-colour art drawn as a mask, so the colour is a token and follows the theme.

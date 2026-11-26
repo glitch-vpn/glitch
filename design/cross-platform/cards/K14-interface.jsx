@@ -1,4 +1,4 @@
-// K14 · Interface: the segmented control, mode and engine, the selects, language and the balancer strategies, the
+// Area: settings | K14 · Interface: the segmented control, mode and engine, the selects, language and the balancer strategies, the
 // General tab's rows; theme, scale and Mimic to app are in K14-interface-appearance.jsx. Its rules:
 // K14-interface.rules.md.
 

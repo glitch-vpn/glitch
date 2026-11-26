@@ -1,4 +1,4 @@
-// F2 · The config editor: numbered lines, the INI, YAML and JSON colours, folding, the thumb and the growing box —
+// Area: shared | F2 · The config editor: numbered lines, the INI, YAML and JSON colours, folding, the thumb and the growing box —
 // the replica of the UI-kit's F2 config editor that K7 draws, read by Field in F2-fields.jsx.
 
 // ── F2 config editor: line numbers and syntax ──

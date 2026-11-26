@@ -1,4 +1,4 @@
-// K22 · Connection info: the advanced connection strip, the phone's connection card, and reaching the proxy in a
+// Area: info | K22 · Connection info: the advanced connection strip, the phone's connection card, and reaching the proxy in a
 // proxy mode. Its rules: K22-connection-info.rules.md.
 
 // ── K22: the connection strip and the phone's connection card ──

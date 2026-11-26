@@ -1,4 +1,4 @@
-// K12 · The advanced servers table: a server line and its actions, the Auto line, the Automatic chip, a group's
+// Area: servers | K12 · The advanced servers table: a server line and its actions, the Auto line, the Automatic chip, a group's
 // head, Favourites, a provider's group, the table's body. Its rules: K12-servers-table.rules.md.
 
 // The desktop's 32 grid: a server line 32, the Auto line 48 (two lines), a group's head 40.

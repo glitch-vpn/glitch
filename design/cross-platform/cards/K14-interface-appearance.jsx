@@ -1,4 +1,4 @@
-// K14 · Interface, the appearance: the theme swatches, the scale slider, Mimic to app and its dialog, the
+// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider, Mimic to app and its dialog, the
 // INTERFACE group of the phone.
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its

@@ -1,4 +1,4 @@
-// TV1–TV7 · Android TV, the shell and Home: flow T's row of frames and their labels, drawn by
+// Area: tv | TV1–TV7 · Android TV, the shell and Home: flow T's row of frames and their labels, drawn by
 // screens/T-tv-home.jsx.
 // The strings are the page's documentation, in Russian.
 

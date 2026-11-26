@@ -1,4 +1,4 @@
-// AM10–AM14, AM16, AM17, AM20–AM23 · Flow A on the phone around the stepper (K7), in the F6 sheet without ×: a
+// Area: add | AM10–AM14, AM16, AM17, AM20–AM23 · Flow A on the phone around the stepper (K7), in the F6 sheet without ×: a
 // glitchvpn:// link opened from outside, a routing link that adds a rule group of the user's own, a subscription's
 // details after step 4 and behind Details in the provider's menu, and a provider moving a subscription to another
 // address. What these frames share with the desktop's is system/add-shared.jsx.

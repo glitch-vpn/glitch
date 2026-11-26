@@ -1,4 +1,4 @@
-// K33 · Android TV Home, the shelf: the providers' tiles, the shelf they stand on, its thumb and the folded strip.
+// Area: tv | K33 · Android TV Home, the shelf: the providers' tiles, the shelf they stand on, its thumb and the folded strip.
 
 // ── K33: the tiles ──
 

@@ -1,4 +1,4 @@
-// A · Add Config, flow A's steps for Send to TV and its failures.
+// Area: link | A · Add Config, flow A's steps for Send to TV and its failures.
 // The strings are the page's documentation, in Russian.
 
 XP.flows.A.steps.push(

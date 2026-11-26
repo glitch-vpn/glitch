@@ -1,4 +1,4 @@
-// K9 · The status under the mascot, desktop simple and mobile: the states, the server's name, the session on the
+// Area: shell | K9 · The status under the mascot, desktop simple and mobile: the states, the server's name, the session on the
 // phone, and in a proxy mode the mode's word and the proxy's address. Its rules: K9-mascot-status.rules.md.
 
 const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', error: 'Error' };

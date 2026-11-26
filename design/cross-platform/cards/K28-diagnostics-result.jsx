@@ -1,4 +1,4 @@
-// K28 · Diagnostics, step 3: the summary, the failures by kind, Save and Share, and the provider's support link. Its
+// Area: link | K28 · Diagnostics, step 3: the summary, the failures by kind, Save and Share, and the provider's support link. Its
 // rules: K28-diagnostics-result.rules.md.
 
 // ── K28: step 3, the result ──

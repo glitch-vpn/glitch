@@ -1,4 +1,4 @@
-// TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
+// Area: tv | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
 // Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
 // The strings are the page's documentation, in Russian.
 

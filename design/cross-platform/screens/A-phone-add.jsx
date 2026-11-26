@@ -1,4 +1,4 @@
-// AM0–AM7, AM15, AM18 · Adding a config on the phone: the empty home, then the stepper's steps (K7) in the F6 sheet
+// Area: add | AM0–AM7, AM15, AM18 · Adding a config on the phone: the empty home, then the stepper's steps (K7) in the F6 sheet
 // without ×, capped at 675 — 80 % of the 844 screen, not of the box under the status bar. AM7 is step 2.2 being
 // closed: the F13 exit dialog over the container. AM15 is step 3.1, the first fetch failed; AM18 is step 3.1 being
 // closed. The titles and the exit's work are system/add-shared.jsx's.

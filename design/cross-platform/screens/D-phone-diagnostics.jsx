@@ -1,4 +1,4 @@
-// DM1–DM5 · Diagnostics for a provider's support on the phone: Settings › About › Support opens the wizard
+// Area: link | DM1–DM5 · Diagnostics for a provider's support on the phone: Settings › About › Support opens the wizard
 // «Diagnostics» (K26–K28) in the F6 sheet without × over the settings page, scrolled to its ABOUT section, in three
 // steps — the provider and the check addresses, the run, the result.
 

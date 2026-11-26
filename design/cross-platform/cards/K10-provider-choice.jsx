@@ -1,4 +1,4 @@
-// K10 · Provider choice: a provider's row and its one fact, Favourites, the search and the head's actions, the
+// Area: servers | K10 · Provider choice: a provider's row and its one fact, Favourites, the search and the head's actions, the
 // list. Its rules: K10-provider-choice.rules.md.
 
 const META_TONE = {
