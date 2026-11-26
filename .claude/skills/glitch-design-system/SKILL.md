@@ -17,7 +17,7 @@ In order of authority:
    in the page's `<style>`, `renderVals()` (`kit`, the F cards' ids and labels; `palette`, `types`,
    `typeNotes`, `iconSet`), S1 palette, S2 typography / geometry / icons, S3 one screen in four themes;
    each F card is drawn by its file in `design/ui-kit/` (listed under «Components F1–F20»).
-2. `design/cross-platform/system.jsx` — replicas of the UI-kit components the app frames use (F1
+2. `design/cross-platform/system/F*.jsx` — replicas of the UI-kit components the app frames use (F1
    buttons, link and loader, F2 fields with `breakAtTokens` and the config editor, F3 toggler, checkbox and
    radio, F4 connect-btn (with its focus ring), F5 bottom navigation (`size`, `focus`, `labelFollowsFocus`), select-server-btn and the content warning, F6 sheet, F8
    toast, F12 drawer (`touch`), F13 dialog (`focus`), F18 menu, F19 settings group, F20 camera view with `QrScanner` and `QrScanSheet`, and the K8 ping).

@@ -4,8 +4,9 @@
 
 import 'config_syntax.dart';
 
-// The design's FLOW_TOKEN (`design/cross-platform/system.jsx`, F2): a string,
-// a bracket or comma, a colon that ends a key, a run of blanks, a bare word.
+// The design's FLOW_TOKEN
+// (`design/cross-platform/system/F2-config-editor.jsx`): a string, a bracket
+// or comma, a colon that ends a key, a run of blanks, a bare word.
 final _flowToken = RegExp(
   r'''"(?:[^"\\]|\\.)*"?|'[^']*'?|[\[\]{},]|:(?=\s|$)|\s+|(?:[^\[\]{},\s"':]|:(?!\s|$))+''',
 );

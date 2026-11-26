@@ -5,7 +5,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 ## Components F1–F20
 
 Every component shows all types and states (calm, hover, pressed, loading, disabled) plus focus for the
-keyboard. Replicas live in `design/cross-platform/system.jsx` (named after each subsection).
+keyboard. Replicas live in `design/cross-platform/system/`, one file per kit card (`F1-buttons.jsx`, `F2-fields.jsx`…).
 
 Each card is `UIKIT.cards.F<n>` in a file of its own in `design/ui-kit/`; F1–F5 and F7 are cells that
 `grid.jsx` draws. `docs/map/design-index.md`, «UI-kit cards», gives each card's file and line and the
@@ -582,7 +582,7 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
 
 ### F20 — Camera view: the «Scan QR code» sheet
 
-Replicas in `design/cross-platform/system.jsx`: `CameraView({ state, width, style, children })` (`state`
+Replicas in `design/cross-platform/system/F20-camera.jsx`: `CameraView({ state, width, style, children })` (`state`
 `scanning`, `denied` or `unavailable`; `children` is what a read led to, in the camera's place — a link
 connecting, or one that failed with «Scan again» (K38) — laid out as `denied`; the square keeps its size, so the
 sheet does not move), `QrScanner({ camera, message, children })` (the camera and, 8 under it, the message line),

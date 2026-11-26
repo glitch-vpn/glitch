@@ -28,7 +28,7 @@ design index and nothing in `lib/` or `test/`.
   four themes, and holds the F cards (F1–F20: buttons, inputs, rows, chips, focus states and so on). A
   product page holds only what is its platform's own.
 - **The app's page.** `design/Cross-platform app.dc.html` with `design/cross-platform/` holds the K cards
-  (K1 and up), the flows (A, S, N, U, I, D, T…) and their frames. `system.jsx` there holds the replicas
+  (K1 and up), the flows (A, S, N, U, I, D, T…) and their frames. `system/F*.jsx` there hold the replicas
   of the kit's components that the app's frames use.
 - **Tokens.** They are the CSS variables of the kit page's token block, named as the app's `GlitchTheme`
   tokens. Never invent a colour or a size: take a token, and if the kit lacks one, add it to the kit and
@@ -43,7 +43,7 @@ design index and nothing in `lib/` or `test/`.
 ## How the work is done
 
 - **Reuse before drawing.** A kit component is reused; a variant it lacks goes into its kit card and
-  its replica in `design/cross-platform/system.jsx`. A component drawn again in a product file is a
+  its replica in `design/cross-platform/system/F<n>-*.jsx`. A component drawn again in a product file is a
   bug.
 - **Pleasant, not only usable.** Spacing that breathes and a clear hierarchy matter: one focal point per
   screen, nothing crowded, no half-empty screen, and text that fits its line. So does a focus or hover

@@ -224,7 +224,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   becomes Direct, toast «Updates now go directly»; no action, 3s, over the settings. Standard has no
   Download updates row: updates always go through Auto across the user's servers. On Windows the same
   setting is the Connection tab and the drawer. Icons: `block`, `person_alert`, `globe_2_question`, `phone_cancel`.
-  The toggler and checkbox are the F3 replicas in `system.jsx`; the whole row toggles, with the F19 hover
+  The toggler and checkbox are the F3 replicas in `system/F3-toggles.jsx`; the whole row toggles, with the F19 hover
   and pressed.
 - **K15 connection mode (B-0030, the strings are drafts):** the first block of Connection — «Connection mode»
   (`lan`) with K14 segments: on Windows VPN, Proxy, System proxy; on Android VPN and Proxy (no system proxy). On

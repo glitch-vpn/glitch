@@ -30,7 +30,7 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
    - The F cards, one `UIKIT.cards.F<n>` each in `design/ui-kit/`: F1–F5 and F7 as their cells and
      `rules: [{ t, items }]` (drawn by `grid.jsx`), the others as JSX with their anatomy callouts,
      constraint tables, kinds and notes. F6 and F12–F20 are written by `tool/design/cards/`.
-2. **`design/cross-platform/system.jsx`** — the replicas of UI-kit components that the app frames
+2. **`design/cross-platform/system/F*.jsx`** — the replicas of UI-kit components that the app frames
    use. Their header comments state sizes and states. Where a replica and its card disagree,
    the card wins; report it.
 3. **`design/Cross-platform app.dc.html`** — the `kit` list (K-cards): the app-only components,
