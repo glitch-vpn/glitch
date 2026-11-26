@@ -18,7 +18,6 @@ const BODY_S = "400 12px/16px 'Fira Sans',sans-serif";
 const DOG = "url('assets/images/dog.svg') center / 168px auto no-repeat";
 const VISOR = "url('assets/images/vr_headset_outline.svg') center / cover no-repeat";
 const LENS = "url('assets/images/vr_headset_inner.svg') center / cover no-repeat";
-const hairline = (color) => `drop-shadow(1px 0 0 ${color}) drop-shadow(-1px 0 0 ${color}) drop-shadow(0 1px 0 ${color}) drop-shadow(0 -1px 0 ${color})`;
 const bar = (height, color, delay) => (
   <div style={{ width: 4, height, borderRadius: 999, background: color, transformOrigin: 'bottom', animation: `gl-bar 0.9s ease-in-out ${delay}s infinite` }} />
 );
@@ -73,17 +72,16 @@ function FieldSpecimen({ c }) {
   );
 }
 
-// The mascot's focus: F1's ring, 2 thick and 2 clear of the hairline (which is 1 outside the frame), in the
-// visor's own shape. An SVG filter dilates the visor's silhouette twice and keeps the band between; the
+// The mascot's focus: F1's ring, 2 thick and 3 clear of the frame, in the visor's own shape. An SVG filter dilates the visor's silhouette twice and keeps the band between; the
 // radii are in the visor's own units, so they are divided by its scale. The silhouette is painted in the focus
 // token and dilated with its colour: a filter primitive's own flood-color does not take a CSS variable.
 // The ring stands in a `halo` of bg: the gap inside it and a band of `halo` outside it are painted bg over the
 // dog, so the ring keeps its edge on the connected dog of the dark theme, whose live art is fg (two tones, as
-// Windows draws its focus). The halo stops at the visor's silhouette; the hairline paints over it.
-function VisorFocus({ scale, gap = 2, width = 2, halo = 2 }) {
-  const inner = (1 + gap) / scale;
-  const outer = (1 + gap + width) / scale;
-  const reach = (1 + gap + width + halo) / scale;
+// Windows draws its focus). The halo stops at the visor's silhouette; the frame paints over it.
+function VisorFocus({ scale, gap = 3, width = 2, halo = 2 }) {
+  const inner = gap / scale;
+  const outer = (gap + width) / scale;
+  const reach = (gap + width + halo) / scale;
   const id = `kit-visor-focus-${Math.round(inner * 100)}-${Math.round(outer * 100)}`;
   return (
     <>
@@ -119,15 +117,11 @@ function MascotSpecimen({ c }) {
   return (
     <div style={{ width: 224, height: 224, padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
       {c.notLive && (
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: hairline('var(--border)') }}>
-          <div style={{ position: 'absolute', inset: 0, background: c.dogFill, WebkitMask: DOG, mask: DOG }} />
-        </div>
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: c.dogFill, WebkitMask: DOG, mask: DOG }} />
       )}
       {c.live && (
         <>
-          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', filter: hairline('var(--mascot-connected-ring)') }}>
-            <div style={{ position: 'absolute', inset: 0, background: 'var(--mascot-connected-fill)', WebkitMask: DOG, mask: DOG }} />
-          </div>
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'var(--mascot-connected-fill)', WebkitMask: DOG, mask: DOG }} />
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
             <glitch-art art="dog" width="168" color="--mascot-connected-art" />
           </div>
@@ -135,9 +129,7 @@ function MascotSpecimen({ c }) {
       )}
       <div style={{ marginTop: 64.4, width: 168, height: 84, transform: 'translateY(10px) scale(1.2)', position: 'relative', isolation: 'isolate', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         {c.focus && <VisorFocus scale={1.2} />}
-        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', filter: hairline(c.hair) }}>
-          <div style={{ position: 'absolute', inset: 0, background: c.frame, WebkitMask: VISOR, mask: VISOR, ...(c.hoverLook ? { animation: 'gl-visor-frame 3s linear -0.6s infinite' } : null) }} />
-        </div>
+        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', background: c.frame, WebkitMask: VISOR, mask: VISOR, ...(c.hoverLook ? { animation: 'gl-visor-frame 3s linear -0.6s infinite' } : null) }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', zIndex: -1, pointerEvents: 'none', background: c.lens, WebkitMask: LENS, mask: LENS }} />
         {c.notLoading && <span style={{ paddingTop: '10%', width: '100%', textAlign: 'center', textTransform: 'uppercase', font: "500 15.5px/24px 'JetBrains Mono',monospace", letterSpacing: '-0.02em', color: 'var(--strong-muted)', textShadow: c.hoverLook ? LABEL_GLITCH : 'none' }}>{c.text}</span>}
         {c.loading && (

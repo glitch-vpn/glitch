@@ -1347,10 +1347,9 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
 - `maskOf` :8 — used by no card or frame
-- `outline` :23 — CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
-- `VisorFocusRing` :54 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
-- `Visor` :91 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
-- `ConnectBtn` :137 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
+- `VisorFocusRing` :50 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
+- `Visor` :87 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
+- `ConnectBtn` :131 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 174 more (2 cards, 184 frames)
 
 ### `design/cross-platform/system/F5-cards.jsx`
 

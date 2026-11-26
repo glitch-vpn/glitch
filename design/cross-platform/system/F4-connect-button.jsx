@@ -19,17 +19,13 @@ function maskOf(file, size = 'contain') {
   };
 }
 
-// CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper.
-const outline = (color) =>
-  `drop-shadow(1px 0 0 ${color}) drop-shadow(-1px 0 0 ${color}) drop-shadow(0 1px 0 ${color}) drop-shadow(0 -1px 0 ${color})`;
-
-// Figma's colour bindings per state: dog fill, visor frame, the hairline outside it, lens.
-// Connected draws its dog from the page's --mascot-connected-* variables, which the theme sets.
+// The colours per state: dog fill, visor frame, lens. Neither the dog nor the frame has a stroke outside its
+// silhouette (F4). Connected draws its dog from the page's --mascot-connected-* variables, which the theme sets.
 const CONNECT_LOOK = {
-  disconnected: { dog: 'var(--accent-bg-blue)', frame: 'var(--brand-blue)', hairline: 'var(--accent-blue)', lens: 'var(--accent-bg-blue)', label: 'CONNECT' },
-  connecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', hairline: 'var(--accent-yellow)', lens: 'var(--accent-bg-yellow)', label: null },
-  connected: { dog: null, frame: 'var(--brand-green)', hairline: 'var(--accent-green)', lens: 'var(--accent-bg-green)', label: 'DISCONNECT' },
-  error: { dog: 'var(--accent-bg-pink)', frame: 'var(--danger)', hairline: 'var(--accent-pink)', lens: 'var(--accent-bg-pink)', label: 'RETRY' },
+  disconnected: { dog: 'var(--accent-bg-blue)', frame: 'var(--brand-blue)', lens: 'var(--accent-bg-blue)', label: 'CONNECT' },
+  connecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', lens: 'var(--accent-bg-yellow)', label: null },
+  connected: { dog: null, frame: 'var(--brand-green)', lens: 'var(--accent-bg-green)', label: 'DISCONNECT' },
+  error: { dog: 'var(--accent-bg-pink)', frame: 'var(--danger)', lens: 'var(--accent-bg-pink)', label: 'RETRY' },
 };
 
 const VISOR_LOADER = ['var(--brand-gold)', 'var(--brand-pink)', 'var(--brand-blue)', 'var(--brand-green)'];
@@ -40,8 +36,8 @@ const VISOR_SCALE_PER_D = 1.2 / 168;
 const VISOR_LABEL_SIZE = 24 / 217 / VISOR_SCALE_PER_D;
 
 // The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round
-// the dog. It stands `gap` clear of the hairline, which is 1 outside the frame, and is `width` thick —
-// 2 and 2 as F1's ring, 2 and --focus-width on the TV (K32). `scale` is the visor's own scale on the dog,
+// the dog. It stands `gap` clear of the frame and is `width` thick: 3 and 2 on the desktop, 3 and --focus-width
+// on the TV (K32). `scale` is the visor's own scale on the dog,
 // so the ring keeps its size at every D. An SVG filter dilates the visor's silhouette (frame and lens)
 // twice and keeps the band between: a chain of drop-shadows would add their offsets up unevenly. The silhouette
 // is painted in the focus token and dilated with its colour, since a filter primitive's flood-color set inline
@@ -49,12 +45,12 @@ const VISOR_LABEL_SIZE = 24 / 217 / VISOR_SCALE_PER_D;
 // The ring stands in a `halo` of bg, two tones as Windows draws its focus: the gap inside the ring and a band of
 // `halo` outside it are painted bg over whatever lies under the visor, so the ring keeps both its edges on the
 // connected dog of the dark theme, whose live glitch art is fg as the ring is. The halo stops at the visor's
-// silhouette, and the hairline and the frame paint over it. Only the mascot has it: F1's ring elsewhere stands on a
+// silhouette, and the frame paints over it. Only the mascot has it: F1's ring elsewhere stands on a
 // container's surface, never on fg art.
-function VisorFocusRing({ scale, gap = 2, width = 2, halo = 2 }) {
-  const inner = (1 + gap) / scale;
-  const outer = (1 + gap + width) / scale;
-  const reach = (1 + gap + width + halo) / scale;
+function VisorFocusRing({ scale, gap = 3, width = 2, halo = 2 }) {
+  const inner = gap / scale;
+  const outer = (gap + width) / scale;
+  const reach = (gap + width + halo) / scale;
   const id = `visor-focus-${Math.round(inner * 100)}-${Math.round(outer * 100)}`;
   return (
     <>
@@ -92,9 +88,7 @@ function Visor({ look, focus = null, hoverLook = false }) {
   return (
     <div style={{ position: 'relative', width: 168, height: 84, isolation: 'isolate' }}>
       {focus && <VisorFocusRing {...focus} />}
-      <span style={{ position: 'absolute', inset: 0, filter: outline(look.hairline) }}>
-        <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover'), ...(hoverLook ? VISOR_HOVER_FRAME : null) }} />
-      </span>
+      <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover'), ...(hoverLook ? VISOR_HOVER_FRAME : null) }} />
       <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: look.lens, ...maskOf('vr_headset_inner.svg', 'cover') }} />
       {look.label ? (
         <div
@@ -141,14 +135,10 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus
     <div style={{ display: 'flex', justifyContent: 'center', padding: `${width >= 217 ? 24 : 16}px 0`, opacity: dimmed ? 0.6 : 1, flexShrink: 0 }}>
       <div style={{ position: 'relative', width, height: width / DOG_ASPECT }}>
         {look.dog ? (
-          <span style={{ position: 'absolute', inset: 0, filter: outline('var(--border)') }}>
-            <span style={{ position: 'absolute', inset: 0, background: look.dog, ...maskOf('dog.svg') }} />
-          </span>
+          <span style={{ position: 'absolute', inset: 0, background: look.dog, ...maskOf('dog.svg') }} />
         ) : (
           <>
-            <span style={{ position: 'absolute', inset: 0, filter: outline('var(--mascot-connected-ring)') }}>
-              <span style={{ position: 'absolute', inset: 0, background: 'var(--mascot-connected-fill)', ...maskOf('dog.svg') }} />
-            </span>
+            <span style={{ position: 'absolute', inset: 0, background: 'var(--mascot-connected-fill)', ...maskOf('dog.svg') }} />
             <glitch-art art="dog" width={String(width)} color="--mascot-connected-art" style={{ position: 'absolute', left: 0, top: 0 }} />
           </>
         )}

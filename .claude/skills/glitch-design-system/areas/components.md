@@ -251,23 +251,26 @@ only.
 Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed, focus,
 focusWidth, focusHover })`; the card's states are idle, connecting, connected, error, offline, and two rows of focus cells (`focus`, `focus · TV`, each in a state; connected included), the specimens drawn on `bg`.
 
-| state | dog | visor frame | hairline | lens | label |
-|---|---|---|---|---|---|
-| idle | `accent-bg-blue` | `brand-blue` | `accent-blue` | `accent-bg-blue` | CONNECT |
-| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-yellow` | `accent-bg-yellow` | loader, clicks blocked |
-| connected, light themes | `accent-bg-green`, 1px `accent-green` outline, live glitch-art layer in `accent-bg-green` | `brand-green` | `accent-green` | `accent-bg-green` | DISCONNECT |
-| connected, dark | only the live glitch-art layer in `fg`, no outline | `brand-green` | `accent-green` | `accent-bg-green` | DISCONNECT |
-| error / offline | `accent-bg-pink` | `danger` | `accent-pink` | `accent-bg-pink` | RETRY |
+| state | dog | visor frame | lens | label |
+|---|---|---|---|---|
+| idle | `accent-bg-blue` | `brand-blue` | `accent-bg-blue` | CONNECT |
+| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-bg-yellow` | loader, clicks blocked |
+| connected, light themes | `accent-bg-green`, live glitch-art layer in `accent-bg-green` over it | `brand-green` | `accent-bg-green` | DISCONNECT |
+| connected, dark | only the live glitch-art layer in `fg` | `brand-green` | `accent-bg-green` | DISCONNECT |
+| error / offline | `accent-bg-pink` | `danger` | `accent-bg-pink` | RETRY |
 
-- **Assets** (in `design/assets/images/`). `dog.svg` 168px as a mask filled with the state token, 1px `border` outline; connected —
+- **Assets** (in `design/assets/images/`). `dog.svg` 168px as a mask filled with the state token; connected —
   a live layer: the same `dog.svg` 168px with the glitch animation on canvas (`<glitch-art
-  art="dog">`, GlitchAnimator preset mascot); in the light themes a dog mask in `accent-bg-green` with
-  a 1px `accent-green` outline sits under it, in dark there is no mask and no outline. The 168×84
+  art="dog">`, GlitchAnimator preset mascot); in the light themes a dog mask in `accent-bg-green` sits
+  under it, in dark there is no mask. The 168×84
   button sits over the mascot, 35 % of the content width from the top (64px). Frame — mask
-  `vr_headset_outline.svg` with a 1px hairline outside; lens — mask `vr_headset_inner.svg` (90 % of
-  the height). The dog's outline and the hairline are drop-shadows on a wrapper: on the masked element
-  itself `filter` is cut off.
-- **The theme sets the connected dog's colour:** `--mascot-connected-fill` / `-ring` / `-art` are
+  `vr_headset_outline.svg`; lens — mask `vr_headset_inner.svg` (90 % of the height).
+- **No stroke outside the silhouettes** — neither round the dog nor round the visor's frame, in any state or
+  theme (the person, 2026-11-26, on the stick and the phone, B-0588). Rejected: the 1px `border` contour round the
+  dog (`accent-green` round the connected dog of the light themes) and the 1px `accent-*` hairline outside the
+  frame — on the stick's 1.33 pixel ratio and a small TV's scaling both read as stepped edges, and the mascot
+  reads cleaner without them on every screen.
+- **The theme sets the connected dog's colour:** `--mascot-connected-fill` / `-art` are
   declared per `[data-theme]` beside the tokens (Colour tokens), so one frame is right in all four
   themes. They derive from tokens; they are not new tokens.
 - **Scale.** The app scales the same mascot by the dog's width D: 217 on simple and mobile, 151.9 on
@@ -280,13 +283,13 @@ focusWidth, focusHover })`; the card's states are idle, connecting, connected, e
   `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
   text gets a glitch shadow 0.3s.
 - **focus** (keyboard, D-pad): the F1 ring in the visor's own shape, not a box round the dog —
-  the `focus` token (valued `strong-muted`), 2px (3 on the TV, K32), 2 clear of the hairline; in any state, over it. A filter
+  the `focus` token (valued `strong-muted`), 2px (3 on the TV, K32), 3 clear of the frame; in any state, over it. A filter
   dilates the visor's silhouette (frame and lens) twice and keeps the band between, so the ring's
   thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness). A neutral colour, not
   `accent-blue-fg`: a blue ring beside the idle visor's `brand-blue` frame merged with it, and focus on a VPN that is off
   did not read on the TV (the person's review, 2026-11-16); the neutral ring stands off all four frames (`brand-blue`,
   `brand-gold`, `brand-green`, `danger`) in the dark and the light themes. `strong-muted`, not `fg` — the person, 2026-11-17: the ring is a tone lighter than the text it rings, and at the visor the `bg` band (below) holds it.
-- **focus, the `bg` band:** the ring stands in two tones, as Windows draws its focus: the 2 gap between the hairline and the ring and a 2 band outside the ring are painted `bg` over the dog, in any state and theme, on the TV (ring 3, band the same 2, 2.5 dp) and with a keyboard on the desktop. The band stops at the visor's silhouette; the hairline and the frame paint over it (`VisorFocusRing({ halo = 2 })`, drawn by the ring itself). Why: in the dark theme the connected dog is the live glitch-art layer in `fg`, and `strong-muted` is a tone beside it (1.5:1), so without the band the light ring merges with the light stripes around the visor (it was `fg` when the band was decided, 2026-11-17, and merged the same); on the stick only the frame's colour cycle gave the focus away (B-0469, 2026-11-17). Rejected: a mask of the art under the ring (the live layer would have to know of the focus and cut the ring's silhouette on every frame); a band outside only (white stripes stay in the gap, the ring's inner edge merges the same); a band only on the connected dog in the dark theme (two looks of one ring, a branch on theme and state for one case); dimming the art under focus (changes the look of «connected», and the art is the sign of it); a thicker ring or another colour on the connected dog (focus is one colour, decided 2026-11-16, and light on light still merges); the connected art in the ring's colour (`strong-muted`: it changes the look of «connected» on every frame, not only under focus). The art stays `fg` and does not follow the ring: it is the sign of «connected» and is always seen. Only the mascot has the band: F1's ring elsewhere stands on a container's surface, never on art in `fg`.
+- **focus, the `bg` band:** the ring stands in two tones, as Windows draws its focus: the 3 gap between the frame and the ring and a 2 band outside the ring are painted `bg` over the dog, in any state and theme, on the TV (ring 3, band the same 2, 2.5 dp) and with a keyboard on the desktop. The band stops at the visor's silhouette; the frame paints over it (`VisorFocusRing({ halo = 2 })`, drawn by the ring itself). Why: in the dark theme the connected dog is the live glitch-art layer in `fg`, and `strong-muted` is a tone beside it (1.5:1), so without the band the light ring merges with the light stripes around the visor (it was `fg` when the band was decided, 2026-11-17, and merged the same); on the stick only the frame's colour cycle gave the focus away (B-0469, 2026-11-17). Rejected: a mask of the art under the ring (the live layer would have to know of the focus and cut the ring's silhouette on every frame); a band outside only (white stripes stay in the gap, the ring's inner edge merges the same); a band only on the connected dog in the dark theme (two looks of one ring, a branch on theme and state for one case); dimming the art under focus (changes the look of «connected», and the art is the sign of it); a thicker ring or another colour on the connected dog (focus is one colour, decided 2026-11-16, and light on light still merges); the connected art in the ring's colour (`strong-muted`: it changes the look of «connected» on every frame, not only under focus). The art stays `fg` and does not follow the ring: it is the sign of «connected» and is always seen. Only the mascot has the band: F1's ring elsewhere stands on a container's surface, never on art in `fg`.
 - **focus · TV:** a remote has no hover, so the mascot's focus on the TV takes the hover's behaviour with the
   ring: the frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on the mascot, and the label
   gives a glitch shadow, 0.3s, once, as the focus arrives. The card's cell is a frame of that motion (replica

@@ -85,7 +85,6 @@ config editor's syntax colours have six (F2):
 | variable | dark | light-neutral, light-rose, light-cyan | use |
 |---|---|---|---|
 | `--mascot-connected-fill` | `transparent` | `accent-bg-green` | F4 connected lens |
-| `--mascot-connected-ring` | `transparent` | `accent-green` | F4 connected ring |
 | `--mascot-connected-art` | `fg` | `accent-bg-green` | F4 connected dog |
 | `--on-danger` | `fg` | `bg` | text on a `danger` fill (F1 danger hover and pressed): light in every theme — black on red does not read in any |
 | `--qr-paper` | `fg` | `bg` | the K29 QR code's backing |
@@ -190,8 +189,8 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   server, a group or a chain — is not written in an outbound's accent: its target's name is `fg` with its
   glyph (K16, K24); the «server» segment of the selector alone takes proxy's colours.
 - **Brand versus accent.** `brand-*` does not depend on the theme: logo, mascot visor frame, mascot
-  loader. `accent-*` adapts to the theme: button aberration, visor hairline, statuses. The visor
-  uses both (F4).
+  loader. `accent-*` adapts to the theme: button aberration, statuses. The visor's lens is
+  `accent-bg-*` (F4).
 - **Shadow policy.** Only the navigation pill (`0 10px 14px 0 overlay-inv` plus its ring) and toasts
   (`0 8px 20px overlay-inv`) cast a shadow. Sheet, drawer, dialog, banner and menu have none — the ring
   is enough. The primary button's aberration and the secondary hover outline are zero-blur shadows, not
