@@ -8,6 +8,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: every area cut and viewed; system.jsx and four large flows left
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
+  - [B-0583](backlog/B-0583-tv-band-title-cut-in-russian.md) `app-ui` `design` A TV screen's title is cut in Russian while room beside the way back goes unused
   - [B-0577](backlog/B-0577-inspector-records-on-demand.md) `app-ui` `vpn` `design` `copy` The Routing Inspector records on demand, in the background too, on every platform
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
@@ -74,7 +75,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0583](backlog/B-0583-tv-band-title-cut-in-russian.md) `app-ui` `design` A TV screen's title is cut in Russian while room beside the way back goes unused
 - [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
 - [B-0584](backlog/B-0584-marionette-cannot-name-tv-send.md) `app-ui` `repo` Marionette cannot name the TV band's Send
 - [B-0581](backlog/B-0581-countdown-ticker-ignores-ticker-mode.md) `app-ui` The device link's countdown ticks while its tickers are muted
