@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- B-0589 private
 - [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design says which frames are approved, finds its files itself, and shows the app beside each frame
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
