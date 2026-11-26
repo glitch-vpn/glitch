@@ -58,12 +58,18 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   );
 }
 
+/// Whether the flow's TV18 is the screen shown with nothing in its hands, which
+/// is the only moment a link from outside is handed to a flow already open.
+final _takesLinkFromOutside = Expando<bool Function()>('takes link');
+
 /// A link from outside, opened at TV21 with its text already read and Add
 /// holding the ring, taking no input until it has settled
 /// (`AddConfigFlow.holdInput`). A flow already open takes it as the phone's
-/// stepper does: one not in use (`AddConfigFlow.isInUse`) shows the link, and
-/// TV18 goes on to TV21; one in use is left as it is, since any app or web page
-/// can send a link.
+/// stepper does, while TV18 is the screen shown and the flow is not in use
+/// (`AddConfigFlow.isInUse`): the link is shown and TV18 goes on to TV21. With
+/// TV19, the typing overlay, the file picker or TV21 over TV18 the person is
+/// handing the flow something of their own, so the link is left out, as it is
+/// from a flow in use; any app or web page can send a link.
 Future<void> pushTvIncomingConfig(
   BuildContext context,
   WidgetRef ref, {
@@ -72,7 +78,10 @@ Future<void> pushTvIncomingConfig(
 }) async {
   final existing = ref.read(openAddConfigProvider).flow;
   if (existing != null && !existing.isDisposed) {
-    if (existing.isInUse) return;
+    if (existing.isInUse ||
+        !(_takesLinkFromOutside[existing]?.call() ?? false)) {
+      return;
+    }
     if (incomingServers != null &&
         existing.fillIncomingServers(incomingServers.blob, replacing: false)) {
       existing.holdInput();
@@ -159,19 +168,26 @@ class _TvAddWays extends StatefulWidget {
 class _TvAddWaysState extends State<_TvAddWays> {
   final _importRow = FocusNode();
   bool _fileUnreadable = false;
+  bool _readingFile = false;
+  bool _wasHeld = false;
 
   AddConfigFlow get _flow => widget.flow;
+
+  bool get _takesLink =>
+      mounted && !_readingFile && (ModalRoute.of(context)?.isCurrent ?? false);
 
   @override
   void initState() {
     super.initState();
     _importRow.addListener(_forgetFileFailure);
     _flow.addListener(_onFlowChanged);
+    _takesLinkFromOutside[_flow] = () => _takesLink;
   }
 
   @override
   void dispose() {
     _flow.removeListener(_onFlowChanged);
+    _takesLinkFromOutside[_flow] = null;
     _importRow
       ..removeListener(_forgetFileFailure)
       ..dispose();
@@ -181,10 +197,10 @@ class _TvAddWaysState extends State<_TvAddWays> {
   /// A link from outside filled the flow while TV18 is the screen shown: it
   /// goes on to TV21, as a typed or imported link does.
   void _onFlowChanged() {
-    if (!mounted || !_flow.inputHeld) return;
-    if (ModalRoute.of(context)?.isCurrent ?? false) {
-      unawaited(_pushReadStep(context));
-    }
+    final held = _flow.inputHeld;
+    final rose = held && !_wasHeld;
+    _wasHeld = held;
+    if (rose && _takesLink) unawaited(_pushReadStep(context));
   }
 
   /// The message stays while the D-pad is on the row.
@@ -196,14 +212,19 @@ class _TvAddWaysState extends State<_TvAddWays> {
 
   Future<void> _importFile(BuildContext context) async {
     final LoadedText loaded;
-    switch (await widget.picker.pick()) {
-      case NothingPicked():
-        return;
-      case PickedUnreadable():
-        _flow.rejectUnreadable();
-        loaded = LoadedText.unreadable;
-      case PickedText(:final text):
-        loaded = await _flow.load(text);
+    _readingFile = true;
+    try {
+      switch (await widget.picker.pick()) {
+        case NothingPicked():
+          return;
+        case PickedUnreadable():
+          _flow.rejectUnreadable();
+          loaded = LoadedText.unreadable;
+        case PickedText(:final text):
+          loaded = await _flow.load(text);
+      }
+    } finally {
+      _readingFile = false;
     }
     if (!context.mounted) return;
     switch (loaded) {

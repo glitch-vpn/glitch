@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_motion.dart';
 import 'package:glitch_vpn/core/ui/tv_screen.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
+import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/config_file_picker.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/features/home/application/pasted_link_reader.dart';
@@ -33,6 +34,8 @@ const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=tcp&security=none#Amsterdam%201';
 final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
+const _typedServer =
+    'vless://11111111-2222-3333-4444-555555555555@a.example.net:443#Mine';
 const _typed = 'https://sub.example.net/api/v1/client/subscribe?token=ab12';
 
 /// Where the flow is registered, read from the container taken while the
@@ -77,13 +80,16 @@ void main() {
     expect(_focused(), _labels.submit);
   });
 
-  Future<void> openTvAddFlow(WidgetTester tester) async {
+  Future<void> openTvAddFlow(
+    WidgetTester tester, {
+    PickedTextFile picked = const NothingPicked(),
+  }) async {
     await app.pump(
       tester,
       ShellMode.television,
       overrides: [
         configFilePickerProvider.overrideWithValue(
-          FakeConfigFilePicker(const NothingPicked()),
+          FakeConfigFilePicker(picked),
         ),
         pastedLinkReaderProvider.overrideWithValue(readLinkAtOnce),
       ],
@@ -135,5 +141,95 @@ void main() {
     expect(_openAddConfig(tester).flow, same(flow));
     expect(flow.confirming, isNull);
     expect(flow.input.text, _typed);
+  });
+
+  Future<void> openTypingOverlay(WidgetTester tester) => pressKeys(tester, [
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.select,
+  ]);
+
+  int screens() => find.byType(TvScreen, skipOffstage: false).evaluate().length;
+
+  testWidgets('over TV21 on a typed single server leaves the server', (
+    tester,
+  ) async {
+    await openTvAddFlow(tester);
+    await openTypingOverlay(tester);
+    await tester.enterText(find.byType(EditableText).last, _typedServer);
+    await pumpFrames(tester);
+    await pressKeyboardDone(tester);
+    final flow = _openAddConfig(tester).flow!;
+    expect(flow.step, AddConfigStep.rawConfig);
+
+    await app.deliver(tester, _serverLink);
+
+    expect(flow.confirming, isNull);
+    expect(flow.input.text, _typedServer);
+    expect(screens(), 2);
+  });
+
+  testWidgets('during the typing overlay, leaves what is typed there', (
+    tester,
+  ) async {
+    await openTvAddFlow(tester);
+    await openTypingOverlay(tester);
+    await tester.enterText(find.byType(EditableText).last, _typedServer);
+    await pumpFrames(tester);
+    final flow = _openAddConfig(tester).flow!;
+
+    await app.deliver(tester, _serverLink);
+    expect(flow.confirming, isNull);
+    expect(flow.inputHeld, isFalse);
+
+    await pressKeyboardDone(tester);
+    await tester.pump(
+      GlitchContainerMotion.externalInputGuard + const Duration(seconds: 1),
+    );
+    await pumpFrames(tester);
+
+    expect(flow.confirming, isNull);
+    expect(flow.input.text, _typedServer);
+    expect(screens(), 2);
+  });
+
+  testWidgets('during the typing overlay, leaves no hold when it is closed '
+      'and the next import shows the file', (tester) async {
+    await openTvAddFlow(tester, picked: const PickedText(_typedServer));
+    await openTypingOverlay(tester);
+    final flow = _openAddConfig(tester).flow!;
+
+    await app.deliver(tester, _serverLink);
+    await tester.binding.handlePopRoute();
+    await pumpFrames(tester);
+    await tester.tap(find.text(AppLocale.en.translations.common.cancel));
+    await pumpFrames(tester);
+
+    expect(flow.confirming, isNull);
+    expect(flow.inputHeld, isFalse);
+
+    await pressKeys(tester, [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.select,
+    ]);
+    await tester.pump(const Duration(seconds: 1));
+    await pumpFrames(tester);
+
+    expect(flow.confirming, isNull);
+    expect(flow.input.text, _typedServer);
+    expect(screens(), 2);
+  });
+
+  testWidgets('during TV19 is left out', (tester) async {
+    await openTvAddFlow(tester);
+    await pressKeys(tester, [LogicalKeyboardKey.select]);
+    final flow = _openAddConfig(tester).flow!;
+    final shownBefore = screens();
+
+    await app.deliver(tester, _serverLink);
+
+    expect(flow.confirming, isNull);
+    expect(flow.inputHeld, isFalse);
+    expect(screens(), shownBefore);
   });
 }

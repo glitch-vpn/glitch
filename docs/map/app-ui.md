@@ -352,8 +352,11 @@ components and the containers, and this file does not repeat them.
   the television, never the phone's panel: `openIncomingLink` calls `pushTvIncomingConfig`, which registers a new
   flow built from the link and holds its input like the panel does (`_TvInputHold`; Add takes the focus when the guard
   has passed). A flow already open takes the link as the phone's stepper does (`fillIncomingServers`,
-  `confirmIncoming`, then `holdInput`), and TV18 goes on to TV21 when the hold starts (`_onFlowChanged`); one in use
-  (`AddConfigFlow.isInUse`) is left as it is, since any app or web page can send a link (B-0517).
+  `confirmIncoming`, then `holdInput`), and TV18 goes on to TV21 when the hold rises (`_onFlowChanged`), but only while
+  TV18 is the screen shown with no file being picked (`_takesLinkFromOutside`): over TV19, the typing overlay or TV21 the
+  person is handing the flow something of their own, and the link is left out, as it is from a flow in use
+  (`AddConfigFlow.isInUse`). `confirmIncoming` itself refuses a field that holds text or a single server that reads
+  (`rawConfig`), as `fillIncomingServers` does, for the phone's stepper too: any app or web page can send a link (B-0517).
 - **An own server's options on the television** (TV50 to TV54, TV58): a long OK, or the remote's Menu key
   (`tvMenuKey`: Android's `KEYCODE_MENU` arrives as `LogicalKeyboardKey.contextMenu`, by Flutter's
   `kAndroidToLogicalKey`), on a row whose owner is the user's own provider opens F18 at the row, with no ⋮.
