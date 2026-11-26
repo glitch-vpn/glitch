@@ -115,12 +115,21 @@ The rules are in Russian, as all the page's annotations; the product copy in the
 
 The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `touch` density.
 
-## Connection info (flow I)
+## Connection info and the Routing Inspector (flow I, the view `#info`)
 
 | File | Holds |
 |---|---|
-| `kit-info.jsx` | K22–K25 and K31: the connection strip and card, Logs, the Routing Inspector, a record's details, Share (not cut yet) |
-| `cards/K24-inspector-recording.jsx` | K24's recording: the time left, Stop and Start recording, the row before the first recording, Info's row; its rules in `.rules.md` beside it |
+| `data/info-samples.js` | The session the strip and the card show, the log lines at Info, the connections the Inspector lists, the rows the frames select |
+| `system/info-shared.jsx` | What Info's cards share: the type and measures of the Info page, its tabs, the toolbar strip and its stream actions, a table's head and body, the phone's list and row, the cards' stages |
+| `cards/K22-connection-info.jsx` | K22, the advanced connection strip, the phone's connection card, reaching the proxy in a proxy mode |
+| `cards/K23-logs.jsx` | K23, Logs: the level, the toolbar, the table and its row, the phone's row |
+| `cards/K24-inspector.jsx` | K24, the Routing Inspector: a connection's outcome and its colour, the outcome tabs, the toolbar, the table, the phone's list |
+| `cards/K24-inspector-recording.jsx` | K24's recording: the time left, Stop and Start recording, the row before the first recording, Info's row |
 | `data/inspector-samples.js` | The routes a recording holds after other apps were used |
-| `screens-info.jsx` | IP1–IP7, IM1–IM9 (not cut yet) |
+| `cards/K25-record-details.jsx` | K25, a record's details: the column beside the advanced table and the phone's sheet |
+| `cards/K31-record-share.jsx` | K31, Share logs and connections: the preview of what leaves, Hide app names, Copy and Share |
+| `screens/I-desktop-info.jsx`, `screens/I-phone-info.jsx` | IP1–IP7 and IM1–IM9: the Info page and screen, Logs, the Inspector, the details, Share |
 | `screens/I-inspector-desktop.jsx`, `screens/I-inspector-phone.jsx` | IP8–IP11 and IM10–IM14, the recording |
+| `flow-I.js` | Flow I's steps and rows of frames (not cut yet) |
+
+Each card's rules are in `.rules.md` beside it.

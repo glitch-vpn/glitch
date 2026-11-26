@@ -1,0 +1,258 @@
+// K24 · Routing Inspector: a connection's outcome, its colour and the outcome tabs, the toolbar, the table and its
+// row, the phone's list. Its rules: K24-inspector.rules.md; the recording is K24-inspector-recording.jsx.
+
+// ── K24: the Routing Inspector ──
+
+// Which outcome a connection had: block and a rejected connection are reject, direct is direct, and
+// whatever leaves through a server is proxy — the tags proxy and proxy-N, and a named server, group or chain
+// (a rule's «server» outcome, K16), which carries its `target`. The core's own plumbing (dns-out, exitecho)
+// has no outcome: no tab but All shows it.
+function outcomeOf({ outbound, target }) {
+  if (target) return 'proxy';
+  if (outbound === 'direct') return 'direct';
+  if (outbound === 'block' || outbound === 'reject' || outbound === 'rejected') return 'reject';
+  if (/^proxy(-\d+)?$/.test(outbound)) return 'proxy';
+  return null;
+}
+
+// The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and
+// a rejected connection accent-pink, the core's own plumbing strong-muted. A connection that took a named
+// server, group or chain is not coloured: it carries its `target`, written by NamedOutbound.
+const outcomeColor = (outbound) => OUTBOUND[outcomeOf({ outbound })]?.accent ?? 'var(--strong-muted)';
+
+// The outcome filter's tabs: the outcome words as the engine writes them, lower case, and «All» before them,
+// capitalised — it is the product's word, translated, as the rules filter's «All» is.
+const OUTCOME_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'direct', label: 'direct' },
+  { id: 'proxy', label: 'proxy' },
+  { id: 'reject', label: 'reject' },
+];
+
+const byOutcome = (rows, filter) => (filter === 'all' ? rows : rows.filter((row) => outcomeOf(row) === filter));
+
+// K14's segmented control, one colour, as the log level is: the selected tab is the picked green, the others
+// strong-muted, and the outcomes keep their colours on the records under it. It stands at the toolbar's
+// control height, 32 on both platforms, its four tabs one width — 72 holds the longest word; on the phone it
+// fills its line.
+function OutcomeFilter({ selected = 'all', hover = null, fill = false, disabled = false }) {
+  return <Segmented options={OUTCOME_FILTERS} selected={selected} hover={hover} itemWidth={72} fill={fill} disabled={disabled} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
+}
+
+// The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome
+// filter in the level's place, before the search. The recording (K24, B-0577) takes the place pause held in
+// the logs' toolbar, so Clear and Share stand where they stand in Logs: `recording` idle | recording |
+// stopped, `time` the time left, `count` what the buffer holds. Before the first recording (idle) Start
+// recording already stands in its place, beside how long a recording runs, and the filter, the search, Clear and
+// Share, which have nothing to act on, are disabled; the list under them is the plain empty line. The phone
+// puts the recording on a line of its own over the filter, the filter on its own line over the search, which
+// has its line to itself; Clear and Share are in the screen's header (PhoneInspectorActions).
+function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = false, recording = 'stopped', time, count = SAMPLE_CONNECTIONS.length }) {
+  const idle = recording === 'idle';
+  const search = <ToolbarSearch placeholder="Search hosts" value={query} disabled={idle} />;
+  const outcomes = <OutcomeFilter selected={filter} hover={filterHover} fill={phone} disabled={idle} />;
+  if (phone) {
+    return (
+      <ToolbarStrip phone>
+        <PhoneRecordingLine state={recording} time={time} count={count} />
+        <ToolbarLine>{outcomes}</ToolbarLine>
+        <ToolbarLine>{search}</ToolbarLine>
+      </ToolbarStrip>
+    );
+  }
+  return (
+    <ToolbarStrip>
+      {outcomes}
+      {search}
+      <RecordingControl state={recording} time={time} count={count} />
+      <BtnSecondary icon="delete_forever" label="Clear" state={idle ? 'disabled' : 'calm'} />
+      <IconBtn icon="share" style={TOOLBAR_ICON_BTN} state={idle ? 'disabled' : 'calm'} />
+    </ToolbarStrip>
+  );
+}
+
+// The Inspector lists routes (the person, 2026-11-25). An empty buffer — before the first recording, or just
+// cleared — reads «Nothing recorded»; a tab or a search that leaves no route of a buffer that has some reads «No
+// routes».
+const INSPECTOR_EMPTY = { buffer: 'Nothing recorded', filtered: 'No routes' };
+
+// A list with nothing to show: one line in body muted-fg on the rows' text inset, no illustration, as an empty
+// list reads elsewhere (K16 «No rules», K30 «No notifications»). The table's head stays over it. `buffer`: the
+// buffer itself is empty, not only what the tab and the search leave.
+function NoConnections({ phone = false, buffer = false }) {
+  return (
+    <div style={{ height: phone ? 48 : 32, boxSizing: 'border-box', padding: phone ? '0 12px' : '0 16px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+      <span style={{ ...T.body, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{INSPECTOR_EMPTY[buffer ? 'buffer' : 'filtered']}</span>
+    </div>
+  );
+}
+
+// The rule is a column only while the engine reports one (Mihomo); without it host and source take its width.
+// The outbound's 128 holds a group's name after its glyph. The rule keeps at least 120: beside the details
+// column (780) host and source give way, down to 120 each, before it does.
+const INSPECTOR_TEMPLATE = {
+  rule: '88px 32px minmax(120px, 152px) minmax(120px, 136px) 64px 128px minmax(120px, 1fr)',
+  noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 128px',
+};
+const INSPECTOR_GAP = 8;
+
+function InspectorTableHead({ rule = true }) {
+  const columns = ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
+  return <TableHeadLine columns={rule ? [...columns, 'Rule'] : columns} gap={INSPECTOR_GAP} template={INSPECTOR_TEMPLATE[rule ? 'rule' : 'noRule']} />;
+}
+
+// The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16):
+// the target's name in fg with the glyph the Route to picker gives it — a server its flag, a group vpn_lock
+// and its provider's Auto, a chain its servers with arrow_forward 12 muted between, three as «first → … →
+// exit» — on one line, cut with an ellipsis; never the proxy, direct or block colours. `text` is the role:
+// code-s in a row, code in K25. `stacked` (K25) writes a chain whole, as K16 does: a hop per line, each after
+// its number in muted-fg, so the server traffic leaves through is always read.
+function NamedOutbound({ target, text = T.codeS, stacked = false }) {
+  if (stacked && target.kind === 'chain') {
+    return (
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {target.hops.map((hop, i) => (
+          <span key={i} style={{ minHeight: 20, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span style={{ ...text, color: 'var(--muted-fg)', width: 12, flexShrink: 0 }}>{i + 1}</span>
+            <TargetLine target={{ kind: 'server', hops: [hop] }} text={text} dense />
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: 'flex', minWidth: 0, overflow: 'hidden' }}>
+      <TargetLine target={target} text={text} dense />
+    </span>
+  );
+}
+
+// A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in
+// strong-muted, source and inbound in fg, the outbound tag in its colour — or a named target — the rule in fg.
+function InspectorRow({ time, network, host, source, inbound, outbound, target, rule, state = 'default', showRule = true }) {
+  const cell = (text, color = 'var(--fg)') => <span style={{ ...T.codeS, color, ...INFO_ONE_LINE }}>{text}</span>;
+  return (
+    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: INSPECTOR_TEMPLATE[showRule ? 'rule' : 'noRule'], gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+      {cell(time, 'var(--muted-fg)')}
+      {cell(network, 'var(--muted-fg)')}
+      {cell(host, 'var(--strong-muted)')}
+      {cell(source)}
+      {cell(inbound)}
+      {target ? <NamedOutbound target={target} /> : cell(outbound, outcomeColor(outbound))}
+      {showRule && cell(rule)}
+    </div>
+  );
+}
+
+// `filter`: the outcome tab; `selected` and `hover` count the rows it leaves.
+function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null, rule = true }) {
+  const shown = byOutcome(rows, filter);
+  return (
+    <RecordTable head={<InspectorTableHead rule={rule} />}>
+      {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />) : <NoConnections buffer={!rows.length} />}
+    </RecordTable>
+  );
+}
+
+// The phone's list of connections under the outcome tab.
+function PhoneInspectorList({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null }) {
+  const shown = byOutcome(rows, filter);
+  return (
+    <PhoneRecordList>
+      {shown.length ? shown.map((r, i) => <PhoneInspectorRow key={i} {...r} state={rowState(i, selected, hover)} />) : <NoConnections phone buffer={!rows.length} />}
+    </PhoneRecordList>
+  );
+}
+
+// The phone's connection: host:port in fg over the time, the network and the outbound in their colours, or
+// the named target, which gives way first.
+function PhoneInspectorRow({ time, network, host, outbound, target, state = 'default' }) {
+  return (
+    <PhoneRecord
+      state={state}
+      top={<span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{host}</span>}
+      bottom={
+        <>
+          <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{time}</span>
+          <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{network}</span>
+          {target ? <NamedOutbound target={target} /> : <span style={{ ...T.codeS, color: outcomeColor(outbound), whiteSpace: 'nowrap' }}>{outbound}</span>}
+        </>
+      }
+    />
+  );
+}
+
+// A session in which nothing was rejected: the reject tab has no record to show.
+const NOTHING_REJECTED = SAMPLE_CONNECTIONS.filter((connection) => outcomeOf(connection) !== 'reject');
+const tableHeight = (rows) => 8 + 24 + 8 + 32 * rows + 8;
+
+XP.specs.K24 = () => (
+  <Spec>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="тулбар Routing Inspector advanced — вкладки исходов на месте уровня логов, all (по умолчанию); запись остановлена, на месте паузы — число записей и Start recording">
+        <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar /></Stage>
+      </Specimen>
+      <Specimen caption="тулбар — выбрана proxy (зелёный K14), reject под курсором, поиск заполнен">
+        <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar filter="proxy" filterHover="reject" query="telegram" /></Stage>
+      </Specimen>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана; выход — сервер, группа, цепочка: имя цели в fg со знаком">
+          {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} hover={3} selected={0} />)}
+        </Specimen>
+        <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
+          {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} rule={false} />)}
+        </Specimen>
+        <Specimen caption="вкладка proxy — proxy, proxy-2 и соединения на названный сервер, группу и цепочку: всё, что ушло через сервер">
+          {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 16)} filter="proxy" />)}
+        </Specimen>
+        <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No routes» (ЧЕРНОВИК)">
+          {tableStage(NARROW_TABLE, tableHeight(1), <InspectorTable rows={NOTHING_REJECTED} filter="reject" />)}
+        </Specimen>
+      </div>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон — шапка с Clear и Share; строка записи, вкладки над поиском, 358">
+        <Stage width={INFO_PHONE_COLUMN + 32}>
+          <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
+          <InspectorToolbar phone />
+        </Stage>
+      </Specimen>
+      <Specimen caption="строка телефона — calm, hover, выбрана; выход в цвете K16 или имя цели со знаком">
+        {infoPhoneStage(
+          <PhoneRecordList>
+            {SAMPLE_CONNECTIONS.slice(0, 10).map((r, i) => (
+              <PhoneInspectorRow key={i} {...r} state={i === 0 ? 'selected' : i === 1 ? 'hover' : 'default'} />
+            ))}
+          </PhoneRecordList>,
+        )}
+      </Specimen>
+      <Specimen caption="телефон — reject без записей: «No routes»">
+        <Stage width={INFO_PHONE_COLUMN + 32}>
+          <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
+          <InspectorToolbar phone filter="reject" />
+          <div style={{ padding: '8px 16px' }}>
+            <PhoneInspectorList rows={NOTHING_REJECTED} filter="reject" />
+          </div>
+        </Stage>
+      </Specimen>
+    </div>
+    <SpecRules columns={2} rules={rulesFrom('cards/K24-inspector.rules.md')} />
+    <InspectorRecordingSpecimens />
+    <SpecRules columns={3} rules={rulesFrom('cards/K24-inspector-recording.rules.md')} />
+  </Spec>
+);
+
+Object.assign(window, {
+  outcomeOf,
+  outcomeColor,
+  OUTCOME_FILTERS,
+  OutcomeFilter,
+  InspectorToolbar,
+  NoConnections,
+  InspectorTableHead,
+  NamedOutbound,
+  InspectorRow,
+  InspectorTable,
+  PhoneInspectorList,
+  PhoneInspectorRow,
+});

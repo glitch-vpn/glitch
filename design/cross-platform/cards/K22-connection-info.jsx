@@ -1,0 +1,277 @@
+// K22 · Connection info: the advanced connection strip, the phone's connection card, and reaching the proxy in a
+// proxy mode. Its rules: K22-connection-info.rules.md.
+
+// ── K22: the connection strip and the phone's connection card ──
+
+const CONNECTION_STATE = {
+  connected: { word: 'Connected', color: 'var(--accent-green-fg)' },
+  connecting: { word: 'Connecting', color: 'var(--warning-fg)' },
+  disconnecting: { word: 'Disconnecting', color: 'var(--warning-fg)' },
+  disconnected: { word: 'Disconnected', color: 'var(--muted-fg)' },
+  error: { word: 'Error', color: 'var(--danger-fg)' },
+};
+
+// connectionInfo.address.*: what a family's slot says when the core reports no address for it.
+const ADDRESS_STATES = {
+  pending: 'Not reported yet',
+  unsupported: 'Not available on this engine',
+  disabled: 'Off for this session',
+  failed: 'Could not be checked',
+};
+
+const LONG_SERVER_NAME = 'Amsterdam 1 · Amsterdam · AMS-04 · VLESS Reality XHTTP · 10 Gbit/s · unlimited traffic · no logs · streaming and torrents allowed · backup route through Frankfurt';
+
+// An address in code-s fg, or the family's phrase in body-s muted-fg.
+function AddressValue({ value, state }) {
+  if (state) return <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>{ADDRESS_STATES[state]}</span>;
+  return <span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{value}</span>;
+}
+
+function StatusWord({ state, style }) {
+  const look = CONNECTION_STATE[state];
+  return <span style={{ ...T.labelS, color: look.color, whiteSpace: 'nowrap', ...style }}>{look.word}</span>;
+}
+
+// A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line.
+// `grow` takes all the strip's free width, the one slot that does; the others keep their own.
+function StripSlot({ gap = 8, grow = false, children }) {
+  return <div style={{ display: 'flex', alignItems: 'center', gap, flex: grow ? '1 1 0' : '0 0 auto', minWidth: 0 }}>{children}</div>;
+}
+
+// advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24
+// apart, a 1 px border line under it. Values are drawn only while connected; otherwise «-» in muted-fg. `selected` false writes
+// connectionInfo.notSelected in the server slot. `ipv4State` / `ipv6State` put a family's phrase in place of
+// its address.
+// The server's name is the strip's one growing slot: it ends in an ellipsis where it does not fit, shows whole in a
+// tooltip on hover (`title`) and is copied whole.
+// `proxy` ({ mode }, a proxy mode, K15): while connected the status at the strip's end is a slot like IPv4's — «Proxy»
+// in label-s muted-fg for both modes, the shortest word, since the server's name gives way to it — and 8 after it the
+// address as K9 writes it, the link that opens the proxy's drawer.
+function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State, proxy }) {
+  const c = connection;
+  const live = state === 'connected';
+  return (
+    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+      <StripSlot grow>
+        {selected ? (
+          <>
+            <Flag code={c.flag} />
+            <span title={c.server} style={{ ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE }}>{c.server}</span>
+            <span style={{ ...T.bodyS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{c.country}</span>
+          </>
+        ) : (
+          <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>Server not selected</span>
+        )}
+      </StripSlot>
+      <StripSlot gap={4}>
+        <Icon name="avg_time" size={12} color="var(--muted-fg)" />
+        {live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}
+      </StripSlot>
+      <StripSlot>
+        <span style={INFO_LABEL}>IPv4</span>
+        {live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}
+      </StripSlot>
+      <StripSlot>
+        <span style={INFO_LABEL}>IPv6</span>
+        {live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}
+      </StripSlot>
+      {selected && (
+        <StripSlot>
+          <ProtocolLine transport={c.transport} network={c.network} />
+        </StripSlot>
+      )}
+      <StripSlot gap={4}>
+        <Icon name="arrow_downward" size={12} color="var(--muted-fg)" />
+        {live ? <span style={INFO_CODE}>{c.downloaded}</span> : NO_VALUE}
+      </StripSlot>
+      <StripSlot gap={4}>
+        <Icon name="arrow_upward" size={12} color="var(--muted-fg)" />
+        {live ? <span style={INFO_CODE}>{c.uploaded}</span> : NO_VALUE}
+      </StripSlot>
+      {proxy && live ? (
+        <StripSlot>
+          <span style={INFO_LABEL}>{PROXY.row.label}</span>
+          <ProxyAddressLink />
+        </StripSlot>
+      ) : (
+        <StatusWord state={state} />
+      )}
+    </div>
+  );
+}
+
+// ── K22: reaching the proxy, in a proxy mode (K15, B-0030) ──
+
+// What an app needs to reach the proxy: the address, and with Auth on the login and the password. `listen` is where the
+// proxy listens (K15's LISTEN_ON).
+const PROXY_ACCESS = { address: 'Address', url: 'Copy as URL' };
+const proxyAccessValues = (auth, listen) => [
+  { id: 'address', label: PROXY_ACCESS.address, value: proxyAddress(listen) },
+  ...(auth ? [{ id: 'login', label: PROXY.login, value: PROXY_SAMPLE.login }, { id: 'password', label: PROXY.password, value: PROXY_SAMPLE.password }] : []),
+];
+// What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth.
+const proxyUrl = (auth = true, listen = 'localhost') => `socks5://${auth ? `${PROXY_SAMPLE.login}:${PROXY_SAMPLE.password}@` : ''}${proxyAddress(listen)}`;
+
+// The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the
+// advanced home's mode chip (K4): an F1 link · code that opens the panel below.
+function ProxyAddressLink({ listen = 'localhost', state, style }) {
+  return <BtnLink code label={proxyAddress(listen)} state={state} style={style} />;
+}
+
+// The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password —
+// each its value in code-s fg, wrapping at its tokens, and copy at the end of its label's line, which confirms itself
+// (F1 «copied»). Nothing is edited here: the values are set in Settings › Connection › Proxy (K15). `copied`: the
+// value just copied, or 'url'.
+function ProxyAccessBody({ auth = true, listen = 'localhost', copied = null }) {
+  return (
+    <SettingsGroup>
+      {proxyAccessValues(auth, listen).map((v) => (
+        <SettingsGroupValueRow key={v.id} label={v.label} actions={<IconBtn icon="copy" copied={copied === v.id} />}>
+          <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v.value}</span>
+        </SettingsGroupValueRow>
+      ))}
+    </SettingsGroup>
+  );
+}
+
+// The footer: «Copy as URL», an F1 secondary across the width with copy — the one string an app that takes a proxy URL
+// needs (proxyUrl); it confirms itself, the label stays.
+const ProxyAccessFooter = ({ copied = null }) => <BtnSecondary label={PROXY_ACCESS.url} icon="copy" copied={copied === 'url'} block />;
+
+// The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it.
+function ProxyAccessDrawer({ mode = 'proxy', ...access }) {
+  return (
+    <RightDrawer title={connectionModeWord(mode)} footer={<ProxyAccessFooter copied={access.copied} />}>
+      <ProxyAccessBody {...access} />
+    </RightDrawer>
+  );
+}
+
+// The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it.
+function ProxyAccessSheet({ mode = 'proxy', ...access }) {
+  return (
+    <Sheet title={connectionModeWord(mode)} icon={CONNECTION_MODE.icon} close={false} maxHeight={PHONE_SHEET_MAX} footer={<ProxyAccessFooter copied={access.copied} />}>
+      <ProxyAccessBody {...access} />
+    </Sheet>
+  );
+}
+
+const SUMMARY_NAME = { ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE };
+
+// The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour;
+// under the header the rows, no fill. The session rows — addresses, traffic and duration — read «-» in
+// muted-fg without a connection, as the strip does. `selected` false: connectionInfo.notSelected instead of the rows.
+// `balancing` names the pool's size in place of one server and its country.
+// `proxy` ({ mode }, a proxy mode, K15): the first row is the mode's word and the address as K9 writes it, the link
+// that opens the proxy's sheet; «-» while the proxy is not running.
+function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, balancing, ipv4State, ipv6State, proxy }) {
+  const c = connection;
+  const live = state === 'connected';
+  return (
+    <SettingCard icon="mobiledata_arrows" title={<StatusWord state={state} style={T.label} />}>
+      {selected ? (
+        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          {proxy && <SummaryRow label={connectionModeWord(proxy.mode)}>{live ? <ProxyAddressLink /> : NO_VALUE}</SummaryRow>}
+          <SummaryRow label="Provider">
+            <span style={SUMMARY_NAME}>{c.provider}</span>
+          </SummaryRow>
+          <SummaryRow label="Server Name">
+            <span style={SUMMARY_NAME}>{balancing ? `Balancing across ${balancing} servers` : c.server}</span>
+          </SummaryRow>
+          {!balancing && (
+            <SummaryRow label="Country">
+              <Flag code={c.flag} />
+              <span style={SUMMARY_NAME}>{c.country}</span>
+            </SummaryRow>
+          )}
+          <SummaryRow label="Protocol">
+            <ProtocolLine transport={c.transport} network={c.network} />
+          </SummaryRow>
+          <SummaryRow label="IPv4">{live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="IPv6">{live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="Downloaded">{live ? <span style={INFO_CODE}>{c.downloaded}</span> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="Uploaded">{live ? <span style={INFO_CODE}>{c.uploaded}</span> : NO_VALUE}</SummaryRow>
+          <SummaryRow label="Duration">{live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}</SummaryRow>
+        </div>
+      ) : (
+        <span style={{ ...T.body, color: 'var(--muted-fg)' }}>Server not selected</span>
+      )}
+    </SettingCard>
+  );
+}
+
+XP.specs.K22 = () => (
+  <Spec>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="полоса advanced — подключено, 40 · тело 1124">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip /></Stage>
+      </Specimen>
+      <Specimen caption="подключено — длинное имя сервера занимает всю свободную ширину, дальше многоточие">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip connection={{ ...CONNECTION_SAMPLE, server: LONG_SERVER_NAME }} /></Stage>
+      </Specimen>
+      <Specimen caption="подключено — IPv6 ядро не сообщило: фраза connectionInfo.address.unsupported">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip ipv6State="unsupported" /></Stage>
+      </Specimen>
+      <Specimen caption="подключение идёт — значения сессии «-», статус accent-yellow">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="connecting" /></Stage>
+      </Specimen>
+      <Specimen caption="без подключения — сервер выбран">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" /></Stage>
+      </Specimen>
+      <Specimen caption="сервер не выбран — connectionInfo.notSelected">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" selected={false} /></Stage>
+      </Specimen>
+      <Specimen caption="статус — label-s в цвете состояния, connectionInfo.state">
+        <Stage platform="desktop" width={ADVANCED_BODY} padding="12px 24px" style={{ display: 'flex', gap: 24 }}>
+          {Object.keys(CONNECTION_STATE).map((s) => (
+            <StatusWord key={s} state={s} />
+          ))}
+        </Stage>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="карточка телефона — подключено, 358">{infoPhoneStage(<ConnectionSummaryCard />)}</Specimen>
+      <Specimen caption="подключено — пул балансировщика, IPv6 не сообщён">{infoPhoneStage(<ConnectionSummaryCard balancing={4} ipv6State="pending" />)}</Specimen>
+      <Specimen caption="без подключения — значения сессии «-»">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" />)}</Specimen>
+      <Specimen caption="сервер не выбран">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="режим System proxy (ЧЕРНОВИК) — у правого края полосы вместо «Connected» слот «Proxy» и адрес ссылкой: открывает дровер с адресом и учётными данными">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip proxy={{ mode: 'system' }} /></Stage>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон, режим Proxy — первая строка карточки: слово режима и адрес ссылкой">{infoPhoneStage(<ConnectionSummaryCard proxy={{ mode: 'proxy' }} />)}</Specimen>
+      <Specimen caption="адрес и учётные данные · телефон — тело шторки: Address, Login, Password с copy, внизу Copy as URL; пароль только что скопирован">
+        {infoPhoneStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ProxyAccessBody copied="password" />
+            <ProxyAccessFooter />
+          </div>,
+        )}
+      </Specimen>
+      <Specimen caption="Auth выключена — только адрес; Copy as URL без логина, скопировано">
+        {infoPhoneStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ProxyAccessBody auth={false} />
+            <ProxyAccessFooter copied="url" />
+          </div>,
+        )}
+      </Specimen>
+    </div>
+    <SpecRules columns={3} rules={rulesFrom('cards/K22-connection-info.rules.md')} />
+  </Spec>
+);
+
+Object.assign(window, {
+  ADDRESS_STATES,
+  ConnectionStrip,
+  PROXY_ACCESS,
+  proxyUrl,
+  ProxyAddressLink,
+  ProxyAccessBody,
+  ProxyAccessFooter,
+  ProxyAccessDrawer,
+  ProxyAccessSheet,
+  ConnectionSummaryCard,
+});

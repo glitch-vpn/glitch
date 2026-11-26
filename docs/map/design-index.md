@@ -58,16 +58,16 @@ and run `apply.py`, never the card's file.
 - **K19** `design/cross-platform/kit-settings-dns.jsx:230` — DNS — строка группы маршрутизации со значением и её панель: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
 - **K20** `design/cross-platform/kit-settings-about.jsx:295` — О приложении — версии, копирование и вход в диагностику Support, открытые лицензии
 - **K21** `design/cross-platform/kit-settings-phone.jsx:252` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
-- **K22** `design/cross-platform/kit-info.jsx:940` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
-- **K23** `design/cross-platform/kit-info.jsx:1038` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии
-- **K24** `design/cross-platform/kit-info.jsx:1105` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица соединений, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`
-- **K25** `design/cross-platform/kit-info.jsx:1197` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование
+- **K22** `design/cross-platform/cards/K22-connection-info.jsx:203` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус; rules `design/cross-platform/cards/K22-connection-info.rules.md`
+- **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии; rules `design/cross-platform/cards/K23-logs.rules.md`
+- **K24** `design/cross-platform/cards/K24-inspector.jsx:189` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица соединений, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`
+- **K25** `design/cross-platform/cards/K25-record-details.jsx:104` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование; rules `design/cross-platform/cards/K25-record-details.rules.md`
 - **K26** `design/cross-platform/kit-support.jsx:400` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run
 - **K27** `design/cross-platform/kit-support.jsx:463` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ
 - **K28** `design/cross-platform/kit-support.jsx:514` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера
 - **K29** `design/cross-platform/kit-servers.jsx:1620` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
 - **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
-- **K31** `design/cross-platform/kit-info.jsx:1258` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка
+- **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
 - **K32** `design/cross-platform/cards/K32-tv-shell.jsx:146` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
 - **K33** `design/cross-platform/cards/K33-tv-home.jsx:96` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`
 - **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`
@@ -326,26 +326,26 @@ and run `apply.py`, never the card's file.
 - **UM2** `design/cross-platform/screens-notifications.jsx:15` — U Уведомления · Mobile · Самое длинное объявление
 - **UM4** `design/cross-platform/screens-notifications.jsx:17` — U Уведомления · Mobile · Пусто
 - **UM3** `design/cross-platform/screens-notifications.jsx:16` — U Уведомления · Mobile · Настройки, переключатели провайдеров
-- **IP1** `design/cross-platform/screens-info.jsx:106` — I Сведения о подключении · Desktop · advanced · Логи
-- **IP2** `design/cross-platform/screens-info.jsx:116` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта
-- **IP3** `design/cross-platform/screens-info.jsx:121` — I Сведения о подключении · Desktop · advanced · Routing Inspector, соединение открыто
-- **IP6** `design/cross-platform/screens-info.jsx:126` — I Сведения о подключении · Desktop · advanced · Routing Inspector, фильтр по исходу
-- **IP4** `design/cross-platform/screens-info.jsx:131` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений видны
-- **IP5** `design/cross-platform/screens-info.jsx:136` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений скрыты
-- **IP7** `design/cross-platform/screens-info.jsx:111` — I Сведения о подключении · Desktop · advanced · Режим прокси, адрес и учётные данные
+- **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи
+- **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта
+- **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, соединение открыто
+- **IP6** `design/cross-platform/screens/I-desktop-info.jsx:52` — I Сведения о подключении · Desktop · advanced · Routing Inspector, фильтр по исходу
+- **IP4** `design/cross-platform/screens/I-desktop-info.jsx:57` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений видны
+- **IP5** `design/cross-platform/screens/I-desktop-info.jsx:62` — I Сведения о подключении · Desktop · advanced · Поделиться, имена приложений скрыты
+- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:37` — I Сведения о подключении · Desktop · advanced · Режим прокси, адрес и учётные данные
 - **IP8** `design/cross-platform/screens/I-inspector-desktop.jsx:9` — I Сведения о подключении · Desktop · advanced · Routing Inspector, до первой записи
 - **IP9** `design/cross-platform/screens/I-inspector-desktop.jsx:14` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись идёт
 - **IP10** `design/cross-platform/screens/I-inspector-desktop.jsx:19` — I Сведения о подключении · Desktop · advanced · Routing Inspector, запись остановлена
 - **IP11** `design/cross-platform/screens/I-inspector-desktop.jsx:24` — I Сведения о подключении · Desktop · advanced · Routing Inspector, вернулись во время записи
-- **IM1** `design/cross-platform/screens-info.jsx:142` — I Сведения о подключении · Mobile · Сведения о подключении
-- **IM9** `design/cross-platform/screens-info.jsx:143` — I Сведения о подключении · Mobile · Режим прокси, адрес и учётные данные
-- **IM2** `design/cross-platform/screens-info.jsx:144` — I Сведения о подключении · Mobile · Логи
-- **IM3** `design/cross-platform/screens-info.jsx:145` — I Сведения о подключении · Mobile · Логи, запись открыта
-- **IM4** `design/cross-platform/screens-info.jsx:146` — I Сведения о подключении · Mobile · Routing Inspector
-- **IM5** `design/cross-platform/screens-info.jsx:147` — I Сведения о подключении · Mobile · Routing Inspector, соединение открыто
-- **IM8** `design/cross-platform/screens-info.jsx:148` — I Сведения о подключении · Mobile · Routing Inspector, фильтр по исходу
-- **IM6** `design/cross-platform/screens-info.jsx:149` — I Сведения о подключении · Mobile · Поделиться, имена приложений видны
-- **IM7** `design/cross-platform/screens-info.jsx:150` — I Сведения о подключении · Mobile · Поделиться, имена приложений скрыты
+- **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Сведения о подключении · Mobile · Сведения о подключении
+- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Сведения о подключении · Mobile · Режим прокси, адрес и учётные данные
+- **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Сведения о подключении · Mobile · Логи
+- **IM3** `design/cross-platform/screens/I-phone-info.jsx:78` — I Сведения о подключении · Mobile · Логи, запись открыта
+- **IM4** `design/cross-platform/screens/I-phone-info.jsx:79` — I Сведения о подключении · Mobile · Routing Inspector
+- **IM5** `design/cross-platform/screens/I-phone-info.jsx:80` — I Сведения о подключении · Mobile · Routing Inspector, соединение открыто
+- **IM8** `design/cross-platform/screens/I-phone-info.jsx:81` — I Сведения о подключении · Mobile · Routing Inspector, фильтр по исходу
+- **IM6** `design/cross-platform/screens/I-phone-info.jsx:82` — I Сведения о подключении · Mobile · Поделиться, имена приложений видны
+- **IM7** `design/cross-platform/screens/I-phone-info.jsx:83` — I Сведения о подключении · Mobile · Поделиться, имена приложений скрыты
 - **IM10** `design/cross-platform/screens/I-inspector-phone.jsx:7` — I Сведения о подключении · Mobile · Routing Inspector, до первой записи
 - **IM11** `design/cross-platform/screens/I-inspector-phone.jsx:8` — I Сведения о подключении · Mobile · Routing Inspector, запись идёт
 - **IM12** `design/cross-platform/screens/I-inspector-phone.jsx:9` — I Сведения о подключении · Mobile · Routing Inspector, запись остановлена
@@ -486,24 +486,92 @@ and run `apply.py`, never the card's file.
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
 - `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
-- `rulesFrom` :114 — used by K24, K32, K33, K34, K35
+- `rulesFrom` :114 — used by K22, K23, K24, K25, K31, K32, K33, K34, K35
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
 - `XpScreen` :155 — used by no card or frame
 
+### `design/cross-platform/cards/K22-connection-info.jsx`
+
+- `AddressValue` :25 — An address in code-s fg, or the family's phrase in body-s muted-fg. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 6 more (1 cards, 17 frames)
+- `StatusWord` :30 — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 6 more (1 cards, 17 frames)
+- `StripSlot` :37 — A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11
+- `ConnectionStrip` :50 — advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24 apart, a 1 px border line under it. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11
+- `proxyAccessValues` :108 — used by K22, SS8, SM13
+- `proxyUrl` :113 — What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth. — used by no card or frame
+- `ProxyAddressLink` :117 — The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the advanced home's mode chip (K4): an F1 link ·… — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 6 more (1 cards, 17 frames)
+- `ProxyAccessBody` :125 — The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password — each its value in code-s fg, wrapping at… — used by K22, SS8, SM13
+- `ProxyAccessFooter` :139 — The footer: «Copy as URL», an F1 secondary across the width with copy — the one string an app that takes a proxy URL needs (proxyUrl); it confirms itself, th… — used by K22, SS8, SM13
+- `ProxyAccessDrawer` :142 — The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it. — used by SS8
+- `ProxyAccessSheet` :151 — The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it. — used by SM13
+- `ConnectionSummaryCard` :167 — The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour; under the header the rows, no fill. — used by K22, IM1, IM9, IM14, TV31, TV80, TB14
+
+### `design/cross-platform/cards/K23-logs.jsx`
+
+- `LogLevelSegmented` :22 — K14's segmented control, one colour: the selected level is the picked green. — used by K23, IP1, IP2, IP4, IP7, IM2, IM3, IM6, IM7, TV32, TB14
+- `LogsToolbar` :29 — The Logs toolbar: «Log level» in label muted-fg and the level, the search, the stream actions. — used by K23, IP1, IP2, IP4, IP7, IM2, IM3, IM6, IM7
+- `logTemplate` :57 — Time 88, Level 56, Component 136, Message the rest. — used by K23, IP1, IP2, IP4, IP7, TV32
+- `LogsTableHead` :60 — used by K23, IP1, IP2, IP4, IP7, TV32
+- `LogRow` :67 — A log line: 32, padding 0 16, radius 12, code-s on one line each, cut with an ellipsis: the time in muted-fg, the level as the core writes it in its colour,… — used by K23, IP1, IP2, IP4, IP7, TV32
+- `LogsTable` :78 — used by K23, IP1, IP2, IP4, IP7
+- `PhoneLogRow` :89 — The phone's log line: the time in muted-fg and the level in its colour over the message in fg. — used by K23, IM2, IM3, IM6, IM7, TB14
+
 ### `design/cross-platform/cards/K24-inspector-recording.jsx`
 
-- `RecordingDot` :22 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 10 more (1 cards, 21 frames)
-- `RecordingClock` :34 — The time left: the dot, 8, then «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s strong-muted. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 10 more (1 cards, 21 frames)
-- `recordingCount` :46 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `RecordingCount` :49 — What the buffer holds once the recording has stopped: body-s muted-fg. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `RecordingStatus` :55 — state: recording — the time left; stopped — the count; idle, before the first recording — nothing: Start recording stands alone in its place, and the list un… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `RecordingButton` :63 — Stop while it runs, Start recording before the first and once it has stopped: one F1 secondary in one place. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `RecordingControl` :68 — The desktop toolbar's recording, in the place pause holds in Logs: the status, 12, the button. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 3 more (1 cards, 14 frames)
-- `PhoneRecordingLine` :79 — The phone's recording line, the toolbar's first: 32, the status at the left, the F1 secondary compact (32) at the right edge, on one centre line. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 3 more (1 cards, 14 frames)
-- `PhoneInspectorActions` :89 — The phone Inspector's header: Clear and Share, in the places they hold in Logs' header; pause has no place here. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13
-- `InspectorRecordingSpecimens` :101 — used by K24
+- `RecordingDot` :23 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 10 more (1 cards, 21 frames)
+- `RecordingClock` :35 — The time left: the dot, 8, then «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s strong-muted. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 10 more (1 cards, 21 frames)
+- `recordingCount` :47 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `RecordingCount` :50 — What the buffer holds once the recording has stopped: body-s muted-fg. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `RecordingStatus` :56 — state: recording — the time left; stopped — the count; idle, before the first recording — nothing: Start recording stands alone in its place, and the list un… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `RecordingButton` :64 — Stop while it runs, Start recording before the first and once it has stopped: one F1 secondary in one place. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `RecordingControl` :69 — The desktop toolbar's recording, in the place pause holds in Logs: the status, 12, the button. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 3 more (1 cards, 14 frames)
+- `PhoneRecordingLine` :80 — The phone's recording line, the toolbar's first: 32, the status at the left, the F1 secondary compact (32) at the right edge, on one centre line. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 3 more (1 cards, 14 frames)
+- `PhoneInspectorActions` :90 — The phone Inspector's header: Clear and Share, in the places they hold in Logs' header; pause has no place here. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13
+- `InspectorRecordingSpecimens` :102 — used by K24
+
+### `design/cross-platform/cards/K24-inspector.jsx`
+
+- `outcomeOf` :10 — Which outcome a connection had: block and a rejected connection are reject, direct is direct, and whatever leaves through a server is proxy — the tags proxy… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8 and 9 more (2 cards, 19 frames)
+- `outcomeColor` :21 — The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and a rejected connection accent-pink, the core's own pl… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8 and 9 more (2 cards, 19 frames)
+- `byOutcome` :32 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `OutcomeFilter` :38 — K14's segmented control, one colour, as the log level is: the selected tab is the picked green, the others strong-muted, and the outcomes keep their colours… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `InspectorToolbar` :50 — The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome filter in the level's place, before the search. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 3 more (1 cards, 14 frames)
+- `NoConnections` :82 — A list with nothing to show: one line in body muted-fg on the rows' text inset, no illustration, as an empty list reads elsewhere (K16 «No rules», K30 «No no… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
+- `InspectorTableHead` :99 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, TV36, TV76, TV77, TV78 and 1 more (1 cards, 12 frames)
+- `NamedOutbound` :110 — The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16): the target's name in fg with the glyph the Route to p… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8 and 9 more (2 cards, 19 frames)
+- `InspectorRow` :132 — A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in strong-muted, source and inbound in fg, the outbound… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, TV36, TV76, TV77, TV78 and 1 more (1 cards, 12 frames)
+- `InspectorTable` :148 — `filter`: the outcome tab; `selected` and `hover` count the rows it leaves. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, TV36, TV76, TV77, TV78 and 1 more (1 cards, 12 frames)
+- `PhoneInspectorList` :158 — The phone's list of connections under the outcome tab. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13
+- `PhoneInspectorRow` :169 — The phone's connection: host:port in fg over the time, the network and the outbound in their colours, or the named target, which gives way first. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13
+- `tableHeight` :187 — used by K24
+
+### `design/cross-platform/cards/K25-record-details.jsx`
+
+- `DetailField` :12 — A field: the label in label-s muted-fg in a 96 column, 8, the value in code 14/20 on one line. — used by K25, IP2, IP3, IM3, IM5
+- `detailValue` :29 — used by K25, IP2, IP3, IM3, IM5
+- `columnTitle` :33 — The record's name: a log by its time, a connection by its host. — used by K25, IP2, IP3, IM3, IM5
+- `sheetTitle` :34 — used by K25, IP2, IP3, IM3, IM5
+- `copyAction` :36 — used by K25, IP2, IP3, IM3, IM5
+- `RecordDetails` :42 — The two containers of the same fields. — used by K25, IP2, IP3, IM3, IM5
+- `LogDetails` :64 — A log: named by its time; the level in its colour, the component, the whole message. — used by K25, IP2, IM3
+- `splitAddress` :77 — host:port, IPv6 in brackets, as the core writes it → the host and the port. — used by K25, IP3, IM5
+- `ConnectionDetails` :87 — A connection: named by its host; the port, network, source, inbound, the outbound in its colour or its named target, the engine, the time and the rule. — used by K25, IP3, IM5
+
+### `design/cross-platform/cards/K31-record-share.jsx`
+
+- `asShown` :10 — used by IP4, IP5, IM6, IM7
+- `asShared` :11 — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
+- `sharedTime` :14 — What leaves carries the time in UTC; the samples' device is three hours ahead of it. — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
+- `shareConnection` :42 — A Mihomo session's connections; a process rule names the app. — used by K31, IP5, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
+- `logsOnScreen` :67 — The rows as the Logs table and the Routing Inspector show them. — used by IP4, IM6, IM7
+- `connectionsOnScreen` :68 — used by IP5
+- `logsShareText` :74 — What leaves, as the app writes it, for either position of the switch: logs one line a record — the time in UTC, the level, the component and the message (the… — used by K31, IP4, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8 and 1 more (1 cards, 12 frames)
+- `connectionsShareText` :75 — used by K31, IP5, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
+- `HideAppNamesRow` :84 — «Hide app names»: one F19 row — visibility_off, the label, the F3 toggler — that toggles from anywhere on it. — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
+- `SharePreview` :94 — The preview: K7's config editor holding exactly the text that leaves, read-only — the filled look, no caret and no message line. — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
+- `ShareActions` :102 — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
+- `RecordShare` :119 — What Share opens in Logs (K23) and the Routing Inspector (K24): the F12 drawer on the desktop, the F6 sheet without × on the phone, titled «Share». — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
 
 ### `design/cross-platform/cards/K32-tv-shell.jsx`
 
@@ -625,74 +693,6 @@ and run `apply.py`, never the card's file.
 - `DeviceRow` :230 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 - `HotspotDevices` :246 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 - `HotspotPage` :268 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-
-### `design/cross-platform/kit-info.jsx`
-
-- `AddressValue` :66 — An address in code-s fg, or the family's phrase in body-s muted-fg. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 6 more (1 cards, 17 frames)
-- `StatusWord` :71 — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 6 more (1 cards, 17 frames)
-- `StripSlot` :78 — A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11
-- `ConnectionStrip` :91 — advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24 apart, a 1 px border line under it. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11
-- `proxyAccessValues` :149 — used by K22, SS8, SM13
-- `proxyUrl` :154 — What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth. — used by no card or frame
-- `ProxyAddressLink` :158 — The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the advanced home's mode chip (K4): an F1 link ·… — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 6 more (1 cards, 17 frames)
-- `ProxyAccessBody` :166 — The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password — each its value in code-s fg, wrapping at… — used by K22, SS8, SM13
-- `ProxyAccessFooter` :180 — The footer: «Copy as URL», an F1 secondary across the width with copy — the one string an app that takes a proxy URL needs (proxyUrl); it confirms itself, th… — used by K22, SS8, SM13
-- `ProxyAccessDrawer` :183 — The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it. — used by SS8
-- `ProxyAccessSheet` :192 — The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it. — used by SM13
-- `ConnectionSummaryCard` :208 — The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour; under the header the rows, no fill. — used by K22, IM1, IM9, IM14, TV31, TV80, TB14
-- `ToolbarStrip` :249 — advanced: one 48 strip, padding 0 24, a 1 px border line under it, every control 32 on its centre line, 12 apart: the level, the search, the icon-btns in a 3… — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 12 more (2 cards, 22 frames)
-- `ToolbarLine` :270 — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 12 more (2 cards, 22 frames)
-- `StreamActions` :279 — Pause holds the stream (play_arrow resumes it), Clear empties the list — no dialog, Share opens K31 over the list: a preview of what leaves, then Copy or the… — used by K23, IP1, IP2, IP4, IP7, IM2, IM3, IM6, IM7
-- `PhoneStreamActions` :291 — The phone's stream actions, in the screen header (ScreenHeader `actions`): three F1 icon-btns 32, 8 apart — pause, clear (delete_forever) and share; they do… — used by K23, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12, IM13 and 1 more (1 cards, 12 frames)
-- `ToolbarSearch` :302 — `disabled`: the Routing Inspector before its first recording (K24), at F1's 0.4. — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 12 more (2 cards, 22 frames)
-- `TableHeadLine` :307 — A table's head: 24, padding 0 16 (the rows' own), overline muted-fg, a 1 px border line under it. — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 7 more (2 cards, 17 frames)
-- `RecordTable` :327 — A table's body: the head, 8, then the rows with no gap, the whole inset 8, so a row's 16 padding puts its text on the toolbar's 24 inset and a row's fill sto… — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 6 more (2 cards, 16 frames)
-- `PhoneRecordList` :337 — The phone's list: rows with no gap, scrolling, ending in the floating navigation's room. — used by K23, K24, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12 and 2 more (2 cards, 12 frames)
-- `PhoneRecord` :342 — A phone row: 48, padding 8 12, radius 12, two code-s lines. — used by K23, K24, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12 and 2 more (2 cards, 12 frames)
-- `LogLevelSegmented` :370 — K14's segmented control, one colour: the selected level is the picked green. — used by K23, IP1, IP2, IP4, IP7, IM2, IM3, IM6, IM7, TV32, TB14
-- `LogsToolbar` :377 — The Logs toolbar: «Log level» in label muted-fg and the level, the search, the stream actions. — used by K23, IP1, IP2, IP4, IP7, IM2, IM3, IM6, IM7
-- `logTemplate` :405 — Time 88, Level 56, Component 136, Message the rest. — used by K23, IP1, IP2, IP4, IP7, TV32
-- `LogsTableHead` :408 — used by K23, IP1, IP2, IP4, IP7, TV32
-- `LogRow` :415 — A log line: 32, padding 0 16, radius 12, code-s on one line each, cut with an ellipsis: the time in muted-fg, the level as the core writes it in its colour,… — used by K23, IP1, IP2, IP4, IP7, TV32
-- `rowState` :426 — used by K15, K23, K24, K37, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28 and 66 more (4 cards, 74 frames)
-- `LogsTable` :428 — used by K23, IP1, IP2, IP4, IP7
-- `PhoneLogRow` :439 — The phone's log line: the time in muted-fg and the level in its colour over the message in fg. — used by K23, IM2, IM3, IM6, IM7, TB14
-- `outcomeOf` :486 — Which outcome a connection had: block and a rejected connection are reject, direct is direct, and whatever leaves through a server is proxy — the tags proxy… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8 and 9 more (2 cards, 19 frames)
-- `outcomeColor` :497 — The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and a rejected connection accent-pink, the core's own pl… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8 and 9 more (2 cards, 19 frames)
-- `byOutcome` :508 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `OutcomeFilter` :514 — K14's segmented control, one colour, as the log level is: the selected tab is the picked green, the others strong-muted, and the outcomes keep their colours… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `InspectorToolbar` :526 — The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome filter in the level's place, before the search. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 3 more (1 cards, 14 frames)
-- `NoConnections` :558 — A list with nothing to show: one line in body muted-fg on the rows' text inset, no illustration, as an empty list reads elsewhere (K16 «No rules», K30 «No no… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8, IM10 and 8 more (1 cards, 19 frames)
-- `InspectorTableHead` :575 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, TV36, TV76, TV77, TV78 and 1 more (1 cards, 12 frames)
-- `NamedOutbound` :586 — The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16): the target's name in fg with the glyph the Route to p… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IM4, IM5, IM8 and 9 more (2 cards, 19 frames)
-- `InspectorRow` :608 — A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in strong-muted, source and inbound in fg, the outbound… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, TV36, TV76, TV77, TV78 and 1 more (1 cards, 12 frames)
-- `InspectorTable` :624 — `filter`: the outcome tab; `selected` and `hover` count the rows it leaves. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, TV36, TV76, TV77, TV78 and 1 more (1 cards, 12 frames)
-- `PhoneInspectorList` :634 — The phone's list of connections under the outcome tab. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13
-- `PhoneInspectorRow` :645 — The phone's connection: host:port in fg over the time, the network and the outbound in their colours, or the named target, which gives way first. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13
-- `DetailField` :693 — A field: the label in label-s muted-fg in a 96 column, 8, the value in code 14/20 on one line. — used by K25, IP2, IP3, IM3, IM5
-- `detailValue` :710 — used by K25, IP2, IP3, IM3, IM5
-- `columnTitle` :714 — The record's name: a log by its time, a connection by its host. — used by K25, IP2, IP3, IM3, IM5
-- `sheetTitle` :715 — used by K25, IP2, IP3, IM3, IM5
-- `copyAction` :717 — used by K25, IP2, IP3, IM3, IM5
-- `RecordDetails` :723 — The two containers of the same fields. — used by K25, IP2, IP3, IM3, IM5
-- `LogDetails` :745 — A log: named by its time; the level in its colour, the component, the whole message. — used by K25, IP2, IM3
-- `splitAddress` :758 — host:port, IPv6 in brackets, as the core writes it → the host and the port. — used by K25, IP3, IM5
-- `ConnectionDetails` :768 — A connection: named by its host; the port, network, source, inbound, the outbound in its colour or its named target, the engine, the time and the rule. — used by K25, IP3, IM5
-- `asShown` :791 — used by IP4, IP5, IM6, IM7
-- `asShared` :792 — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
-- `sharedTime` :795 — What leaves carries the time in UTC; the samples' device is three hours ahead of it. — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
-- `shareConnection` :823 — A Mihomo session's connections; a process rule names the app. — used by K31, IP5, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
-- `logsOnScreen` :848 — The rows as the Logs table and the Routing Inspector show them. — used by IP4, IM6, IM7
-- `connectionsOnScreen` :849 — used by IP5
-- `logsShareText` :855 — What leaves, as the app writes it, for either position of the switch: logs one line a record — the time in UTC, the level, the component and the message (the… — used by K31, IP4, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8 and 1 more (1 cards, 12 frames)
-- `connectionsShareText` :856 — used by K31, IP5, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
-- `HideAppNamesRow` :865 — «Hide app names»: one F19 row — visibility_off, the label, the F3 toggler — that toggles from anywhere on it. — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
-- `SharePreview` :875 — The preview: K7's config editor holding exactly the text that leaves, read-only — the filled look, no caret and no message line. — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
-- `ShareActions` :883 — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
-- `RecordShare` :900 — What Share opens in Logs (K23) and the Routing Inspector (K24): the F12 drawer on the desktop, the F6 sheet without × on the phone, titled «Share». — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
-- `infoPhoneStage` :929 — used by K22, K23, K24
-- `tableStage` :934 — used by K23, K24
-- `tableHeight` :1103 — used by K24
 
 ### `design/cross-platform/kit-link.jsx`
 
@@ -1163,14 +1163,6 @@ and run `apply.py`, never the card's file.
 
 - `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
-### `design/cross-platform/screens-info.jsx`
-
-- `InfoWindow` :12 — drawer: an F12 drawer at DRAWER_BOX, its scrim over the strip, the tabs and the table; the rail stays outside it. — used by IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11
-- `InfoMain` :41 — proxy: { mode } in a proxy mode, the card's first row (K22). — used by IM1, IM9, IM14
-- `InfoScreen` :60 — A pushed screen: the back header with the stream actions, the toolbar fixed under it, the list scrolling to the nav's room. — used by IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12, IM13
-- `PhoneLogs` :78 — used by IM2, IM3, IM6, IM7
-- `PhoneInspector` :90 — recording: idle (before the first recording: Start recording in the recording line over the plain empty list, K24) | recording | stopped. — used by IM4, IM5, IM8, IM10, IM11, IM12, IM13
-
 ### `design/cross-platform/screens-link.jsx`
 
 - `sendSimple` :10 — The home under the container has servers: what goes to the TV is a config this device already holds. — used by AS21, AS22, AS26, AS25, AS23, AS24
@@ -1243,6 +1235,17 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/screens-tv-shell.jsx`
 
 - `TvHomeList` :5 — Home's main column at rest: the open tile's head and its servers, with the countries beside them. — used by TV1, TV2, TV3, TV4, TV5, TV7, TV34
+
+### `design/cross-platform/screens/I-desktop-info.jsx`
+
+- `InfoWindow` :10 — drawer: an F12 drawer at DRAWER_BOX, its scrim over the strip, the tabs and the table; the rail stays outside it. — used by IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11
+
+### `design/cross-platform/screens/I-phone-info.jsx`
+
+- `InfoMain` :10 — proxy: { mode } in a proxy mode, the card's first row (K22). — used by IM1, IM9, IM14
+- `InfoScreen` :29 — A pushed screen: the back header with the stream actions, the toolbar fixed under it, the list scrolling to the nav's room. — used by IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12, IM13
+- `PhoneLogs` :47 — used by IM2, IM3, IM6, IM7
+- `PhoneInspector` :59 — recording: idle (before the first recording: Start recording in the recording line over the plain empty list, K24) | recording | stopped. — used by IM4, IM5, IM8, IM10, IM11, IM12, IM13
 
 ### `design/cross-platform/screens/T-tv-inspector.jsx`
 
@@ -1319,6 +1322,21 @@ and run `apply.py`, never the card's file.
 - `InboxText` :1879 — used by K30, US1, US2, UP1, UM1, UM2, UM4
 - `InboxCard` :1893 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
 - `SummaryRow` :1931 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, IM14, TV31, TV80, TB14
+
+### `design/cross-platform/system/info-shared.jsx`
+
+- `ToolbarStrip` :35 — advanced: one 48 strip, padding 0 24, a 1 px border line under it, every control 32 on its centre line, 12 apart: the level, the search, the icon-btns in a 3… — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 12 more (2 cards, 22 frames)
+- `ToolbarLine` :56 — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 12 more (2 cards, 22 frames)
+- `StreamActions` :65 — Pause holds the stream (play_arrow resumes it), Clear empties the list — no dialog, Share opens K31 over the list: a preview of what leaves, then Copy or the… — used by K23, IP1, IP2, IP4, IP7, IM2, IM3, IM6, IM7
+- `PhoneStreamActions` :77 — The phone's stream actions, in the screen header (ScreenHeader `actions`): three F1 icon-btns 32, 8 apart — pause, clear (delete_forever) and share; they do… — used by K23, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12, IM13 and 1 more (1 cards, 12 frames)
+- `ToolbarSearch` :88 — `disabled`: the Routing Inspector before its first recording (K24), at F1's 0.4. — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 12 more (2 cards, 22 frames)
+- `TableHeadLine` :93 — A table's head: 24, padding 0 16 (the rows' own), overline muted-fg, a 1 px border line under it. — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 7 more (2 cards, 17 frames)
+- `RecordTable` :113 — A table's body: the head, 8, then the rows with no gap, the whole inset 8, so a row's 16 padding puts its text on the toolbar's 24 inset and a row's fill sto… — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 6 more (2 cards, 16 frames)
+- `PhoneRecordList` :123 — The phone's list: rows with no gap, scrolling, ending in the floating navigation's room. — used by K23, K24, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12 and 2 more (2 cards, 12 frames)
+- `PhoneRecord` :128 — A phone row: 48, padding 8 12, radius 12, two code-s lines. — used by K23, K24, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12 and 2 more (2 cards, 12 frames)
+- `rowState` :137 — used by K15, K23, K24, K37, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28 and 66 more (4 cards, 74 frames)
+- `infoPhoneStage` :147 — used by K22, K23, K24
+- `tableStage` :152 — used by K23, K24
 
 ### `design/cross-platform/system/tv-stage.jsx`
 

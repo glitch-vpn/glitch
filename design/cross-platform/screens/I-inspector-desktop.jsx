@@ -1,6 +1,6 @@
 // IP8–IP11 · Connection info on the advanced desktop, the Routing Inspector's recording (B-0577): before the first
 // recording, a recording that has just started, the stopped buffer, and the window brought back while a recording
-// still runs. The Info page, its toolbar and its table are screens-info.jsx's and kit-info.jsx's (K22–K24).
+// still runs. The Info page is I-desktop-info.jsx's, its toolbar and its table K22–K24's.
 
 // The rows the table's room shows from a list that runs past it: its end, where a filling recording keeps the view.
 const IP_ROWS_IN_VIEW = 16;

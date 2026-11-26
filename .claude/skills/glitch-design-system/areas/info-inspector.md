@@ -115,7 +115,8 @@ Step rules:
    value; without a connection «-». Rejected: a second strip and a section with the credentials (the first
    drawing) — the same secret in two places, and a password always on a screen that is shared to send logs.
 
-K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`):
+K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-connection-info.jsx` to
+`K31-record-share.jsx`):
 
 - **K22 strip:** across the 1124 body under the window header; 40 (the desktop's 32 grid), padding 0 24, slots 24 apart on one
   axis, a 1px `border` line under it. Flag 16×12, server name body-s `fg` and country body-s

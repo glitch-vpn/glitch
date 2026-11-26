@@ -106,14 +106,15 @@ project as it was first downloaded:
     (K14), `-connection` (K15), `-routing` with its rules table (K16), `-geo` (K17), `-split-tunneling`
     (K18), `-dns`, a routing group's DNS section (K19), `-about` (K20) and `-phone`, the phone's Routing screen (K21); what
     several of them share is in `kit-settings-shared.jsx`, loaded first.
-  - `kit-info.jsx`: connection info — the connection strip and the phone's connection card, the logs,
-    the Routing Inspector and a record's details (K22–K25).
+  - `cards/K22-connection-info.jsx` to `cards/K31-record-share.jsx`: connection info — the connection strip and the
+    phone's connection card, the logs, the Routing Inspector and its recording, a record's details and Share (K22–K25,
+    K31), on `system/info-shared.jsx` and `data/info-samples.js`.
   - `kit-support.jsx`: diagnostics for a provider's support — the provider and the check addresses, the
     run's server rows, the result with Save and Share (K26–K28).
   - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
     centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30).
   - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-server-selection.jsx`, `screens-settings.jsx`,
-    `screens-info.jsx`, `screens-support.jsx`, `screens-notifications.jsx`: the frames of each flow. The
+    `screens-support.jsx`, `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of each flow. The
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
     Settings on the phone.
 - **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is

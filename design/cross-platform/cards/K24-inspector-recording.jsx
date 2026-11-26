@@ -1,6 +1,6 @@
 // K24 · Routing Inspector, the recording (B-0577): Start, the time left and Stop, the buffer's count, what the row says
 // before the first recording, and the recording on Info's row. Its rules: K24-inspector-recording.rules.md; the rest
-// of K24 is in kit-info.jsx.
+// of K24 is in K24-inspector.jsx.
 
 // The words are drafts; the copywriter writes the final ones. The Inspector lists routes, not connections (the
 // person, 2026-11-25): the count reads «1,284 routes».
@@ -10,7 +10,8 @@ const RECORDING_WORDS = {
   left: 'left',
 };
 
-// The advanced Info page's body (1180 − the rail's 56); kit-info.jsx keeps the same number as ADVANCED_BODY.
+// The advanced Info page's body (1180 − the rail's 56); system/info-shared.jsx keeps the same number as
+// ADVANCED_BODY.
 const RECORDING_DESKTOP_BODY = 1124;
 
 // The dot is the one sign of a recording that runs: 8, round, the `danger` fill, breathing from 1 to 0.35 and back

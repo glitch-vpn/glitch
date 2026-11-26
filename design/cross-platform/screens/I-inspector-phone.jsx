@@ -1,7 +1,7 @@
 // IM10–IM14 · Connection info on the phone, the Routing Inspector's recording (B-0577): before the first recording,
 // a recording that has just started, the stopped buffer, the screen found again after other apps while the
 // recording runs, and the Info screen's row while it runs — the recording shows only in the app. The screens are
-// screens-info.jsx's (PhoneInspector, InfoMain); the recording's pieces are K24's.
+// I-phone-info.jsx's (PhoneInspector, InfoMain); the recording's pieces are K24's.
 
 Object.assign(XP.screens, {
   IM10: () => <PhoneInspector recording="idle" />,
