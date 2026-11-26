@@ -20,6 +20,7 @@ import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
+import 'package:glitch_vpn/core/ui/external_input_hold.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/data_providers.dart'
     show appVersionProvider, hotspotServiceProvider;
@@ -180,6 +181,11 @@ Future<void> pumpScreen(
   /// animation behind it to land: muted tickers freeze it where it started.
   bool tickersEnabled = false,
 }) async {
+  // The platform answers the hold's round trip on a device; a test has none.
+  tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+    ExternalInputHold.barrierChannel,
+    (_) async => null,
+  );
   tester.view
     ..physicalSize = size ?? mode.frame
     ..devicePixelRatio = 1;

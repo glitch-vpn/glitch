@@ -141,6 +141,13 @@ components and the containers, and this file does not repeat them.
   a drawer swaps at once. A tap meant for what stood there, Add, is not taken by what arrived, Connect. The
   add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
   `showAddConfig`); each step holds for its own fill (`DeviceLinkInput`).
+  The guard's timer fires late when the UI thread is busy, and an OK pressed before the screen was shown is then still
+  queued, so the hold does not end with the timer: it sends one message on a channel nobody handles and ends when the
+  platform's answer arrives (`GlitchContainerMotion.externalInputBarrierTimeout` at the latest). Input the platform
+  delivered before that round trip is queued on the UI thread ahead of the answer and reaches the held screen, which
+  ignores it. Never compare a key's `timeStamp` with a clock, a frame's or another event's: on Android it is
+  milliseconds read as microseconds (`KeyEmbedderResponder.java` sets `event.getEventTime()`, `platform_dispatcher.dart`
+  reads `Duration(microseconds: …)`), so a comparison holds the D-pad and Back dead app-wide.
 - Send to TV from a config's own options (B-0559; SM23–SM26, SS16–SS18, SP13): an own server's menu reads Rename,
   Share, Send to TV, Delete and a subscription's Account, Support, Details, Send to TV, Delete (`serverMenu`,
   `providerMenu`; the `onSendToTv` callback is what offers it, so the television and a provider's server pass none, and

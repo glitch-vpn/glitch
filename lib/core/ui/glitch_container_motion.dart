@@ -13,6 +13,13 @@ abstract final class GlitchContainerMotion {
   /// stood there is not taken by what arrived.
   static const externalInputGuard = Duration(milliseconds: 500);
 
+  /// The longest the hold waits for the platform thread's answer to its
+  /// ordering round trip before it ends anyway. The answer normally comes
+  /// within a frame or two, behind whatever input was already queued; a build
+  /// that blocks the UI thread for a second or two delays it by as much, and
+  /// the bound only keeps a lost answer from taking input away for good.
+  static const externalInputBarrierTimeout = Duration(seconds: 2);
+
   /// A step of a stepper: the body crossfades and the height follows.
   static const step = Duration(milliseconds: 200);
   static const drawer = Duration(milliseconds: 200);
