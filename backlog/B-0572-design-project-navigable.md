@@ -127,3 +127,12 @@ areas, a few areas per designer run, with the remaining design files cut by the 
 `system/` and `data/`, and gave `#info` and `#link` their views; all 435 cards and frames rendered the
 same before and after in dark and Light Neutral. Left at the root: `screens-link.jsx` (flow S's Send to
 TV, SS17, SS18, SM24–SM26, for the servers area) and the `flow-*.js` files. Next: servers and add.
+
+## The servers and add areas, 2026-11-26
+
+3ef879d6 and bd9b55ab cut `kit-servers.jsx`, `screens-server-selection.jsx`, `screens-link.jsx`,
+`kit-controls.jsx` and the two `screens-add-config*.jsx` into `cards/`, `screens/`, `system/` and
+`data/`, and gave `#servers` and `#add` their views; 870 of 870 renders identical before and after.
+b5de5b33 named the Inspector's frame files by flow and platform and called the Inspector's rows routes
+across the pages. A shared Chrome profile lock stalled the navigation script while other agents
+rendered; the views were checked by hand. Next: settings, then shell, notifications and the tablet.
