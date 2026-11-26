@@ -4,7 +4,7 @@ Domain: app-ui, design
 Kind: idea
 Weight: gets in the way
 Found: 2026-11-25, the person, after B-0578's measurement on the Mi TV Stick
-Related: B-0578, B-0575, B-0469
+Related: B-0578, B-0575, B-0469, B-0580
 
 ## What happens
 
@@ -20,9 +20,7 @@ rate, not for every TV — a device that keeps up keeps the mascot.
 
 The TV's wordmark goes with it. B-0575 stopped it on every TV; the person, 2026-11-25: that was a
 mistake, since its own drawing is not the cost (B-0578). It runs again on every TV until this card
-decides where it stands still (on the devices that get the power button). Not done yet: undo the
-wordmark's part of 975ade5e (`<LogoText still />` in K32, the `still` option in `kit-shell.jsx`), let
-`lib/app/shell/tv_lead_head.dart`'s `GlitchAnimator` run, and change `tv_home_idle_test.dart` to match.
+decides where it stands still (on the devices that get the power button); the return is B-0580.
 
 ## How to see it
 
