@@ -8,8 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: every area cut and viewed; system.jsx and four large flows left
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
-  - [B-0586](backlog/B-0586-type-roles-off-the-kit.md) `app-ui` The app draws its type off the kit's scale: the screen title too large, every Medium as Regular
-  - [B-0583](backlog/B-0583-tv-band-title-cut-in-russian.md) `app-ui` `design` A TV screen's title is cut in Russian while room beside the way back goes unused
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
@@ -157,6 +155,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0583](backlog/B-0583-tv-band-title-cut-in-russian.md) `app-ui` `design` A TV screen's title is cut in Russian while room beside the way back goes unused
+- [B-0586](backlog/B-0586-type-roles-off-the-kit.md) `app-ui` The app draws its type off the kit's scale: the screen title too large, every Medium as Regular
 - [B-0577](backlog/B-0577-inspector-records-on-demand.md) `app-ui` `vpn` `design` `copy` The Routing Inspector records on demand, in the background too, on every platform
 - [B-0580](backlog/B-0580-tv-wordmark-runs-again.md) `app-ui` `design` The TV's wordmark runs its glitch again
 - [B-0561](backlog/B-0561-link-address-letter-keyboard.md) `app-ui` The device link's Address field opens a letter keyboard

@@ -52,3 +52,21 @@ moved golden redrawn and looked at by sampling each suite (the goldens skill); a
 bundled faces give 500 for every Medium role (a glyph's advance or a font-weight lookup, not a pixel
 count); TV36 in Russian whole on the stick.
 Base: oss at a53f0410.
+
+## Done
+
+edcdc771 (Tektur Medium from hyvyys/Tektur v1.006 and Fira Sans Medium from Google Fonts v4.203,
+both OFL 1.1, declared at 500), a58d89c5 (`display` Tektur 500 20/28; Tektur SemiBold removed, no role
+asks for 600), 20a5a6c7 (the TV band's title wraps to a second line, then an ellipsis; B-0583's code),
+14f8f356 (a test pins that each Medium role draws a bundled 500 face), 119a58f9 (1194 of 1273 goldens
+redrawn; a diff script flagged 2, both a menu a few pixels wider that still fits; samples opened on the
+phone, the desktop and the TV). The whole suite passed at 119a58f9 (7002). Found: Tektur's 500 roles
+had drawn from SemiBold, so buttons, tabs and overlines draw lighter now, Fira's 500 roles heavier, as
+the kit draws both. Not yet seen on a device.
+
+## Cost
+
+| Agent | Model, effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|
+| designer (B-0583's decision, which found this) | Opus, own | 191k | 80 | 24 | — |
+| domain-dev | Sonnet, own | 137k | 66 | 19 | — |

@@ -44,3 +44,8 @@ a53f0410 (K32's «Длинный заголовок полосы»): the title s
 an ellipsis. The cut on the stick came from the code drawing `display` at 24/32 semibold where the kit
 has 20/28 medium (B-0586); in the kit's role every shipped title fits one line. The code is built with
 B-0586.
+
+## Done
+
+a53f0410 (the rule in K32), 20a5a6c7 (the band's title wraps to two lines, with B-0586's `display` at
+the kit's 20/28 medium, which alone makes TV36's Russian title fit one line). Not yet seen on the stick.
