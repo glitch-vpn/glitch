@@ -39,7 +39,7 @@ signal is outside the app.
 
 On the stick and the phone side by side, the mascot without both outside strokes — the visor frame's
 dark stroke (`palette.frameStroke`) and the grey contour round the dog (`palette.mascotRing`,
-`_OutlinedDog`'s ring) — read better: «так лучше». Both go, on every shell, the pages first. The TV's
+`_OutlinedDog`'s ring) — read better (the person: "it is better this way"). Both go, on every shell, the pages first. The TV's
 focus mark is `VisorFocusRing` round the visor and stays. With no dilated stroke left, `BakedSvg`'s
 `grow` and its dilate go too, if nothing else uses them.
 
@@ -83,6 +83,6 @@ extension's mascot — whether the extension follows is the person's.
 
 ## The extension follows, 2026-11-26 (the person)
 
-«да, убирать»: the extension's pages lose the same two strokes — `Extension New.dc.html` (with its own
+Yes, remove them: the extension's pages lose the same two strokes — `Extension New.dc.html` (with its own
 `--mascot-connected-ring`), `Extension Store Banners.dc.html` and `promo-video.jsx`. `Extension Old` is
 the archived earlier design and stays as it was drawn.

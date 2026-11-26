@@ -39,7 +39,7 @@ for every TV screen.
 
 ## Decided, 2026-11-26
 
-a53f0410 (K32's «Длинный заголовок полосы»): the title starts at the main column's edge in the kit's
+a53f0410 (K32's rule on a long band title, «Длинный заголовок полосы»): the title starts at the main column's edge in the kit's
 `display`; a name from data wraps to a second line in the same place, and only the second line ends in
 an ellipsis. The cut on the stick came from the code drawing `display` at 24/32 semibold where the kit
 has 20/28 medium (B-0586); in the kit's role every shipped title fits one line. The code is built with

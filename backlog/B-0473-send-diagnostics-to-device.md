@@ -123,8 +123,8 @@ QR. The `glitch-design-system` digest still says eight characters, and runs once
 
 ## Approved, 2026-11-18
 
-The person reviewed the frames and approved them as drawn, with the eight choices above: «всё выглядит
-супер».
+The person reviewed the frames and approved them as drawn, with the eight choices above: "it all looks
+great".
 
 ## Card (code, part 1: the link's protocol)
 Goal: Two of the user's devices on one network exchange one payload over an authenticated, encrypted

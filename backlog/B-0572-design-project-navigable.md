@@ -116,7 +116,7 @@ rest after their word.
 
 The start view (`design/index.html`), the side menu, the search, addresses by id and the TV's view
 merged at c199706b, and the TV view loads the Inspector's recording frames since 593a46e7. The person,
-having looked at it: «мне нравится навигация, режем так». Next: a view for each of the other nine
+having looked at it: the navigation is right, cut the rest the same way. Next: a view for each of the other nine
 areas, a few areas per designer run, with the remaining design files cut by the rule in
 `docs/map/design.md` as each area gets its view.
 
