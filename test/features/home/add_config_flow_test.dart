@@ -225,7 +225,10 @@ void main() {
       final first = incomingLinkFrom(subscriptionLink) as IncomingImport;
       final flow = flowFor(first);
 
-      flow.confirmIncoming(incomingLinkFrom(serverLink) as IncomingImport);
+      flow.confirmIncoming(
+        incomingLinkFrom(serverLink) as IncomingImport,
+        replacing: false,
+      );
 
       expect(flow.confirming, same(first));
     });
@@ -244,6 +247,7 @@ void main() {
       expect(flow.storing, isTrue);
       flow.confirmIncoming(
         incomingLinkFrom(subscriptionLink) as IncomingImport,
+        replacing: false,
       );
       release.complete();
       await submission;
@@ -274,6 +278,7 @@ void main() {
       expect(await flow.submit(), isA<NothingSubmitted>());
       flow.confirmIncoming(
         incomingLinkFrom(subscriptionLink) as IncomingImport,
+        replacing: false,
       );
       read.complete(const ImportedSubscription('https://a.example.invalid/s'));
       await first;
@@ -369,6 +374,7 @@ void main() {
       final idle = flowFor(null);
       idle.confirmIncoming(
         incomingLinkFrom(subscriptionLink) as IncomingImport,
+        replacing: false,
       );
       expect(idle.step, AddConfigStep.linkConfirm);
 
@@ -384,6 +390,7 @@ void main() {
 
       fetching.confirmIncoming(
         incomingLinkFrom(subscriptionLink) as IncomingImport,
+        replacing: false,
       );
       expect(fetching.step, isNot(AddConfigStep.linkConfirm));
     });

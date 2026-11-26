@@ -124,6 +124,32 @@ void main() {
     expect(find.text(_translations.addConfig.title), findsNothing);
   });
 
+  for (final typed in [
+    'abc',
+    'vless://11111111-2222-3333-4444-555555555555@a.example.invalid:443#Mine',
+    'https://sub.example.invalid/x?token=1',
+  ]) {
+    testWidgets('the stepper\'s own scanner shows a scan\'s confirmation over '
+        'typed text "$typed"', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(EditableText).first, typed);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      await pumpFrames(tester);
+      await tester.tap(find.byIcon(GlitchIcons.qrScan).last);
+      await pumpFrames(tester);
+      expect(find.text(_translations.scanner.title), findsOneWidget);
+
+      await _scan(tester, _vless);
+
+      expect(find.text(_translations.scanner.title), findsNothing);
+      expect(find.text('Amsterdam 1'), findsWidgets);
+    });
+  }
+
   testWidgets('a server link opens Add configuration on its confirmation and '
       'leaves the field empty', (tester) async {
     await _pump(tester);

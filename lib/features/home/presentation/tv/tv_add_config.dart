@@ -86,7 +86,8 @@ Future<void> pushTvIncomingConfig(
         existing.fillIncomingServers(incomingServers.blob, replacing: false)) {
       existing.holdInput();
     }
-    if (incoming != null && existing.confirmIncoming(incoming)) {
+    if (incoming != null &&
+        existing.confirmIncoming(incoming, replacing: false)) {
       existing.holdInput();
     }
     return;
@@ -174,7 +175,7 @@ class _TvAddWaysState extends State<_TvAddWays> {
   AddConfigFlow get _flow => widget.flow;
 
   bool get _takesLink =>
-      mounted && !_readingFile && (ModalRoute.of(context)?.isCurrent ?? false);
+      mounted && !_readingFile && ModalRoute.isCurrentOf(context) == true;
 
   @override
   void initState() {

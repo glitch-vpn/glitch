@@ -52,6 +52,8 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// one is already open no second one opens. With [incomingServers], several
 /// servers a link from outside carried, the stepper's field holds their text as
 /// a paste would, and an open stepper that shows an empty field takes it. With
+/// [replacing], marking what the person's own scan carried, an open stepper
+/// takes servers or a confirmation over what its field holds. With
 /// [incoming], a subscription or
 /// server a link from outside names, the stepper opens on its confirmation, and
 /// an open stepper that is still idle shows it instead; one already fetching is
@@ -79,7 +81,8 @@ Future<void> showAddConfig(
         )) {
       existing.holdInput();
     }
-    if (incoming != null && existing.confirmIncoming(incoming)) {
+    if (incoming != null &&
+        existing.confirmIncoming(incoming, replacing: replacing)) {
       existing.holdInput();
     }
     if (sendToTvInvitation != null) {

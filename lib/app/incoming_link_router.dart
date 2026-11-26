@@ -54,7 +54,12 @@ Future<void> openIncomingLink(
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incoming: link);
       } else {
-        await showAddConfig(context, ref, incoming: link);
+        await showAddConfig(
+          context,
+          ref,
+          incoming: link,
+          replacing: fromScanner,
+        );
       }
     case final IncomingConfigs servers:
       if (context.shellMode.isTelevision) {

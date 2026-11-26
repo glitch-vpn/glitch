@@ -603,6 +603,7 @@ void main() {
         url: 'https://example.org/s',
         maskedAddress: 'example.org',
       ),
+      replacing: false,
     );
     await tester.pumpAndSettle();
 

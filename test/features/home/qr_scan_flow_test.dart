@@ -271,7 +271,7 @@ void main() {
       host.read = (text) async => scannedImportFrom(text);
       host.open = (link, {required connectNow}) async {
         if (link case final IncomingImport import) {
-          flow.confirmIncoming(import);
+          flow.confirmIncoming(import, replacing: true);
         }
       };
 

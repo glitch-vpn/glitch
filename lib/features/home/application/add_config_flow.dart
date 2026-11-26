@@ -258,13 +258,14 @@ class AddConfigFlow extends ChangeNotifier {
   /// opening a link. A link from outside that would replace it is ignored.
   bool get isInUse => isBusy || asksBeforeClosing || scanConnecting;
 
-  /// Shows [link]'s confirmation in this stepper when it is idle and its field
-  /// is empty, since any app or web page can send a link: text the person typed
-  /// or a single server that reads from it is left as it is. The field is left
-  /// as it was, and the link can be opened again from where it came.
-  bool confirmIncoming(IncomingImport link) {
+  /// Shows [link]'s confirmation in this stepper when it is idle. A scan is the
+  /// person's own act, so with [replacing] it shows over what the field held.
+  /// A link from outside needs an empty field, since any app or web page can
+  /// send one: text the person typed, or a single server that reads from it, is
+  /// left as it is, and the link can be opened again from where it came.
+  bool confirmIncoming(IncomingImport link, {required bool replacing}) {
     if (!_idle) return false;
-    if (input.text.isNotEmpty || step == AddConfigStep.rawConfig) return false;
+    if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
     _leaveScanningSendToTv();
     _incoming = link;
