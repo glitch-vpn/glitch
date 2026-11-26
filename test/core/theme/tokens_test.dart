@@ -238,7 +238,7 @@ void main() {
         double,
       )
     >[
-      ('display', (t) => t.display, tektur, 600, 24, 32, 0),
+      ('display', (t) => t.display, tektur, 500, 20, 28, 0),
       ('headline', (t) => t.headline, tektur, 400, 20, 28, 0),
       ('title', (t) => t.title, tektur, 400, 16, 24, 0),
       ('label', (t) => t.label, tektur, 500, 14, 20, 0),

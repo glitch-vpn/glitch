@@ -23,7 +23,7 @@ class GlitchTypography {
   final double scale;
 
   /// Screen title.
-  TextStyle get display => _tektur(24, 32, FontWeight.w600);
+  TextStyle get display => _tektur(20, 28, FontWeight.w500);
 
   /// Empty-state title, large section title.
   TextStyle get headline => _tektur(20, 28, FontWeight.w400);
