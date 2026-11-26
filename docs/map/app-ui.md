@@ -879,7 +879,7 @@ components and the containers, and this file does not repeat them.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error) with a 1px `border` outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
-- **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on the phone and the desktop (on the TV only the mascot's frame cycle and a running name move at rest), so the
+- **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them
   and an `ImageFilter.dilate` ring costs several milliseconds on the phone's GLES. `BakedSvg`
   (`core/ui/baked_svg.dart`) draws the dog, the visor's parts and their outside strokes from an image cut once

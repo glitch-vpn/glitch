@@ -5,12 +5,13 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/tv_running_text.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
-// On a stick's GPU every frame redraws the whole page, so Home at rest draws
-// nothing: the focused mascot's frame cycle (K32) is the only motion.
+const _longServer = 'Office in Frankfurt behind the second router';
 
 Future<int> _framesScheduledInASecond(WidgetTester tester) async {
   var scheduled = 0;
@@ -24,22 +25,52 @@ Future<int> _framesScheduledInASecond(WidgetTester tester) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('Home schedules no frame while the focus stands on a tile', (
+  testWidgets(
+    'the wordmark asks for a frame at rest while a tile has the focus',
+    (tester) async {
+      await pumpTvHome(tester);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(await _framesScheduledInASecond(tester), greaterThan(0));
+      expect(SchedulerBinding.instance.transientCallbackCount, 1);
+    },
+  );
+
+  testWidgets('the mascot adds a second ticker to the wordmark', (
     tester,
   ) async {
     await pumpTvHome(tester);
-    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
     await tester.pump(const Duration(seconds: 2));
 
-    expect(await _framesScheduledInASecond(tester), 0);
-    expect(SchedulerBinding.instance.transientCallbackCount, 0);
+    expect(SchedulerBinding.instance.transientCallbackCount, 2);
   });
 
-  testWidgets('Home runs one ticker while the focus stands on the mascot', (
+  testWidgets('a running name adds no ticker while it waits for its slide', (
     tester,
   ) async {
-    await pumpTvHome(tester);
-    await tester.pump(const Duration(seconds: 2));
+    await pumpTvHome(
+      tester,
+      groups: [...tvGroups().take(2), ownServersGroup(longName: _longServer)],
+    );
+    await pressKeys(tester, [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+    ]);
+    expect(focusedSpot(), TvSpot(TvZone.server, 32).toString());
+    final name = find.byWidgetPredicate(
+      (widget) =>
+          widget is TvRunningText &&
+          widget.text == _longServer &&
+          widget.running,
+    );
+    expect(name, findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(SchedulerBinding.instance.transientCallbackCount, 1);
   });
