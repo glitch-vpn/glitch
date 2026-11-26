@@ -21,7 +21,6 @@ areas:
       - lib/app/os_link_source.dart
       - test/app/os_link_listener_test.dart
       - test/app/link_from_outside_hold_test.dart
-      - test/app/tv_incoming_link_test.dart
       - test/app/link_from_outside_focus_test.dart
       - test/support/fake_os_link_source.dart
       - test/support/os_link_app.dart
@@ -29,7 +28,7 @@ areas:
       - test/app/update_route_reset_listener_test.dart
       - test/app/system_bars_test.dart
     tests:
-      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/tv_incoming_link_test.dart test/app/link_from_outside_focus_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
+      - flutter test test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
     checks: [AF-01/launch, AF-02/install]
     checklists: []
 
@@ -521,6 +520,7 @@ areas:
       - lib/features/settings/application/tv_settings_section*.dart
       - lib/features/settings/presentation/tv/**
       - test/app/shell/tv_*
+      - test/app/tv_incoming_link_test.dart
       - test/core/ui/tv_*
       - test/core/ui/keyboard_forcer_test.dart
       - test/features/home/tv/**
@@ -541,7 +541,7 @@ areas:
       - test/golden/tv_*
       - test/golden/goldens/tv_*
     tests:
-      - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_lazy_list_test.dart test/core/ui/tv_running_text_test.dart test/core/ui/tv_screen_test.dart test/core/ui/tv_link_send_test.dart test/features/home/tv test/features/settings/tv test/features/diagnostics/tv/tv_send_report_test.dart test/features/connection_info/tv/tv_send_logs_test.dart test/features/connection_info/tv/tv_send_connections_test.dart
+      - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/app/tv_incoming_link_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_lazy_list_test.dart test/core/ui/tv_running_text_test.dart test/core/ui/tv_screen_test.dart test/core/ui/tv_link_send_test.dart test/features/home/tv test/features/settings/tv test/features/diagnostics/tv/tv_send_report_test.dart test/features/connection_info/tv/tv_send_logs_test.dart test/features/connection_info/tv/tv_send_connections_test.dart
       - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart test/golden/tv_info_golden_test.dart test/golden/tv_add_golden_test.dart test/golden/tv_send_golden_test.dart test/golden/tv_options_golden_test.dart
     checks: [AF-02/connect]
     checklists: []

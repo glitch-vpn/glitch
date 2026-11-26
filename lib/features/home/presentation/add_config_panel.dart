@@ -32,6 +32,11 @@ import 'add_config_stepper.dart';
 /// options opened, which a link from outside and the scanner read the same way.
 class OpenAddConfig {
   AddConfigFlow? flow;
+
+  /// Set by the television's first screen while it is open: whether it is the
+  /// screen shown with nothing in its hands, the only moment a link from
+  /// outside is handed to a flow already open.
+  bool Function()? takesLinkFromOutside;
   SendToTvFromOptions? sendToTvFromOptions;
 }
 
@@ -53,11 +58,10 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// servers a link from outside carried, the stepper's field holds their text as
 /// a paste would, and an open stepper that shows an empty field takes it. With
 /// [replacing], marking what the person's own scan carried, an open stepper
-/// takes servers or a confirmation over what its field holds. With
-/// [incoming], a subscription or
-/// server a link from outside names, the stepper opens on its confirmation, and
-/// an open stepper that is still idle shows it instead; one already fetching is
-/// left as it is. With [sendToTvInvitation], an invitation a link from outside
+/// takes servers or a confirmation over what its field holds. With [incoming],
+/// a subscription or server a link from outside names, the stepper opens on its
+/// confirmation, and an open stepper that is still idle shows it instead; one
+/// already fetching is left as it is. With [sendToTvInvitation], an invitation a link from outside
 /// carried, the stepper opens on Send to TV with its address and code filled
 /// and its scanner closed; an open stepper that is idle takes it the same way.
 /// With [connectedSendToTv], a Send to TV step whose link the scanner opened,
@@ -98,11 +102,7 @@ Future<void> showAddConfig(
     incoming: incoming,
     scanner: context.shellMode.hasCamera ? ref.read(qrScannerProvider) : null,
     scanHost: ref.read(qrScanHostProvider),
-    // The television receives a config; it never sends one.
-    openSender:
-        context.shellMode.isTelevision
-            ? null
-            : ref.read(configSenderOpenerProvider),
+    openSender: ref.read(configSenderOpenerProvider),
   );
   if (sendToTvInvitation != null) flow.openSendToTvFor(sendToTvInvitation);
   if (connectedSendToTv != null) flow.adoptSendToTv(connectedSendToTv);

@@ -24,15 +24,16 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// «Scan QR code» sheet: a subscription or a server goes to Add configuration's
 /// confirmation, several servers to its field, a routing profile to its import.
 ///
-/// On the television a subscription or servers open the TV's own add flow at
-/// its step 2.2 (`pushTvIncomingConfig`); an open flow in use stays as it is.
+/// On the television a subscription, a server or several servers open the TV's
+/// own add flow at its step 2.2 (`pushTvIncomingConfig`); an open flow that is
+/// in use, or whose first screen is not the one shown, stays as it is.
 ///
 /// A device link's invitation differs between the two. From outside it only
 /// fills Send to TV or Receive from TV and waits for Connect, since any app or
 /// web page can fire such a link. A scan is the person's own action, so the
 /// sheet passes [connectNow] and the link opens at once. A [connectNow] also
-/// marks the link as the person's own scan, so several servers replace the
-/// open stepper's field.
+/// marks the link as the person's own scan, so servers and a confirmation
+/// replace what the open stepper's field holds.
 ///
 /// A link from outside of any kind is ignored while an open device-link step
 /// is connecting, holds a link or has typed fields, and while the top bar's
@@ -53,14 +54,9 @@ Future<void> openIncomingLink(
     case final IncomingImport link:
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incoming: link);
-      } else {
-        await showAddConfig(
-          context,
-          ref,
-          incoming: link,
-          replacing: fromScanner,
-        );
+        break;
       }
+      await showAddConfig(context, ref, incoming: link, replacing: fromScanner);
     case final IncomingConfigs servers:
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incomingServers: servers);

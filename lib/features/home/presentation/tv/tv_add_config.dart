@@ -50,6 +50,7 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
       return _TvAddWays(
         flow: flow,
         actions: actions,
+        open: open,
         picker: picker,
         openReceiver: ref.read(configReceiverOpenerProvider),
         canImport: canImport,
@@ -57,10 +58,6 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
     },
   );
 }
-
-/// Whether the flow's TV18 is the screen shown with nothing in its hands, which
-/// is the only moment a link from outside is handed to a flow already open.
-final _takesLinkFromOutside = Expando<bool Function()>('takes link');
 
 /// A link from outside, opened at TV21 with its text already read and Add
 /// holding the ring, taking no input until it has settled
@@ -76,10 +73,10 @@ Future<void> pushTvIncomingConfig(
   IncomingImport? incoming,
   IncomingConfigs? incomingServers,
 }) async {
-  final existing = ref.read(openAddConfigProvider).flow;
+  final open = ref.read(openAddConfigProvider);
+  final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
-    if (existing.isInUse ||
-        !(_takesLinkFromOutside[existing]?.call() ?? false)) {
+    if (existing.isInUse || !(open.takesLinkFromOutside?.call() ?? false)) {
       return;
     }
     if (incomingServers != null &&
@@ -150,6 +147,7 @@ class _TvAddWays extends StatefulWidget {
   const _TvAddWays({
     required this.flow,
     required this.actions,
+    required this.open,
     required this.picker,
     required this.openReceiver,
     required this.canImport,
@@ -157,6 +155,7 @@ class _TvAddWays extends StatefulWidget {
 
   final AddConfigFlow flow;
   final AddConfigActions actions;
+  final OpenAddConfig open;
   final ConfigFilePicker picker;
   final ConfigReceiverOpener openReceiver;
 
@@ -182,13 +181,13 @@ class _TvAddWaysState extends State<_TvAddWays> {
     super.initState();
     _importRow.addListener(_forgetFileFailure);
     _flow.addListener(_onFlowChanged);
-    _takesLinkFromOutside[_flow] = () => _takesLink;
+    widget.open.takesLinkFromOutside = () => _takesLink;
   }
 
   @override
   void dispose() {
     _flow.removeListener(_onFlowChanged);
-    _takesLinkFromOutside[_flow] = null;
+    widget.open.takesLinkFromOutside = null;
     _importRow
       ..removeListener(_forgetFileFailure)
       ..dispose();
@@ -456,34 +455,27 @@ class _TvAddConfigReadStep extends StatelessWidget {
 /// held, so an OK meant for the screen that stood there does not press Add.
 /// The screen is built afresh when the hold ends, so that Add takes the focus
 /// it asks for.
-class _TvInputHold extends StatefulWidget {
+class _TvInputHold extends StatelessWidget {
   const _TvInputHold({required this.flow, required this.child});
 
   final AddConfigFlow flow;
   final Widget child;
 
   @override
-  State<_TvInputHold> createState() => _TvInputHoldState();
-}
-
-class _TvInputHoldState extends State<_TvInputHold> {
-  @override
   Widget build(BuildContext context) {
-    final held = widget.flow.inputHeld;
+    final held = flow.inputHeld;
     if (held) {
       // The screen has no transition, so the hold's guard starts once it is
       // drawn.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !widget.flow.isDisposed) {
-          widget.flow.endInputTransition();
-        }
+        if (context.mounted && !flow.isDisposed) flow.endInputTransition();
       });
     }
     return KeyedSubtree(
       key: ValueKey(held),
       child: IgnorePointer(
         ignoring: held,
-        child: ExcludeFocus(excluding: held, child: widget.child),
+        child: ExcludeFocus(excluding: held, child: child),
       ),
     );
   }

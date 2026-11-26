@@ -338,8 +338,8 @@ components and the containers, and this file does not repeat them.
   TV18 (`typeIntoAddConfig`, `add_config_typing.dart`, through the `RemoteControls` it is given, wide, taking what is saved as a paste is taken: one that
   reads goes on to TV21, one that does not keeps the overlay open, and any text that does not read leaves the flow
   with the text it had). A close on text the flow already holds leaves it: `AddConfigFlow.load` drops the
-  read it has before it puts the text back. TV21's config text, and the drawer a link
-  from outside opens on the television (`OsLinkListener` passes `TvRemoteControls`), is `AddConfigField` given a `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
+  read it has before it puts the text back. TV21's config text, which a link
+  from outside reaches too (`pushTvIncomingConfig`, below), is `AddConfigField` given a `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop, and a failed fetch starts
   on Keep, never on Delete. Under step 4 the body is not the phone's `SubscriptionDetailsBody`, whose segments draw no ring on a remote and whose controls do not scroll themselves into view: the screen passes `addedDetails`, `TvAddedSubscriptionDetails`, which is
@@ -353,7 +353,7 @@ components and the containers, and this file does not repeat them.
   flow built from the link and holds its input like the panel does (`_TvInputHold`; Add takes the focus when the guard
   has passed). A flow already open takes the link as the phone's stepper does (`fillIncomingServers`,
   `confirmIncoming`, then `holdInput`), and TV18 goes on to TV21 when the hold rises (`_onFlowChanged`), but only while
-  TV18 is the screen shown with no file being picked (`_takesLinkFromOutside`): over TV19, the typing overlay or TV21 the
+  TV18 is the screen shown with no file being picked (`OpenAddConfig.takesLinkFromOutside`, set by TV18): over TV19, the typing overlay or TV21 the
   person is handing the flow something of their own, and the link is left out, as it is from a flow in use
   (`AddConfigFlow.isInUse`). `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper
   too, unless it takes `replacing`: a scan the person started replaces what the field held, a link from outside never
@@ -435,7 +435,9 @@ components and the containers, and this file does not repeat them.
   one over https (AS17, AM20; `SubscriptionAddressWarning` decides); Add still goes on. Closing it asks nothing. A link carrying several servers opens the stepper with its decoded text in the field, as a
   paste of that text; Add reads it as a paste does, and the field takes it only when it is empty, since
   any app or web page can send a link; a scan of the same servers replaces the field, as a paste does
-  (`fillIncomingServers`' `replacing`, set by the scanner's `connectNow`). Only an idle stepper takes either
+  (`fillIncomingServers`' `replacing`, set by the scanner's `connectNow`). The same flag lets a scan's confirmation
+  show over text in the field (`confirmIncoming`): a link from outside over a field holding text is left alone, and a
+  scan the person started replaces it. Only an idle stepper takes either
   (confirming, sending to a TV, fetching or showing a result leaves it as it is). A routing
   link, from outside or pasted into the stepper, opens
   `openRoutingLink` instead: the stepper reaches it through `routingLinkHandlerProvider`, which the
