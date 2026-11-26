@@ -9,13 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/layout/shell_mode.dart';
 import '../core/ui/glitch_toast.dart';
-import '../core/ui/tv_remote_controls.dart';
 import '../data/net/device_link/link_direction.dart';
 import '../data/net/device_link/link_invitation.dart';
 import '../data/sources/incoming_link.dart';
 import '../features/home/application/device_link_steps.dart';
 import '../features/home/application/qr_scan_flow.dart' show qrScanHostProvider;
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/home/presentation/tv/tv_add_config.dart';
 import '../features/settings/presentation/routing_import_panel.dart';
 import '../i18n/translations.g.dart';
 import 'receive_from_tv/receive_from_tv_panel.dart';
@@ -23,6 +23,9 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// Opens what a link carries, whether it came from outside the app or from the
 /// «Scan QR code» sheet: a subscription or a server goes to Add configuration's
 /// confirmation, several servers to its field, a routing profile to its import.
+///
+/// On the television a subscription or servers open the TV's own add flow at
+/// its step 2.2 (`pushTvIncomingConfig`), and a flow already open stays as it is.
 ///
 /// A device link's invitation differs between the two. From outside it only
 /// fills Send to TV or Receive from TV and waits for Connect, since any app or
@@ -43,21 +46,26 @@ Future<void> openIncomingLink(
 }) async {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
-  final remote =
-      context.shellMode.isTelevision ? const TvRemoteControls() : null;
   final fromScanner = connectNow != null;
   if (!fromScanner && _linksHeldOff(ref)) return;
 
   switch (incoming) {
     case final IncomingImport link:
-      await showAddConfig(context, ref, incoming: link, remote: remote);
+      if (context.shellMode.isTelevision) {
+        await pushTvIncomingConfig(context, ref, incoming: link);
+      } else {
+        await showAddConfig(context, ref, incoming: link);
+      }
     case final IncomingConfigs servers:
+      if (context.shellMode.isTelevision) {
+        await pushTvIncomingConfig(context, ref, incomingServers: servers);
+        break;
+      }
       await showAddConfig(
         context,
         ref,
         incomingServers: servers,
         replacing: fromScanner,
-        remote: remote,
       );
     case IncomingRoutingProfile(:final json):
       // Its drawer takes the stepper's place, and closing a stepper in use asks

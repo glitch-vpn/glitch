@@ -20,6 +20,7 @@ import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
 import '../../../../data/net/device_link/link_listener.dart';
+import '../../../../data/sources/incoming_link.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
@@ -40,7 +41,64 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) return;
 
-  final flow = newAddConfigFlow(ref);
+  final picker = ref.read(configFilePickerProvider);
+  await _runTvAddFlow(
+    context,
+    ref,
+    start: (flow, actions) async {
+      final canImport = await picker.canPick();
+      return _TvAddWays(
+        flow: flow,
+        actions: actions,
+        picker: picker,
+        openReceiver: ref.read(configReceiverOpenerProvider),
+        canImport: canImport,
+      );
+    },
+  );
+}
+
+/// A link from outside, opened at TV21 with its text already read and Add
+/// holding the ring, taking no input until it has settled
+/// (`AddConfigFlow.holdInput`). A flow already open is left as it is: the
+/// person is mid-way through it, and any app or web page can send a link.
+Future<void> pushTvIncomingConfig(
+  BuildContext context,
+  WidgetRef ref, {
+  IncomingImport? incoming,
+  IncomingConfigs? incomingServers,
+}) async {
+  final existing = ref.read(openAddConfigProvider).flow;
+  if (existing != null && !existing.isDisposed) return;
+
+  await _runTvAddFlow(
+    context,
+    ref,
+    incoming: incoming,
+    incomingServers: incomingServers,
+    start: (flow, actions) async {
+      flow.holdInput();
+      return _TvAddConfigReadStep(flow: flow, actions: actions);
+    },
+  );
+}
+
+/// Registers a new flow in `openAddConfigProvider` for as long as the screen
+/// [start] builds, and the screens above it, are open.
+Future<void> _runTvAddFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  required Future<Widget> Function(AddConfigFlow flow, AddConfigActions actions)
+  start,
+  IncomingImport? incoming,
+  IncomingConfigs? incomingServers,
+}) async {
+  final open = ref.read(openAddConfigProvider);
+  final flow = newAddConfigFlow(
+    ref,
+    incoming: incoming,
+    incomingServers: incomingServers,
+  );
   open.flow = flow;
 
   final navigator = Navigator.of(context);
@@ -52,21 +110,11 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
     translations: context.t,
     report: repositoryFailureReporter(context),
   );
-  final picker = ref.read(configFilePickerProvider);
 
   try {
-    final canImport = await picker.canPick();
+    final screen = await start(flow, actions);
     if (!context.mounted) return;
-    await pushTvScreen<void>(
-      context,
-      (_) => _TvAddWays(
-        flow: flow,
-        actions: actions,
-        picker: picker,
-        openReceiver: ref.read(configReceiverOpenerProvider),
-        canImport: canImport,
-      ),
-    );
+    await pushTvScreen<void>(context, (_) => screen);
   } finally {
     if (identical(open.flow, flow)) open.flow = null;
     flow.dispose();
@@ -316,41 +364,81 @@ class _TvAddConfigReadStep extends StatelessWidget {
       child: ListenableBuilder(
         listenable: flow,
         builder:
-            (context, _) => TvScreen(
-              backLabel: t.navigation.home,
-              title:
-                  flow.step == AddConfigStep.added
-                      ? t.addConfig.addedTitle
-                      : t.addConfig.title,
-              child: TvFocusRoom(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(reach),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: metrics.spacingSm,
-                    children: [
-                      AddConfigStepperBody(
-                        flow: flow,
-                        showPaste: false,
-                        fillSheet: true,
-                        remote: _remote,
-                        addedDetails:
-                            (providerId) => TvAddedSubscriptionDetails(
-                              providerId: providerId,
-                            ),
-                      ),
-                      AddConfigStepperActions(
-                        flow: flow,
-                        onSubmit: actions.submit,
-                        onDeleteUnfetched: actions.deleteUnfetched,
-                        onClose: actions.close,
-                        remote: _remote,
-                      ),
-                    ],
+            (context, _) => _TvInputHold(
+              flow: flow,
+              child: TvScreen(
+                backLabel: t.navigation.home,
+                title:
+                    flow.step == AddConfigStep.added
+                        ? t.addConfig.addedTitle
+                        : t.addConfig.title,
+                child: TvFocusRoom(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(reach),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: metrics.spacingSm,
+                      children: [
+                        AddConfigStepperBody(
+                          flow: flow,
+                          showPaste: false,
+                          fillSheet: true,
+                          remote: _remote,
+                          addedDetails:
+                              (providerId) => TvAddedSubscriptionDetails(
+                                providerId: providerId,
+                              ),
+                        ),
+                        AddConfigStepperActions(
+                          flow: flow,
+                          onSubmit: actions.submit,
+                          onDeleteUnfetched: actions.deleteUnfetched,
+                          onClose: actions.close,
+                          remote: _remote,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
+      ),
+    );
+  }
+}
+
+/// Keeps TV21 from taking a key or a pointer while a link from outside has it
+/// held, so an OK meant for the screen that stood there does not press Add.
+/// The screen is built afresh when the hold ends, so that Add takes the focus
+/// it asks for.
+class _TvInputHold extends StatefulWidget {
+  const _TvInputHold({required this.flow, required this.child});
+
+  final AddConfigFlow flow;
+  final Widget child;
+
+  @override
+  State<_TvInputHold> createState() => _TvInputHoldState();
+}
+
+class _TvInputHoldState extends State<_TvInputHold> {
+  @override
+  void initState() {
+    super.initState();
+    // The screen has no transition, so the hold's guard starts once it is drawn.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!widget.flow.isDisposed) widget.flow.endInputTransition();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final held = widget.flow.inputHeld;
+    return KeyedSubtree(
+      key: ValueKey(held),
+      child: IgnorePointer(
+        ignoring: held,
+        child: ExcludeFocus(excluding: held, child: widget.child),
       ),
     );
   }

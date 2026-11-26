@@ -348,8 +348,11 @@ components and the containers, and this file does not repeat them.
   Done already holding the focus under a loader: when they arrive the focused stop is brought into view (the same arrival hook as TV63's, `_whenDetailsArrive`), since a stop is otherwise scrolled to only as the
   focus reaches it. The step's title is K7's «Subscription added». Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
   does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
-  open the flow is in `openAddConfigProvider`, so `showAddConfig` feeds a link from outside into it instead of
-  opening a panel (B-0517).
+  open the flow is in `openAddConfigProvider`. A subscription, a server or several servers from outside open TV21 on
+  the television, never the phone's panel: `openIncomingLink` calls `pushTvIncomingConfig`, which registers a new
+  flow built from the link and holds its input like the panel does (`_TvInputHold`; Add takes the focus when the guard
+  has passed). A flow already open is left as it is, since the person is mid-way through it and any app or web page
+  can send a link (B-0517).
 - **An own server's options on the television** (TV50 to TV54, TV58): a long OK, or the remote's Menu key
   (`tvMenuKey`: Android's `KEYCODE_MENU` arrives as `LogicalKeyboardKey.contextMenu`, by Flutter's
   `kAndroidToLogicalKey`), on a row whose owner is the user's own provider opens F18 at the row, with no ⋮.
