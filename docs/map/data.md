@@ -17,7 +17,7 @@ stream at one reading a second held a minute of readings, and the screen replaye
 first drawing the value it had left. A core stream that is only worth its newest value
 (`onStatusChanged`, `onStatsChanged`) is therefore a keep-alive notifier that listens by hand and keeps
 `state` (`ReportedStatus`, `ReportedStats` in `live_session.dart`), so nothing queues and a returning
-screen reads the current value as it builds. A stream whose every record matters (logs, connections) is
+screen reads the current value as it builds. A stream whose every record matters (logs, routes) is
 listened to the same way by its controller, which keeps its own capped list.
 A service that owns a `ValueListenable` (`HotspotService.snapshot`) is held the same way: a keep-alive
 notifier (`ReportedHotspot`) adopts the listenable's value as its state and removes its listener on dispose.
@@ -684,10 +684,10 @@ The link opens as soon as the code is read, names both ends, and only then moves
   reads through `readLinkEnvelope`: nothing is told apart by what a body looks like. `readReceivedBytes`
   (`data/vpn/received_document.dart`) then reads the body on a worker, strictly, and refuses what is not the kind
   it says or is more than a TV can make:
-  - **Logs and connections are text, never read as lines.** A message may hold a line break, a control character
+  - **Logs and routes are text, never read as lines.** A message may hold a line break, a control character
     or an empty field, so the body is kept whole, with each unsafe character spelled `\uXXXX`
     (`spellUnsafeCharacters`), and that is what the preview shows and Copy and Share hand over. The count of
-    lines is held to `VpnService.logCapacity` for logs and `inspectorCapacity` for connections, and the drawing
+    lines is held to `VpnService.logCapacity` for logs and `inspectorCapacity` for routes, and the drawing
     is bounded too, since a line with no place to break lays out in more than linear time: no line over
     `maximumDocumentLine` (4096 code units, in `untrusted_input.dart`) and no text over `maximumDocumentText` (512 KiB) once spelled.
     The preview lays out only the lines in view (`GlitchRecordPreview`), so the text cap guards memory and the link:

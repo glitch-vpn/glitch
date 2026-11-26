@@ -48,6 +48,9 @@ design's annotations are not product copy.
   reached the other end «Sent to …». A failure is worded where it stands: «Wrong code, 2 tries left»,
   «Code expired», «TV not reached», «Too large to transfer», «Connection closed». «Link» stays the word
   for a URL, never for this connection.
+- **Route** («маршрут») is one row of the Routing Inspector: a host and the outcome the rules gave it
+  (`inspector.routes`, `routeCount`, `noRoutes`). «Connection» stays for the tunnel and the network, never
+  for an Inspector row.
 - **Least ping across <provider>**: a provider's own Auto, written
   `serverSelection.auto.strategyInProvider` with `balancer.leastping`; there is no per-country Auto.
 
