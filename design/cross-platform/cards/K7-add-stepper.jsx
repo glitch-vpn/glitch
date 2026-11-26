@@ -1,0 +1,220 @@
+// K7 · add-config-stepper, the seven add steps (1, 2.1–2.3, 3, 3.1, 4): the F2 config editor per step, Paste and
+// QR, the fetch and its failure, the added subscription, and the confirm that closing opens. The geometry is
+// Figma's (add-config-stepper 109:19306); the field, the buttons and the containers the stepper sits in — sheet F6
+// on the phone, drawer F12 on desktop — are the UI-kit's (system.jsx). Its rules: K7-add-stepper.rules.md.
+
+// The F2 config editor per step: a value that reads keeps the neutral ring, the http link rings yellow
+// with its warning under the field, fetching disables it. The field reserves no message line: the line appears
+// only in a state that has a message — the http warning, the unreadable error — and moves Paste down.
+// It grows with its value until the stepper reaches its container's maximum height, then scrolls inside.
+const MESSAGE_STATES = ['warning', 'error'];
+const STEP_FIELD = {
+  1: { state: 'default' },
+  2.1: { state: 'filled', value: SAMPLE_INI },
+  2.2: { state: 'filled', value: SAMPLE_LINK },
+  2.3: { state: 'warning', value: SAMPLE_HTTP_LINK },
+  3: { state: 'disabled', value: SAMPLE_LINK },
+  3.1: { state: 'disabled', value: SAMPLE_LINK },
+};
+
+const SUBSCRIPTION_FACTS = [
+  ['Servers', '15'],
+  ['Traffic limit', '100 GB'],
+  ['Limit resets', '12.09.2026'],
+  ['Expires', '28.09.2026'],
+];
+
+// Paste stretches beside the phone's QR button and hugs its label on desktop, which has no QR.
+function PasteRow({ qr, disabled }) {
+  const state = disabled ? 'disabled' : 'calm';
+  return (
+    <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'center', width: '100%' }}>
+      <BtnSecondary label="Paste" icon="content_paste" state={state} style={qr ? { flex: '1 0 0', minWidth: 0 } : undefined} />
+      {qr && <BtnSecondaryIcon icon="qr_scan" state={state} />}
+    </div>
+  );
+}
+
+function SubscriptionSummary() {
+  return (
+    <>
+      <span style={{ ...T.title, color: 'var(--fg)' }}>Spellbox VPN</span>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-sm)', padding: 'var(--spacing-xs) 0', width: '100%' }}>
+        {SUBSCRIPTION_FACTS.map(([label, value]) => (
+          <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
+            <span style={{ ...T.label, color: 'var(--muted-fg)' }}>{label}</span>
+            <span style={{ ...T.title, color: 'var(--fg)' }}>{value}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// Step 3.1: the first fetch still failed once the loader's retries ran out. In place of the loader: the
+// title line, what failed in a few words in body-s danger (never the address), one body muted-fg note,
+// and two F1 secondaries of equal width, gap 12 — Delete removes the subscription, Keep closes with it
+// added and retried every hour.
+function FetchFailure({ reason = 'Server unavailable (503)' }) {
+  const half = { flex: '1 0 0', minWidth: 0 };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)', padding: 'var(--spacing-xs) 0' }}>
+        <span style={{ ...T.title, color: 'var(--fg)' }}>Couldn't fetch the subscription</span>
+        <span style={{ ...T.bodyS, color: 'var(--danger-fg)' }}>{reason}</span>
+        <span style={{ ...T.body, color: 'var(--muted-fg)' }}>Retried every hour if kept</span>
+      </div>
+      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', width: '100%' }}>
+        <BtnSecondary label="Delete" icon="delete_forever" style={half} />
+        <BtnSecondary label="Keep" icon="check" style={half} />
+      </div>
+    </div>
+  );
+}
+
+// step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link,
+//       a warning · '3' fetching · '3.1' the fetch failed · '4' added.
+// qr: the square QR button beside Paste — the phone's sheet only; it opens the «Scan QR code» sheet (F20) a step deeper.
+// formats: 'collapsed' | 'open' — the supported-formats block on steps 1 and 2.x.
+// width / height: 358 wide and at least 308 tall in the mobile sheet; the drawer passes '100%'.
+// maxHeight: the most the container gives the stepper — the phone's sheet body under its cap
+//     (PHONE_SHEET_MAX less SHEET_CHROME), the drawer's whole body. The config editor grows until the
+//     stepper reaches it, then scrolls inside. An open formats list, step 3.1 and step 4's details grow
+//     the stepper past it instead (the container then scrolls its body).
+// details: step 4's subscription details under the summary; the address moves into them, masked, so the
+//     link line above the summary goes, and the stepper grows past its height.
+// value: what the field shows in place of the step's sample — a link opened from outside reaches step 3
+//     with its address masked past the host, never the raw link.
+// TV (K34): `focusAction` rings the step's one button — Add, or Done at step 4 — as the one the D-pad holds; `paste`
+// false leaves out the Paste button, since a TV has no clipboard to take from.
+// sendToTv: K38's way to a TV, the F1 link · icon «Send to TV» at the right end of the formats line — step 1 only,
+//     while the field is empty: once a value is in the field the person is adding it here.
+function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true }) {
+  const failed = step === '3.1';
+  const fetching = step === '3' || failed;
+  const added = step === '4';
+  const grows = failed || (added && Boolean(details)) || (formats === 'open' && typeof height === 'number' && !fetching && !added);
+  const most = maxHeight ?? (typeof height === 'number' ? PHONE_SHEET_MAX - SHEET_CHROME : height);
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        width,
+        height: grows || typeof height === 'number' ? 'auto' : height,
+        minHeight: height,
+        maxHeight: grows ? undefined : most,
+        boxSizing: 'border-box',
+        flexShrink: 0,
+      }}
+    >
+      <div style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+        <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', alignItems: 'flex-start', width: '100%' }}>
+          {added ? (
+            !details && <div style={{ minHeight: 24, width: '100%', padding: '2px 0', display: 'flex', alignItems: 'center', borderBottom: '1px solid var(--border)', boxSizing: 'border-box' }}>
+              <span style={{ ...T.code, color: 'var(--muted-fg)', ...TOKEN_WRAP, minWidth: 0 }}>{breakAtTokens(SAMPLE_LINK)}</span>
+            </div>
+          ) : (
+            <>
+              <Field type="config" {...STEP_FIELD[step]} {...(value !== undefined ? { value } : null)} editor messageLine={MESSAGE_STATES.includes(STEP_FIELD[step].state)} />
+              {paste && <PasteRow qr={qr} disabled={fetching} />}
+            </>
+          )}
+          {!added && !fetching && <SupportedFormats open={formats === 'open'} trailing={sendToTv && step === '1' ? <BtnLink icon="send" label="Send to TV" /> : null} />}
+          {fetching && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: 'var(--spacing-xs) 0', opacity: 0.4 }}>
+              <span style={{ ...T.title, color: 'var(--fg)' }}>Config subscription</span>
+              <span style={{ ...T.title, color: 'var(--accent-green-fg)' }}>valid</span>
+            </div>
+          )}
+          {added && <SubscriptionSummary />}
+          {added && details && <div style={{ width: '100%', marginTop: 'var(--spacing-xs)' }}>{details}</div>}
+        </div>
+        <div style={{ flex: '1 0 auto', width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
+          {failed ? (
+            <FetchFailure />
+          ) : fetching ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
+              <span style={{ ...T.title, color: 'var(--fg)', padding: 'var(--spacing-xs) 0' }}>Fetching server configs...</span>
+              <BtnSecondary state="loading" block />
+            </div>
+          ) : added ? (
+            <BtnSecondary label="Done" icon="check" block state={focusAction ? 'focus' : 'calm'} />
+          ) : (
+            <BtnSecondary label="Add" icon="add" state={step === '1' ? 'disabled' : focusAction ? 'focus' : 'calm'} block />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// The confirm that closing a sheet or a drawer after useful but unfinished work opens. checked: step
+// 2.2, the subscription read and not added. failed: step 3.1, the first fetch failed and neither Keep
+// nor Delete pressed — closing deletes it.
+const EXIT_COPY = {
+  checked: { title: 'Stop adding?', body: 'Nothing will be saved.', verb: 'Stop' },
+  failed: { title: 'Delete the subscription?', body: "It couldn't be fetched.", verb: 'Delete' },
+};
+
+function ExitDialog({ desktop = false, work = 'checked' }) {
+  return <Dialog icon="playlist_remove" {...EXIT_COPY[work]} desktop={desktop} />;
+}
+
+const STEP_CAPTIONS = {
+  1: '1 · пусто — Add выключена',
+  2.1: '2.1 · конфиг AmneziaWG — valid, поле выросло',
+  2.2: '2.2 · подписка — valid',
+  2.3: '2.3 · http-подписка — предупреждение',
+  3: '3 · загрузка серверов',
+  3.1: '3.1 · загрузка не удалась — Keep или Delete',
+  4: '4 · подписка добавлена',
+};
+
+// The editor on its own in the sheet's 358 column, one value per known format and the plain link.
+const EDITOR_SPECIMENS = [
+  { value: SAMPLE_WIREGUARD, caption: 'WireGuard — секции, ключи, =, значения, комментарий' },
+  { value: SAMPLE_MIHOMO, caption: 'mihomo YAML' },
+  { value: SAMPLE_XRAY, caption: 'xray JSON' },
+  { value: SAMPLE_XRAY, folded: [2], caption: 'xray JSON — массив outbounds свёрнут, номера пропускают скрытые строки' },
+  { value: SAMPLE_MIHOMO, folded: [1], caption: 'mihomo YAML — блок proxies свёрнут' },
+  { value: SAMPLE_MIHOMO, folded: [2], caption: 'mihomo YAML — элемент списка glitch-ams свёрнут вместе с полями' },
+  { value: SAMPLE_LINK, caption: 'одна ссылка — без номеров и без подсветки' },
+];
+
+const K7_SURFACE = { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' };
+
+XP.specs.K7 = () => (
+  <Spec width={2712}>
+    <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      {['1', '2.1', '2.2', '2.3', '3', '3.1', '4'].map((s) => (
+        <Specimen key={s} caption={STEP_CAPTIONS[s]}>
+          <div style={K7_SURFACE}>
+            <AddConfigStepper step={s} />
+          </div>
+        </Specimen>
+      ))}
+    </div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
+      {EDITOR_SPECIMENS.map(({ value, folded, caption }) => (
+        <Specimen key={caption} caption={caption}>
+          <div style={{ ...K7_SURFACE, width: 358, padding: 'var(--spacing-md) 0', display: 'flex' }}>
+            <Field type="config" editor state="filled" value={value} folded={folded} messageLine={false} />
+          </div>
+        </Specimen>
+      ))}
+      <Specimen caption="длинный профиль — степпер упёрся в 591 (шторка 675 без своей обвязки), поле прокручивается">
+        <div style={K7_SURFACE}>
+          <AddConfigStepper step="2.1" value={SAMPLE_LONG} />
+        </div>
+      </Specimen>
+    </div>
+    <SpecRules columns={7} rules={rulesFrom('cards/K7-add-stepper.rules.md')} />
+  </Spec>
+);
+
+Object.assign(window, {
+  AddConfigStepper,
+  ExitDialog,
+});

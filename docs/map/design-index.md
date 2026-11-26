@@ -42,8 +42,8 @@ and run `apply.py`, never the card's file.
 - **K3** `design/cross-platform/kit-shell.jsx:956` — Пустое состояние — No servers
 - **K4** `design/cross-platform/kit-shell.jsx:1002` — bottom-status-bar — статус подписки и футер advanced
 - **K5** `design/cross-platform/kit-shell.jsx:1088` — Advanced — шапка таблицы серверов и детали подключения
-- **K6** `design/cross-platform/kit-controls.jsx:335` — Supported formats — список форматов
-- **K7** `design/cross-platform/kit-controls.jsx:401` — add-config-stepper — 7 шагов добавления
+- **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — список форматов; rules `design/cross-platform/cards/K6-supported-formats.rules.md`
+- **K7** `design/cross-platform/cards/K7-add-stepper.jsx:188` — add-config-stepper — 7 шагов добавления; rules `design/cross-platform/cards/K7-add-stepper.rules.md`
 - **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:57` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`
 - **K9** `design/cross-platform/cards/K9-mascot-status.jsx:83` — Статус под маскотом — desktop simple и mobile, четыре состояния; rules `design/cross-platform/cards/K9-mascot-status.rules.md`
 - **K10** `design/cross-platform/cards/K10-provider-choice.jsx:140` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка; rules `design/cross-platform/cards/K10-provider-choice.rules.md`
@@ -78,52 +78,52 @@ and run `apply.py`, never the card's file.
 
 ## Frames
 
-- **AS0** `design/cross-platform/kit-shell.jsx:1135` — A Добавление конфига · Desktop · simple · Нет серверов
-- **AS1** `design/cross-platform/screens-add-config.jsx:45` — A Добавление конфига · Desktop · simple · Шаг 1 · пустое поле
-- **AS2** `design/cross-platform/screens-add-config.jsx:46` — A Добавление конфига · Desktop · simple · Шаг 2.1 · вставлен конфиг
-- **AS3** `design/cross-platform/screens-add-config.jsx:47` — A Добавление конфига · Desktop · simple · Шаг 2.2 · вставлена подписка
-- **AS4** `design/cross-platform/screens-add-config.jsx:48` — A Добавление конфига · Desktop · simple · Шаг 2.3 · предупреждение
-- **AS5** `design/cross-platform/screens-add-config.jsx:49` — A Добавление конфига · Desktop · simple · Шаг 3 · загрузка
-- **AS13** `design/cross-platform/screens-add-config.jsx:52` — A Добавление конфига · Desktop · simple · Шаг 3.1 · загрузка не удалась
-- **AS16** `design/cross-platform/screens-add-config.jsx:53` — A Добавление конфига · Desktop · simple · Шаг 3.1 → закрыть · диалог
-- **AS6** `design/cross-platform/screens-add-config.jsx:50` — A Добавление конфига · Desktop · simple · Шаг 4 · подписка добавлена
-- **AS7** `design/cross-platform/screens-add-config.jsx:51` — A Добавление конфига · Desktop · simple · Шаг 2.2 → закрыть · диалог
-- **AP0** `design/cross-platform/kit-shell.jsx:1136` — A Добавление конфига · Desktop · advanced · Нет серверов
-- **AP1** `design/cross-platform/screens-add-config.jsx:55` — A Добавление конфига · Desktop · advanced · Шаг 1 · пустое поле
-- **AP2** `design/cross-platform/screens-add-config.jsx:56` — A Добавление конфига · Desktop · advanced · Шаг 2.1 · вставлен конфиг
-- **AP3** `design/cross-platform/screens-add-config.jsx:57` — A Добавление конфига · Desktop · advanced · Шаг 2.2 · вставлена подписка
-- **AP5** `design/cross-platform/screens-add-config.jsx:58` — A Добавление конфига · Desktop · advanced · Шаг 3 · загрузка
-- **AP11** `design/cross-platform/screens-add-config.jsx:60` — A Добавление конфига · Desktop · advanced · Шаг 3.1 · загрузка не удалась
-- **AP6** `design/cross-platform/screens-add-config.jsx:59` — A Добавление конфига · Desktop · advanced · Шаг 4 · подписка добавлена
-- **AM0** `design/cross-platform/kit-shell.jsx:1137` — A Добавление конфига · Mobile · Нет серверов
-- **AM1** `design/cross-platform/screens-add-config.jsx:62` — A Добавление конфига · Mobile · Шаг 1 · пустое поле
-- **AM2** `design/cross-platform/screens-add-config.jsx:63` — A Добавление конфига · Mobile · Шаг 2.1 · вставлен конфиг
-- **AM3** `design/cross-platform/screens-add-config.jsx:64` — A Добавление конфига · Mobile · Шаг 2.2 · вставлена подписка
-- **AM4** `design/cross-platform/screens-add-config.jsx:65` — A Добавление конфига · Mobile · Шаг 2.3 · предупреждение
-- **AM5** `design/cross-platform/screens-add-config.jsx:66` — A Добавление конфига · Mobile · Шаг 3 · загрузка
-- **AM15** `design/cross-platform/screens-add-config.jsx:69` — A Добавление конфига · Mobile · Шаг 3.1 · загрузка не удалась
-- **AM18** `design/cross-platform/screens-add-config.jsx:70` — A Добавление конфига · Mobile · Шаг 3.1 → закрыть · диалог
-- **AM6** `design/cross-platform/screens-add-config.jsx:67` — A Добавление конфига · Mobile · Шаг 4 · подписка добавлена
-- **AM7** `design/cross-platform/screens-add-config.jsx:68` — A Добавление конфига · Mobile · Шаг 2.2 → закрыть · диалог
-- **AS8** `design/cross-platform/screens-add-config-more.jsx:495` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка
-- **AS14** `design/cross-platform/screens-add-config-more.jsx:500` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · один сервер
-- **AS17** `design/cross-platform/screens-add-config-more.jsx:501` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка по http
-- **AS15** `design/cross-platform/screens-add-config-more.jsx:505` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт
-- **AS9** `design/cross-platform/screens-add-config-more.jsx:496` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка на маршрутизацию · имя группы
-- **AS10** `design/cross-platform/screens-add-config-more.jsx:497` — A Добавление конфига · Desktop · simple — ссылки и детали · Шаг 4 · детали подписки
-- **AS11** `design/cross-platform/screens-add-config-more.jsx:498` — A Добавление конфига · Desktop · simple — ссылки и детали · Меню провайдера · Details
-- **AS12** `design/cross-platform/screens-add-config-more.jsx:499` — A Добавление конфига · Desktop · simple — ссылки и детали · Детали из меню · адрес раскрыт, скопирован
-- **AS18** `design/cross-platform/screens-add-config-more.jsx:502` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · подтверждение
-- **AS19** `design/cross-platform/screens-add-config-more.jsx:503` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · локальный адрес, отказ
-- **AS20** `design/cross-platform/screens-add-config-more.jsx:504` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · пришёл по http
-- **AP7** `design/cross-platform/screens-add-config-more.jsx:507` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка
-- **AP12** `design/cross-platform/screens-add-config-more.jsx:508` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка по http
-- **AP8** `design/cross-platform/screens-add-config-more.jsx:512` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка на маршрутизацию · имя группы
-- **AP9** `design/cross-platform/screens-add-config-more.jsx:513` — A Добавление конфига · Desktop · advanced — ссылки и детали · Меню группы · Details
-- **AP10** `design/cross-platform/screens-add-config-more.jsx:514` — A Добавление конфига · Desktop · advanced — ссылки и детали · Детали из меню
-- **AP13** `design/cross-platform/screens-add-config-more.jsx:509` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · подтверждение
-- **AP14** `design/cross-platform/screens-add-config-more.jsx:510` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · локальный адрес, отказ
-- **AP15** `design/cross-platform/screens-add-config-more.jsx:511` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · пришёл по http
+- **AS0** `design/cross-platform/screens/A-desktop-add.jsx:23` — A Добавление конфига · Desktop · simple · Нет серверов
+- **AS1** `design/cross-platform/screens/A-desktop-add.jsx:24` — A Добавление конфига · Desktop · simple · Шаг 1 · пустое поле
+- **AS2** `design/cross-platform/screens/A-desktop-add.jsx:25` — A Добавление конфига · Desktop · simple · Шаг 2.1 · вставлен конфиг
+- **AS3** `design/cross-platform/screens/A-desktop-add.jsx:26` — A Добавление конфига · Desktop · simple · Шаг 2.2 · вставлена подписка
+- **AS4** `design/cross-platform/screens/A-desktop-add.jsx:27` — A Добавление конфига · Desktop · simple · Шаг 2.3 · предупреждение
+- **AS5** `design/cross-platform/screens/A-desktop-add.jsx:28` — A Добавление конфига · Desktop · simple · Шаг 3 · загрузка
+- **AS13** `design/cross-platform/screens/A-desktop-add.jsx:31` — A Добавление конфига · Desktop · simple · Шаг 3.1 · загрузка не удалась
+- **AS16** `design/cross-platform/screens/A-desktop-add.jsx:32` — A Добавление конфига · Desktop · simple · Шаг 3.1 → закрыть · диалог
+- **AS6** `design/cross-platform/screens/A-desktop-add.jsx:29` — A Добавление конфига · Desktop · simple · Шаг 4 · подписка добавлена
+- **AS7** `design/cross-platform/screens/A-desktop-add.jsx:30` — A Добавление конфига · Desktop · simple · Шаг 2.2 → закрыть · диалог
+- **AP0** `design/cross-platform/screens/A-desktop-add.jsx:34` — A Добавление конфига · Desktop · advanced · Нет серверов
+- **AP1** `design/cross-platform/screens/A-desktop-add.jsx:35` — A Добавление конфига · Desktop · advanced · Шаг 1 · пустое поле
+- **AP2** `design/cross-platform/screens/A-desktop-add.jsx:36` — A Добавление конфига · Desktop · advanced · Шаг 2.1 · вставлен конфиг
+- **AP3** `design/cross-platform/screens/A-desktop-add.jsx:37` — A Добавление конфига · Desktop · advanced · Шаг 2.2 · вставлена подписка
+- **AP5** `design/cross-platform/screens/A-desktop-add.jsx:38` — A Добавление конфига · Desktop · advanced · Шаг 3 · загрузка
+- **AP11** `design/cross-platform/screens/A-desktop-add.jsx:40` — A Добавление конфига · Desktop · advanced · Шаг 3.1 · загрузка не удалась
+- **AP6** `design/cross-platform/screens/A-desktop-add.jsx:39` — A Добавление конфига · Desktop · advanced · Шаг 4 · подписка добавлена
+- **AM0** `design/cross-platform/screens/A-phone-add.jsx:20` — A Добавление конфига · Mobile · Нет серверов
+- **AM1** `design/cross-platform/screens/A-phone-add.jsx:21` — A Добавление конфига · Mobile · Шаг 1 · пустое поле
+- **AM2** `design/cross-platform/screens/A-phone-add.jsx:22` — A Добавление конфига · Mobile · Шаг 2.1 · вставлен конфиг
+- **AM3** `design/cross-platform/screens/A-phone-add.jsx:23` — A Добавление конфига · Mobile · Шаг 2.2 · вставлена подписка
+- **AM4** `design/cross-platform/screens/A-phone-add.jsx:24` — A Добавление конфига · Mobile · Шаг 2.3 · предупреждение
+- **AM5** `design/cross-platform/screens/A-phone-add.jsx:25` — A Добавление конфига · Mobile · Шаг 3 · загрузка
+- **AM15** `design/cross-platform/screens/A-phone-add.jsx:28` — A Добавление конфига · Mobile · Шаг 3.1 · загрузка не удалась
+- **AM18** `design/cross-platform/screens/A-phone-add.jsx:29` — A Добавление конфига · Mobile · Шаг 3.1 → закрыть · диалог
+- **AM6** `design/cross-platform/screens/A-phone-add.jsx:26` — A Добавление конфига · Mobile · Шаг 4 · подписка добавлена
+- **AM7** `design/cross-platform/screens/A-phone-add.jsx:27` — A Добавление конфига · Mobile · Шаг 2.2 → закрыть · диалог
+- **AS8** `design/cross-platform/screens/A-desktop-links-details.jsx:53` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка
+- **AS14** `design/cross-platform/screens/A-desktop-links-details.jsx:58` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · один сервер
+- **AS17** `design/cross-platform/screens/A-desktop-links-details.jsx:59` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · подписка по http
+- **AS15** `design/cross-platform/screens/A-desktop-links-details.jsx:63` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт
+- **AS9** `design/cross-platform/screens/A-desktop-links-details.jsx:54` — A Добавление конфига · Desktop · simple — ссылки и детали · Ссылка на маршрутизацию · имя группы
+- **AS10** `design/cross-platform/screens/A-desktop-links-details.jsx:55` — A Добавление конфига · Desktop · simple — ссылки и детали · Шаг 4 · детали подписки
+- **AS11** `design/cross-platform/screens/A-desktop-links-details.jsx:56` — A Добавление конфига · Desktop · simple — ссылки и детали · Меню провайдера · Details
+- **AS12** `design/cross-platform/screens/A-desktop-links-details.jsx:57` — A Добавление конфига · Desktop · simple — ссылки и детали · Детали из меню · адрес раскрыт, скопирован
+- **AS18** `design/cross-platform/screens/A-desktop-links-details.jsx:60` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · подтверждение
+- **AS19** `design/cross-platform/screens/A-desktop-links-details.jsx:61` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · локальный адрес, отказ
+- **AS20** `design/cross-platform/screens/A-desktop-links-details.jsx:62` — A Добавление конфига · Desktop · simple — ссылки и детали · Перенос подписки · пришёл по http
+- **AP7** `design/cross-platform/screens/A-desktop-links-details.jsx:65` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка
+- **AP12** `design/cross-platform/screens/A-desktop-links-details.jsx:66` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка извне · подписка по http
+- **AP8** `design/cross-platform/screens/A-desktop-links-details.jsx:70` — A Добавление конфига · Desktop · advanced — ссылки и детали · Ссылка на маршрутизацию · имя группы
+- **AP9** `design/cross-platform/screens/A-desktop-links-details.jsx:71` — A Добавление конфига · Desktop · advanced — ссылки и детали · Меню группы · Details
+- **AP10** `design/cross-platform/screens/A-desktop-links-details.jsx:72` — A Добавление конфига · Desktop · advanced — ссылки и детали · Детали из меню
+- **AP13** `design/cross-platform/screens/A-desktop-links-details.jsx:67` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · подтверждение
+- **AP14** `design/cross-platform/screens/A-desktop-links-details.jsx:68` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · локальный адрес, отказ
+- **AP15** `design/cross-platform/screens/A-desktop-links-details.jsx:69` — A Добавление конфига · Desktop · advanced — ссылки и детали · Перенос подписки · пришёл по http
 - **AS21** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:9` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · адрес и код
 - **AS22** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:10` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · неверный код
 - **AS26** `design/cross-platform/screens/A-desktop-send-to-tv.jsx:14` — A Добавление конфига · Desktop · simple — Send to TV · Send to TV · код истёк
@@ -137,24 +137,24 @@ and run `apply.py`, never the card's file.
 - **AM31** `design/cross-platform/screens/A-phone-send-to-tv.jsx:15` — A Добавление конфига · Mobile — Send to TV · Send to TV · ТВ без имени
 - **AM26** `design/cross-platform/screens/A-phone-send-to-tv.jsx:16` — A Добавление конфига · Mobile — Send to TV · Send to TV · отправлено
 - **AM29** `design/cross-platform/screens/A-phone-send-to-tv.jsx:20` — A Добавление конфига · Mobile — Send to TV · Send to TV · набран неверный код
-- **AM8** `design/cross-platform/screens-add-config-more.jsx:516` — A Добавление конфига · Mobile — QR · QR · камера читает
-- **AM32** `design/cross-platform/screens-add-config-more.jsx:517` — A Добавление конфига · Mobile — QR · QR · не код Glitch
+- **AM8** `design/cross-platform/screens/A-phone-scanner.jsx:11` — A Добавление конфига · Mobile — QR · QR · камера читает
+- **AM32** `design/cross-platform/screens/A-phone-scanner.jsx:12` — A Добавление конфига · Mobile — QR · QR · не код Glitch
 - **AM33** `design/cross-platform/screens/A-phone-send-to-tv.jsx:17` — A Добавление конфига · Mobile — QR · QR · код ТВ, связь открывается
 - **AM27** `design/cross-platform/screens/A-phone-send-to-tv.jsx:18` — A Добавление конфига · Mobile — QR · QR · код ТВ истёк
 - **AM28** `design/cross-platform/screens/A-phone-send-to-tv.jsx:19` — A Добавление конфига · Mobile — QR · QR · ТВ не ответил
-- **AM9** `design/cross-platform/screens-add-config-more.jsx:518` — A Добавление конфига · Mobile — QR · QR · нет доступа к камере
-- **AM19** `design/cross-platform/screens-add-config-more.jsx:519` — A Добавление конфига · Mobile — QR · QR · камера недоступна
-- **AM10** `design/cross-platform/screens-add-config-more.jsx:520` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка
-- **AM16** `design/cross-platform/screens-add-config-more.jsx:526` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · один сервер
-- **AM20** `design/cross-platform/screens-add-config-more.jsx:525` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка по http
-- **AM17** `design/cross-platform/screens-add-config-more.jsx:530` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт
-- **AM11** `design/cross-platform/screens-add-config-more.jsx:521` — A Добавление конфига · Mobile — ссылки и детали · Ссылка на маршрутизацию · имя группы
-- **AM12** `design/cross-platform/screens-add-config-more.jsx:522` — A Добавление конфига · Mobile — ссылки и детали · Шаг 4 · детали подписки
-- **AM13** `design/cross-platform/screens-add-config-more.jsx:523` — A Добавление конфига · Mobile — ссылки и детали · Меню провайдера · Details
-- **AM14** `design/cross-platform/screens-add-config-more.jsx:524` — A Добавление конфига · Mobile — ссылки и детали · Детали из меню · выбор TLS fingerprint
-- **AM21** `design/cross-platform/screens-add-config-more.jsx:527` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · подтверждение
-- **AM22** `design/cross-platform/screens-add-config-more.jsx:528` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · локальный адрес, отказ
-- **AM23** `design/cross-platform/screens-add-config-more.jsx:529` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · пришёл по http
+- **AM9** `design/cross-platform/screens/A-phone-scanner.jsx:13` — A Добавление конфига · Mobile — QR · QR · нет доступа к камере
+- **AM19** `design/cross-platform/screens/A-phone-scanner.jsx:14` — A Добавление конфига · Mobile — QR · QR · камера недоступна
+- **AM10** `design/cross-platform/screens/A-phone-links-details.jsx:39` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка
+- **AM16** `design/cross-platform/screens/A-phone-links-details.jsx:45` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · один сервер
+- **AM20** `design/cross-platform/screens/A-phone-links-details.jsx:44` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · подписка по http
+- **AM17** `design/cross-platform/screens/A-phone-links-details.jsx:49` — A Добавление конфига · Mobile — ссылки и детали · Ссылка извне · шаг 3, адрес скрыт
+- **AM11** `design/cross-platform/screens/A-phone-links-details.jsx:40` — A Добавление конфига · Mobile — ссылки и детали · Ссылка на маршрутизацию · имя группы
+- **AM12** `design/cross-platform/screens/A-phone-links-details.jsx:41` — A Добавление конфига · Mobile — ссылки и детали · Шаг 4 · детали подписки
+- **AM13** `design/cross-platform/screens/A-phone-links-details.jsx:42` — A Добавление конфига · Mobile — ссылки и детали · Меню провайдера · Details
+- **AM14** `design/cross-platform/screens/A-phone-links-details.jsx:43` — A Добавление конфига · Mobile — ссылки и детали · Детали из меню · выбор TLS fingerprint
+- **AM21** `design/cross-platform/screens/A-phone-links-details.jsx:46` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · подтверждение
+- **AM22** `design/cross-platform/screens/A-phone-links-details.jsx:47` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · локальный адрес, отказ
+- **AM23** `design/cross-platform/screens/A-phone-links-details.jsx:48` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · пришёл по http
 - **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Выбор сервера · Desktop · simple · Главная, не подключено
 - **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Выбор сервера · Desktop · simple · Главная, подключено
 - **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Выбор сервера · Desktop · simple · Выбор провайдера
@@ -488,7 +488,7 @@ and run `apply.py`, never the card's file.
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
 - `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
-- `rulesFrom` :114 — used by K8, K9, K10, K11, K12, K22, K23, K24, K25, K26, K27, K28 and 7 more (19 cards, 0 frames)
+- `rulesFrom` :114 — used by K6, K7, K8, K9, K10, K11, K12, K22, K23, K24, K25, K26 and 9 more (21 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -742,6 +742,21 @@ and run `apply.py`, never the card's file.
 - `linkSheetStage` :318 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
 - `linkDrawerStage` :319 — used by K38
 
+### `design/cross-platform/cards/K6-supported-formats.jsx`
+
+- `DocsLink` :16 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
+- `FormatsToggle` :28 — The whole row is the button. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
+- `FormatsLine` :38 — The toggle's line, and at its right end what the stepper puts there (`trailing`: K38's «Send to TV»). — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
+- `SupportedFormats` :49 — One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
+
+### `design/cross-platform/cards/K7-add-stepper.jsx`
+
+- `PasteRow` :28 — Paste stretches beside the phone's QR button and hugs its label on desktop, which has no QR. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
+- `SubscriptionSummary` :38 — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
+- `FetchFailure` :58 — Step 3.1: the first fetch still failed once the loader's retries ran out. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
+- `AddConfigStepper` :92 — step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link, a warning · '3' fetching · '3.1' the fetch failed · '4' added. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
+- `ExitDialog` :161 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 6 more (0 cards, 18 frames)
+
 ### `design/cross-platform/cards/K8-ping-protocol.jsx`
 
 - `UnencryptedMark` :28 — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 145 more (13 cards, 144 frames)
@@ -759,18 +774,6 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/data/inspector-samples.js`
 
 - `recordedConnection` :4 — used by IP9, IP11, IM11, IM12, IM13, TV77, TV79
-
-### `design/cross-platform/kit-controls.jsx`
-
-- `DocsLink` :105 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
-- `FormatsToggle` :117 — The whole row is the button. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
-- `FormatsLine` :127 — The toggle's line, and at its right end what the stepper puts there (`trailing`: K38's «Send to TV»). — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
-- `SupportedFormats` :138 — One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
-- `PasteRow` :196 — Paste stretches beside the phone's QR button and hugs its label on desktop, which has no QR. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
-- `SubscriptionSummary` :206 — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
-- `FetchFailure` :226 — Step 3.1: the first fetch still failed once the loader's retries ran out. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
-- `AddConfigStepper` :260 — step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link, a warning · '3' fetching · '3.1' the fetch failed · '4' added. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
-- `ExitDialog` :329 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 6 more (0 cards, 18 frames)
 
 ### `design/cross-platform/kit-hotspot.jsx`
 
@@ -1122,49 +1125,6 @@ and run `apply.py`, never the card's file.
 - `TabletCell` :320 — A specimen stands on the page's bg in the phone scope, inside the tablet's geometry. — used by K36
 - `tabletCell` :328 — used by K36
 
-### `design/cross-platform/screens-add-config-more.jsx`
-
-- `masked` :16 — used by AS8, AS14, AS17, AS15, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10 and 15 more (0 cards, 27 frames)
-- `AddressText` :19 — An address or a resolver as a value of an F19 value row: code-s fg, wrapping where it must, never cut. — used by AS8, AS14, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM20, AM12 and 4 more (0 cards, 16 frames)
-- `SubscriptionAddressRow` :25 — The subscription's address as an F19 value row: masked on one line until revealed, then in full, wrapping. — used by AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10, AP13 and 13 more (0 cards, 25 frames)
-- `DetailsSection` :40 — A section of the details: its overline, 12, one F19 block. — used by AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10, AP13 and 13 more (0 cards, 25 frames)
-- `scanHome` :54 — used by AM8, AM32, AM9, AM19
-- `ServerConfirm` :76 — A single server's confirmation: SERVER — its name and K8 protocol, then what the link sets, each a value row in code-s (address and port, security, SNI, path… — used by AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20
-- `ToneAddress` :113 — used by AS8, AS14, AS17, AS18, AS19, AS20, AP7, AP12, AP13, AP14, AP15, AM10 and 5 more (0 cards, 17 frames)
-- `LinkConfirm` :126 — used by AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20
-- `MoveConfirm` :173 — used by AS18, AS19, AS20, AP13, AP14, AP15, AM21, AM22, AM23
-- `bypassesVpn` :240 — used by AS9, AP8, AM11
-- `ImportRuleRow` :246 — One rule of the profile, read-only: K16's rule row at the width of a sheet — 32, padding 0 12, radius 12, surface2; the K16 kind chip, the value in code-s fg… — used by AS9, AP8, AM11
-- `outsideCount` :277 — used by AS9, AP8, AM11
-- `RoutingImport` :279 — used by AS9, AP8, AM11
-- `ImportAction` :314 — used by AS9, AP8, AM11
-- `SubscriptionDetails` :364 — Five sections, each an overline over one F19 block of value rows, so a label never runs into the value under the one before: the subscription's own address a… — used by AS10, AS12, AP10, AM12, AM14
-- `sheetOn` :404 — used by AM10, AM16, AM20, AM17, AM11, AM12, AM13, AM14, AM21, AM22, AM23
-- `AddSheet` :410 — used by AM10, AM16, AM20
-- `StepFourDrawer` :412 — used by AS10
-- `StepFourSheet` :418 — used by AM12
-- `LinkedStepThreeDrawer` :424 — used by AS15
-- `LinkedStepThreeSheet` :430 — used by AM17
-- `ImportDrawer` :432 — used by AS9, AP8
-- `ImportSheet` :438 — used by AM11
-- `ConfirmDrawer` :440 — used by AS8, AS14, AS17, AP7, AP12
-- `MoveDrawer` :446 — used by AS18, AS19, AS20, AP13, AP14, AP15
-- `MoveSheet` :452 — used by AM21, AM22, AM23
-- `ProviderMenuDrawer` :464 — used by AS11
-- `ProviderMenuSheet` :472 — On the phone the menu opens on Glitch VPN: its five items (Send to TV among them, B-0559) fit under that row before the sheet's end, as they would not under… — used by AM13
-- `DetailsDrawer` :477 — From the menu: in simple and on the phone the details replace the provider list, with ←; in advanced the table's ⋮ opens them in a drawer of their own. — used by AS12, AP10
-- `DetailsSheet` :484 — The details scrolled to their end (ScrolledToEnd), so the open select at their bottom is in view. — used by AM14
-- `advancedGroups` :492 — used by AP9, AP10, AP13, AP14, AP15
-
-### `design/cross-platform/screens-add-config.jsx`
-
-- `titleFor` :11 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 12 more (0 cards, 24 frames)
-- `DesktopDrawer` :13 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 3 more (0 cards, 15 frames)
-- `exitWorkFor` :21 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 6 more (0 cards, 18 frames)
-- `SimpleStep` :23 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7
-- `AdvancedStep` :27 — used by AP1, AP2, AP3, AP5, AP11, AP6
-- `MobileStep` :31 — used by AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7
-
 ### `design/cross-platform/screens-hotspot.jsx`
 
 - `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
@@ -1206,9 +1166,45 @@ and run `apply.py`, never the card's file.
 
 - `TvHomeList` :5 — Home's main column at rest: the open tile's head and its servers, with the countries beside them. — used by TV1, TV2, TV3, TV4, TV5, TV7, TV34
 
+### `design/cross-platform/screens/A-desktop-add.jsx`
+
+- `DesktopDrawer` :6 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 3 more (0 cards, 15 frames)
+- `SimpleStep` :14 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7
+- `AdvancedStep` :18 — used by AP1, AP2, AP3, AP5, AP11, AP6
+
+### `design/cross-platform/screens/A-desktop-links-details.jsx`
+
+- `StepFourDrawer` :6 — used by AS10
+- `LinkedStepThreeDrawer` :12 — used by AS15
+- `ImportDrawer` :18 — used by AS9, AP8
+- `ConfirmDrawer` :24 — used by AS8, AS14, AS17, AP7, AP12
+- `MoveDrawer` :30 — used by AS18, AS19, AS20, AP13, AP14, AP15
+- `ProviderMenuDrawer` :36 — used by AS11
+- `DetailsDrawer` :44 — From the menu: in simple and on the phone the details replace the provider list, with ←; in advanced the table's ⋮ opens them in a drawer of their own. — used by AS12, AP10
+- `advancedGroups` :50 — used by AP9, AP10, AP13, AP14, AP15
+
 ### `design/cross-platform/screens/A-desktop-send-to-tv.jsx`
 
 - `sendSimple` :6 — The home under the container has servers: what goes to the TV is a config this device already holds. — used by AS21, AS22, AS26, AS25, AS23, AS24
+
+### `design/cross-platform/screens/A-phone-add.jsx`
+
+- `MobileStep` :6 — used by AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7
+
+### `design/cross-platform/screens/A-phone-links-details.jsx`
+
+- `sheetOn` :6 — used by AM10, AM16, AM20, AM17, AM11, AM12, AM13, AM14, AM21, AM22, AM23
+- `AddSheet` :12 — used by AM10, AM16, AM20
+- `StepFourSheet` :14 — used by AM12
+- `LinkedStepThreeSheet` :17 — used by AM17
+- `ImportSheet` :19 — used by AM11
+- `MoveSheet` :21 — used by AM21, AM22, AM23
+- `ProviderMenuSheet` :26 — On the phone the menu opens on Glitch VPN: its five items (Send to TV among them, B-0559) fit under that row before the sheet's end, as they would not under… — used by AM13
+- `DetailsSheet` :30 — The details scrolled to their end (ScrolledToEnd), so the open select at their bottom is in view. — used by AM14
+
+### `design/cross-platform/screens/A-phone-scanner.jsx`
+
+- `scanHome` :8 — used by AM8, AM32, AM9, AM19
 
 ### `design/cross-platform/screens/A-phone-send-to-tv.jsx`
 
@@ -1346,6 +1342,25 @@ and run `apply.py`, never the card's file.
 - `InboxText` :1879 — used by K30, US1, US2, UP1, UM1, UM2, UM4
 - `InboxCard` :1893 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
 - `SummaryRow` :1931 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, IM14, TV31, TV80, TB14
+
+### `design/cross-platform/system/add-shared.jsx`
+
+- `titleFor` :12 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 12 more (0 cards, 24 frames)
+- `exitWorkFor` :13 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 6 more (0 cards, 18 frames)
+- `masked` :19 — used by AS8, AS14, AS17, AS15, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10 and 15 more (0 cards, 27 frames)
+- `AddressText` :22 — An address or a resolver as a value of an F19 value row: code-s fg, wrapping where it must, never cut. — used by AS8, AS14, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM20, AM12 and 4 more (0 cards, 16 frames)
+- `SubscriptionAddressRow` :28 — The subscription's address as an F19 value row: masked on one line until revealed, then in full, wrapping. — used by AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10, AP13 and 13 more (0 cards, 25 frames)
+- `DetailsSection` :43 — A section of the details: its overline, 12, one F19 block. — used by AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12, AP10, AP13 and 13 more (0 cards, 25 frames)
+- `ServerConfirm` :56 — A single server's confirmation: SERVER — its name and K8 protocol, then what the link sets, each a value row in code-s (address and port, security, SNI, path… — used by AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20
+- `ToneAddress` :93 — used by AS8, AS14, AS17, AS18, AS19, AS20, AP7, AP12, AP13, AP14, AP15, AM10 and 5 more (0 cards, 17 frames)
+- `LinkConfirm` :106 — used by AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20
+- `MoveConfirm` :149 — used by AS18, AS19, AS20, AP13, AP14, AP15, AM21, AM22, AM23
+- `bypassesVpn` :193 — used by AS9, AP8, AM11
+- `ImportRuleRow` :199 — One rule of the profile, read-only: K16's rule row at the width of a sheet — 32, padding 0 12, radius 12, surface2; the K16 kind chip, the value in code-s fg… — used by AS9, AP8, AM11
+- `outsideCount` :230 — used by AS9, AP8, AM11
+- `RoutingImport` :232 — used by AS9, AP8, AM11
+- `ImportAction` :267 — used by AS9, AP8, AM11
+- `SubscriptionDetails` :291 — Five sections, each an overline over one F19 block of value rows, so a label never runs into the value under the one before: the subscription's own address a… — used by AS10, AS12, AP10, AM12, AM14
 
 ### `design/cross-platform/system/diagnostics-wizard.jsx`
 

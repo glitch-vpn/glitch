@@ -16,7 +16,7 @@ const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 // The uTLS fingerprints each engine lists (the core plugin's fingerprintsFor); AmneziaWG has none. Under
 // Engine Auto the select offers the names both engines list, so a choice holds whichever engine connects.
 // The subscription details and a server's link confirmation offer the same names after «From the settings»
-// (screens-add-config-more.jsx).
+// (system/add-shared.jsx).
 const TLS_FINGERPRINTS = {
   xray: ['chrome', 'firefox', 'safari', 'ios', 'android', 'edge', '360', 'qq', 'random', 'randomized', 'randomizednoalpn', 'unsafe'],
   mihomo: ['chrome', 'firefox', 'safari', 'ios', 'android', 'edge', '360', 'qq', 'random', 'randomized', 'chrome120', 'firefox120', 'safari16'],

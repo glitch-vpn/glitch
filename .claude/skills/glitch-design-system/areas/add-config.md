@@ -2,8 +2,8 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-**Flow A — Add Config.** Frames around the stepper (K7), in `screens-add-config.jsx` and
-`screens-add-config-more.jsx`; containers as in the stepper: the F12 drawer on desktop in both modes,
+**Flow A — Add Config.** Frames around the stepper (K7), in `screens/A-desktop-*.jsx`, `screens/A-phone-*.jsx`, on
+`system/add-shared.jsx`; containers as in the stepper: the F12 drawer on desktop in both modes,
 the F6 sheet without × on the phone.
 
 - **Empty home (K3; AS0, AP0, AM0):** first start, or every provider deleted. The headline «No servers»

@@ -1,13 +1,16 @@
-// Cross-platform app — the Add Config flow's frames around the stepper (K7): the phone's «Scan QR code» sheet,
-// a glitchvpn:// link opened from outside, a routing link that adds a rule group of the user's own, and
-// a subscription's details — after the stepper's summary and behind Details in the provider's menu.
-// Containers as in screens-add-config.jsx: the F12 drawer on the desktop in both modes, the F6 sheet
-// without × on the phone, at most 675 (PHONE_SHEET_MAX, screens-server-selection.jsx).
+// A · What flow A's frames share on the desktop and the phone: the containers' titles, a subscription's address as a
+// value row, masked until revealed, a section of the details, the confirmation of a link opened from outside, the
+// move of a subscription to another address, the routing profile a link adds, and a subscription's details. The
+// frames hold them in the F12 drawer on the desktop in both modes and the F6 sheet without × on the phone, at most
+// 675 (PHONE_SHEET_MAX, system/servers-homes.jsx).
 
 const ADD_TITLE = 'Add configuration';
 const ADDED_TITLE = 'Subscription added';
 const DETAILS_TITLE = 'Subscription details';
 const IMPORT_TITLE = 'Import routing profile';
+
+const titleFor = (step) => (step === '4' ? ADDED_TITLE : ADD_TITLE);
+const exitWorkFor = (step) => (step === '3.1' ? 'failed' : 'checked');
 
 const CELL_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
 
@@ -45,30 +48,7 @@ function DetailsSection({ title, groupStyle, children }) {
   );
 }
 
-// ── B-0024, B-0473: the «Scan QR code» sheet, phone only ──
-
-// The one scanner (F20's QrScanSheet), opened by the home's top-bar QR: a config or a subscription goes on to Add
-// configuration's confirmation, a TV's code to Send to TV or Receive from TV connected, a routing profile to its
-// import; anything else reads «Not a Glitch code» under the camera, which keeps reading.
-const NOT_GLITCH = 'Not a Glitch code';
-const scanHome = (scanner) => <MobileServerHome sheet={<QrScanSheet {...scanner} />} />;
-
 // ── B-0114: a link opened from outside ──
-
-const LINKED = {
-  subscription: { address: 'https://spellbox.io/sub/8f3ac91e2b7dasdpja', host: 'https://spellbox.io/' },
-  server: {
-    name: 'Amsterdam 1',
-    protocol: { transport: 'vless', network: 'xhttp' },
-    settings: [
-      ['Address', 'ams1.spellbox.io:443'],
-      ['Security', 'reality'],
-      ['SNI', 'www.microsoft.com'],
-      ['Path', '/xhttp'],
-    ],
-    fingerprint: 'chrome',
-  },
-};
 
 // A single server's confirmation: SERVER — its name and K8 protocol, then what the link sets, each a
 // value row in code-s (address and port, security, SNI, path); CONNECTION — the TLS fingerprint, the K14
@@ -165,10 +145,6 @@ function LinkConfirm({ kind = 'subscription', height = 308, insecure = false }) 
 const MOVE_TITLE = 'New subscription address';
 const MOVE_REFUSAL = "Can't move to a local address";
 const MOVE_INSECURE = 'offered over an insecure http link';
-const MOVE_FROM = { host: 'https://sub.securenet.io/' };
-const MOVE_FROM_HTTP = { host: 'http://sub.securenet.io/' };
-const MOVE_TO = { host: 'https://sub.securenet.net/' };
-const MOVE_TO_LOCAL = { host: 'http://192.168.1.20/' };
 
 function MoveConfirm({ refused = false, insecure = false, height }) {
   const target = refused ? MOVE_TO_LOCAL : MOVE_TO;
@@ -210,29 +186,6 @@ function MoveConfirm({ refused = false, insecure = false, height }) {
 // radius 12, padding 12): the label in label-s muted-fg at the left, the value in code-s at the right
 // edge — the rule count, each geo file and resolver by its host only, the domain strategy. Nothing is
 // written before Add.
-const IMPORTED_RULES = [
-  { type: 'domain', value: 'spellbox.io', outcome: 'proxy' },
-  { type: 'app', value: 'com.example.browser', outcome: 'direct' },
-  { type: 'geosite', value: 'netflix', outcome: 'proxy' },
-  { type: 'ip/cidr', value: '0.0.0.0/0', outcome: 'direct' },
-  { type: 'geosite', value: 'category-ads', outcome: 'reject' },
-  { type: 'geoip', value: 'nl', outcome: 'proxy' },
-  { type: 'keyword', value: 'stream', outcome: 'proxy' },
-  { type: 'process', value: 'steam.exe', outcome: 'direct' },
-  { type: 'ip/cidr', value: '192.168.0.0/16', outcome: 'direct' },
-];
-
-const IMPORTED_PROFILE = {
-  name: 'Spellbox routing',
-  rules: IMPORTED_RULES,
-  facts: [
-    ['Geoip.dat', 'cdn.jsdelivr.net'],
-    ['Geosite.dat', 'cdn.jsdelivr.net'],
-    ['DNS through VPN', 'dns.google'],
-    ['DNS bypassing VPN', '77.88.8.8'],
-    ['Domain Strategy', 'IpIfNonMatch'],
-  ],
-};
 
 // A rule that sends traffic outside the VPN: outcome direct, an app or a process, or a CIDR as wide as the
 // whole address space. The user reads these before Add, so they carry the F5 warning's colour.
@@ -315,32 +268,6 @@ const ImportAction = () => <BtnSecondary label="Add" icon="add" block />;
 
 // ── B-0200: a subscription's details ──
 
-// A provider's addresses, as the subscription and its routing profile name them.
-const SUBSCRIPTIONS = {
-  spellbox: {
-    address: 'https://spellbox.io/sub/8f3ac91e2b7dasdpja',
-    host: 'https://spellbox.io/',
-    routing: 'https://spellbox.io/routing/default.json',
-    geoip: 'https://cdn.spellbox.io/geo/geoip.dat',
-    geosite: 'https://cdn.spellbox.io/geo/geosite.dat',
-    dns: 'https://dns.spellbox.io/dns-query',
-    directDns: '77.88.8.8',
-    updated: '13:04 26.08.2026',
-    servers: 15,
-  },
-  securenet: {
-    address: 'https://sub.securenet.io/api/v1/client/subscribe?token=c41d0e77b9',
-    host: 'https://sub.securenet.io/',
-    routing: 'https://sub.securenet.io/routing/profile.json',
-    geoip: 'https://sub.securenet.io/geo/geoip.dat',
-    geosite: 'https://sub.securenet.io/geo/geosite.dat',
-    dns: 'tls://dns.securenet.io',
-    directDns: '1.1.1.1',
-    updated: '09:12 26.08.2026',
-    servers: 30,
-  },
-};
-
 // The setting's names (K15, TLS_FINGERPRINTS) after the default, which defers to Settings › Connection.
 const FINGERPRINTS = ['From the settings', ...tlsFingerprintsFor('auto')];
 
@@ -399,135 +326,25 @@ function SubscriptionDetails({ subscription = 'spellbox', revealed = false, copi
   );
 }
 
-// ── Containers ──
-
-const sheetOn = (sheetProps, body) => (
-  <Sheet close={false} maxHeight={PHONE_SHEET_MAX} {...sheetProps}>
-    {body}
-  </Sheet>
-);
-
-const AddSheet = ({ children }) => sheetOn({ title: ADD_TITLE, icon: 'vpn_lock' }, children);
-
-const StepFourDrawer = () => (
-  <RightDrawer title={ADDED_TITLE}>
-    <AddConfigStepper step="4" qr={false} width="100%" height="100%" details={<SubscriptionDetails servers={false} />} />
-  </RightDrawer>
-);
-
-const StepFourSheet = () =>
-  sheetOn({ title: ADDED_TITLE, icon: 'vpn_lock' }, <AddConfigStepper step="4" width="100%" details={<SubscriptionDetails servers={false} />} />);
-
 // Step 3 reached from a link opened from outside: the field holds the masked address, never the link.
 const LINKED_FIELD = masked(LINKED.subscription.host);
 
-const LinkedStepThreeDrawer = () => (
-  <RightDrawer title={ADD_TITLE}>
-    <AddConfigStepper step="3" qr={false} width="100%" height="100%" value={LINKED_FIELD} />
-  </RightDrawer>
-);
-
-const LinkedStepThreeSheet = () => sheetOn({ title: ADD_TITLE, icon: 'vpn_lock' }, <AddConfigStepper step="3" width="100%" value={LINKED_FIELD} />);
-
-const ImportDrawer = () => (
-  <RightDrawer title={IMPORT_TITLE} footer={<ImportAction />}>
-    <RoutingImport />
-  </RightDrawer>
-);
-
-const ImportSheet = () => sheetOn({ title: IMPORT_TITLE, icon: 'route', footer: <ImportAction /> }, <RoutingImport />);
-
-const ConfirmDrawer = ({ kind, insecure }) => (
-  <RightDrawer title={ADD_TITLE}>
-    <LinkConfirm kind={kind} insecure={insecure} height="100%" />
-  </RightDrawer>
-);
-
-const MoveDrawer = ({ refused, insecure }) => (
-  <RightDrawer title={MOVE_TITLE}>
-    <MoveConfirm refused={refused} insecure={insecure} height="100%" />
-  </RightDrawer>
-);
-
-const MoveSheet = ({ refused, insecure }) =>
-  sheetOn({ title: MOVE_TITLE, icon: 'vpn_lock' }, <MoveConfirm refused={refused} insecure={insecure} height="auto" />);
-
-// The provider list with SecureNet VPN's ⋮ open. On the phone the list runs longer than K10's sample, so
-// the open menu stays inside the sheet's body.
-const MORE_PROVIDERS = [
-  { name: 'StreamGuard VPN', count: '50 servers', used: 4, limit: 50, ping: 120 },
-  { name: 'PrivacyLink', count: '12 servers', used: 1, limit: 100, ping: 240 },
-  { name: 'Mug VPN', count: '18 servers', used: 6, limit: 100, ping: 87 },
-  { name: 'Spellbox VPN', count: '15 servers', used: 2, limit: 100, ping: 320 },
-];
-
-const ProviderMenuDrawer = () => (
-  <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
-    <ProviderList selected="Glitch VPN" menu="SecureNet VPN" favourites="some" />
-  </RightDrawer>
-);
-
-// On the phone the menu opens on Glitch VPN: its five items (Send to TV among them, B-0559) fit under that row before
-// the sheet's end, as they would not under SecureNet VPN's.
-const ProviderMenuSheet = () =>
-  sheetOn({ title: 'Choose a provider', actions: <ListHeadActions /> }, <ProviderList providers={[...PROVIDERS, ...MORE_PROVIDERS]} selected="Glitch VPN" menu="Glitch VPN" favourites="some" />);
-
-// From the menu: in simple and on the phone the details replace the provider list, with ←; in advanced
-// the table's ⋮ opens them in a drawer of their own.
-const DetailsDrawer = ({ back = false, ...details }) => (
-  <RightDrawer title={DETAILS_TITLE} back={back}>
-    <SubscriptionDetails subscription="securenet" {...details} />
-  </RightDrawer>
-);
-
-// The details scrolled to their end (ScrolledToEnd), so the open select at their bottom is in view.
-const DetailsSheet = (details) =>
-  sheetOn(
-    { title: DETAILS_TITLE, back: true },
-    <ScrolledToEnd>
-      <SubscriptionDetails subscription="securenet" {...details} />
-    </ScrolledToEnd>,
-  );
-
-const advancedGroups = (menuOpen) => TABLE_GROUPS.map((g) => (menuOpen && g.name === 'SecureNet Pro' ? { ...g, menuOpen: true } : g));
-
-Object.assign(XP.screens, {
-  AS8: () => <SimpleHome drawer={<ConfirmDrawer kind="subscription" />} />,
-  AS9: () => <SimpleHome drawer={<ImportDrawer />} />,
-  AS10: () => <SimpleHome drawer={<StepFourDrawer />} />,
-  AS11: () => <SimpleServerHome drawer={<ProviderMenuDrawer />} />,
-  AS12: () => <SimpleServerHome drawer={<DetailsDrawer back revealed copied />} />,
-  AS14: () => <SimpleHome drawer={<ConfirmDrawer kind="server" />} />,
-  AS17: () => <SimpleHome drawer={<ConfirmDrawer kind="subscription" insecure />} />,
-  AS18: () => <SimpleServerHome drawer={<MoveDrawer />} />,
-  AS19: () => <SimpleServerHome drawer={<MoveDrawer refused />} />,
-  AS20: () => <SimpleServerHome drawer={<MoveDrawer insecure />} />,
-  AS15: () => <SimpleHome drawer={<LinkedStepThreeDrawer />} />,
-
-  AP7: () => <AdvancedHome drawer={<ConfirmDrawer kind="subscription" />} />,
-  AP12: () => <AdvancedHome drawer={<ConfirmDrawer kind="subscription" insecure />} />,
-  AP13: () => <AdvancedServerHome groups={advancedGroups(false)} drawer={<MoveDrawer />} />,
-  AP14: () => <AdvancedServerHome groups={advancedGroups(false)} drawer={<MoveDrawer refused />} />,
-  AP15: () => <AdvancedServerHome groups={advancedGroups(false)} drawer={<MoveDrawer insecure />} />,
-  AP8: () => <AdvancedHome drawer={<ImportDrawer />} />,
-  AP9: () => <AdvancedServerHome groups={advancedGroups(true)} />,
-  AP10: () => <AdvancedServerHome groups={advancedGroups(false)} drawer={<DetailsDrawer />} />,
-
-  AM8: () => scanHome({}),
-  AM32: () => scanHome({ message: NOT_GLITCH }),
-  AM9: () => scanHome({ camera: 'denied' }),
-  AM19: () => scanHome({ camera: 'unavailable' }),
-  AM10: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="subscription" /></AddSheet>} />,
-  AM11: () => <MobileHome sheet={<ImportSheet />} />,
-  AM12: () => <MobileHome sheet={<StepFourSheet />} />,
-  AM13: () => <MobileServerHome sheet={<ProviderMenuSheet />} />,
-  AM14: () => <MobileServerHome sheet={<DetailsSheet select="open" />} />,
-  AM20: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="subscription" insecure /></AddSheet>} />,
-  AM16: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="server" /></AddSheet>} />,
-  AM21: () => <MobileServerHome sheet={<MoveSheet />} />,
-  AM22: () => <MobileServerHome sheet={<MoveSheet refused />} />,
-  AM23: () => <MobileServerHome sheet={<MoveSheet insecure />} />,
-  AM17: () => <MobileHome sheet={<LinkedStepThreeSheet />} />,
+Object.assign(window, {
+  titleFor,
+  exitWorkFor,
+  ADD_TITLE,
+  ADDED_TITLE,
+  DETAILS_TITLE,
+  IMPORT_TITLE,
+  AddressText,
+  SubscriptionAddressRow,
+  DetailsSection,
+  LinkConfirm,
+  MOVE_TITLE,
+  MoveConfirm,
+  RoutingImport,
+  ImportAction,
+  REFRESH_INTERVALS,
+  SubscriptionDetails,
+  LINKED_FIELD,
 });
-
-Object.assign(window, { SubscriptionAddressRow, DetailsSection, AddressText, REFRESH_INTERVALS, DETAILS_TITLE });

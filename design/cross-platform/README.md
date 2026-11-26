@@ -173,3 +173,19 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 Each card's rules are in `.rules.md` beside it. The Send to TV frames draw K38's form, so the view `#servers` also runs
 `data/link-samples.js` and `cards/K38-device-link.jsx`, and the proxy's frames (SS8, SM13) K22's drawer and sheet, so
 it runs the info files K22 needs.
+
+## Adding a config (flow A without Send to TV, the view `#add`)
+
+| File | Holds |
+|---|---|
+| `data/add-samples.js` | A subscription's link over https and http, made-up configs for the editor, a link opened from outside, a moved subscription, a routing profile, two subscriptions in full, more providers |
+| `cards/K6-supported-formats.jsx` | K6, Supported formats: the toggle's line and what stands at its end, the formats by group, the docs link |
+| `cards/K7-add-stepper.jsx` | K7, the stepper's seven steps: the config editor per step, Paste and QR, the fetch and its failure, the added subscription, the exit dialog |
+| `system/add-shared.jsx` | What flow A's frames share on both platforms: the titles, a subscription's address row, a section of the details, a link's confirmation, a subscription's move, the routing import, a subscription's details |
+| `screens/A-desktop-add.jsx`, `screens/A-phone-add.jsx` | AS0–AS7, AS13, AS16, AP0–AP3, AP5, AP6, AP11 and AM0–AM7, AM15, AM18: the empty home and the steps |
+| `screens/A-desktop-links-details.jsx`, `screens/A-phone-links-details.jsx` | AS8–AS20, AP7–AP15 and AM10–AM23: a link from outside, a routing link, a subscription's details, its move |
+| `screens/A-phone-scanner.jsx` | AM8, AM9, AM19, AM32, the «Scan QR code» sheet |
+| `flow-A.js` | Flow A's steps and rows of frames (not cut yet; its Send to TV rows are the view `#link`'s) |
+
+Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM28, AM33) are in
+`screens/A-phone-send-to-tv.jsx`, so the view `#add` also runs `data/link-samples.js` and `cards/K38-device-link.jsx`.

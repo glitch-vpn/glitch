@@ -1132,10 +1132,6 @@ XP.specs.K5 = () => (
   </Spec>
 );
 
-XP.screens.AS0 = () => <SimpleHome />;
-XP.screens.AP0 = () => <AdvancedHome />;
-XP.screens.AM0 = () => <MobileHome />;
-
 Object.assign(window, {
   ScreenHeader,
   HeaderBell,
