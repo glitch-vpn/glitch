@@ -4,7 +4,7 @@ Domain: app-ui, design
 Kind: defect
 Weight: gets in the way
 Found: 2026-11-26, the person on the Mi TV Stick, measured in B-0577's QA walk
-Related: B-0469, B-0577
+Related: B-0469, B-0577, B-0586
 
 ## What happens
 
@@ -36,3 +36,11 @@ The stick in Russian: Info › Routing Inspector. Screenshot: B-0577's QA scratc
 Design first: the designer decides (the title starting after the way back, a smaller type step for a
 long title, or another way) and draws TV36 in Russian and German; then the code follows in `TvScreen`
 for every TV screen.
+
+## Decided, 2026-11-26
+
+a53f0410 (K32's «Длинный заголовок полосы»): the title starts at the main column's edge in the kit's
+`display`; a name from data wraps to a second line in the same place, and only the second line ends in
+an ellipsis. The cut on the stick came from the code drawing `display` at 24/32 semibold where the kit
+has 20/28 medium (B-0586); in the kit's role every shipped title fits one line. The code is built with
+B-0586.
