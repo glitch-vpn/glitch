@@ -44,11 +44,11 @@ and run `apply.py`, never the card's file.
 - **K5** `design/cross-platform/kit-shell.jsx:1088` — Advanced — шапка таблицы серверов и детали подключения
 - **K6** `design/cross-platform/kit-controls.jsx:335` — Supported formats — список форматов
 - **K7** `design/cross-platform/kit-controls.jsx:401` — add-config-stepper — 7 шагов добавления
-- **K8** `design/cross-platform/kit-servers.jsx:961` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера
-- **K9** `design/cross-platform/kit-servers.jsx:1056` — Статус под маскотом — desktop simple и mobile, четыре состояния
-- **K10** `design/cross-platform/kit-servers.jsx:1135` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка
-- **K11** `design/cross-platform/kit-servers.jsx:1238` — Выбор сервера — choose-server: сводка подписки, серверы
-- **K12** `design/cross-platform/kit-servers.jsx:1358` — Таблица серверов advanced — строки, группы, чип Automatic
+- **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:57` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`
+- **K9** `design/cross-platform/cards/K9-mascot-status.jsx:83` — Статус под маскотом — desktop simple и mobile, четыре состояния; rules `design/cross-platform/cards/K9-mascot-status.rules.md`
+- **K10** `design/cross-platform/cards/K10-provider-choice.jsx:140` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка; rules `design/cross-platform/cards/K10-provider-choice.rules.md`
+- **K11** `design/cross-platform/cards/K11-server-choice.jsx:189` — Выбор сервера — choose-server: сводка подписки, серверы; rules `design/cross-platform/cards/K11-server-choice.rules.md`
+- **K12** `design/cross-platform/cards/K12-servers-table.jsx:215` — Таблица серверов advanced — строки, группы, чип Automatic; rules `design/cross-platform/cards/K12-servers-table.rules.md`
 - **K13** `design/cross-platform/kit-settings-page.jsx:76` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:484` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
 - **K15** `design/cross-platform/kit-settings-connection.jsx:557` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
@@ -65,7 +65,7 @@ and run `apply.py`, never the card's file.
 - **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`
 - **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`
 - **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`
-- **K29** `design/cross-platform/kit-servers.jsx:1620` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
+- **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»; rules `design/cross-platform/cards/K29-share-server.rules.md`
 - **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
 - **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`
 - **K32** `design/cross-platform/cards/K32-tv-shell.jsx:146` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`
@@ -155,63 +155,63 @@ and run `apply.py`, never the card's file.
 - **AM21** `design/cross-platform/screens-add-config-more.jsx:527` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · подтверждение
 - **AM22** `design/cross-platform/screens-add-config-more.jsx:528` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · локальный адрес, отказ
 - **AM23** `design/cross-platform/screens-add-config-more.jsx:529` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · пришёл по http
-- **SS1** `design/cross-platform/screens-server-selection.jsx:275` — S Выбор сервера · Desktop · simple · Главная, не подключено
-- **SS2** `design/cross-platform/screens-server-selection.jsx:276` — S Выбор сервера · Desktop · simple · Главная, подключено
-- **SS3** `design/cross-platform/screens-server-selection.jsx:277` — S Выбор сервера · Desktop · simple · Выбор провайдера
-- **SS4** `design/cross-platform/screens-server-selection.jsx:278` — S Выбор сервера · Desktop · simple · Выбор сервера
-- **SS5** `design/cross-platform/screens-server-selection.jsx:279` — S Выбор сервера · Desktop · simple · Share своего сервера
-- **SS6** `design/cross-platform/screens-server-selection.jsx:281` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
-- **SS7** `design/cross-platform/screens-server-selection.jsx:282` — S Выбор сервера · Desktop · simple · Главная, режим Proxy
-- **SS8** `design/cross-platform/screens-server-selection.jsx:284` — S Выбор сервера · Desktop · simple · Главная, режим Proxy, адрес открыт
-- **SS9** `design/cross-platform/screens-server-selection.jsx:285` — S Выбор сервера · Desktop · simple · Избранное
-- **SS10** `design/cross-platform/screens-server-selection.jsx:286` — S Выбор сервера · Desktop · simple · Опции сервера
-- **SS11** `design/cross-platform/screens-server-selection.jsx:287` — S Выбор сервера · Desktop · simple · Пинг одного сервера
-- **SS12** `design/cross-platform/screens-server-selection.jsx:288` — S Выбор сервера · Desktop · simple · Снята последняя звезда
-- **SS13** `design/cross-platform/screens-server-selection.jsx:289` — S Выбор сервера · Desktop · simple · Избранного нет
-- **SS14** `design/cross-platform/screens-server-selection.jsx:290` — S Выбор сервера · Desktop · simple · Auto избранного
-- **SS15** `design/cross-platform/screens-server-selection.jsx:291` — S Выбор сервера · Desktop · simple · Сервер из избранного
-- **SS16** `design/cross-platform/screens-server-selection.jsx:292` — S Выбор сервера · Desktop · simple · Опции своего сервера: Send to TV после Share
-- **SS17** `design/cross-platform/screens-link.jsx:13` — S Выбор сервера · Desktop · simple · Send to TV из опций подписки: подписка выбрана, адрес и код
-- **SS18** `design/cross-platform/screens-link.jsx:14` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна
-- **SP1** `design/cross-platform/screens-server-selection.jsx:294` — S Выбор сервера · Desktop · advanced · Главная, не подключено
-- **SP2** `design/cross-platform/screens-server-selection.jsx:295` — S Выбор сервера · Desktop · advanced · Главная, подключено
-- **SP3** `design/cross-platform/screens-server-selection.jsx:296` — S Выбор сервера · Desktop · advanced · Share своего сервера
-- **SP4** `design/cross-platform/screens-server-selection.jsx:298` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
-- **SP5** `design/cross-platform/screens-server-selection.jsx:299` — S Выбор сервера · Desktop · advanced · Чип режима
-- **SP6** `design/cross-platform/screens-server-selection.jsx:300` — S Выбор сервера · Desktop · advanced · Чип режима, меню
-- **SP7** `design/cross-platform/screens-server-selection.jsx:301` — S Выбор сервера · Desktop · advanced · Опции сервера
-- **SP8** `design/cross-platform/screens-server-selection.jsx:302` — S Выбор сервера · Desktop · advanced · Пинг одного сервера
-- **SP9** `design/cross-platform/screens-server-selection.jsx:303` — S Выбор сервера · Desktop · advanced · Снята последняя звезда
-- **SP10** `design/cross-platform/screens-server-selection.jsx:304` — S Выбор сервера · Desktop · advanced · Избранного нет
-- **SP11** `design/cross-platform/screens-server-selection.jsx:305` — S Выбор сервера · Desktop · advanced · Auto избранного
-- **SP12** `design/cross-platform/screens-server-selection.jsx:306` — S Выбор сервера · Desktop · advanced · Сервер из избранного
-- **SP13** `design/cross-platform/screens-server-selection.jsx:308` — S Выбор сервера · Desktop · advanced · Опции своего сервера: Send to TV после Share
-- **SM9** `design/cross-platform/screens-server-selection.jsx:318` — S Выбор сервера · Mobile · Главная, запуск
-- **SM1** `design/cross-platform/screens-server-selection.jsx:310` — S Выбор сервера · Mobile · Главная, не подключено
-- **SM2** `design/cross-platform/screens-server-selection.jsx:311` — S Выбор сервера · Mobile · Главная, подключено
-- **SM6** `design/cross-platform/screens-server-selection.jsx:315` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
-- **SM7** `design/cross-platform/screens-server-selection.jsx:316` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
-- **SM3** `design/cross-platform/screens-server-selection.jsx:312` — S Выбор сервера · Mobile · Выбор провайдера
-- **SM4** `design/cross-platform/screens-server-selection.jsx:313` — S Выбор сервера · Mobile · Выбор сервера
-- **SM10** `design/cross-platform/screens-server-selection.jsx:319` — S Выбор сервера · Mobile · Свои серверы, замер пинга
-- **SM11** `design/cross-platform/screens-server-selection.jsx:320` — S Выбор сервера · Mobile · Свой сервер, переименование
-- **SM5** `design/cross-platform/screens-server-selection.jsx:314` — S Выбор сервера · Mobile · Share своего сервера
-- **SM8** `design/cross-platform/screens-server-selection.jsx:317` — S Выбор сервера · Mobile · Auto, исключённые серверы
-- **SM12** `design/cross-platform/screens-server-selection.jsx:321` — S Выбор сервера · Mobile · Главная, режим Proxy
-- **SM13** `design/cross-platform/screens-server-selection.jsx:323` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт
-- **SM14** `design/cross-platform/screens-server-selection.jsx:324` — S Выбор сервера · Mobile · Избранное
-- **SM15** `design/cross-platform/screens-server-selection.jsx:325` — S Выбор сервера · Mobile · Опции сервера
-- **SM16** `design/cross-platform/screens-server-selection.jsx:326` — S Выбор сервера · Mobile · Пинг одного сервера
-- **SM17** `design/cross-platform/screens-server-selection.jsx:327` — S Выбор сервера · Mobile · Снята последняя звезда
-- **SM18** `design/cross-platform/screens-server-selection.jsx:328` — S Выбор сервера · Mobile · Избранного нет
-- **SM19** `design/cross-platform/screens-server-selection.jsx:329` — S Выбор сервера · Mobile · Главная, Auto избранного
-- **SM20** `design/cross-platform/screens-server-selection.jsx:330` — S Выбор сервера · Mobile · Избранное, выбран Auto
-- **SM21** `design/cross-platform/screens-server-selection.jsx:331` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера
-- **SM22** `design/cross-platform/screens-server-selection.jsx:335` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто
-- **SM23** `design/cross-platform/screens-server-selection.jsx:334` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete
-- **SM24** `design/cross-platform/screens-link.jsx:16` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код
-- **SM25** `design/cross-platform/screens-link.jsx:17` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна
-- **SM26** `design/cross-platform/screens-link.jsx:18` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код
+- **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Выбор сервера · Desktop · simple · Главная, не подключено
+- **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Выбор сервера · Desktop · simple · Главная, подключено
+- **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Выбор сервера · Desktop · simple · Выбор провайдера
+- **SS4** `design/cross-platform/screens/S-desktop-servers.jsx:72` — S Выбор сервера · Desktop · simple · Выбор сервера
+- **SS5** `design/cross-platform/screens/S-desktop-servers.jsx:73` — S Выбор сервера · Desktop · simple · Share своего сервера
+- **SS6** `design/cross-platform/screens/S-desktop-servers.jsx:75` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
+- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:76` — S Выбор сервера · Desktop · simple · Главная, режим Proxy
+- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:78` — S Выбор сервера · Desktop · simple · Главная, режим Proxy, адрес открыт
+- **SS9** `design/cross-platform/screens/S-desktop-servers.jsx:79` — S Выбор сервера · Desktop · simple · Избранное
+- **SS10** `design/cross-platform/screens/S-desktop-servers.jsx:80` — S Выбор сервера · Desktop · simple · Опции сервера
+- **SS11** `design/cross-platform/screens/S-desktop-servers.jsx:81` — S Выбор сервера · Desktop · simple · Пинг одного сервера
+- **SS12** `design/cross-platform/screens/S-desktop-servers.jsx:82` — S Выбор сервера · Desktop · simple · Снята последняя звезда
+- **SS13** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Выбор сервера · Desktop · simple · Избранного нет
+- **SS14** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Выбор сервера · Desktop · simple · Auto избранного
+- **SS15** `design/cross-platform/screens/S-desktop-servers.jsx:85` — S Выбор сервера · Desktop · simple · Сервер из избранного
+- **SS16** `design/cross-platform/screens/S-desktop-servers.jsx:86` — S Выбор сервера · Desktop · simple · Опции своего сервера: Send to TV после Share
+- **SS17** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:10` — S Выбор сервера · Desktop · simple · Send to TV из опций подписки: подписка выбрана, адрес и код
+- **SS18** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:11` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна
+- **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:88` — S Выбор сервера · Desktop · advanced · Главная, не подключено
+- **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:89` — S Выбор сервера · Desktop · advanced · Главная, подключено
+- **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:90` — S Выбор сервера · Desktop · advanced · Share своего сервера
+- **SP4** `design/cross-platform/screens/S-desktop-servers.jsx:92` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
+- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:93` — S Выбор сервера · Desktop · advanced · Чип режима
+- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:94` — S Выбор сервера · Desktop · advanced · Чип режима, меню
+- **SP7** `design/cross-platform/screens/S-desktop-servers.jsx:95` — S Выбор сервера · Desktop · advanced · Опции сервера
+- **SP8** `design/cross-platform/screens/S-desktop-servers.jsx:96` — S Выбор сервера · Desktop · advanced · Пинг одного сервера
+- **SP9** `design/cross-platform/screens/S-desktop-servers.jsx:97` — S Выбор сервера · Desktop · advanced · Снята последняя звезда
+- **SP10** `design/cross-platform/screens/S-desktop-servers.jsx:98` — S Выбор сервера · Desktop · advanced · Избранного нет
+- **SP11** `design/cross-platform/screens/S-desktop-servers.jsx:99` — S Выбор сервера · Desktop · advanced · Auto избранного
+- **SP12** `design/cross-platform/screens/S-desktop-servers.jsx:100` — S Выбор сервера · Desktop · advanced · Сервер из избранного
+- **SP13** `design/cross-platform/screens/S-desktop-servers.jsx:102` — S Выбор сервера · Desktop · advanced · Опции своего сервера: Send to TV после Share
+- **SM9** `design/cross-platform/screens/S-phone-servers.jsx:64` — S Выбор сервера · Mobile · Главная, запуск
+- **SM1** `design/cross-platform/screens/S-phone-servers.jsx:56` — S Выбор сервера · Mobile · Главная, не подключено
+- **SM2** `design/cross-platform/screens/S-phone-servers.jsx:57` — S Выбор сервера · Mobile · Главная, подключено
+- **SM6** `design/cross-platform/screens/S-phone-servers.jsx:61` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
+- **SM7** `design/cross-platform/screens/S-phone-servers.jsx:62` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
+- **SM3** `design/cross-platform/screens/S-phone-servers.jsx:58` — S Выбор сервера · Mobile · Выбор провайдера
+- **SM4** `design/cross-platform/screens/S-phone-servers.jsx:59` — S Выбор сервера · Mobile · Выбор сервера
+- **SM10** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Выбор сервера · Mobile · Свои серверы, замер пинга
+- **SM11** `design/cross-platform/screens/S-phone-servers.jsx:66` — S Выбор сервера · Mobile · Свой сервер, переименование
+- **SM5** `design/cross-platform/screens/S-phone-servers.jsx:60` — S Выбор сервера · Mobile · Share своего сервера
+- **SM8** `design/cross-platform/screens/S-phone-servers.jsx:63` — S Выбор сервера · Mobile · Auto, исключённые серверы
+- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:67` — S Выбор сервера · Mobile · Главная, режим Proxy
+- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:69` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт
+- **SM14** `design/cross-platform/screens/S-phone-servers.jsx:70` — S Выбор сервера · Mobile · Избранное
+- **SM15** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Выбор сервера · Mobile · Опции сервера
+- **SM16** `design/cross-platform/screens/S-phone-servers.jsx:72` — S Выбор сервера · Mobile · Пинг одного сервера
+- **SM17** `design/cross-platform/screens/S-phone-servers.jsx:73` — S Выбор сервера · Mobile · Снята последняя звезда
+- **SM18** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Выбор сервера · Mobile · Избранного нет
+- **SM19** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Выбор сервера · Mobile · Главная, Auto избранного
+- **SM20** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Выбор сервера · Mobile · Избранное, выбран Auto
+- **SM21** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера
+- **SM22** `design/cross-platform/screens/S-phone-servers.jsx:81` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто
+- **SM23** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete
+- **SM24** `design/cross-platform/screens/S-phone-send-to-tv.jsx:11` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код
+- **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна
+- **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код
 - **NS1** `design/cross-platform/screens-settings.jsx:282` — N Настройки · Desktop · simple · General
 - **NS8** `design/cross-platform/screens-settings.jsx:254` — N Настройки · Desktop · simple · Language
 - **NS9** `design/cross-platform/screens-settings.jsx:265` — N Настройки · Desktop · simple · Mode
@@ -488,11 +488,43 @@ and run `apply.py`, never the card's file.
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
 - `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
-- `rulesFrom` :114 — used by K22, K23, K24, K25, K26, K27, K28, K31, K32, K33, K34, K35 and 1 more (13 cards, 0 frames)
+- `rulesFrom` :114 — used by K8, K9, K10, K11, K12, K22, K23, K24, K25, K26, K27, K28 and 7 more (19 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
 - `XpScreen` :155 — used by no card or frame
+
+### `design/cross-platform/cards/K10-provider-choice.jsx`
+
+- `providerFact` :17 — K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry under 4 days (danger) or under a week (warning-fg); the tr… — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 78 more (8 cards, 82 frames)
+- `MetaLine` :26 — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 78 more (8 cards, 82 frames)
+- `ProviderRow` :37 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS6, SS13, SS14, SS15 and 32 more (5 cards, 39 frames)
+- `FavouritesRow` :72 — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SS13, SS14, SS15, SM3 and 15 more (4 cards, 23 frames)
+- `ListHeadActions` :93 — The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the header row beside the title, before the close, 16 apart on t… — used by AS11, AM13, SS3, SS6, SS13, SS14, SS15, SM3, SM8, SM18, SM21
+- `ProviderList` :108 — K10 — choose-provider: the search, 12, the Auto row and the providers. — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SS13, SS14, SS15, SM3 and 15 more (4 cards, 23 frames)
+
+### `design/cross-platform/cards/K11-server-choice.jsx`
+
+- `rowActionsWidth` :16 — The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the desktop's star 28 and ⋮ 32 (the F18 anchor);… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
+- `RowActions` :18 — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
+- `ServerRow` :37 — K11 — a server: flag 16, the name over its protocol line, the ping. — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
+- `SUMMARY_TEXT` :66 — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
+- `SubscriptionSummary` :87 — K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar and value · status and refill · F1 ghost icon-btns (Accou… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
+- `ServerCountHead` :126 — K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its last facts stay — the server count in body… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
+- `serverCount` :136 — used by K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, AP16, SS4, SS9 and 33 more (4 cards, 41 frames)
+- `ServerList` :147 — K11 — choose-server, sorted by ping: the summary (My own servers and Favourites have their count head in its place; none where a server is picked for somethi… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
+
+### `design/cross-platform/cards/K12-servers-table.jsx`
+
+- `TableActions` :16 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4 and 10 more (2 cards, 20 frames)
+- `TableLine` :32 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4 and 10 more (2 cards, 20 frames)
+- `TableRow` :78 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4 and 10 more (2 cards, 20 frames)
+- `TableAutoRow` :101 — K12 — the Auto line, 48: «Auto» over «<strategy> across all providers», the ping, the protocol, «-», the empty ⋮ slot. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
+- `AutoChip` :120 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
+- `GroupHeader` :132 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
+- `FavouritesGroup` :156 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
+- `TableGroup` :177 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
+- `ServersTableBody` :193 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
 
 ### `design/cross-platform/cards/K22-connection-info.jsx`
 
@@ -582,6 +614,13 @@ and run `apply.py`, never the card's file.
 - `DiagnosticsSummary` :9 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
 - `failureCounts` :30 — The failures of a finished run, counted by kind. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
 - `DiagnosticsActions` :41 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 11 more (1 cards, 22 frames)
+
+### `design/cross-platform/cards/K29-share-server.jsx`
+
+- `ServerNameRow` :5 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20, SS5, SP3 and 2 more (2 cards, 12 frames)
+- `qrModules` :23 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, K34, K37, SS5, SP3, SM5, TV58, TV19, TV71, TV29, TV72, TV33 and 1 more (3 cards, 10 frames)
+- `QrCode` :56 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, K34, K37, SS5, SP3, SM5, TV58, TV19, TV71, TV29, TV72, TV33 and 1 more (3 cards, 10 frames)
+- `ShareServer` :74 — Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by name and protocol, and the text it was added from in full… — used by K29, SS5, SP3, SM5
 
 ### `design/cross-platform/cards/K31-record-share.jsx`
 
@@ -703,6 +742,16 @@ and run `apply.py`, never the card's file.
 - `linkSheetStage` :318 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
 - `linkDrawerStage` :319 — used by K38
 
+### `design/cross-platform/cards/K8-ping-protocol.jsx`
+
+- `UnencryptedMark` :28 — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 145 more (13 cards, 144 frames)
+- `ProtocolLine` :41 — K8 — `protocol transport` in code-s: the protocol in its colour, one space, the transport in muted-fg; the transport is optional. — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 145 more (13 cards, 144 frames)
+
+### `design/cross-platform/cards/K9-mascot-status.jsx`
+
+- `StatusDots` :13 — used by K9, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24 and 68 more (1 cards, 79 frames)
+- `ConnectionStatus` :37 — used by K9, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24 and 68 more (1 cards, 79 frames)
+
 ### `design/cross-platform/data/diagnostics-samples.js`
 
 - `sampleRun` :25 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
@@ -750,57 +799,6 @@ and run `apply.py`, never the card's file.
 - `NotificationsDrawer` :74 — used by US1, US2, UP1, UM1, UM2, UM4
 - `AnnouncementSwitches` :92 — Settings, desktop: the section «Announcements» under General's block, one F19 block with a 40 row per provider with a subscription — the provider's name as t… — used by K30, NS1, NS8, NS9, NP1, NP18, NP24, NP30
 - `PhoneAnnouncementSwitches` :105 — Settings, phone: the same section as one F19 block after INTERFACE, a 48 row per provider. — used by K30, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38 and 25 more (1 cards, 36 frames)
-
-### `design/cross-platform/kit-servers.jsx`
-
-- `Flag` :22 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K10, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 206 more (14 cards, 204 frames)
-- `UnencryptedMark` :60 — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 145 more (13 cards, 144 frames)
-- `ProtocolLine` :73 — K8 — `protocol transport` in code-s: the protocol in its colour, one space, the transport in muted-fg; the transport is optional. — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 145 more (13 cards, 144 frames)
-- `StatusDots` :100 — used by K9, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24 and 68 more (1 cards, 79 frames)
-- `ConnectionStatus` :124 — used by K9, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24 and 68 more (1 cards, 79 frames)
-- `serverMenu` :197 — used by K8, K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, AP16, SS4 and 35 more (5 cards, 42 frames)
-- `ServerMenu` :208 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 14 more (4 cards, 22 frames)
-- `autoAcross` :222 — used by K10, K11, K12, K15, K16, K21, K33, AS11, AP9, AP10, AP13, AP14 and 93 more (7 cards, 98 frames)
-- `rowLook` :234 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by no card or frame
-- `ListRow` :245 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radius 1… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 50 more (7 cards, 55 frames)
-- `TwoLines` :268 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)
-- `RowRename` :280 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)
-- `providerFact` :297 — K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry under 4 days (danger) or under a week (warning-fg); the tr… — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 78 more (8 cards, 82 frames)
-- `MetaLine` :306 — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 78 more (8 cards, 82 frames)
-- `TrailingSlot` :314 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6, SS9 and 49 more (6 cards, 55 frames)
-- `AutoRow` :321 — K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the servers' flags), «Auto» over the app's strategy and it… — used by K10, K11, K15, K16, K21, AS11, AM13, SS3, SS4, SS6, SS9, SS10 and 32 more (5 cards, 39 frames)
-- `leftOutCount` :347 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 38 more (5 cards, 45 frames)
-- `LeftOutLines` :351 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 38 more (5 cards, 45 frames)
-- `LeftOut` :371 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 38 more (5 cards, 45 frames)
-- `ProviderRow` :399 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS6, SS13, SS14, SS15 and 32 more (5 cards, 39 frames)
-- `rowActionsWidth` :439 — The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the desktop's star 28 and ⋮ 32 (the F18 anchor);… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `RowActions` :441 — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
-- `ServerRow` :460 — K11 — a server: flag 16, the name over its protocol line, the ping. — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
-- `FavouritesRow` :492 — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SS13, SS14, SS15, SM3 and 15 more (4 cards, 23 frames)
-- `ListHeadActions` :522 — The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the header row beside the title, before the close, 16 apart on t… — used by AS11, AM13, SS3, SS6, SS13, SS14, SS15, SM3, SM8, SM18, SM21
-- `ProviderList` :537 — K10 — choose-provider: the search, 12, the Auto row and the providers. — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SS13, SS14, SS15, SM3 and 15 more (4 cards, 23 frames)
-- `SUMMARY_TEXT` :573 — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `SubscriptionSummary` :594 — K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar and value · status and refill · F1 ghost icon-btns (Accou… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `ServerCountHead` :633 — K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its last facts stay — the server count in body… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `serverCount` :651 — used by K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, AP16, SS4, SS9 and 33 more (4 cards, 41 frames)
-- `ServerList` :662 — K11 — choose-server, sorted by ping: the summary (My own servers and Favourites have their count head in its place; none where a server is picked for somethi… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `TableActions` :710 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4 and 10 more (2 cards, 20 frames)
-- `TableLine` :726 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4 and 10 more (2 cards, 20 frames)
-- `TableRow` :772 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4 and 10 more (2 cards, 20 frames)
-- `TableAutoRow` :795 — K12 — the Auto line, 48: «Auto» over «<strategy> across all providers», the ping, the protocol, «-», the empty ⋮ slot. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
-- `AutoChip` :814 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
-- `GroupHeader` :826 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
-- `FavouritesGroup` :850 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
-- `TableGroup` :871 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
-- `ServersTableBody` :933 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 9 more (1 cards, 20 frames)
-- `row` :959 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 272 more (22 cards, 262 frames)
-- `drawerStage` :1122 — used by K10, K11
-- `sheetStage` :1123 — used by K10, K11
-- `tableStage` :1356 — used by K8, K12
-- `ServerNameRow` :1530 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20, SS5, SP3 and 2 more (2 cards, 12 frames)
-- `qrModules` :1548 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, K34, K37, SS5, SP3, SM5, TV58, TV19, TV71, TV29, TV72, TV33 and 1 more (3 cards, 10 frames)
-- `QrCode` :1581 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, K34, K37, SS5, SP3, SM5, TV58, TV19, TV71, TV29, TV72, TV33 and 1 more (3 cards, 10 frames)
-- `ShareServer` :1599 — Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by name and protocol, and the text it was added from in full… — used by K29, SS5, SP3, SM5
 
 ### `design/cross-platform/kit-settings-about.jsx`
 
@@ -1171,32 +1169,6 @@ and run `apply.py`, never the card's file.
 
 - `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
-### `design/cross-platform/screens-link.jsx`
-
-- `fromOptionsSimple` :8 — «Send to TV» in a subscription's options (AS11, AP9, AM13) or a server's of the user's own (SS16, SP13, SM23) opens Send to TV a step deeper in the same cont… — used by SS17, SS18
-- `fromOptionsPhone` :9 — used by SM24, SM25, SM26
-
-### `design/cross-platform/screens-server-selection.jsx`
-
-- `SimpleServerHome` :49 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24, SS1 and 19 more (0 cards, 31 frames)
-- `ProviderDrawer` :82 — favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14) or a server picked from them (SS15). — used by SS3, SS13, SS14, SS15
-- `LeftOutDrawer` :90 — SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry; the Auto row's line under it lists them (opened here). — used by SS6
-- `ServerDrawer` :98 — A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's ⋮ (SS10), `pinging` runs one row's ping (… — used by SS4, SS10, SS11
-- `FavouritesDrawer` :110 — used by SS9, SS12
-- `hovering` :123 — The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a connection moves none. — used by SP1, SP7, SP13
-- `pinging` :124 — used by K5, K8, K11, K12, K16, K21, K32, K33, K36, AS11, AP9, AP10 and 86 more (9 cards, 89 frames)
-- `AdvancedServerHome` :135 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5, SP6 and 8 more (0 cards, 20 frames)
-- `MobileServerHome` :181 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28, AM9 and 35 more (0 cards, 47 frames)
-- `ProviderSheet` :205 — used by SM3, SM18, SM21
-- `LeftOutSheet` :211 — used by SM8
-- `ServerSheet` :218 — longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16). — used by SM4, SM15, SM16
-- `FavouritesSheet` :225 — selected 'Auto': Favourites' own Auto is the choice (SM20); a server's name: that server was picked here (SM22). — used by SM14, SM17, SM20, SM22
-- `OwnServersSheet` :239 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10, SM23
-- `RenameSheet` :246 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
-- `OwnServersDrawer` :254 — SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). — used by SS16
-- `ShareDrawer` :262 — used by SS5, SP3
-- `ShareSheet` :268 — used by SM5
-
 ### `design/cross-platform/screens-settings.jsx`
 
 - `SettingsWindow` :15 — dialog: an F13 dialog over everything under the top bar, the drawer included. — used by NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11, NS12 and 51 more (0 cards, 63 frames)
@@ -1269,6 +1241,35 @@ and run `apply.py`, never the card's file.
 - `InfoScreen` :29 — A pushed screen: the back header with the stream actions, the toolbar fixed under it, the list scrolling to the nav's room. — used by IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12, IM13
 - `PhoneLogs` :47 — used by IM2, IM3, IM6, IM7
 - `PhoneInspector` :59 — recording: idle (before the first recording: Start recording in the recording line over the plain empty list, K24) | recording | stopped. — used by IM4, IM5, IM8, IM10, IM11, IM12, IM13
+
+### `design/cross-platform/screens/S-desktop-send-to-tv.jsx`
+
+- `fromOptionsSimple` :7 — used by SS17, SS18
+
+### `design/cross-platform/screens/S-desktop-servers.jsx`
+
+- `ProviderDrawer` :12 — favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14) or a server picked from them (SS15). — used by SS3, SS13, SS14, SS15
+- `LeftOutDrawer` :20 — SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry; the Auto row's line under it lists them (opened here). — used by SS6
+- `ServerDrawer` :28 — A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's ⋮ (SS10), `pinging` runs one row's ping (… — used by SS4, SS10, SS11
+- `FavouritesDrawer` :37 — used by SS9, SS12
+- `hovering` :45 — The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a connection moves none. — used by SP1, SP7, SP13
+- `pinging` :46 — used by K5, K8, K11, K12, K16, K21, K32, K33, K36, AS11, AP9, AP10 and 86 more (9 cards, 89 frames)
+- `OwnServersDrawer` :56 — SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). — used by SS16
+- `ShareDrawer` :62 — used by SS5, SP3
+
+### `design/cross-platform/screens/S-phone-send-to-tv.jsx`
+
+- `fromOptionsPhone` :7 — used by SM24, SM25, SM26
+
+### `design/cross-platform/screens/S-phone-servers.jsx`
+
+- `ProviderSheet` :7 — used by SM3, SM18, SM21
+- `LeftOutSheet` :13 — used by SM8
+- `ServerSheet` :20 — longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16). — used by SM4, SM15, SM16
+- `FavouritesSheet` :27 — selected 'Auto': Favourites' own Auto is the choice (SM20); a server's name: that server was picked here (SM22). — used by SM14, SM17, SM20, SM22
+- `OwnServersSheet` :35 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10, SM23
+- `RenameSheet` :42 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
+- `ShareSheet` :48 — used by SM5
 
 ### `design/cross-platform/screens/T-tv-inspector.jsx`
 
@@ -1367,6 +1368,32 @@ and run `apply.py`, never the card's file.
 - `rowState` :139 — used by K15, K23, K24, K37, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28 and 68 more (4 cards, 76 frames)
 - `infoPhoneStage` :149 — used by K22, K23, K24
 - `tableStage` :154 — used by K23, K24
+
+### `design/cross-platform/system/servers-homes.jsx`
+
+- `SimpleServerHome` :17 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24, SS1 and 19 more (0 cards, 31 frames)
+- `AdvancedServerHome` :53 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5, SP6 and 8 more (0 cards, 20 frames)
+- `MobileServerHome` :99 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28, AM9 and 35 more (0 cards, 47 frames)
+
+### `design/cross-platform/system/servers-shared.jsx`
+
+- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K10, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 206 more (14 cards, 204 frames)
+- `serverMenu` :63 — used by K8, K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, AP16, SS4 and 35 more (5 cards, 42 frames)
+- `ServerMenu` :74 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 14 more (4 cards, 22 frames)
+- `autoAcross` :88 — used by K10, K11, K12, K15, K16, K21, K33, AS11, AP9, AP10, AP13, AP14 and 93 more (7 cards, 98 frames)
+- `rowLook` :100 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by no card or frame
+- `ChoiceListRow` :111 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radius 1… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 50 more (7 cards, 55 frames)
+- `TwoLines` :134 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)
+- `RowRename` :146 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 71 more (8 cards, 75 frames)
+- `TrailingSlot` :153 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6, SS9 and 49 more (6 cards, 55 frames)
+- `AutoRow` :160 — K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the servers' flags), «Auto» over the app's strategy and it… — used by K10, K11, K15, K16, K21, AS11, AM13, SS3, SS4, SS6, SS9, SS10 and 32 more (5 cards, 39 frames)
+- `leftOutCount` :181 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 38 more (5 cards, 45 frames)
+- `LeftOutLines` :189 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 38 more (5 cards, 45 frames)
+- `LeftOut` :209 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 38 more (5 cards, 45 frames)
+- `specRow` :236 — used by K8, K10, K11, K12
+- `drawerStage` :240 — used by K10, K11
+- `sheetStage` :241 — used by K10, K11
+- `serverTableStage` :243 — used by K8, K12
 
 ### `design/cross-platform/system/tv-stage.jsx`
 

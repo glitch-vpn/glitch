@@ -129,7 +129,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
 - **A selected row** (a list row, a table row) is neutral: a `surface3` fill — one step above its
   container's hover (`surface2` in a list on `surface`; in a table on `bg` the hover is `surface` and
   `surface2` sits too close to it in dark, so the table takes `surface3` too) — with no ring and no hue,
-  and the pointer leaves it as it is (F5, `SELECTED_ROW` in `design/cross-platform/kit-servers.jsx`).
+  and the pointer leaves it as it is (F5, `SELECTED_ROW` in `design/cross-platform/system/servers-shared.jsx`).
   The row's own checkbox, radio or trailing `check` in `accent-green` stay as they are. A row that is
   one choice of a set (`ChoiceRow`, K10 `choice`) takes no fill at all: the F3 radio alone says which is
   picked. The in-use group of the advanced table is told by its selected Automatic chip alone, with no

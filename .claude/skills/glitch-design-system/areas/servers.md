@@ -222,7 +222,7 @@ Step rules:
     belongs to, and «Favourites» there means Favourites' Auto, SM19); a selected server row both in the
     favourites and under its provider (two selected places for one choice, the path not visible).
 
-K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.jsx`,
+K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,
 `kit-shell.jsx` and `kit-settings-*.jsx`):
 
 

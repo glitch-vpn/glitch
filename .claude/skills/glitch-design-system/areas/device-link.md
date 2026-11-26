@@ -63,7 +63,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 
 
 - **K38 the device link (B-0473; `design/cross-platform/cards/K38-device-link.jsx`, frames `screens/A-*-send-to-tv.jsx`,
-  `screens/D-*-receive-from-tv.jsx` and, from a config's options, `screens-link.jsx`):** the
+  `screens/D-*-receive-from-tv.jsx` and, from a config's options, `screens/S-*-send-to-tv.jsx`):** the
   phone's and the desktop's end of K34. The phone reads the TV's QR in the one «Scan QR code» sheet (F20, AM8),
   which opens the flow the code names. Along the link a config goes to the TV («Send to TV», a step of the
   add-config container, K7; flow A) and the TV's report, logs or connections come back («Receive from TV»,

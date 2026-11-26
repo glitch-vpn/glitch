@@ -149,8 +149,9 @@ one view per area, a start view listing the areas, and in every view a side menu
   a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written
   by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
-  of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, `kit-controls.jsx`,
-  `kit-servers.jsx` and one file per settings card —
+  of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, `kit-controls.jsx`, the servers' in
+  `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx` on
+  `system/servers-shared.jsx` and `data/servers-samples.js`, and one file per settings card —
   `kit-settings-page.jsx` (K13), `-interface` (K14), `-connection` (K15), `-routing` (K16), `-geo`
   (K17), `-split-tunneling` (K18), `-dns` (K19), `-about` (K20), `-phone` (K21), on
   `kit-settings-shared.jsx`; Android TV's cards in `cards/K32-tv-shell.jsx` to `cards/K35-tv-settings.jsx` on

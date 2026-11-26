@@ -1,0 +1,128 @@
+// S · The homes with a selected server, which the frames of every flow stand on: desktop simple with the mascot
+// (F4), the status under it (K9) and the select-server-btn (F5); advanced with the servers table (K5 + K12); the
+// phone's with its select column; and the height of the phone's sheet.
+
+const SEARCH_ALL = 'Search by name, protocol or country';
+
+// ── Desktop simple: header 40, rail 56, the body, the bottom-status-bar 48 across the window ──
+
+// The mascot's box (24 of padding around the dog) starts 82 under the body; K9 and the button follow
+// at 24, as Figma's 10:6293 stacks them.
+const MASCOT_TOP = 82;
+const SELECT_BUTTON_WIDTH = 361;
+
+// drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body keeps its width and slides left
+// by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
+// scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30).
+function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn', selection = SELECTION[state] }) {
+  return (
+    <div style={FILL}>
+      <WinHeader unread={unread} />
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
+        <Rail active="home" mode="simple" />
+        <div
+          style={{
+            marginLeft: 8,
+            transform: drawer ? `translateX(-${SIMPLE_SLIDE}px)` : undefined,
+            flex: 1,
+            minWidth: 0,
+            boxSizing: 'border-box',
+            padding: `${MASCOT_TOP}px var(--spacing-md) 0`,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 'var(--spacing-lg)',
+          }}
+        >
+          <ConnectBtn state={state} />
+          <ConnectionStatus state={state} location={selection.title} mode={mode} />
+          <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
+        </div>
+        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
+      </div>
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected'} />
+    </div>
+  );
+}
+
+// ── Desktop advanced: AdvancedHome's geometry with the servers in the table ──
+
+// The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
+// DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
+// favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone.
+function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS }) {
+  return (
+    <div style={FILL}>
+      <WinHeader unread={unread} />
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
+        <Rail active="home" />
+        <div style={{ marginLeft: 8, flex: 1, minWidth: 0, display: 'flex' }}>
+          <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: 'var(--spacing-sm) var(--spacing-sm) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
+            <ServersToolbar placeholder={SEARCH_ALL} />
+            <ServersTableHead />
+            <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>
+              <ServersTableBody groups={groups} inUse={inUse} leftOut={leftOut} autoSelected={autoSelected} favourites={favourites} />
+            </div>
+          </div>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
+              <ConnectBtn state={connected ? 'connected' : 'disconnected'} width={151.9} />
+              <AdvancedDetails connected={connected} />
+            </div>
+            <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
+              <StatusBar variant="advanced-mode" />
+            </div>
+            <ModeLine mode={mode} state={modeMenu ? 'open' : 'default'} />
+          </div>
+        </div>
+        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── Mobile: header 100, the body, the bottom nav in its 120 ──
+
+// The select column hangs from the bottom of the body, MOBILE_COLUMN_BOTTOM above the navigation's
+// container: the button (F5, 56) and, when the selection's provider has a subscription, the K4 status
+// 32 under it, 8 below. Without a subscription the bar is not drawn and nothing is reserved for it, so
+// the button's bottom stands at frame y 714 and it spans 658-714; with one the bar's bottom does: the
+// bar spans 682-714 and the button 618-674. The mascot and K9 centre in the body above the column.
+const MOBILE_COLUMN_BOTTOM = 10;
+const MOBILE_COLUMN = { width: 370 };
+
+// subscription: false is a server of the user's own, which has no subscription and no status bar. statusBar: false
+// leaves the bar out where the choice is a pool whose node is a server of the user's own (SM19, SM20).
+// sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
+// the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
+// and not pressable, K9 «Collecting information».
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription }) {
+  const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
+  const collecting = state === 'collecting';
+  return (
+    <div style={FILL}>
+      <MobileHeader unread={unread} />
+      <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
+          <ConnectBtn state={collecting ? 'disconnected' : state} dimmed={collecting} />
+          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} />
+        </div>
+        <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+          <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
+          {statusBar && <StatusBar variant="mobile-refill" />}
+        </div>
+      </div>
+      <MobileNav active="home" />
+      {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
+    </div>
+  );
+}
+
+const PHONE_SHEET_MAX = 675;
+
+Object.assign(window, {
+  SimpleServerHome,
+  AdvancedServerHome,
+  MobileServerHome,
+  PHONE_SHEET_MAX,
+});

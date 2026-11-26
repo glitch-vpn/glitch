@@ -1,0 +1,86 @@
+// SM1–SM23 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
+// Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
+// a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
+// system/servers-homes.jsx.
+
+const ProviderSheet = ({ favourites = 'some', selected = 'Glitch VPN' }) => (
+  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
+    <ProviderList selected={selected} favourites={favourites} />
+  </Sheet>
+);
+
+const LeftOutSheet = () => (
+  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
+    <ProviderList selected="Auto" leftOut="open" favourites="some" />
+  </Sheet>
+);
+
+// longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16).
+const ServerSheet = ({ longPress = null, pinging = null }) => (
+  <Sheet title="Glitch VPN" back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" home longPress={longPress} pinging={pinging} />
+  </Sheet>
+);
+
+// selected 'Auto': Favourites' own Auto is the choice (SM20); a server's name: that server was picked here (SM22).
+const FavouritesSheet = ({ servers = FAVOURITE_SERVERS, selected = null }) => (
+  <Sheet title={FAVOURITES_TITLE} back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider={FAVOURITES_TITLE} servers={servers} home selected={selected} />
+  </Sheet>
+);
+
+// SM10: My own servers: the head in the summary's place, with pulse.
+// longPress: the row held, its options (SM23); menuUp: they open above it, where the sheet ends sooner (F18 place).
+const OwnServersSheet = ({ longPress = null, menuUp = false }) => (
+  <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} longPress={longPress} menuUp={menuUp} />
+  </Sheet>
+);
+
+// SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row.
+const RenameSheet = () => (
+  <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider="My own servers" mine touch renaming="Sindre Germany" home favourites={OWN_FAVOURITES} />
+  </Sheet>
+);
+
+const ShareSheet = () => (
+  <Sheet title={SHARE_TITLE} back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ShareServer copied />
+  </Sheet>
+);
+
+Object.assign(XP.screens, {
+
+  SM1: () => <MobileServerHome />,
+  SM2: () => <MobileServerHome state="connected" />,
+  SM3: () => <MobileServerHome sheet={<ProviderSheet />} />,
+  SM4: () => <MobileServerHome sheet={<ServerSheet />} />,
+  SM5: () => <MobileServerHome sheet={<ShareSheet />} />,
+  SM6: () => <MobileServerHome subscription={false} />,
+  SM7: () => <MobileServerHome state="connected" subscription={false} />,
+  SM8: () => <MobileServerHome sheet={<LeftOutSheet />} />,
+  SM9: () => <MobileServerHome state="collecting" />,
+  SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet />} />,
+  SM11: () => <MobileServerHome subscription={false} sheet={<RenameSheet />} />,
+  SM12: () => <MobileServerHome state="connected" mode="proxy" />,
+  // The same on the phone: K22's sheet without ×; the password just copied.
+  SM13: () => <MobileServerHome state="connected" mode="proxy" sheet={<ProxyAccessSheet copied="password" />} />,
+  SM14: () => <MobileServerHome sheet={<FavouritesSheet />} />,
+  SM15: () => <MobileServerHome sheet={<ServerSheet longPress={PICKED_SERVER} />} />,
+  SM16: () => <MobileServerHome sheet={<ServerSheet pinging={PICKED_SERVER} />} />,
+  SM17: () => <MobileServerHome sheet={<FavouritesSheet servers={LAST_UNMARKED} />} />,
+  SM18: () => <MobileServerHome sheet={<ProviderSheet favourites="empty" />} />,
+  SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} />,
+  SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} sheet={<FavouritesSheet selected="Auto" />} />,
+  SM21: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<ProviderSheet selected={FAVOURITES_TITLE} />} />,
+  // SM23: a long press on a server of the user's own: Send to TV after Share, the options end in Delete, danger-fg
+  // (F18, K11). Six items do not fit under the row before the sheet's end, so they open above it (F18 place).
+  SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress={OWN_SENT} menuUp />} />,
+  SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
+});
+
+Object.assign(window, {
+  ProviderSheet,
+});

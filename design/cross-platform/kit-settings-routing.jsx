@@ -1236,7 +1236,7 @@ function NewGroup({ container = 'drawer', ...form }) {
 // The servers the preview is opened for: the one selected on Home by default, picked again the way Home
 // picks one (provider, then server), or Auto across providers. A server names its provider; Auto names
 // none, so with it only the groups that apply to every server are in.
-// `flag` is the artwork's path, as the select-server-btn takes it (the folder is kit-servers.jsx's FLAG_DIR).
+// `flag` is the artwork's path, as the select-server-btn takes it (the folder is FLAG_DIR, system/servers-shared.jsx).
 const ROUTING_SERVERS = {
   glitch: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Glitch VPN', ping: 42 },
   auto: { title: 'Auto', auto: true, balancing: true, provider: 'All providers', ping: 58 },

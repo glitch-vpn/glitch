@@ -28,7 +28,7 @@ RAIL_ITEM = 40
 # A specimen's stage: the app's bg, where a surface fill with no ring shows.
 STAGE = 'padding:16px;border-radius:8px;background:var(--bg);'
 # A selected row: a neutral fill with no ring and no hue, as SELECTED_ROW in
-# design/cross-platform/kit-servers.jsx. Its placeholders step up to border to stay visible on it.
+# design/cross-platform/system/servers-shared.jsx. Its placeholders step up to border to stay visible on it.
 SELECTED_ROW = 'var(--surface3)'
 SELECTED_ROW_PLACEHOLDER = 'var(--border)'
 

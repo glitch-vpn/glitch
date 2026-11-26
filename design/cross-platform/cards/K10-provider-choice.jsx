@@ -1,0 +1,187 @@
+// K10 · Provider choice: a provider's row and its one fact, Favourites, the search and the head's actions, the
+// list. Its rules: K10-provider-choice.rules.md.
+
+const META_TONE = {
+  muted: 'var(--muted-fg)',
+  warning: 'var(--warning-fg)',
+  danger: 'var(--danger-fg)',
+};
+
+const DANGER_DAYS = 4;
+const SOON_DAYS = 7;
+const WARNING_SHARE = 0.7;
+
+// K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry
+// under 4 days (danger) or under a week (warning-fg); the traffic, warning-fg at 70–100 %;
+// with no subscription data, the count. The rest lives in K11's summary.
+function providerFact({ count, used, limit, ended, expiresIn }) {
+  if (ended) return { text: 'traffic ended', tone: 'danger' };
+  const expiry = `expires in ${expiresIn} ${expiresIn === 1 ? 'day' : 'days'}`;
+  if (expiresIn < DANGER_DAYS) return { text: expiry, tone: 'danger' };
+  if (expiresIn < SOON_DAYS) return { text: expiry, tone: 'warning' };
+  if (limit) return { text: `${used} of ${limit} GB`, tone: used / limit >= WARNING_SHARE ? 'warning' : 'muted' };
+  return { text: count, tone: 'muted' };
+}
+
+function MetaLine(provider) {
+  const fact = providerFact(provider);
+  return <span style={{ ...ROW_META, color: META_TONE[fact.tone] }}>{fact.text}</span>;
+}
+
+// K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line,
+// the provider's best ping, and the chevron 12 in 32 that opens its servers. `choice` is the row of a
+// single choice among the providers (the diagnostics, K26): the F3 radio in the ⋮'s place, no ping or
+// chevron, and no picked fill — the radio alone marks the choice.
+// On the phone (`touch`) a rename takes the whole row: the ⋮, the ping and the chevron step aside for the
+// field and its two 48 targets, which leave the field 238 of the sheet's 334.
+function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, ...meta }) {
+  if (choice) {
+    return (
+      <ChoiceListRow state={state}>
+        <Radio on={selected} />
+        <TwoLines title={name} sub={<MetaLine {...meta} />} />
+      </ChoiceListRow>
+    );
+  }
+  if (rename && touch) {
+    return (
+      <ChoiceListRow state={state} selected={selected}>
+        <RowRename value={name} touch />
+      </ChoiceListRow>
+    );
+  }
+  return (
+    <ChoiceListRow state={state} selected={selected}>
+      <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} />
+      {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={<MetaLine {...meta} />} />}
+      <Ping ms={ping} />
+      <TrailingSlot>
+        <Icon name="arrow_forward_ios" size={12} />
+      </TrailingSlot>
+    </ChoiceListRow>
+  );
+}
+
+// K10 — Favourites (B-0471), the row after Auto in Home's choice: `star` 16 centred in the lead column, as Auto's
+// vpn_lock, «Favourites» over the count, the best ping and the chevron that opens them (K11). Favourites has an Auto
+// like a provider's, over its servers: while that Auto is the choice the row is `selected`, as a provider's row is
+// while its Auto is, and so it is while the choice is a server picked from the favourites. With none it stays in its place, «No favourites» in the count's, with no ping and no chevron:
+// there is nothing to open, so the row takes no hover or press either.
+const FAVOURITES_FACTS = { count: '4 servers', ping: 24 };
+
+function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS.ping, empty = false, state, selected = false }) {
+  return (
+    <ChoiceListRow state={empty ? 'default' : state} selected={!empty && selected}>
+      <span style={{ width: 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        <Icon name="star" size={16} />
+      </span>
+      <TwoLines title="Favourites" sub={<span style={ROW_META}>{empty ? 'No favourites' : count}</span>} />
+      {!empty && <Ping ms={ping} />}
+      <TrailingSlot>{!empty && <Icon name="arrow_forward_ios" size={12} />}</TrailingSlot>
+    </ChoiceListRow>
+  );
+}
+
+// The search stands 12 over the rows; the rows stand LIST_GAP apart (kit-settings-shared.jsx): 8 on the
+// phone, none in the desktop drawer, where the rows' own padding divides them.
+const SEARCH_GAP = 12;
+
+// The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the
+// header row beside the title, before the close, 16 apart on the phone so the 48 hit areas meet and 8
+// on the desktop. reset refreshes every subscription, pulse pings every server; the one that runs shows
+// the loader in its place and the other stays. Tooltips: «Update all», «Ping all».
+function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_ACTION_GAP }) {
+  return (
+    <div style={{ display: 'flex', gap }}>
+      <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+      <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
+    </div>
+  );
+}
+
+// K10 — choose-provider: the search, 12, the Auto row and the providers. `selected` is the provider
+// of the current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto`
+// false leaves out Auto across all providers, which a routing rule's target cannot be (K16). The
+// container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
+// `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none; `selected`
+// 'Favourites' is its Auto chosen, or a server picked from them: the choice carries the group it was picked from.
+function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
+      <Field type="search" placeholder="Search by name, protocol or country" />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+        {!auto ? null : leftOut ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+            <AutoRow selected={selected === 'Auto'} />
+            <LeftOut expanded={leftOut === 'open'} />
+          </div>
+        ) : (
+          <AutoRow selected={selected === 'Auto'} />
+        )}
+        {favourites && <FavouritesRow empty={favourites === 'empty'} selected={selected === FAVOURITES} />}
+        {providers.map((p) => (
+          <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} touch={touch} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// One provider per priority level of the meta fact.
+const META_SAMPLES = [
+  ['трафик кончился', PROVIDERS[3]],
+  ['срок < 4 дней', { name: 'Glitch VPN', ping: 87, count: '30 servers', used: 5, limit: 20, expiresIn: 3 }],
+  ['срок < недели', { name: 'Glitch VPN', ping: 87, count: '30 servers', used: 17, limit: 20, expiresIn: 6 }],
+  ['70–100 %', PROVIDERS[1]],
+  ['ниже 70 %', PROVIDERS[2]],
+  ['без подписки', PROVIDERS[0]],
+];
+
+XP.specs.K10 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <SpecGrid
+        columns={[`строка в drawer · ${DRAWER_BODY}`]}
+        labelWidth={120}
+        rows={[
+          ...LIST_STATES.map((s) => specRow(`Auto · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow state={s} /></Stage>)),
+          specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow selected /></Stage>),
+          specRow('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow engine="mihomo" /></Stage>),
+          ...LIST_STATES.map((s) => specRow(`Favourites · ${s}`, drawerStage(<FavouritesRow state={s} />))),
+          specRow('Favourites · selected', drawerStage(<FavouritesRow selected />)),
+          specRow('Favourites · пусто', drawerStage(<FavouritesRow empty />)),
+          ...LIST_STATES.map((s) => specRow(`provider · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} state={s} /></Stage>)),
+          specRow('provider · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected /></Stage>),
+          specRow('selected · hover', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="hover" /></Stage>),
+          specRow('selected · pressed', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="pressed" /></Stage>),
+          specRow('rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename /></Stage>),
+          specRow('rename · телефон', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename touch /></Stage>),
+          specRow('choice', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[2]} choice /></Stage>),
+          specRow('choice · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} choice selected /></Stage>),
+        ]}
+      />
+      <SpecGrid
+        columns={[`мета · drawer ${DRAWER_BODY}`, `мета · шторка ${SHEET_BODY}`]}
+        labelWidth={120}
+        rows={META_SAMPLES.map(([label, p]) => ({ label, cells: [drawerStage(<ProviderRow {...p} />), sheetStage(<ProviderRow {...p} />)] }))}
+      />
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption={`choose-provider · тело drawer ${DRAWER_BODY} · выбран Glitch VPN, после Auto — Favourites`}>
+        <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ProviderList favourites="some" /></Stage>
+      </Specimen>
+      <Specimen caption={`choose-provider · тело шторки ${SHEET_BODY} · ⋮ My own servers открыт`}>
+        <Stage width={SHEET_BODY + 32} padding={16} height={448} style={SURFACE_STAGE}><ProviderList menu="My own servers" /></Stage>
+      </Specimen>
+    </div>
+    <SpecRules columns={4} rules={rulesFrom('cards/K10-provider-choice.rules.md')} />
+  </Spec>
+);
+
+Object.assign(window, {
+  MetaLine,
+  ProviderRow,
+  FavouritesRow,
+  ListHeadActions,
+  ProviderList,
+});

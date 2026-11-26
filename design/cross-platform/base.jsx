@@ -1,7 +1,7 @@
 // Cross-platform app — shared foundation for the kit and screen files.
 // Colours are the page's theme variables, named exactly as Figma's GlitchTheme collection
 // (var(--surface2), var(--accent-green)…), so every frame follows the theme switch.
-// Files load in order base → system → kit-shell → kit-controls → kit-servers → screens; each publishes its
+// Files load in the order of the page's from lists — base, the flows, system, the cards, the frames; each publishes its
 // components on window, and the page reaches them through XpSpec / XpScreen.
 
 const XP = window.XP || (window.XP = { specs: {}, screens: {}, flows: {} });

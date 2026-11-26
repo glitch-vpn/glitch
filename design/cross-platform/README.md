@@ -148,8 +148,28 @@ Each card's rules are in `.rules.md` beside it.
 | `screens/D-desktop-diagnostics.jsx`, `screens/D-phone-diagnostics.jsx` | DS1–DS5, DP1–DP3 and DM1–DM5, the diagnostics wizard over Settings › About |
 | `screens/D-desktop-receive-from-tv.jsx`, `screens/D-phone-receive-from-tv.jsx` | DS6–DS8, DP4 and DM6–DM11, Receive from TV |
 | `screens/A-desktop-send-to-tv.jsx`, `screens/A-phone-send-to-tv.jsx` | AS21–AS26, AP16 and AM24–AM34, Send to TV and a TV's QR read by the scanner |
-| `screens-link.jsx` | SS17, SS18, SM24–SM26, Send to TV from a config's options in flow S — the servers' frames, cut with them |
 | `flow-D.js`, `flow-A.js` | The flows' steps and rows of frames (not cut yet; flow A is shared with adding a config) |
 
 Each card's rules are in `.rules.md` beside it. The Receive frames open K28's report and K31's preview, so the view
 `#link` also runs the info files.
+
+## Server selection (flow S, the view `#servers`)
+
+| File | Holds |
+|---|---|
+| `data/servers-samples.js` | The providers, a provider's servers, the favourites, the servers Auto leaves out, the advanced table's groups, the user's own servers to share, and the frames' choices |
+| `system/servers-shared.jsx` | What the servers' cards share: the picked green and the selected row, the flag, a row's options and their menu, the list row, the rename field, the Auto row, the servers a pool leaves out, the cards' stages |
+| `cards/K8-ping-protocol.jsx` | K8, ping and protocol: the protocol's colour, the protocol line, the mark of a server that sends in the clear |
+| `cards/K9-mascot-status.jsx` | K9, the status under the mascot: the shell area's card, drawn with the servers' pieces and on the homes here |
+| `cards/K10-provider-choice.jsx` | K10, the provider choice: a provider's row and its one fact, Favourites, the head's actions, the list |
+| `cards/K11-server-choice.jsx` | K11, the server choice: a server's row and its actions, the subscription summary, the count head, the list |
+| `cards/K12-servers-table.jsx` | K12, the advanced servers table: a server line, the Auto line, the Automatic chip, a group's head, Favourites, the body |
+| `cards/K29-share-server.jsx` | K29, Share a server of the user's own: the QR code, the link or the config with Copy, the system Share |
+| `system/servers-homes.jsx` | The homes with a selected server that every flow's frames stand on — desktop simple, advanced, the phone — and the phone's sheet height |
+| `screens/S-desktop-servers.jsx`, `screens/S-phone-servers.jsx` | SS1–SS16, SP1–SP13 and SM1–SM23: Home, the provider and server choice, the table, favourites, Share |
+| `screens/S-desktop-send-to-tv.jsx`, `screens/S-phone-send-to-tv.jsx` | SS17, SS18 and SM24–SM26, Send to TV from a config's options (K38) |
+| `flow-S.js` | Flow S's steps and rows of frames (not cut yet) |
+
+Each card's rules are in `.rules.md` beside it. The Send to TV frames draw K38's form, so the view `#servers` also runs
+`data/link-samples.js` and `cards/K38-device-link.jsx`, and the proxy's frames (SS8, SM13) K22's drawer and sheet, so
+it runs the info files K22 needs.

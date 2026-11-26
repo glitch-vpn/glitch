@@ -2,7 +2,7 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-**Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/screens-server-selection.jsx`). The
+**Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/system/servers-homes.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
 120 container, and is `MOBILE_COLUMN` 370 wide (390 less 10 on each side): the F5 select-server-btn,
 56, 361 wide and centred, and — only when the selected server's provider has a subscription — the K4

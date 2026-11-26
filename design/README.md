@@ -99,9 +99,10 @@ project as it was first downloaded:
     toggler and checkbox, and the K8 ping that select-server-btn shows. They mirror the UI-kit page, so a change to one goes into the other.
   - `kit-shell.jsx`: window header, rail, empty state, status bar, advanced table (K1–K5).
   - `kit-controls.jsx`: supported formats and the add-config stepper (K6–K7).
-  - `kit-servers.jsx`: ping and protocol, the status under the mascot, the provider and server lists and
-    the advanced servers table (K8–K12): the rows the server-selection screens are built from; and Share
-    for a server of the user's own (K29).
+  - `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx`: ping and
+    protocol, the status under the mascot, the provider and server lists and the advanced servers table (K8–K12):
+    the rows the server-selection screens are built from; and Share for a server of the user's own (K29), on
+    `system/servers-shared.jsx` and `data/servers-samples.js`.
   - `kit-settings-*.jsx`: the settings page and its tabs, one file per card: `-page` (K13), `-interface`
     (K14), `-connection` (K15), `-routing` with its rules table (K16), `-geo` (K17), `-split-tunneling`
     (K18), `-dns`, a routing group's DNS section (K19), `-about` (K20) and `-phone`, the phone's Routing screen (K21); what
@@ -114,8 +115,9 @@ project as it was first downloaded:
     wizard of `system/diagnostics-wizard.jsx`; `cards/K38-device-link.jsx`, Send to TV and Receive from TV (K38).
   - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
     centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30).
-  - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-server-selection.jsx`, `screens-settings.jsx`,
-    `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of each flow. The
+  - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-settings.jsx`, `screens-notifications.jsx`,
+    and the files already cut under `screens/`: the frames of each flow, the homes with a selected server in
+    `system/servers-homes.jsx`. The
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
     Settings on the phone.
 - **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is
