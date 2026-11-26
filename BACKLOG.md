@@ -6,7 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: all but shell, notifications and tablet done
+- [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view: every area cut and viewed; system.jsx and four large flows left
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0577](backlog/B-0577-inspector-records-on-demand.md) `app-ui` `vpn` `design` `copy` The Routing Inspector records on demand, in the background too, on every platform
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV

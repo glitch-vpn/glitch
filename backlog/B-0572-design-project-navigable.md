@@ -145,3 +145,13 @@ rendered; the views were checked by hand. Next: settings, then shell, notificati
 renders identical before and after; every other view rechecked by hand. Left at the root: `flow-N.js`
 (its TV and tablet rows), `kit-hotspot.jsx` (the notifications area). Next: shell, notifications and
 the tablet.
+
+## The last areas, 2026-11-26
+
+66b8c14c..c3d2119d cut the TV's frame files, the shell (K1–K5), notifications and the hotspot (K30, K37)
+and the tablet (K36), gave `#shell`, `#notify`, `#tablet` and `#cards` their views, and moved the flows
+into `flows/`; 874 of 874 renders identical. No `kit-*.jsx` or `screens-*.jsx` is left. 13aafc99 dropped
+the views' fallback to the full page for an area with no view, which nothing used any more.
+
+Left over the size limit: `system.jsx` (the UI-kit replicas, 1990 lines) and four flows (`flow-N.js`
+75 KB, `flow-T.js` 49 KB, `flow-S.js` 40 KB, `flow-A.js` 35 KB). A last run cuts them.
