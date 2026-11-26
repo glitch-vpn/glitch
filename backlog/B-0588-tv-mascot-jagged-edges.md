@@ -34,3 +34,11 @@ Suspected, not measured: the dilated outside strokes. Ways to try, measured on t
 the pixel ratio and draw with `FilterQuality.medium` (supersampled, a larger image); or draw the outside
 stroke as a vector stroke in the bake instead of a dilate. The TV's own scaling of the stick's 720p
 signal is outside the app.
+
+## Decided, 2026-11-26 (the person)
+
+On the stick and the phone side by side, the mascot without both outside strokes — the visor frame's
+dark stroke (`palette.frameStroke`) and the grey contour round the dog (`palette.mascotRing`,
+`_OutlinedDog`'s ring) — read better: «так лучше». Both go, on every shell, the pages first. The TV's
+focus mark is `VisorFocusRing` round the visor and stays. With no dilated stroke left, `BakedSvg`'s
+`grow` and its dilate go too, if nothing else uses them.
