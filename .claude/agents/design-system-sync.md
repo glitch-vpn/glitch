@@ -35,8 +35,8 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
    the card wins; report it.
 3. **`design/Cross-platform app.dc.html`** — the `kit` list (K-cards): the app-only components,
    indexed by id and label. Each card is drawn in `design/cross-platform/cards/K<n>-*.jsx` (a card too
-   large for one file in parts beside it, `cards/K16-routing-*.jsx`) or a `kit-*.jsx` not cut yet, and each flow's steps and frames are in
-   `design/cross-platform/flow-<id>.js`.
+   large for one file in parts beside it, `cards/K16-routing-*.jsx`), and each flow's steps and frames are in
+   `design/cross-platform/flows/flow-<id>.js`.
 4. **`design/README.md`** — the project overview, which states the one-system rules.
 
 `docs/map/design-index.md` lists where each card, frame, component and flow step is drawn; search it

@@ -3,7 +3,7 @@
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
 **Flow U — Notifications.** Frames in `design/cross-platform/screens/U-desktop-notifications.jsx` and `U-phone-notifications.jsx`; the step rules are
-`design/cross-platform/flow-U.js`. A provider's text has one place — the notification centre: the bell in
+`design/cross-platform/flows/flow-U.js`. A provider's text has one place — the notification centre: the bell in
 the window header and in the phone's header (K1) opens it over the home — the viewport-bounded F12 right
 drawer with × on every shell. A card is the F8 inbox card with the provider's announcement (K30). The app has
 no messages of its own; an announcement gives no OS notification, toast or banner. The providers' switches

@@ -4,7 +4,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 
 **Flow B — the tablet.** Card K36 in `design/cross-platform/cards/K36-tablet.jsx`, its stage and pages in
 `K36-tablet-stage.jsx` and `K36-tablet-pages.jsx`; frames `TB1`–`TB17` in `screens/B-tablet-layout.jsx`, flow N's
-`TB18`, `TB19` in `screens/N-tablet-settings.jsx`; the step rules and frame labels are `design/cross-platform/flow-B.js`. The tablet
+`TB18`, `TB19` in `screens/N-tablet-settings.jsx`; the step rules and frame labels are `design/cross-platform/flows/flow-B.js`. The tablet
 (B-0477, the code B-0478): landscape — from 840 wide and 480 high — takes the TV Home's grid (K32, K33) at a
 finger's density: the phone's tokens, targets 48, no focus rings, a tap instead of focus, a swipe along the
 shelf. Portrait is the phone's shell. Every frame's label says what a finger does on it. The choices and the

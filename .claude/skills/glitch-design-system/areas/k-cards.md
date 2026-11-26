@@ -140,7 +140,7 @@ Frames live in `design/cross-platform/screens/` (`A-*`, `I-*`, `D-*`, `S-*`, `N-
 `T-*`, the tablet's `B-tablet-layout.jsx` and `N-tablet-settings.jsx`), as `XP.screens.<id>`. A missing variant of a
 UI-kit component goes into its card and its replica together.
 
-**Flows** (`XP.flows.<id>` in `design/cross-platform/flow-<id>.js`, read by the page's `renderVals()`):
+**Flows** (`XP.flows.<id>` in `design/cross-platform/flows/flow-<id>.js`, read by the page's `renderVals()`):
 
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
@@ -155,5 +155,5 @@ UI-kit component goes into its card and its replica together.
 The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV72` at 960 × 540,
 and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). The
 frames of the licences and the proxy panel on those two platforms — `TV40`–`TV43`, `TB18`, `TB19` — are drawn in
-flow N's own rows «Android TV» and «Планшет» (`flow-N.js`), not in `flow-T.js` or `flow-B.js`. Both are
+flow N's own rows «Android TV» and «Планшет» (`flows/flow-N.js`), not in `flows/flow-T.js` or `flows/flow-B.js`. Both are
 below, after Flow U.

@@ -1466,7 +1466,7 @@ and run `apply.py`, never the card's file.
 
 ## Flow texts
 
-### `design/cross-platform/flow-A.js` — A Добавление конфига
+### `design/cross-platform/flows/flow-A.js` — A Добавление конфига
 
 - :6 — 0 · Нет серверов
 - :7 — 1 · Пустое поле
@@ -1489,7 +1489,7 @@ and run `apply.py`, never the card's file.
 - :24 — ТВ · Send to TV
 - :25 — ТВ · сбой · Send to TV: сбои
 
-### `design/cross-platform/flow-S.js` — S Выбор сервера
+### `design/cross-platform/flows/flow-S.js` — S Выбор сервера
 
 - :6 — 1 · Главная, не подключено
 - :7 — 2 · Главная, подключено
@@ -1514,7 +1514,7 @@ and run `apply.py`, never the card's file.
 - :28 — 22 · Сервер из избранного
 - :29 — 23 · Send to TV из опций
 
-### `design/cross-platform/flow-N.js` — N Настройки
+### `design/cross-platform/flows/flow-N.js` — N Настройки
 
 - :6 — 1 · General
 - :7 — 2 · Connection
@@ -1591,14 +1591,14 @@ and run `apply.py`, never the card's file.
 - :78 — 73 · Wi-Fi hotspot
 - :79 — 74 · Wi-Fi hotspot недоступна
 
-### `design/cross-platform/flow-U.js` — U Уведомления
+### `design/cross-platform/flows/flow-U.js` — U Уведомления
 
 - :6 — 1 · Объявление провайдера
 - :7 — 2 · Самое длинное объявление
 - :8 — 3 · Пусто
 - :9 — 4 · Настройки
 
-### `design/cross-platform/flow-I.js` — I Сведения о подключении
+### `design/cross-platform/flows/flow-I.js` — I Сведения о подключении
 
 - :6 — 1 · Сведения о подключении
 - :7 — 2 · Логи
@@ -1615,7 +1615,7 @@ and run `apply.py`, never the card's file.
 - :18 — 13 · Routing Inspector · запись в фоне
 - :19 — 14 · Routing Inspector · тулбар по-русски, запись открыта
 
-### `design/cross-platform/flow-D.js` — D Диагностика для поддержки
+### `design/cross-platform/flows/flow-D.js` — D Диагностика для поддержки
 
 - :6 — 0 · Вход
 - :7 — 1 · Провайдер
@@ -1625,7 +1625,7 @@ and run `apply.py`, never the card's file.
 - :11 — 5 · Receive from TV
 - :12 — 6 · Пришло с ТВ
 
-### `design/cross-platform/flow-T.js` — T Android TV
+### `design/cross-platform/flows/flow-T.js` — T Android TV
 
 - :6 — 1 · Оболочка и фокус
 - :7 — 2 · Home
@@ -1633,14 +1633,14 @@ and run `apply.py`, never the card's file.
 - :9 — 4 · Связь с устройством
 - :10 — 5 · Settings, диагностика и Info
 
-### `design/cross-platform/flow-B.js` — B Планшет
+### `design/cross-platform/flows/flow-B.js` — B Планшет
 
 - :6 — 1 · Когда и сетка
 - :7 — 2 · Home касанием
 - :8 — 3 · Settings, Info и контейнеры
 - :9 — 4 · Портрет и малый экран
 
-### `design/cross-platform/flow-H.js` — H Точка доступа Wi-Fi
+### `design/cross-platform/flows/flow-H.js` — H Точка доступа Wi-Fi
 
 - :6 — 1 · Работает, устройства в сети
 - :7 — 2 · Работает, никого

@@ -2,7 +2,7 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-**Flow N — Settings.** Frames in `screens/N-desktop-settings.jsx` and `screens/N-phone-settings.jsx`, on the window and pages of `system/settings-pages.jsx`; the step rules are `design/cross-platform/flow-N.js`.
+**Flow N — Settings.** Frames in `screens/N-desktop-settings.jsx` and `screens/N-phone-settings.jsx`, on the window and pages of `system/settings-pages.jsx`; the step rules are `design/cross-platform/flows/flow-N.js`.
 Both depths, Standard and Advanced, edit one data set: the ordered list of rule groups (My rules — the
 default group, the user's own groups and each provider's group), each with its rules, Split tunneling,
 Geo files and DNS; outside the groups, Catch All and FakeIp. A provider's group applies only on that

@@ -64,8 +64,9 @@ shows a render error (`[data-render-error]`) or «ещё не собран», an
 | `data/` | Sample names, addresses and configs several files share, as plain `.js` |
 | `art/` | The mascot's and the providers' artwork |
 
-The files not cut yet stay at the folder's root under their old names: `base.jsx`, `system.jsx`, `kit-*.jsx`
-(cards), `screens-*.jsx` (frames) and `flow-<id>.js` (steps). They move into the folders above one at a time.
+Two files stay at the folder's root: `base.jsx`, the registry and the card helpers every file runs on, and
+`system.jsx`, the UI-kit's replicas, which the docs, the agents and a comment in the app's code name by that path.
+`system.jsx` is over the size limit; cutting it into `system/` by F card is a change of its own.
 
 ## How files are named
 
@@ -117,7 +118,7 @@ The rules are in Russian, as all the page's annotations; the product copy in the
 | `screens/T-tv-link.jsx` | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72: adding without a keyboard, sending a report or the logs to another device |
 | `screens/T-tv-settings.jsx` | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68: Settings, the diagnostics and Info |
 | `screens/N-tv-settings.jsx` | TV40–TV43, flow N's TV row: Connection in Proxy, the proxy's panel, the licences and a licence's text |
-| `flow-T.js` | Flow T's steps and rows of frames (not cut yet) |
+| `flows/flow-T.js` | Flow T's steps and rows of frames |
 
 The tablet (K36, frames TB1–TB19, the view `#tablet`) draws Home's TV parts at `touch` density.
 
@@ -136,7 +137,7 @@ The tablet (K36, frames TB1–TB19, the view `#tablet`) draws Home's TV parts at
 | `cards/K31-record-share.jsx` | K31, Share logs and connections: the preview of what leaves, Hide app names, Copy and Share |
 | `screens/I-desktop-info.jsx`, `screens/I-phone-info.jsx` | IP1–IP7 and IM1–IM9: the Info page and screen, Logs, the Inspector, the details, Share |
 | `screens/I-desktop-inspector.jsx`, `screens/I-phone-inspector.jsx` | IP8–IP11 and IM10–IM14, the recording |
-| `flow-I.js` | Flow I's steps and rows of frames (not cut yet) |
+| `flows/flow-I.js` | Flow I's steps and rows of frames |
 
 Each card's rules are in `.rules.md` beside it.
 
@@ -154,7 +155,7 @@ Each card's rules are in `.rules.md` beside it.
 | `screens/D-desktop-diagnostics.jsx`, `screens/D-phone-diagnostics.jsx` | DS1–DS5, DP1–DP3 and DM1–DM5, the diagnostics wizard over Settings › About |
 | `screens/D-desktop-receive-from-tv.jsx`, `screens/D-phone-receive-from-tv.jsx` | DS6–DS8, DP4 and DM6–DM11, Receive from TV |
 | `screens/A-desktop-send-to-tv.jsx`, `screens/A-phone-send-to-tv.jsx` | AS21–AS26, AP16 and AM24–AM34, Send to TV and a TV's QR read by the scanner |
-| `flow-D.js`, `flow-A.js` | The flows' steps and rows of frames (not cut yet; flow A is shared with adding a config) |
+| `flows/flow-D.js`, `flows/flow-A.js` | The flows' steps and rows of frames (flow A is shared with adding a config) |
 
 Each card's rules are in `.rules.md` beside it. The Receive frames open K28's report and K31's preview, so the view
 `#link` also runs the info files.
@@ -174,7 +175,7 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 | `system/servers-homes.jsx` | The homes with a selected server that every flow's frames stand on — desktop simple, advanced, the phone — and the phone's sheet height |
 | `screens/S-desktop-servers.jsx`, `screens/S-phone-servers.jsx` | SS1–SS16, SP1–SP13 and SM1–SM23: Home, the provider and server choice, the table, favourites, Share |
 | `screens/S-desktop-send-to-tv.jsx`, `screens/S-phone-send-to-tv.jsx` | SS17, SS18 and SM24–SM26, Send to TV from a config's options (K38) |
-| `flow-S.js` | Flow S's steps and rows of frames (not cut yet) |
+| `flows/flow-S.js` | Flow S's steps and rows of frames |
 
 Each card's rules are in `.rules.md` beside it. The Send to TV frames draw K38's form, so the view `#servers` also runs
 `data/link-samples.js` and `cards/K38-device-link.jsx`, and the proxy's frames (SS8, SM13) K22's drawer and sheet, so
@@ -191,7 +192,7 @@ it runs the info files K22 needs.
 | `screens/A-desktop-add.jsx`, `screens/A-phone-add.jsx` | AS0–AS7, AS13, AS16, AP0–AP3, AP5, AP6, AP11 and AM0–AM7, AM15, AM18: the empty home and the steps |
 | `screens/A-desktop-links-details.jsx`, `screens/A-phone-links-details.jsx` | AS8–AS20, AP7–AP15 and AM10–AM23: a link from outside, a routing link, a subscription's details, its move |
 | `screens/A-phone-scanner.jsx` | AM8, AM9, AM19, AM32, the «Scan QR code» sheet |
-| `flow-A.js` | Flow A's steps and rows of frames (not cut yet; its Send to TV rows are the view `#link`'s) |
+| `flows/flow-A.js` | Flow A's steps and rows of frames (its Send to TV rows are the view `#link`'s) |
 
 Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM28, AM33) are in
 `screens/A-phone-send-to-tv.jsx`, so the view `#add` also runs `data/link-samples.js` and `cards/K38-device-link.jsx`.
@@ -223,7 +224,7 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `cards/K21-phone-routing.jsx` | K21, the phone's Routing screen: the link rows, the CONNECTION page, Advanced with its rule rows, bar and form |
 | `system/settings-pages.jsx` | The settings window and page every frame over Settings stands on — here and in the diagnostics flow — on the desktop and the phone, the frames' samples and the cuts their scrolled pages stand at |
 | `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | NS1–NS15, NP1–NP36 and NM1–NM50 |
-| `flow-N.js` | Flow N's steps and rows of frames (not cut yet; its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
+| `flows/flow-N.js` | Flow N's steps and rows of frames (its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
 
 Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's main file. The General tab ends in K30's
 switches and the ping address falls back to the first of diagnostics' check addresses, so the view `#settings` also

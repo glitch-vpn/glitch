@@ -343,7 +343,7 @@ async function boot() {
     runFile('views/areas.js', await fetchText('views/areas.js'));
     const inOrder = (paths) => page.order.filter((path) => paths.includes(path));
     // The flows come first: the address decides the area, and the area which files run next.
-    const flowsFirst = inOrder(window.DESIGN_VIEW_BASE).filter((path) => path === 'base.jsx' || /^flow-/.test(path));
+    const flowsFirst = inOrder(window.DESIGN_VIEW_BASE).filter((path) => path === 'base.jsx' || path.startsWith('flows/'));
     await runFiles(flowsFirst);
     const model = buildModel(page.labels);
     const route = routeOf(location.hash, model);
