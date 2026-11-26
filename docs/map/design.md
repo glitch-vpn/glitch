@@ -124,8 +124,9 @@ one view per area, a start view listing the areas, and in every view a side menu
   and the flows from `flow-<id>.js`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does;
   what each area holds and which files its view runs is `design/views/areas.js`. How the views work and how the next
   area gets one: `design/cross-platform/README.md`, *Looking at it*.
-- **The full page stays** until every area has its view; an area without one sends its links there, and the page
-  scrolls to the id in its address once it has drawn it.
+- **The full page stays** now that every area, the K-cards included, has its view: the views read its token block,
+  labels and load order, the tools render from it, and the start view links it. An area listed without a view would
+  send its links there, and the page scrolls to the id in its address once it has drawn it.
 - **The menu speaks the design's language**: the kit's replicas (F2 search, F18 item height, list row fills, F1, K14
   swatches and segmented control) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: keeping
   the full page's beige canvas, which stays light in every theme and is none of the tokens.

@@ -17,8 +17,10 @@ what it holds and its cards and frames by id, and opens one area at a time as a 
 - **One page, views by address.** `location.hash` chooses: empty is the start, an area's id (`#tv`) its view, and any
   card's, frame's, step's or section's id (`#K34`, `#TV19`, `#T-3`, `#tv-row-2`) the view that holds it, scrolled to
   it with the focus ring round it. An id that belongs to another area reloads the page into that area's view.
-- **An area without a view** sends the reader to this full page at the same id (`Cross-platform app.dc.html#NS1`),
-  which scrolls to it once it has drawn it. The full page stays until every area has its view.
+- **Every area has a view**, the K-cards' too (`#cards`, all of K1–K38 on one page). An area listed without one would
+  send the reader to this full page at the same id (`Cross-platform app.dc.html#NS1`), which scrolls to it once it
+  has drawn it. The full page stays: the views read its token block, its K-cards' labels and its load order, the
+  render and index tools draw from it, and the start view links it for the whole canvas at once.
 - **In a view**: the side menu lists its cards, its flow's steps and its rows of frames, and marks the one being
   read; the search (`/` or Ctrl+K) takes an id or a few words of a title — `TV19`, `K34`, «Send to TV» — over every
   area, and Enter opens the first result; the theme switch sets all four themes, the scale switch draws frames at 50,
