@@ -97,7 +97,8 @@ project as it was first downloaded:
     the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19 settings group
     (`SettingsGroup`, `SettingsGroupRow`, `SettingsGroupValueRow` and `SettingsGroupFactsRow`), F20 camera view (`CameraView`), F1 link and F3
     toggler and checkbox, and the K8 ping that select-server-btn shows. They mirror the UI-kit page, so a change to one goes into the other.
-  - `kit-shell.jsx`: window header, rail, empty state, status bar, advanced table (K1–K5).
+  - `system/shell-layout.jsx` and `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx`: the boxes and homes
+    every frame stands on, the window header, rail, empty state, status bar and advanced table (K1–K5).
   - `cards/K6-supported-formats.jsx`, `cards/K7-add-stepper.jsx`: supported formats and the add-config stepper (K6–K7),
     on `data/add-samples.js`.
   - `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx`: ping and

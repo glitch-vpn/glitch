@@ -270,7 +270,7 @@ function AreaMenu({ area, current }) {
           ))}
         </React.Fragment>
       ))}
-      <NavGroupTitle>Кадры</NavGroupTitle>
+      {area.rows.length > 0 && <NavGroupTitle>Кадры</NavGroupTitle>}
       {area.rows.map((entry) => {
         const runs = idRuns(entry.row.frames.map((frame) => frame.id));
         return (

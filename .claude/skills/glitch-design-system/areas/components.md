@@ -453,7 +453,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
 
 ### F12 — Drawer
 
-Replica: `RightDrawer({ title, back, footer, actions, touch })`, placed in `DRAWER_BOX` (`design/cross-platform/kit-shell.jsx`). `touch` keeps the
+Replica: `RightDrawer({ title, back, footer, actions, touch })`, placed in `DRAWER_BOX` (`design/cross-platform/system/shell-layout.jsx`). `touch` keeps the
 phone's scope of the tokens instead of the desktop's (a tablet in landscape, K36). Anatomy, constraints and platforms in
 Containers.
 

@@ -223,7 +223,7 @@ Step rules:
     favourites and under its provider (two selected places for one choice, the path not visible).
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,
-`kit-shell.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
+`K1-window-header.jsx` to `K5-advanced-table.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
 
 
 - **K10 choose-provider:** a column: the F2 search «Search by name, protocol or country» — no count: the

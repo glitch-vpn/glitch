@@ -149,7 +149,8 @@ one view per area, a start view listing the areas, and in every view a side menu
   a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written
   by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
-  of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, adding's in `cards/K6-supported-formats.jsx` and `cards/K7-add-stepper.jsx`, the servers' in
+  of kit components), `base.jsx`, the shell's cards in `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx` on
+  `system/shell-layout.jsx`, adding's in `cards/K6-supported-formats.jsx` and `cards/K7-add-stepper.jsx`, the servers' in
   `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx` on
   `system/servers-shared.jsx` and `data/servers-samples.js`, and the settings' in
   `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`, K14–K16 with parts beside them, on

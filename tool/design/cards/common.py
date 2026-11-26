@@ -20,7 +20,8 @@ DESK_ROUND_CARD = 8
 WIN_HEADER = 40
 RAIL = 56
 # The simple window, and what its home slides by under the F12 drawer: the select button's 361 centres in the
-# strip the drawer leaves, as far as the body's 16 padding allows (SIMPLE_SLIDE in kit-shell.jsx).
+# strip the drawer leaves, as far as the body's 16 padding allows (SIMPLE_SLIDE in
+# design/cross-platform/system/shell-layout.jsx).
 SIMPLE_WINDOW = 744
 SELECT_BUTTON = 361
 SIMPLE_SLIDE = min(DRAWER / 2, (SIMPLE_WINDOW - RAIL - SELECT_BUTTON) / 2 - 16)

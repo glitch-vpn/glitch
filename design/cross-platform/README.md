@@ -227,3 +227,19 @@ Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's 
 switches and the ping address falls back to the first of diagnostics' check addresses, so the view `#settings` also
 runs `kit-notifications.jsx` and `data/diagnostics-samples.js`. The TV's Settings frames (TV40–TV43, K35) and the tablet's (TB18, TB19)
 draw the settings cards from the TV's and the tablet's files.
+
+## Home and the shell (K1–K5 and K9, the view `#shell`)
+
+| File | Holds |
+|---|---|
+| `system/shell-layout.jsx` | What every frame stands on: the boxes a drawer, a dialog, a sheet and a toast are placed in, the simple window's width and its slide under a drawer, a scrolled frame's end, the homes with no servers, and `Stage`, the stage a card shows its components on |
+| `cards/K1-window-header.jsx` | K1, the window and the header: the logo and its art, the window controls, the bell, win-header, the iOS status bar, the phone's header and a pushed screen's header |
+| `cards/K2-rail.jsx` | K2, the rail with the hotspot's item, the quick theme toggler, the phone's bottom navigation |
+| `cards/K3-empty-state.jsx` | K3, the empty state, No servers |
+| `cards/K4-status-bar.jsx` | K4, bottom-status-bar: the traffic bar, the status row and its details, the subscriptions' bar, the advanced footer, the connection mode's chip and line |
+| `cards/K5-advanced-table.jsx` | K5, the servers table's measures and columns, its toolbar and head, the connection details |
+
+Each card's rules are in `.rules.md` beside it. These files load right after `system.jsx`, since every other card and
+frame stands on them. K9, the status under the mascot, is `cards/K9-mascot-status.jsx` among the servers' files, so the
+view `#shell` also runs those and what K15's connection mode and K22's proxy line bring with them. The area has no
+flow of its own: every flow's frames show the shell.

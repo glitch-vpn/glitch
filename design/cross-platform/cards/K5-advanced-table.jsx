@@ -1,0 +1,174 @@
+// K5 · Advanced: the servers table's measures and columns, its toolbar, its head with the column handles, and the
+// connection details. Its rules: K5-advanced-table.rules.md.
+
+// ── Advanced: servers-table head and details ──
+// Advanced 1180: rail 56 + gap 8 + servers table 672 + the details column, which takes the rest (444;
+// its content stays 392 at padding 16).
+const SERVERS_TABLE = 672;
+const ADVANCED_COLUMN = 392;
+
+// The table column's right rule is inset, so the column keeps 648 inside its padding 12.
+const TABLE_RULE = 'inset -1px 0 0 0 var(--border)';
+
+// The actions cell every server line keeps at its end (K12): the favourite, a dense icon-btn 24, and 8 after it the
+// ⋮ of the server's options, the F18 anchor 32.
+const TABLE_ACTIONS = 24 + 8 + 32;
+
+// Server 208 leaves room on the right for the rows' gap 24, the actions cell and padding 16 (K12): 648 inside.
+const TABLE_COLUMNS = [
+  { label: 'Server', width: 208 },
+  { label: 'ping', width: 56, align: 'right' },
+  { label: 'Protocol', width: 120 },
+  { label: 'Updated', width: 80, align: 'right' },
+];
+
+// K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes
+// every subscription, pulse pings every server; tooltips «Update all» and «Ping all». The one that runs
+// shows the loader in its place. A table with no servers has no such pair: there is nothing to refresh
+// or ping. F2 allows one icon-btn beside a field; the toolbar's two are an exception to it.
+function ServersToolbar({ placeholder, refreshing = false, pinging = false }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+      <Field type="search" placeholder={placeholder} style={{ flex: '1 1 0', minWidth: 0 }} />
+      <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+      <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
+    </div>
+  );
+}
+
+// The table's column edges are resizable: a handle in the gap before Ping, Protocol and Updated, a
+// 24 hit zone (the gap itself) with a 1 x 12 hairline centred on the head's line. Dragging a handle
+// to the left widens the column on its right and takes the width from Server, which keeps what the
+// others leave; a double click puts the column's default width back. The minimums keep each head
+// label and each line's content whole (K12).
+const TABLE_COLUMN_MINIMUMS = { Server: 80, ping: 48, Protocol: 96, Updated: 76 };
+const HANDLE_COLOR = { rest: 'var(--border)', hover: 'var(--muted-fg)', drag: 'var(--fg)' };
+const TABLE_HEAD_GAP = 24;
+
+function ColumnHandle({ state = 'rest' }) {
+  return (
+    <span
+      style={{
+        position: 'absolute',
+        left: -TABLE_HEAD_GAP,
+        top: 0,
+        width: TABLE_HEAD_GAP,
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'col-resize',
+      }}
+    >
+      <span style={{ width: 1, height: 12, background: HANDLE_COLOR[state] }} />
+    </span>
+  );
+}
+
+// `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }.
+function ServersTableHead({ handle = null }) {
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: 24,
+        boxSizing: 'border-box',
+        padding: `0 ${TABLE_HEAD_GAP + TABLE_ACTIONS + 16}px 0 8px`,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 'var(--spacing-lg)',
+        borderBottom: '1px solid var(--border)',
+        flexShrink: 0,
+      }}
+    >
+      {TABLE_COLUMNS.map((c) => (
+        <span
+          key={c.label}
+          style={{ ...T.overline, position: 'relative', alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: c.align === 'right' ? 'flex-end' : 'flex-start', width: c.width, flexShrink: c.label === 'Server' ? 1 : 0, minWidth: 0, color: 'var(--muted-fg)' }}
+        >
+          {c.label}
+          {c.label !== 'Server' && <ColumnHandle state={handle && handle.column === c.label ? handle.state : 'rest'} />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const CONNECTED_DETAILS = {
+  place: 'Amsterdam 1',
+  duration: '23m 58s',
+  protocol: (
+    <span style={{ color: 'var(--accent-blue-fg)' }}>
+      vless<span style={{ color: 'var(--muted-fg)' }}> xhttp</span>
+    </span>
+  ),
+  downloaded: '4.2 MB',
+  uploaded: '429.1 KB',
+  ipv4: '198.51.100.43',
+  ipv6: '2001:db8:381:76cb::',
+};
+
+// connected (29:10305): a green dot and the server's place, values in fg and the protocol in its K8
+// colour. Disconnected: a grey dot and «Not connected», every value «-» in muted-fg, download and
+// upload icons under the traffic values. There is never a user location (K9).
+function AdvancedDetails({ connected = false }) {
+  const d = connected ? CONNECTED_DETAILS : {};
+  const cell = (label, value, { copy, icon } = {}) => (
+    <div style={{ minWidth: 152, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', alignItems: 'flex-start', color: 'var(--muted-fg)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+        <span style={T.labelS}>{label}</span>
+        {copy && <Icon name="copy" size={12} />}
+      </div>
+      <span style={{ ...T.code, color: connected ? 'var(--fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{connected ? value : '-'}</span>
+      {icon && !connected && <Icon name={icon} size={12} />}
+    </div>
+  );
+  return (
+    <div style={{ width: ADVANCED_COLUMN, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+        <span style={{ width: 8, height: 8, borderRadius: 999, background: connected ? 'var(--accent-green)' : 'var(--divider)', opacity: 0.8, flexShrink: 0 }} />
+        <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{connected ? d.place : 'Not connected'}</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
+        {cell('Duration', d.duration)}
+        {cell('Protocol', d.protocol)}
+        {cell('Downloaded', d.downloaded, { icon: 'download' })}
+        {cell('Uploaded', d.uploaded, { icon: 'upload' })}
+        {cell('ip v4', d.ipv4, { copy: true })}
+        {cell('ip v6', d.ipv6, { copy: true })}
+      </div>
+    </div>
+  );
+}
+
+XP.specs.K5 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="верх servers-table — поиск F2 (UI-kit) с двумя icon-btn и шапка, 648">
+        <Stage width={672} padding={12} platform="desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <ServersToolbar />
+          <ServersTableHead />
+        </Stage>
+      </Specimen>
+      <Specimen caption="advanced-mode-details — без подключения, 392">
+        <Stage padding={16}><AdvancedDetails /></Stage>
+      </Specimen>
+      <Specimen caption="advanced-mode-details — подключено, 392">
+        <Stage padding={16}><AdvancedDetails connected /></Stage>
+      </Specimen>
+    </div>
+    <SpecRules columns={3} rules={rulesFrom('cards/K5-advanced-table.rules.md')} />
+  </Spec>
+);
+
+Object.assign(window, {
+  SERVERS_TABLE,
+  ADVANCED_COLUMN,
+  TABLE_RULE,
+  TABLE_ACTIONS,
+  TABLE_COLUMNS,
+  ServersToolbar,
+  TABLE_COLUMN_MINIMUMS,
+  ServersTableHead,
+  AdvancedDetails,
+});
