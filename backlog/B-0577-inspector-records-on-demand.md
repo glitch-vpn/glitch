@@ -62,3 +62,43 @@ recording's rule.
 ## How to see it
 
 Info › Routing Inspector on any shell, then leave the app and use another for a minute.
+
+## Card
+
+Goal: The Routing Inspector records on demand. The person starts a recording; it runs for 5 minutes,
+in the background too, into a buffer of the last 2000 routes, and what it captured stays to read,
+share or send to another device.
+Out of scope: any notification of the recording (decided: none); a buffer that outlives the app's
+process — the routes reach the app through its isolate, so leaving the app for good (the TV Home's
+Exit, the system ending the activity) ends a recording; any core or plugin change; the simple desktop,
+which has no Info.
+Domains: app-ui — `connection_info`: the recording, the Inspector on the phone, the advanced desktop
+and the TV, and Info's Routing Inspector row; vpn — the rule of `VpnService.setInspector` in
+`docs/map/vpn.md` and the Inspector's rule in `docs/map/app-ui.md`, which follow the recording instead
+of a screen.
+Contract: `InspectorRecording`, a provider kept alive for the session in
+`lib/features/connection_info/application/`. It is the ring `InspectorController` holds today
+(`inspectorCapacity`, raised from 1000 to 2000), moved from the screen's life to the session's, as
+`LogsController`'s ring is remembered by `LogsClearedMark`, plus a clock: idle, recording until
+`endsAt` (5 minutes by the wall clock from the start), stopped. `start()` switches the core's
+inspector on (once `vpnInitializationProvider` is Ok) and keeps the buffer, `stop()` and the clock
+reaching `endsAt` switch it off, `clear()` empties the buffer and leaves a running recording running.
+Neither a disconnect nor the app's hiding stops it. `InspectorController` stays the screen's view over
+it — the query, the tab, the share snapshot; the pause (`paused`, `togglePause`) goes.
+Design: K24 and its rules (`design/cross-platform/cards/K24-inspector-recording.rules.md`); the phone
+IM10–IM14 (`PhoneInspectorScreen`, pushed in Info's body: the recording row first in the toolbar over
+the tabs, Clear and Share as icon buttons in the header), the advanced desktop IP8–IP11 (the Info
+tab's 48 toolbar: status and button after the search), the TV TV76–TV80 and TV36 (status and button
+at the end of the outcome tabs' row, Send in the strip), Info's row with the time left (IM14, TV80).
+The pages win where they disagree with this line.
+Copy: the table above, merged by the copywriter before any run.
+Flows: AF-01/shells; walked on the phone, the stick and Windows: start a recording, use another app for
+a minute, come back; disconnect and reconnect inside the 5 minutes; let it run out.
+Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the tests the areas tool lists
+for the changed files; each shell's goldens looked at; the walk above.
+Runs: 1, the contract — `InspectorRecording`, `InspectorController` over it, the pause removed from
+every shell's toolbar, the capacity at 2000 with the device link's size limit checked against a full
+buffer, the two domain rules rewritten; 2, the phone, with the K24 status and button widgets the
+other shells reuse and Info's row; 3, the advanced desktop, and 4, the TV with its Info row, in
+parallel after 2.
+Base: oss after the copywriter's merge.
