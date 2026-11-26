@@ -1,0 +1,63 @@
+// NM1–NM50 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// a rule's sheet, the connection mode and the proxy, the licences. The page and the pushed screen are
+// system/settings-pages.jsx.
+
+Object.assign(XP.screens, {
+  NM27: () => <MobileSettings sheet={<LanguageSheet />} />,
+  NM34: () => <MobileSettings sheet={<ModeSheet />} />,
+  NM35: () => <MobileSettings dialog={<MimicDialog />} />,
+  NM1: () => <MobileSettings />,
+  NM2: () => <MobileSettings section="Connection" />,
+
+  // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
+  // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.
+  NM44: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet />} />,
+  NM45: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet scrolledTo="flutter" />} />,
+  NM46: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet open="Mihomo" />} />,
+  NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
+  NM3: () => <PhoneRouting />,
+  NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,
+  NM5: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" step="app" apps={SHEET_APPS} />} />,
+  NM6: () => <PhoneRouting scrolled={24} />,
+  NM7: () => <PhoneAdvanced scrolled view="text" />,
+  NM8: () => <PhoneAdvanced rules={MOBILE_RULES_SELECTED} />,
+  NM9: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} />,
+  NM10: () => <PhoneAdvanced sheet={<DnsSheet group={groupById('mine')} />} />,
+  NM41: () => <PhoneAdvanced selected="work" rules={WORK_RULES} sheet={<AppliesToSheet group={groupById('work')} />} />,
+  NM42: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} sheet={<DnsSheet group={groupById('glitch-vpn-rules')} />} />,
+  NM43: () => <PhoneAdvanced sheet={<GeoFilesSheet />} />,
+  NM11: () => <PhoneAdvanced selected="work" rules={WORK_RULES} menu={{}} />,
+  NM12: () => <PhoneAdvanced selected="work" rules={WORK_RULES} dialog={<DeleteGroupDialog />} />,
+  NM13: () => <PhoneAdvanced sheet={<NewGroup container="sheet" />} />,
+  NM15: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} profile={{ pending: true, omitted: 3 }} />,
+  NM16: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} profile={{ omitted: 3 }} />,
+  NM14: () => <PhoneAdvanced scrolled={PREVIEW_CUT} view="text" sheet={<ServerPreviewContainer container="sheet" />} />,
+  NM23: () => <PhoneAdvanced />,
+  NM24: () => <PhoneAdvanced sheet={<RuleSheet />} />,
+  NM25: () => <PhoneAdvanced sheet={<RuleSheet type="geosite" value="category-ru" outcome="direct" />} />,
+  NM26: () => <PhoneAdvanced sheet={<RuleSheet edit type="domain" value="youtube.com" outcome="proxy" />} />,
+  NM29: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} />,
+  NM30: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RuleSheet type="domain" value="twitch.tv" outcome="route" target={ROUTE_TARGETS.server} />} />,
+  NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
+  NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
+  NM36: () => <MobileSettings section="Connection" advanced sheet={<EngineSheet />} />,
+  NM40: () => <MobileSettings section="Connection" advanced killSwitch sheet={<BalancerStrategySheet engine="mihomo" />} />,
+  NM37: () => <MobileSettings {...FINGERPRINT_CUT} advanced killSwitch sheet={<ProbeAddressSheet />} />,
+  NM38: () => <MobileSettings {...FINGERPRINT_CUT} advanced killSwitch probe={PROBE_SAMPLES.own} sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.own} />} />,
+  NM39: () => <MobileSettings {...FINGERPRINT_CUT} advanced killSwitch sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />} />,
+  NM28: () => <MobileSettings {...FINGERPRINT_CUT} advanced sheet={<FingerprintSheet value="chrome" />} />,
+  NM17: () => <MobileSettings {...UPDATES_CUT} advanced sheet={<UpdatesSheet />} />,
+  NM18: () => <MobileSettings {...UPDATES_CUT} advanced updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,
+  NM19: () => <MobileSettings {...UPDATES_CUT} advanced updates="server" sheet={<UpdatesSheet route="server" />} />,
+  NM20: () => <MobileSettings {...UPDATES_CUT} advanced updates="server" sheet={<UpdatesSheet route="server" picker />} />,
+  NM21: () => <MobileSettings {...UPDATES_CUT} advanced updates="server" toast={<Toast tone="warning" title={UPDATES_RESET.provider} width={MOBILE_TOAST_WIDTH} />} />,
+  NM22: () => <MobileSettings {...UPDATES_CUT} advanced toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
+
+  // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
+  // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
+  // drawer on the desktop, the F6 sheet on the phone.
+  NM47: () => <MobileSettings section="Connection" mode="proxy" />,
+  NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple copied="password" />} />,
+  NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple />} dialog={<AuthOffDialog />} />,
+  NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
+});

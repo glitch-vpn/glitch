@@ -1,7 +1,5 @@
-// Cross-platform app — K18, split tunneling: the rule type, an app's row, and the body of the drawer
-// and the sheet.
-
-// ── K18: split tunneling ──
+// K18 · Split tunneling: the rule type, an app's row, on Windows the running processes and a typed name, the
+// picker's body in the drawer and the sheet. Its rules: K18-split-tunneling.rules.md.
 
 // «Rule type»: which list the picked apps join, direct or proxy (never reject — VpnService cannot).
 function RuleTypeRow({ selected = 'direct' }) {
@@ -123,33 +121,6 @@ function HideSystemAppsLine({ search, hideSystem = true }) {
   );
 }
 
-const WINDOWS_APPS = [
-  { name: 'Google Chrome', id: 'chrome.exe', checked: true },
-  { name: 'Telegram', id: 'telegram.exe' },
-  { name: 'Steam', id: 'steam.exe' },
-  { name: 'Discord', id: 'discord.exe' },
-];
-
-// What runs on Windows now, each executable once, by name: the name Windows gives the exe (its file
-// description), or with none the exe's own; the path whole. A portable tool has no installed entry.
-const WINDOWS_RUNNING = [
-  { name: 'curl.exe', path: 'D:\\Tools\\curl\\bin\\curl.exe' },
-  { name: 'Discord', path: 'C:\\Users\\Alex\\AppData\\Local\\Discord\\app-1.0.9187\\Discord.exe' },
-  { name: 'Google Chrome', path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', checked: true },
-  { name: 'syncthing.exe', path: 'D:\\PortableApps\\Syncthing\\syncthing.exe' },
-  { name: 'Telegram', path: 'C:\\Users\\Alex\\AppData\\Roaming\\Telegram Desktop\\Telegram.exe' },
-];
-
-// A name the group holds that no installed app has: typed, or picked by Browse….
-const HELD_PROCESS = { name: 'curl.exe', checked: true };
-
-const ANDROID_APPS = [
-  { name: 'Google Chrome', id: 'com.android.chrome', checked: true },
-  { name: 'Telegram', id: 'org.telegram.messenger' },
-  { name: 'Weather Tracker', id: 'com.weather.tracker' },
-  { name: 'YouTube', id: 'com.google.android.youtube' },
-];
-
 // The picker's body, shared by the F12 drawer (Windows: «Choose processes») and the F6 sheet (Android:
 // «Choose apps»): the rule type, the list's label, the search («Search»), the rows; gap 12, rows gap 8.
 // `ruleType` null: the App step of Standard's «Add rule» — the search and the rows alone; the wizard's
@@ -265,45 +236,7 @@ XP.specs.K18 = () => (
         </Stage>
       </Specimen>
     </div>
-    <SpecRules
-      columns={3}
-      rules={[
-        {
-          t: 'Состав',
-          items: [
-            'Заголовок контейнера — «Split tunneling». Тип правила — direct / proxy (сегменты K16, direct — accent-blue); reject не предлагается: VpnService его не выражает.',
-            'Подпись списка: «Choose processes» на Windows, «Choose apps» на Android. Поиск — F2 search «Search».',
-            '«Hide system apps» (Android) — чекбокс F3 отдельной строкой под поиском на высоте контрола; по умолчанию включён, не запоминается: включён — список приложений, которые человек может запустить, выключен — все пакеты.',
-            'Desktop — дровер F12 в DRAWER_BOX, тело 504; футер — ссылка F1 «Browse…» по центру (выбрать exe с диска). Телефон — шторка F6, без футера. В шаге App мастера «Add rule» (Standard) — только поиск и строки: список выбирает действие мастера; на Windows там же «Installed | Running» и строка «Use …», а «Browse…» стоит первой строкой футера мастера, через 12 над его сегментами.',
-          ],
-        },
-        {
-          t: 'Строка приложения',
-          items: [
-            'Строка списка: 56 на телефоне через 8, 48 в дровере без зазора; padding 0 12, радиус 8; ни заливки, ни кольца в покое — hover surface2, pressed surface3. Иконка приложения 32 (AppIcon: своя иконка по кругу, без неё — заглушка с grid_view), имя row-title, exe или пакет code-s muted-fg, чекбокс F3 в слоте 32.',
-            'Сайт или приложение живёт в одном списке. Приложение из противоположного списка — строка растёт на одну строку body-s warning-fg «Moves from Through VPN» (или «Moves from Bypass VPN»); отметить его — перенести. В шаге Site то же предупреждение стоит в строке сообщения поля F2.',
-          ],
-        },
-        {
-          t: 'Логика конфликта',
-          items: [
-            'Предупреждение бывает только для противоположного списка: при direct приложение, уже идущее direct, просто отмечено. Поэтому пример — список с типом proxy.',
-            'Figma рисует в конфликтной строке галочку цвета fg — в F3 такого состояния нет; здесь чекбокс снят, пока пользователь его не отметит.',
-          ],
-        },
-        {
-          t: 'Windows: не только установленные',
-          items: [
-            'Процесс выбирается тремя путями: из списка, набранным именем или файлом. На строке поиска — сегменты K14 «Installed | Running» (черновик), поднятые до 32 строки, как «Table | Text» у правил; поиск — остаток ширины, не уже 200. Installed — установленные приложения (имя и exe). Running — что запущено сейчас: каждый исполняемый файл один раз, по имени; процесс, чей путь Windows приложению не отдаёт, не показан; список читается заново, когда открывают вкладку.',
-            'Строка запущенного процесса — та же строка приложения: иконка exe, если Windows её даёт, иначе заглушка AppIcon; имя — описание файла, которое даёт Windows, без него — имя exe; второй строкой полный путь code-s muted-fg в одну строку, длинный режется с начала «…», так что exe и его папка видны, весь путь — в подсказке. Правило берёт имя exe (process:curl.exe), не путь.',
-            'Набранное имя: поиск предлагает набранное как процесс, когда в открытом списке нет для него строки — без совпадений любое имя файла («curl» предлагается как curl.exe), рядом с совпадениями только имя на .exe, которого нет ни у одной строки. Строка «Use curl.exe» (черновик) — последняя в списке: строка списка в одну строку (40 на desktop), add 16 в колонке иконки 32, подпись row-title, без чекбокса; hover surface2, pressed surface3. Нажатие очищает поиск, и имя встаёт первым, отмеченным.',
-            '«Browse…» открывает системный диалог открытия файла с фильтром по программам (.exe); имя выбранного exe встаёт в список так же — первым, отмеченным. Путь не хранится. Сам диалог — системный, его не рисуем.',
-            'Имя, которое группа держит, а в открытом списке строки для него нет, стоит первым, отмеченным, на обеих вкладках: заглушка и одно имя, строка в одну строку. Снять отметку — убрать правило.',
-            'Телефон — без изменений: Android отдаёт только установленные приложения, имя пакета не набирается и из файла не выбирается — ни сегментов, ни «Use …», ни «Browse…».',
-          ],
-        },
-      ]}
-    />
+    <SpecRules columns={3} rules={rulesFrom('cards/K18-split-tunneling.rules.md')} />
   </Spec>
 );
 
@@ -314,10 +247,6 @@ Object.assign(window, {
   PROCESS_SOURCES,
   ProcessSearchLine,
   HideSystemAppsLine,
-  WINDOWS_APPS,
-  WINDOWS_RUNNING,
-  HELD_PROCESS,
-  ANDROID_APPS,
   SplitTunnelingBody,
   SplitTunnelingFooter,
 });

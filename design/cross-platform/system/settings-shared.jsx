@@ -1,6 +1,7 @@
-// Cross-platform app — what the settings cards (K13–K21) share: the text styles of a setting row, the
-// lead icon and the chevron, the columns and stages the cards are drawn in, and the routing rule helpers
-// the desktop tabs and the phone's screens both read. Each card's own pieces are in its kit-settings-*.jsx.
+// K13–K21 · What the settings cards share: the text styles of a setting row, the lead icon and the chevron, a list
+// of field rows, the columns and stages the cards are drawn in, the routing rule helpers the desktop tabs and the
+// phone's screens both read, and the small pieces of their lists and panels — a section, a chip, a choice row
+// and list, a country's mark. Each card's own pieces are in its file under cards/.
 
 // ── Shared text ──
 
@@ -205,8 +206,136 @@ const SELECTION_ACTIONS = [
 // unmetered and downloads in the background on any network. The label is a draft.
 const BACKGROUND_WIFI_ONLY = { icon: 'mobiledata_arrows', label: 'Background downloads on Wi-Fi only' };
 
+// ── Small pieces of the settings' lists and panels ──
+
+// A section of a settings page: the overline title (and an optional control on its line), 12, then the
+// rows `gap` apart (8; a desktop list passes LIST_GAP, 0). Sections stand 24 apart; nothing inside them
+// is a further card.
+function Section({ title, trailing, gap = 8, children, style }) {
+  return (
+    <section data-section={title} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, ...style }}>
+      <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <SectionOverline style={{ flex: 1, minWidth: 0 }}>{title}</SectionOverline>
+        {trailing}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap, minWidth: 0 }}>{children}</div>
+    </section>
+  );
+}
+
+// A page of sections, 24 apart.
+function Sections({ children, style }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0, ...style }}>{children}</div>;
+}
+
+// A chip: the compact control's height — 32 on the phone, 24 on the desktop (--control-compact) — padding
+// 0 12 (desktop 0 8), radius 8, the border ring, the label in label-s (the F1 compact secondary's look).
+// `count` follows in code-s. Selected is the picked green; `tone` colours the label (the action bar's
+// outbounds, Delete).
+function Chip({ label, count, selected = false, tone }) {
+  const color = selected ? PICKED.text : tone || 'var(--fg)';
+  return (
+    <span
+      role="button"
+      data-ctl="chip"
+      aria-pressed={selected || undefined}
+      style={{
+        height: 'var(--control-compact)',
+        boxSizing: 'border-box',
+        padding: '0 var(--control-pad-compact)',
+        borderRadius: 8,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        flexShrink: 0,
+        background: selected ? PICKED.fill : 'transparent',
+        boxShadow: ring(selected ? PICKED.ring : 'var(--border)'),
+        color,
+      }}
+    >
+      <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{label}</span>
+      {count != null && <span style={{ ...T.codeS, color: selected ? PICKED.text : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>}
+    </span>
+  );
+}
+
+// One choice of a set, as a row: 48 on the phone and 40 on the desktop (LIST_ROW), padding 0 12, radius
+// 12, no ring — a list row has a hover fill only; the F3 radio first, then an optional 24 lead (an icon, a
+// flag), the label in the row-title role. The radio is what says the row is a choice to tap, since the row
+// has no ring. The radio alone says which is picked: the selected row keeps the row's look, with no
+// green fill, ring or label, so a choice does not shout louder than the setting it belongs to. A choice
+// that cannot be taken is 0.4 and says why in body-s muted at its end.
+// `description`: a second line under the label, body-s muted-fg, which makes the row LIST_ROW_TALL and
+// wraps rather than cut. `mark` 'checkbox' leads with the F3 checkbox instead: one of several choices that
+// are ticked together (where a group applies). `grouped`: a row of an F19 block — square, the block draws the
+// fill and the lines.
+function ChoiceRow({ label, description, lead, selected = false, disabled = false, hint, mark = 'radio', grouped = false }) {
+  const text = <span style={{ ...SET_LABEL, color: 'var(--fg)', opacity: disabled ? 0.4 : 1, flex: 1, ...ONE_LINE }}>{label}</span>;
+  const Mark = mark === 'checkbox' ? Checkbox : Radio;
+  return (
+    <div
+      role={mark}
+      aria-checked={selected}
+      aria-disabled={disabled || undefined}
+      style={{
+        minHeight: description ? LIST_ROW_TALL : LIST_ROW,
+        boxSizing: 'border-box',
+        padding: description ? '8px 12px' : '0 12px',
+        borderRadius: grouped ? 0 : 12,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        minWidth: 0,
+        flexShrink: 0,
+        background: 'transparent',
+      }}
+    >
+      <Mark on={selected} state={disabled ? 'disabled' : 'calm'} />
+      {lead &&<span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>{lead}</span>}
+      {description ? (
+        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {text}
+          <span style={{ ...SET_DESCRIPTION, opacity: disabled ? 0.4 : 1 }}>{description}</span>
+        </span>
+      ) : text}
+      {hint && <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>{hint}</span>}
+    </div>
+  );
+}
+
+// options: [{ id, label, description, lead, disabled, hint }]. Rows 8 apart on the phone, 0 on the desktop;
+// `grouped` puts them in one F19 block, divided by its lines.
+function ChoiceList({ options, selected, grouped = false }) {
+  if (grouped) {
+    return (
+      <SettingsGroup>
+        {options.map((o) => (
+          <ChoiceRow key={o.id} grouped label={o.label} description={o.description} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+        ))}
+      </SettingsGroup>
+    );
+  }
+  return (
+    <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+      {options.map((o) => (
+        <ChoiceRow key={o.id} label={o.label} description={o.description} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+      ))}
+    </div>
+  );
+}
+
+// A country's mark, 24 × 16: its flag, or with no flag in assets/images/flags its ISO code in micro on a
+// surface3 plate of the same size.
+function CountryMark({ flag, code }) {
+  if (flag) return <Flag code={flag} width={24} />;
+  return (
+    <span style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <span style={{ ...T.micro, color: 'var(--fg)' }}>{code}</span>
+    </span>
+  );
+}
+
 Object.assign(window, {
-  BACKGROUND_WIFI_ONLY,
   SET_LABEL,
   SET_DESCRIPTION,
   SET_WARNING,
@@ -243,4 +372,11 @@ Object.assign(window, {
   RuleValue,
   RULE_FILTERS,
   SELECTION_ACTIONS,
+  BACKGROUND_WIFI_ONLY,
+  Section,
+  Sections,
+  Chip,
+  ChoiceRow,
+  ChoiceList,
+  CountryMark,
 });

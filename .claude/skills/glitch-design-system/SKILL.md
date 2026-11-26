@@ -264,7 +264,7 @@ the desktop scope, so a replica sized by a token takes the right value wherever 
 | `--rail`, `--rail-item` | — | 56, 40 | rail and its item |
 
 **Rows and list items** are read off `--control`, so one replica is right on both platforms
-(`LIST_ROW`, `LIST_ROW_TALL`, `LIST_GAP` in `design/cross-platform/kit-settings-shared.jsx`):
+(`LIST_ROW`, `LIST_ROW_TALL`, `LIST_GAP` in `design/cross-platform/system/settings-shared.jsx`):
 
 | element | phone | desktop |
 |---|---|---|

@@ -104,10 +104,11 @@ project as it was first downloaded:
     protocol, the status under the mascot, the provider and server lists and the advanced servers table (K8–K12):
     the rows the server-selection screens are built from; and Share for a server of the user's own (K29), on
     `system/servers-shared.jsx` and `data/servers-samples.js`.
-  - `kit-settings-*.jsx`: the settings page and its tabs, one file per card: `-page` (K13), `-interface`
-    (K14), `-connection` (K15), `-routing` with its rules table (K16), `-geo` (K17), `-split-tunneling`
-    (K18), `-dns`, a routing group's DNS section (K19), `-about` (K20) and `-phone`, the phone's Routing screen (K21); what
-    several of them share is in `kit-settings-shared.jsx`, loaded first.
+  - `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`: the settings page and its tabs — the page (K13),
+    interface (K14), connection (K15), routing with its rules table (K16), geo files (K17), split tunneling (K18), a
+    routing group's DNS section (K19), About (K20) and the phone's Routing screen (K21), the larger in parts beside
+    their card (`K16-routing-*.jsx`); what several of them share is in `system/settings-shared.jsx` and
+    `data/settings-samples.js`, loaded first.
   - `cards/K22-connection-info.jsx` to `cards/K31-record-share.jsx`: connection info — the connection strip and the
     phone's connection card, the logs, the Routing Inspector and its recording, a record's details and Share (K22–K25,
     K31), on `system/info-shared.jsx` and `data/info-samples.js`.
@@ -116,9 +117,9 @@ project as it was first downloaded:
     wizard of `system/diagnostics-wizard.jsx`; `cards/K38-device-link.jsx`, Send to TV and Receive from TV (K38).
   - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
     centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30).
-  - `screens-settings.jsx`, `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of
-    each flow, the homes with a selected server in `system/servers-homes.jsx`, what flow A's frames share in
-    `system/add-shared.jsx`. The
+  - `screens-notifications.jsx`, and the files already cut under `screens/`: the frames of each flow, the homes with
+    a selected server in `system/servers-homes.jsx`, what flow A's frames share in `system/add-shared.jsx`, the
+    settings' window and pages in `system/settings-pages.jsx`. The
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
     Settings on the phone.
 - **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is

@@ -80,7 +80,7 @@ Step rules:
    the report?» with «Cancel» and «Discard» (danger), DS5; after Save or Share × closes at once.
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K26-diagnostics-provider.jsx` to `K28-diagnostics-result.jsx`,
-`design/cross-platform/kit-settings-about.jsx` and `design/cross-platform/cards/K10-provider-choice.jsx`):
+`design/cross-platform/cards/K20-about.jsx` and `design/cross-platform/cards/K10-provider-choice.jsx`):
 
 - **K20 Support:** the entry to diagnostics for a provider's support (K26–K28): the «Support» row with
   the F1 secondary «Collect diagnostics». Diagnostics itself starts nothing: a run begins only with

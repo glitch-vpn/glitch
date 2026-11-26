@@ -1,8 +1,6 @@
-// Cross-platform app — K13, the settings page: the desktop tab strip, the setting rows and the stand-alone
-// setting card of the desktop tabs, and the section overline of the phone's page. The frames in
-// screens-settings.jsx compose these; nothing here knows its window.
-
-// ── K13: the settings page ──
+// K13 · The settings page: the desktop tab strip, the setting rows and the stand-alone setting card of the
+// desktop tabs, and the section overline of the phone's page. The frames (screens/N-*-settings.jsx) compose
+// these; nothing here knows its window. Its rules: K13-settings-page.rules.md.
 
 const SETTINGS_TABS = [
   { id: 'general', icon: 'settings', label: 'General' },
@@ -142,35 +140,7 @@ XP.specs.K13 = () => (
         </Stage>
       </Specimen>
     </div>
-    <SpecRules
-      columns={3}
-      rules={[
-        {
-          t: 'Вкладки',
-          items: [
-            'Вкладки — сегменты K14 (Segmented tabs): один ряд в кольце surface3 1px, радиус 8, вкладка 32 (--tab), padding 0 12, иконка 16 и подпись label 14/20 через 8 (Tektur остаётся у вкладок); ряд по ширине подписей, слева от отступа 24. Подпись не режется никогда: когда подписи не помещаются целиком в тело (simple с открытой панелью), вкладки показывают одни иконки (32×32, --tab), подпись — tooltip и aria-label; как только места хватает, возвращаются иконка и подпись.',
-            'Выбранная — зелёная плашка K14: заливка accent-bg-green, иконка и подпись accent-green; остальные strong-muted, под курсором заливка surface2. Тот же компонент на странице Info (Logs, Routing Inspector).',
-            'Полоса вкладок 40: ряд по центру, padding 4 24 — боковой отступ страницы; линии под полосой нет — ряд сам один признак. На страницах настроек (clear) сверху от шапки окна отступ 12 (--spacing-sm, свой отступ страницы; у полосы страницы Info его нет). На simple вкладки Connection нет.',
-          ],
-        },
-        {
-          t: 'Строки desktop',
-          items: [
-            'Страницы General, Connection, Routing и About — одна колонка 640 у левого края, в simple и в advanced, отступ страницы 24. Каждая секция — один блок группы F19 (`SettingsGroup`, заливка surface без кольца, радиус 8): строки 40, 48 со второй строкой (density desktop, padding 4 12), между ними линия border с отступом 12. Контрол стоит у правого отступа строки — 12 от края блока: тоглер, сегменты, плитки тем, выпадающий список; высокий контрол (масштаб) растит свою строку.',
-            'Значение выбора (Mode, Language, стратегия балансировщика) — второй строкой под подписью, › у правого отступа, как на телефоне. Текст настроек не обрезается: подпись, значение и описание переносятся и растят строку. Заголовок секции (Announcements) — overline над блоком, до блока 12, блоки через 24.',
-            'Строка с полем (FieldRow; серверы и записи DNS в группе маршрутизации): подпись в колонке 240 по центру первой строки поля 32, поле — на остаток колонки, padding 8 0, без зазора между строками. Одна настройка — строка, не карточка (F19).',
-          ],
-        },
-        {
-          t: 'Телефон',
-          items: [
-            'Настройки одной секции — один блок, группа настроек F19 (UI-kit): заливка surface без кольца, радиус 12; подписи строк — Fira Sans 500 14/20; строки от 48, со второй строкой от 56, padding 8 12, между ними линия border с отступом 12 слева. Подпись, выбранное значение и описание переносятся и не обрезаются; значение — второй строкой под подписью, не справа, и подпись держит ширину строки (F19, «Перенос»). Крупный контрол (темы, масштаб, Mimic) — высокая строка того же блока, не своя карточка.',
-            'Шеврон 12 muted-fg у правого отступа строки: › — переход на свой экран, ⌄ — раскрывается на месте, ⌃ — раскрыто, свернуть; шеврона влево нет.',
-            'Заголовок секции (INTERFACE, CONNECTION, PROVIDERS RULES) — overline в muted-fg, до блока 12, блоки через 24. Отдельная карточка (SettingCard: заливка surface без кольца, радиус 12 на телефоне и 8 на десктопе, padding 12, шапка 32) — только у вещи со своим содержимым и состоянием: карточка подключения K22.',
-          ],
-        },
-      ]}
-    />
+    <SpecRules columns={3} rules={rulesFrom('cards/K13-settings-page.rules.md')} />
   </Spec>
 );
 

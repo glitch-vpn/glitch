@@ -1,0 +1,313 @@
+// NS1–NS15, NP1–NP36 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
+// licences. The window and page are system/settings-pages.jsx.
+
+Object.assign(XP.screens, {
+  NS8: () => (
+    <SettingsWindow tab="general" drawer={<LanguageDrawer />}>
+      <SettingsPage><GeneralTab /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NP18: () => (
+    <SettingsWindow advanced tab="general" drawer={<LanguageDrawer />}>
+      <SettingsPage><GeneralTab advanced /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NS9: () => (
+    <SettingsWindow tab="general" drawer={<ModeDrawer />}>
+      <SettingsPage><GeneralTab /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NP24: () => (
+    <SettingsWindow advanced tab="general" drawer={<ModeDrawer selected="advanced" />}>
+      <SettingsPage><GeneralTab advanced /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NP30: () => (
+    <SettingsWindow advanced tab="general" drawer={<BalancerStrategyDrawer engine="xray" />}>
+      <SettingsPage><GeneralTab advanced /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NS1: () => (
+    <SettingsWindow tab="general">
+      <SettingsPage>
+        <GeneralTab />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS2: () => (
+    <SettingsWindow tab="routing">
+      <SettingsPage>
+        <StandardRouting />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS3: () => (
+    <SettingsWindow tab="routing" drawer={<AddRuleWizard />}>
+      <SettingsPage>
+        <StandardRouting />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS4: () => (
+    <SettingsWindow tab="routing" drawer={<AddRuleWizard step="country" picked="Russia" />}>
+      <SettingsPage>
+        <StandardRouting />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS5: () => (
+    <SettingsWindow tab="routing" drawer={<AddRuleWizard step="site" value="sberbank.ru" state="filled" />}>
+      <SettingsPage>
+        <StandardRouting />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS6: () => (
+    <SettingsWindow tab="routing">
+      <SettingsPage scrolled={0}>
+        <StandardRouting />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS7: () => (
+    <SettingsWindow tab="about">
+      <AboutPage />
+    </SettingsWindow>
+  ),
+  NP1: () => (
+    <SettingsWindow advanced tab="general">
+      <SettingsPage>
+        <GeneralTab advanced />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP2: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP15: () => (
+    <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="proxy" />}>
+      <SettingsPage>
+        <ConnectionTab advanced updates="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP16: () => (
+    <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="server" />}>
+      <SettingsPage>
+        <ConnectionTab advanced updates="server" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP17: () => (
+    <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="server" picker />}>
+      <SettingsPage>
+        <ConnectionTab advanced updates="server" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP19: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced fingerprint={{ value: 'chrome', state: 'open' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP27: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer />}>
+      <SettingsPage>
+        <ConnectionTab advanced />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP28: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.own} />}>
+      <SettingsPage>
+        <ConnectionTab advanced probe={PROBE_SAMPLES.own} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP29: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.unreadable} error />}>
+      <SettingsPage>
+        <ConnectionTab advanced />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP3: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} />
+    </SettingsWindow>
+  ),
+  NP8: () => (
+    <SettingsWindow advanced tab="routing" drawer={<GeoFilesDrawer />}>
+      <AdvancedRoutingTab rows={NP3_RULES} picked={3} />
+    </SettingsWindow>
+  ),
+  NP33: () => (
+    <SettingsWindow advanced tab="routing" drawer={<AppliesToDrawer group={groupById('work')} />}>
+      <AdvancedRoutingTab selected="work" rows={WORK_RULES} />
+    </SettingsWindow>
+  ),
+  NP34: () => (
+    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('glitch-vpn-rules')} />}>
+      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} />
+    </SettingsWindow>
+  ),
+  NP4: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab view="text" />
+    </SettingsWindow>
+  ),
+  NP5: () => (
+    <SettingsWindow advanced tab="routing" drawer={<SplitTunnelingDrawer />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP25: () => (
+    <SettingsWindow advanced tab="routing" drawer={<SplitTunnelingDrawer apps={[]} search="curl.exe" offer="curl.exe" />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP26: () => (
+    <SettingsWindow advanced tab="routing" drawer={<SplitTunnelingDrawer source="running" apps={DRAWER_RUNNING} />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP6: () => (
+    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('mine')} />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP9: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab selected="work" rows={WORK_RULES} menu={{ Delete: 'hover' }} />
+    </SettingsWindow>
+  ),
+  NP10: () => (
+    <SettingsWindow advanced tab="routing" dialog={<DeleteGroupDialog desktop />}>
+      <AdvancedRoutingTab selected="work" rows={WORK_RULES} />
+    </SettingsWindow>
+  ),
+  NP11: () => (
+    <SettingsWindow advanced tab="routing" drawer={<NewGroup name="Glitch routes" nameState="filled" source="copy" from="glitch-vpn-rules" />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP12: () => (
+    <SettingsWindow advanced tab="routing" drawer={<ServerPreviewContainer />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP13: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} profile={{ pending: true, omitted: 3 }} />
+    </SettingsWindow>
+  ),
+  NP14: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} profile={{ omitted: 3 }} />
+    </SettingsWindow>
+  ),
+  NP20: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP21: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer picked="Glitch VPN" />}>
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP22: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer provider="Glitch VPN" picked="Amsterdam 1 Amsterdam 2" />}>
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP23: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer tab="chain" />}>
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP31: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RuleDrawer />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP32: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RuleDrawer edit type="domain" value="youtube.com" outcome="proxy" />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP7: () => (
+    <SettingsWindow advanced tab="about">
+      <AboutPage />
+    </SettingsWindow>
+  ),
+
+  // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
+  // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.
+  NS10: () => (
+    <SettingsWindow tab="about" drawer={<LicencesDrawer />}>
+      <AboutPage />
+    </SettingsWindow>
+  ),
+  NS11: () => (
+    <SettingsWindow tab="about" drawer={<LicencesDrawer open="Mihomo" />}>
+      <AboutPage />
+    </SettingsWindow>
+  ),
+
+  // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
+  // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
+  // drawer on the desktop, the F6 sheet on the phone.
+  NS12: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab mode="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS13: () => (
+    <SettingsWindow tab="connection" drawer={<ProxyDrawer platform="windows" simple copied="login" />}>
+      <SettingsPage>
+        <ConnectionTab mode="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP35: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProxyDrawer platform="windows" listen="wifi" />}>
+      <SettingsPage>
+        <ConnectionTab advanced mode="system" proxy={{ listen: 'wifi' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+
+  // The Wi-Fi hotspot's switch (K15, K37, B-0486, Windows): the mode block's last row. On — the rail gains the
+  // hotspot's screen; where Windows offers no hotspot the toggler is locked off with the reason.
+  NS14: () => (
+    <SettingsWindow tab="connection" hotspot>
+      <SettingsPage>
+        <ConnectionTab hotspot={{ on: true, state: 'hover' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS15: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab hotspot={{ unavailable: 'noAdapter' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP36: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced hotspot={{ unavailable: 'policy' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+});

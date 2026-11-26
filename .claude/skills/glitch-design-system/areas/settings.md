@@ -2,7 +2,7 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-**Flow N — Settings.** Frames in `screens-settings.jsx`; the step rules are `design/cross-platform/flow-N.js`.
+**Flow N — Settings.** Frames in `screens/N-desktop-settings.jsx` and `screens/N-phone-settings.jsx`, on the window and pages of `system/settings-pages.jsx`; the step rules are `design/cross-platform/flow-N.js`.
 Both depths, Standard and Advanced, edit one data set: the ordered list of rule groups (My rules — the
 default group, the user's own groups and each provider's group), each with its rules, Split tunneling,
 Geo files and DNS; outside the groups, Catch All and FakeIp. A provider's group applies only on that
@@ -30,7 +30,7 @@ for the copywriter.
 | Android TV (960 × 540; K32, K35, screens under Settings) | TV42 Settings › Connection, Proxy and the TLS fingerprint block (TV66 its choice screen), TV43 the Proxy screen, TV40 Open-source licences, TV41 a licence's text |
 | tablet (1280 × 800; K36, the drawer touch in place of the sheet) | TB19 Settings › Connection, Proxy panel, TB18 About, Open-source licences |
 
-K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
+K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
 
 - **K13 desktop settings page:** a tab strip of 40: K14's segmented control as tabs (`Segmented tabs`) — one row
   in a 1px `surface3` ring, radius 8, each tab 32 (`--tab`), padding 0 12, the icon 16 and the label in label
@@ -324,7 +324,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   too). The icon is the installed app's own artwork, clipped to a circle, the same in every theme. Until
   it arrives, and for an app that has none or is not installed, the fallback: a `surface3` disc with a
   `border` ring and the App kind's `grid_view` in `muted-fg` — 16 in the 32, 12 in the 24, no glyph in the
-  16 (`AppIcon({ name, size })` in `kit-settings-shared.jsx`). The artwork on the pages is made-up stand-in,
+  16 (`AppIcon({ name, size })` in `system/settings-shared.jsx`). The artwork on the pages is made-up stand-in,
   never a real logo. The rows of one list are one F19 block, on the desktop as on the phone (`EntryRows`, `BlockRows`,
   `StandardRouting`) — rows 48, 56 with a status on the phone, padding 0 12, `border`
   lines inset 12; the × 12 ends on the row's padding like a chevron; BLOCK holds the preset and the entries

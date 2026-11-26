@@ -82,7 +82,7 @@ function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS
   );
 }
 
-// The search stands 12 over the rows; the rows stand LIST_GAP apart (kit-settings-shared.jsx): 8 on the
+// The search stands 12 over the rows; the rows stand LIST_GAP apart (system/settings-shared.jsx): 8 on the
 // phone, none in the desktop drawer, where the rows' own padding divides them.
 const SEARCH_GAP = 12;
 

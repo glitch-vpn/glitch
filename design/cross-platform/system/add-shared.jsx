@@ -224,7 +224,7 @@ function ImportRuleRow({ rule }) {
   );
 }
 
-// The kind chip's column, 72 as MOBILE_RULE_TYPE in kit-settings-phone.jsx (the phone's rule row).
+// The kind chip's column, 72 as MOBILE_RULE_TYPE in cards/K21-phone-routing.jsx (the phone's rule row).
 const IMPORT_RULE_TYPE = 72;
 
 const outsideCount = (n) => `${n} ${n === 1 ? 'rule sends' : 'rules send'} traffic outside the VPN`;

@@ -70,7 +70,7 @@ and 24.
   (pricing). An action inside the app (for example «Browse…») — no arrow. The replica's `external` picks
   the form. The underline is 1px at offset 3, so the line passes under the trailing elements, not
   through them. A link goes somewhere; what switches a mode in place («Edit» / «Done») is a button, not a
-  link — an F1 secondary compact (`ListEditButton`, `design/cross-platform/kit-settings-shared.jsx`).
+  link — an F1 secondary compact (`ListEditButton`, `design/cross-platform/system/settings-shared.jsx`).
 - **link · icon** — a 12 icon before the text, sized to the body-s text and on its optical centre, gap
   4, no arrow; the icon takes the text's colour and changes with the state. The replica's `icon` draws
   it («Add record», «Add address»).

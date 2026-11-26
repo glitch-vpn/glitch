@@ -105,7 +105,7 @@ function rowLook(state, selected, tints) {
 const ROW_TITLE = { ...T.rowTitle, color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 const ROW_META = { ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
 
-// The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the
+// The two-line row of the simple and mobile lists: LIST_ROW_TALL (system/settings-shared.jsx) — 56 on the
 // phone, 48 in the desktop drawer — padding 0 12, radius 12, gap 12; the title in row-title, gap 4, then a
 // body-s or code-s line. No ring: a hover fill, and the selected row's neutral fill.
 function ChoiceListRow({ state = 'default', selected = false, children }) {

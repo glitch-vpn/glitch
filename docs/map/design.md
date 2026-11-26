@@ -72,7 +72,7 @@ digest, rather than the pages.
   registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded.
 - Every file an `<x-import>` lists runs in a scope of its own, in the list's order: a name another file
   uses is published on `window`, and a new file goes into every `from` list on the page, after what it
-  needs. What several settings cards share is `kit-settings-shared.jsx`, loaded before them; what the
+  needs. What several settings cards share is `system/settings-shared.jsx`, loaded before them; what the
   UI-kit's grid cards share is `UIKIT.grid`, from `ui-kit/grid.jsx`.
 - Pages render for a check straight from disk: headless Chrome with `--allow-file-access-from-files`
   and a `file://` address, no server. `--virtual-time-budget` does not step compositor animations
@@ -151,10 +151,9 @@ one view per area, a start view listing the areas, and in every view a side menu
 - `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `system.jsx` (replicas
   of kit components), `base.jsx`, the K cards in `kit-shell.jsx`, adding's in `cards/K6-supported-formats.jsx` and `cards/K7-add-stepper.jsx`, the servers' in
   `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx` on
-  `system/servers-shared.jsx` and `data/servers-samples.js`, and one file per settings card —
-  `kit-settings-page.jsx` (K13), `-interface` (K14), `-connection` (K15), `-routing` (K16), `-geo`
-  (K17), `-split-tunneling` (K18), `-dns` (K19), `-about` (K20), `-phone` (K21), on
-  `kit-settings-shared.jsx`; Android TV's cards in `cards/K32-tv-shell.jsx` to `cards/K35-tv-settings.jsx` on
+  `system/servers-shared.jsx` and `data/servers-samples.js`, and the settings' in
+  `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`, K14–K16 with parts beside them, on
+  `system/settings-shared.jsx` and `data/settings-samples.js`; Android TV's cards in `cards/K32-tv-shell.jsx` to `cards/K35-tv-settings.jsx` on
   `system/tv-stage.jsx` and `data/tv-samples.js`; connection info's in `cards/K22-connection-info.jsx` to
   `cards/K31-record-share.jsx` on `system/info-shared.jsx`, diagnostics' in `cards/K26-diagnostics-provider.jsx` to
   `cards/K28-diagnostics-result.jsx` on `system/diagnostics-wizard.jsx`, the device link's in
