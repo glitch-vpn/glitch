@@ -117,7 +117,7 @@ The rules are in Russian, as all the page's annotations; the product copy in the
 | `screens/N-tv-settings.jsx` | TV40–TV43, flow N's TV row: Connection in Proxy, the proxy's panel, the licences and a licence's text |
 | `flow-T.js` | Flow T's steps and rows of frames (not cut yet) |
 
-The tablet (K36, `kit-tablet.jsx`, frames TB1–TB19) draws Home's TV parts at `touch` density.
+The tablet (K36, frames TB1–TB19, the view `#tablet`) draws Home's TV parts at `touch` density.
 
 ## Connection info and the Routing Inspector (flow I, the view `#info`)
 
@@ -260,3 +260,17 @@ Each card's rules are in `.rules.md` beside it; K30's rules write the 300-charac
 of `ANNOUNCE_BUDGET`, since Markdown cannot read the constant. The hotspot's files load among the settings cards,
 after K15, whose connection mode carries the hotspot's switch; the homes the frames stand on are the servers' and the
 settings', so the view `#notify` runs those too.
+
+## The tablet (flow B and flow N's tablet row, the view `#tablet`)
+
+| File | Holds |
+|---|---|
+| `cards/K36-tablet-stage.jsx` | K36's stage: the frame's geometry and the grid it takes from the TV at `touch`, the status and gesture bars, the keyboard's place, the stage, the band |
+| `cards/K36-tablet-pages.jsx` | K36's pages: Home from the TV's parts with its head and the provider's menu, a page with its lead and scroll, Settings and Info, the Logs' toolbar, the portrait home |
+| `cards/K36-tablet.jsx` | K36, the card's specimens and the grid's diagram |
+| `screens/B-tablet-layout.jsx` | TB1–TB17: Home in landscape, Settings, Info and the drawer, portrait, the small landscape |
+| `screens/N-tablet-settings.jsx` | TB18, TB19, flow N's tablet row: the proxy's panel and the licences in the drawer |
+
+K36's rules are in `K36-tablet.rules.md`. The tablet's Home is the TV's (K33) at `touch` density, and its frames use
+the TV's Home list and favourites from `screens/T-tv-home.jsx` and `T-tv-servers.jsx`, so the view `#tablet` runs the
+TV's cards and those two frame files too.

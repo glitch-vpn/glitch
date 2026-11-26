@@ -159,8 +159,8 @@ one view per area, a start view listing the areas, and in every view a side menu
   `cards/K31-record-share.jsx` on `system/info-shared.jsx`, diagnostics' in `cards/K26-diagnostics-provider.jsx` to
   `cards/K28-diagnostics-result.jsx` on `system/diagnostics-wizard.jsx`, the device link's in
   `cards/K38-device-link.jsx`, the notification centre's in `cards/K30-notifications.jsx`, the Wi-Fi hotspot's in
-  `cards/K37-hotspot-page.jsx` and `cards/K37-hotspot.jsx`; and the tablet's in
-  `kit-tablet.jsx` (K36); the frames in `screens-*.jsx` and `screens/`; each flow's text in `flow-<id>.js`. What lives where, and
+  `cards/K37-hotspot-page.jsx` and `cards/K37-hotspot.jsx`; and the tablet's in `cards/K36-tablet.jsx` with its
+  stage and pages beside it (K36); the frames in `screens/`; each flow's text in `flow-<id>.js`. What lives where, and
   how the page is assembled: `design/cross-platform/README.md`. Android TV (flow T,
   frames `TV*`, K32–K35) is those files and `screens/T-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
   1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.

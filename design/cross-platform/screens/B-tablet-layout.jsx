@@ -1,6 +1,7 @@
-// Cross-platform app — the tablet's frames (TB1–TB18), built from kit-tablet.jsx (K36) and Home's parts of
-// kit-tv.jsx at touch density. As on the TV, the choice in force is Glitch VPN's Auto; connected, the tunnel runs
-// through its node Amsterdam 1.
+// TB1–TB17 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
+// Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Glitch VPN's Auto;
+// connected, the tunnel runs through its node Amsterdam 1.
 
 // Home's main column: the open tile's head with the provider's ⋮, and its servers beside the countries column.
 function TabletHomeList({ connected = null, head = {}, list = {}, area = {} }) {
@@ -114,25 +115,6 @@ XP.screens.TB11 = () => (
     <InterfaceGroup column={SETTINGS_COLUMN} />
   </TabletSettings>
 );
-
-// TB19 Settings › Connection in Proxy (K15, B-0030): the phone's CONNECTION — the mode's block with the Proxy row,
-// then 24 under it the connection's group — in the 640 column; the Proxy row has opened the proxy's panel in the
-// right drawer at touch density, Standard's words, the login just copied.
-XP.screens.TB19 = () => (
-  <TabletSettings
-    section="connection"
-    more
-    overlay={
-      <RightDrawer touch title={PROXY.row.label}>
-        <ProxySettings simple copied="login" />
-      </RightDrawer>
-    }
-  >
-    <ConnectionModeGroup mode="proxy" wide />
-    <ConnectionGroup />
-  </TabletSettings>
-);
-
 // TB12 Settings › Routing, Standard: the phone's Routing screen as a section, the column scrolling on its own.
 XP.screens.TB12 = () => (
   <TabletSettings section="routing" more>
@@ -192,13 +174,3 @@ XP.screens.TB17 = () => (
     <TabletHomeList connected="Amsterdam 1" />
   </TabletHome>
 );
-
-// TB18 Settings › About, the open-source licences (K20): About's blocks in the 640 column, the licences' list in
-// the right drawer at touch density — rows 56, the overlines over F19 blocks, Wintun absent on Android.
-XP.screens.TB18 = () => (
-  <TabletSettings section="about" overlay={<LicencesDrawer touch platform="android" />}>
-    <AboutPhone />
-  </TabletSettings>
-);
-
-Object.assign(window, { TabletHomeList });
