@@ -102,3 +102,43 @@ buffer, the two domain rules rewritten; 2, the phone, with the K24 status and bu
 other shells reuse and Info's row; 3, the advanced desktop, and 4, the TV with its Info row, in
 parallel after 2.
 Base: oss after the copywriter's merge.
+
+## Done
+
+Copy: 4f210b44, c4aaf531 (the recording's keys in six locales; the Inspector's rows are routes).
+Design: 69a6a7b7, 779e853e, dd209f8f (K24 recording, IM10–IM14, IP8–IP11, TV76–TV80), f6f2c6d8 (the
+toolbar spans the Info body; the short line, IP12, IP13), 2aa5b640 (Share and Send take the rows the
+tab and the search show). Code, oss c0160091..f3476453: the recording kept for the session with its
+five-minute clock and its exit (`InspectorRecording`, `clockProvider`, `appExitProvider`), the phone,
+the advanced desktop and the TV, `FollowingList` for every Inspector and Logs list (held while the
+D-pad stands on a row), one m:ss formatter, digits grouped by the locale, the toolbar across the Info
+body with its short line; 775bcb83, ↓ from the TV's Send to the recording button.
+
+Checked: every commit analyzed and passed the areas check; the whole suite at the merge (6989 tests;
+the four TV80 images redrawn for the running wordmark); four reviews, five blocking findings, all
+fixed. Walked on the phone and the stick, every step passed (background recording, reconnect, the
+run-out, the D-pad on the TV with routes arriving, Share and Send, Info's row); on Windows the start,
+the stop, the run-out and the short toolbar at 1.25 and 1.5. Not walked: Windows with routes arriving
+(no administrator here, no server in the debug database) and a buffer past 999 routes on a device
+(the grouping is pinned by tests). Found on the walk and filed: B-0583, B-0584, B-0585.
+
+## Cost
+
+| Agent | Model, effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|
+| designer, frames, two rounds | Opus, own | about 690k | 197 | 27 | — |
+| copywriter, table and locales | Sonnet, medium | 182k | 37 | 8 | — |
+| domain-dev, run 1 and its fixes | Sonnet, own | 434k | 156 | 34 | 1 (the timer) |
+| domain-reviewer, run 1 | Opus, high | 160k | 70 | 9 | — |
+| domain-dev, run 2 | Sonnet, own | 228k | 75 | 18 | 1 (drag cancelled) |
+| domain-reviewer, run 2 | Opus, high | 158k | 65 | 11 | — |
+| domain-dev, run 2 fixes | Sonnet, own | 160k | 65 | 12 | — |
+| domain-dev, run 3 | Sonnet, own | 171k | 40 | 7 | 1 (toolbar overflow) |
+| domain-dev, run 4 | Sonnet, own | 520k | 275 | 39 | 1 (D-pad lost its row) |
+| domain-reviewer, runs 3 and 4 | Opus, xhigh | 338k | 112 | 18 | — |
+| domain-dev, runs 3 and 4 fixes | Sonnet, own | 176k | 83 | 11 | — |
+| designer, short toolbar | Opus, own | 223k | 105 | 48 | — |
+| domain-dev, toolbar | Sonnet, own | 417k | 83 | 16 | 1 (Clear rebuilt, Tab trapped) |
+| domain-reviewer, toolbar | Opus, high | 175k | 58 | 12 | — |
+| qa | Opus, medium | 243k | 178 | 43 | — |
+| fullstack, Send's ↓ | Sonnet, own | 78k | 16 | 4 | — |
