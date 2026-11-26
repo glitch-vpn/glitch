@@ -19,7 +19,6 @@ import '../../../../data/net/device_link/link_envelope.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/inspector_controller.dart';
 import '../../application/inspector_recording.dart';
-import '../following_list.dart';
 import '../inspector_rows.dart';
 import '../inspector_view.dart';
 import '../recording_status.dart';
@@ -224,57 +223,31 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
                 ],
               ),
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = InspectorColumns.within(
-                      (constraints.maxWidth - 2 * metrics.spacingMd) /
-                          metrics.scale,
-                      hasRule: state.reportsRule,
-                    );
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: metrics.spacingXs,
-                      children: [
-                        InspectorTableHead(columns: columns),
-                        if (state.visible.isEmpty)
-                          InspectorNoRoutes(
-                            height: InspectorRow.height,
-                            inset: metrics.spacingMd,
-                            bufferIsEmpty: state.count == 0,
-                          )
-                        else
-                          Expanded(
-                            child: Focus(
-                              canRequestFocus: false,
-                              skipTraversal: true,
-                              onKeyEvent: _onListKey,
-                              child: TvLazyAnchor(
-                                walk: _walk,
-                                child: FollowingList<InspectorRecord>(
-                                  items: state.visible,
-                                  rowHeight: InspectorRow.height,
-                                  bottomInset: fade,
-                                  rowBuilder:
-                                      (context, index, record) => TvLazyRow(
-                                        walk: _walk,
-                                        itemKey: keys[index],
-                                        radius: metrics.roundCard,
-                                        clearBelow: fade,
-                                        builder:
-                                            (context, focused) => InspectorRow(
-                                              record: record,
-                                              columns: columns,
-                                              selected: false,
-                                              lifted: focused,
-                                            ),
-                                      ),
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: _onListKey,
+                  child: TvLazyAnchor(
+                    walk: _walk,
+                    child: InspectorTable(
+                      state: state,
+                      bottomInset: fade,
+                      rowBuilder:
+                          (context, index, record, columns) => TvLazyRow(
+                            walk: _walk,
+                            itemKey: keys[index],
+                            radius: metrics.roundCard,
+                            clearBelow: fade,
+                            builder:
+                                (context, focused) => InspectorRow(
+                                  record: record,
+                                  columns: columns,
+                                  selected: false,
+                                  lifted: focused,
                                 ),
-                              ),
-                            ),
                           ),
-                      ],
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ],

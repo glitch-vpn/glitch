@@ -208,15 +208,10 @@ class InspectorTable extends StatelessWidget {
     required this.state,
     required this.rowBuilder,
     this.bottomInset = 0,
-    this.followsEnd = false,
     super.key,
   });
 
   final InspectorState state;
-
-  /// Whether the rows are a [FollowingList]: they open at the end and follow
-  /// it. Otherwise a plain list from the top, which the TV's D-pad walk reads.
-  final bool followsEnd;
 
   final Widget Function(
     BuildContext context,
@@ -253,28 +248,14 @@ class InspectorTable extends StatelessWidget {
               )
             else
               Expanded(
-                child:
-                    followsEnd
-                        ? FollowingList<InspectorRecord>(
-                          items: records,
-                          rowHeight: InspectorRow.height,
-                          bottomInset: bottomInset,
-                          rowBuilder:
-                              (context, index, record) =>
-                                  rowBuilder(context, index, record, columns),
-                        )
-                        : ListView.builder(
-                          itemCount: records.length,
-                          itemExtent: InspectorRow.height * metrics.scale,
-                          padding: EdgeInsets.only(bottom: bottomInset),
-                          itemBuilder:
-                              (context, index) => rowBuilder(
-                                context,
-                                index,
-                                records[index],
-                                columns,
-                              ),
-                        ),
+                child: FollowingList<InspectorRecord>(
+                  items: records,
+                  rowHeight: InspectorRow.height,
+                  bottomInset: bottomInset,
+                  rowBuilder:
+                      (context, index, record) =>
+                          rowBuilder(context, index, record, columns),
+                ),
               ),
           ],
         );
@@ -331,7 +312,6 @@ class InspectorView extends ConsumerWidget {
               ),
               child: InspectorTable(
                 state: state,
-                followsEnd: true,
                 rowBuilder:
                     (context, _, record, columns) => InspectorRow(
                       record: record,
