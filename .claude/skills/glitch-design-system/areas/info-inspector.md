@@ -23,7 +23,8 @@ details are Details in the status bar, support is Settings › About › Support
   tabs across the full width, under them the search on a line of its own, without the level. Details are the F6 sheet without ×, by content up to 80 % (675). The phone
   inspector is shown on Xray-Core: no rule, the engine note instead; IM8 is the proxy tab. Share is the F6 sheet of K31
   without × over the Logs screen of a Mihomo session (IM6 — app names visible, IM7 — hidden).
-- The inspector runs only while its tab or screen is open; logs are switched off by the level Off. Share
+- The inspector records only during a recording the person starts, five minutes, in the background too
+  (`K24-inspector-recording.rules.md`); logs are switched off by the level Off. Share
   of logs and of the inspector opens K31 — the preview of what leaves, «Hide app names», Copy and Share;
   nothing leaves the device before Copy or Share. A copy is confirmed by the button itself (F1
   «copied»), no toast.
@@ -66,10 +67,10 @@ Step rules:
    with `copy`; after a copy the icon turns into `check` `accent-green` for 1s. × and Esc close the
    column. On the phone — the F6 sheet without × with the same fields and «Copy JSON» full width at the
    bottom.
-4. **Routing Inspector.** The «Routing Inspector» tab: the open tab or screen switches the inspector
-   on, leaving it switches it off, so there is no memory warning. The toolbar has no log level: in its
-   place the outcome tabs «All | direct | proxy | reject» (K24, All by default), then «Search hosts», pause,
-   Clear, Share. The K24 table: TIME, NET, HOST, SOURCE, INBOUND, OUTBOUND, RULE;
+4. **Routing Inspector.** The «Routing Inspector» tab: the inspector records only while a recording runs,
+   started with Start recording and ended by Stop or after five minutes, so there is no memory warning. The
+   toolbar has no log level: in its place the outcome tabs «All | direct | proxy | reject» (K24, All by
+   default), then «Search hosts», the recording's status and button, Clear, Share. The K24 table: TIME, NET, HOST, SOURCE, INBOUND, OUTBOUND, RULE;
    rows 32 in code-s; the outbound is the core's tag in its K16 colour: proxy and proxy-2
    `accent-green`, direct `accent-blue`, block `accent-pink`; a connection that took a named server, group
    or chain — the name of the target in `fg` with its glyph, as in the Route to choice. The RULE column
