@@ -93,5 +93,23 @@ YYYY-MM-DD B-NNNN`, `built <golden>`; a card's in its `.rules.md` head, a frame'
 chips in the views, a status filter in the side menu, the rule in `docs/map/design.md` *Status*),
 8909f69b (113 marks, each citing the card that records the person's approval or the open review:
 TV1–TV31, TV33, TV20, TV45–TV59, TV69–TV80, the device link's and scanner's frames, IM10–IM14, IP8–IP11;
-K36 and TB1–TB17 as proposals; nothing built). The designer's definition now marks new frames as
-proposals. Parts 2 and 3 wait for the next budget.
+K36 and TB1–TB17 as proposals; nothing built). The designer's definition marks new frames as proposals.
+
+## Done
+
+- `3f19ab95` generates the view script lists from first-line area headers, flow rows and component
+  dependencies. The browser rendered 399 frame entries across all ten areas. `compare.py` found
+  no pixel differences for TV76 and IM10.
+- `07fb7c19` links 298 frame ids to 594 app PNGs. The generated status is built for those frames,
+  and the flow entries retain their approval records. AP11 and AP12 have dark captures only.
+  The viewer labels missing captures and opens each available PNG at full size on click.
+
+The generator produced identical indexes on consecutive runs and found a new card, frame and dependency
+in a test copy without a list edit. The areas check and Flutter analysis passed. Flutter ran 7,018 passing
+tests with one existing conformance skip for the B-0025 profile-name fallback. Slang produced no content changes.
+
+## Cost
+
+Two workers tagged 85 TV and Info frames and 213 frames in the other areas. The style reviewer checked
+both staged changes. Review findings on outdated comments, duplicate status selection and terminology
+were resolved. The runner did not report per-agent token, tool call or duration totals.

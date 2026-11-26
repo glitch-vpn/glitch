@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design says which frames are approved, finds its files itself, and shows the app beside each frame
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
@@ -154,6 +153,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design shows frame status and app goldens, and finds its view scripts
 - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
 - [B-0589](backlog/B-0589-outside-link-config-in-flutter-error.md) `app-ui` `platform` An outside config link ended up whole in a Flutter error, and so in the log
 - [B-0572](backlog/B-0572-design-project-navigable.md) `design` `repo` The design pages are cut by area, each with a view a person and an agent can find their way in
