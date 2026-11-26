@@ -1515,11 +1515,11 @@ and run `apply.py`, never the card's file.
 - :11 — 6 · Поделиться
 - :12 — 7 · Поделиться · имена скрыты
 - :13 — 8 · Routing Inspector · фильтр по исходу
-- :14 — 10 · Routing Inspector · до первой записи
-- :15 — 11 · Routing Inspector · запись идёт
-- :16 — 12 · Routing Inspector · запись остановлена
-- :17 — 13 · Routing Inspector · запись в фоне
-- :18 — 9 · Режим прокси
+- :14 — 9 · Режим прокси
+- :15 — 10 · Routing Inspector · до первой записи
+- :16 — 11 · Routing Inspector · запись идёт
+- :17 — 12 · Routing Inspector · запись остановлена
+- :18 — 13 · Routing Inspector · запись в фоне
 
 ### `design/cross-platform/flow-D.js` — D Диагностика для поддержки
 
