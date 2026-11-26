@@ -59,7 +59,10 @@ digest, rather than the pages.
 - The agent type that draws on the pages is `designer` (`.claude/agents/designer.md`).
 - Two agents work on the pages in parallel in worktrees, as on code, split by file; the coordinator
   merges their branches (the `merge-parallel-work` skill). Agents have written CRLF into LF files: a
-  conflict merges cleanly once line endings are normalised.
+  conflict merges cleanly once line endings are normalised. Every headless render takes one machine-wide
+  lock (`Local\xp-headless-chrome`, `tool/design/chrome.py`), so a second agent's shot or probe queues
+  behind a first agent's full before-and-after render, which holds it for ten minutes or more a theme:
+  such a wait is a queue, not a hang, and two full renders in parallel take as long as one after the other.
 - The UI-kit's cards F6 and F12–F20 are written by `tool/design/cards/apply.py` into their files in
   `design/ui-kit/`: change the card's generator and run it, never the card's file, which the next run
   overwrites. A generated file's first line names its generator, in the words of `GENERATED_BY` in
