@@ -221,7 +221,7 @@ UIKIT.cards.F20 = () => (
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Где</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Только телефон. Компоненты — CameraView (children — то, что на месте камеры), QrScanner и QrScanSheet в design/cross-platform/system.jsx.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Только телефон. Компоненты — CameraView (children — то, что на месте камеры), QrScanner и QrScanSheet в design/cross-platform/system/F20-camera.jsx.</span>
       </div>
     </div>
   </div>

@@ -93,7 +93,7 @@ function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {
 
 XP.specs.K15 = () => (
   <Spec>
-    <Specimen caption="F3 toggler и чекбокс — реплики system.jsx: calm / hover / focus / disabled, выкл и вкл">
+    <Specimen caption="F3 toggler и чекбокс — реплики system/F3-toggles.jsx: calm / hover / focus / disabled, выкл и вкл">
       <Stage padding={16}>
         <SpecGrid
           columns={['calm', 'hover', 'focus', 'disabled']}
