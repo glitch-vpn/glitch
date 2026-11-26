@@ -72,3 +72,31 @@ this build. Suspected: the OK, pressed while Home still shows, waits in the queu
 builds TV21, and is handled after `ExternalInputHold`'s 500 ms guard (a `Timer`, which fires late when
 the thread is busy) has let Add take the ring. A key pressed before the screen was seen must never act
 on it.
+
+## Done
+
+Merged: 109f519a..5d54c3cc (the TV opens an outside link at TV21; an open TV flow takes it only from
+TV18 and only when not in use; a field holding text is never replaced by an outside link, on the phone
+too; a scan the person started replaces), be2cc86e (the input hold ends only after a round trip to the
+platform, so an input delivered before the screen showed is dispatched while still held, with a 2 s
+bound). Security-reviewed three times, domain-reviewed once; a rejected attempt (timestamps) is
+recorded above in the reviews' terms: Android stamps keys in milliseconds read as microseconds. The
+whole suite passed at be2cc86e's parent run (7018).
+
+Walked on the stick and the phone: TV21 on a server and a subscription, an untouched TV18, typing,
+receiving and TV21 itself left alone, a normal OK adding, the D-pad and Back alive, early taps on the
+phone adding nothing. The first walk's «early OK adds» was the stick's `input` taking about 1.2 s to
+start: every key that truly arrived before TV21 or within 0.4 s of it was held (7 of 7), on the old
+build as well. Found on that walk and fixed: B-0589.
+
+## Cost
+
+| Agent | Model, effort | Tokens | Tool calls | Minutes | Blocking findings |
+|---|---|---|---|---|---|
+| fullstack, the build and two rounds | Sonnet, own | 211k | 97 | 32 | 2 (security) |
+| security-reviewer, three passes | Opus, own | 171k | 68 | 18 | — |
+| fullstack, the scan regression and the review's points | Sonnet, own | 196k | 82 | 25 | 1 (security) |
+| domain-reviewer | Opus, xhigh | 248k | 87 | 17 | — |
+| qa, two walks | Opus, medium | 444k | 316 | 66 | — |
+| domain-dev, the rejected timestamp attempt | Sonnet, own | 138k | 46 | 18 | 2 (security) |
+| domain-dev, the barrier | Sonnet, own | 130k | 60 | 26 | — |
