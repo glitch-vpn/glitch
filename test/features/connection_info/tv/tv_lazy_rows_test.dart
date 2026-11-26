@@ -161,6 +161,8 @@ void main() {
         for (final event in [...tvConnections, ...events]) event.host,
       ];
       await settleTv(tester);
+      // The list follows its newest row; these walks start at the first.
+      await scrollListToStart(tester);
     }
 
     bool inList(String? spot) => _onHost(spot) || spot == tvLazyAnchorLabel;

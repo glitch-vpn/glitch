@@ -235,6 +235,7 @@ class TvSettingsRow extends StatelessWidget {
     this.value,
     this.description,
     this.descriptionColor,
+    this.detail,
     this.control,
     this.trail,
     this.address = false,
@@ -260,6 +261,7 @@ class TvSettingsRow extends StatelessWidget {
   }) : icon = null,
        description = null,
        descriptionColor = null,
+       detail = null,
        control = null,
        address = false,
        enabled = true,
@@ -281,6 +283,9 @@ class TvSettingsRow extends StatelessWidget {
   final String? value;
   final String? description;
   final Color? descriptionColor;
+
+  /// A second line of the row's own drawing, in place of [value].
+  final Widget? detail;
   final Widget? control;
   final GlitchRowTrail? trail;
   final bool address;
@@ -302,6 +307,7 @@ class TvSettingsRow extends StatelessWidget {
         value: value,
         description: description,
         descriptionColor: descriptionColor,
+        detail: detail,
         address: address,
         control: control,
         trail: trail,

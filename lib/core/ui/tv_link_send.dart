@@ -86,11 +86,13 @@ Future<void> pushTvTextSend(
 /// Send, the band's action on a screen that opens [pushTvLinkSend]: the
 /// primary one holds the D-pad where the screen opens on it, the secondary
 /// waits at the band's end (TV28, TV32, TV36). A null [onSelect] is Send with
-/// nothing to send: off, and the D-pad passes it.
+/// nothing to send: off, and the D-pad passes it. A screen that sends the
+/// D-pad here from its content keeps [focusNode].
 Widget tvSendAction(
   BuildContext context, {
   required VoidCallback? onSelect,
   bool primary = false,
+  FocusNode? focusNode,
 }) {
   final tokens = context.tokens;
   final label = context.t.deviceLink.send;
@@ -98,6 +100,7 @@ Widget tvSendAction(
     label: label,
     radius: tokens.metrics.roundControl,
     autofocus: primary,
+    focusNode: focusNode,
     onSelect: onSelect,
     builder:
         (focused) =>

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/theme/glitch_tokens.dart';
@@ -10,21 +11,24 @@ import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
+import '../../application/inspector_recording.dart';
+import '../recording_status.dart';
 import 'tv_inspector_screen.dart';
 import 'tv_logs_screen.dart';
 
 /// K35's Info lead (TV31): the Logs and Routing Inspector rows under the
 /// navigation, where Settings keeps its sections. The page opens on Logs; ↑
 /// from the first row goes to the navigation, and → and ← stay put since the
-/// connection card in main has nothing to hold the D-pad.
-class TvInfoLinks extends StatefulWidget {
+/// connection card in main has nothing to hold the D-pad. While a recording
+/// runs the Routing Inspector row carries its time left (TV80).
+class TvInfoLinks extends ConsumerStatefulWidget {
   const TvInfoLinks({super.key});
 
   @override
-  State<TvInfoLinks> createState() => _TvInfoLinksState();
+  ConsumerState<TvInfoLinks> createState() => _TvInfoLinksState();
 }
 
-class _TvInfoLinksState extends State<TvInfoLinks> {
+class _TvInfoLinksState extends ConsumerState<TvInfoLinks> {
   final _logs = FocusNode(debugLabel: 'tv info logs');
   final _inspector = FocusNode(debugLabel: 'tv info inspector');
   ValueNotifier<FocusNode?>? _entry;
@@ -63,6 +67,9 @@ class _TvInfoLinksState extends State<TvInfoLinks> {
   Widget build(BuildContext context) {
     final icons = context.tokens.icons;
     final t = context.t;
+    final recordingEndsAt = ref.watch(
+      inspectorRecordingProvider.select((state) => state.endsAt),
+    );
 
     return Align(
       alignment: Alignment.topCenter,
@@ -79,6 +86,10 @@ class _TvInfoLinksState extends State<TvInfoLinks> {
           TvSettingsRow(
             icon: icons.inspector,
             label: t.inspector.title,
+            detail:
+                recordingEndsAt == null
+                    ? null
+                    : RecordingClock(endsAt: recordingEndsAt),
             trail: GlitchRowTrail.link,
             focusNode: _inspector,
             onSelect: () => pushTvInspector(context),

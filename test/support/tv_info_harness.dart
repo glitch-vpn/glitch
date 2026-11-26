@@ -129,14 +129,16 @@ final tvConnections = <VpnConnEvent>[
     ),
 ];
 
-/// TV36's screen opened from Info, with [tvConnections] reported and the D-pad
-/// where the screen opens it.
+/// TV36's screen opened from Info, with a recording started and
+/// [tvConnections] reported. The screen opens on Start recording, which stays
+/// under the D-pad as Stop; [onTabs] then steps the D-pad to the tab in force.
 Future<FakeVpnService> pumpTvInspector(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   ValueChanged<ShellDestination>? chosen,
   List<VpnConnEvent>? connections,
   List<Override> extraOverrides = const [],
+  bool onTabs = true,
 }) async {
   final vpn = await pumpTvInfo(
     tester,
@@ -149,6 +151,7 @@ Future<FakeVpnService> pumpTvInspector(
   await startInspectorRecording(tester);
   (connections ?? tvConnections).forEach(vpn.emitConnection);
   await pumpFrames(tester, frames: 3);
+  if (onTabs) await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
   return vpn;
 }
 

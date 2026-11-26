@@ -27,6 +27,7 @@ const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
 const _tabs = 'Routing Inspector';
+const _recordingButton = 'tv inspector recording';
 const _inspectorRow = 'tv info inspector';
 const _pill = 'pill ShellDestination.info';
 
@@ -73,9 +74,14 @@ void main() {
       expect(proxy, everyElement(startsWith('proxy')));
       expect(proxy.length, lessThan(all));
 
-      await pressKeys(tester, [_right, _right]);
+      await pressKeys(tester, [_right]);
       expect(focusedSpot(), _tabs, reason: 'reject is the last tab');
       expect(_outbounds(tester), everyElement('block'));
+
+      await pressKeys(tester, [_right]);
+      expect(focusedSpot(), _recordingButton, reason: 'then the button');
+      await pressKeys(tester, [_left]);
+      expect(focusedSpot(), _tabs);
 
       await pressKeys(tester, [_left, _left, _left, _left]);
       expect(_outbounds(tester).length, all, reason: 'All is the first tab');
@@ -99,9 +105,12 @@ void main() {
     await underAndroid(() async {
       await pumpTvInspector(tester);
 
+      // The list opens at its end, so the first row in view is not the first.
       await pressKeys(tester, [_down, _down]);
       expect(focusedSpot(), isNot(_tabs));
-      await pressKeys(tester, [_up, _up]);
+      for (var step = 0; step < 20 && focusedSpot() == null; step++) {
+        await pressKeys(tester, [_up]);
+      }
       expect(focusedSpot(), _tabs);
     });
   });

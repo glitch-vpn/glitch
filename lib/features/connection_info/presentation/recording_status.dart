@@ -204,17 +204,12 @@ class RecordingButton extends StatelessWidget {
     required this.recording,
     required this.onPressed,
     this.size = GlitchButtonSize.regular,
-    this.focusNode,
-    this.autofocus = false,
     super.key,
   });
 
   final bool recording;
   final VoidCallback onPressed;
   final GlitchButtonSize size;
-  final FocusNode? focusNode;
-  final bool autofocus;
-
   @override
   Widget build(BuildContext context) {
     final translations = context.t.inspector;
@@ -223,8 +218,6 @@ class RecordingButton extends StatelessWidget {
           recording ? translations.stopRecording : translations.startRecording,
       size: size,
       onPressed: onPressed,
-      focusNode: focusNode,
-      autofocus: autofocus,
     );
   }
 }
