@@ -118,3 +118,12 @@ Design agents and three app builders worked on the frames, shelf, TV actions and
 The domain review found no blockers. The style review found four divergences and one duplicate,
 which were resolved before the merge. QA independently reviewed the live captures and the linked
 PNGs. The runner did not report per-agent token counts, tool calls or durations.
+
+## Center the TV action glyphs
+
+The focus ring carries the button's layout constraints to its content. The refresh and ping glyphs
+and their focus rings share a center in TV81–TV83. The D-pad regression test measures each focused
+glyph and ring against the action's bounds. The changes in 84 goldens are confined to the two glyphs.
+
+On the Mi TV Stick, the center of each focused glyph aligned with its ring within half a physical
+pixel. The domain and style reviews passed.

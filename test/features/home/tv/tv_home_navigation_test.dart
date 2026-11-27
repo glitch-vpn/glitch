@@ -2,11 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart' show Icon;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_exit.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
@@ -159,18 +161,16 @@ void main() {
       expect(find.byType(TvShelf), findsOneWidget);
 
       final auto = tester.getRect(find.byType(TvAutoRow));
-      final buttons = [
+      final actions = [
         for (final label in [
           _labels.serverSelection.update,
           _labels.serverSelection.pingAll,
         ])
-          tester.getRect(
-            find.byWidgetPredicate(
-              (widget) =>
-                  widget is GlitchButton && widget.semanticLabel == label,
-            ),
+          find.byWidgetPredicate(
+            (widget) => widget is GlitchButton && widget.semanticLabel == label,
           ),
       ];
+      final buttons = actions.map(tester.getRect).toList();
       expect(buttons.first.left, greaterThan(auto.right));
       expect(buttons.last.left, greaterThan(buttons.first.right));
       for (final button in buttons) {
@@ -178,10 +178,21 @@ void main() {
         expect(button.height, auto.height);
       }
 
-      await pressKeys(tester, [_right]);
-      expect(focusedSpot(), _at(TvZone.update));
-      await pressKeys(tester, [_right]);
-      expect(focusedSpot(), _at(TvZone.ping));
+      for (final (action, zone) in [
+        (actions.first, TvZone.update),
+        (actions.last, TvZone.ping),
+      ]) {
+        await pressKeys(tester, [_right]);
+        expect(focusedSpot(), _at(zone));
+        final icon = find.descendant(of: action, matching: find.byType(Icon));
+        final ring = find.descendant(
+          of: action,
+          matching: find.byType(GlitchFocusRing),
+        );
+        final center = tester.getCenter(action);
+        expect((tester.getCenter(icon) - center).distance, lessThan(0.01));
+        expect((tester.getCenter(ring) - center).distance, lessThan(0.01));
+      }
       expect(find.byType(TvShelf), findsOneWidget);
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _at(TvZone.server, 11));

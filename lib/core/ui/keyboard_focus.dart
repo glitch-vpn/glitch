@@ -419,6 +419,7 @@ class GlitchFocusRing extends StatelessWidget {
       final overflow = reach(context.tokens.metrics);
 
       return Stack(
+        fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
           child,
