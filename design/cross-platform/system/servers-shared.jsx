@@ -82,11 +82,6 @@ function ServerMenu({ favourite = false, own = false, up = false }) {
   );
 }
 
-// The balancer strategy of the engine the pool runs on (Settings, K14 and K15), named in every Auto row's caption:
-// Least ping on xray, URL test on mihomo.
-const STRATEGY = { xray: 'Least ping', mihomo: 'URL test' };
-const autoAcross = (pool, engine = 'xray') => `${STRATEGY[engine]} across ${pool}`;
-
 // A ⋮ at a row's right end would carry its menu past the container's edge, so the menu right-aligns.
 const RIGHT_EDGE = { end: true };
 
@@ -152,14 +147,14 @@ function TrailingSlot({ children }) {
   return <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{children}</span>;
 }
 
-// The glyph and empty trailing slot align with the surrounding provider or server list.
-function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false, showStrategy = true }) {
+// The glyph and empty trailing slot align with the surrounding provider or server list (K39).
+function AutoRow({ ping = 87, lead = 32, trailing = true, state, selected = false }) {
   return (
-    <ChoiceListRow state={state} selected={selected} height={showStrategy ? LIST_ROW_TALL : LIST_ROW}>
+    <ChoiceListRow state={state} selected={selected} height={LIST_ROW}>
       <span style={{ width: lead, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="vpn_lock" size={16} />
       </span>
-      <TwoLines title="Auto" sub={showStrategy && <span style={ROW_META}>{caption}</span>} />
+      <span style={{ ...ROW_TITLE, flex: 1, minWidth: 0 }}>Auto</span>
       <Ping ms={ping} />
       {trailing === true ? <TrailingSlot /> : trailing ? <span style={{ width: trailing, flexShrink: 0 }} /> : null}
     </ChoiceListRow>
@@ -251,7 +246,6 @@ Object.assign(window, {
   MENUS,
   serverMenu,
   ServerMenu,
-  autoAcross,
   RIGHT_EDGE,
   TABLE_TINT,
   ROW_TITLE,

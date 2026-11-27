@@ -2,10 +2,10 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-TV81–TV83 define the Home shelf and pool controls. Read them and K39 before earlier examples of
-the provider head, its actions or the pinned Auto row.
+The K33 pool pane owns the order of the heading, Auto and its actions. Frames supply the pool,
+its available actions and their state. TV81–TV83 and K39 show the control layout.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx`, `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV80` in
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx`, `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV83` in
 `screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx` and `T-tv-inspector.jsx`, flow N's
 `TV40`–`TV43` in `screens/N-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flows/flow-T.js`. TV is a v1 target (B-0469). Everything is
@@ -20,7 +20,7 @@ named in the rules of K32–K35.
 | row | frames | cards |
 |---|---|---|
 | shell and Home | TV1–TV7 | K32, K33 |
-| provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad) | K33, K32 |
+| provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad), TV73–TV75 (unfocused list and end), TV81–TV83 (localized shelf and pool actions beside Auto) | K33, K32 |
 | options and delete | TV50–TV58 | K33 |
 | a subscription's details | TV63–TV65 | K33 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served) | K34 (the back band: K32) |
@@ -92,7 +92,7 @@ named in the rules of K32–K35.
   the list); a lone `arrow_back` icon-btn without a word; a «Back» hint at the screen's foot (it does not
   take focus and speaks of a key the person has not found).
 - **K32 Back and the remote:** Back is one level up, always. On Home the chain is one: from the list, the
-  countries column and the head — to the shelf (the strip unfolds, focus on the open tile, the list from
+  countries column, Auto and its actions — to the shelf (the strip unfolds, focus on the open tile, the list from
   its start, TV8); from the shelf — to the mascot; from the mascot — the dialog. The navigation is not in
   the chain: it chooses a page, not a level of Home; Back from it goes to the mascot. In Settings and Info:
   from main to the section or lead row, from there to the navigation, from it Home on the mascot; from a
@@ -200,7 +200,7 @@ named in the rules of K32–K35.
   tell which flag is which country: the country in view stays under `surface3` and at the top of the list
   its head («NETHERLANDS 38») — the flag and the name stand side by side; to reach another flag, ← first —
   the column unfolds with the ring on the country in view (TV12). The column is unfolded all the rest of the
-  time: D-pad in the column, on the head, on Auto, on the shelf, on the mascot (TV8, TV12, TV15, TV16).
+  time: D-pad in the column, on Auto or its actions, on the shelf, on the mascot (TV8, TV12, TV15, TV16).
   Rejected: the column disappearing entirely (deep in the list you cannot see where you are or that there is
   somewhere to go back to); ISO codes («NL») in the folded column (unreadable from the sofa); an unfolded
   column over the rows, as Leanback's side menu (it would cover the flags and names of the servers exactly
@@ -211,12 +211,12 @@ named in the rules of K32–K35.
   re-sorted during or after: the row under focus does not move. **Update** — a loader in the button,
   «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast without an action has nothing to press, and
   would go while the person looks for it; a toast with an action on a TV takes the focus and stays until OK or Back, K35, TV44), focus stays on Update. An empty provider is K3's empty state with no
-  button of its own: Update is already in the head and holds the focus. **Where am I in a long list.**
+  button of its own: the refresh icon button stands above it and holds the focus (TV17). **Where am I in a long list.**
   Chosen: the shelf does not disappear, it folds into a strip of names (`TvShelfStrip`): 32, a tab is the
   tile's name (Auto and Favourites their glyph), the open one `surface3` and `fg`, the others `surface` and
   `strong-muted`; the strip runs to the screen's edge into a fade as the shelf does. Deep in the list it
   shows which tile is open and among which, and that there is somewhere to go back to above. The strip has no
-  focus of its own: ↑ from the head lands on it and it unfolds into the shelf with the ring on the open
+  focus of its own: ↑ from Auto or its actions lands on it and it unfolds into the shelf with the ring on the open
   tile (TV8); Back from anywhere in the list does the same. The price is one row deep in the list: under the
   strip the pinned Auto and three servers instead of four; at rest (the shelf unfolded) nothing changes
   (TV9, TV12, TV14, TV15, TV16). Rejected: a compact sticky head with «‹ Glitch VPN» that takes focus (the

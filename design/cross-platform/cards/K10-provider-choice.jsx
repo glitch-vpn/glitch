@@ -146,7 +146,6 @@ XP.specs.K10 = () => (
         rows={[
           ...LIST_STATES.map((s) => specRow(`Auto · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow state={s} /></Stage>)),
           specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow selected /></Stage>),
-          specRow('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow engine="mihomo" /></Stage>),
           ...LIST_STATES.map((s) => specRow(`Favourites · ${s}`, drawerStage(<FavouritesRow state={s} />))),
           specRow('Favourites · selected', drawerStage(<FavouritesRow selected />)),
           specRow('Favourites · пусто', drawerStage(<FavouritesRow empty />)),

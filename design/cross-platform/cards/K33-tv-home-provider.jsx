@@ -2,28 +2,16 @@
 
 // ── K33: the open tile's head ──
 
-// What the open tile is, on two lines over its servers. The first: the name in the title role and, at the right,
-// the two actions as labelled F1 secondaries, «Update» and «Ping all» — an icon alone says little from three
-// metres. The name is the one place a provider's name is written whole: a tile cuts a long one, so here it wraps
-// to a second line (about 26 characters a line beside the buttons) as a container's title does, and only past two
-// lines takes an ellipsis. The second: the subscription in one line, its facts as slots 24 apart with no separators — the K4
-// traffic scale with its figures, the expiry, the last update. It never wraps: a fact that does not fit is left
-// out from the end, the way a K4 bar shortens. `focus`: update | ping; `busy`: update | ping.
-// At touch density (K36) the buttons are the phone's 40 and hug their labels; `options` adds the provider's ⋮ after
-// them and `menu` draws K10's F18 under it (Account, Support, Details, Delete). The TV has no ⋮ in the head: a
-// provider's menu opens by a long OK on its tile, under the tile (TvShelf's `menu`).
-function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus = null, busy = null, disabled = [], options = false, menu = null, density }) {
+// The name occupies up to two lines above a single line of subscription facts.
+// At touch density K36 places its actions and provider menu beside the name.
+function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = null, options = false, menu = null, density }) {
   const d = useDensity(density);
-  // A button that is busy keeps the ring: the loader replaces its label, not the focus.
-  const state = (id) => (disabled.includes(id) ? 'disabled' : busy === id ? 'loading' : focus === id ? 'focus' : 'calm');
-  const ring = (id) => (busy === id && focus === id ? TV_FOCUS : null);
-  const width = (w) => (d.touch ? null : { width: w });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
       <div style={{ minHeight: 'var(--control)', display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
         <span style={{ ...T.title, flex: 1, minWidth: 0, paddingTop: 'calc((var(--control) - 24px) / 2)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{name}</span>
-        {update && <BtnSecondary label={update} icon="reset" state={state('update')} style={{ ...width(update === 'Update' ? 96 : 116), ...ring('update') }} />}
-        {ping && <BtnSecondary label={ping} icon="pulse" state={state('ping')} style={{ ...width(104), ...ring('ping') }} />}
+        {d.touch && update && <BtnSecondary label={update} icon="reset" state={busy === 'update' ? 'loading' : 'calm'} />}
+        {d.touch && ping && <BtnSecondary label={ping} icon="pulse" state={busy === 'ping' ? 'loading' : 'calm'} />}
         {options && (
           <span style={{ position: 'relative', height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <IconBtn icon="more_vert" style={menu ? { color: 'var(--muted-fg)' } : undefined} />

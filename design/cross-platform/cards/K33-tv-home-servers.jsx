@@ -18,11 +18,11 @@ const BUTTON_SLOT = { width: 'var(--icon-btn)', height: 'var(--icon-btn)', displ
 
 // Whether the list holds the D-pad (B-0565): a row, its ★ or its ping, or a row's open menu. TvListArea sets it for the
 // rows under it. On the TV the ping stands at the row's right end, in every state, and the row's two buttons before it,
-// ★ then ping, so the pings make one column at the list's edge, under Auto's and the head's Ping all, whether the list
-// holds the D-pad or not, and nothing ever stands empty at that edge. While the list holds the D-pad every row keeps
-// the slots of both buttons, so the ★ marks stand in one column as the D-pad walks the rows and the focused row fills
-// its two. While it does not (the D-pad on the mascot, the navigation, the shelf, the head, Auto or a country), the ping
-// button's slot goes and the ★'s alone stays, the filled ★ of a favourite in it; the names take the width. The change
+// ★ then ping, so the pings make one column at the list's edge whether the list holds the D-pad or not, and nothing
+// ever stands empty at that edge. While the list holds the D-pad every row keeps the slots of both buttons, so the ★
+// marks stand in one column as the D-pad walks the rows and the focused row fills its two. While it does not (the
+// D-pad on the mascot, the navigation, the shelf, Auto, its actions or a country), the ping button's slot goes and
+// the ★'s alone stays, the filled ★ of a favourite in it; the names take the width. The change
 // runs once, as the D-pad enters or leaves the servers, with the countries column's fold and on its curve (200ms;
 // reduced motion jumps): one reflow of the list, never a row at a time, and the pings do not move in it. The tablet
 // (touch) keeps the ping before its buttons, which always stand there, so it has no empty slot to close.
@@ -89,35 +89,32 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
 
 // TvListArea pins the pool's Auto across the country and server columns. The leading glyph shares the flag slot,
 // and the touch row leaves trailing space for the server list's action columns.
-function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), showStrategy = true, ping = 87, focused = false, selected = false, density }) {
+function TvAutoRow({ ping = 87, focused = false, selected = false, density }) {
   const d = useDensity(density);
   const look = focused ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : { background: selected ? SELECTED_ROW : 'transparent' };
   return (
-    <div style={{ height: showStrategy ? LIST_ROW_TALL : LIST_ROW, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
+    <div style={{ height: LIST_ROW, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="vpn_lock" size={16} />
       </span>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={ROW_TEXT}>Auto</span>
-        {showStrategy && <span style={ROW_META}>{caption}</span>}
-      </div>
+      <span style={{ ...ROW_TEXT, flex: 1, minWidth: 0 }}>Auto</span>
       <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />
       {d.touch && <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />}
     </div>
   );
 }
 
-function TvAutoBar({ update, focus, children }) {
+function TvAutoBar({ update, ping, focus, busy, children }) {
   const actions = [
     ...(update ? [{ id: 'update', icon: 'reset', label: update }] : []),
-    { id: 'ping', icon: 'pulse', label: 'Ping all' },
+    ...(ping ? [{ id: 'ping', icon: 'pulse', label: 'Ping all' }] : []),
   ];
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', paddingRight: FOCUS_ROOM }}>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
       {actions.map(({ id, icon, label }) => (
         <div key={id} role="button" aria-label={label}>
-          <IconBtn icon={icon} state={focus === id ? 'focus' : 'calm'} style={{ width: LIST_ROW, height: LIST_ROW }} />
+          <IconBtn icon={icon} state={busy === id ? 'loading' : focus === id ? 'focus' : 'calm'} style={{ width: LIST_ROW, height: LIST_ROW, ...(busy === id && focus === id ? TV_FOCUS : {}) }} />
         </div>
       ))}
     </div>
@@ -251,24 +248,36 @@ function MoreBelow({ height = 36 }) {
 // so its ring is whole. Rejected: a trailing space the fade's height after the last row, which the list scrolls into
 // (the fade would lie on empty space and still say «more below» where nothing is, and the end of every list would lose
 // a row's height); a shorter fade at the end (a focused row still under a veil, only a thinner one).
-function TvListArea({ columns = true, auto = {}, autoActions, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, children }) {
-  const pinned = auto && (columns || auto.pool);
-  const autoRow = <TvAutoRow selected {...auto} />;
+function TvListArea({ columns = true, auto = columns ? {} : false, actions, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, children }) {
+  const autoRow = auto && <TvAutoRow selected {...auto} />;
   return (
     <TvListHeld.Provider value={held}>
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
-        {pinned && (autoActions ? <TvAutoBar {...autoActions}>{autoRow}</TvAutoBar> : autoRow)}
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>
-          {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
-          {children}
-        </div>
+        {actions ? <TvAutoBar {...actions}>{autoRow}</TvAutoBar> : autoRow}
+        {(columns || children) && (
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>
+            {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
+            {children}
+          </div>
+        )}
         {!end && <MoreBelow />}
       </div>
     </TvListHeld.Provider>
   );
 }
 
+function TvPoolPane({ name, facts, update = 'Update', ping = true, focus, busy, warning, ...list }) {
+  return (
+    <>
+      <TvPaneHead name={name} facts={facts} />
+      {warning && <ContentWarning text={warning} />}
+      <TvListArea {...list} actions={{ update, ping, focus, busy }} />
+    </>
+  );
+}
+
 Object.assign(window, {
+  TvPoolPane,
   TvServerRow,
   TvAutoRow,
   TvCountryColumn,

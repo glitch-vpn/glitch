@@ -57,7 +57,7 @@ XP.screens.TB5 = () => (
     <TvPaneHead name="Auto" update="Update all" facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Balancing across 142 servers</span>} />
     <TvListArea columns={false}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <TvAutoRow caption={autoAcross('all providers')} />
+        <TvAutoRow />
         <LeftOut expanded />
       </div>
     </TvListArea>

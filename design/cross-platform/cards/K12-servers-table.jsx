@@ -1,9 +1,8 @@
 // Area: servers | K12 · The advanced servers table: a server line and its actions, the Auto line, the Automatic chip, a group's
 // head, Favourites, a provider's group, the table's body. Its rules: K12-servers-table.rules.md.
 
-// The desktop's 32 grid: a server line 32, the Auto line 48 (two lines), a group's head 40.
+// The desktop's 32 grid: a server line and Auto 32 (K39), a group's head 40.
 const TABLE_ROW = 32;
-const TABLE_AUTO_ROW = 48;
 const GROUP_HEAD = 40;
 
 // The Server through Updated columns as one cell, for the rename field.
@@ -96,15 +95,15 @@ function TableRow({ flag = 'nl', name, provider, ping, protocol, updated, state,
   return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} pinging={pinging} protocol={protocol} updated={updated} actions={actions} />;
 }
 
-// The optional strategy caption shares the title column. The ping, protocol and action slots align with server rows.
-function TableAutoRow({ engine = 'xray', ping = 1200, protocol = { transport: 'vless', network: 'xhttp' }, state, selected, showStrategy = true }) {
+// Single-line Auto row (K39). The ping, protocol and action slots align with server rows.
+function TableAutoRow({ ping = 1200, protocol = { transport: 'vless', network: 'xhttp' }, state, selected }) {
   const server = (
     <>
       <Icon name="vpn_lock" size={16} />
-      <TwoLines title="Auto" sub={showStrategy && <span style={ROW_META}>{autoAcross('all providers', engine)}</span>} />
+      <span style={ROW_TITLE}>Auto</span>
     </>
   );
-  return <TableLine height={showStrategy ? TABLE_AUTO_ROW : TABLE_ROW} state={state} selected={selected} server={server} ping={ping} protocol={protocol} updated="-" />;
+  return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} protocol={protocol} updated="-" />;
 }
 
 const CHIP_LOOK = {
@@ -260,9 +259,9 @@ XP.specs.K12 = () => (
         ]}
       />
       <SpecGrid
-        columns={['Auto · 48']}
+        columns={['Auto · 32']}
         labelWidth={96}
-        rows={[...TABLE_STATES.map((s) => specRow(s, serverTableStage(<TableAutoRow state={s} />))), specRow('selected', serverTableStage(<TableAutoRow selected />)), specRow('mihomo', serverTableStage(<TableAutoRow engine="mihomo" />))]}
+        rows={[...TABLE_STATES.map((s) => specRow(s, serverTableStage(<TableAutoRow state={s} />))), specRow('selected', serverTableStage(<TableAutoRow selected />))]}
       />
     </div>
     <SpecGrid

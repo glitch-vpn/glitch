@@ -4,15 +4,15 @@
 
 // The providers as tiles on one shelf under the navigation, as a channel app's categories: Auto across all
 // providers first, then Favourites, then the providers by last use, then Add. A tile is a card — a surface fill, no
-// ring, radius 12 — of 140 × 72: the name in row-title (Auto's vpn_lock, Favourites' star before it), the K10 meta
-// under it in its K4 colour, the best ping at the right of the meta. The tile the D-pad is on opens its servers
-// under the shelf at once, with no OK: the shelf is the list's tabs.
+// ring, radius 12 — of 172 × 72 with 12 horizontal and 8 vertical padding: the name in row-title (Auto's vpn_lock,
+// Favourites' star before it), the K10 meta under it in its K4 colour (Auto's scope caption wraps to two lines),
+// and the best ping at the right. Only data-derived names run under the D-pad. The tile the D-pad is on opens its
+// servers under the shelf at once, with no OK: the shelf is the list's tabs.
 // States: rest surface; focused surface2 and the ring; open (its servers are below and the D-pad has gone down
 // into them) surface3; the provider of the choice in force carries the check 16 at the name's end. At touch
 // density (K36) a tile is 152 wide, with the kit's hover surface2 and pressed surface3 and no ring; open is the tile
 // tapped last, and the pointer leaves it as it is, as a selected row.
-const TILE = { width: 140, height: 72, gap: 12 };
-const LABEL_FIT_TILE_WIDTH = 172;
+const TILE = { width: 172, height: 72, gap: 12 };
 
 const TILE_LOOK = {
   rest: { background: 'var(--surface)' },
@@ -25,17 +25,17 @@ const TILE_LOOK = {
 
 // `look` 'menu' is the tile whose options a long OK has opened: lit, with no ring, the ring gone into the menu. `run`
 // and `mark` are the long name's marquee under the D-pad, as the row's (K32).
-function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density, tileWidth, fitLabels = false }) {
+function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density, tileWidth }) {
   const d = useDensity(density);
   const auto = tile.id === 'auto';
-  const nameRuns = run != null && (!fitLabels || !tile.appNamed);
+  const nameRuns = run != null && !tile.appNamed;
   return (
     <div
       style={{
         width: tileWidth ?? d.tile,
         height: TILE.height,
         boxSizing: 'border-box',
-        padding: fitLabels ? 'var(--spacing-xs) var(--spacing-sm)' : 12,
+        padding: d.touch ? 12 : 'var(--spacing-xs) var(--spacing-sm)',
         borderRadius: 12,
         display: 'flex',
         flexDirection: 'column',
@@ -49,9 +49,9 @@ function TvTile({ tile, look = 'rest', selected = false, run = null, mark = fals
         {nameRuns ? <TvMarquee text={tile.name} run={run} mark={mark} style={{ flex: 1 }} /> : <span style={{ ...ROW_TEXT, flex: 1 }}>{tile.name}</span>}
         {selected && <Icon name="check" size={16} color="var(--accent-green-fg)" />}
       </span>
-      <span style={{ display: 'flex', alignItems: fitLabels ? 'flex-end' : 'center', gap: 8, minWidth: 0 }}>
+      <span style={{ display: 'flex', alignItems: d.touch ? 'center' : 'flex-end', gap: 8, minWidth: 0 }}>
         <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
-          <MetaLine {...tile} style={fitLabels && auto ? { whiteSpace: 'normal' } : undefined} />
+          <MetaLine {...tile} style={!d.touch && auto ? { whiteSpace: 'normal' } : undefined} />
         </span>
         <Ping ms={tile.ping} />
       </span>
@@ -83,10 +83,10 @@ function shelfLength(tiles, tile = TILE.width, add = true) {
   return tiles.length * (tile + TILE.gap) + (add ? TILE.height : -TILE.gap);
 }
 
-function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add = true, fitLabels = false) {
+function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add = true) {
   const end = Math.max(0, shelfLength(tiles, tile, add) - main);
-  const preferredKeyline = SHELF_KEYLINE_TILES * ((fitLabels ? tile : TILE.width) + TILE.gap);
-  const keyline = fitLabels ? Math.min(preferredKeyline, main - tile - FOCUS_ROOM) : preferredKeyline;
+  const preferredKeyline = SHELF_KEYLINE_TILES * (tile + TILE.gap);
+  const keyline = Math.min(preferredKeyline, main - tile - FOCUS_ROOM);
   return Math.min(end, Math.max(0, focusIndex * (tile + TILE.gap) - keyline));
 }
 
@@ -100,12 +100,12 @@ function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add =
 // there is more. `press` is the tile under the finger; it has no Add tile (`add`).
 // `menu` is a provider's options, opened by a long OK on the tile `menuAt`: the panel hangs under the tile, 4 from it,
 // left edge on the tile, over the head and the list; it stands outside the row's clip, which would cut it.
-function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, fitLabels = false, focusedRun = null }) {
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, focusedRun = null }) {
   const d = useDensity(density);
-  const tileWidth = fitLabels ? LABEL_FIT_TILE_WIDTH : d.tile;
+  const tileWidth = d.tile;
   const total = shelfLength(tiles, tileWidth, add);
   const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
-  const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, tileWidth, d.main, add, fitLabels);
+  const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, tileWidth, d.main, add);
   const more = { left: offset > 0, right: offset + d.main < total };
   const thumb = d.touch ? swiping : total > d.main;
   const look = (id) => (menuAt === id ? 'menu' : focus === id ? 'focused' : open === id ? 'open' : press === id ? 'pressed' : 'rest');
@@ -118,7 +118,7 @@ function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected
       <div style={{ position: 'relative', margin: -FOCUS_ROOM, marginRight: -d.bleed, padding: FOCUS_ROOM, overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: TILE.gap, transform: `translateX(${-offset}px)` }}>
           {tiles.map((t) => (
-            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} tileWidth={tileWidth} fitLabels={fitLabels} run={focus === t.id ? focusedRun : null} />
+            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} tileWidth={tileWidth} run={focus === t.id ? focusedRun : null} />
           ))}
           {add && <TvAddTile focused={focus === 'add'} />}
         </div>
@@ -148,11 +148,11 @@ function ShelfThumb({ offset, total, width = TV_MAIN, floating = false }) {
 // The shelf folded: once the D-pad goes down into the list the shelf does not vanish, it folds into a strip of its
 // tiles' names over the head, so the user deep in a long list still sees which tile is open among the others and
 // that the way up leads there. A strip tab is a tile's name alone — 32, padding 0 12, radius 8, the tile's glyph for
-// Auto and Favourites, the name in row-title on one line, at most a tile's width with an ellipsis — on the tile's
+// Auto and Favourites, the name in row-title on one line, capped at STRIP.maxWidth with an ellipsis — on the tile's
 // surface; the open one is surface3 with its name in fg, the others strong-muted. The strip takes no focus of its own:
-// ↑ from the head reaches it and it unfolds back into the shelf with the ring on the open tile (TV8), and Back from
+// ↑ from Auto or its actions unfolds back into the shelf with the ring on the open tile (TV8), and Back from
 // anywhere in the list does the same. It keeps the shelf's row: the tabs run to the screen's edge and fade there.
-const STRIP = { height: 32, gap: 8 };
+const STRIP = { height: 32, gap: 8, maxWidth: 140 };
 
 // `start` is where the shelf stood when it folded: the strip shows the open tile where the shelf had it, the tile
 // before it cut into a fade at the left, as the shelf's row is.
@@ -161,7 +161,7 @@ function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, densit
   const shown = start > 0 ? tiles.slice(start - 1) : tiles;
   return (
     <div style={{ position: 'relative', flexShrink: 0, marginRight: -d.bleed, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', gap: STRIP.gap, marginLeft: start > 0 ? -TILE.width / 2 : 0 }}>
+      <div style={{ display: 'flex', gap: STRIP.gap, marginLeft: start > 0 ? -STRIP.maxWidth / 2 : 0 }}>
         {shown.map((t) => {
           const here = open === t.id;
           return (
@@ -169,7 +169,7 @@ function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, densit
               key={t.id}
               style={{
                 height: STRIP.height,
-                maxWidth: TILE.width,
+                maxWidth: STRIP.maxWidth,
                 boxSizing: 'border-box',
                 padding: '0 12px',
                 borderRadius: 8,

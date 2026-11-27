@@ -140,11 +140,11 @@ const FAVOURITES = 'Favourites';
 // none where a server is picked for something other than Home: `summary` null), the search, then the Auto row and the
 // servers, LIST_GAP apart; the three blocks gap 12. `home`: Home's choice, where every row carries its actions — the
 // favourite and the options (RowActions) — always on the phone, under the pointer on the `desktop`; `favourites` names
-// the starred servers. The Favourites list (`provider` 'Favourites') starts with its Auto, as a provider's list does:
-// «Least ping across Favourites», over its servers. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
+// the starred servers. The Favourites list (`provider` 'Favourites') starts with its single-line Auto (K39), as a
+// provider's list does. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
 // finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state;
 // `menuUp` opens that row's options above it.
-function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
+function ServerList({ provider = 'Glitch VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
   return (
@@ -152,7 +152,7 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
       {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} /> : <SubscriptionSummary state={summary} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        <AutoRow caption={autoAcross(provider, engine)} ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : undefined} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
+        <AutoRow ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : undefined} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
         {servers.map((s) => (
           <ServerRow
             key={s.name}
@@ -207,8 +207,7 @@ XP.specs.K11 = () => (
           specRow('my · no country', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} flag={null} name="Home router" mine /></Stage>),
           specRow('my · rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename /></Stage>),
           specRow('my · rename · телефон', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename touch /></Stage>),
-          specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow caption={autoAcross('Glitch VPN')} lead={16} trailing={false} selected /></Stage>),
-          specRow('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow caption={autoAcross('SecureNet VPN', 'mihomo')} lead={16} trailing={false} /></Stage>),
+          specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow lead={16} trailing={false} selected /></Stage>),
         ]}
       />
       <SpecGrid

@@ -73,13 +73,13 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, empty 
 // the head stands under it and the list takes the rest. The hero stays: ← from the countries or the list reaches the
 // mascot.
 // `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, fitShelfLabels = false, focusedTileRun = null, overlay, choice, children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
         <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} empty={empty} choice={choice} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
-          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} fitLabels={fitShelfLabels} focusedRun={focusedTileRun} />}
+          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} focusedRun={focusedTileRun} />}
           {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} start={shelfStart} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>
@@ -109,7 +109,7 @@ XP.specs.K33 = () => (
           tvMainCell('полка · свёрнута в полосу (D-pad в списке)', <TvShelfStrip open="Glitch VPN" />),
           tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
           tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
-          tvMainCell('голова · Ping all идёт', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} focus="ping" busy="ping" />),
+          tvMainCell('действия · Ping all идёт', <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} columns={false} auto={{}} focus="ping" busy="ping" end />),
           tvMainCell('свой сервер · долгий OK, меню у строки', <div style={{ position: 'relative', paddingTop: 128 }}><TvServerRow {...TV_OWN_SERVERS[1]} focus="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} /></div>),
           tvMainCell('провайдер · долгий OK на плитке, меню под ней', <div style={{ height: 190 }}><TvShelf focus="SpeedyVPN" open="SpeedyVPN" menuAt="SpeedyVPN" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Details" left={0} />} /></div>),
           tvMainCell('строка · ★ контур и заливка', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),

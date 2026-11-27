@@ -2,8 +2,7 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-K39 defines the current Auto control for the picker and table. Read its rules before the Auto
-examples in the earlier K-cards and flow steps.
+K39 defines the single-line Auto control used by K10–K12, K33 and K36.
 
 **Flow S — Server selection.** The home with a selected server, and the choice in two steps: the
 provider, then its server. In simple both steps run in one F12 drawer (536) on the right — the servers

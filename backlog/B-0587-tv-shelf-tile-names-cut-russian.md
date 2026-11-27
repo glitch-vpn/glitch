@@ -121,9 +121,18 @@ PNGs. The runner did not report per-agent token counts, tool calls or durations.
 
 ## Center the TV action glyphs
 
-The focus ring carries the button's layout constraints to its content. The refresh and ping glyphs
-and their focus rings share a center in TV81–TV83. The D-pad regression test measures each focused
-glyph and ring against the action's bounds. The changes in 84 goldens are confined to the two glyphs.
+`2ac46468` carries the button's layout constraints through the focus ring to its content. The
+refresh and ping glyphs and their focus rings share a center in TV81–TV83. The D-pad regression
+test measures each focused glyph and ring against the action's bounds. The changes in 84 goldens
+are confined to the two glyphs.
 
 On the Mi TV Stick, the center of each focused glyph aligned with its ring within half a physical
 pixel. The domain and style reviews passed.
+
+## Share the TV pool pane and approved layouts across design frames
+
+K33 composes the heading, Auto and pool actions for TV Home in `TvPoolPane`, applies the 172 × 72
+shelf tiles across every TV frame, and keeps the K33 action specimen free of stray list columns.
+K10–K12 use K39's single-line Auto across every picker and table frame without temporary feature
+flags, and the TV and servers design digests reflect the unified layout. `design_index.py`
+rebuilt the index and `probe_page.py` reported all 441 cards and frames clean.

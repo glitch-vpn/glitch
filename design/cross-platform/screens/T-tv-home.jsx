@@ -4,12 +4,9 @@
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
 function TvHomeList({ connected = null, refreshing = false }) {
   return (
-    <>
-      <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts updating={refreshing} />} busy={refreshing ? 'update' : null} />
-      <TvListArea>
-        <TvServerList connected={connected} />
-      </TvListArea>
-    </>
+    <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts updating={refreshing} />} busy={refreshing ? 'update' : null}>
+      <TvServerList connected={connected} />
+    </TvPoolPane>
   );
 }
 

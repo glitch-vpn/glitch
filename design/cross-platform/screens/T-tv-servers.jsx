@@ -4,15 +4,16 @@
 
 const TV_GERMANY_ON = TV_COUNTRIES.slice(1);
 
-const GLITCH_HEAD = (props = {}) => <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts updating={props.busy === 'update'} />} {...props} />;
+function GlitchPoolPane(props) {
+  return <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts updating={props.busy === 'update'} />} {...props} />;
+}
 
 // TV8 the D-pad on the Glitch VPN tile: its servers are already under the shelf.
 XP.screens.TV8 = () => (
   <TvHome state="connected" tileFocus="Glitch VPN">
-    {GLITCH_HEAD()}
-    <TvListArea>
+    <GlitchPoolPane>
       <TvServerList connected="Amsterdam 1" />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
@@ -20,22 +21,20 @@ XP.screens.TV8 = () => (
 // flags, and the rows have the width; Auto across Glitch VPN stays pinned over them.
 XP.screens.TV9 = () => (
   <TvHome state="connected" scrolled>
-    {GLITCH_HEAD()}
-    <TvListArea collapsed>
+    <GlitchPoolPane collapsed>
       <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
 // The list without the D-pad and with it again (B-0565). TV73: the D-pad went ← ← from Frankfurt 2 to the mascot.
 // The shelf has unfolded, the countries have unfolded with Germany in view, and the list stands where it was left;
-// no row holds the D-pad, so the rows keep the ★'s slot alone and their pings stand at the edge, under Auto's.
+// no row holds the D-pad, so the rows keep the ★ slot alone and their pings stand at the list edge.
 XP.screens.TV73 = () => (
   <TvHome state="connected" focus="mascot">
-    {GLITCH_HEAD()}
-    <TvListArea inView="Germany">
+    <GlitchPoolPane inView="Germany">
       <TvServerList countries={TV_GERMANY_ON} connected="Amsterdam 1" />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
@@ -44,10 +43,9 @@ XP.screens.TV73 = () => (
 // at once, so the pings stand one column as the D-pad walks; the focused row fills its two.
 XP.screens.TV74 = () => (
   <TvHome state="connected" scrolled>
-    {GLITCH_HEAD()}
-    <TvListArea collapsed inView="Germany">
+    <GlitchPoolPane collapsed inView="Germany">
       <TvServerList countries={TV_GERMANY_ON} connected="Amsterdam 1" focus={{ row: 'Frankfurt 1' }} />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
@@ -55,30 +53,27 @@ XP.screens.TV74 = () => (
 // and Ankara 2 stands on the area's foot, its ring whole.
 XP.screens.TV75 = () => (
   <TvHome state="connected" scrolled>
-    {GLITCH_HEAD()}
-    <TvListArea collapsed inView="Türkiye" end>
+    <GlitchPoolPane collapsed inView="Türkiye" end>
       <TvServerList countries={[TV_LAST_COUNTRY]} connected="Amsterdam 1" focus={{ row: 'Ankara 2' }} end />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
 // TV10 → on Amsterdam 3: the favourite button; OK stars it at once.
 XP.screens.TV10 = () => (
   <TvHome state="connected" scrolled>
-    {GLITCH_HEAD()}
-    <TvListArea collapsed>
+    <GlitchPoolPane collapsed>
       <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'star' }} />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
 // TV11 → again, on ping: Amsterdam 3 is being measured on its own.
 XP.screens.TV11 = () => (
   <TvHome state="connected" scrolled>
-    {GLITCH_HEAD()}
-    <TvListArea collapsed>
+    <GlitchPoolPane collapsed>
       <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'ping' }} pinging="Amsterdam 3" />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
@@ -86,36 +81,35 @@ XP.screens.TV11 = () => (
 // it, and Auto across Glitch VPN is still the first row under the head.
 XP.screens.TV12 = () => (
   <TvHome state="connected" scrolled>
-    {GLITCH_HEAD()}
-    <TvListArea countryFocus="Germany" inView="Germany">
+    <GlitchPoolPane countryFocus="Germany" inView="Germany">
       <TvServerList countries={TV_GERMANY_ON} connected="Amsterdam 1" />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
 // TV13 the Auto tile: its one row, the pool across every provider, and what that pool leaves out.
 XP.screens.TV13 = () => (
   <TvHome state="connected" tileFocus="auto">
-    <TvPaneHead
+    <TvPoolPane
       name="Auto"
+      columns={false}
+      auto={{ selected: false }}
       update="Update all"
       facts={
         <>
           <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Balancing across 142 servers</span>
         </>
       }
-    />
-    <TvListArea columns={false}>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <TvAutoRow caption={autoAcross('all providers')} />
+    >
+      <div style={{ flex: 1, minWidth: 0 }}>
         <LeftOut expanded />
       </div>
-    </TvListArea>
+    </TvPoolPane>
   </TvHome>
 );
 
-// Favourites' Auto, «Least ping across Favourites», its best ping; the choice in force is Glitch VPN's Auto.
-const TV_FAVOURITES_AUTO = { pool: 'Favourites', selected: false, ping: 61 };
+// Favourites' Auto and its best ping. Glitch VPN's Auto is selected.
+const TV_FAVOURITES_AUTO = { selected: false, ping: 61 };
 
 const TV_FAVOURITES = [
   { flag: 'nl', name: 'Amsterdam 2', provider: 'Glitch VPN', ping: 94, favourite: true },
@@ -128,46 +122,43 @@ const TV_FAVOURITES = [
 // server, its provider as the second line.
 XP.screens.TV14 = () => (
   <TvHome state="connected" scrolled open="favourites">
-    <TvPaneHead name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} />
-    <TvListArea held columns={false} auto={TV_FAVOURITES_AUTO}>
+    <TvPoolPane name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} held columns={false} auto={TV_FAVOURITES_AUTO}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TV_FAVOURITES.map((s) => (
           <TvServerRow key={s.name} {...s} focus={s.name === 'Frankfurt 1' ? 'row' : null} />
         ))}
       </div>
-    </TvListArea>
+    </TvPoolPane>
   </TvHome>
 );
 
 // TV15 Ping all is running: the button keeps the ring with the loader, the servers not measured yet show one too.
 XP.screens.TV15 = () => (
-  <TvHome state="connected" scrolled>
-    {GLITCH_HEAD({ focus: 'ping', busy: 'ping' })}
-    <TvListArea>
+  <TvHome state="connected">
+    <GlitchPoolPane focus="ping" busy="ping">
       <TvServerList connected="Amsterdam 1" pending={['Amsterdam 3', 'Rotterdam 1', 'Rotterdam 2', 'Frankfurt 1']} />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
 // TV16 the update failed: a warning that stays under the head, and Update keeps the ring for another try.
 XP.screens.TV16 = () => (
-  <TvHome state="connected" scrolled>
-    {GLITCH_HEAD({ focus: 'update' })}
-    <ContentWarning text="Couldn't update — it will retry" />
-    <TvListArea>
+  <TvHome state="connected">
+    <GlitchPoolPane focus="update" warning="Couldn't update — it will retry">
       <TvServerList connected="Amsterdam 1" />
-    </TvListArea>
+    </GlitchPoolPane>
   </TvHome>
 );
 
 // TV17 a provider with no servers: the shelf has scrolled to its tile, the empty state — its title alone — stands
-// in the list's place with no button of its own, and the head's Update holds the ring.
+// in the list's place. The refresh icon holds focus above it.
 XP.screens.TV17 = () => (
   <TvHome state="connected" open="SecureNet VPN" shelfStart={3}>
-    <TvPaneHead name="SecureNet VPN" facts={<SubscriptionFacts used={2.3} limit={30} expires="14.09.2026" />} focus="update" disabled={['ping']} />
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <EmptyState layout="advanced" title="No servers" body={null} actions={false} />
-    </div>
+    <TvPoolPane name="SecureNet VPN" columns={false} auto={false} ping={false} facts={<SubscriptionFacts used={2.3} limit={30} expires="14.09.2026" />} focus="update" end>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <EmptyState layout="advanced" title="No servers" body={null} actions={false} />
+      </div>
+    </TvPoolPane>
   </TvHome>
 );
 
@@ -204,10 +195,9 @@ const NORTHERN_MORE = [
 // in the head; its servers are already under the shelf.
 XP.screens.TV35 = () => (
   <TvHome state="connected" tiles={TV_MANY_TILES} tileFocus="Northern Lights Secure Network" open="Northern Lights Secure Network">
-    <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />
-    <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ pool: 'Northern Lights Secure Network', selected: false, ping: 148 }}>
+    <TvPoolPane name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ selected: false, ping: 148 }}>
       <TvServerList countries={NORTHERN_COUNTRIES} />
-    </TvListArea>
+    </TvPoolPane>
   </TvHome>
 );
 
@@ -220,15 +210,14 @@ const TV_RUSSIAN_SHELF = [
 ];
 
 XP.screens.TV81 = () => (
-  <TvHome state="connected" focus="mascot" tiles={TV_RUSSIAN_SHELF} open="favourites" selected="favourites" fitShelfLabels>
-    <TvPaneHead name={TV_RUSSIAN_SHELF[1].name} update={null} ping={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{TV_RUSSIAN_SHELF[1].count}</span>} />
-    <TvListArea columns={false} auto={{ ...TV_FAVOURITES_AUTO, selected: true, showStrategy: false }} autoActions={{}}>
+  <TvHome state="connected" focus="mascot" tiles={TV_RUSSIAN_SHELF} open="favourites" selected="favourites">
+    <TvPoolPane name={TV_RUSSIAN_SHELF[1].name} update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{TV_RUSSIAN_SHELF[1].count}</span>} columns={false} auto={{ ...TV_FAVOURITES_AUTO, selected: true }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TV_FAVOURITES.map((server, index) => (
           <TvServerRow key={server.name} {...server} name={index === 0 ? 'Amsterdam 1' : server.name} connected={index === 0} />
         ))}
       </div>
-    </TvListArea>
+    </TvPoolPane>
   </TvHome>
 );
 
@@ -236,11 +225,10 @@ function TvNorthernShelf({ focusAction = null }) {
   const firstCountry = NORTHERN_COUNTRIES[0];
   const choice = { name: firstCountry.rows[0].name, flag: firstCountry.code, provider: TV_LONG_PROVIDER.name };
   return (
-    <TvHome tiles={TV_RUSSIAN_SHELF} open={TV_LONG_PROVIDER.id} selected={TV_LONG_PROVIDER.id} tileFocus={focusAction ? null : TV_LONG_PROVIDER.id} shelfStart={TV_RUSSIAN_SHELF.indexOf(TV_LONG_PROVIDER)} fitShelfLabels focusedTileRun={focusAction ? null : 'mid'} choice={choice}>
-      <TvPaneHead name={TV_LONG_PROVIDER.name} update={null} ping={null} facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />
-      <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ pool: TV_LONG_PROVIDER.name, ping: 148, showStrategy: false }} autoActions={{ update: 'Update', focus: focusAction }}>
+    <TvHome tiles={TV_RUSSIAN_SHELF} open={TV_LONG_PROVIDER.id} selected={TV_LONG_PROVIDER.id} tileFocus={focusAction ? null : TV_LONG_PROVIDER.id} shelfStart={TV_RUSSIAN_SHELF.indexOf(TV_LONG_PROVIDER)} focusedTileRun={focusAction ? null : 'mid'} choice={choice}>
+      <TvPoolPane name={TV_LONG_PROVIDER.name} focus={focusAction} facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ ping: 148 }}>
         <TvServerList countries={NORTHERN_COUNTRIES} />
-      </TvListArea>
+      </TvPoolPane>
     </TvHome>
   );
 }
@@ -253,11 +241,11 @@ XP.screens.TV83 = () => <TvNorthernShelf focusAction="ping" />;
 // F13 with Cancel in focus, and a delete takes no toast: the focus lands straight on what took the deleted one's place.
 // The choice in force is Glitch VPN's Auto, the tunnel up on Amsterdam 1, as on TV8–TV17.
 
-const OWN_HEAD = (props = {}) => (
-  <TvPaneHead name="My own servers" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{props.count ?? '5 servers'}</span>} {...props} />
-);
+function OwnPoolPane({ count = '5 servers', ...props }) {
+  return <TvPoolPane name="My own servers" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{count}</span>} {...props} />;
+}
 
-const OWN_AUTO = { pool: 'My own servers', selected: false, ping: 61 };
+const OWN_AUTO = { selected: false, ping: 61 };
 
 // `part` is where the D-pad is in the focused row (row, star, ping, or menu while its options are open); `run` and
 // `mark` are its long name's marquee (K32).
@@ -282,10 +270,9 @@ function TvOwnList({ servers = TV_OWN_SERVERS, focus = null, part = 'row', menu 
 // shows what any row does, ★ and ping; nothing marks the long OK, as on every Android TV row.
 XP.screens.TV50 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
-    {OWN_HEAD()}
-    <TvListArea held columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane held columns={false} auto={OWN_AUTO}>
       <TvOwnList focus="Office" />
-    </TvListArea>
+    </OwnPoolPane>
   </TvHome>
 );
 
@@ -293,10 +280,9 @@ XP.screens.TV50 = () => (
 // would cross the safe area's foot; the row stays lit without the ring, the D-pad gone down to Delete.
 XP.screens.TV51 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
-    {OWN_HEAD()}
-    <TvListArea held columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane held columns={false} auto={OWN_AUTO}>
       <TvOwnList focus="Office" part="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} />
-    </TvListArea>
+    </OwnPoolPane>
   </TvHome>
 );
 
@@ -309,10 +295,9 @@ XP.screens.TV52 = () => (
     shelfStart={5}
     overlay={<Dialog desktop icon="delete_forever" title="Delete server?" scope="Office" verb="Delete" focus="cancel" />}
   >
-    {OWN_HEAD()}
-    <TvListArea held columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane held columns={false} auto={OWN_AUTO}>
       <TvOwnList focus="Office" part="menu" />
-    </TvListArea>
+    </OwnPoolPane>
   </TvHome>
 );
 
@@ -320,10 +305,9 @@ XP.screens.TV52 = () => (
 // Office's place. No toast: the confirmation was the step back.
 XP.screens.TV53 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
-    {OWN_HEAD({ count: '4 servers' })}
-    <TvListArea held columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane count="4 servers" held columns={false} auto={OWN_AUTO}>
       <TvOwnList servers={TV_OWN_SERVERS.filter((s) => s.name !== 'Office')} focus="Helsinki VPS" />
-    </TvListArea>
+    </OwnPoolPane>
   </TvHome>
 );
 
@@ -355,12 +339,11 @@ const SPEEDY_FACTS = (
 // the D-pad on Delete. One country: no countries column.
 XP.screens.TV55 = () => (
   <TvHome state="connected" open="SpeedyVPN" shelfStart={4} tileMenuAt="SpeedyVPN" tileMenu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Delete" left={0} />}>
-    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} />
-    <TvListArea columns={false} auto={{ pool: 'SpeedyVPN', selected: false, ping: 87 }}>
+    <TvPoolPane name="SpeedyVPN" facts={SPEEDY_FACTS} columns={false} auto={{ selected: false, ping: 87 }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {SPEEDY_SERVERS.map((s) => <TvServerRow key={s.name} {...s} />)}
       </div>
-    </TvListArea>
+    </TvPoolPane>
   </TvHome>
 );
 
@@ -373,12 +356,11 @@ XP.screens.TV56 = () => (
     tileMenuAt="SpeedyVPN"
     overlay={<Dialog desktop icon="delete_forever" title="Delete provider?" body="Its servers and routing group are deleted too." scope="SpeedyVPN" verb="Delete" focus="cancel" />}
   >
-    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} />
-    <TvListArea columns={false} auto={{ pool: 'SpeedyVPN', selected: false, ping: 87 }}>
+    <TvPoolPane name="SpeedyVPN" facts={SPEEDY_FACTS} columns={false} auto={{ selected: false, ping: 87 }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {SPEEDY_SERVERS.map((s) => <TvServerRow key={s.name} {...s} />)}
       </div>
-    </TvListArea>
+    </TvPoolPane>
   </TvHome>
 );
 
@@ -388,10 +370,9 @@ const TILES_WITHOUT_SPEEDY = TV_TILES.filter((tile) => tile.id !== 'SpeedyVPN');
 // servers, whose servers are already below. No toast: a provider is not brought back by Undo.
 XP.screens.TV57 = () => (
   <TvHome state="connected" tiles={TILES_WITHOUT_SPEEDY} tileFocus="My own servers" open="My own servers">
-    {OWN_HEAD()}
-    <TvListArea columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane columns={false} auto={OWN_AUTO}>
       <TvOwnList />
-    </TvListArea>
+    </OwnPoolPane>
   </TvHome>
 );
 
@@ -444,10 +425,9 @@ XP.screens.TV65 = () => (
 // through its run; the marker under it is the page's, not the TV's (K32, «Длинное имя»).
 XP.screens.TV59 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
-    {OWN_HEAD()}
-    <TvListArea held columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane held columns={false} auto={OWN_AUTO}>
       <TvOwnList servers={TV_OWN_SERVERS.map((s) => (s.name === 'Office' ? TV_LONG_OWN : s))} focus={TV_LONG_OWN.name} run="mid" mark />
-    </TvListArea>
+    </OwnPoolPane>
   </TvHome>
 );
 

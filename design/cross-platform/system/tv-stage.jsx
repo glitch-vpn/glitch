@@ -85,7 +85,7 @@ const TV_MASCOT = 140;
 const TvDensity = React.createContext({ name: 'tv', main: TV_MAIN, lead: TV_LEAD, mascot: TV_MASCOT });
 
 const DENSITY = {
-  tv: { tile: 140, buttonGap: 8, statusGap: 4, country: { width: 148, folded: 40, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
+  tv: { tile: 172, buttonGap: 8, statusGap: 4, country: { width: 148, folded: 40, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
   touch: { tile: 152, buttonGap: 16, statusGap: 24, country: { width: 200, row: 48, gap: 8, radius: 12 }, section: { row: 48, gap: 8, radius: 12 }, bleed: 24 },
 };
 
