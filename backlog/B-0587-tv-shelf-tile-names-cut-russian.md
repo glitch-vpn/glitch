@@ -4,7 +4,7 @@ Domain: app-ui, design
 Kind: defect
 Weight: cosmetic
 Found: 2026-11-26, the walk of B-0586 on the Mi TV Stick
-Related: B-0586, B-0566, B-0469
+Related: B-0586, B-0566, B-0469, B-0590
 
 ## What happens
 
@@ -93,3 +93,28 @@ rows keep their own roles.
 
 Verify the layouts and the D-pad path with targeted widget tests, the affected goldens, and a
 live walk of TV Home. Walk AF-01/shells with an extra check of simple and advanced server selection.
+
+## Done
+
+`02ae530d`, `b4e40b88` and `eb67de49` record the shelf proposal, the compact Auto design and approval.
+`76cb22af` implements the approved controls and adds TV81–TV83 captures in four themes. The catalog
+links the dark and light captures. The design server returned all twelve PNGs, and the catalog
+generator reproduced the checked-in index. The locale test measured shelf labels in all six locales.
+Reviewed 204 new and updated goldens.
+
+The Russian Mi TV Stick build showed Favourites and All providers in full. The D-pad reached
+the refresh and ping icons separately, and the shelf folded when focus entered the server list. Windows
+AF-01/shells covered Home, Settings and server choice in both modes and Info in advanced mode.
+The window sizes matched the app-ui map and the rail widths matched K2. B-0590 records the
+walkthrough's outdated rail and Info expectations. The simple picker and advanced table both
+chose the single-line Auto.
+
+Flutter passed 7,035 tests with the existing B-0025 conformance skip. Flutter analysis and the
+areas check passed. Slang reproduced the checked-in translations.
+
+## Cost
+
+Design agents and three app builders worked on the frames, shelf, TV actions and shared Auto.
+The domain review found no blockers. The style review found four divergences and one duplicate,
+which were resolved before the merge. QA independently reviewed the live captures and the linked
+PNGs. The runner did not report per-agent token counts, tool calls or durations.
