@@ -19,7 +19,7 @@ import 'glyph_slot.dart';
 import 'inline_name_field.dart';
 import '../../data/sources/parsed_server.dart';
 
-/// The two-line row of K10 and K11. The container it sits in is `surface`, so
+/// A choice row in K10 and K11. The container it sits in is `surface`, so
 /// the pointer's tint is one rung up; the picked row is the neutral `surface3`
 /// fill. There is no ring: a row carries one cue.
 class ChoiceRow extends StatelessWidget {
@@ -32,7 +32,18 @@ class ChoiceRow extends StatelessWidget {
     this.onSecondaryTap,
     this.onLongPress,
     super.key,
-  });
+  }) : _singleLine = false;
+
+  const ChoiceRow.singleLine({
+    required this.children,
+    this.selected = false,
+    this.onTap,
+    super.key,
+  }) : held = false,
+       lifted = false,
+       onSecondaryTap = null,
+       onLongPress = null,
+       _singleLine = true;
 
   /// Every row ends in a 32 slot after the ping, so the pings of Auto, the
   /// providers and the servers share one right edge.
@@ -50,6 +61,7 @@ class ChoiceRow extends StatelessWidget {
 
   /// The remote's focus, which takes the pointer's one-rung-up fill.
   final bool lifted;
+  final bool _singleLine;
   final VoidCallback? onTap;
   final VoidCallback? onSecondaryTap;
   final VoidCallback? onLongPress;
@@ -73,7 +85,7 @@ class ChoiceRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: metrics.listRowTall,
+        height: _singleLine ? metrics.listRow : metrics.listRowTall,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
           child: Row(spacing: metrics.spacingSm, children: children),
@@ -160,16 +172,25 @@ class ChoiceTwoLines extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: tokens.metrics.spacing2xs,
-        children: [
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
-          ),
-          subtitle,
-        ],
+        children: [ChoiceTitle(title: title), subtitle],
       ),
+    );
+  }
+}
+
+class ChoiceTitle extends StatelessWidget {
+  const ChoiceTitle({required this.title, super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
     );
   }
 }
@@ -295,14 +316,10 @@ class ProviderChoiceRow extends StatelessWidget {
   }
 }
 
-/// K10 and K11's Auto row: `vpn_lock` centred in the list's lead column, which
-/// is the flag's width under a provider and the ⋮ slot's over the providers,
-/// «Auto» over its caption, the best ping and an empty slot where a menu would
-/// sit, so the pings stand at one right edge.
+/// K39 aligns Auto's glyph and ping with the surrounding choice rows.
 class AutoChoiceRow extends StatelessWidget {
   const AutoChoiceRow({
     required this.title,
-    required this.caption,
     required this.pingMilliseconds,
     required this.onTap,
     this.selected = false,
@@ -315,7 +332,6 @@ class AutoChoiceRow extends StatelessWidget {
   static const leadGlyphSize = 16.0;
 
   final String title;
-  final String caption;
   final int? pingMilliseconds;
   final VoidCallback onTap;
   final bool selected;
@@ -331,7 +347,7 @@ class AutoChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return ChoiceRow(
+    return ChoiceRow.singleLine(
       selected: selected,
       onTap: onTap,
       children: [
@@ -341,7 +357,7 @@ class AutoChoiceRow extends StatelessWidget {
           box: leadWidth,
           color: tokens.colors.fg,
         ),
-        ChoiceTwoLines(title: title, subtitle: ChoiceCaption(text: caption)),
+        Expanded(child: ChoiceTitle(title: title)),
         PingBadge(milliseconds: pingMilliseconds),
         if (trailingWidth case final width?)
           SizedBox(width: width)

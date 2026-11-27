@@ -10,6 +10,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
 import '../../../../core/ui/badges/protocol_line.dart';
+import '../../../../core/ui/choice_rows.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_loader.dart';
@@ -535,14 +536,10 @@ class _PingButtonSlot extends StatelessWidget {
   }
 }
 
-/// Auto of the open provider, as K11's: `vpn_lock` in the flag's slot, «Auto»
-/// over the strategy and the pool it runs across, and the ping; it has no
-/// button slots, since Auto is not a favourite, so its ping stands where the
-/// rows' pings do. Pinned under the head across the whole width.
+/// The pool choice shares its line with independent refresh and ping controls.
 class TvAutoRow extends StatelessWidget {
   const TvAutoRow({
     required this.hub,
-    required this.caption,
     required this.pingMilliseconds,
     required this.selected,
     required this.longOk,
@@ -554,7 +551,6 @@ class TvAutoRow extends StatelessWidget {
   static const spot = TvSpot(TvZone.auto);
 
   final TvFocusHub hub;
-  final String caption;
   final int? pingMilliseconds;
   final bool selected;
 
@@ -580,7 +576,7 @@ class TvAutoRow extends StatelessWidget {
         return onKeyEvent(spot, event);
       },
       child: Container(
-        height: metrics.listRowTall,
+        height: metrics.listRow,
         padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
         decoration: BoxDecoration(
           color:
@@ -607,28 +603,7 @@ class TvAutoRow extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: metrics.spacing2xs,
-                children: [
-                  Text(
-                    context.t.serverSelection.auto.title,
-                    maxLines: 1,
-                    style: tokens.typography.rowTitle.copyWith(
-                      color: colors.fg,
-                    ),
-                  ),
-                  Text(
-                    caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.bodyS.copyWith(
-                      color: colors.mutedFg,
-                    ),
-                  ),
-                ],
-              ),
+              child: ChoiceTitle(title: context.t.serverSelection.auto.title),
             ),
             ConstrainedBox(
               constraints: BoxConstraints(

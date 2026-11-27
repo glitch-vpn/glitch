@@ -1019,8 +1019,6 @@ class _Translations$serverSelection$auto$tr extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Otomatik';
 	@override String get chip => 'Otomatik';
-	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
-	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde';
 	@override String get allProviders => 'Tüm sağlayıcılar';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} sunucu hariç tutuldu',
@@ -2220,8 +2218,6 @@ extension on TranslationsTr {
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
 			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',
-			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
-			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde',
 			'serverSelection.auto.allProviders' => 'Tüm sağlayıcılar',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu hariç tutuldu', ), 
 			'serverSelection.meta.trafficEnded' => 'trafik bitti',
@@ -2526,10 +2522,10 @@ extension on TranslationsTr {
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',
 			'routingImport.dnsThroughVpn' => 'VPN üzerinden DNS',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
 			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',

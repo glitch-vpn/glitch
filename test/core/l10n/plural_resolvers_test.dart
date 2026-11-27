@@ -36,13 +36,6 @@ void main() {
       translations.serverSelection.search.inProvider(provider: 'Мои серверы'),
       'Поиск: Мои серверы',
     );
-    expect(
-      translations.serverSelection.auto.strategyInProvider(
-        strategy: 'Мин. задержка',
-        provider: 'Мои серверы',
-      ),
-      'Мин. задержка: Мои серверы',
-    );
   });
 
   test('the languages slang carries no resolver for are given one', () async {

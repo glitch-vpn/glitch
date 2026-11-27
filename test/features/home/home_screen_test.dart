@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/connection_status.dart';
@@ -887,9 +888,7 @@ void main() {
       await _openProviders(tester);
       await tester.tap(find.text(_labels.serverSelection.favourites));
       await pumpFrames(tester);
-      await tester.tap(
-        find.textContaining('across ${_labels.serverSelection.favourites}'),
-      );
+      await tester.tap(find.byType(AutoChoiceRow));
       await pumpFrames(tester);
 
       final button = _selectButton(tester);

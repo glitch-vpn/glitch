@@ -279,8 +279,6 @@
     "auto": {
       "title": "Otomatik",
       "chip": "Otomatik",
-      "strategyAllProviders": "$strategy, tüm sağlayıcılarda",
-      "strategyInProvider": "$strategy, $provider içinde",
       "allProviders": "Tüm sağlayıcılar",
       "leftOut": {
         "other": "$n sunucu hariç tutuldu"

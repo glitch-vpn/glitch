@@ -1801,12 +1801,6 @@ class Translations$serverSelection$auto$en {
 	/// en: 'Automatic'
 	String get chip => 'Automatic';
 
-	/// en: '$strategy across all providers'
-	String strategyAllProviders({required Object strategy}) => '${strategy} across all providers';
-
-	/// en: '$strategy across $provider'
-	String strategyInProvider({required Object strategy, required Object provider}) => '${strategy} across ${provider}';
-
 	/// en: 'All providers'
 	String get allProviders => 'All providers';
 
@@ -3651,8 +3645,6 @@ extension on Translations {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Search in ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',
-			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} across all providers',
-			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy} across ${provider}',
 			'serverSelection.auto.allProviders' => 'All providers',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server left out', other: '${n} servers left out', ), 
 			'serverSelection.meta.trafficEnded' => 'traffic ended',
@@ -3957,10 +3949,10 @@ extension on Translations {
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',
 			'routingImport.dnsThroughVpn' => 'DNS through VPN',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
 			'routingImport.nameTaken' => 'A group with this name exists',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',

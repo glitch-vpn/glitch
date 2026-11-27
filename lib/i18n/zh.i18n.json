@@ -279,8 +279,6 @@
     "auto": {
       "title": "自动",
       "chip": "自动",
-      "strategyAllProviders": "所有提供商：$strategy",
-      "strategyInProvider": "$provider：$strategy",
       "allProviders": "所有提供商",
       "leftOut": {
         "other": "已排除 $n 个服务器"

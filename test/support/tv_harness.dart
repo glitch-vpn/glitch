@@ -31,6 +31,7 @@ import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -165,6 +166,7 @@ Future<FakeVpnService> pumpTvHome(
   Map<int, SubscriptionWithProvider>? subscriptions,
   ServerSelection? selection = const SelectedBalancer(ProviderGroupKey(2)),
   ThemeVariant variant = ThemeVariant.dark,
+  AppLocale locale = AppLocale.en,
   bool connected = false,
   int? liveServerId,
   FakeVpnService? vpn,
@@ -190,6 +192,7 @@ Future<FakeVpnService> pumpTvHome(
     root: tvShell(),
     mode: ShellMode.television,
     variant: variant,
+    locale: locale,
     overrides: [
       ...homeOverrides(
         db: db ?? inMemoryStore(),
@@ -415,13 +418,17 @@ double runShift(WidgetTester tester) =>
 
 /// Pumps a run that has begun to the middle of its slide, K32's
 /// `round(over / 2)`, in frames of 50 ms.
-Future<void> pumpToRunMiddle(WidgetTester tester, String name) async {
-  final box = find.ancestor(
-    of: find.text(name),
-    matching: find.byType(ClipRect),
-  );
+Future<void> pumpToRunMiddle(
+  WidgetTester tester,
+  String name, {
+  Finder? within,
+}) async {
+  final text = find.text(name);
+  final label =
+      within == null ? text : find.descendant(of: within, matching: text);
+  final box = find.ancestor(of: label, matching: find.byType(ClipRect));
   final overflow =
-      tester.getSize(find.text(name)).width - tester.getSize(box.first).width;
+      tester.getSize(label).width - tester.getSize(box.first).width;
   for (var frame = 0; frame < 400 && runShift(tester) < overflow / 2; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
   }

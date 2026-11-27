@@ -140,34 +140,6 @@ void main() {
       expect(find.text('Hy1'), findsNothing);
     });
 
-    testWidgets('and the Auto caption name the engine the connect settles on', (
-      tester,
-    ) async {
-      await _pumpPicker(tester, _pool());
-      expect(
-        find.text(
-          _labels.serverSelection.auto.strategyAllProviders(
-            strategy: _labels.balancer.leastping,
-          ),
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('and the caption follow mihomo where it carries the pool', (
-      tester,
-    ) async {
-      await _pumpPicker(tester, _pool(), engines: {VpnEngine.mihomo});
-      expect(
-        find.text(
-          _labels.serverSelection.auto.strategyAllProviders(
-            strategy: _labels.balancer.urlTest,
-          ),
-        ),
-        findsOneWidget,
-      );
-    });
-
     testWidgets('reads singular for one server', (tester) async {
       await _pumpPicker(tester, _pool(hysteriaServers: 1));
 

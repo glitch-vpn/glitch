@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/home_harness.dart' show CountingRefresh;
@@ -51,7 +54,7 @@ void main() {
     await loadAppFonts();
     // The flags decode off the frame, and the image cache outlives a test, so
     // a frame drawn first would show none.
-    await preloadFlags(const ['nl', 'de', 'fi']);
+    await preloadFlags(const ['nl', 'de', 'fi', 'gb']);
   });
 
   // TV1: the D-pad starts on the mascot, the one main action.
@@ -70,6 +73,57 @@ void main() {
       connected: true,
       liveServerId: 11,
     );
+  });
+
+  // Design golden: TV81 goldens/tv_home_tv81
+  _frames('tv81', 'Russian shelf with Favourites selected', (
+    tester,
+    variant,
+  ) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      locale: AppLocale.ru,
+      selection: const SelectedBalancer(GroupKey.favourites),
+      connected: true,
+      liveServerId: 12,
+    );
+  });
+
+  Future<String> openLongSubscription(
+    WidgetTester tester,
+    ThemeVariant variant,
+  ) async {
+    final northern = tvGroups(many: true).last;
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      groups: [northern, ...tvGroups()],
+      subscriptions: tvSubscriptions(many: true),
+      selection: SelectedBalancer.ofProvider(northern.provider.id),
+    );
+    await pressKeys(tester, [_right]);
+    await settleTv(tester);
+    return northern.provider.name;
+  }
+
+  // Design golden: TV82 goldens/tv_home_tv82
+  _frames('tv82', 'a long subscription name under the D-pad', (
+    tester,
+    variant,
+  ) async {
+    final name = await openLongSubscription(tester, variant);
+    await pumpToRunMiddle(tester, name, within: find.byType(TvShelf));
+  });
+
+  // Design golden: TV83 goldens/tv_home_tv83
+  _frames('tv83', 'ping beside the selected Auto has focus', (
+    tester,
+    variant,
+  ) async {
+    await openLongSubscription(tester, variant);
+    await pressKeys(tester, [_down, _right, _right]);
+    await settleTv(tester);
   });
 
   // TV8: the D-pad on the Glitch VPN tile, its servers already under the shelf.

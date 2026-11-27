@@ -4,9 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -14,12 +12,10 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
-import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 
 /// K10 as the home draws it, without what the home does with a pick: the search
@@ -61,9 +57,6 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
     final providers = ref.watch(configGroupsProvider).value;
     if (providers == null) return const Center(child: GlitchLoader());
 
-    final preferences = ref.watch(preferencesProvider).value;
-    final available =
-        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final servers = [for (final entry in providers) ...entry.servers];
     final current = widget.current;
     final searching = _query.trim().isNotEmpty;
@@ -90,17 +83,6 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
               if (widget.allowsAllProviders && servers.length > 1)
                 AutoChoiceRow(
                   title: t.serverSelection.auto.title,
-                  caption: t.serverSelection.auto.strategyAllProviders(
-                    strategy: autoStrategyText(
-                      t,
-                      preferences,
-                      autoPoolEngine(
-                        servers,
-                        preferences?.engineMode ?? EngineMode.auto,
-                        available: available,
-                      ),
-                    ),
-                  ),
                   pingMilliseconds: bestPingOf(servers),
                   leadWidth: ChoiceRow.trailingSlot,
                   selected: current is SelectedAllProviders,
@@ -183,9 +165,6 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
             .firstOrNull;
     if (entry == null) return const Center(child: GlitchLoader());
 
-    final preferences = ref.watch(preferencesProvider).value;
-    final available =
-        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final name = providerDisplayName(t, entry.provider);
     final current = widget.current;
     final searching = _query.trim().isNotEmpty;
@@ -207,18 +186,6 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                 entry.servers.length > 1)
               AutoChoiceRow(
                 title: t.serverSelection.auto.title,
-                caption: t.serverSelection.auto.strategyInProvider(
-                  strategy: autoStrategyText(
-                    t,
-                    preferences,
-                    autoPoolEngine(
-                      entry.servers,
-                      preferences?.engineMode ?? EngineMode.auto,
-                      available: available,
-                    ),
-                  ),
-                  provider: name,
-                ),
                 pingMilliseconds: bestPingOf(entry.servers),
                 selected:
                     current is SelectedBalancer &&

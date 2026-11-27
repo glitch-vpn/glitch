@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/pump_screen.dart';
@@ -31,35 +32,45 @@ class _ServesGroups extends ConfigRepository {
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('on Favourites measures the favourites and nothing else', (
-    tester,
-  ) async {
-    final vpn = FakeVpnService();
-    await pumpTvHome(
-      tester,
-      vpn: vpn,
-      extraOverrides: [
-        configRepositoryProvider.overrideWith(
-          (ref) => _ServesGroups(
-            ref.watch(appDatabaseProvider),
-            ref.watch(activeConnectionProvider),
-            tvGroups(),
-          ),
-        ),
-      ],
-    );
-    await pressKeys(tester, [_right, _left]);
-    await settleTv(tester);
+  for (final useRemoteShortcut in [false, true]) {
+    testWidgets(
+      'Favourites pings only its pool (shortcut: $useRemoteShortcut)',
+      (tester) async {
+        final vpn = FakeVpnService();
+        await pumpTvHome(
+          tester,
+          vpn: vpn,
+          extraOverrides: [
+            configRepositoryProvider.overrideWith(
+              (ref) => _ServesGroups(
+                ref.watch(appDatabaseProvider),
+                ref.watch(activeConnectionProvider),
+                tvGroups(),
+              ),
+            ),
+          ],
+        );
+        await pressKeys(tester, [_right, _left]);
+        await settleTv(tester);
 
-    await pressKeys(tester, [LogicalKeyboardKey.mediaPlayPause]);
-    await settleTv(tester);
+        if (useRemoteShortcut) {
+          await pressKeys(tester, [LogicalKeyboardKey.mediaPlayPause]);
+        } else {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowDown, _right]);
+          expect(focusedSpot(), const TvSpot(TvZone.ping).toString());
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+          expect(focusedSpot(), const TvSpot(TvZone.ping).toString());
+        }
+        await settleTv(tester);
 
-    expect(
-      [for (final links in vpn.pingedLinks) ...links],
-      unorderedEquals([
-        for (final server in glitchServers())
-          if (server.favourite) server.rawLink,
-      ]),
+        expect(
+          [for (final links in vpn.pingedLinks) ...links],
+          unorderedEquals([
+            for (final server in glitchServers())
+              if (server.favourite) server.rawLink,
+          ]),
+        );
+      },
     );
-  });
+  }
 }

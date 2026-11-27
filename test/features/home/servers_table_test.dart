@@ -203,14 +203,7 @@ void main() {
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
       expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
-      expect(
-        find.text(
-          _labels.serverSelection.auto.strategyAllProviders(
-            strategy: _labels.balancer.leastping,
-          ),
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining(_labels.balancer.leastping), findsNothing);
       expect(
         tester.getTopLeft(find.text(_labels.serverSelection.auto.title)).dy,
         lessThan(

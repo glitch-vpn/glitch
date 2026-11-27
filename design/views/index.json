@@ -2722,6 +2722,27 @@
         "light": "test/golden/goldens/tv_info_tv80_neutral.png"
       }
     },
+    "TV81": {
+      "status": "built test/golden/goldens/tv_home_tv81_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv81_dark.png",
+        "light": "test/golden/goldens/tv_home_tv81_neutral.png"
+      }
+    },
+    "TV82": {
+      "status": "built test/golden/goldens/tv_home_tv82_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv82_dark.png",
+        "light": "test/golden/goldens/tv_home_tv82_neutral.png"
+      }
+    },
+    "TV83": {
+      "status": "built test/golden/goldens/tv_home_tv83_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv83_dark.png",
+        "light": "test/golden/goldens/tv_home_tv83_neutral.png"
+      }
+    },
     "TV9": {
       "status": "built test/golden/goldens/tv_home_tv9_dark.png",
       "images": {

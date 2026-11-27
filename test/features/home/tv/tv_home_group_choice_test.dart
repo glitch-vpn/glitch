@@ -35,12 +35,17 @@ HomeState _home(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(TvServerList)),
 ).read(homeControllerProvider);
 
-/// The tiles as the folded strip names them: the list is entered by then.
-Set<Object> _checkedTiles(WidgetTester tester) => {
-  for (final tile
-      in tester.widget<TvShelfStrip>(find.byType(TvShelfStrip)).tiles)
-    if (tile.chosen) tile.id,
-};
+Set<Object> _checkedTiles(WidgetTester tester) {
+  final shelf = find.byType(TvShelf);
+  final tiles =
+      shelf.evaluate().isNotEmpty
+          ? tester.widget<TvShelf>(shelf).tiles
+          : tester.widget<TvShelfStrip>(find.byType(TvShelfStrip)).tiles;
+  return {
+    for (final tile in tiles)
+      if (tile.chosen) tile.id,
+  };
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -54,7 +59,10 @@ void main() {
     await pressKeys(tester, [_down]);
     expect(focusedSpot(), _at(TvZone.auto));
     expect(
-      find.textContaining('across ${_labels.serverSelection.favourites}'),
+      find.descendant(
+        of: find.byType(TvAutoRow),
+        matching: find.text(_labels.serverSelection.auto.title),
+      ),
       findsOneWidget,
     );
 

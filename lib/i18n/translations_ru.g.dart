@@ -1063,8 +1063,6 @@ class _Translations$serverSelection$auto$ru extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Авто';
 	@override String get chip => 'Автоматически';
-	@override String strategyAllProviders({required Object strategy}) => '${strategy} по всем провайдерам';
-	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}: ${provider}';
 	@override String get allProviders => 'Все провайдеры';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Исключено ${n} серверов',
@@ -2291,8 +2289,6 @@ extension on TranslationsRu {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск: ${provider}',
 			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',
-			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} по всем провайдерам',
-			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}: ${provider}',
 			'serverSelection.auto.allProviders' => 'Все провайдеры',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Исключено ${n} серверов', one: 'Исключён ${n} сервер', few: 'Исключено ${n} сервера', many: 'Исключено ${n} серверов', other: 'Исключено ${n} сервера', ), 
 			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
@@ -2597,10 +2593,10 @@ extension on TranslationsRu {
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',
 			'routingImport.dnsThroughVpn' => 'DNS через VPN',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',

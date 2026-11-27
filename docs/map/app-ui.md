@@ -216,13 +216,15 @@ components and the containers, and this file does not repeat them.
   navigation is not a level of Home. Focus is never lost: `_keepFocus` returns it to the mascot, or to the
   empty state's button.
 - **The shelf's tiles are groups** (`serverGroupsProvider`): Auto across every provider, then Favourites, then the
-  providers by last use; a tile's id is its `GroupKey` (Auto's is `'auto'`). One list serves any group: a pinned
+  providers by last use; a tile's id is its `GroupKey` (Auto's is `'auto'`). Only data-derived names can run on
+  focus. The shelf's Auto can wrap its scope caption to a second line. One list serves any group: a pinned
   Auto under the head when it has more than one server, chosen by `selectGroupAuto(key)`, the left-out line under
   it where the group's pool is narrowed, and the rows by ping, each picking with `pickedFromOf(key)`. A group
   whose pool spans providers (`poolsAcrossProviders`) is one flat list with no countries column and names each
-  row's owner (`namesOwnerOnRows`); one with no subscription has no Update. The tile's check and a row's
-  selection are asked of `HomeState.choiceIsIn` and `choosesServerIn`, so a server picked from Favourites checks
-  Favourites alone.
+  row's owner (`namesOwnerOnRows`). The Auto control and its refresh and ping actions share a line (TV81–TV83).
+  Each action takes focus independently on the right. A group with no subscription offers ping alone.
+  The tile's check and a row's selection are asked of `HomeState.choiceIsIn` and `choosesServerIn`, so a server
+  picked from Favourites checks Favourites alone.
 - The F4 mascot's focus, from a remote or a keyboard, is `VisorFocusRing` (`core/ui/visor_focus_ring.dart`): the
   band between the visor's silhouette grown by the hairline and the ring's clear and grown by the ring's width, cut
   into an image once per size like `BakedSvg`. It stands in a `bg` halo: the gap inside the ring and
@@ -1027,7 +1029,9 @@ components and the containers, and this file does not repeat them.
   the group (B-0050). The group the selection sits in is told by its selected «Automatic» chip alone, with no panel;
   «Automatic» is K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every
   provider at once (`SelectedAllProviders`) and appear once there are two servers or more, never in a search;
-  they and a provider's own Auto have no menu: the strategy is the app's one, set in Settings, and each caption names it (`autoStrategyText`). The menus are the picker's own (`server_actions.dart`). A group of own configs with no servers draws no header. The details read
+  they and a provider's own Auto have no menu. K39 draws their single-line selection. The strategy for each
+  engine is set in Advanced settings. The menus are the picker's own (`server_actions.dart`). A group of own
+  configs with no servers draws no header. The details read
   the live node (`liveNode`, `data/live_session.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms
   itself.

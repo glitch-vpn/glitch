@@ -252,10 +252,6 @@ class _Components extends StatelessWidget {
               children: [
                 AutoChoiceRow(
                   title: context.t.serverSelection.auto.title,
-                  caption: context.t.serverSelection.auto.strategyInProvider(
-                    strategy: context.t.balancer.leastping,
-                    provider: 'Glitch VPN',
-                  ),
                   pingMilliseconds: 87,
                   onTap: () {},
                 ),

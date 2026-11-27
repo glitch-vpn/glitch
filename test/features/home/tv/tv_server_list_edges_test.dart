@@ -87,18 +87,12 @@ void main() {
       expect(_pingOf(tester, 0).left, pingAtRest.left);
     });
 
-    testWidgets('every row changes at once, and Auto stands in their line', (
+    testWidgets('every row changes at once and server pings stay in line', (
       tester,
     ) async {
       await _open(tester);
       final lefts = [for (var i = 0; i < 3; i++) _starOf(tester, i).left];
-      final autoPing = tester.getRect(
-        find.descendant(
-          of: find.byType(TvAutoRow),
-          matching: find.byType(PingBadge),
-        ),
-      );
-      expect(_pingOf(tester, 0).right, autoPing.right);
+      final pingColumn = _pingOf(tester, 0).right;
 
       await pressKeys(tester, [_right, _down, _down]);
       await settleTv(tester);
@@ -108,7 +102,7 @@ void main() {
           _starOf(tester, i).left,
           lessThan(lefts[i] - _listContext(tester).tokens.metrics.iconButton),
         );
-        expect(_pingOf(tester, i).right, autoPing.right);
+        expect(_pingOf(tester, i).right, pingColumn);
       }
     });
   });

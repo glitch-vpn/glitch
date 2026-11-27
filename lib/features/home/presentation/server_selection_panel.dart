@@ -6,10 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../data/server_display_name.dart';
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -22,8 +20,6 @@ import '../../../core/utils/open_url.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/subscription_tones.dart';
-import '../../../data/vpn/engine_support.dart';
-import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
@@ -269,9 +265,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
-    final preferences = ref.watch(preferencesProvider).value;
-    final availableEngines =
-        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final favourites = groupIn(loaded, GroupKey.favourites)!;
     final providerGroups = [
       for (final group in loaded)
@@ -315,18 +308,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
             else ...[
               if (serverCount > 1)
                 _AutoRow(
-                  caption: translations.serverSelection.auto
-                      .strategyAllProviders(
-                        strategy: autoStrategyText(
-                          translations,
-                          preferences,
-                          autoPoolEngine(
-                            allServers(loaded),
-                            preferences?.engineMode ?? EngineMode.auto,
-                            available: availableEngines,
-                          ),
-                        ),
-                      ),
                   pingMilliseconds: bestPingOf(allServers(loaded)),
                   leadWidth: ChoiceRow.trailingSlot,
                   selected: home.selectedAllProviders,
@@ -394,7 +375,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
 /// the line naming what its engine leaves out.
 class _AutoRow extends StatelessWidget {
   const _AutoRow({
-    required this.caption,
     required this.pingMilliseconds,
     required this.selected,
     required this.leftOut,
@@ -403,7 +383,6 @@ class _AutoRow extends StatelessWidget {
     this.trailingWidth,
   });
 
-  final String caption;
   final int? pingMilliseconds;
   final bool selected;
   final List<SavedServer> leftOut;
@@ -418,7 +397,6 @@ class _AutoRow extends StatelessWidget {
     children: [
       AutoChoiceRow(
         title: context.t.serverSelection.auto.title,
-        caption: caption,
         pingMilliseconds: pingMilliseconds,
         leadWidth: leadWidth,
         trailingWidth: trailingWidth,
@@ -536,9 +514,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     final tokens = context.tokens;
     final translations = context.t;
     final stored = ref.watch(serverGroupsProvider());
-    final preferences = ref.watch(preferencesProvider).value;
-    final availableEngines =
-        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
 
     if (stored case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
@@ -604,18 +579,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
           children: [
             if (!searching && group.servers.length > 1)
               _AutoRow(
-                caption: translations.serverSelection.auto.strategyInProvider(
-                  strategy: autoStrategyText(
-                    translations,
-                    preferences,
-                    autoPoolEngine(
-                      group.servers,
-                      preferences?.engineMode ?? EngineMode.auto,
-                      available: availableEngines,
-                    ),
-                  ),
-                  provider: title,
-                ),
                 pingMilliseconds: bestPingOf(group.servers),
                 trailingWidth:
                     context.shellMode.isDesktop

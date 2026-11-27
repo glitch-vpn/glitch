@@ -6,11 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_exit.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
@@ -148,18 +150,45 @@ void main() {
       expect(focusedSpot(), _at(TvZone.server, 19));
     });
 
-    testWidgets('up from the first row goes to Auto, from Auto to the head', (
+    testWidgets('Auto and its actions have independent stops on one line', (
       tester,
     ) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _up]);
       expect(focusedSpot(), _at(TvZone.auto));
+      expect(find.byType(TvShelf), findsOneWidget);
 
-      await pressKeys(tester, [_up]);
+      final auto = tester.getRect(find.byType(TvAutoRow));
+      final buttons = [
+        for (final label in [
+          _labels.serverSelection.update,
+          _labels.serverSelection.pingAll,
+        ])
+          tester.getRect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is GlitchButton && widget.semanticLabel == label,
+            ),
+          ),
+      ];
+      expect(buttons.first.left, greaterThan(auto.right));
+      expect(buttons.last.left, greaterThan(buttons.first.right));
+      for (final button in buttons) {
+        expect(button.center.dy, auto.center.dy);
+        expect(button.height, auto.height);
+      }
+
+      await pressKeys(tester, [_right]);
       expect(focusedSpot(), _at(TvZone.update));
       await pressKeys(tester, [_right]);
       expect(focusedSpot(), _at(TvZone.ping));
-      await pressKeys(tester, [_left, _up]);
+      expect(find.byType(TvShelf), findsOneWidget);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _at(TvZone.server, 11));
+      expect(find.byType(TvShelfStrip), findsOneWidget);
+      await pressKeys(tester, [_up, _right, _right, _left, _left]);
+      expect(focusedSpot(), _at(TvZone.auto));
+      await pressKeys(tester, [_up]);
       expect(focusedSpot(), _at(TvZone.tile, _glitch));
     });
   });
@@ -313,7 +342,7 @@ void main() {
       expect(exits, 1);
     });
 
-    testWidgets('from a country or the head, it unfolds the shelf too', (
+    testWidgets('from a country or a pool action, it unfolds the shelf too', (
       tester,
     ) async {
       await pumpTvHome(tester);
@@ -321,7 +350,7 @@ void main() {
       await _back(tester);
       expect(focusedSpot(), _at(TvZone.tile, _glitch));
 
-      await pressKeys(tester, [_down, _up]);
+      await pressKeys(tester, [_down, _right]);
       expect(focusedSpot(), _at(TvZone.update));
       await _back(tester);
       expect(focusedSpot(), _at(TvZone.tile, _glitch));
@@ -346,8 +375,8 @@ void main() {
       // The shelf's tiles carry two lines; the strip's tab is the name alone.
       expect(find.text('All providers'), findsNothing);
       expect(find.text('Glitch VPN'), findsWidgets);
-      await pressKeys(tester, [_up, _up]);
-      expect(focusedSpot(), _at(TvZone.update));
+      await pressKeys(tester, [_up]);
+      expect(focusedSpot(), _at(TvZone.auto));
       await pressKeys(tester, [_up]);
       expect(find.text('All providers'), findsOneWidget);
     });

@@ -2,6 +2,9 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
+TV81–TV83 define the Home shelf and pool controls. Read them and K39 before earlier examples of
+the provider head, its actions or the pinned Auto row.
+
 **Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx`, `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV80` in
 `screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx` and `T-tv-inspector.jsx`, flow N's
 `TV40`–`TV43` in `screens/N-tv-settings.jsx`; the step
@@ -106,9 +109,9 @@ named in the rules of K32–K35.
   waits 1 s and runs again, until the focus has left. When the focus leaves, the name stands at the start with its
   ellipsis. While the name runs there is no ellipsis: the hidden edge fades into the fill under it over 12, on the
   side where the text is hidden. A name that fits, and rows not in focus, do not move: they have the ellipsis.
-  Where: the name of a server in its row, a tile's name on the shelf, the open tile's head. The head writes the
+  Where: the name of a server in its row, a data-derived tile name on the shelf, the open tile's head. The head writes the
   name in two lines and cuts only after the second; then its second line runs — the rest of the name in one line —
-  while the D-pad is on the head (Update, Ping all) and the first line stands. One name runs on the screen: the one
+  while the D-pad is on either pool action and the first line stands. One name runs on the screen: the one
   the D-pad is on — a focused tile runs, the head under it stands. The strip of names (`TvShelfStrip`) does not run:
   it has no focus. With the system animations off (Remove animations, duration scale 0) nothing runs: the
   ellipsis, as at rest. The dashed line with an arrow under a name in the frame is the page's marker, not the TV's.
@@ -130,16 +133,17 @@ named in the rules of K32–K35.
   tile adds nothing to name and ping); tiles for servers (★ and ping in a tile are harder to reach by D-pad
   than in a row, and 300 servers as tiles is two-dimensional scrolling).
 - **K33 tiles:** the shelf is the providers as the categories of a channel app: Auto across all providers,
-  Favourites, the providers by last use, and a «+» at the end (Add configuration, K34). A tile is 140 × 72, a
-  card: fill `surface`, radius 12; the name in row-title, under it K10's meta in K4's colour and the best ping
-  at the right. The shelf runs off the screen's edge into a fade: the cut tile shows there is more; under the
+  Favourites, the providers by last use, and a «+» at the end (Add configuration, K34). A tile is 172 × 72,
+  with 12 horizontal and 8 vertical padding, fill `surface`, and radius 12. The name is row-title, with K10's
+  meta in K4's colour and the best ping at the right. Auto's scope caption can wrap to two lines. The shelf
+  runs off the screen's edge into a fade: the cut tile shows there is more; under the
   shelf a thumb (see below). The tile the D-pad stands on opens its servers below at once, with no OK: the
   shelf is the list's tabs. ←→ along the shelf, ↓ into the list (to the row in force, else the first), OK =
   ↓. Tile states: rest `surface`; focus `surface2` and the ring; open (focus went into its list) `surface3`;
   the provider of the choice in force — a `check` 16 at the end of its name. Auto across all providers
   opens one row Auto and under it the row «N servers left out» (K10, OK expands it). Favourites is a flat
-  list of the favourites of all providers, the provider as the second line, with no countries column; its Auto,
-  «Least ping across Favourites», is pinned under the head as a provider's is (TV14, TB4), then the favourites. An empty Favourites is one line «No favourites» in body `muted-fg`, no
+  list of the favourites of all providers, the provider as the second line, with no countries column. Its Auto
+  is pinned under the head with the ping button beside it (TV81). An empty Favourites is one line «No favourites» in body `muted-fg`, no
   illustration.
 - **K33 many subscriptions (TV34, TV35):** chosen: one shelf of full-size tiles, however many there are.
   Beyond the key line — one and a half tiles from the left edge — the focus stands still and the row moves
@@ -152,18 +156,17 @@ named in the rules of K32–K35.
   unused one at the end). Holding → runs the row by the remote's auto-repeat, and the servers under the
   shelf wait until the D-pad has stood 300 ms: a tile passed over opens and loads nothing. The row
   remembers its place: if focus left for the list or the mascot, the shelf stands where it was (TV17). A long
-  name: one line with an ellipsis on the tile (F7), and it runs while the D-pad is on it (K32, «A long name»); whole in the head under the shelf, up to two lines (about
-  26 characters a line beside the buttons) like a container's title; an ellipsis only after the second line
-  (TV35). Rejected: a second row of tiles (the list loses 84 of height, ↓ from the first row lands in the
+  provider name: one line with an ellipsis on the tile (F7), running while the D-pad is on it (K32, «A long
+  name»). The head uses the full column for the name, with an ellipsis after its second line (TV82).
+  Rejected: a second row of tiles (the list loses height, ↓ from the first row lands in the
   second, not the servers); small tiles with only a name (K10's meta, «traffic ended» and the term, which
   tell tiles apart, is lost, and 4 visible instead of 3 at ten subscriptions solves nothing); a «More» tile
   (a rare provider hides behind a screen and Back, while the order by use keeps frequent ones in front); a counter «4 of 10» (words and digits to read and translate; the
   thumb says it at once).
-- **K33 head, row, favourite and ping:** the open tile's head is two lines. First: the name in title and
-  at the right «Update» and «Ping all», F1 secondary with labels. Second: the subscription in one line, the
-  facts as slots 24 apart with no separators: K4's bar with figures, «Expires: …», «Updated at …»; it does
-  not wrap, what does not fit goes from the end. For Auto it is «Update all», for Favourites only «Ping
-  all». The server row is a K11 row, 48: the flag, the name over K8's protocol, the ping and two F1 ghost
+- **K33 head, row, favourite and ping:** the head shows the open tile's name and a line of facts 24 apart
+  with no separators: K4's bar with figures, «Expires: …», «Updated at …». Below it, F1 icon buttons sit
+  to the right of Auto (TV81–TV83). Each takes its own focus. Auto across providers offers «Update all» and
+  «Ping all». Favourites and manual groups offer «Ping all». The server row is a K11 row, 48: the flag, the name over K8's protocol, the ping and two F1 ghost
   icon-btns — ★ favourite and `pulse` ping of this server (B-0471, B-0472). At rest their slots are empty,
   only a favourite has a filled ★ in `fg`; the row under the D-pad shows both buttons in `fg`. The ★ glyph
   is the state: not a favourite — the outline `star_outline`, a favourite — the filled `star`; colour does
@@ -179,12 +182,11 @@ named in the rules of K32–K35.
   is `surface3`, its name `fg`, the others `strong-muted`. In the list a country has a quiet head
   (overline and a number) that takes no focus; the head of the country in view holds at the top of the list
   while its rows move under it. CH± is the next country. A provider in one country has no column.
-  **Auto of the provider** (the person's review): the Auto row is pinned under the head across the whole
-  width, over the countries column and the servers, and does not scroll with the list; its caption names
-  the pool, «Least ping across Glitch VPN», as in K11. Whatever country is in view, the provider's Auto is
-  the first row under the head, and the choice in force (Auto) is visible deep in the list. D-pad: ↓ from the
-  head — Auto; ↓ from Auto — the row of the list in view; ↑ from the first country of the column and from the
-  first row of the list — Auto; ↑ from Auto — the head. There is no Auto per country: the model has no such
+  **Auto of the provider** (TV82): the single-line Auto and its separate actions are pinned under the head,
+  over the countries column and servers. The choice in force stays visible as the list scrolls. ↓ from the
+  shelf reaches Auto; → and ← move between it and the actions. ↓ enters the list and folds the shelf.
+  ↑ from the start of the list returns to Auto and expands the shelf. ↑ from Auto or an action returns to
+  the open tile. There is no Auto per country: the model has no such
   pool (K10–K12 hold one Auto per provider), a country's best server is its first row anyway (the list is by
   ping), and an Auto in every country is an extra D-pad stop and a pool per country in the core. Rejected:
   Auto as the first row of the list (at the top it stands next to the first country and reads as its Auto,
@@ -260,8 +262,7 @@ named in the rules of K32–K35.
   desktop.
 - **K33 rejected for options:** a visible ⋮ in the row of an own server, at Auto and in the head of the open tile
   (the first drawing) — the person: on Android TV a long OK opens options, a platform convention, and ⋮ is one more
-  D-pad stop in every row; the provider's menu at the head — the D-pad reaches the head only on Update and Ping all,
-  a long OK on them would mean something else, and the tile is the provider; the toast «Server deleted» with Undo
+  D-pad stop in every row; the provider's menu at the head — the tile represents the provider; the toast «Server deleted» with Undo
   that held the focus (the first drawing) — the person: the confirmation is enough; Rename of a provider — B-0204;
   a «delete» button third in the row — a destructive action one press from ping, and Rename and Share need an entry
   anyway; an Edit mode of the list with × on rows — an extra state for a rare action; a side panel of options, as in

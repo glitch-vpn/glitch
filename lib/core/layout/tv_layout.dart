@@ -66,13 +66,14 @@ abstract final class TvLayout {
   static const rowRadius = 12.0;
 
   /// A provider's tile on the shelf, and the add tile beside the last one.
-  static const tileWidth = 140.0;
+  static const tileWidth = 172.0;
   static const tileHeight = 72.0;
   static const tileGap = 12.0;
 
   /// The row of tile names the shelf folds into.
   static const stripHeight = 32.0;
   static const stripGap = 8.0;
+  static const stripTileMaxWidth = 140.0;
 
   /// The fade where the shelf runs on, and the thumb under it.
   static const shelfFade = 36.0;

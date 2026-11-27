@@ -445,18 +445,13 @@ void main() {
       ),
     ];
 
-    testWidgets('sits above the providers with its caption', (tester) async {
+    testWidgets('sits above the providers without a strategy caption', (
+      tester,
+    ) async {
       await _pumpProviders(tester, groups: groups);
 
       expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
-      expect(
-        find.text(
-          _labels.serverSelection.auto.strategyAllProviders(
-            strategy: _labels.balancer.leastping,
-          ),
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining(_labels.balancer.leastping), findsNothing);
       expect(
         _top(tester, _labels.serverSelection.auto.title),
         lessThan(_top(tester, 'Remote')),
@@ -557,15 +552,7 @@ void main() {
       );
 
       expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
-      expect(
-        find.text(
-          _labels.serverSelection.auto.strategyInProvider(
-            strategy: _labels.balancer.leastping,
-            provider: 'Remote',
-          ),
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining(_labels.balancer.leastping), findsNothing);
       expect(_top(tester, 'Fast'), lessThan(_top(tester, 'Slow')));
     });
 

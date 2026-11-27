@@ -2,6 +2,9 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
+K39 defines the current Auto control for the picker and table. Read its rules before the Auto
+examples in the earlier K-cards and flow steps.
+
 **Flow S — Server selection.** The home with a selected server, and the choice in two steps: the
 provider, then its server. In simple both steps run in one F12 drawer (536) on the right — the servers
 replace the providers, ← goes back; on the phone one F6 sheet without ×, by content up to 80 % (675).
@@ -9,8 +12,7 @@ The home stays under the flat `overlay` scrim, no blur. In advanced there is no 
 K12 table stands on the home. A selected row is neutral — a `surface3` fill, no ring and no colour;
 green stays only on controls, here the Automatic chip. The app has no user location anywhere: K9 names the server, and without a
 connection its line is empty. The balancer strategies are set in Settings, one per engine (NP1, NM33);
-Auto rows have no menu, and their caption names the strategy of the engine that runs the pool (Least
-ping at xray, URL test at mihomo).
+Auto rows use a single line with the title and ping (K39). They have no menu.
 
 | step | name | frames |
 |---|---|---|
@@ -62,8 +64,8 @@ Step rules:
    providers by last use, with the Favourites row straight after Auto (step 16); the provider of the current choice is the selected row (a `surface3` fill). The meta is the one most urgent
    fact in the K4 colour, one form in the drawer and the sheet.
 4. **Server choice.** A provider's chevron changes the content of the same container: ← and the
-   provider's name, choose-server (K11). The summary; the search; Auto «Least ping across Glitch VPN»
-   — the strategy of the engine that runs the pool, no menu — selected as on the home; the servers by
+   provider's name, choose-server (K11). The summary; the search; the provider's Auto selected as on
+   Home; the servers by
    ping, the pings at one right edge. At the end of a server row stand its favourite star and its options (steps 16, 17): on the phone the star in every row and no ⋮, on the desktop both under the pointer.
 5. **Share your own server.** Share in the options of one's own server (K11, K12; on the desktop in the row's ⋮, on the phone by a long press on the row) shows K29. In simple and
    on the phone Share replaces the My own servers list with «Share» and ← in the same drawer or sheet
@@ -103,8 +105,7 @@ Step rules:
     measured as a provider's: by the pulse button and by itself right after a server is added; the result
     stands in the rows, for My own servers in K10, on the home's button (SM6) and in the K12 table, where
     every group's head has a pulse (SP1). Auto of one's own servers picks by it. A server without a
-    country holds `public` in the flag's slot. The rows have only the star, no ⋮ (step 17), and Auto's
-    caption «Least ping across My own servers» stands whole.
+    country holds `public` in the flag's slot. The rows have only the star, no ⋮ (step 17).
 11. **Own server, rename** (SM11, phone only). A long press on an own server › Rename: the row becomes an F2 rename
     field — the flag stays, the ping and the star leave — with × and ✓ at the right of the field, F1 icon-btns
     32 with a 48 hit area, 16 from each other and from the field (F2, rename · phone); the field is 210
@@ -140,7 +141,7 @@ Step rules:
     «Favourites», the count, the best ping, the chevron) and the group straight after Auto in the table (K12:
     the name and count, `pulse` — Ping all, then the Automatic chip; no `reset` and no ⋮, its slot left empty — it is not a provider; step 21). The opened favourites (SS9, SM14): ← and «Favourites», in the summary's place a count line
     with `pulse`, the search «Search in Favourites», the servers by ping with a second line — the provider,
-    as in Favourites on the TV; the list starts with its Auto, «Least ping across Favourites» (step 21). In the table the provider follows the
+    as in Favourites on the TV; the list starts with its Auto (step 21). In the table the provider follows the
     name, body-s `muted-fg`, and gives way first. Rejected: the star's outline at rest on the desktop (a
     column of dozens of outlines by the pings is noise, and a mouse has hover — Spotify and mail clients do
     so); the star only in the menu (two steps instead of one); a visible `pulse` by the star on the phone, as
@@ -180,8 +181,8 @@ Step rules:
     the tile always); an empty list with a «Tap ☆ to add» hint (a new line retelling the star that stands in
     every row).
 21. **Favourites' Auto** (SS14, SP11, SM19, SM20; B-0471). Favourites has an Auto, as a provider does, over
-    its servers: «Least ping across Favourites» (on a mihomo pool «URL test across Favourites»), the best ping,
-    no menu. It replaces «no Auto — favourites are not a pool» and «the Favourites row is never selected»
+    its servers, with the best ping and no menu. It replaces «no Auto — favourites are not a pool» and
+    «the Favourites row is never selected»
     (the person, 2026-11-17: «where is Auto in Favourites?»; those were the designer's decision, not the
     person's). The opened favourites start with their Auto (SS9, SM14; on the TV and tablet a row pinned under
     the head, TV14, TB4). While Favourites' Auto is the choice, the Favourites row in the provider choice is
@@ -232,9 +233,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   (`LIST_ROW_TALL`): 56 on the phone, 48 in the drawer, padding 0 12, radius 12, gap 12: the name in
   row-title (Fira Sans 500 14/20), 4 under it the meta in body-s 12/16. Rows on the phone stand 8 apart, in
   the drawer none — their own padding divides them (`LIST_GAP`). **Auto:** `vpn_lock` 16 centred in the
-  32 column that the providers' ⋮ use, so names line up; «Least ping across all providers» (on a pool
-  mihomo runs, «URL test across all providers») — the strategy of the engine that runs the pool, and
-  the pool — and the ping. Auto has no menu: the balancer
+  32 column that the providers' ⋮ use, so names line up, then a single-line title and ping (K39).
+  Auto has no menu: the balancer
   strategies are set in Settings, one per engine (K14, K15). Under Auto, when the engine leaves out links it
   cannot carry, the left-out line (`LeftOut`, Flow S step 8). **Favourites** (B-0471, `FavouritesRow`): the row
   straight after Auto (and after the left-out line under it), before the providers, only in the choice for
@@ -275,9 +275,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 - **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
   on the phone (`ServerList`'s `summary` is null where a server is picked for something other than Home —
   the Route to choice of K16 — and `ProviderList`'s `auto` is false there: Auto across all providers is left
-  out). Blocks 12 apart: the summary, the F2 search «Search in Glitch VPN», the list — Auto
-  «Least ping across Glitch VPN» (the strategy of the engine that runs the pool, no menu; on a pool
-  mihomo runs, «URL test across SecureNet VPN») and the servers, 8 apart on the phone and none in the
+  out). Blocks 12 apart: the summary, the F2 search «Search in Glitch VPN», the list — the provider's
+  single-line Auto (K39) and the servers, 8 apart on the phone and none in the
   drawer; in simple the servers are always sorted by ping. **Summary** (rows 8 apart): the K4
   traffic scale (4, track `border` at 70 %) with «20 GB / 20 GB» code-s at the right, coloured by use as
   in K4; under it the status at the left and the refill at the right, body-s; under that F1 ghost
@@ -312,10 +311,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   number comes (K8 colour); the list is not re-sorted, during or after. **Favourites list** (from
   K10): ← and «Favourites», in the summary's place the count and `pulse` (Ping all), the search «Search in
   Favourites», the servers of every provider and one's own by ping, the provider on the second line in the
-  protocol's place; it starts with its Auto, «Least ping across Favourites», over its servers (Flow S step 21). A star removed here leaves the row in its place
+  protocol's place; it starts with its Auto over its servers (Flow S step 21). A star removed here leaves the row in its place
   with the outline until the list is left: the rows do not jump, the same star restores it. Rejected: the
   outline at rest on the desktop (a column of outlines by the pings is noise, and a mouse has hover); ⋮ in
-  every phone row (dozens of glyphs for a rare action); ⋮ only on one's own server on the phone (the person, 2026-11-17: its slot took 48 from every row, and Auto's caption in My own servers was cut; one gesture for every server is simpler than two); a visible `pulse` in the phone row, as on the
+  every phone row (dozens of glyphs for a rare action); ⋮ only on one's own server on the phone (the person, 2026-11-17: one gesture for every server is simpler than two); a visible `pulse` in the phone row, as on the
   tablet (a third glyph in 334, and pinging one server is rare). States as
   in K10, the selected row a neutral `surface3` fill. **My own servers' and Favourites' head** (SM10): they have no
   subscription, so in the summary's place stands one line with its last facts only — the server count in
@@ -350,8 +349,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   always stands. A right click on the line opens the same menu. Check ping — the F1 loader of 3 bars at the
   right edge of the ping column until the number comes; the table is not re-sorted. Rejected: ⋮ on one's
   own servers at rest (one rule for every row: dozens of ⋮ at rest are noise, and a mouse has hover).
-  Rename — the F2 rename field after the flag, in place of the columns Server … Updated (536), the actions cell stays: a name is not edited in the Server column (F2: a name is at least 200 wide). **Auto** 48: «Auto» over «Least ping across all providers»
-  in body-s `muted-fg` (the strategy of the pool's engine, from Settings; on mihomo «URL test across all providers»), the ping, the protocol, «-», an empty ⋮
+  Rename — the F2 rename field after the flag, in place of the columns Server … Updated (536), the actions cell stays: a name is not edited in the Server column (F2: a name is at least 200 wide). **Auto** (K39): a single-line title,
+  the ping, the protocol, «-», an empty ⋮
   slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Favourites** (B-0471, `FavouritesGroup`): the group straight after Auto, before the provider groups — the order of the TV and tablet. Its head is a group's without what belongs to a provider: no `reset` (nothing to refresh) and no ⋮; `pulse` is Ping all. Favourites has an Auto like a provider's, over its servers, and the table chooses a group's Auto by the Automatic chip, so the head carries the chip after `pulse` (`selected` while the tunnel follows it); the ⋮'s slot stays empty, so `pulse` and the chip stand in the providers' columns. Its lines are the starred servers of every group, by ping; 8 after the name the provider in body-s `muted-fg`, which gives way to the name first; the same server also stands in its own group with the star filled. A star removed here leaves the line in place with the outline until Home is left or the group folded: the lines under the pointer do not jump, the same star restores it. Empty — the head alone: «Favourites» and «No favourites» in the count's place, no chevron, no `pulse` and no chip; the group is not hidden, its place after Auto stays. **Group order (B-0395; Auto, then Favourites, stand above):** the order the groups were added — a subscription added later stands lower;
   My own servers goes to the very top when the user adds a server to it. A pick moves nothing: not a
   server picked, not the Automatic chip, not a connection changes a group's place — the table does not jump

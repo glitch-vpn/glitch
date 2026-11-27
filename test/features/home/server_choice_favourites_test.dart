@@ -564,9 +564,7 @@ void main() {
       return store;
     }
 
-    final favouritesAuto = find.textContaining(
-      'across ${_labels.serverSelection.favourites}',
-    );
+    final favouritesAuto = find.byType(AutoChoiceRow);
 
     testWidgets('start with their Auto, as a provider\'s list does', (
       tester,

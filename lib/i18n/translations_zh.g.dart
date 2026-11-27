@@ -1019,8 +1019,6 @@ class _Translations$serverSelection$auto$zh extends Translations$serverSelection
 	// Translations
 	@override String get title => '自动';
 	@override String get chip => '自动';
-	@override String strategyAllProviders({required Object strategy}) => '所有提供商：${strategy}';
-	@override String strategyInProvider({required Object provider, required Object strategy}) => '${provider}：${strategy}';
 	@override String get allProviders => '所有提供商';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '已排除 ${n} 个服务器',
@@ -2219,8 +2217,6 @@ extension on TranslationsZh {
 			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
 			'serverSelection.auto.title' => '自动',
 			'serverSelection.auto.chip' => '自动',
-			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '所有提供商：${strategy}',
-			'serverSelection.auto.strategyInProvider' => ({required Object provider, required Object strategy}) => '${provider}：${strategy}',
 			'serverSelection.auto.allProviders' => '所有提供商',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个服务器', ), 
 			'serverSelection.meta.trafficEnded' => '流量已用尽',
@@ -2525,10 +2521,10 @@ extension on TranslationsZh {
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',
 			'routingImport.dnsThroughVpn' => '通过 VPN 的 DNS',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
 			'routingImport.nameTaken' => '已存在同名分组',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',

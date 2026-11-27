@@ -10,36 +10,20 @@ import '../../../../core/format/units.dart';
 import '../../../../core/l10n/subscription_text.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/measure_line_width.dart';
 import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/traffic_bar.dart';
-import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_running_text.dart';
 import '../../../../core/utils/timestamp_format.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
 import '../../../../i18n/translations.g.dart';
 
-/// K33's head of the open tile, two lines. The first: the name in `title` and
-/// at the right the two actions as labelled buttons, since an icon alone says
-/// little from three metres. The name is the one place a provider's name is
-/// written whole: up to two lines, an ellipsis only after the second. The
-/// second: the facts, in one line that never wraps.
+/// The heading gives the open pool's name the full column above its facts.
 class TvPaneHead extends StatelessWidget {
   const TvPaneHead({
     required this.name,
     required this.facts,
-    required this.updateFocus,
-    required this.pingFocus,
-    required this.onUpdateKeyEvent,
-    required this.onPingKeyEvent,
-    this.updateLabel,
-    this.pingLabel,
-    this.onUpdate,
-    this.onPing,
-    this.updating = false,
-    this.pinging = false,
     this.running = false,
     super.key,
   });
@@ -47,21 +31,8 @@ class TvPaneHead extends StatelessWidget {
   final String name;
   final List<Widget> facts;
 
-  /// A null label leaves the button out: a group with no subscription has no
-  /// Update.
-  final String? updateLabel;
-  final String? pingLabel;
-  final VoidCallback? onUpdate;
-  final VoidCallback? onPing;
-  final bool updating;
-  final bool pinging;
-
-  /// The D-pad is on the head: a name past two lines runs its second line.
+  /// A long provider name can run while either of the pool actions has focus.
   final bool running;
-  final FocusNode updateFocus;
-  final FocusNode pingFocus;
-  final KeyEventResult Function(KeyEvent event) onUpdateKeyEvent;
-  final KeyEventResult Function(KeyEvent event) onPingKeyEvent;
 
   @override
   Widget build(BuildContext context) {
@@ -77,47 +48,15 @@ class TvPaneHead extends StatelessWidget {
       children: [
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: metrics.control),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: metrics.spacingSm,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top:
-                        (metrics.control - lineHeightOf(context, titleStyle)) /
-                        2,
-                  ),
-                  child: _HeadName(
-                    name,
-                    running: running,
-                    style: titleStyle.copyWith(color: tokens.colors.fg),
-                  ),
-                ),
-              ),
-              if (updateLabel != null)
-                TvKeyRelay(
-                  onKeyEvent: onUpdateKeyEvent,
-                  child: GlitchButton.secondary(
-                    label: updateLabel!,
-                    icon: tokens.icons.refresh,
-                    loading: updating,
-                    focusNode: updateFocus,
-                    onPressed: onUpdate,
-                  ),
-                ),
-              if (pingLabel != null)
-                TvKeyRelay(
-                  onKeyEvent: onPingKeyEvent,
-                  child: GlitchButton.secondary(
-                    label: pingLabel!,
-                    icon: tokens.icons.measurePing,
-                    loading: pinging,
-                    focusNode: pingFocus,
-                    onPressed: onPing,
-                  ),
-                ),
-            ],
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: (metrics.control - lineHeightOf(context, titleStyle)) / 2,
+            ),
+            child: _HeadName(
+              name,
+              running: running,
+              style: titleStyle.copyWith(color: tokens.colors.fg),
+            ),
           ),
         ),
         // A fact that does not fit wraps to a line the clip hides, so what is

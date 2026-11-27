@@ -1030,8 +1030,6 @@ class _Translations$serverSelection$auto$es extends Translations$serverSelection
 	// Translations
 	@override String get title => 'Auto';
 	@override String get chip => 'Automático';
-	@override String strategyAllProviders({required Object strategy}) => '${strategy}, todos los proveedores';
-	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider}';
 	@override String get allProviders => 'Todos los proveedores';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} servidor excluido',
@@ -2237,8 +2235,6 @@ extension on TranslationsEs {
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Buscar en ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automático',
-			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, todos los proveedores',
-			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider}',
 			'serverSelection.auto.allProviders' => 'Todos los proveedores',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor excluido', other: '${n} servidores excluidos', ), 
 			'serverSelection.meta.trafficEnded' => 'tráfico agotado',
@@ -2543,10 +2539,10 @@ extension on TranslationsEs {
 			'routingImport.name' => 'Nombre',
 			'routingImport.rules' => 'Reglas',
 			'routingImport.dnsThroughVpn' => 'DNS a través de la VPN',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS que omite la VPN',
 			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla envía tráfico fuera de la VPN', other: '${n} reglas envían tráfico fuera de la VPN', ), 
 			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',

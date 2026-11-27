@@ -291,8 +291,6 @@
     "auto": {
       "title": "Авто",
       "chip": "Автоматически",
-      "strategyAllProviders": "$strategy по всем провайдерам",
-      "strategyInProvider": "$strategy: $provider",
       "allProviders": "Все провайдеры",
       "leftOut": {
         "zero": "Исключено $n серверов",

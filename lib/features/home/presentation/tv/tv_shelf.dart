@@ -27,6 +27,8 @@ class TvTile {
     this.icon,
     this.pingMilliseconds,
     this.chosen = false,
+    this.nameFromData = true,
+    this.wrapMeta = false,
     this.menuItems,
   });
 
@@ -42,6 +44,9 @@ class TvTile {
 
   /// The group the choice in force stands in: a check at the end of its name.
   final bool chosen;
+
+  final bool nameFromData;
+  final bool wrapMeta;
 
   /// What a long OK on the tile offers; null for a tile with no options.
   final List<GlitchMenuItem>? menuItems;
@@ -70,10 +75,11 @@ class TvShelfMetrics {
   /// ends the row stops and the focus walks to the edge.
   double offsetFor(int tiles, int index) {
     final end = math.max(0.0, length(tiles) - width);
-    return math.min(
-      end,
-      math.max(0.0, index * step - TvLayout.shelfKeyline * scale),
+    final keyline = (width - tile - TvLayout.focusRoom * scale).clamp(
+      0.0,
+      TvLayout.shelfKeyline * scale,
     );
+    return math.min(end, math.max(0.0, index * step - keyline));
   }
 }
 
@@ -293,7 +299,10 @@ class _TileState extends State<_Tile> {
       child: Container(
         width: TvLayout.tileWidth * metrics.scale,
         height: TvLayout.tileHeight * metrics.scale,
-        padding: EdgeInsets.all(metrics.spacingSm),
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.spacingSm,
+          vertical: metrics.spacingXs,
+        ),
         decoration: BoxDecoration(
           color:
               focused || widget.lifted
@@ -320,7 +329,7 @@ class _TileState extends State<_Tile> {
                 Expanded(
                   child: TvRunningText(
                     tile.name,
-                    running: focused,
+                    running: focused && tile.nameFromData,
                     style: tokens.typography.rowTitle.copyWith(
                       color: colors.fg,
                     ),
@@ -335,12 +344,13 @@ class _TileState extends State<_Tile> {
               ],
             ),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               spacing: metrics.spacingXs,
               children: [
                 Expanded(
                   child: Text(
                     tile.meta,
-                    maxLines: 1,
+                    maxLines: tile.wrapMeta ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.bodyS.copyWith(
                       color: tile.metaColor,
@@ -561,7 +571,9 @@ class _StripTab extends StatelessWidget {
 
     return Container(
       height: TvLayout.stripHeight * metrics.scale,
-      constraints: BoxConstraints(maxWidth: TvLayout.tileWidth * metrics.scale),
+      constraints: BoxConstraints(
+        maxWidth: TvLayout.stripTileMaxWidth * metrics.scale,
+      ),
       padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
       decoration: BoxDecoration(
         color: here ? colors.surface3 : colors.surface,

@@ -282,8 +282,6 @@
     "auto": {
       "title": "Auto",
       "chip": "Automatisch",
-      "strategyAllProviders": "$strategy über alle Anbieter",
-      "strategyInProvider": "$strategy bei $provider",
       "allProviders": "Alle Anbieter",
       "leftOut": {
         "one": "$n Server ausgeschlossen",

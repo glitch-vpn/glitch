@@ -7,14 +7,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../../app/app_exit.dart';
 import '../../../../app/shell/shell_destination.dart';
 import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
 import '../../../../core/format/deadline.dart' show DeadlineTone;
-import '../../../../core/l10n/balancer_text.dart';
 import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/l10n/provider_fact_text.dart';
 import '../../../../core/l10n/provider_name.dart';
@@ -24,6 +22,7 @@ import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/failure_reporter.dart';
+import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_dialog.dart';
@@ -44,7 +43,6 @@ import '../../../../data/repositories/server_group.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
 import '../../../../data/server_display_name.dart';
-import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/auto_left_out.dart';
 import '../../application/home_notifier.dart';
@@ -251,6 +249,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
       if (every.isNotEmpty)
         TvTile(
           id: _autoTile,
+          nameFromData: false,
+          wrapMeta: true,
           icon: context.tokens.icons.vpnLock,
           name: translations.serverSelection.auto.title,
           meta: translations.serverSelection.auto.allProviders,
@@ -342,6 +342,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
               ? tokens.icons.favourite
               : null,
       name: tileName,
+      nameFromData:
+          group.kind != ServerGroupKind.favourites &&
+          (provider == null || !providerHasDefaultManualName(provider)),
       meta: fact.text,
       metaColor: deadlineToneColor(colors, fact.tone),
       pingMilliseconds: bestPingOf(group.servers),
@@ -406,7 +409,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     switch (id) {
       case _autoTile:
         model.hasAuto = true;
-        model.hasUpdate = true;
+        model.hasUpdate = model.subscriptions.isNotEmpty;
         model.hasServers = model.allServers.isNotEmpty;
       case final GroupKey key:
         final group = model.groups[key];
@@ -487,15 +490,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// The shelf's open tile, or the add tile on a shelf with nothing on it.
   TvSpot get _shelf => TvSpot(TvZone.tile, _openTileId);
 
-  TvSpot get _head {
-    final model = _model!;
-    return model.hasUpdate
-        ? const TvSpot(TvZone.update)
-        : const TvSpot(TvZone.ping);
+  TvSpot? get _firstPoolAction {
+    if (_model!.hasUpdate) return const TvSpot(TvZone.update);
+    if (_model!.hasServers) return const TvSpot(TvZone.ping);
+    return null;
   }
 
-  /// Where ↓ lands in the open tile's list: the row in force, else the first
-  /// row, else the head's button.
+  /// Enter the selected choice, the first server, or an available pool action.
   TvSpot _listEntry() {
     final model = _model!;
     if (_hub.current?.zone == TvZone.tile && model.listId != _openTileId) {
@@ -513,7 +514,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (inForce.isNotEmpty) return TvSpot(TvZone.server, inForce.first.id);
     if (model.hasAuto) return TvAutoRow.spot;
     final first = model.rows.firstOrNull;
-    return first == null ? _head : TvSpot(TvZone.server, first.id);
+    return first == null
+        ? _firstPoolAction ?? _shelf
+        : TvSpot(TvZone.server, first.id);
   }
 
   bool _autoInForce(_Model model, HomeState home) => switch (model.listId) {
@@ -583,25 +586,28 @@ class _TvHomeState extends ConsumerState<TvHome> {
         };
       case TvZone.update:
         return switch (direction) {
+          TvDirection.left when model.hasAuto => TvAutoRow.spot,
           TvDirection.left => const TvSpot(TvZone.mascot),
-          TvDirection.right => const TvSpot(TvZone.ping),
+          TvDirection.right when model.hasServers => const TvSpot(TvZone.ping),
           TvDirection.up => _shelf,
-          TvDirection.down => _belowHead(),
+          TvDirection.down => _belowAuto(),
+          _ => null,
         };
       case TvZone.ping:
         return switch (direction) {
           TvDirection.left when model.hasUpdate => const TvSpot(TvZone.update),
+          TvDirection.left when model.hasAuto => TvAutoRow.spot,
           TvDirection.left => const TvSpot(TvZone.mascot),
           TvDirection.up => _shelf,
-          TvDirection.down => _belowHead(),
+          TvDirection.down => _belowAuto(),
           _ => null,
         };
       case TvZone.auto:
         return switch (direction) {
           TvDirection.left => const TvSpot(TvZone.mascot),
-          TvDirection.up => _head,
+          TvDirection.right => _firstPoolAction,
+          TvDirection.up => _shelf,
           TvDirection.down => _belowAuto(),
-          _ => null,
         };
       case TvZone.leftOut:
         return switch (direction) {
@@ -676,17 +682,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
         : TvSpot(TvZone.country, code);
   }
 
-  TvSpot? _belowHead() {
-    final model = _model!;
-    if (model.hasAuto) return TvAutoRow.spot;
-    final first = model.rows.firstOrNull;
-    return first == null ? null : TvSpot(TvZone.server, first.id);
-  }
-
   TvSpot _aboveList() {
     final model = _model!;
     if (model.hasLeftOutUnderAuto) return const TvSpot(TvZone.leftOut);
-    return model.hasAuto ? TvAutoRow.spot : _head;
+    return model.hasAuto ? TvAutoRow.spot : _firstPoolAction ?? _shelf;
   }
 
   TvSpot? _belowAuto() {
@@ -765,7 +764,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// whose widget is not in the tree cannot take the focus.
   void _go(TvSpot spot) {
     if (!spot.inList) _listSpot = null;
-    if (_folded && !spot.inList) setState(() => _folded = false);
+    if (_folded && !spot.foldsShelf) setState(() => _folded = false);
     if (_hub.isMounted(spot)) {
       _hub.go(spot);
       return;
@@ -822,7 +821,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (spot != null && spot.inList) _listSpot = spot;
     if (spot != null && _model != null) {
       _followFocus(spot);
-      _folded = spot.inList;
+      _folded = spot.foldsShelf;
     }
     // Rows and countries follow the focus themselves; the page rebuilds only
     // when it changes place (`_placeOf`).
@@ -1405,6 +1404,8 @@ class _Pane extends ConsumerWidget {
       final GroupKey key => home.pinging.contains(key),
       _ => false,
     };
+    const updateSpot = TvSpot(TvZone.update);
+    const pingSpot = TvSpot(TvZone.ping);
 
     final name = switch (id) {
       _autoTile => translations.serverSelection.auto.title,
@@ -1435,41 +1436,110 @@ class _Pane extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
       children: [
         TvPaneHead(
           name: name,
           facts: facts,
-          updateLabel:
-              model.hasUpdate
-                  ? (id == _autoTile
-                      ? translations.serverSelection.updateAll
-                      : translations.serverSelection.update)
-                  : null,
-          pingLabel: translations.serverSelection.pingAll,
-          onUpdate: state._update,
-          onPing: model.hasServers ? state._pingAll : null,
-          updating: updating,
-          pinging: pinging,
           running:
               hub.current?.zone == TvZone.update ||
               hub.current?.zone == TvZone.ping,
-          updateFocus: hub.node(const TvSpot(TvZone.update)),
-          pingFocus: hub.node(const TvSpot(TvZone.ping)),
-          onUpdateKeyEvent:
-              (event) => state._onKeyEvent(const TvSpot(TvZone.update), event),
-          onPingKeyEvent:
-              (event) => state._onKeyEvent(const TvSpot(TvZone.ping), event),
         ),
-        if (state._failedUpdateId == id)
+        SizedBox(height: tokens.metrics.spacingSm),
+        if (state._failedUpdateId == id) ...[
           GlitchContentWarning(text: translations.subscription.updateFailed),
+          SizedBox(height: tokens.metrics.spacingSm),
+        ],
+        if (model.hasAuto || model.hasUpdate || model.hasServers) ...[
+          Padding(
+            padding: EdgeInsets.only(
+              right: TvLayout.focusRoom * tokens.metrics.scale,
+            ),
+            child: Row(
+              spacing: tokens.metrics.spacingXs,
+              children: [
+                if (model.hasAuto)
+                  Expanded(
+                    child: TvAutoRow(
+                      hub: hub,
+                      longOk: state._longOk,
+                      pingMilliseconds: bestPingOf(
+                        group?.servers ?? model.allServers,
+                      ),
+                      selected: state._autoInForce(model, home),
+                      onKeyEvent: state._onKeyEvent,
+                      onPick: state._pickAuto,
+                    ),
+                  )
+                else
+                  const Spacer(),
+                if (model.hasUpdate)
+                  _PoolAction(
+                    focusNode: hub.node(updateSpot),
+                    onKeyEvent: (event) => state._onKeyEvent(updateSpot, event),
+                    icon: tokens.icons.refresh,
+                    label:
+                        id == _autoTile
+                            ? translations.serverSelection.updateAll
+                            : translations.serverSelection.update,
+                    loading: updating,
+                    onPressed: state._update,
+                  ),
+                if (model.hasServers)
+                  _PoolAction(
+                    focusNode: hub.node(pingSpot),
+                    onKeyEvent: (event) => state._onKeyEvent(pingSpot, event),
+                    icon: tokens.icons.measurePing,
+                    label: translations.serverSelection.pingAll,
+                    loading: pinging,
+                    onPressed: state._pingAll,
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(height: TvLayout.rowGap * tokens.metrics.scale),
+        ],
         Expanded(child: _ListArea(state: state, pinging: pinging)),
       ],
     );
   }
 }
 
-/// Auto pinned across the width, then the countries beside the servers.
+class _PoolAction extends StatelessWidget {
+  const _PoolAction({
+    required this.focusNode,
+    required this.onKeyEvent,
+    required this.icon,
+    required this.label,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  final FocusNode focusNode;
+  final KeyEventResult Function(KeyEvent event) onKeyEvent;
+  final IconData icon;
+  final String label;
+  final bool loading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TvKeyRelay(
+      onKeyEvent: onKeyEvent,
+      child: SizedBox.square(
+        dimension: context.tokens.metrics.listRow,
+        child: GlitchButton.icon(
+          icon: icon,
+          semanticLabel: label,
+          loading: loading,
+          focusNode: focusNode,
+          onPressed: onPressed,
+        ),
+      ),
+    );
+  }
+}
+
+/// Countries and servers scroll below the pool controls.
 class _ListArea extends ConsumerWidget {
   const _ListArea({required this.state, required this.pinging});
 
@@ -1487,9 +1557,6 @@ class _ListArea extends ConsumerWidget {
     final home = ref.watch(homeControllerProvider);
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
-    final preferences = ref.watch(preferencesProvider).value;
-    final engines =
-        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final id = model.listId;
     final group = model.group;
 
@@ -1563,36 +1630,6 @@ class _ListArea extends ConsumerWidget {
               : null,
     );
 
-    final autoPool =
-        id == _autoTile ? model.allServers : group?.servers ?? const [];
-    final autoCaption = switch (id) {
-      _autoTile => translations.serverSelection.auto.strategyAllProviders(
-        strategy: autoStrategyText(
-          translations,
-          preferences,
-          autoPoolEngine(
-            autoPool,
-            preferences?.engineMode ?? EngineMode.auto,
-            available: engines,
-          ),
-        ),
-      ),
-      _ when group != null => translations.serverSelection.auto
-          .strategyInProvider(
-            strategy: autoStrategyText(
-              translations,
-              preferences,
-              autoPoolEngine(
-                autoPool,
-                preferences?.engineMode ?? EngineMode.auto,
-                available: engines,
-              ),
-            ),
-            provider: serverGroupTitle(translations, group),
-          ),
-      _ => '',
-    };
-
     final list = switch (id) {
       _autoTile => SingleChildScrollView(
         controller: state._listScroll,
@@ -1618,19 +1655,6 @@ class _ListArea extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: TvLayout.rowGap * scale,
           children: [
-            if (model.hasAuto)
-              TvAutoRow(
-                hub: hub,
-                longOk: state._longOk,
-                caption: autoCaption,
-                pingMilliseconds: bestPingOf(autoPool),
-                selected:
-                    group == null
-                        ? home.selectedAllProviders
-                        : home.selectedGroupAuto == group.key,
-                onKeyEvent: state._onKeyEvent,
-                onPick: state._pickAuto,
-              ),
             if (model.hasLeftOutUnderAuto)
               LeftOutLine(
                 servers: model.leftOut,

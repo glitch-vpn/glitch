@@ -14,7 +14,7 @@ enum TvZone {
   tile,
   addTile,
 
-  /// The open tile's head: Update and Ping all.
+  /// Refresh and ping for the open pool.
   update,
   ping,
 
@@ -47,9 +47,7 @@ class TvSpot {
   final TvZone zone;
   final Object? key;
 
-  /// Whether the spot is in the main column's list: the head, Auto, the
-  /// countries and the servers. The shelf folds into its strip while the D-pad
-  /// stands on one.
+  /// Whether the spot belongs to the open pool's pane.
   bool get inList => switch (zone) {
     TvZone.update ||
     TvZone.ping ||
@@ -61,6 +59,10 @@ class TvSpot {
     TvZone.serverPing => true,
     _ => false,
   };
+
+  /// The shelf gives its space to the rows below the pool controls.
+  bool get foldsShelf =>
+      zone == TvZone.leftOut || zone == TvZone.country || onServerRow;
 
   /// A spot on a server row or on one of its two buttons.
   bool get onServerRow =>

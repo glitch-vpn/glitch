@@ -5,10 +5,8 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../data/server_display_name.dart';
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -35,8 +33,6 @@ import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
-import '../../../data/vpn/engine_support.dart';
-import '../../../data/repositories/active_connection.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/servers_table_column_widths.dart';
 import '../../../data/db/app_database.dart';
@@ -220,9 +216,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
-    final preferences = ref.watch(preferencesProvider).value;
-    final availableEngines =
-        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final searching = _query.trim().isNotEmpty;
     ref.listen(serverGroupsProvider(), (_, groups) {
       final favourites = groups.value?.firstWhere(
@@ -320,16 +313,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                       _AutoLine(
                                         servers: serversByPing(
                                           allServers(groups),
-                                        ),
-                                        strategy: autoStrategyText(
-                                          translations,
-                                          preferences,
-                                          autoPoolEngine(
-                                            allServers(groups),
-                                            preferences?.engineMode ??
-                                                EngineMode.auto,
-                                            available: availableEngines,
-                                          ),
                                         ),
                                         selected: home.selectedAllProviders,
                                         onTap:
@@ -1041,19 +1024,16 @@ class _AutoChip extends StatelessWidget {
   }
 }
 
-/// K12's Auto line across every provider: «Auto» over the strategy it runs
-/// under, the best ping and the protocol of the server it starts on, with an
-/// empty ⋮ slot. [servers] is every server, fastest first.
+/// K12's Auto line shares the ping, protocol and action columns with servers.
+/// [servers] is every server, fastest first.
 class _AutoLine extends StatelessWidget {
   const _AutoLine({
     required this.servers,
-    required this.strategy,
     required this.selected,
     required this.onTap,
   });
 
   final List<SavedServer> servers;
-  final String strategy;
   final bool selected;
   final VoidCallback onTap;
 
@@ -1065,7 +1045,7 @@ class _AutoLine extends StatelessWidget {
     final first = servers.firstOrNull;
 
     return _TableLine(
-      height: tokens.metrics.listRowTall,
+      height: tokens.metrics.control,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -1075,13 +1055,8 @@ class _AutoLine extends StatelessWidget {
             box: CountryFlag.rowWidth,
             color: colors.fg,
           ),
-          ChoiceTwoLines(
-            title: translations.serverSelection.auto.title,
-            subtitle: ChoiceCaption(
-              text: translations.serverSelection.auto.strategyAllProviders(
-                strategy: strategy,
-              ),
-            ),
+          Expanded(
+            child: ChoiceTitle(title: translations.serverSelection.auto.title),
           ),
         ],
       ),

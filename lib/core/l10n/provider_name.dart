@@ -8,14 +8,17 @@ import '../../data/repositories/server_group.dart';
 import '../../i18n/translations.g.dart';
 import '../utils/untrusted_input.dart';
 
+bool providerHasDefaultManualName(ConfigProvider provider) =>
+    provider.kind == ProviderKind.manual &&
+    provider.name == manualProviderDefaultName;
+
 /// The name a provider is shown under: the manual group's default name is the
 /// words the design draws, and a name the user chose stays theirs.
 String providerDisplayName(
   Translations translations,
   ConfigProvider provider,
 ) =>
-    provider.kind == ProviderKind.manual &&
-            provider.name == manualProviderDefaultName
+    providerHasDefaultManualName(provider)
         ? translations.serverSelection.myOwnServers
         : displayedText(provider.name);
 
