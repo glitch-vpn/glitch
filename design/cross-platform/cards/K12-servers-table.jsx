@@ -96,16 +96,15 @@ function TableRow({ flag = 'nl', name, provider, ping, protocol, updated, state,
   return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} pinging={pinging} protocol={protocol} updated={updated} actions={actions} />;
 }
 
-// K12 — the Auto line, 48: «Auto» over «<strategy> across all providers», the ping, the protocol, «-»,
-// the empty ⋮ slot.
-function TableAutoRow({ engine = 'xray', ping = 1200, protocol = { transport: 'vless', network: 'xhttp' }, state, selected }) {
+// The optional strategy caption shares the title column. The ping, protocol and action slots align with server rows.
+function TableAutoRow({ engine = 'xray', ping = 1200, protocol = { transport: 'vless', network: 'xhttp' }, state, selected, showStrategy = true }) {
   const server = (
     <>
       <Icon name="vpn_lock" size={16} />
-      <TwoLines title="Auto" sub={<span style={ROW_META}>{autoAcross('all providers', engine)}</span>} />
+      <TwoLines title="Auto" sub={showStrategy && <span style={ROW_META}>{autoAcross('all providers', engine)}</span>} />
     </>
   );
-  return <TableLine height={TABLE_AUTO_ROW} state={state} selected={selected} server={server} ping={ping} protocol={protocol} updated="-" />;
+  return <TableLine height={showStrategy ? TABLE_AUTO_ROW : TABLE_ROW} state={state} selected={selected} server={server} ping={ping} protocol={protocol} updated="-" />;
 }
 
 const CHIP_LOOK = {

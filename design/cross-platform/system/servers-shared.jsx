@@ -105,15 +105,13 @@ function rowLook(state, selected, tints) {
 const ROW_TITLE = { ...T.rowTitle, color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 const ROW_META = { ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
 
-// The two-line row of the simple and mobile lists: LIST_ROW_TALL (system/settings-shared.jsx) — 56 on the
-// phone, 48 in the desktop drawer — padding 0 12, radius 12, gap 12; the title in row-title, gap 4, then a
-// body-s or code-s line. No ring: a hover fill, and the selected row's neutral fill.
-function ChoiceListRow({ state = 'default', selected = false, children }) {
+// Simple and mobile lists use the row fill to show hover and selection. A second line can use the taller density.
+function ChoiceListRow({ state = 'default', selected = false, height = LIST_ROW_TALL, children }) {
   return (
     <div
       style={{
         position: 'relative',
-        height: LIST_ROW_TALL,
+        height,
         boxSizing: 'border-box',
         padding: '0 12px',
         borderRadius: 12,
@@ -154,16 +152,14 @@ function TrailingSlot({ children }) {
   return <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{children}</span>;
 }
 
-// K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the
-// servers' flags), «Auto» over the app's strategy and its pool, the ping, the empty trailing slot where
-// the list has one (`trailing`: true for the 32 slot, or the width of the servers' actions in Home's choice).
-function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false }) {
+// The glyph and empty trailing slot align with the surrounding provider or server list.
+function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false, showStrategy = true }) {
   return (
-    <ChoiceListRow state={state} selected={selected}>
+    <ChoiceListRow state={state} selected={selected} height={showStrategy ? LIST_ROW_TALL : LIST_ROW}>
       <span style={{ width: lead, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="vpn_lock" size={16} />
       </span>
-      <TwoLines title="Auto" sub={<span style={ROW_META}>{caption}</span>} />
+      <TwoLines title="Auto" sub={showStrategy && <span style={ROW_META}>{caption}</span>} />
       <Ping ms={ping} />
       {trailing === true ? <TrailingSlot /> : trailing ? <span style={{ width: trailing, flexShrink: 0 }} /> : null}
     </ChoiceListRow>

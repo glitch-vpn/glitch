@@ -135,7 +135,8 @@
         "K10",
         "K11",
         "K12",
-        "K29"
+        "K29",
+        "K39"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -178,7 +179,11 @@
         "data/link-samples.js",
         "cards/K38-device-link.jsx",
         "screens/S-desktop-send-to-tv.jsx",
-        "screens/S-phone-send-to-tv.jsx"
+        "screens/S-phone-send-to-tv.jsx",
+        "system/tv-stage.jsx",
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K36-tablet-stage.jsx",
+        "cards/K39-auto-choice.jsx"
       ]
     },
     "settings": {
@@ -597,7 +602,8 @@
         "K35",
         "K36",
         "K37",
-        "K38"
+        "K38",
+        "K39"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -682,7 +688,8 @@
         "cards/K36-tablet-stage.jsx",
         "cards/K36-tablet-pages.jsx",
         "cards/K36-tablet.jsx",
-        "cards/K24-inspector-recording.jsx"
+        "cards/K24-inspector-recording.jsx",
+        "cards/K39-auto-choice.jsx"
       ]
     }
   },

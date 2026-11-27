@@ -87,25 +87,39 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
   );
 }
 
-// Auto of the open provider, as K11's: vpn_lock in the flag's slot, «Auto» over the strategy and the pool it runs
-// across — the provider, named, so the row never reads as the Auto of the country under it — and the ping at the
-// row's end, over the servers' pings (TvListHeld); Auto has no buttons: it is not a favourite and is pinged with the
-// pool. At touch density its button slots stay after the ping, empty, as the rows' buttons stand there. TvListArea
-// pins it over the countries and the servers both.
-function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87, focused = false, selected = false, density }) {
+// TvListArea pins the pool's Auto across the country and server columns. The leading glyph shares the flag slot,
+// and the touch row leaves trailing space for the server list's action columns.
+function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), showStrategy = true, ping = 87, focused = false, selected = false, density }) {
   const d = useDensity(density);
   const look = focused ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : { background: selected ? SELECTED_ROW : 'transparent' };
   return (
-    <div style={{ height: LIST_ROW_TALL, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
+    <div style={{ height: showStrategy ? LIST_ROW_TALL : LIST_ROW, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="vpn_lock" size={16} />
       </span>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={ROW_TEXT}>Auto</span>
-        <span style={ROW_META}>{caption}</span>
+        {showStrategy && <span style={ROW_META}>{caption}</span>}
       </div>
       <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />
       {d.touch && <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />}
+    </div>
+  );
+}
+
+function TvAutoBar({ update, focus, children }) {
+  const actions = [
+    ...(update ? [{ id: 'update', icon: 'reset', label: update }] : []),
+    { id: 'ping', icon: 'pulse', label: 'Ping all' },
+  ];
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', paddingRight: FOCUS_ROOM }}>
+      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
+      {actions.map(({ id, icon, label }) => (
+        <div key={id} role="button" aria-label={label}>
+          <IconBtn icon={icon} state={focus === id ? 'focus' : 'calm'} style={{ width: LIST_ROW, height: LIST_ROW }} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -237,12 +251,13 @@ function MoreBelow({ height = 36 }) {
 // so its ring is whole. Rejected: a trailing space the fade's height after the last row, which the list scrolls into
 // (the fade would lie on empty space and still say «more below» where nothing is, and the end of every list would lose
 // a row's height); a shorter fade at the end (a focused row still under a veil, only a thinner one).
-function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, children }) {
+function TvListArea({ columns = true, auto = {}, autoActions, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, children }) {
   const pinned = auto && (columns || auto.pool);
+  const autoRow = <TvAutoRow selected {...auto} />;
   return (
     <TvListHeld.Provider value={held}>
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
-        {pinned && <TvAutoRow selected {...auto} />}
+        {pinned && (autoActions ? <TvAutoBar {...autoActions}>{autoRow}</TvAutoBar> : autoRow)}
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>
           {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
           {children}

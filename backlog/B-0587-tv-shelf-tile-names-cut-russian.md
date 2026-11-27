@@ -30,22 +30,24 @@ get a shorter form or the tile more room.
 
 ## Card
 
-Goal: Approve the K33 shelf layout where Favourites, Auto and All providers fit in every shipped
-locale, and a provider name from data can still run under the D-pad.
+Goal: Approve the K33 shelf layout where the built-in labels fit in every shipped locale, and
+review the compact Auto controls on TV, phone, desktop and tablet.
 Out of scope: Flutter, golden tests, translations and approval of the proposal.
 Domains: design and app-ui. This iteration draws review frames in the TV view from the K33 Home shelf.
 The app-ui implementation follows the person's approval.
-Contract: K33's existing shelf tile, with room for the app labels and a separate behavior for
-data-derived titles.
-Design: TV81–TV82 on K32's existing 960 × 540 TV stage. Show the Russian shelf with Favourites
-selected and both built-in tiles at rest, then show a long data-derived provider title in focus.
-Copy: Existing localized labels in the shelf as review samples.
+Contract: K33's existing shelf tile and the existing Auto controls in K10–K12, K33 and K36.
+An Auto control selects its pool. The TV refresh and ping buttons act on that pool from the
+same line, with separate focus stops.
+Design: TV81–TV83 on K32's 960 × 540 stage, with F1 icon buttons beside Auto. K39 shows the
+Auto controls on phone, desktop simple, desktop advanced and tablet without a strategy subtitle.
+Copy: Existing shelf labels and accessible action names.
 Flows: none (design review).
-Done when: The proposed frames are linked for review, are marked `proposal B-0587`, and render in
-dark and light. Confirm the built-in labels fit in every locale with the icons and selection in place.
+Done when: The proposed frames and card are linked for review, are marked `proposal B-0587`, and
+render in dark and light. Confirm the built-in shelf labels fit in every locale, and the TV action
+icons stay outside Auto's selection and focus outline.
 Base: oss at 65d87228.
 
-## Design proposal for approval
+## Initial shelf proposal
 
 - **TV81** — Russian shelf with the D-pad on the mascot. The Auto caption and the selected Favourites
   title are readable beside their icons, the check and the ping.
@@ -57,3 +59,21 @@ name is an app label, while a name chosen by the user is data.
 
 Both proposals were rendered in dark and neutral light. All six locales fit with the selection check
 present, including the default manual group. TV82 keeps the full ring inside the TV safe area.
+
+## Review revision, 2026-11-27
+
+In the TV provider pane, refresh and ping use F1 icon buttons at the right of Auto, on the same
+line. Auto, refresh and ping are independent controls. Favourites offers only ping. The header
+uses its width for the provider name and facts.
+
+Auto controls omit the strategy subtitle across shells. Advanced settings show each engine's
+strategy. The shelf's `All providers` caption identifies the scope, and the latency readout
+remains a value on Auto.
+
+- **TV81** shows the Auto and ping controls for Favourites.
+- **TV82** shows both action icons for a subscription and its long name in one header line.
+- **TV83** shows the ping icon focused while Auto remains selected.
+- **K39** shows the phone, desktop simple, desktop advanced and tablet Auto controls.
+
+Chrome checks in both themes confirmed the action icons sit on the same line as Auto with
+independent focus and that the four K39 specimens omit the strategy subtitle.
