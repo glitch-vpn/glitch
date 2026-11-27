@@ -77,3 +77,19 @@ remains a value on Auto.
 
 Chrome checks in both themes confirmed the action icons sit on the same line as Auto with
 independent focus and that the four K39 specimens omit the strategy subtitle.
+
+## Approved for implementation, 2026-11-27
+
+The person approved TV81–TV83 and K39. The TV shelf uses 172 × 72 tiles and keeps built-in names
+stationary. Auto's shelf caption can wrap to two lines. The default manual group name counts as
+built-in, and a renamed group label comes from data.
+
+On TV Home the open pool's Auto has no strategy subtitle. Refresh and ping sit to its right with
+their own D-pad focus stops. Favourites and manual groups offer ping alone. The existing refresh,
+ping and Auto actions keep their targets, loading state and accessible names. Focus can enter
+the Auto row from the shelf and return from its action buttons. Other Auto selection rows use the
+single-line treatment in K39. Engine strategy settings, latency and independent excluded-server
+rows keep their own roles.
+
+Verify the layouts and the D-pad path with targeted widget tests, the affected goldens, and a
+live walk of TV Home. Walk AF-01/shells with an extra check of simple and advanced server selection.
