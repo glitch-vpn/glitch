@@ -153,7 +153,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
-- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused — 76cb22af
+- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused — 76cb22af, 2ac46468, 0a126432
 - [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design shows frame status and app goldens, and finds its view scripts
 - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
 - [B-0589](backlog/B-0589-outside-link-config-in-flutter-error.md) `app-ui` `platform` An outside config link ended up whole in a Flutter error, and so in the log
