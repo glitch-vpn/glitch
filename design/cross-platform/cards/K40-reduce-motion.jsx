@@ -17,6 +17,7 @@ function ReduceMotionOn({ children }) {
 // still is a moment of the same wordmark. `slices` are the bands as the frame draws them — y and height as parts of
 // the artwork's height, the shift in logical px at the logo's 16.4 — so the app can draw the frame from these numbers;
 // the picker (design/logo-stills.html, «Копировать числа») gives them for any step.
+// The app's copy of these numbers is GlitchWordmark._heldFrame in lib/app/shell/glitch_wordmark.dart.
 const LOGO_STILL_SEED = 3;
 const LOGO_STILL = {
   step: 2201,
