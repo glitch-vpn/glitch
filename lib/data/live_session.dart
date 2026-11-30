@@ -23,7 +23,10 @@ enum ConnectionPhase {
   connecting,
   connected,
   disconnecting,
-  error,
+  error;
+
+  /// The tunnel is coming up or going down.
+  bool get busy => this == connecting || this == disconnecting;
 }
 
 /// The newest status the core reported, null until it has said one. Held as

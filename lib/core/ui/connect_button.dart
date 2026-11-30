@@ -72,6 +72,15 @@ class ConnectButton extends StatefulWidget {
   /// The hairline the visor's focus ring clears.
   static const outlineWidth = 1.0;
 
+  /// What a tap does while [busy]: nothing, except that a remote's focus (K32:
+  /// OK is blocked, Back cancels) needs a handler to keep it, since a control
+  /// with none would drop the focus.
+  static VoidCallback? tapWhile({
+    required bool busy,
+    required bool hasRemote,
+    required VoidCallback? onPressed,
+  }) => busy ? (hasRemote ? () {} : null) : onPressed;
+
   final ConnectionPhase phase;
   final String label;
   final VoidCallback? onPressed;
@@ -138,7 +147,7 @@ class _ConnectButtonState extends State<ConnectButton>
     final remoteFocused =
         widget.remoteFocus?.hasPrimaryFocus == true &&
         context.tokens.metrics.density == GlitchDensity.television;
-    final playing = !_busy && (_hovered || remoteFocused);
+    final playing = !widget.phase.busy && (_hovered || remoteFocused);
     if (playing == _playingHover) return;
     setState(() => _playingHover = playing);
     if (playing) {
@@ -150,10 +159,6 @@ class _ConnectButtonState extends State<ConnectButton>
       _labelGlitch.stop();
     }
   }
-
-  bool get _busy =>
-      widget.phase == ConnectionPhase.connecting ||
-      widget.phase == ConnectionPhase.disconnecting;
 
   bool get _live => widget.phase == ConnectionPhase.connected;
 
@@ -208,13 +213,11 @@ class _ConnectButtonState extends State<ConnectButton>
             builder:
                 (context, keyboardFocused) => InkWell(
                   focusNode: widget.remoteFocus,
-                  // A remote keeps the mascot focused while the tunnel is
-                  // coming up or down (K32: OK is blocked, Back cancels): a
-                  // control with no handler would drop the focus.
-                  onTap:
-                      _busy
-                          ? (widget.remoteFocus == null ? null : () {})
-                          : widget.onPressed,
+                  onTap: ConnectButton.tapWhile(
+                    busy: widget.phase.busy,
+                    hasRemote: widget.remoteFocus != null,
+                    onPressed: widget.onPressed,
+                  ),
                   mouseCursor: glitchClickCursor,
                   overlayColor: const WidgetStatePropertyAll(
                     Colors.transparent,
@@ -255,7 +258,7 @@ class _ConnectButtonState extends State<ConnectButton>
                                 labelScale:
                                     widget.mascotWidth /
                                     ConnectButton.defaultMascotWidth,
-                                busy: _busy,
+                                busy: widget.phase.busy,
                                 frameCycle: _playingHover ? _frameCycle : null,
                                 labelGlitch:
                                     _playingHover ? _labelGlitch : null,
@@ -303,7 +306,8 @@ class _ConnectButtonState extends State<ConnectButton>
           Positioned.fill(child: child),
           // Mounted only while the keyboard stands on it: most desktops
           // never Tab here, so nothing is baked for them.
-          if (keyboardFocused && !_busy) Positioned.fill(child: visorRing),
+          if (keyboardFocused && !widget.phase.busy)
+            Positioned.fill(child: visorRing),
         ],
       );
     }

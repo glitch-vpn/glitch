@@ -556,6 +556,10 @@ areas:
     what: The connect button, the mascot, the status line under it and the glitch animator
     paths:
       - lib/core/ui/connect_button.dart
+      - lib/core/ui/power_button.dart
+      - test/core/ui/power_button_test.dart
+      - test/golden/power_button_golden_test.dart
+      - test/golden/goldens/power_button_*
       - lib/core/ui/baked_svg.dart
       - lib/core/ui/svg_raster.dart
       - lib/core/ui/connection_status.dart
@@ -574,8 +578,8 @@ areas:
       - test/golden/goldens/glitch_logo.png
       - test/golden/goldens/glitch_mascot.png
     tests:
-      - flutter test test/core/ui/baked_svg_test.dart test/core/ui/connect_button_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
-      - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart test/golden/visor_focus_golden_test.dart
+      - flutter test test/core/ui/baked_svg_test.dart test/core/ui/connect_button_test.dart test/core/ui/power_button_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
+      - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart test/golden/visor_focus_golden_test.dart test/golden/power_button_golden_test.dart
     checks: [AF-01/connect, AF-02/connect]
     checklists: []
 
