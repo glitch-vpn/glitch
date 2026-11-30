@@ -374,8 +374,8 @@
     "interfaceSection": "界面",
     "connectionSection": "连接",
     "announcementsSection": "公告",
-    "simpleMode": {
-      "title": "简易模式",
+    "reduceMotion": {
+      "title": "减弱动态效果",
       "description": "静态徽标，用电源按钮代替吉祥物"
     },
     "language": {

@@ -521,7 +521,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get interfaceSection => '界面';
 	@override String get connectionSection => '连接';
 	@override String get announcementsSection => '公告';
-	@override late final _Translations$settings$simpleMode$zh simpleMode = _Translations$settings$simpleMode$zh._(_root);
+	@override late final _Translations$settings$reduceMotion$zh reduceMotion = _Translations$settings$reduceMotion$zh._(_root);
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -1092,14 +1092,14 @@ class _Translations$geo$refresh$zh extends Translations$geo$refresh$en {
 	@override String get unwritable => '无法保存 geo 数据库';
 }
 
-// Path: settings.simpleMode
-class _Translations$settings$simpleMode$zh extends Translations$settings$simpleMode$en {
-	_Translations$settings$simpleMode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+// Path: settings.reduceMotion
+class _Translations$settings$reduceMotion$zh extends Translations$settings$reduceMotion$en {
+	_Translations$settings$reduceMotion$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '简易模式';
+	@override String get title => '减弱动态效果';
 	@override String get description => '静态徽标，用电源按钮代替吉祥物';
 }
 
@@ -2295,8 +2295,8 @@ extension on TranslationsZh {
 			'settings.interfaceSection' => '界面',
 			'settings.connectionSection' => '连接',
 			'settings.announcementsSection' => '公告',
-			'settings.simpleMode.title' => '简易模式',
-			'settings.simpleMode.description' => '静态徽标，用电源按钮代替吉祥物',
+			'settings.reduceMotion.title' => '减弱动态效果',
+			'settings.reduceMotion.description' => '静态徽标，用电源按钮代替吉祥物',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

@@ -525,7 +525,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get interfaceSection => 'Oberfläche';
 	@override String get connectionSection => 'Verbindung';
 	@override String get announcementsSection => 'Ankündigungen';
-	@override late final _Translations$settings$simpleMode$de simpleMode = _Translations$settings$simpleMode$de._(_root);
+	@override late final _Translations$settings$reduceMotion$de reduceMotion = _Translations$settings$reduceMotion$de._(_root);
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
 	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
@@ -1104,14 +1104,14 @@ class _Translations$geo$refresh$de extends Translations$geo$refresh$en {
 	@override String get unwritable => 'Die Geo-Datenbank konnte nicht gespeichert werden';
 }
 
-// Path: settings.simpleMode
-class _Translations$settings$simpleMode$de extends Translations$settings$simpleMode$en {
-	_Translations$settings$simpleMode$de._(TranslationsDe root) : this._root = root, super.internal(root);
+// Path: settings.reduceMotion
+class _Translations$settings$reduceMotion$de extends Translations$settings$reduceMotion$en {
+	_Translations$settings$reduceMotion$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Einfacher Modus';
+	@override String get title => 'Bewegung reduzieren';
 	@override String get description => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen';
 }
 
@@ -2313,8 +2313,8 @@ extension on TranslationsDe {
 			'settings.interfaceSection' => 'Oberfläche',
 			'settings.connectionSection' => 'Verbindung',
 			'settings.announcementsSection' => 'Ankündigungen',
-			'settings.simpleMode.title' => 'Einfacher Modus',
-			'settings.simpleMode.description' => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen',
+			'settings.reduceMotion.title' => 'Bewegung reduzieren',
+			'settings.reduceMotion.description' => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen',
 			'settings.language.title' => 'Sprache',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

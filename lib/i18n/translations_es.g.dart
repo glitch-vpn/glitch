@@ -525,7 +525,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get interfaceSection => 'Interfaz';
 	@override String get connectionSection => 'Conexión';
 	@override String get announcementsSection => 'Anuncios';
-	@override late final _Translations$settings$simpleMode$es simpleMode = _Translations$settings$simpleMode$es._(_root);
+	@override late final _Translations$settings$reduceMotion$es reduceMotion = _Translations$settings$reduceMotion$es._(_root);
 	@override late final _Translations$settings$language$es language = _Translations$settings$language$es._(_root);
 	@override late final _Translations$settings$theme$es theme = _Translations$settings$theme$es._(_root);
 	@override late final _Translations$settings$scale$es scale = _Translations$settings$scale$es._(_root);
@@ -1104,14 +1104,14 @@ class _Translations$geo$refresh$es extends Translations$geo$refresh$en {
 	@override String get unwritable => 'No se pudo guardar la base de datos geo';
 }
 
-// Path: settings.simpleMode
-class _Translations$settings$simpleMode$es extends Translations$settings$simpleMode$en {
-	_Translations$settings$simpleMode$es._(TranslationsEs root) : this._root = root, super.internal(root);
+// Path: settings.reduceMotion
+class _Translations$settings$reduceMotion$es extends Translations$settings$reduceMotion$en {
+	_Translations$settings$reduceMotion$es._(TranslationsEs root) : this._root = root, super.internal(root);
 
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Modo simple';
+	@override String get title => 'Reducir movimiento';
 	@override String get description => 'Logotipo fijo y botón de encendido en lugar de la mascota';
 }
 
@@ -2313,8 +2313,8 @@ extension on TranslationsEs {
 			'settings.interfaceSection' => 'Interfaz',
 			'settings.connectionSection' => 'Conexión',
 			'settings.announcementsSection' => 'Anuncios',
-			'settings.simpleMode.title' => 'Modo simple',
-			'settings.simpleMode.description' => 'Logotipo fijo y botón de encendido en lugar de la mascota',
+			'settings.reduceMotion.title' => 'Reducir movimiento',
+			'settings.reduceMotion.description' => 'Logotipo fijo y botón de encendido en lugar de la mascota',
 			'settings.language.title' => 'Idioma',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

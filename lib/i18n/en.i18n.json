@@ -380,8 +380,8 @@
     "interfaceSection": "Interface",
     "connectionSection": "Connection",
     "announcementsSection": "Announcements",
-    "simpleMode": {
-      "title": "Simple mode",
+    "reduceMotion": {
+      "title": "Reduce motion",
       "description": "Still logo, power button instead of the mascot"
     },
     "language": {

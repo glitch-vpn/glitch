@@ -398,8 +398,8 @@
     "interfaceSection": "Интерфейс",
     "connectionSection": "Подключение",
     "announcementsSection": "Объявления",
-    "simpleMode": {
-      "title": "Простой режим",
+    "reduceMotion": {
+      "title": "Меньше анимации",
       "description": "Неподвижный логотип, кнопка вместо маскота"
     },
     "language": {

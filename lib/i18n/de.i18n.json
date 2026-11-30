@@ -380,8 +380,8 @@
     "interfaceSection": "Oberfläche",
     "connectionSection": "Verbindung",
     "announcementsSection": "Ankündigungen",
-    "simpleMode": {
-      "title": "Einfacher Modus",
+    "reduceMotion": {
+      "title": "Bewegung reduzieren",
       "description": "Statisches Logo, Ein-Aus-Taste statt Maskottchen"
     },
     "language": {

@@ -537,7 +537,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get interfaceSection => 'Интерфейс';
 	@override String get connectionSection => 'Подключение';
 	@override String get announcementsSection => 'Объявления';
-	@override late final _Translations$settings$simpleMode$ru simpleMode = _Translations$settings$simpleMode$ru._(_root);
+	@override late final _Translations$settings$reduceMotion$ru reduceMotion = _Translations$settings$reduceMotion$ru._(_root);
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -1140,14 +1140,14 @@ class _Translations$geo$refresh$ru extends Translations$geo$refresh$en {
 	@override String get unwritable => 'Не удалось сохранить базу geo';
 }
 
-// Path: settings.simpleMode
-class _Translations$settings$simpleMode$ru extends Translations$settings$simpleMode$en {
-	_Translations$settings$simpleMode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+// Path: settings.reduceMotion
+class _Translations$settings$reduceMotion$ru extends Translations$settings$reduceMotion$en {
+	_Translations$settings$reduceMotion$ru._(TranslationsRu root) : this._root = root, super.internal(root);
 
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Простой режим';
+	@override String get title => 'Меньше анимации';
 	@override String get description => 'Неподвижный логотип, кнопка вместо маскота';
 }
 
@@ -2367,8 +2367,8 @@ extension on TranslationsRu {
 			'settings.interfaceSection' => 'Интерфейс',
 			'settings.connectionSection' => 'Подключение',
 			'settings.announcementsSection' => 'Объявления',
-			'settings.simpleMode.title' => 'Простой режим',
-			'settings.simpleMode.description' => 'Неподвижный логотип, кнопка вместо маскота',
+			'settings.reduceMotion.title' => 'Меньше анимации',
+			'settings.reduceMotion.description' => 'Неподвижный логотип, кнопка вместо маскота',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

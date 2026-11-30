@@ -374,8 +374,8 @@
     "interfaceSection": "Arayüz",
     "connectionSection": "Bağlantı",
     "announcementsSection": "Duyurular",
-    "simpleMode": {
-      "title": "Basit mod",
+    "reduceMotion": {
+      "title": "Hareketi azalt",
       "description": "Sabit logo, maskot yerine güç düğmesi"
     },
     "language": {

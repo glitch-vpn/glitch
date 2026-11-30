@@ -521,7 +521,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get interfaceSection => 'Arayüz';
 	@override String get connectionSection => 'Bağlantı';
 	@override String get announcementsSection => 'Duyurular';
-	@override late final _Translations$settings$simpleMode$tr simpleMode = _Translations$settings$simpleMode$tr._(_root);
+	@override late final _Translations$settings$reduceMotion$tr reduceMotion = _Translations$settings$reduceMotion$tr._(_root);
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -1092,14 +1092,14 @@ class _Translations$geo$refresh$tr extends Translations$geo$refresh$en {
 	@override String get unwritable => 'Geo veritabanı kaydedilemedi';
 }
 
-// Path: settings.simpleMode
-class _Translations$settings$simpleMode$tr extends Translations$settings$simpleMode$en {
-	_Translations$settings$simpleMode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+// Path: settings.reduceMotion
+class _Translations$settings$reduceMotion$tr extends Translations$settings$reduceMotion$en {
+	_Translations$settings$reduceMotion$tr._(TranslationsTr root) : this._root = root, super.internal(root);
 
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Basit mod';
+	@override String get title => 'Hareketi azalt';
 	@override String get description => 'Sabit logo, maskot yerine güç düğmesi';
 }
 
@@ -2296,8 +2296,8 @@ extension on TranslationsTr {
 			'settings.interfaceSection' => 'Arayüz',
 			'settings.connectionSection' => 'Bağlantı',
 			'settings.announcementsSection' => 'Duyurular',
-			'settings.simpleMode.title' => 'Basit mod',
-			'settings.simpleMode.description' => 'Sabit logo, maskot yerine güç düğmesi',
+			'settings.reduceMotion.title' => 'Hareketi azalt',
+			'settings.reduceMotion.description' => 'Sabit logo, maskot yerine güç düğmesi',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',

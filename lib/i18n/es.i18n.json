@@ -380,8 +380,8 @@
     "interfaceSection": "Interfaz",
     "connectionSection": "Conexión",
     "announcementsSection": "Anuncios",
-    "simpleMode": {
-      "title": "Modo simple",
+    "reduceMotion": {
+      "title": "Reducir movimiento",
       "description": "Logotipo fijo y botón de encendido en lugar de la mascota"
     },
     "language": {

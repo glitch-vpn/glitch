@@ -918,7 +918,7 @@ class Translations$settings$en {
 	/// en: 'Announcements'
 	String get announcementsSection => 'Announcements';
 
-	late final Translations$settings$simpleMode$en simpleMode = Translations$settings$simpleMode$en.internal(_root);
+	late final Translations$settings$reduceMotion$en reduceMotion = Translations$settings$reduceMotion$en.internal(_root);
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
 	late final Translations$settings$scale$en scale = Translations$settings$scale$en.internal(_root);
@@ -1920,16 +1920,16 @@ class Translations$geo$refresh$en {
 	String get unwritable => 'The geo database could not be saved';
 }
 
-// Path: settings.simpleMode
-class Translations$settings$simpleMode$en {
-	Translations$settings$simpleMode$en.internal(this._root);
+// Path: settings.reduceMotion
+class Translations$settings$reduceMotion$en {
+	Translations$settings$reduceMotion$en.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// en: 'Simple mode'
-	String get title => 'Simple mode';
+	/// en: 'Reduce motion'
+	String get title => 'Reduce motion';
 
 	/// en: 'Still logo, power button instead of the mascot'
 	String get description => 'Still logo, power button instead of the mascot';
@@ -3735,8 +3735,8 @@ extension on Translations {
 			'settings.interfaceSection' => 'Interface',
 			'settings.connectionSection' => 'Connection',
 			'settings.announcementsSection' => 'Announcements',
-			'settings.simpleMode.title' => 'Simple mode',
-			'settings.simpleMode.description' => 'Still logo, power button instead of the mascot',
+			'settings.reduceMotion.title' => 'Reduce motion',
+			'settings.reduceMotion.description' => 'Still logo, power button instead of the mascot',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
