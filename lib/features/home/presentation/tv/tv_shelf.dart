@@ -572,7 +572,7 @@ class _StripTab extends StatelessWidget {
     return Container(
       height: TvLayout.stripHeight * metrics.scale,
       constraints: BoxConstraints(
-        maxWidth: TvLayout.stripTileMaxWidth * metrics.scale,
+        maxWidth: TvLayout.stripTabMaxWidth * metrics.scale,
       ),
       padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
       decoration: BoxDecoration(

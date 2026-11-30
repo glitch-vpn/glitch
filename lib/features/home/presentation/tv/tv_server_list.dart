@@ -31,7 +31,6 @@ class TvListActions {
   const TvListActions({
     required this.onKeyEvent,
     required this.onPickServer,
-    required this.onPickAuto,
     required this.onToggleFavourite,
     required this.onPingServer,
     required this.onEnterCountry,
@@ -44,7 +43,6 @@ class TvListActions {
 
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final ValueChanged<SavedServer> onPickServer;
-  final VoidCallback onPickAuto;
   final ValueChanged<SavedServer> onToggleFavourite;
   final ValueChanged<SavedServer> onPingServer;
   final ValueChanged<String> onEnterCountry;

@@ -374,8 +374,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// moved would take its menu with it.
   List<SavedServer> _inHeldOrder(Object listId, List<SavedServer> fresh) {
     final held = _heldOrder[listId];
-    final inList = _hub.current?.inList == true;
-    if (held == null || !(inList || _openMenu != null || _deleting)) {
+    final inPane = _hub.current?.inPane == true;
+    if (held == null || !(inPane || _openMenu != null || _deleting)) {
       _heldOrder[listId] = [for (final server in fresh) server.id];
       return fresh;
     }
@@ -748,22 +748,23 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// CH+ and CH−: the next and the previous country.
   void _stepCountry(int step) {
     final model = _model!;
-    if (!model.hasColumn || !_hub.current!.inList) return;
+    if (!model.hasColumn || !_hub.current!.inPane) return;
     final codes = [for (final country in model.namedCountries) country.code];
     final index = codes.indexOf(_countryInView.value ?? '');
     final next = (index + step).clamp(0, codes.length - 1);
     _go(TvSpot(TvZone.country, codes[next]));
   }
 
-  /// Whether the shelf stands folded into its strip: while the D-pad is in the
-  /// list. A move up unfolds it before the focus can land on a tile.
+  /// Whether the shelf stands folded into its strip: while the D-pad is on the
+  /// rows below the pool controls. A move up unfolds it before the focus can
+  /// land on a tile.
   bool _folded = false;
 
   /// Puts the focus on [spot], first building what it stands on: the shelf
   /// when it is folded, and a row that the lazy list has not built. A node
   /// whose widget is not in the tree cannot take the focus.
   void _go(TvSpot spot) {
-    if (!spot.inList) _listSpot = null;
+    if (!spot.inPane) _listSpot = null;
     if (_folded && !spot.foldsShelf) setState(() => _folded = false);
     if (_hub.isMounted(spot)) {
       _hub.go(spot);
@@ -818,7 +819,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     // press of the one it arrived on.
     _longOk.cancel();
     final spot = _hub.current;
-    if (spot != null && spot.inList) _listSpot = spot;
+    if (spot != null && spot.inPane) _listSpot = spot;
     if (spot != null && _model != null) {
       _followFocus(spot);
       _folded = spot.foldsShelf;
@@ -1301,8 +1302,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 }
 
-/// The shelf, or its strip once the D-pad is in the list, and under it the
-/// open tile's head and servers.
+/// The shelf, or its strip once the D-pad is on the rows below the pool
+/// controls, and under it the open tile's head and servers.
 class _MainColumn extends ConsumerWidget {
   const _MainColumn({required this.state});
 
@@ -1584,7 +1585,6 @@ class _ListArea extends ConsumerWidget {
     final actions = TvListActions(
       onKeyEvent: state._onKeyEvent,
       onPickServer: state._pickServer,
-      onPickAuto: state._pickAuto,
       onToggleFavourite:
           (server) => toggleServerFavourite(state.context, state.ref, server),
       onPingServer:

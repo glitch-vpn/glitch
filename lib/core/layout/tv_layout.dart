@@ -73,7 +73,7 @@ abstract final class TvLayout {
   /// The row of tile names the shelf folds into.
   static const stripHeight = 32.0;
   static const stripGap = 8.0;
-  static const stripTileMaxWidth = 140.0;
+  static const stripTabMaxWidth = 140.0;
 
   /// The fade where the shelf runs on, and the thumb under it.
   static const shelfFade = 36.0;

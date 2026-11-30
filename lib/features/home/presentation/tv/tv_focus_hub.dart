@@ -48,7 +48,7 @@ class TvSpot {
   final Object? key;
 
   /// Whether the spot belongs to the open pool's pane.
-  bool get inList => switch (zone) {
+  bool get inPane => switch (zone) {
     TvZone.update ||
     TvZone.ping ||
     TvZone.auto ||
