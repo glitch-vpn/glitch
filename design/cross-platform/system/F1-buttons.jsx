@@ -12,7 +12,7 @@ const LOADER_BARS = [
 ];
 
 // bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and
-// the rest keep their heights and delays. `stepped`: the loader in Reduce motion (K40), four steps a half-cycle, eight
+// the rest keep their heights and delays. `stepped`: every loader in Reduce motion (F1, B-0579), four steps a half-cycle, eight
 // positions in 0.9 s, about 9 frames a second instead of one every vsync.
 function Loader({ bars = 4, stepped = false }) {
   return (

@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:174` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; proposal B-0579
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:169` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; proposal B-0579
 
 ## Frames
 
@@ -1151,14 +1151,14 @@ and run `apply.py`, never the card's file.
 - `useReduceMotion` :7 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
 - `ReduceMotionOn` :9 — used by SS19, SS20, SS21, SS22, SP14, SP15, SP16, SP17, SM27, SM28, SM29, SM30 and 13 more (0 cards, 25 frames)
 - `LogoStill` :31 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 342 more (3 cards, 351 frames)
-- `OrbitRing` :67 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `OrbitComet` :72 — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `PowerBtn` :99 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the orbit, round as the orbit is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `HomeConnect` :131 — Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell — large where the mascot is 200 or more, med… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
-- `LogoStillSpecimen` :142 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
-- `powerCell` :157 — used by K40
-- `withStatus` :159 — used by K40
-- `tvCell` :166 — used by K40
+- `OrbitRing` :68 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `OrbitComet` :73 — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `PowerBtn` :100 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the orbit, round as the orbit is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `HomeConnect` :126 — Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell — large where the mascot is 200 or more, med… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
+- `LogoStillSpecimen` :137 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
+- `powerCell` :152 — used by K40
+- `withStatus` :154 — used by K40
+- `tvCell` :161 — used by K40
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
@@ -1337,7 +1337,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/system/F1-buttons.jsx`
 
 - `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 449 more (32 cards, 429 frames)
-- `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 446 more (35 cards, 423 frames)
+- `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 445 more (34 cards, 423 frames)
 - `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
 - `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 392 more (23 cards, 381 frames)
 - `BtnPrimary` :113 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)

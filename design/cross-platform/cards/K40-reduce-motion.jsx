@@ -36,12 +36,13 @@ function LogoStill({ height = 16.4 }) {
 
 // Orbit: an orbit round the bare power sign, and the orbit's shape says the state — empty while idle, a comet that
 // ticks round while connecting, closed in the four brand colours when connected, closed and broken once on an error.
-// The comet stands only while something happens. `brand` is the state's visor-frame colour, the ring's; `glow` the
-// lens's accent-bg, the centre's; `glyph` the accent's text shade. `label` is what a screen reader says, the mascot's
-// word.
+// The comet stands only while something happens, and it is the only thing that moves: the power sign stays in the
+// centre in every state. `brand` is the state's visor-frame colour, the ring's; `glow` the lens's accent-bg, the
+// centre's; `glyph` the accent's shade for a glyph: its -fg, and for connecting's yellow warning-mark. `label` is what
+// a screen reader says, the mascot's word.
 const POWER_LOOK = {
   disconnected: { ring: 'empty', glow: 'var(--accent-bg-blue)', glyph: 'var(--accent-blue-fg)', label: 'Connect' },
-  connecting: { ring: 'comet', brand: 'var(--brand-gold)', glow: 'var(--accent-bg-yellow)', glyph: null, label: 'Connecting' },
+  connecting: { ring: 'comet', brand: 'var(--brand-gold)', glow: 'var(--accent-bg-yellow)', glyph: 'var(--warning-mark)', label: 'Connecting' },
   connected: { ring: 'closed', glow: 'var(--accent-bg-green)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
   error: { ring: 'broken', brand: 'var(--danger)', glow: 'var(--accent-bg-pink)', glyph: 'var(--danger-fg)', label: 'Retry' },
 };
@@ -113,13 +114,7 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
         )}
         <div style={{ position: 'absolute', inset: m.band + m.gap, borderRadius: '50%', background: `radial-gradient(circle, ${look.glow} 0%, ${look.glow} 40%, var(--bg) 100%)` }} />
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {look.glyph ? (
-            <Icon name={POWER_GLYPH} size={m.glyph} color={look.glyph} />
-          ) : (
-            <div style={{ transform: `scale(${m.glyph / 24})`, display: 'flex' }}>
-              <Loader bars={3} stepped />
-            </div>
-          )}
+          <Icon name={POWER_GLYPH} size={m.glyph} color={look.glyph} />
         </div>
       </div>
     </div>
@@ -175,7 +170,7 @@ XP.specs.K40 = () => (
   <Spec>
     <span style={SPEC_HEAD}>Неподвижный логотип — кадр глитча того же логотипа, seed 3; выбор кадра — страница «Неподвижный логотип»</span>
     <LogoStillSpecimen />
-    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; комета и лоадер в подключении идут ступенями</span>
+    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; в подключении движется одна комета, ступенями</span>
     <SpecGrid
       columns={POWER_STATE_NAMES}
       labelWidth={128}
