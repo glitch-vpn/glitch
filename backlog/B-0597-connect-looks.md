@@ -45,7 +45,10 @@ Domains: app-ui only.
 Contract: the control, the look type, and the provider that picks the look, named in the domain's
 words; `HomeConnect` and the TV hero draw the control with the provider's look.
 Done when: every existing test and golden passes unchanged (no golden is redrawn: the refactor moves
-no pixel); a test with a test-only look shows a new look receives each phase, hover, press and focus
+no pixel), with two exceptions the review settled: the control's own repaint boundary may move the
+Orbit's gradient by a few antialiased pixels, and the two goldens that drew a word the app never
+shows on the visor (CONNECT on an error, «Connected» under focus) are drawn with the app's word;
+each such image is read and named in the report; a test with a test-only look shows a new look receives each phase, hover, press and focus
 and needs nothing else to work on Home; `docs/map/app-ui.md` says how a look is added and that
 behaviour lives only in the control; `flutter analyze` clean; `dart run tool/areas.dart --check`;
 the tests the areas tool lists.
