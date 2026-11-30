@@ -2,6 +2,7 @@ package io.github.glitchvpn
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -29,7 +30,8 @@ import kotlin.concurrent.thread
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over. Says whether the device is a television,
- * and the name its user gave it, which the device link shows the other end. On a television,
+ * and the name its user gave it, which the device link shows the other end. Reports whether
+ * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. On a television,
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
  * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait.
  */
@@ -77,6 +79,15 @@ class MainActivity : FlutterActivity() {
             // The key of Settings.Global.DEVICE_NAME, which the constant names only from API 25.
             val name = Settings.Global.getString(contentResolver, "device_name")
             result.success(if (name.isNullOrBlank()) Build.MODEL else name)
+        } else if (call.method == "memory") {
+            val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val memory = ActivityManager.MemoryInfo().also { manager.getMemoryInfo(it) }
+            result.success(
+                mapOf(
+                    "isLowRamDevice" to manager.isLowRamDevice,
+                    "totalMemoryBytes" to memory.totalMem,
+                )
+            )
         } else {
             result.notImplemented()
         }
@@ -306,7 +317,7 @@ class MainActivity : FlutterActivity() {
         const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
         // The same name is `televisionChannel` in `platform_channels.dart`.
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
-        // The same name is in `link_name.dart`.
+        // The same name is `deviceChannel` in `platform_channels.dart`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410

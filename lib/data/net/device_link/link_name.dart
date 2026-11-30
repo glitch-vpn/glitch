@@ -8,6 +8,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/utils/platform_channels.dart';
+
 import 'link_channel.dart';
 import 'link_failure.dart';
 
@@ -87,9 +89,6 @@ Future<String> readLinkName(
   }
 }
 
-// The same name is `DEVICE_CHANNEL` in `MainActivity.kt`.
-const _channel = MethodChannel('io.github.glitchvpn/device');
-
 /// The name the platform holds for this device: Android's device name, the
 /// one a user sets in Settings (the model when there is none), and a
 /// computer's own name elsewhere. Empty when the platform cannot say.
@@ -101,7 +100,7 @@ Future<String> platformDeviceName({
   }
   try {
     return cleanLinkName(
-      await _channel.invokeMethod<String>('deviceName') ?? '',
+      await deviceChannel.invokeMethod<String>('deviceName') ?? '',
     );
   } on PlatformException {
     return '';

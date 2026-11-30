@@ -1,0 +1,169 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/reduce_motion.dart';
+import 'package:glitch_vpn/core/utils/platform_channels.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+
+import '../support/fixtures.dart' as fixtures;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const gibibyte = 1024 * 1024 * 1024;
+
+  /// The methods the channel was asked, in order.
+  late List<String> asked;
+
+  tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
+    messenger.setMockMethodCallHandler(deviceChannel, null);
+  });
+
+  void answer(Object? Function() reply) {
+    asked = [];
+    messenger.setMockMethodCallHandler(deviceChannel, (call) async {
+      asked.add(call.method);
+      return reply();
+    });
+  }
+
+  Future<bool> verdictOf({
+    required bool isLowRamDevice,
+    required int totalMemoryBytes,
+  }) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    answer(
+      () => {
+        'isLowRamDevice': isLowRamDevice,
+        'totalMemoryBytes': totalMemoryBytes,
+      },
+    );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final verdict = await container.read(isWeakDeviceProvider.future);
+    expect(asked, ['memory']);
+    return verdict;
+  }
+
+  group('the device verdict', () {
+    test('is on when Android calls the device low on RAM', () async {
+      expect(
+        await verdictOf(isLowRamDevice: true, totalMemoryBytes: 4 * gibibyte),
+        isTrue,
+      );
+    });
+
+    test('is on under 1.5 GiB of memory', () async {
+      expect(
+        await verdictOf(
+          isLowRamDevice: false,
+          totalMemoryBytes: weakDeviceMemoryBytes - 1,
+        ),
+        isTrue,
+      );
+    });
+
+    test('is off at 1.5 GiB with no low-RAM flag', () async {
+      expect(
+        await verdictOf(
+          isLowRamDevice: false,
+          totalMemoryBytes: weakDeviceMemoryBytes,
+        ),
+        isFalse,
+      );
+    });
+
+    test('is off when the channel fails', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      answer(() => throw PlatformException(code: 'broken'));
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(await container.read(isWeakDeviceProvider.future), isFalse);
+      expect(asked, ['memory']);
+    });
+
+    test('is off elsewhere, and never asks the channel', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      answer(() => {'isLowRamDevice': true, 'totalMemoryBytes': gibibyte});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(await container.read(isWeakDeviceProvider.future), isFalse);
+      expect(asked, isEmpty);
+    });
+
+    test(
+      'is read once per process, though nothing listens between reads',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        answer(() => {'isLowRamDevice': true, 'totalMemoryBytes': gibibyte});
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final first = container.listen(isWeakDeviceProvider, (_, _) {});
+        await container.read(isWeakDeviceProvider.future);
+        first.close();
+        await Future<void>.delayed(Duration.zero);
+        await container.read(isWeakDeviceProvider.future);
+        expect(asked, ['memory']);
+      },
+    );
+  });
+
+  group('Reduce motion', () {
+    Future<bool> read(
+      WidgetTester tester, {
+      required bool? chosen,
+      required bool weak,
+      bool preferencesLoaded = true,
+    }) async {
+      final container = ProviderContainer(
+        overrides: [
+          preferencesProvider.overrideWith(
+            (ref) =>
+                preferencesLoaded
+                    ? Stream.value(fixtures.preferences(reduceMotion: chosen))
+                    : const Stream.empty(),
+          ),
+          isWeakDeviceProvider.overrideWith((ref) async => weak),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(preferencesProvider, (_, _) {});
+      container.listen(isWeakDeviceProvider, (_, _) {});
+      await tester.pump();
+      return container.read(reduceMotionProvider);
+    }
+
+    testWidgets('follows the device while the choice is unset', (tester) async {
+      expect(await read(tester, chosen: null, weak: true), isTrue);
+      expect(await read(tester, chosen: null, weak: false), isFalse);
+    });
+
+    testWidgets('is on when the person turned it on, on any device', (
+      tester,
+    ) async {
+      expect(await read(tester, chosen: true, weak: false), isTrue);
+    });
+
+    testWidgets('is off when the person turned it off, on a weak device', (
+      tester,
+    ) async {
+      expect(await read(tester, chosen: false, weak: true), isFalse);
+    });
+
+    testWidgets('follows the device while the preferences load', (
+      tester,
+    ) async {
+      expect(
+        await read(tester, chosen: false, weak: true, preferencesLoaded: false),
+        isTrue,
+      );
+    });
+  });
+}
