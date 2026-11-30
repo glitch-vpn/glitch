@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/platform_channels.dart';
@@ -36,12 +37,38 @@ Future<bool> isWeakDevice(Ref ref) async {
   }
 }
 
-/// Whether Reduce motion is on: the person's choice once made, otherwise the
-/// device's verdict. While the preferences load there is no choice yet, so the
-/// verdict decides.
+/// Whether the system has animations off, as Flutter reports it
+/// (`disableAnimations`), followed while the app runs.
+@Riverpod(keepAlive: true)
+class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
+  @override
+  bool build() {
+    final binding = WidgetsBinding.instance;
+    bool read() =>
+        binding.platformDispatcher.accessibilityFeatures.disableAnimations;
+    final observer = _AccessibilityFeaturesObserver(() => state = read());
+    binding.addObserver(observer);
+    ref.onDispose(() => binding.removeObserver(observer));
+    return read();
+  }
+}
+
+class _AccessibilityFeaturesObserver with WidgetsBindingObserver {
+  _AccessibilityFeaturesObserver(this._onChanged);
+
+  final VoidCallback _onChanged;
+
+  @override
+  void didChangeAccessibilityFeatures() => _onChanged();
+}
+
+/// Whether Reduce motion is on: the person's choice once made, otherwise on for
+/// a weak device or when the system has animations off. While the preferences
+/// load there is no choice yet, so that verdict decides.
 @Riverpod(keepAlive: true)
 bool reduceMotion(Ref ref) {
   final chosen = ref.watch(preferencesProvider).value?.reduceMotion;
   if (chosen != null) return chosen;
-  return ref.watch(isWeakDeviceProvider).value ?? false;
+  return (ref.watch(isWeakDeviceProvider).value ?? false) ||
+      ref.watch(systemAnimationsDisabledProvider);
 }

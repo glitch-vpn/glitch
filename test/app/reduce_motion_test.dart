@@ -116,12 +116,18 @@ void main() {
   });
 
   group('Reduce motion', () {
-    Future<bool> read(
+    Future<ProviderContainer> pumpedContainer(
       WidgetTester tester, {
       required bool? chosen,
       required bool weak,
       bool preferencesLoaded = true,
+      bool systemAnimationsOff = false,
     }) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: systemAnimationsOff);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       final container = ProviderContainer(
         overrides: [
           preferencesProvider.overrideWith(
@@ -137,6 +143,23 @@ void main() {
       container.listen(preferencesProvider, (_, _) {});
       container.listen(isWeakDeviceProvider, (_, _) {});
       await tester.pump();
+      return container;
+    }
+
+    Future<bool> read(
+      WidgetTester tester, {
+      required bool? chosen,
+      required bool weak,
+      bool preferencesLoaded = true,
+      bool systemAnimationsOff = false,
+    }) async {
+      final container = await pumpedContainer(
+        tester,
+        chosen: chosen,
+        weak: weak,
+        preferencesLoaded: preferencesLoaded,
+        systemAnimationsOff: systemAnimationsOff,
+      );
       return container.read(reduceMotionProvider);
     }
 
@@ -164,6 +187,57 @@ void main() {
         await read(tester, chosen: false, weak: true, preferencesLoaded: false),
         isTrue,
       );
+    });
+
+    testWidgets('is on when the system has animations off', (tester) async {
+      expect(
+        await read(
+          tester,
+          chosen: null,
+          weak: false,
+          systemAnimationsOff: true,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('is off when the person turned it off, animations off too', (
+      tester,
+    ) async {
+      expect(
+        await read(
+          tester,
+          chosen: false,
+          weak: false,
+          systemAnimationsOff: true,
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('follows the system animations setting while running', (
+      tester,
+    ) async {
+      final container = await pumpedContainer(
+        tester,
+        chosen: null,
+        weak: false,
+      );
+      expect(container.read(reduceMotionProvider), isFalse);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      expect(container.read(reduceMotionProvider), isTrue);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures();
+      await tester.pump();
+      expect(container.read(reduceMotionProvider), isFalse);
+
+      // The test binding checks for pending timers before the teardown runs.
+      container.dispose();
+      await tester.pump();
     });
   });
 }

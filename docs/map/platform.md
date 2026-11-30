@@ -73,9 +73,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   and `MemoryInfo.totalMem`. `isWeakDeviceProvider` (`lib/app/reduce_motion.dart`) reads it once per process: on when the
   flag is set or memory is under 1.5 GiB, off on any other platform and on a failed call. A 32-bit userspace alone
   does not turn it on. `reduceMotionProvider` is the stored choice (`app_settings.reduce_motion`, null until the person
-  touches the toggle), else that verdict; nothing else decides it. While the preferences load there is no choice,
-  so the verdict decides, and a stored choice takes over when they arrive; `main` awaits the verdict before the
-  first frame, so the verdict is known by then.
+  touches the toggle), else that verdict or `systemAnimationsDisabledProvider` (the system has animations off:
+  Flutter's `disableAnimations`, followed live through a `WidgetsBindingObserver`); nothing else decides it. While
+  the preferences load there is no choice, so the verdict decides, and a stored choice takes over when they
+  arrive; `main` awaits the verdict before the first frame, so the verdict is known by then.
 - **`canOpenDocument` is on the `documents` channel** (`documentsChannel`, `lib/core/utils/platform_channels.dart`):
   whether an activity resolves `ACTION_OPEN_DOCUMENT` (`MATCH_DEFAULT_ONLY`; `QUERY_ALL_PACKAGES` makes the answer
   visible), a stub (`com.google.android.tv.frameworkpackagestubs`, which Android TV answers with) counting as none, so

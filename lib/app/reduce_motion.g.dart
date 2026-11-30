@@ -58,22 +58,85 @@ final class IsWeakDeviceProvider
 
 String _$isWeakDeviceHash() => r'c8ebe921dd6c1c4bbf7c1a8a1a9d2b353dcde2e5';
 
-/// Whether Reduce motion is on: the person's choice once made, otherwise the
-/// device's verdict. While the preferences load there is no choice yet, so the
-/// verdict decides.
+/// Whether the system has animations off, as Flutter reports it
+/// (`disableAnimations`), followed while the app runs.
+
+@ProviderFor(SystemAnimationsDisabled)
+final systemAnimationsDisabledProvider = SystemAnimationsDisabledProvider._();
+
+/// Whether the system has animations off, as Flutter reports it
+/// (`disableAnimations`), followed while the app runs.
+final class SystemAnimationsDisabledProvider
+    extends $NotifierProvider<SystemAnimationsDisabled, bool> {
+  /// Whether the system has animations off, as Flutter reports it
+  /// (`disableAnimations`), followed while the app runs.
+  SystemAnimationsDisabledProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'systemAnimationsDisabledProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemAnimationsDisabledHash();
+
+  @$internal
+  @override
+  SystemAnimationsDisabled create() => SystemAnimationsDisabled();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$systemAnimationsDisabledHash() =>
+    r'a5703e2735723b4bdb6b96198d8cdae8b0713879';
+
+/// Whether the system has animations off, as Flutter reports it
+/// (`disableAnimations`), followed while the app runs.
+
+abstract class _$SystemAnimationsDisabled extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Whether Reduce motion is on: the person's choice once made, otherwise on for
+/// a weak device or when the system has animations off. While the preferences
+/// load there is no choice yet, so that verdict decides.
 
 @ProviderFor(reduceMotion)
 final reduceMotionProvider = ReduceMotionProvider._();
 
-/// Whether Reduce motion is on: the person's choice once made, otherwise the
-/// device's verdict. While the preferences load there is no choice yet, so the
-/// verdict decides.
+/// Whether Reduce motion is on: the person's choice once made, otherwise on for
+/// a weak device or when the system has animations off. While the preferences
+/// load there is no choice yet, so that verdict decides.
 
 final class ReduceMotionProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether Reduce motion is on: the person's choice once made, otherwise the
-  /// device's verdict. While the preferences load there is no choice yet, so the
-  /// verdict decides.
+  /// Whether Reduce motion is on: the person's choice once made, otherwise on for
+  /// a weak device or when the system has animations off. While the preferences
+  /// load there is no choice yet, so that verdict decides.
   ReduceMotionProvider._()
     : super(
         from: null,
@@ -107,4 +170,4 @@ final class ReduceMotionProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$reduceMotionHash() => r'982bb9bd99f1794fab60f0b9fc18b3048935c7ed';
+String _$reduceMotionHash() => r'379d706b7be44b90776f81f7b34a0979cfb8c5fe';
