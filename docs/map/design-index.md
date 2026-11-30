@@ -43,7 +43,7 @@ and run `apply.py`, never the card's file.
 - **K2** `design/cross-platform/cards/K2-rail.jsx:122` — Rail — 56 в advanced и simple, quick-theme-toggler; rules `design/cross-platform/cards/K2-rail.rules.md`; unmarked
 - **K3** `design/cross-platform/cards/K3-empty-state.jsx:23` — Пустое состояние — No servers; rules `design/cross-platform/cards/K3-empty-state.rules.md`; unmarked
 - **K4** `design/cross-platform/cards/K4-status-bar.jsx:210` — bottom-status-bar — статус подписки и футер advanced; rules `design/cross-platform/cards/K4-status-bar.rules.md`; unmarked
-- **K5** `design/cross-platform/cards/K5-advanced-table.jsx:154` — Advanced — шапка таблицы серверов и детали подключения; rules `design/cross-platform/cards/K5-advanced-table.rules.md`; proposal B-0595
+- **K5** `design/cross-platform/cards/K5-advanced-table.jsx:154` — Advanced — шапка таблицы серверов и детали подключения; rules `design/cross-platform/cards/K5-advanced-table.rules.md`; approved 2026-11-30 B-0595
 - **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — список форматов; rules `design/cross-platform/cards/K6-supported-formats.rules.md`; unmarked
 - **K7** `design/cross-platform/cards/K7-add-stepper.jsx:188` — add-config-stepper — 7 шагов добавления; rules `design/cross-platform/cards/K7-add-stepper.rules.md`; unmarked
 - **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:57` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`; unmarked
@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:140` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; proposal B-0599
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:140` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-11-30 B-0599
 
 ## Frames
 

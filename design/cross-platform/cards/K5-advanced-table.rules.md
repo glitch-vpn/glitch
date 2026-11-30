@@ -1,5 +1,5 @@
 # K5 · Advanced, шапка таблицы и детали — правила под карточкой
-Status: proposal B-0595
+Status: approved 2026-11-30 B-0595
 
 ## servers-table
 
