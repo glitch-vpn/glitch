@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92 · Android TV, the shell and Home, and Home in the light look: flow T's rows of frames and
+// Area: tv | TV1–TV7, TV87–TV92 · Android TV, the shell and Home, and Home in Reduce motion: flow T's rows of frames and
 // their labels, drawn by screens/T-tv-home.jsx.
 // The strings are the page's documentation, in Russian.
 
@@ -31,5 +31,5 @@ const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n]
 
 XP.flows.T.rows.push(
   { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 3, 4, 5, 6, 7].map(frame) },
-  { name: 'Android TV · Home, лёгкий вид', size: '960 × 540', note: 'K40: неподвижный логотип и кнопка питания вместо маскота, предложение B-0579.', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
+  { name: 'Android TV · Home, Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и кнопка питания вместо маскота, предложение B-0579.', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
 );

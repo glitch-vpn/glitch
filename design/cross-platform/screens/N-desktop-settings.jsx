@@ -28,15 +28,15 @@ Object.assign(XP.screens, {
       <SettingsPage><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
   ),
-  // NS16 General with the light look's switch on (K40, B-0579): the Simple mode row after Interface scale.
+  // NS16 General with Reduce motion's switch on (K40, B-0579): the Reduce motion row after Interface scale.
   NS16: () => (
-    <LightLookOn>
+    <ReduceMotionOn>
       <SettingsWindow tab="general">
         <SettingsPage>
-          <GeneralTab simpleMode />
+          <GeneralTab reduceMotion />
         </SettingsPage>
       </SettingsWindow>
-    </LightLookOn>
+    </ReduceMotionOn>
   ),
   NS1: () => (
     <SettingsWindow tab="general">

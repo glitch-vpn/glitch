@@ -7,8 +7,8 @@ Object.assign(XP.screens, {
   NM34: () => <MobileSettings sheet={<ModeSheet />} />,
   NM35: () => <MobileSettings dialog={<MimicDialog />} />,
   NM1: () => <MobileSettings />,
-  // NM51 the light look's switch on (K40, B-0579): INTERFACE's Simple mode row after Interface scale.
-  NM51: () => <LightLookOn><MobileSettings simpleMode /></LightLookOn>,
+  // NM51 Reduce motion's switch on (K40, B-0579): INTERFACE's Reduce motion row after Interface scale.
+  NM51: () => <ReduceMotionOn><MobileSettings reduceMotion /></ReduceMotionOn>,
   NM2: () => <MobileSettings section="Connection" />,
 
   // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;

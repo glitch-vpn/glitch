@@ -93,8 +93,8 @@ function TvSegmentFocus({ index, width, height = 32, children }) {
   );
 }
 
-// `simpleMode`: the Simple mode row's toggle (K40) after App theme; left out, no row.
-function TvInterfaceBody({ focus = null, simpleMode }) {
+// `reduceMotion`: the Reduce motion row's toggle (K40) after App theme; left out, no row.
+function TvInterfaceBody({ focus = null, reduceMotion }) {
   return (
     <TvGroup>
       <TvFocusRow on={focus === 'language'}>
@@ -103,9 +103,9 @@ function TvInterfaceBody({ focus = null, simpleMode }) {
       <TvFocusRow on={focus === 'theme'}>
         <SettingsGroupRow density="desktop" icon="dark_mode" label="App theme" control={<ThemePicker selected="dark" />} />
       </TvFocusRow>
-      {simpleMode != null && (
-        <TvFocusRow on={focus === 'simpleMode'}>
-          <SimpleModeRow density="desktop" on={simpleMode} />
+      {reduceMotion != null && (
+        <TvFocusRow on={focus === 'reduceMotion'}>
+          <ReduceMotionRow density="desktop" on={reduceMotion} />
         </TvFocusRow>
       )}
     </TvGroup>

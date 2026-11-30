@@ -80,12 +80,12 @@ Object.assign(XP.screens, {
   SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress={OWN_SENT} menuUp />} />,
   SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
 
-  // The light look (K40, B-0579): the still wordmark in the top bar and the power button as Connect, in its four
+  // Reduce motion (K40, B-0579): the still wordmark in the top bar and the power button as Connect, in its four
   // states, K9 under it.
-  SM27: () => <LightLookOn><MobileServerHome choice={LIGHT_SELECTION.disconnected} /></LightLookOn>,
-  SM28: () => <LightLookOn><MobileServerHome state="connecting" choice={LIGHT_SELECTION.connecting} /></LightLookOn>,
-  SM29: () => <LightLookOn><MobileServerHome state="connected" choice={LIGHT_SELECTION.connected} /></LightLookOn>,
-  SM30: () => <LightLookOn><MobileServerHome state="error" choice={LIGHT_SELECTION.error} /></LightLookOn>,
+  SM27: () => <ReduceMotionOn><MobileServerHome choice={REDUCE_MOTION_SELECTION.disconnected} /></ReduceMotionOn>,
+  SM28: () => <ReduceMotionOn><MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
+  SM29: () => <ReduceMotionOn><MobileServerHome state="connected" choice={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
+  SM30: () => <ReduceMotionOn><MobileServerHome state="error" choice={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
 });
 
 Object.assign(window, {

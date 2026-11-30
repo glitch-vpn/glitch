@@ -175,8 +175,8 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates, killSwitch and probe:
 // what CONNECTION's rows read (K15); mode and proxy: the connection mode's block (K15). `section` starts the
 // page at that section, or `past` px below its top (above it when negative), so a scrolled frame's top cut
-// falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX. simpleMode: INTERFACE's Simple mode row (K40).
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, simpleMode }) {
+// falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX. reduceMotion: INTERFACE's Reduce motion row (K40).
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -186,7 +186,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
           <Sections>
             <span style={{ ...T.display, color: 'var(--fg)' }}>Settings</span>
             <Section title="Interface">
-              <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} simpleMode={simpleMode} />
+              <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} />
             </Section>
             <PhoneAnnouncementSwitches />
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} />
@@ -242,11 +242,11 @@ const PhoneAdvanced = ({ scrolled = false, sheet, dialog, ...routing }) => (
   </MobileScreen>
 );
 
-// The General tab: its rows (K14; `simpleMode`, the Simple mode row's toggle, K40), then 24 under them the providers'
+// The General tab: its rows (K14; `reduceMotion`, the Reduce motion row's toggle, K40), then 24 under them the providers'
 // notification switches (K30).
-const GeneralTab = ({ advanced = false, simpleMode }) => (
+const GeneralTab = ({ advanced = false, reduceMotion }) => (
   <Sections>
-    <GeneralRows advanced={advanced} simpleMode={simpleMode} />
+    <GeneralRows advanced={advanced} reduceMotion={reduceMotion} />
     <AnnouncementSwitches />
   </Sections>
 );

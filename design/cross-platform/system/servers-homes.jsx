@@ -13,10 +13,10 @@ const SELECT_BUTTON_WIDTH = 361;
 
 // drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body keeps its width and slides left
 // by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
-// scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). In the light look
+// scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). In Reduce motion
 // (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
 function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn', selection = SELECTION[state] }) {
-  const light = useLightLook();
+  const reduceMotion = useReduceMotion();
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -29,11 +29,11 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
             flex: 1,
             minWidth: 0,
             boxSizing: 'border-box',
-            padding: light ? '0 var(--spacing-md)' : `${MASCOT_TOP}px var(--spacing-md) 0`,
+            padding: reduceMotion ? '0 var(--spacing-md)' : `${MASCOT_TOP}px var(--spacing-md) 0`,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: light ? 'center' : undefined,
+            justifyContent: reduceMotion ? 'center' : undefined,
             gap: 'var(--spacing-lg)',
           }}
         >

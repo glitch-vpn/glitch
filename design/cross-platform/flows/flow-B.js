@@ -55,7 +55,7 @@ XP.flows.B = {
   steps: tabletSteps,
   rows: [
     { name: 'Планшет · Home, альбомный', size: '1280 × 800', note: 'K36; части Home — K33 с плотностью touch.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(1, 10).map(tabletFrame) },
-    { name: 'Планшет · Home, лёгкий вид', size: '1280 × 800', note: 'K40: неподвижный логотип и кнопка питания 160 вместо маскота, предложение B-0579.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
+    { name: 'Планшет · Home, Меньше анимации', size: '1280 × 800', note: 'K40: неподвижный логотип и кнопка питания 160 вместо маскота, предложение B-0579.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
     { name: 'Планшет · Settings, Info и контейнеры', size: '1280 × 800', note: 'K36; блоки — телефона (K13–K21, K22, K23), drawer — F12 touch.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(11, 15).map(tabletFrame) },
     { name: 'Планшет · портрет', size: '800 × 1280', note: 'K36: оболочка телефона.', w: '800px', h: '1280px', r: '16px', frames: [tabletFrame(16)] },
     { name: 'Планшет · малый альбомный', size: '960 × 600', note: 'K36: lead 240, маскот D 168.', w: '960px', h: '600px', r: '16px', frames: [tabletFrame(17)] },

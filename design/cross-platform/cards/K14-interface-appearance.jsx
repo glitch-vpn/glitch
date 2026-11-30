@@ -1,4 +1,4 @@
-// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider, the Simple mode switch (K40), Mimic to app and its dialog, the
+// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider, the Reduce motion switch (K40), Mimic to app and its dialog, the
 // INTERFACE group of the phone.
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
@@ -179,26 +179,26 @@ function ScaleRow({ selected = '1', density, width = density === 'desktop' ? SET
   );
 }
 
-// The light look's switch (K40, B-0579): an F3 toggle with one line under the label. The toggle shows the look in
+// Reduce motion's switch (K40, B-0579): an F3 toggle with one line under the label. The toggle shows the look in
 // force: until the person touches it, the device's verdict; once touched, the person's choice. Strings are lib/i18n's
-// settings.simpleMode.
-const SIMPLE_MODE = { icon: 'speed', label: 'Simple mode', description: 'Still logo, power button instead of the mascot' };
+// settings.reduceMotion.
+const REDUCE_MOTION = { icon: 'speed', label: 'Reduce motion', description: 'Still logo, power button instead of the mascot' };
 
-function SimpleModeRow({ on = false, density, state }) {
-  return <SettingsGroupRow icon={SIMPLE_MODE.icon} label={SIMPLE_MODE.label} description={SIMPLE_MODE.description} control={<Toggle on={on} />} density={density} state={state} />;
+function ReduceMotionRow({ on = false, density, state }) {
+  return <SettingsGroupRow icon={REDUCE_MOTION.icon} label={REDUCE_MOTION.label} description={REDUCE_MOTION.description} control={<Toggle on={on} />} density={density} state={state} />;
 }
 
 // `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
 // the App theme row's control at its end, as on the desktop, rather than spread across 600, and the scale's slider
-// fills the row. `simpleMode`: the Simple mode row's toggle, after the scale; left out, the group is drawn without the row.
-function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, simpleMode }) {
+// fills the row. `reduceMotion`: the Reduce motion row's toggle, after the scale; left out, the group is drawn without the row.
+function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion }) {
   return (
     <SettingsGroup>
       <ModeRow selected={mode} />
       <LanguageRow value={language} />
       {column ? <SettingsGroupRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} /> : <ThemeRow selected={theme} />}
       <ScaleRow selected={scale} width={column ? column - 24 : undefined} />
-      {simpleMode != null && <SimpleModeRow on={simpleMode} />}
+      {reduceMotion != null && <ReduceMotionRow on={reduceMotion} />}
       <MimicRow selected={mimic} />
     </SettingsGroup>
   );
@@ -213,7 +213,7 @@ Object.assign(window, {
   ThemeDesktopRow,
   MimicDialog,
   ScaleRow,
-  SIMPLE_MODE,
-  SimpleModeRow,
+  REDUCE_MOTION,
+  ReduceMotionRow,
   InterfaceGroup,
 });

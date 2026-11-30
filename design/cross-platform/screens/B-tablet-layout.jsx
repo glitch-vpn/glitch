@@ -175,36 +175,36 @@ XP.screens.TB17 = () => (
   </TabletHome>
 );
 
-// The light look (K40, B-0579): the still wordmark in the band and the power button as Connect, the large disc where
+// Reduce motion (K40, B-0579): the still wordmark in the band and the power button as Connect, the large disc where
 // the mascot is D 217, its status 24 under it, in its four states.
 XP.screens.TB20 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TabletHome state="disconnected">
       <TabletHomeList />
     </TabletHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TB21 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TabletHome state="connecting">
       <TabletHomeList />
     </TabletHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TB22 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TabletHome state="connected">
       <TabletHomeList connected="Amsterdam 1" />
     </TabletHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TB23 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TabletHome state="error">
       <TabletHomeList />
     </TabletHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );

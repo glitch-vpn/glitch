@@ -5,7 +5,7 @@
 // width | height; seed; color (base fill or CSS var name, default --fg → #fefef1);
 // light (multiply channels; auto when the base colour is dark); animate="false" (settled still); time="<sec>" (deterministic, driven externally;
 // renders into an <img> so frame exporters capture it); frame="<step>" (a still: the effect's state after that many
-// 16.67 ms steps from the seed, never animated and unaffected by the pause; the light look's wordmark, K40).
+// 16.67 ms steps from the seed, never animated and unaffected by the pause; Reduce motion's wordmark, K40).
 // Instances with identical looks share one renderer and one global ticker. An instance under CSS `zoom` rasterises at
 // the zoomed size, so a magnified still stays sharp with its shifts in proportion.
 // window.GlitchArt.effectState(preset, seed) is the effect alone, stepped by update(16.67): the still picker

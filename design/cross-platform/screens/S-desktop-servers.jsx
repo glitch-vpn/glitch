@@ -103,21 +103,21 @@ Object.assign(XP.screens, {
 
 });
 
-// The light look (K40, B-0579): Home with the still wordmark in the window header and the power button as Connect, in
+// Reduce motion (K40, B-0579): Home with the still wordmark in the window header and the power button as Connect, in
 // its four states. Connecting names the server it goes to, an error the one it failed on, as K9 does under the mascot.
-const LIGHT_SELECTION = { disconnected: SELECTION.disconnected, connecting: SELECTION.connected, connected: SELECTION.connected, error: SELECTION.disconnected };
+const REDUCE_MOTION_SELECTION = { disconnected: SELECTION.disconnected, connecting: SELECTION.connected, connected: SELECTION.connected, error: SELECTION.disconnected };
 
 Object.assign(XP.screens, {
-  SS19: () => <LightLookOn><SimpleServerHome selection={LIGHT_SELECTION.disconnected} /></LightLookOn>,
-  SS20: () => <LightLookOn><SimpleServerHome state="connecting" selection={LIGHT_SELECTION.connecting} /></LightLookOn>,
-  SS21: () => <LightLookOn><SimpleServerHome state="connected" selection={LIGHT_SELECTION.connected} /></LightLookOn>,
-  SS22: () => <LightLookOn><SimpleServerHome state="error" selection={LIGHT_SELECTION.error} /></LightLookOn>,
-  SP14: () => <LightLookOn><AdvancedServerHome /></LightLookOn>,
-  SP15: () => <LightLookOn><AdvancedServerHome state="connecting" /></LightLookOn>,
-  SP16: () => <LightLookOn><AdvancedServerHome connected inUse="StreamGuard VPN" /></LightLookOn>,
-  SP17: () => <LightLookOn><AdvancedServerHome state="error" /></LightLookOn>,
+  SS19: () => <ReduceMotionOn><SimpleServerHome selection={REDUCE_MOTION_SELECTION.disconnected} /></ReduceMotionOn>,
+  SS20: () => <ReduceMotionOn><SimpleServerHome state="connecting" selection={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
+  SS21: () => <ReduceMotionOn><SimpleServerHome state="connected" selection={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
+  SS22: () => <ReduceMotionOn><SimpleServerHome state="error" selection={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
+  SP14: () => <ReduceMotionOn><AdvancedServerHome /></ReduceMotionOn>,
+  SP15: () => <ReduceMotionOn><AdvancedServerHome state="connecting" /></ReduceMotionOn>,
+  SP16: () => <ReduceMotionOn><AdvancedServerHome connected inUse="StreamGuard VPN" /></ReduceMotionOn>,
+  SP17: () => <ReduceMotionOn><AdvancedServerHome state="error" /></ReduceMotionOn>,
 });
 
 Object.assign(window, {
-  LIGHT_SELECTION,
+  REDUCE_MOTION_SELECTION,
 });

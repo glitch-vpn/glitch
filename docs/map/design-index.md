@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-light-look.jsx:174` — Лёгкий вид — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-light-look.rules.md`; proposal B-0579
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:174` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; proposal B-0579
 
 ## Frames
 
@@ -161,10 +161,10 @@ and run `apply.py`, never the card's file.
 - **AM23** `design/cross-platform/screens/A-phone-links-details.jsx:48` — A Добавление конфига · Mobile — ссылки и детали · Перенос подписки · пришёл по http; built test/golden/goldens/subscription_move_insecure_mobile_dark.png
 - **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Выбор сервера · Desktop · simple · Главная, не подключено; built test/golden/goldens/home_select_server_simple_dark.png
 - **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Выбор сервера · Desktop · simple · Главная, подключено; unmarked
-- **SS19** `design/cross-platform/screens/S-desktop-servers.jsx:111` — S Выбор сервера · Desktop · simple · Лёгкий вид, главная, не подключено; proposal B-0579
-- **SS20** `design/cross-platform/screens/S-desktop-servers.jsx:112` — S Выбор сервера · Desktop · simple · Лёгкий вид, главная, подключение; proposal B-0579
-- **SS21** `design/cross-platform/screens/S-desktop-servers.jsx:113` — S Выбор сервера · Desktop · simple · Лёгкий вид, главная, подключено; proposal B-0579
-- **SS22** `design/cross-platform/screens/S-desktop-servers.jsx:114` — S Выбор сервера · Desktop · simple · Лёгкий вид, главная, ошибка; proposal B-0579
+- **SS19** `design/cross-platform/screens/S-desktop-servers.jsx:111` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, не подключено; proposal B-0579
+- **SS20** `design/cross-platform/screens/S-desktop-servers.jsx:112` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, подключение; proposal B-0579
+- **SS21** `design/cross-platform/screens/S-desktop-servers.jsx:113` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, подключено; proposal B-0579
+- **SS22** `design/cross-platform/screens/S-desktop-servers.jsx:114` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, ошибка; proposal B-0579
 - **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Выбор сервера · Desktop · simple · Выбор провайдера; built test/golden/goldens/server_selection_providers_simple_dark.png
 - **SS4** `design/cross-platform/screens/S-desktop-servers.jsx:72` — S Выбор сервера · Desktop · simple · Выбор сервера; built test/golden/goldens/server_selection_servers_simple_dark.png
 - **SS5** `design/cross-platform/screens/S-desktop-servers.jsx:73` — S Выбор сервера · Desktop · simple · Share своего сервера; built test/golden/goldens/share_server_simple_dark.png
@@ -183,10 +183,10 @@ and run `apply.py`, never the card's file.
 - **SS18** `design/cross-platform/screens/S-desktop-send-to-tv.jsx:11` — S Выбор сервера · Desktop · simple · Send to TV из опций: To <TV>, Send активна; built test/golden/goldens/send_to_tv_from_options_ss18_simple_dark.png
 - **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:88` — S Выбор сервера · Desktop · advanced · Главная, не подключено; built test/golden/goldens/advanced_home_favourites_dark.png
 - **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:89` — S Выбор сервера · Desktop · advanced · Главная, подключено; built test/golden/goldens/advanced_home_connected_dark.png
-- **SP14** `design/cross-platform/screens/S-desktop-servers.jsx:115` — S Выбор сервера · Desktop · advanced · Лёгкий вид, главная, не подключено; proposal B-0579
-- **SP15** `design/cross-platform/screens/S-desktop-servers.jsx:116` — S Выбор сервера · Desktop · advanced · Лёгкий вид, главная, подключение; proposal B-0579
-- **SP16** `design/cross-platform/screens/S-desktop-servers.jsx:117` — S Выбор сервера · Desktop · advanced · Лёгкий вид, главная, подключено; proposal B-0579
-- **SP17** `design/cross-platform/screens/S-desktop-servers.jsx:118` — S Выбор сервера · Desktop · advanced · Лёгкий вид, главная, ошибка; proposal B-0579
+- **SP14** `design/cross-platform/screens/S-desktop-servers.jsx:115` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, не подключено; proposal B-0579
+- **SP15** `design/cross-platform/screens/S-desktop-servers.jsx:116` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, подключение; proposal B-0579
+- **SP16** `design/cross-platform/screens/S-desktop-servers.jsx:117` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, подключено; proposal B-0579
+- **SP17** `design/cross-platform/screens/S-desktop-servers.jsx:118` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, ошибка; proposal B-0579
 - **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:90` — S Выбор сервера · Desktop · advanced · Share своего сервера; built test/golden/goldens/share_server_advanced_dark.png
 - **SP4** `design/cross-platform/screens/S-desktop-servers.jsx:92` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы; built test/golden/goldens/left_out_advanced_dark.png
 - **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:93` — S Выбор сервера · Desktop · advanced · Чип режима; unmarked
@@ -201,10 +201,10 @@ and run `apply.py`, never the card's file.
 - **SM9** `design/cross-platform/screens/S-phone-servers.jsx:64` — S Выбор сервера · Mobile · Главная, запуск; unmarked
 - **SM1** `design/cross-platform/screens/S-phone-servers.jsx:56` — S Выбор сервера · Mobile · Главная, не подключено; built test/golden/goldens/home_select_server_mobile_dark.png
 - **SM2** `design/cross-platform/screens/S-phone-servers.jsx:57` — S Выбор сервера · Mobile · Главная, подключено; built test/golden/goldens/home_select_server_mobile_connected_subscription_dark.png
-- **SM27** `design/cross-platform/screens/S-phone-servers.jsx:85` — S Выбор сервера · Mobile · Лёгкий вид, главная, не подключено; proposal B-0579
-- **SM28** `design/cross-platform/screens/S-phone-servers.jsx:86` — S Выбор сервера · Mobile · Лёгкий вид, главная, подключение; proposal B-0579
-- **SM29** `design/cross-platform/screens/S-phone-servers.jsx:87` — S Выбор сервера · Mobile · Лёгкий вид, главная, подключено; proposal B-0579
-- **SM30** `design/cross-platform/screens/S-phone-servers.jsx:88` — S Выбор сервера · Mobile · Лёгкий вид, главная, ошибка; proposal B-0579
+- **SM27** `design/cross-platform/screens/S-phone-servers.jsx:85` — S Выбор сервера · Mobile · Меньше анимации, главная, не подключено; proposal B-0579
+- **SM28** `design/cross-platform/screens/S-phone-servers.jsx:86` — S Выбор сервера · Mobile · Меньше анимации, главная, подключение; proposal B-0579
+- **SM29** `design/cross-platform/screens/S-phone-servers.jsx:87` — S Выбор сервера · Mobile · Меньше анимации, главная, подключено; proposal B-0579
+- **SM30** `design/cross-platform/screens/S-phone-servers.jsx:88` — S Выбор сервера · Mobile · Меньше анимации, главная, ошибка; proposal B-0579
 - **SM6** `design/cross-platform/screens/S-phone-servers.jsx:61` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено; built test/golden/goldens/home_select_server_mobile_idle_own_dark.png
 - **SM7** `design/cross-platform/screens/S-phone-servers.jsx:62` — S Выбор сервера · Mobile · Главная, свой сервер, подключено; built test/golden/goldens/home_select_server_mobile_connected_own_dark.png
 - **SM3** `design/cross-platform/screens/S-phone-servers.jsx:58` — S Выбор сервера · Mobile · Выбор провайдера; built test/golden/goldens/server_selection_providers_mobile_dark.png
@@ -229,7 +229,7 @@ and run `apply.py`, never the card's file.
 - **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна; built test/golden/goldens/send_to_tv_from_options_sm25_mobile_dark.png
 - **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код; built test/golden/goldens/send_to_tv_from_options_sm26_mobile_dark.png
 - **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:41` — N Настройки · Desktop · simple · General; built test/golden/goldens/announcement_switches_simple_dark.png
-- **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Настройки · Desktop · simple · Интерфейс, Simple mode включён (лёгкий вид, K40); proposal B-0579
+- **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Настройки · Desktop · simple · Интерфейс, Reduce motion включён (Меньше анимации, K40); proposal B-0579
 - **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Настройки · Desktop · simple · Language; built test/golden/goldens/settings_language_simple_dark.png
 - **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Настройки · Desktop · simple · Mode; built test/golden/goldens/settings_mode_simple_dark.png
 - **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:48` — N Настройки · Desktop · simple · Routing, Standard; unmarked
@@ -281,7 +281,7 @@ and run `apply.py`, never the card's file.
 - **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:251` — N Настройки · Desktop · advanced · Routing, Edit rule; unmarked
 - **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:256` — N Настройки · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Настройки · Mobile · Интерфейс; built test/golden/goldens/settings_mobile_dark.png
-- **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Настройки · Mobile · Интерфейс, Simple mode включён (лёгкий вид, K40); proposal B-0579
+- **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Настройки · Mobile · Интерфейс, Reduce motion включён (Меньше анимации, K40); proposal B-0579
 - **NM27** `design/cross-platform/screens/N-phone-settings.jsx:6` — N Настройки · Mobile · Language; built test/golden/goldens/settings_language_mobile_dark.png
 - **NM34** `design/cross-platform/screens/N-phone-settings.jsx:7` — N Настройки · Mobile · Mode; built test/golden/goldens/settings_mode_mobile_dark.png
 - **NM35** `design/cross-platform/screens/N-phone-settings.jsx:8` — N Настройки · Mobile · Mimic to app, смена облика; unmarked
@@ -400,12 +400,12 @@ and run `apply.py`, never the card's file.
 - **TV5** `design/cross-platform/screens/T-tv-home.jsx:44` — T Android TV · Android TV · оболочка и Home · Home, ошибка — D-pad: маскот RETRY (OK — повтор); → полка; approved 2026-11-16 B-0469
 - **TV6** `design/cross-platform/screens/T-tv-home.jsx:51` — T Android TV · Android TV · оболочка и Home · Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода; approved 2026-11-16 B-0469
 - **TV7** `design/cross-platform/screens/T-tv-home.jsx:60` — T Android TV · Android TV · оболочка и Home · Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel; approved 2026-11-16 B-0469
-- **TV87** `design/cross-platform/screens/T-tv-home.jsx:73` — T Android TV · Android TV · Home, лёгкий вид · Лёгкий вид, Home, не подключено — D-pad: старт на кнопке питания (кольцо F1 3 по кругу, 2 от орбиты, ничего не движется); → полка; ↑ навигация; ↓ сервер в силе; OK подключает; proposal B-0579
-- **TV88** `design/cross-platform/screens/T-tv-home.jsx:81` — T Android TV · Android TV · Home, лёгкий вид · Лёгкий вид, Home, подключение — D-pad: фокус на кнопке, в ней лоадер F1; OK заблокирован, Back отменяет подключение; proposal B-0579
-- **TV89** `design/cross-platform/screens/T-tv-home.jsx:89` — T Android TV · Android TV · Home, лёгкий вид · Лёгкий вид, Home, подключено — D-pad: кнопка (OK — отключить); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»; proposal B-0579
-- **TV90** `design/cross-platform/screens/T-tv-home.jsx:97` — T Android TV · Android TV · Home, лёгкий вид · Лёгкий вид, Home, ошибка — D-pad: кнопка (OK — повтор); → полка; proposal B-0579
-- **TV91** `design/cross-platform/screens/T-tv-home.jsx:105` — T Android TV · Android TV · Home, лёгкий вид · Лёгкий вид, Home, фокус на плитке Glitch VPN — кнопка питания без кольца, в покое; proposal B-0579
-- **TV92** `design/cross-platform/screens/T-tv-home.jsx:113` — T Android TV · Android TV · Home, лёгкий вид · Лёгкий вид, Home, подключено, фокус в списке на Amsterdam 2 — полка свёрнута, кнопка без кольца; ← из списка — на кнопку; proposal B-0579
+- **TV87** `design/cross-platform/screens/T-tv-home.jsx:73` — T Android TV · Android TV · Home, Меньше анимации · Лёгкий вид, Home, не подключено — D-pad: старт на кнопке питания (кольцо F1 3 по кругу, 2 от орбиты, ничего не движется); → полка; ↑ навигация; ↓ сервер в силе; OK подключает; proposal B-0579
+- **TV88** `design/cross-platform/screens/T-tv-home.jsx:81` — T Android TV · Android TV · Home, Меньше анимации · Лёгкий вид, Home, подключение — D-pad: фокус на кнопке, в ней лоадер F1; OK заблокирован, Back отменяет подключение; proposal B-0579
+- **TV89** `design/cross-platform/screens/T-tv-home.jsx:89` — T Android TV · Android TV · Home, Меньше анимации · Лёгкий вид, Home, подключено — D-pad: кнопка (OK — отключить); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»; proposal B-0579
+- **TV90** `design/cross-platform/screens/T-tv-home.jsx:97` — T Android TV · Android TV · Home, Меньше анимации · Лёгкий вид, Home, ошибка — D-pad: кнопка (OK — повтор); → полка; proposal B-0579
+- **TV91** `design/cross-platform/screens/T-tv-home.jsx:105` — T Android TV · Android TV · Home, Меньше анимации · Лёгкий вид, Home, фокус на плитке Glitch VPN — кнопка питания без кольца, в покое; proposal B-0579
+- **TV92** `design/cross-platform/screens/T-tv-home.jsx:113` — T Android TV · Android TV · Home, Меньше анимации · Лёгкий вид, Home, подключено, фокус в списке на Amsterdam 2 — полка свёрнута, кнопка без кольца; ← из списка — на кнопку; proposal B-0579
 - **TV8** `design/cross-platform/screens/T-tv-servers.jsx:12` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Glitch VPN — D-pad: ←→ по полке, серверы под ней меняются сразу; за ключевой линией ряд едет под фокусом (Auto срезан слева); ↓ или OK — на Auto, ещё ↓ — в список; ↑ навигация в lead; ← с первой плитки — маскот. Вход: с маскота по → или Back из любого места списка; выход: Back — маскот.; built test/golden/goldens/tv_home_tv8_dark.png
 - **TV9** `design/cross-platform/screens/T-tv-servers.jsx:22` — T Android TV · Android TV · провайдер и сервер на Home · Список, строка Amsterdam 2 — D-pad: ↑↓ по серверам (головы стран пропускаются); → ★, затем пинг; ← столбец стран, он разворачивается с кольцом на стране в виде; OK выбирает и переподключает; ↑ с верха — Auto Glitch VPN, затем полка. Пока D-pad в серверах, столбец стран свёрнут до флагов (страна в виде — surface3, её голова у верха списка), строки взяли ширину; Auto по всему провайдеру закреплён под головой. Вход: с TV8 через Auto — фокус на строке списка, полка свернулась в полосу над головой; выход: ↑ с верхней строки — Auto и развёрнутая полка, ещё ↑ — плитка (TV8); Back — сразу полка, на открытой плитке.; built test/golden/goldens/tv_home_tv9_dark.png
 - **TV73** `design/cross-platform/screens/T-tv-servers.jsx:33` — T Android TV · Android TV · провайдер и сервер на Home · Список без фокуса — D-pad ушёл со строки Frankfurt 2 по ← на столбец стран и ещё ← на маскот: полка развернулась, столбец стран развернулся с Germany в виде, список стоит там, где его оставили. Ни одна строка не держит D-pad — у строк нет слота кнопки пинга, остался слот ★ (залитая ★ у избранного), а пинг каждой строки стоит у правого края списка (B-0565). Выбрано: пинг в конце строки в любом состоянии, кнопки ★ и пинг перед ним. Отвергнуто: прежний порядок «пинг, ★, кнопка пинга» со слотом ★ одним (у не-избранных у края пусто 36 — та же дыра, меньше); кнопки только у строки в фокусе (пинг строки в фокусе прыгал бы при каждом шаге D-pad); не разворачивать столбец стран (дыру справа это не закрывает, а страны теряют имена). D-pad: OK — отключить; ↓ Auto в силе, ещё ↓ — первая строка страны в виде (TV74); → полка. Вход: со строки списка ← на столбец стран, ещё ← — маскот; выход: ↓ — Auto, затем список (TV74).; built test/golden/goldens/tv_home_tv73_dark.png
@@ -454,7 +454,7 @@ and run `apply.py`, never the card's file.
 - **TV70** `design/cross-platform/screens/T-tv-link.jsx:124` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети при Send (B-0551) — та же карточка, что TV69, на месте QR; что уходит, стоит слева. Так же на экранах отправки логов и маршрутов (TV33, TV36). D-pad: «New code» в фокусе; ↑ — «Diagnostics» в полосе; Back — результат диагностики; built test/golden/goldens/tv_send_tv70_dark.png
 - **TV33** `design/cross-platform/screens/T-tv-link.jsx:143` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs; built test/golden/goldens/tv_send_tv33_dark.png
 - **TV23** `design/cross-platform/screens/T-tv-settings.jsx:7` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead; built test/golden/goldens/tv_settings_tv23_dark.png
-- **TV93** `design/cross-platform/screens/T-tv-settings.jsx:15` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface, Simple mode включён — D-pad на строке Simple mode (лёгкий вид, K40): OK переключает, Home сразу в новом виде; ↑ App theme; proposal B-0579
+- **TV93** `design/cross-platform/screens/T-tv-settings.jsx:15` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface, Reduce motion включён — D-pad на строке Reduce motion (Меньше анимации, K40): OK переключает, Home сразу в новом виде; ↑ App theme; proposal B-0579
 - **TV24** `design/cross-platform/screens/T-tv-settings.jsx:24` — T Android TV · Android TV · Settings, диагностика и Info · Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; built test/golden/goldens/tv_settings_tv24_dark.png
 - **TV66** `design/cross-platform/screens/T-tv-settings.jsx:67` — T Android TV · Android TV · Settings, диагностика и Info · TLS fingerprint, экран под Settings — со строки TLS fingerprint в Connection (TV42), как выбор языка (TV24): «From the server» и имена K15 при Engine Auto, пункты F18, текущий отмечен. Список длиннее колонки и уходит под её низ в затухание. Общая настройка, без выбора по провайдеру (решение человека 2026-11-23). D-pad: экран открывается на текущем; ↑↓ по именам, список прокручивается за фокусом; OK применяет и возвращает на строку TLS fingerprint; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; built test/golden/goldens/tv_settings_tv66_dark.png
 - **TV39** `design/cross-platform/screens/T-tv-settings.jsx:42` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, экран под Settings — D-pad: ↑↓ серверы и Custom (свой адрес — второй строкой); OK на готовом применяет и возвращает на строку DNS server; OK на Custom — оверлей набора (TV46); ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; built test/golden/goldens/tv_settings_tv39_dark.png
@@ -492,10 +492,10 @@ and run `apply.py`, never the card's file.
 - **TB8** `design/cross-platform/screens/B-tablet-layout.jsx:90` — B Планшет · Планшет · Home, альбомный · Десять подписок, полка под пальцем — ряд уехал на две с половиной плитки, срезанные плитки по обе стороны, бегунок виден, пока ряд едет; Glitch VPN (открыта) ушла влево наполовину; proposal B-0477
 - **TB9** `design/cross-platform/screens/B-tablet-layout.jsx:97` — B Планшет · Планшет · Home, альбомный · Серверов нет — маскот 60 % и не нажимается, пустое состояние K3 с «Add configuration» в main, полки нет; proposal B-0477
 - **TB10** `design/cross-platform/screens/B-tablet-layout.jsx:106` — B Планшет · Планшет · Home, альбомный · ⋮ провайдера в голове — меню F18 K10: Account, Support, Details, Send to TV, Delete; то же — долгим нажатием на плитку; proposal B-0477
-- **TB20** `design/cross-platform/screens/B-tablet-layout.jsx:180` — B Планшет · Планшет · Home, лёгкий вид · Лёгкий вид, Home, не подключено — тап по кнопке питания подключает; логотип в полосе неподвижен; proposal B-0579
-- **TB21** `design/cross-platform/screens/B-tablet-layout.jsx:188` — B Планшет · Планшет · Home, лёгкий вид · Лёгкий вид, Home, подключение — в кнопке лоадер F1, тап заблокирован; proposal B-0579
-- **TB22** `design/cross-platform/screens/B-tablet-layout.jsx:196` — B Планшет · Планшет · Home, лёгкий вид · Лёгкий вид, Home, подключено — тап по кнопке отключает; proposal B-0579
-- **TB23** `design/cross-platform/screens/B-tablet-layout.jsx:204` — B Планшет · Планшет · Home, лёгкий вид · Лёгкий вид, Home, ошибка — тап по кнопке повторяет; proposal B-0579
+- **TB20** `design/cross-platform/screens/B-tablet-layout.jsx:180` — B Планшет · Планшет · Home, Меньше анимации · Лёгкий вид, Home, не подключено — тап по кнопке питания подключает; логотип в полосе неподвижен; proposal B-0579
+- **TB21** `design/cross-platform/screens/B-tablet-layout.jsx:188` — B Планшет · Планшет · Home, Меньше анимации · Лёгкий вид, Home, подключение — в кнопке лоадер F1, тап заблокирован; proposal B-0579
+- **TB22** `design/cross-platform/screens/B-tablet-layout.jsx:196` — B Планшет · Планшет · Home, Меньше анимации · Лёгкий вид, Home, подключено — тап по кнопке отключает; proposal B-0579
+- **TB23** `design/cross-platform/screens/B-tablet-layout.jsx:204` — B Планшет · Планшет · Home, Меньше анимации · Лёгкий вид, Home, ошибка — тап по кнопке повторяет; proposal B-0579
 - **TB11** `design/cross-platform/screens/B-tablet-layout.jsx:113` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Interface — разделы в lead (тап выбирает), блок INTERFACE телефона в колонке 640; proposal B-0477
 - **TB12** `design/cross-platform/screens/B-tablet-layout.jsx:119` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Routing, Standard — экран Routing телефона разделом; колонка прокручивается сама; proposal B-0477
 - **TB13** `design/cross-platform/screens/B-tablet-layout.jsx:126` — B Планшет · Планшет · Settings, Info и контейнеры · Language — выбор в drawer справа, пункты F18 по 48, текущий с check; × , скрим или back закрывают; proposal B-0477
@@ -533,7 +533,7 @@ and run `apply.py`, never the card's file.
 
 - `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 158 more (4 cards, 166 frames)
 - `ArtGlyph` :26 — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 158 more (4 cards, 166 frames)
-- `LogoText` :38 — In the light look (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
+- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
 - `WindowControl` :50 — ── Desktop win-header: top-bar + window controls ── — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 160 more (1 cards, 171 frames)
 - `HeaderBell` :65 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 290 more (1 cards, 301 frames)
 - `WinHeader` :95 — The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost icon-btns 28, 8 apart; the window controls are 48 × 40 cells. — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 160 more (1 cards, 171 frames)
@@ -589,7 +589,7 @@ and run `apply.py`, never the card's file.
 - `ThemeDesktopRow` :160 — The desktop's App theme: the swatches are the row's control, 12 from the block's edge. — used by K13, K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
 - `MimicDialog` :166 — A tap on a tile other than the active one asks first, since Android closes the app's window when the launcher identity changes; the tunnel's service lives on… — used by K14, NM35
 - `ScaleRow` :174 — used by K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51, NM27 and 36 more (1 cards, 47 frames)
-- `SimpleModeRow` :187 — used by K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51 and 39 more (2 cards, 49 frames)
+- `ReduceMotionRow` :187 — used by K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51 and 39 more (2 cards, 49 frames)
 - `InterfaceGroup` :194 — `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
 
 ### `design/cross-platform/cards/K14-interface.jsx`
@@ -1046,7 +1046,7 @@ and run `apply.py`, never the card's file.
 - `TvFocusRow` :67 — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV84 and 14 more (2 cards, 24 frames)
 - `TvChoiceGroup` :73 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47, TV60, TV61, TV67, TV68
 - `TvSegmentFocus` :87 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36, TV76, TV77, TV78, TV79
-- `TvInterfaceBody` :97 — `simpleMode`: the Simple mode row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
+- `TvInterfaceBody` :97 — `reduceMotion`: the Reduce motion row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
 - `TvRoutingBody` :115 — used by TV25, TV62, TV44
 - `tvRuleTypeFor` :152 — used by TV60, TV61
 - `TvSplitTunnelingLead` :158 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
@@ -1146,17 +1146,17 @@ and run `apply.py`, never the card's file.
 - `ModeChip` :183 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 23 more (1 cards, 34 frames)
 - `ModeLine` :201 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 23 more (1 cards, 34 frames)
 
-### `design/cross-platform/cards/K40-light-look.jsx`
+### `design/cross-platform/cards/K40-reduce-motion.jsx`
 
-- `useLightLook` :7 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
-- `LightLookOn` :9 — used by SS19, SS20, SS21, SS22, SP14, SP15, SP16, SP17, SM27, SM28, SM29, SM30 and 13 more (0 cards, 25 frames)
+- `useReduceMotion` :7 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
+- `ReduceMotionOn` :9 — used by SS19, SS20, SS21, SS22, SP14, SP15, SP16, SP17, SM27, SM28, SM29, SM30 and 13 more (0 cards, 25 frames)
 - `LogoStill` :31 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 342 more (3 cards, 351 frames)
 - `OrbitRing` :67 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
 - `OrbitComet` :72 — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
 - `PowerBtn` :99 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the orbit, round as the orbit is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `HomeConnect` :131 — Connect on Home, on every shell: the mascot at D `width`, or in the light look the power button of the same shell — large where the mascot is 200 or more, me… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
+- `HomeConnect` :131 — Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell — large where the mascot is 200 or more, med… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
 - `LogoStillSpecimen` :142 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
-- `lightCell` :157 — used by K40
+- `powerCell` :157 — used by K40
 - `withStatus` :159 — used by K40
 - `tvCell` :166 — used by K40
 
@@ -1512,7 +1512,7 @@ and run `apply.py`, never the card's file.
 - `MobileScreen` :211 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30 and 13 more (0 cards, 25 frames)
 - `PhoneRouting` :232 — used by NM3, NM4, NM5, NM6
 - `PhoneAdvanced` :239 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 9 more (0 cards, 21 frames)
-- `GeneralTab` :247 — The General tab: its rows (K14; `simpleMode`, the Simple mode row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
+- `GeneralTab` :247 — The General tab: its rows (K14; `reduceMotion`, the Reduce motion row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
 
 ### `design/cross-platform/system/settings-shared.jsx`
 
@@ -1607,9 +1607,9 @@ and run `apply.py`, never the card's file.
 - :12 — 22 · Сервер из избранного
 - :13 — 23 · Send to TV из опций
 
-### `design/cross-platform/flows/flow-S-steps-light.js` — S Выбор сервера
+### `design/cross-platform/flows/flow-S-steps-reduce-motion.js` — S Выбор сервера
 
-- :5 — 24 · Главная, лёгкий вид
+- :5 — 24 · Главная, Меньше анимации
 
 ### `design/cross-platform/flows/flow-N-steps-1-12.js` — N Настройки
 

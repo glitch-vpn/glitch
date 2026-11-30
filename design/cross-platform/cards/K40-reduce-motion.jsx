@@ -1,13 +1,13 @@
-// Area: shell | K40 · The light look: the GLITCH wordmark held still on one frame of its glitch, and the power button that
-// stands for the mascot as Connect on every shell, with the status under it. Its rules: K40-light-look.rules.md.
+// Area: shell | K40 · Reduce motion: the GLITCH wordmark held still on one frame of its glitch, and the power button that
+// stands for the mascot as Connect on every shell, with the status under it. Its rules: K40-reduce-motion.rules.md.
 
-// The light look is on for what stands inside <LightLookOn>: the logo (LogoText, K1) draws the still wordmark and Connect
+// Reduce motion is on for what stands inside <ReduceMotionOn>: the logo (LogoText, K1) draws the still wordmark and Connect
 // on Home (HomeConnect) the power button. Outside it they are the glitching wordmark and the mascot (F4).
-const LightLook = React.createContext(false);
-const useLightLook = () => React.useContext(LightLook);
+const ReduceMotion = React.createContext(false);
+const useReduceMotion = () => React.useContext(ReduceMotion);
 
-function LightLookOn({ children }) {
-  return <LightLook.Provider value>{children}</LightLook.Provider>;
+function ReduceMotionOn({ children }) {
+  return <ReduceMotion.Provider value>{children}</ReduceMotion.Provider>;
 }
 
 // ── The still wordmark ──
@@ -126,17 +126,17 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
   );
 }
 
-// Connect on Home, on every shell: the mascot at D `width`, or in the light look the power button of the same shell —
+// Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell —
 // large where the mascot is 200 or more, medium below.
 function HomeConnect({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth, focusHover = false }) {
-  if (useLightLook()) return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} />;
+  if (useReduceMotion()) return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} />;
   return <ConnectBtn state={state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} />;
 }
 
 // ── K40: the specimens ──
 
-const LIGHT_STATES = ['disconnected', 'connecting', 'connected', 'error'];
-const LIGHT_STATE_NAMES = ['idle', 'connecting', 'connected', 'error'];
+const POWER_STATES = ['disconnected', 'connecting', 'connected', 'error'];
+const POWER_STATE_NAMES = ['idle', 'connecting', 'connected', 'error'];
 
 // The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices.
 function LogoStillSpecimen() {
@@ -154,7 +154,7 @@ function LogoStillSpecimen() {
   );
 }
 
-const lightCell = (node, platform, padding = '8px 16px') => <Stage platform={platform} padding={padding}>{node}</Stage>;
+const powerCell = (node, platform, padding = '8px 16px') => <Stage platform={platform} padding={padding}>{node}</Stage>;
 
 const withStatus = (button, status, gap = 'var(--spacing-lg)') => (
   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap }}>
@@ -177,29 +177,29 @@ XP.specs.K40 = () => (
     <LogoStillSpecimen />
     <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; комета и лоадер в подключении идут ступенями</span>
     <SpecGrid
-      columns={LIGHT_STATE_NAMES}
+      columns={POWER_STATE_NAMES}
       labelWidth={128}
       align="start"
       gap="16px 24px"
       rows={[
-        { label: 'телефон · 160', cells: LIGHT_STATES.map((s) => lightCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus layout="mobile" state={s} />))) },
-        { label: 'desktop simple · 160', cells: LIGHT_STATES.map((s) => lightCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus state={s} />), 'desktop')) },
-        { label: 'desktop advanced · 112, под ней детали K5', cells: LIGHT_STATES.map((s) => lightCell(<PowerBtn state={s} size="medium" />, 'desktop')) },
-        { label: 'TV · 112 × 1.25, в фокусе', cells: LIGHT_STATES.map((s) => tvCell(s, true)) },
-        { label: 'TV · без фокуса', cells: LIGHT_STATES.map((s) => tvCell(s, false)) },
-        { label: 'планшет · 160, статус TV', cells: LIGHT_STATES.map((s) => lightCell(withStatus(<PowerBtn state={s} />, <TvHeroStatus state={s} width={TV_LEAD} />))) },
-        { label: 'desktop · курсор', cells: LIGHT_STATES.map((s) => (s === 'connecting' ? null : lightCell(<PowerBtn state={s} hover />, 'desktop'))) },
-        { label: 'desktop · фокус клавиатуры', cells: LIGHT_STATES.map((s) => lightCell(<PowerBtn state={s} focus />, 'desktop')) },
+        { label: 'телефон · 160', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus layout="mobile" state={s} />))) },
+        { label: 'desktop simple · 160', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus state={s} />), 'desktop')) },
+        { label: 'desktop advanced · 112, под ней детали K5', cells: POWER_STATES.map((s) => powerCell(<PowerBtn state={s} size="medium" />, 'desktop')) },
+        { label: 'TV · 112 × 1.25, в фокусе', cells: POWER_STATES.map((s) => tvCell(s, true)) },
+        { label: 'TV · без фокуса', cells: POWER_STATES.map((s) => tvCell(s, false)) },
+        { label: 'планшет · 160, статус TV', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <TvHeroStatus state={s} width={TV_LEAD} />))) },
+        { label: 'desktop · курсор', cells: POWER_STATES.map((s) => (s === 'connecting' ? null : powerCell(<PowerBtn state={s} hover />, 'desktop'))) },
+        { label: 'desktop · фокус клавиатуры', cells: POWER_STATES.map((s) => powerCell(<PowerBtn state={s} focus />, 'desktop')) },
       ]}
     />
-    <SpecRules columns={3} rules={rulesFrom('cards/K40-light-look.rules.md')} />
+    <SpecRules columns={3} rules={rulesFrom('cards/K40-reduce-motion.rules.md')} />
   </Spec>
 );
 
 Object.assign(window, {
-  LightLook,
-  useLightLook,
-  LightLookOn,
+  ReduceMotion,
+  useReduceMotion,
+  ReduceMotionOn,
   LOGO_STILL,
   LogoStill,
   PowerBtn,

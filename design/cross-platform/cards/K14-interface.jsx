@@ -1,5 +1,5 @@
 // Area: settings | K14 · Interface: the segmented control, mode and engine, the selects, language and the balancer strategies, the
-// General tab's rows; theme, scale, Simple mode and Mimic to app are in K14-interface-appearance.jsx. Its rules:
+// General tab's rows; theme, scale, Reduce motion and Mimic to app are in K14-interface-appearance.jsx. Its rules:
 // K14-interface.rules.md.
 
 // The segmented control: one row of segments in a 1 px surface3 ring, radius 8, 32 tall on the phone and
@@ -273,9 +273,9 @@ function BalancerStrategyDrawer({ engine = 'xray', value }) {
 }
 
 // The General tab's rows, desktop: one F19 block, Mode first in both modes; on advanced Engine, and under it
-// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `simpleMode`: the Simple
+// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `reduceMotion`: the Simple
 // mode row's toggle (K40) after the scale; left out, no row.
-function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', simpleMode }) {
+function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', reduceMotion }) {
   return (
     <SettingsGroup>
       <ModeRow density="desktop" selected={mode || (advanced ? 'advanced' : 'standard')} />
@@ -284,7 +284,7 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
       <LanguageRow density="desktop" value={language} />
       <ThemeDesktopRow selected={theme} />
       <ScaleRow density="desktop" selected={scale} />
-      {simpleMode != null && <SimpleModeRow density="desktop" on={simpleMode} />}
+      {reduceMotion != null && <ReduceMotionRow density="desktop" on={reduceMotion} />}
     </SettingsGroup>
   );
 }
@@ -424,20 +424,20 @@ XP.specs.K14 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Simple mode · desktop — выключен, включён, под курсором (B-0579, предложение; NS16)">
+      <Specimen caption="Reduce motion · desktop — выключен, включён, под курсором (B-0579, предложение; NS16)">
         {desktopStageFor(STAGE_SIMPLE, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <SettingsGroup><SimpleModeRow density="desktop" /></SettingsGroup>
-            <SettingsGroup><SimpleModeRow density="desktop" on /></SettingsGroup>
-            <SettingsGroup><SimpleModeRow density="desktop" on state="hover" /></SettingsGroup>
+            <SettingsGroup><ReduceMotionRow density="desktop" /></SettingsGroup>
+            <SettingsGroup><ReduceMotionRow density="desktop" on /></SettingsGroup>
+            <SettingsGroup><ReduceMotionRow density="desktop" on state="hover" /></SettingsGroup>
           </div>
         ))}
       </Specimen>
-      <Specimen caption="Simple mode · телефон — строка группы INTERFACE после Interface scale (NM51)">
+      <Specimen caption="Reduce motion · телефон — строка группы INTERFACE после Interface scale (NM51)">
         {stageFor(PHONE_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <SettingsGroup><SimpleModeRow /></SettingsGroup>
-            <SettingsGroup><SimpleModeRow on /></SettingsGroup>
+            <SettingsGroup><ReduceMotionRow /></SettingsGroup>
+            <SettingsGroup><ReduceMotionRow on /></SettingsGroup>
           </div>
         ))}
       </Specimen>

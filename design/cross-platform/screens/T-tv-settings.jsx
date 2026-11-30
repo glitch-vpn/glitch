@@ -10,14 +10,14 @@ XP.screens.TV23 = () => (
   </TvSettingsPage>
 );
 
-// TV93 Interface with the light look's switch (K40, B-0579), on, the D-pad on it: OK switches it, and Home takes the
+// TV93 Interface with Reduce motion's switch (K40, B-0579), on, the D-pad on it: OK switches it, and Home takes the
 // look at once.
 XP.screens.TV93 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvSettingsPage active="interface">
-      <TvInterfaceBody focus="simpleMode" simpleMode />
+      <TvInterfaceBody focus="reduceMotion" reduceMotion />
     </TvSettingsPage>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 // TV24 the language choice, a screen of its own under Settings; the current language is marked and holds the D-pad.

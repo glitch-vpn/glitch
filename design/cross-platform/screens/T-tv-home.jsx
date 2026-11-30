@@ -67,57 +67,57 @@ XP.screens.TV7 = () => (
   </TvHome>
 );
 
-// The light look (K40, B-0579): the still wordmark at the head of the lead and the power button as Connect, the medium
+// Reduce motion (K40, B-0579): the still wordmark at the head of the lead and the power button as Connect, the medium
 // disc, 140 dp. The D-pad starts on it as on the mascot; its focus is F1's ring, round as the disc, with nothing that
 // moves. TV87–TV90 the four states with the D-pad on it; TV91 and TV92 the D-pad elsewhere, the disc at rest.
 XP.screens.TV87 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvHome state="disconnected" focus="mascot">
       <TvHomeList />
     </TvHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TV88 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvHome state="connecting" focus="mascot">
       <TvHomeList />
     </TvHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TV89 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvHome state="connected" focus="mascot">
       <TvHomeList connected="Amsterdam 1" />
     </TvHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TV90 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvHome state="error" focus="mascot">
       <TvHomeList />
     </TvHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TV91 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvHome state="disconnected" tileFocus="Glitch VPN">
       <TvHomeList />
     </TvHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 XP.screens.TV92 = () => (
-  <LightLookOn>
+  <ReduceMotionOn>
     <TvHome state="connected" scrolled>
       <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} collapsed>
         <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
       </TvPoolPane>
     </TvHome>
-  </LightLookOn>
+  </ReduceMotionOn>
 );
 
 Object.assign(window, { TvHomeList });
