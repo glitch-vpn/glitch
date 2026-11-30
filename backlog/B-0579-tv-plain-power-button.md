@@ -113,3 +113,19 @@ the power button; never «Lite», «Light mode» or «Performance mode» — «L
   icons-sync; Signal uses the font's `power_settings_circle`. Open with the person: which look, and
   whether Orbit's comet turns all the time (q30); whether the loader steps at about 9 fps in Simple
   mode (q31).
+
+## Parts
+
+1. **copy** — the approved keys in all six locales and the term in `docs/map/copy.md` (copywriter).
+2. **data and platform** — the decision, with no UI:
+   - the stored choice: a nullable `simpleMode` beside `interfaceScale` in the preferences table
+     (null is unset), the schema bumped with its migration and the dumps, and
+     `SettingsRepository.setSimpleMode(bool)`;
+   - the device's verdict from Android over an existing channel: `ActivityManager.isLowRamDevice`,
+     total memory, the 64-bit ABIs. On when the low-RAM flag is set or total memory is under 1.5 GiB.
+     A 32-bit userspace alone does not turn it on: many TVs that run well have one. Windows reports
+     nothing and stays off. The stick reads `ro.config.low_ram` true, 32-bit only and 982 MiB;
+   - one provider, `simpleModeProvider`, that is the stored choice when set and the verdict otherwise.
+3. **app-ui** — the Interface toggle (K14, NS16, NM51, TV93), the still wordmark painted from K40's
+   `LOGO_STILL` numbers wherever `GlitchAnimator` draws it, after parts 1 and 2.
+4. **app-ui** — the power button in place of the mascot on every shell, after q30.

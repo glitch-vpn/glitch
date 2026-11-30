@@ -34,3 +34,18 @@ Unhandled Exception: … scroll_activity.dart: Failed assertion: line 705 pos 15
 
 The zero duration came in with aee40d2b. Callers: TV86's Server block (`tv_add_config.dart`), the
 licences screen (TV41) and `tv_share_server.dart`.
+
+## Card
+
+Goal: With the system's animations off, ↑ and ↓ on a long TV block jump to the next half viewport
+instead of stopping on an assertion; with them on, nothing changes.
+Out of scope: the TV's focus style (B-0592); the scroll step's size.
+Domains: app-ui — `tvScrollOnArrows` in `lib/core/ui/tv_focus.dart`.
+Contract: none; the helper keeps its signature.
+Design: none (TV41, TV86 as they are).
+Copy: none.
+Flows: none walked; a widget test with animations disabled stands for it.
+Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the tests the areas tool lists,
+with one that presses ↓ under `MediaQuery(disableAnimations: true)` and finds the block moved and no
+exception.
+Base: oss at the tip.
