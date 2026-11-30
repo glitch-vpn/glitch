@@ -129,3 +129,11 @@ the power button; never «Lite», «Light mode» or «Performance mode» — «L
 3. **app-ui** — the Interface toggle (K14, NS16, NM51, TV93), the still wordmark painted from K40's
    `LOGO_STILL` numbers wherever `GlitchAnimator` draws it, after parts 1 and 2.
 4. **app-ui** — the power button in place of the mascot on every shell, after q30.
+
+## The person's choice, 2026-11-30
+
+- The power button is K41's **B · Orbit** (q30): a comet on a conic-gradient ring that closes in the
+  four brand colours when connected, and turns only while connecting, in 16 steps per 1.6 s. Not the
+  always-turning option.
+- In Simple mode F1's three-bar loader moves in steps, about 9 fps (q31); outside it the loader stays
+  smooth.
