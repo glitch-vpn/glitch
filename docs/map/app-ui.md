@@ -921,6 +921,11 @@ components and the containers, and this file does not repeat them.
   `ImageFiltered`. A cost of a home's idle frame is measured on the phone in a profile build with the
   scene stacked until the frame runs past its budget, because the GPU's clock follows the load and a
   single idle frame's raster time does not compare between runs.
+- **A turning picture is one shaded stroke or a baked image.** Impeller keeps no raster cache, so a
+  layer that only turns is drawn again every frame. On the TV stick (Impeller GLES, Mali-450) a comet
+  made of stacked translucent arcs breaks 60 fps from about eight copies on Home, where one arc with a
+  sweep-gradient shader, or a pre-rendered image turned, holds 60 fps at sixteen (B-0578). `PowerButton`'s
+  comet is the shaded arc.
 - **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
   `fg`; the three light themes put a dog in `accent-bg-green` under a live
   layer of the same fill, with no outline. The pages derive these from tokens, and the widget does the same.

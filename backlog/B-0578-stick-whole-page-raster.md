@@ -78,3 +78,26 @@ The person, on the Reduce motion power button (B-0579): a stepped comet at 10 fr
 cheap, and a simple spinner must run on this stick without holding the interface back. The comet turns
 smoothly, so on the stick it runs at what a 33 ms frame allows until this card lands; the work starts
 now, beside B-0579's power button.
+
+## Done
+
+Not reproduced at b508fd07 (2026-11-30, a profile build on the stick, Impeller GLES, VM timeline
+polled for 8 to 24 s per case). Home with servers and the mascot's frame cycle playing ran at 60 fps
+with a raster of 16.5 ms, one vsync; the 33.2 ms of 2026-11-25 did not come back, and why it was
+there then is not known. A spinner turning on that page kept 60 fps, and a D-pad press waited 32 to
+56 ms with it turning or still alike.
+
+- What does cost frames: the live connected mascot (53 fps, 44 with a spinner), which Reduce motion's
+  power button replaces (58.7 to 60 fps in the same runs); and a comet drawn as a stack of alpha arcs,
+  whose copies break 60 fps from about eight. One arc with a sweep-gradient shader, or a pre-rendered
+  image turned, held 60 fps with sixteen copies; B-0579's comet is the former.
+- No single element of Home is expensive: with the GPU loaded, removing any one moved the raster by
+  1.8 ms at most. The held wordmark draws about four `saveLayer`s whenever the page repaints (B-0596).
+- Skia (`--enable-impeller false`) still runs in Flutter 3.44, about 25 % cheaper under load, but the
+  engine logs the opt-out as deprecated and going away; whether to use it is the person's call.
+- Freezing the page into one image (route 3) is not needed for one comet.
+
+## Cost
+
+One investigator run of about 55 minutes and 124 tool calls on the stick, with a 772-line throwaway
+prototype kept outside the repository; no code changed.

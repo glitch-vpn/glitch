@@ -17,7 +17,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
   - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
   - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware
-  - [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms
   - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's
   - [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
@@ -74,6 +73,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0596](backlog/B-0596-held-wordmark-save-layers.md) `app-ui` The held wordmark draws about four layers every time the page repaints
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0590](backlog/B-0590-windows-shell-walk-expects-old-rail.md) `repo` `app-ui` The Windows shell walkthrough expects an older rail and Info in simple mode
 - [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
@@ -155,6 +155,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms — not reproduced
 - [B-0594](backlog/B-0594-tv-scroll-assert-with-animations-off.md) `app-ui` With the system's animations off, the TV's arrow scrolling stops on a debug assertion — 4d62f1cc
 - [B-0591](backlog/B-0591-tv-step4-and-link-confirm-off-design.md) `app-ui` The TV's add step 4 and outside-link confirmation are not built as TV84–TV86 draw them — ed1df832, 12c52bc1
 - [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for TV behaviours the app has — 40dd25c9
