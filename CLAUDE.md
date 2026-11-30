@@ -4,8 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Glitch VPN is an open-source, local-first VPN client in the style of Happ, v2rayNG and Hiddify. There
 is no backend, no account, no payments and no device registry: every server the app knows came from a
-subscription link or a config the user pasted. It runs on Android and Windows; iOS is a plausible later
-target, so no shared layer assumes either platform. Flutter, package `io.github.glitchvpn`, Dart `^3.7.2`.
+subscription link or a config the user pasted. It runs on Android and Windows; Linux and macOS join
+before v1 (B-0190, B-0189) and iOS is a plausible later target, so no shared layer assumes any one
+platform. Flutter, package `io.github.glitchvpn`, Dart `^3.7.2`.
 
 | Topic | Decision |
 |---|---|
