@@ -16,7 +16,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
   - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
-  - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` A light look: a still wordmark and a power button, on by itself on weak hardware
+  - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware
   - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's
   - [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences

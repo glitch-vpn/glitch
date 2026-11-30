@@ -1,4 +1,4 @@
-# B-0579: A light look: a still wordmark and a power button, switched in Interface, on by itself on weak hardware
+# B-0579: Reduce motion: a still wordmark and a power button, switched in Interface, on by itself on weak hardware
 
 Domain: app-ui, design
 Kind: idea
@@ -54,7 +54,7 @@ frame rate down.
 
 ## Card
 
-Goal: A light look — a still glitch frame of the wordmark and a power button in place of the mascot —
+Goal: Reduce motion — a still glitch frame of the wordmark and a power button in place of the mascot —
 that the person switches in Settings › Interface on any shell, and that is on by itself on weak
 hardware until the person chooses.
 Out of scope: the TV's focus style (B-0592) and the TV's settings layout (B-0593); the stick's
@@ -63,8 +63,8 @@ Domains: design — the still wordmark's frame, the power button as Connect in i
 shell, the Interface row; copy — the toggle's label and line; data — the stored choice (unset, on, off)
 beside the interface scale in the preferences, with a migration; platform — what the device reports
 (Android's `ActivityManager.isLowRamDevice` and total memory; Windows reports nothing
-and stays full); app-ui — the wordmark and Connect read the light look wherever they are drawn.
-Contract: one provider says whether the light look is on: the person's stored choice when set,
+and stays full); app-ui — the wordmark and Connect read Reduce motion wherever they are drawn.
+Contract: one provider says whether Reduce motion is on: the person's stored choice when set,
 otherwise the device's verdict. The wordmark (`GlitchAnimator` in the top bar and `tv_lead_head`) and
 Connect (`ConnectButton` on Home, on every shell) read it; nothing else decides it.
 Design: K4/K9 for the wordmark, F4 and K32/K33 for Connect, K14 for the Interface row — the frames the
@@ -73,7 +73,7 @@ Copy: the toggle's label and one line, approved by the person in English and Rus
 Flows: AF-01/shells; walked on the stick (on by itself), the phone and Windows (off by default, the
 toggle switching it live).
 Done when: design approved; copy approved; `flutter analyze` clean; `dart run tool/areas.dart --check`;
-the schema dumped and its migration tested; the tests the areas tool lists, goldens of the light look
+the schema dumped and its migration tested; the tests the areas tool lists, goldens of Reduce motion
 on each shell tagged with their frames; the walk, with the stick's frame rate on Home measured before
 and after.
 Base: oss at the tip when each part starts.
@@ -91,15 +91,17 @@ Base: oss at the tip when each part starts.
 
 | key | EN | RU |
 |---|---|---|
-| `settings.simpleMode.title` | Simple mode | Простой режим |
-| `settings.simpleMode.description` | Still logo, power button instead of the mascot | Неподвижный логотип, кнопка вместо маскота |
+| `settings.reduceMotion.title` | Reduce motion | Меньше анимации |
+| `settings.reduceMotion.description` | Still logo, power button instead of the mascot | Неподвижный логотип, кнопка вместо маскота |
 | `accessibility.connect` | Connect | Подключиться |
 | `accessibility.disconnect` | Disconnect | Отключиться |
 | `accessibility.retry` | Retry | Повторить |
 | `accessibility.connecting` | Connecting | Подключение |
 
-The term for `docs/map/copy.md`: Simple mode («Простой режим») is the toggle for the still wordmark and
-the power button; never «Lite», «Light mode» or «Performance mode» — «Light» is the themes' word.
+The term for `docs/map/copy.md`: Reduce motion («Меньше анимации») is the toggle for the still wordmark
+and the power button; never «Simple mode», «Lite», «Light mode» or «Performance mode» — «Simple» reads as
+the Standard / Advanced interface mode, «Light» is the themes' word. The title was first approved as
+Simple mode («Простой режим») and renamed by the person (q33, below).
 
 ## The second round of frames, 2026-11-30
 
@@ -118,17 +120,18 @@ the power button; never «Lite», «Light mode» or «Performance mode» — «L
 
 1. **copy** — the approved keys in all six locales and the term in `docs/map/copy.md` (copywriter).
 2. **data and platform** — the decision, with no UI:
-   - the stored choice: a nullable `simpleMode` beside `interfaceScale` in the preferences table
+   - the stored choice: a nullable `reduceMotion` beside `interfaceScale` in the preferences table
      (null is unset), the schema bumped with its migration and the dumps, and
-     `SettingsRepository.setSimpleMode(bool)`;
+     `SettingsRepository.setReduceMotion(bool)`;
    - the device's verdict from Android over an existing channel: `ActivityManager.isLowRamDevice`,
      total memory. On when the low-RAM flag is set or total memory is under 1.5 GiB. The CPU's
      architecture is not read: many TVs that run well have a 32-bit userspace. Windows reports
      nothing and stays off. The stick reads `ro.config.low_ram` true, 32-bit only and 982 MiB;
-   - one provider, `simpleModeProvider`, that is the stored choice when set and the verdict otherwise.
+   - one provider, `reduceMotionProvider`, that is the stored choice when set and the verdict otherwise.
 3. **app-ui** — the Interface toggle (K14, NS16, NM51, TV93), the still wordmark painted from K40's
    `LOGO_STILL` numbers wherever `GlitchAnimator` draws it, after parts 1 and 2.
-4. **app-ui** — the power button in place of the mascot on every shell, after q30.
+4. **app-ui** — the power button in place of the mascot on every shell, after the person settles the
+   connecting state (q34).
 
 ## The person's choice, 2026-11-30
 
@@ -141,3 +144,13 @@ the power button; never «Lite», «Light mode» or «Performance mode» — «L
   at idle or on error read as progress stuck partway. Idle is an empty dim orbit with the blue glyph;
   error is a closed pink ring with one break; connected stays the ring closed in the four brand
   colours.
+
+## The person on the whole set, 2026-11-30
+
+- **Approved (q32):** K40 and the frames of every shell — SM27–SM30, SS19–SS22, SP14–SP17, TV87–TV92,
+  TB20–TB23, NS16, NM51, TV93 — with one question on connecting: since the comet already turns, should
+  the loader leave the button, the power glyph stay, and the comet be the only indicator? The designer
+  draws that; the person confirms or keeps the loader (q34).
+- **The name is Reduce motion (q33),** «Меньше анимации»: «Простой режим» stood two rows from the
+  Interface row «Режим: Стандартный / Расширенный» and read as a third interface mode. The keys, the
+  term, the column, the provider and the design's names follow.
