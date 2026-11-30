@@ -12,9 +12,8 @@ const LOADER_BARS = [
 ];
 
 // bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and
-// the rest keep their heights and delays. `stepped`: every loader in Reduce motion (F1, B-0579), four steps a half-cycle, eight
-// positions in 0.9 s, about 9 frames a second instead of one every vsync.
-function Loader({ bars = 4, stepped = false }) {
+// the rest keep their heights and delays.
+function Loader({ bars = 4 }) {
   return (
     <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 14, flexShrink: 0 }}>
       {LOADER_BARS.slice(LOADER_BARS.length - bars).map((bar) => (
@@ -26,7 +25,7 @@ function Loader({ bars = 4, stepped = false }) {
             borderRadius: 999,
             background: bar.color,
             transformOrigin: 'bottom',
-            animation: `gl-bar 0.9s ${stepped ? 'steps(4)' : 'ease-in-out'} ${bar.delay}s infinite`,
+            animation: `gl-bar 0.9s ease-in-out ${bar.delay}s infinite`,
           }}
         />
       ))}
