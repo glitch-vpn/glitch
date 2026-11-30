@@ -58,6 +58,7 @@ import 'schema/schema_v34.dart';
 import 'schema/schema_v35.dart';
 import 'schema/schema_v36.dart';
 import 'schema/schema_v37.dart';
+import 'schema/schema_v38.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1662,7 +1663,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
@@ -1688,7 +1689,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.updateRoute, UpdateRouteChoice.proxy);
@@ -1721,7 +1722,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       await expectLater(
         db.customStatement(
@@ -1737,7 +1738,10 @@ void main() {
       () async {
         final schema = await proxiedAtV29();
         final migrated = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(migrated, 38);
+        await verifier.migrateAndValidate(
+          migrated,
+          AppDatabase.latestSchemaVersion,
+        );
         await migrated.customStatement(
           'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
           [UpdateRouteChoice.server.name],
@@ -1746,7 +1750,10 @@ void main() {
 
         final reopened = AppDatabase(schema.newConnection());
         addTearDown(reopened.close);
-        await verifier.migrateAndValidate(reopened, 38);
+        await verifier.migrateAndValidate(
+          reopened,
+          AppDatabase.latestSchemaVersion,
+        );
 
         final settings =
             await reopened.select(reopened.appSettings).getSingle();
@@ -1819,7 +1826,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1864,7 +1871,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect(await rulesOf(db, 2), [
         ('first.example', false),
@@ -1895,7 +1902,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect(await rulesOf(db, 2), isEmpty);
     });
@@ -1904,7 +1911,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1926,7 +1933,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 38);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
         final group =
             await (db.select(db.ruleGroups)
@@ -2061,7 +2068,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 38);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.checkAddresses, isNull);
@@ -2084,7 +2091,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 38);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.probeAddress, isNull);
@@ -2117,7 +2124,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
       return db;
     }
 
@@ -2216,7 +2223,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.serversTableColumnWidths, isNull);
@@ -2239,7 +2246,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.serversTableColumnWidths, '{"ping":60.0}');
@@ -2262,7 +2269,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       final server = await db.select(db.servers).getSingle();
       expect(server.id, 7);
@@ -2289,7 +2296,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect((await db.select(db.servers).getSingle()).favourite, isTrue);
     });
@@ -2318,7 +2325,7 @@ void main() {
       final schema = await chosenAtV36(column, value);
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
       return SettingsRepository(db).readSelection();
     }
 
@@ -2354,7 +2361,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect(
         (await db.select(db.appSettings).getSingle())
@@ -2379,7 +2386,7 @@ void main() {
         final schema = await storedAtV37();
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 38);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
         final settings = await HotspotRepository(db).read();
         expect(settings.enabled, isFalse);
@@ -2400,7 +2407,7 @@ void main() {
       await old.close();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       await HotspotRepository(db).block('AA:BB:CC:DD:EE:FF', lastName: 'TV');
 
@@ -2424,9 +2431,44 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 38);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect((await HotspotRepository(db).read()).enabled, isFalse);
+    });
+  });
+
+  group('v39 stores the choice of Reduce motion', () {
+    test('leaves it unset and keeps what was there', () async {
+      final schema = await verifier.schemaAt(38);
+      final old = DatabaseAtV38(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO app_settings (id, engine_mode) VALUES (0, 'xray')",
+      );
+      await old.close();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.reduceMotion, isNull);
+      expect(row.engineMode, EngineMode.xray);
+    });
+
+    test('finishes after a run killed once the column was added', () async {
+      final schema = await verifier.schemaAt(38);
+      final old = DatabaseAtV38(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN reduce_motion INTEGER NULL '
+        'CHECK ("reduce_motion" IN (0, 1))',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      expect((await db.select(db.appSettings).getSingle()).reduceMotion, isNull);
     });
   });
 }

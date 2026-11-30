@@ -1611,6 +1611,20 @@ class $AppSettingsTable extends AppSettings
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _reduceMotionMeta = const VerificationMeta(
+    'reduceMotion',
+  );
+  @override
+  late final GeneratedColumn<bool> reduceMotion = GeneratedColumn<bool>(
+    'reduce_motion',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reduce_motion" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _localeCodeMeta = const VerificationMeta(
     'localeCode',
   );
@@ -2041,6 +2055,7 @@ class $AppSettingsTable extends AppSettings
     themeMode,
     lightPalette,
     interfaceScale,
+    reduceMotion,
     localeCode,
     engineMode,
     selectedServerId,
@@ -2097,6 +2112,15 @@ class $AppSettingsTable extends AppSettings
         interfaceScale.isAcceptableOrUnknown(
           data['interface_scale']!,
           _interfaceScaleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reduce_motion')) {
+      context.handle(
+        _reduceMotionMeta,
+        reduceMotion.isAcceptableOrUnknown(
+          data['reduce_motion']!,
+          _reduceMotionMeta,
         ),
       );
     }
@@ -2377,6 +2401,10 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.double,
             data['${effectivePrefix}interface_scale'],
           )!,
+      reduceMotion: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reduce_motion'],
+      ),
       localeCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}locale_code'],
@@ -2570,6 +2598,9 @@ class Settings extends DataClass implements Insertable<Settings> {
   final AppThemeMode themeMode;
   final LightPalette lightPalette;
   final double interfaceScale;
+
+  /// Null until the person touches the toggle; the device's verdict stands then.
+  final bool? reduceMotion;
   final String? localeCode;
   final EngineMode engineMode;
   final int? selectedServerId;
@@ -2679,6 +2710,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.themeMode,
     required this.lightPalette,
     required this.interfaceScale,
+    this.reduceMotion,
     this.localeCode,
     required this.engineMode,
     this.selectedServerId,
@@ -2729,6 +2761,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       );
     }
     map['interface_scale'] = Variable<double>(interfaceScale);
+    if (!nullToAbsent || reduceMotion != null) {
+      map['reduce_motion'] = Variable<bool>(reduceMotion);
+    }
     if (!nullToAbsent || localeCode != null) {
       map['locale_code'] = Variable<String>(localeCode);
     }
@@ -2838,6 +2873,10 @@ class Settings extends DataClass implements Insertable<Settings> {
       themeMode: Value(themeMode),
       lightPalette: Value(lightPalette),
       interfaceScale: Value(interfaceScale),
+      reduceMotion:
+          reduceMotion == null && nullToAbsent
+              ? const Value.absent()
+              : Value(reduceMotion),
       localeCode:
           localeCode == null && nullToAbsent
               ? const Value.absent()
@@ -2937,6 +2976,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         serializer.fromJson<String>(json['lightPalette']),
       ),
       interfaceScale: serializer.fromJson<double>(json['interfaceScale']),
+      reduceMotion: serializer.fromJson<bool?>(json['reduceMotion']),
       localeCode: serializer.fromJson<String?>(json['localeCode']),
       engineMode: $AppSettingsTable.$converterengineMode.fromJson(
         serializer.fromJson<String>(json['engineMode']),
@@ -3017,6 +3057,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$converterlightPalette.toJson(lightPalette),
       ),
       'interfaceScale': serializer.toJson<double>(interfaceScale),
+      'reduceMotion': serializer.toJson<bool?>(reduceMotion),
       'localeCode': serializer.toJson<String?>(localeCode),
       'engineMode': serializer.toJson<String>(
         $AppSettingsTable.$converterengineMode.toJson(engineMode),
@@ -3081,6 +3122,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     AppThemeMode? themeMode,
     LightPalette? lightPalette,
     double? interfaceScale,
+    Value<bool?> reduceMotion = const Value.absent(),
     Value<String?> localeCode = const Value.absent(),
     EngineMode? engineMode,
     Value<int?> selectedServerId = const Value.absent(),
@@ -3120,6 +3162,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     themeMode: themeMode ?? this.themeMode,
     lightPalette: lightPalette ?? this.lightPalette,
     interfaceScale: interfaceScale ?? this.interfaceScale,
+    reduceMotion: reduceMotion.present ? reduceMotion.value : this.reduceMotion,
     localeCode: localeCode.present ? localeCode.value : this.localeCode,
     engineMode: engineMode ?? this.engineMode,
     selectedServerId:
@@ -3199,6 +3242,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.interfaceScale.present
               ? data.interfaceScale.value
               : this.interfaceScale,
+      reduceMotion:
+          data.reduceMotion.present
+              ? data.reduceMotion.value
+              : this.reduceMotion,
       localeCode:
           data.localeCode.present ? data.localeCode.value : this.localeCode,
       engineMode:
@@ -3315,6 +3362,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('themeMode: $themeMode, ')
           ..write('lightPalette: $lightPalette, ')
           ..write('interfaceScale: $interfaceScale, ')
+          ..write('reduceMotion: $reduceMotion, ')
           ..write('localeCode: $localeCode, ')
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
@@ -3361,6 +3409,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     themeMode,
     lightPalette,
     interfaceScale,
+    reduceMotion,
     localeCode,
     engineMode,
     selectedServerId,
@@ -3404,6 +3453,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.themeMode == this.themeMode &&
           other.lightPalette == this.lightPalette &&
           other.interfaceScale == this.interfaceScale &&
+          other.reduceMotion == this.reduceMotion &&
           other.localeCode == this.localeCode &&
           other.engineMode == this.engineMode &&
           other.selectedServerId == this.selectedServerId &&
@@ -3446,6 +3496,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<AppThemeMode> themeMode;
   final Value<LightPalette> lightPalette;
   final Value<double> interfaceScale;
+  final Value<bool?> reduceMotion;
   final Value<String?> localeCode;
   final Value<EngineMode> engineMode;
   final Value<int?> selectedServerId;
@@ -3485,6 +3536,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.themeMode = const Value.absent(),
     this.lightPalette = const Value.absent(),
     this.interfaceScale = const Value.absent(),
+    this.reduceMotion = const Value.absent(),
     this.localeCode = const Value.absent(),
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
@@ -3525,6 +3577,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.themeMode = const Value.absent(),
     this.lightPalette = const Value.absent(),
     this.interfaceScale = const Value.absent(),
+    this.reduceMotion = const Value.absent(),
     this.localeCode = const Value.absent(),
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
@@ -3565,6 +3618,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? themeMode,
     Expression<String>? lightPalette,
     Expression<double>? interfaceScale,
+    Expression<bool>? reduceMotion,
     Expression<String>? localeCode,
     Expression<String>? engineMode,
     Expression<int>? selectedServerId,
@@ -3605,6 +3659,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (themeMode != null) 'theme_mode': themeMode,
       if (lightPalette != null) 'light_palette': lightPalette,
       if (interfaceScale != null) 'interface_scale': interfaceScale,
+      if (reduceMotion != null) 'reduce_motion': reduceMotion,
       if (localeCode != null) 'locale_code': localeCode,
       if (engineMode != null) 'engine_mode': engineMode,
       if (selectedServerId != null) 'selected_server_id': selectedServerId,
@@ -3659,6 +3714,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<AppThemeMode>? themeMode,
     Value<LightPalette>? lightPalette,
     Value<double>? interfaceScale,
+    Value<bool?>? reduceMotion,
     Value<String?>? localeCode,
     Value<EngineMode>? engineMode,
     Value<int?>? selectedServerId,
@@ -3699,6 +3755,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       themeMode: themeMode ?? this.themeMode,
       lightPalette: lightPalette ?? this.lightPalette,
       interfaceScale: interfaceScale ?? this.interfaceScale,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
       localeCode: localeCode ?? this.localeCode,
       engineMode: engineMode ?? this.engineMode,
       selectedServerId: selectedServerId ?? this.selectedServerId,
@@ -3761,6 +3818,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     }
     if (interfaceScale.present) {
       map['interface_scale'] = Variable<double>(interfaceScale.value);
+    }
+    if (reduceMotion.present) {
+      map['reduce_motion'] = Variable<bool>(reduceMotion.value);
     }
     if (localeCode.present) {
       map['locale_code'] = Variable<String>(localeCode.value);
@@ -3900,6 +3960,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('themeMode: $themeMode, ')
           ..write('lightPalette: $lightPalette, ')
           ..write('interfaceScale: $interfaceScale, ')
+          ..write('reduceMotion: $reduceMotion, ')
           ..write('localeCode: $localeCode, ')
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
@@ -11197,6 +11258,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<AppThemeMode> themeMode,
       Value<LightPalette> lightPalette,
       Value<double> interfaceScale,
+      Value<bool?> reduceMotion,
       Value<String?> localeCode,
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
@@ -11238,6 +11300,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<AppThemeMode> themeMode,
       Value<LightPalette> lightPalette,
       Value<double> interfaceScale,
+      Value<bool?> reduceMotion,
       Value<String?> localeCode,
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
@@ -11402,6 +11465,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<double> get interfaceScale => $composableBuilder(
     column: $table.interfaceScale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11700,6 +11768,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get localeCode => $composableBuilder(
     column: $table.localeCode,
     builder: (column) => ColumnOrderings(column),
@@ -11984,6 +12057,11 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<double> get interfaceScale => $composableBuilder(
     column: $table.interfaceScale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
     builder: (column) => column,
   );
 
@@ -12283,6 +12361,7 @@ class $$AppSettingsTableTableManager
                 Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<LightPalette> lightPalette = const Value.absent(),
                 Value<double> interfaceScale = const Value.absent(),
+                Value<bool?> reduceMotion = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
@@ -12322,6 +12401,7 @@ class $$AppSettingsTableTableManager
                 themeMode: themeMode,
                 lightPalette: lightPalette,
                 interfaceScale: interfaceScale,
+                reduceMotion: reduceMotion,
                 localeCode: localeCode,
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
@@ -12363,6 +12443,7 @@ class $$AppSettingsTableTableManager
                 Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<LightPalette> lightPalette = const Value.absent(),
                 Value<double> interfaceScale = const Value.absent(),
+                Value<bool?> reduceMotion = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
@@ -12402,6 +12483,7 @@ class $$AppSettingsTableTableManager
                 themeMode: themeMode,
                 lightPalette: lightPalette,
                 interfaceScale: interfaceScale,
+                reduceMotion: reduceMotion,
                 localeCode: localeCode,
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,

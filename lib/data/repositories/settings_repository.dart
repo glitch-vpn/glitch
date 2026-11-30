@@ -34,6 +34,7 @@ class AppPreferences {
     required this.desktopAdvanced,
     required this.updateRoute,
     required this.backgroundWifiOnly,
+    this.reduceMotion,
     this.localeCode,
     this.selection,
     this.xrayBalancerStrategy,
@@ -48,6 +49,7 @@ class AppPreferences {
   final AppThemeMode themeMode;
   final LightPalette lightPalette;
   final double interfaceScale;
+  final bool? reduceMotion;
   final EngineMode engineMode;
   final CatchAll catchAll;
   final bool shareHwid;
@@ -318,6 +320,9 @@ class SettingsRepository {
         ),
       );
 
+  Future<Result<void, RepositoryFailure>> setReduceMotion(bool on) =>
+      _write(AppSettingsCompanion(reduceMotion: Value(on)));
+
   Future<Result<void, RepositoryFailure>> setDesktopAdvanced(bool advanced) =>
       _write(AppSettingsCompanion(desktopAdvanced: Value(advanced)));
 
@@ -389,6 +394,7 @@ class SettingsRepository {
       themeMode: row.themeMode,
       lightPalette: row.lightPalette,
       interfaceScale: row.interfaceScale,
+      reduceMotion: row.reduceMotion,
       engineMode: row.engineMode,
       catchAll: row.catchAll,
       shareHwid: row.shareHwid,

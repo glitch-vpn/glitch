@@ -151,6 +151,9 @@ class AppSettings extends Table {
   TextColumn get lightPalette =>
       textEnum<LightPalette>().withDefault(const Constant('neutral'))();
   RealColumn get interfaceScale => real().withDefault(const Constant(1))();
+
+  /// Null until the person touches the toggle; the device's verdict stands then.
+  BoolColumn get reduceMotion => boolean().nullable()();
   TextColumn get localeCode => text().nullable()();
   TextColumn get engineMode =>
       textEnum<EngineMode>().withDefault(const Constant('auto'))();

@@ -61,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 38;
+  static const latestSchemaVersion = 39;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -524,6 +524,11 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, appSettings, appSettings.hotspotPassphrase);
           await _addColumnOnce(m, appSettings, appSettings.hotspotBand);
           await m.createTable(Schema38(database: this).hotspotBlockedDevices);
+        });
+      }
+      if (from < 39) {
+        await _step('upgrade-to-39', () async {
+          await _addColumnOnce(m, appSettings, appSettings.reduceMotion);
         });
       }
       if (from < 31) {

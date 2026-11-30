@@ -269,10 +269,12 @@ AppPreferences preferences({
   ServerSelection? selection,
   List<String> checkAddresses = defaultCheckAddresses,
   String? probeAddress,
+  bool? reduceMotion,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
   interfaceScale: 1,
+  reduceMotion: reduceMotion,
   engineMode: engineMode,
   catchAll: catchAll,
   shareHwid: shareHwid,
