@@ -47,7 +47,7 @@ import 'shell/tv_shell.dart';
 class HomeShell extends ConsumerWidget {
   const HomeShell({this.animate = true, super.key});
 
-  /// False holds the mascot and the comet still.
+  /// False holds Connect's motion still.
   final bool animate;
 
   @override

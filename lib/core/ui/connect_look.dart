@@ -40,13 +40,13 @@ class ConnectLookState {
   final bool pressed;
   final ConnectFocus focus;
 
-  /// Whether a remote's focus node is attached, held or not.
+  /// Whether `ConnectButton.remoteFocus` is attached, held or not.
   final bool hasRemote;
 
-  /// False holds every motion still, for a picture of the state.
+  /// `ConnectButton.animate`.
   final bool animate;
 
-  /// Pins the look's own randomness, for a picture that repeats.
+  /// `ConnectButton.seed`.
   final int? seed;
 
   bool get focused => focus != ConnectFocus.none;

@@ -72,7 +72,7 @@ void main() {
       expect(focusedSpot(), _at(TvZone.tile, 'auto'));
 
       await pressKeys(tester, [_left]);
-      expect(focusedSpot(), _at(TvZone.mascot));
+      expect(focusedSpot(), _at(TvZone.connect));
     });
 
     testWidgets('up goes to the navigation, on the active item', (
@@ -283,7 +283,7 @@ void main() {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _left]);
 
-      expect(focusedSpot(), _at(TvZone.mascot));
+      expect(focusedSpot(), _at(TvZone.connect));
     });
 
     testWidgets('the channel keys step to the next and previous country', (
@@ -323,7 +323,7 @@ void main() {
         expect(focusedSpot(), _at(TvZone.tile, _glitch));
 
         await _back(tester);
-        expect(focusedSpot(), _at(TvZone.mascot));
+        expect(focusedSpot(), _at(TvZone.connect));
         expect(find.text(_labels.home.exit.title), findsNothing);
 
         await _back(tester);
@@ -434,7 +434,7 @@ void main() {
         ],
         subscriptions: const {},
       );
-      expect(focusedSpot(), _at(TvZone.mascot));
+      expect(focusedSpot(), _at(TvZone.connect));
 
       await pressKeys(tester, [_down]);
 
@@ -462,13 +462,13 @@ void main() {
       'down from the mascot reaches Retry, left returns, up reaches the bar',
       (tester) async {
         await pumpFailed(tester);
-        expect(focusedSpot(), _at(TvZone.mascot));
+        expect(focusedSpot(), _at(TvZone.connect));
 
         await pressKeys(tester, [_down]);
         expect(focusedSpot(), _at(TvZone.retry));
 
         await pressKeys(tester, [_left]);
-        expect(focusedSpot(), _at(TvZone.mascot));
+        expect(focusedSpot(), _at(TvZone.connect));
         await pressKeys(tester, [_down, _up]);
         expect(focusedSpot(), _at(TvZone.pill, ShellDestination.home));
       },

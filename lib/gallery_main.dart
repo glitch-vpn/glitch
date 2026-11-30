@@ -10,7 +10,7 @@ import 'core/theme/glitch_theme.dart';
 import 'core/theme/glitch_tokens.dart';
 import 'core/theme/theme_variant.dart';
 import 'core/ui/connect_button.dart';
-import 'core/ui/mascot_look.dart';
+import 'core/ui/connect_looks/mascot_look.dart';
 import 'data/live_session.dart';
 import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';

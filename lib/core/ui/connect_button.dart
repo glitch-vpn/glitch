@@ -41,12 +41,15 @@ class ConnectButton extends StatefulWidget {
   final ConnectionPhase phase;
   final ConnectLook look;
 
-  /// F4's D, the width of the slot the button stands in.
+  /// F4's D: the width of the slot the button stands in, which the look sizes
+  /// itself from.
   final double slotWidth;
   final VoidCallback? onPressed;
 
   /// Pins the look's own randomness, for a picture that repeats.
   final int? seed;
+
+  /// False holds the look's motion still, for a picture of the state.
   final bool animate;
   final bool dimmed;
 

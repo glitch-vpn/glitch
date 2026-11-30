@@ -6,12 +6,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../data/live_session.dart' show ConnectionPhase;
-import '../theme/glitch_colors.dart';
-import '../theme/glitch_motion.dart';
-import '../theme/glitch_tokens.dart';
-import 'connect_look.dart';
-import 'glyph_slot.dart';
+import '../../../data/live_session.dart' show ConnectionPhase;
+import '../../theme/glitch_colors.dart';
+import '../../theme/glitch_motion.dart';
+import '../../theme/glitch_tokens.dart';
+import '../connect_look.dart';
+import '../glyph_slot.dart';
 
 /// K40's two sizes of the Orbit. Large stands where the mascot is the phone's D
 /// 217 (phone, desktop simple, tablet), medium where it is smaller (desktop
@@ -54,6 +54,15 @@ enum OrbitSize {
 
   static OrbitSize fromSlotWidth(double slotWidth) =>
       slotWidth >= largeFrom ? large : medium;
+
+  /// The size whose [disc] is nearest [unscaledDisc], the disc `layout` drew
+  /// divided by the stage's scale.
+  static OrbitSize fromDisc(double unscaledDisc) => values.reduce(
+    (nearest, size) =>
+        (size.disc - unscaledDisc).abs() < (nearest.disc - unscaledDisc).abs()
+            ? size
+            : nearest,
+  );
 }
 
 /// Connect on Home in Reduce motion: an orbit round the bare power sign in the
@@ -116,8 +125,7 @@ class OrbitLook extends ConnectLook {
   ConnectLookLayout layout({required double slotWidth, required double scale}) {
     final size = OrbitSize.fromSlotWidth(slotWidth);
     final disc = size.disc * scale;
-    return _OrbitLayout(
-      size: size,
+    return ConnectLookLayout(
       art: Size.square(disc),
       verticalPadding: size.padding * scale,
       focusRingRadius: disc / 2,
@@ -130,18 +138,6 @@ class OrbitLook extends ConnectLook {
   @override
   Widget build(BuildContext context, ConnectLookState state) =>
       _OrbitArt(state: state);
-}
-
-/// The layout with the size the look chose, which `build` reads back.
-class _OrbitLayout extends ConnectLookLayout {
-  const _OrbitLayout({
-    required this.size,
-    required super.art,
-    required super.verticalPadding,
-    required super.focusRingRadius,
-  });
-
-  final OrbitSize size;
 }
 
 class _OrbitArt extends StatefulWidget {
@@ -220,9 +216,10 @@ class _OrbitArtState extends State<_OrbitArt>
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    final tokens = context.tokens;
     return _Orbit(
-      palette: _palette(context.tokens),
-      size: (state.layout as _OrbitLayout).size,
+      palette: _palette(tokens),
+      size: OrbitSize.fromDisc(state.layout.art.width / tokens.metrics.scale),
       // Hover and press are one look: K40 says a press is drawn the same as a
       // hover (K40-reduce-motion.rules.md:69).
       lifted: state.hovered || state.pressed,

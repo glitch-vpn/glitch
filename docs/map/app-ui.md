@@ -911,22 +911,25 @@ components and the containers, and this file does not repeat them.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error), with no outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
-- **Connect and its looks.** Connect on Home is one control, `ConnectButton` (`core/ui/connect_button.dart`), wearing a
-  `ConnectLook` (`core/ui/connect_look.dart`). Behaviour lives only in the control: what a tap does in each phase and
+- **Connect and its looks.** Connect on Home is one control, `ConnectButton` (`core/ui/connect_button.dart`), wearing
+  a `ConnectLook` (`core/ui/connect_look.dart`). Behaviour lives only in the control: what a tap does in each phase and
   nothing while busy, hover and press (handed to the look false while busy), a keyboard's and a remote's focus (OK
-  blocked while connecting), the screen-reader words (`accessibility.*`), the dimmed opacity, the repaint boundary round the look's art, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
+  blocked while connecting), the screen-reader words (`accessibility.*`), the dimmed opacity, the repaint boundary
+  round the look's art, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
   says the art's size, its vertical padding and that radius (null where the look draws its own focus mark, as the
   mascot's visor does), `hitShape` the ink area (null is the padded box), and `build` returns the picture from a
-  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it, and a look takes no parameter only a test would use. The Orbit keeps its own two boundaries inside it. `HomeConnect` (`features/home/presentation/home_connect.dart`),
-  which every Home and the TV hero draw, takes the look from `connectLookProvider`
-  (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under `reduceMotionProvider`, otherwise the
-  mascot. `slotWidth` (F4's D) and `seed` are `ConnectButton`'s, passed through `HomeConnect` and named by each
-  shell's own constant (`AdvancedHome.connectSlotWidth`, `TvLayout.connectSlotWidth`).
-  To add a look, write a `ConnectLook` in `core/ui/<name>_look.dart` holding its drawing, numbers and assets together,
+  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it, and
+  a look takes no parameter only a test would use. The Orbit keeps its own two boundaries inside it.
+  `HomeConnect` (`features/home/presentation/home_connect.dart`), which every Home and the TV hero draw, takes the
+  look from `connectLookProvider` (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under
+  `reduceMotionProvider`, otherwise the mascot. `slotWidth` (F4's D) and `seed` are `ConnectButton`'s, passed through
+  `HomeConnect` and named by each shell's own constant (`AdvancedHome.connectSlotWidth`,
+  `TvLayout.connectSlotWidth`).
+  To add a look, write a `ConnectLook` in `core/ui/connect_looks/<name>_look.dart` holding its drawing, numbers and assets together,
   and return it from `connectLookProvider` ahead of the mascot and behind Reduce motion. Nothing else changes:
   `test/core/ui/connect_button_test.dart` runs a test-only look (`test/support/recording_connect_look.dart`) through
   each phase, hover, press and focus, and `home_connect_test.dart` on Home.
-  `MascotLook` (`mascot_look.dart`) draws F4's dog, visor and glitch label; `OrbitLook` (`orbit_look.dart`) draws K40's
+  `MascotLook` (`connect_looks/mascot_look.dart`) draws F4's dog, visor and glitch label; `OrbitLook` (`connect_looks/orbit_look.dart`) draws K40's
   Orbit under Reduce motion: large where the slot's width is `OrbitSize.largeFrom` (200) or more, medium below, so the
   TV and the advanced desktop get the medium one. The comet is a `RotationTransition` between two `RepaintBoundary`s,
   so a frame of its turn recomposites a picture drawn once and repaints nothing; it runs only while connecting, and
@@ -1248,7 +1251,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
-  `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, `mascot_look`, `orbit_look`),
+  `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `orbit_look` in `connect_looks/`),
   `connection_status` (K9), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),

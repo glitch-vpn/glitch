@@ -9,7 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/baked_svg.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/mascot_look.dart';
+import 'package:glitch_vpn/core/ui/connect_looks/mascot_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';

@@ -53,7 +53,7 @@ void main() {
   testWidgets('opens on the mascot', (tester) async {
     await _pumpTv(tester);
 
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
   });
 
   testWidgets('goes up to the pill on its active item and back down', (
@@ -65,7 +65,7 @@ void main() {
     expect(focusedSpot(), _pill(ShellDestination.home));
 
     await pressKeys(tester, [_down]);
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
   });
 
   testWidgets(
@@ -105,7 +105,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await pumpFrames(tester, frames: 2);
 
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
     expect(find.text(_labels.home.exit.title), findsNothing);
   });
 
@@ -122,7 +122,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await pumpFrames(tester);
     expect(find.text(_labels.home.exit.title), findsNothing);
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
   });
 
   testWidgets('the exit dialog holds Cancel focused', (tester) async {
@@ -154,15 +154,15 @@ void main() {
         ],
       ),
     );
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
 
     vpn.emit(VpnStatus.connecting);
     await pumpFrames(tester);
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
 
     vpn.emit(VpnStatus.connected);
     await pumpFrames(tester);
-    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.connect).toString());
   });
 
   testWidgets('with nothing to connect to the one button holds the focus', (

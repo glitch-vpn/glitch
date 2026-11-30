@@ -2468,7 +2468,10 @@ void main() {
       addTearDown(db.close);
       await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
-      expect((await db.select(db.appSettings).getSingle()).reduceMotion, isNull);
+      expect(
+        (await db.select(db.appSettings).getSingle()).reduceMotion,
+        isNull,
+      );
     });
   });
 }

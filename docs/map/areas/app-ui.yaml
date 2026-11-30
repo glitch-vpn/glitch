@@ -556,7 +556,8 @@ areas:
     what: The connect button, the mascot, the status line under it and the glitch animator
     paths:
       - lib/core/ui/connect_button.dart
-      - lib/core/ui/*_look.dart
+      - lib/core/ui/connect_look.dart
+      - lib/core/ui/connect_looks/*.dart
       - lib/app/connect_look_provider.dart
       - lib/app/connect_look_provider.g.dart
       - test/core/ui/orbit_look_test.dart

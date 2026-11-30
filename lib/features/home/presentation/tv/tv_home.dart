@@ -82,7 +82,7 @@ class TvHome extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// False holds the mascot and the comet still.
+  /// False holds Connect's motion still.
   final bool animate;
   final int? connectSeed;
   final List<ShellDestination> destinations;
@@ -485,7 +485,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// Where Home opens: the mascot, or the one button of the empty state.
   TvSpot get _entry =>
       _hasServers || _loadFailed
-          ? const TvSpot(TvZone.mascot)
+          ? const TvSpot(TvZone.connect)
           : const TvSpot(TvZone.addConfig);
 
   /// The shelf's open tile, or the add tile on a shelf with nothing on it.
@@ -545,7 +545,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvDirection.down => _entry,
           _ => null,
         };
-      case TvZone.mascot:
+      case TvZone.connect:
         return switch (direction) {
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
           TvDirection.right =>
@@ -557,7 +557,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.retry:
         return switch (direction) {
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           _ => null,
         };
       case TvZone.addConfig:
@@ -573,7 +573,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             TvZone.tile,
             ids[index - 1],
           ),
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           TvDirection.right when index < ids.length - 1 => TvSpot(
             TvZone.tile,
             ids[index + 1],
@@ -588,7 +588,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.update:
         return switch (direction) {
           TvDirection.left when model.hasAuto => TvAutoRow.spot,
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           TvDirection.right when model.hasServers => const TvSpot(TvZone.ping),
           TvDirection.up => _shelf,
           TvDirection.down => _belowAuto(),
@@ -598,21 +598,21 @@ class _TvHomeState extends ConsumerState<TvHome> {
         return switch (direction) {
           TvDirection.left when model.hasUpdate => const TvSpot(TvZone.update),
           TvDirection.left when model.hasAuto => TvAutoRow.spot,
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           TvDirection.up => _shelf,
           TvDirection.down => _belowAuto(),
           _ => null,
         };
       case TvZone.auto:
         return switch (direction) {
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           TvDirection.right => _firstPoolAction,
           TvDirection.up => _shelf,
           TvDirection.down => _belowAuto(),
         };
       case TvZone.leftOut:
         return switch (direction) {
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           TvDirection.up => TvAutoRow.spot,
           TvDirection.down when model.listId != _autoTile => _rowInView(),
           _ => null,
@@ -633,7 +633,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             codes[index + 1],
           ),
           TvDirection.right => _firstServerOf(from.key! as String),
-          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.left => const TvSpot(TvZone.connect),
           _ => null,
         };
       case TvZone.server || TvZone.favourite || TvZone.serverPing:
@@ -676,10 +676,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// list has none.
   TvSpot _countryOf(SavedServer server) {
     final model = _model!;
-    if (!model.hasColumn) return const TvSpot(TvZone.mascot);
+    if (!model.hasColumn) return const TvSpot(TvZone.connect);
     final code = model.layout?.countryOfServer(server.id);
     return code == null || code.isEmpty
-        ? const TvSpot(TvZone.mascot)
+        ? const TvSpot(TvZone.connect)
         : TvSpot(TvZone.country, code);
   }
 
@@ -869,7 +869,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         _countryInView.value = model.layout?.countryOfServer(spot.key! as int);
         _revealServer(spot.key! as int);
         _listedNow();
-      case TvZone.mascot ||
+      case TvZone.connect ||
           TvZone.pill ||
           TvZone.addTile ||
           TvZone.update ||
@@ -979,7 +979,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.tile:
       case TvZone.addTile:
         _go(_entry);
-      case TvZone.mascot:
+      case TvZone.connect:
       case TvZone.addConfig:
       case TvZone.retry:
         unawaited(_askToExit());
@@ -1243,16 +1243,16 @@ class _TvHomeState extends ConsumerState<TvHome> {
                 Expanded(
                   child: Center(
                     child: TvHero(
-                      mascotFocus: _hub.node(const TvSpot(TvZone.mascot)),
-                      mascotFocused: _hub.isCurrent(
-                        const TvSpot(TvZone.mascot),
+                      connectFocus: _hub.node(const TvSpot(TvZone.connect)),
+                      connectFocused: _hub.isCurrent(
+                        const TvSpot(TvZone.connect),
                       ),
                       dimmed: empty,
                       animate: widget.animate,
                       connectSeed: widget.connectSeed,
                       onKeyEvent:
                           (event) =>
-                              _onKeyEvent(const TvSpot(TvZone.mascot), event),
+                              _onKeyEvent(const TvSpot(TvZone.connect), event),
                       onChooseServer: () => _go(_shelf),
                       onAddConfig: widget.onAddConfig,
                     ),

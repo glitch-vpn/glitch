@@ -94,7 +94,7 @@ void main() {
       groups: [...tvGroups().take(2), ownServersGroup(longName: _longServer)],
       selection: const SelectedServer(32),
     );
-    expect(focusedSpot(), _at(TvZone.mascot));
+    expect(focusedSpot(), _at(TvZone.connect));
     await tester.pump(const Duration(seconds: 2));
 
     // The open tile's row carries the same name, so the hero's own is meant.
@@ -106,7 +106,7 @@ void main() {
 
     await pressKeys(tester, [_right]);
     await tester.pump(const Duration(seconds: 2));
-    expect(focusedSpot(), isNot(_at(TvZone.mascot)));
+    expect(focusedSpot(), isNot(_at(TvZone.connect)));
     expect(_isRunning(tester, name), isFalse, reason: 'the D-pad left');
   });
 

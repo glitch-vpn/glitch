@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/connect_look_provider.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/mascot_look.dart';
-import 'package:glitch_vpn/core/ui/orbit_look.dart';
+import 'package:glitch_vpn/core/ui/connect_looks/mascot_look.dart';
+import 'package:glitch_vpn/core/ui/connect_looks/orbit_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/presentation/home_connect.dart';
 
@@ -73,9 +73,7 @@ void main() {
     expect(await discAt(151.9), OrbitSize.medium.disc);
   });
 
-  testWidgets('Home wears the look the provider names, with nothing else', (
-    tester,
-  ) async {
+  testWidgets('Home wears the look the provider names', (tester) async {
     final look = RecordingConnectLook();
     var taps = 0;
     await pumpScreen(
@@ -94,7 +92,7 @@ void main() {
     expect(box, findsOneWidget);
     expect(look.last.phase, ConnectionPhase.connected);
     expect(look.last.seed, 5);
-    expect(tester.getSize(box).width, HomeConnect.defaultSlotWidth);
+    expect(tester.getSize(box).width, MascotLook.defaultWidth);
 
     await tester.tap(box);
     expect(taps, 1);

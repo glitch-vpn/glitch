@@ -28,8 +28,8 @@ import '../home_connect.dart';
 /// ring; only it is pressable.
 class TvHero extends ConsumerWidget {
   const TvHero({
-    required this.mascotFocus,
-    required this.mascotFocused,
+    required this.connectFocus,
+    required this.connectFocused,
     required this.onChooseServer,
     required this.onAddConfig,
     required this.onKeyEvent,
@@ -39,10 +39,10 @@ class TvHero extends ConsumerWidget {
     super.key,
   });
 
-  final FocusNode mascotFocus;
+  final FocusNode connectFocus;
 
   /// The D-pad is on Connect, as the page's focus hub reads it.
-  final bool mascotFocused;
+  final bool connectFocused;
 
   /// A press with nothing selected: the choice is on the same page, so the
   /// page moves the focus to it.
@@ -55,7 +55,7 @@ class TvHero extends ConsumerWidget {
   /// The no-servers Home: Connect rests at 60 % and takes no focus.
   final bool dimmed;
 
-  /// False holds the mascot and the comet still.
+  /// False holds Connect's motion still.
   final bool animate;
   final int? connectSeed;
 
@@ -80,7 +80,7 @@ class TvHero extends ConsumerWidget {
             slotWidth: TvLayout.connectSlotWidth,
             animate: animate,
             seed: connectSeed,
-            remoteFocus: dimmed || collecting ? null : mascotFocus,
+            remoteFocus: dimmed || collecting ? null : connectFocus,
             onPressed:
                 dimmed || collecting
                     ? null
@@ -97,7 +97,7 @@ class TvHero extends ConsumerWidget {
             width: TvLayout.leadWidth * scale,
             child: _Status(
               collecting: collecting,
-              mascotFocused: mascotFocused,
+              connectFocused: connectFocused,
             ),
           ),
       ],
@@ -106,13 +106,13 @@ class TvHero extends ConsumerWidget {
 }
 
 class _Status extends ConsumerWidget {
-  const _Status({required this.collecting, required this.mascotFocused});
+  const _Status({required this.collecting, required this.connectFocused});
 
   final bool collecting;
 
   /// The name under the mascot runs while the D-pad is on the mascot, as a
   /// row's name runs while the D-pad is on the row.
-  final bool mascotFocused;
+  final bool connectFocused;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -211,7 +211,7 @@ class _Status extends ConsumerWidget {
               Flexible(
                 child: TvRunningText(
                   name,
-                  running: mascotFocused,
+                  running: connectFocused,
                   style: tokens.typography.headline.copyWith(color: colors.fg),
                 ),
               ),

@@ -4,19 +4,19 @@
 
 import 'package:flutter/material.dart';
 
-import '../../data/live_session.dart' show ConnectionPhase;
-import '../../i18n/translations.g.dart';
-import '../theme/glitch_colors.dart';
-import '../theme/glitch_metrics.dart';
-import '../theme/glitch_motion.dart';
-import '../theme/glitch_tokens.dart';
-import 'baked_svg.dart';
-import 'connect_look.dart';
-import 'glitch/glitch_animator.dart';
-import 'glitch/glitch_effect_state.dart';
-import 'glitch_loader.dart';
-import 'keyboard_focus.dart';
-import 'visor_focus_ring.dart';
+import '../../../data/live_session.dart' show ConnectionPhase;
+import '../../../i18n/translations.g.dart';
+import '../../theme/glitch_colors.dart';
+import '../../theme/glitch_metrics.dart';
+import '../../theme/glitch_motion.dart';
+import '../../theme/glitch_tokens.dart';
+import '../baked_svg.dart';
+import '../connect_look.dart';
+import '../glitch/glitch_animator.dart';
+import '../glitch/glitch_effect_state.dart';
+import '../glitch_loader.dart';
+import '../keyboard_focus.dart';
+import '../visor_focus_ring.dart';
 
 /// The word on the mascot's visor.
 String _visorLabel(Translations translations, ConnectionPhase phase) =>

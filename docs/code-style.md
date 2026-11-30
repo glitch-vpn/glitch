@@ -96,7 +96,7 @@ final fill = switch ((_pressed, _hovered)) {
 Where it lives: `glitch_surface.dart` holds the switch every painted control reads its
 state from. The two controls outside it keep one of their own — `glitch_button.dart` over
 hover, pressed and its copy flash (keyboard focus is a ring drawn beside the state, not a state of its
-own), `mascot_look.dart` over the same pair handed to its headset.
+own), `connect_looks/mascot_look.dart` over the same pair handed to its headset.
 Keyboard focus is the one signal `GlitchFocusVisibility` (`keyboard_focus.dart`), process-wide: on at a
 navigation or activation key, off at the next pointer or touch down. A ring is drawn only through
 `GlitchKeyboardFocus`, never off `FocusManager.highlightMode` (`traditional` after a mouse click) or off
@@ -278,7 +278,7 @@ AnimatedContainer(
 
 Where it lives: `glitch_motion.dart` declares the 200 ms, the shared curve, the reduced fade and the spring; `glitch_surface.dart` runs the
 `AnimatedContainer` under every control on it, and `glitch_button.dart`, `glitch_field.dart`,
-`glitch_toggle.dart`, `mascot_look.dart` and `orbit_look.dart` read `GlitchMotion.stateDuration` and
+`glitch_toggle.dart`, `connect_looks/mascot_look.dart` and `orbit_look.dart` read `GlitchMotion.stateDuration` and
 `stateCurve`.
 `glitch_expandable_card.dart` owns the 180 ms as `expandDuration`. An animation that is
 neither a state nor a layout change — `glitch_loader.dart` easing a bar's rise — picks the
@@ -364,7 +364,7 @@ leaves painting — and the chromatic aberration outside the box — untouched.
 
 Two controls are deliberately outside it, and neither is a debt: `glitch_button.dart`, whose
 label and glyph change colour with the state, which `GlitchSurface` hands to the box and
-not to its child, and `mascot_look.dart`, whose feedback is an `AnimatedOpacity` over
+not to its child, and `connect_looks/mascot_look.dart`, whose feedback is an `AnimatedOpacity` over
 stacked artwork and F4's hover, a colour cycle of the visor frame with a glitch of the
 label (`MascotLook.frameCycle`, `labelGlitch`), rather than a box fill. A control that paints no fill at all — the window controls
 of `glitch_top_bar.dart` — keeps Material's ripple and stays outside too.
@@ -1029,13 +1029,13 @@ gives it, and counts the lines built.
 
 ### 3.22 A control that can wear different pictures owns its behaviour and takes an open look
 
-When one control is to be drawn in several ways, the control keeps everything that is behaviour (the tap, hover
-and press, focus, the screen-reader words, the dimmed opacity, the repaint boundary) and wears an open
-abstract type that only draws. The look is handed the state as data, with its layout already resolved, and owns
-its own animation; the control hands it hover and press as false while busy, so no look re-checks it. One provider
-chooses the look, and a new look is a new class and a line there. A look takes no parameter only a test would use: a test reaches
-another picture through the provider or through a test-only look. `ConnectButton` and
-`ConnectLook` are the example (`docs/map/app-ui.md`, *Connect and its looks*).
+When one control is to be drawn in several ways, the control keeps everything that is behaviour and wears an open
+abstract type that only draws; `docs/map/app-ui.md`, *Connect and its looks*, lists what `ConnectButton` owns. The
+look is handed the state as data with its layout already resolved, and owns its own animation. It derives what
+it needs from the layout it is handed and never casts it. The control zeroes hover and press while busy; focus
+while busy is the look's own call. One provider chooses the look, and a new look is a new class and a line there. A
+look takes no parameter only a test would use: a test reaches another picture through the provider or through a
+test-only look.
 
 ---
 

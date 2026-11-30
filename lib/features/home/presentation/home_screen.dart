@@ -37,7 +37,7 @@ import 'subscription_status_host.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({this.animate = true, super.key});
 
-  /// False holds the mascot and the comet still.
+  /// False holds Connect's motion still.
   final bool animate;
 
   /// The phone's status line, or null when the subscription has nothing for it

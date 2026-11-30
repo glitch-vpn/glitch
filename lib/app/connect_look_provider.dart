@@ -5,8 +5,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/ui/connect_look.dart';
-import '../core/ui/mascot_look.dart';
-import '../core/ui/orbit_look.dart';
+import '../core/ui/connect_looks/mascot_look.dart';
+import '../core/ui/connect_looks/orbit_look.dart';
 import 'reduce_motion.dart';
 
 part 'connect_look_provider.g.dart';

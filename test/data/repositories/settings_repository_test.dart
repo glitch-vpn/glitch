@@ -210,15 +210,18 @@ void main() {
     );
   });
 
-  test('Reduce motion is unset until chosen, then keeps either answer', () async {
-    expect((await repository.watch().first).reduceMotion, isNull);
+  test(
+    'Reduce motion is unset until chosen, then keeps either answer',
+    () async {
+      expect((await repository.watch().first).reduceMotion, isNull);
 
-    await repository.setReduceMotion(true);
-    expect((await repository.watch().first).reduceMotion, isTrue);
+      await repository.setReduceMotion(true);
+      expect((await repository.watch().first).reduceMotion, isTrue);
 
-    await repository.setReduceMotion(false);
-    expect((await repository.watch().first).reduceMotion, isFalse);
-  });
+      await repository.setReduceMotion(false);
+      expect((await repository.watch().first).reduceMotion, isFalse);
+    },
+  );
 
   test('changes reach an open watcher', () async {
     final seen = <ThemeVariant>[];

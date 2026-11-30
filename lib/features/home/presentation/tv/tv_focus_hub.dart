@@ -8,7 +8,9 @@ import 'package:flutter/widgets.dart';
 enum TvZone {
   /// An item of the navigation; the key is its `ShellDestination`.
   pill,
-  mascot,
+
+  /// Connect, whatever it wears.
+  connect,
 
   /// A tile of the shelf; the key is the tile's id.
   tile,
