@@ -148,6 +148,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0180](backlog/B-0180-ios-client.md) `vpn` `platform` An iOS client — undecided
   - [B-0189](backlog/B-0189-macos-client.md) `vpn` `platform` A macOS client
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
+    - [B-0603](backlog/B-0603-appimage.md) `release` `platform` The Linux client ships as an AppImage
+    - [B-0602](backlog/B-0602-steam-deck.md) `platform` `app-ui` `release` The Linux client on the Steam Deck, from its game mode and later from the quick access menu
 - [B-0510](backlog/B-0510-hotspot-block-hits-next-holder-of-address.md) `vpn` A device given a blocked device's old address is cut off until the next poll
 - [B-0511](backlog/B-0511-hotspot-blocked-page.md) `vpn` `platform` `copy` `design` A blocked hotspot device sees a «You are blocked» page
 - [B-0508](backlog/B-0508-windows-accessibility-tree-update-errors.md) `app-ui` `platform` The Windows engine logs accessibility tree errors on the hotspot screen and on quitting — waits on a Flutter release with the fixes
