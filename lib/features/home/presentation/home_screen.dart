@@ -5,12 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/reduce_motion.dart';
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../core/ui/selection_server_button.dart';
@@ -29,12 +29,16 @@ import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_home.dart';
 import 'connect_press.dart';
+import 'home_connect.dart';
 import 'phone_home_layout.dart';
 import 'server_selection_panel.dart';
 import 'subscription_status_host.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({this.animate = true, super.key});
+
+  /// False holds the mascot and the comet still.
+  final bool animate;
 
   /// The phone's status line, or null when the subscription has nothing for it
   /// to say, so no room is held under the select button.
@@ -47,7 +51,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (context.shellMode == ShellMode.desktopAdvanced) {
-      return const AdvancedHome();
+      return AdvancedHome(animate: animate);
     }
 
     final groups = ref.watch(serverGroupsProvider());
@@ -55,6 +59,7 @@ class HomeScreen extends ConsumerWidget {
 
     final connect = _ConnectSection(
       onAddConfig: () => showAddConfig(context, ref),
+      animate: animate,
     );
     final hasServers = anyServers(groups.value ?? const []);
     // A stream that fails before its first value leaves the provider loading
@@ -68,19 +73,37 @@ class HomeScreen extends ConsumerWidget {
     if (context.shellMode.isDesktop) {
       // The simple shell's `_DrawerStrip` reads this padding as the room the
       // content keeps from the body's edge when it slides.
-      return SingleChildScrollView(
-        padding: EdgeInsets.all(tokens.metrics.spacingMd),
-        child: Column(
-          children: [
-            connect,
-            if (hasServers) ...[
-              SizedBox(height: tokens.metrics.spacingLg),
-              const _SelectionColumn(),
-            ],
-            SizedBox(height: tokens.metrics.spacingMd),
-            list,
+      final padding = EdgeInsets.all(tokens.metrics.spacingMd);
+      final centred = ref.watch(reduceMotionProvider);
+      final stack = Column(
+        mainAxisAlignment:
+            centred ? MainAxisAlignment.center : MainAxisAlignment.start,
+        children: [
+          connect,
+          if (hasServers) ...[
+            SizedBox(height: tokens.metrics.spacingLg),
+            const _SelectionColumn(),
           ],
-        ),
+          SizedBox(height: tokens.metrics.spacingMd),
+          list,
+        ],
+      );
+      // K40: on the simple desktop under Reduce motion the stack stands in the
+      // middle of the body, in place of the mascot's offset from the top.
+      if (!centred) {
+        return SingleChildScrollView(padding: padding, child: stack);
+      }
+      return LayoutBuilder(
+        builder:
+            (context, constraints) => SingleChildScrollView(
+              padding: padding,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - padding.vertical,
+                ),
+                child: stack,
+              ),
+            ),
       );
     }
 
@@ -114,9 +137,10 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _ConnectSection extends ConsumerWidget {
-  const _ConnectSection({required this.onAddConfig});
+  const _ConnectSection({required this.onAddConfig, required this.animate});
 
   final VoidCallback onAddConfig;
+  final bool animate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -150,10 +174,10 @@ class _ConnectSection extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConnectButton(
+        HomeConnect(
           phase: phase,
+          animate: animate,
           dimmed: !hasServers || collecting,
-          label: visorLabel(translations, phase),
           onPressed:
               collecting
                   ? null

@@ -9,7 +9,6 @@ import '../../../../core/format/units.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/connect_button.dart';
 import '../../../../core/ui/connection_status.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glyph_slot.dart';
@@ -21,10 +20,12 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
 import '../connect_press.dart';
+import '../home_connect.dart';
 
-/// K33's hero under the lead's head: the mascot at D 140 with its focus in the
-/// visor's shape, and under it what it will connect or has connected. Only the
-/// mascot is pressable.
+/// K33's hero under the lead's head: Connect, and under it what it will connect
+/// or has connected. Connect is the mascot at D 140 with its focus in the
+/// visor's shape, or under Reduce motion the medium power button with F1's
+/// ring; only it is pressable.
 class TvHero extends ConsumerWidget {
   const TvHero({
     required this.mascotFocus,
@@ -33,14 +34,14 @@ class TvHero extends ConsumerWidget {
     required this.onAddConfig,
     required this.onKeyEvent,
     this.dimmed = false,
-    this.animateMascot = true,
+    this.animate = true,
     this.mascotSeed,
     super.key,
   });
 
   final FocusNode mascotFocus;
 
-  /// The D-pad is on the mascot, as the page's focus hub reads it.
+  /// The D-pad is on Connect, as the page's focus hub reads it.
   final bool mascotFocused;
 
   /// A press with nothing selected: the choice is on the same page, so the
@@ -48,20 +49,19 @@ class TvHero extends ConsumerWidget {
   final VoidCallback onChooseServer;
   final VoidCallback onAddConfig;
 
-  /// The arrows on the mascot.
+  /// The arrows on Connect.
   final KeyEventResult Function(KeyEvent event) onKeyEvent;
 
-  /// The no-servers Home: the mascot rests at 60 % and takes no focus.
+  /// The no-servers Home: Connect rests at 60 % and takes no focus.
   final bool dimmed;
 
-  /// A golden holds the live mascot still at a seed's frame.
-  final bool animateMascot;
+  /// False holds the mascot and the comet still.
+  final bool animate;
   final int? mascotSeed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
-    final translations = context.t;
     final groupsState = ref.watch(serverGroupsProvider());
     final collecting =
         ref.watch(coreCollectingProvider) ||
@@ -74,12 +74,11 @@ class TvHero extends ConsumerWidget {
       children: [
         TvKeyRelay(
           onKeyEvent: onKeyEvent,
-          child: ConnectButton(
+          child: HomeConnect(
             phase: phase,
             dimmed: dimmed,
-            label: visorLabel(translations, phase),
             mascotWidth: TvLayout.mascotWidth,
-            animate: animateMascot,
+            animate: animate,
             mascotSeed: mascotSeed,
             remoteFocus: dimmed || collecting ? null : mascotFocus,
             onPressed:

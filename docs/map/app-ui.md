@@ -911,6 +911,14 @@ components and the containers, and this file does not repeat them.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error), with no outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
+- **Connect under Reduce motion** is `PowerButton` (`core/ui/power_button.dart`, K40's Orbit), chosen by `HomeConnect`
+  (`features/home/presentation/home_connect.dart`), which every Home draws in place of `ConnectButton` and which watches
+  `reduceMotionProvider`: large where the mascot's width is `PowerButtonSize.largeFrom` (200) or more, medium below,
+  so the TV and the advanced desktop get the medium one. The comet is a `RotationTransition` between two
+  `RepaintBoundary`s, so a frame of its turn recomposites a picture drawn once and repaints nothing; it runs only
+  while connecting, and `animate: false` holds it at its start for a picture. Hover and press ease the track and the
+  ring, the connection's own state change does not (K40). The simple desktop's Home stands the stack in the middle
+  of the body under Reduce motion instead of at the top.
 - **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, unless
   Reduce motion holds it on one frame (`GlitchWordmark`, `lib/app/shell/glitch_wordmark.dart`, K40), so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them

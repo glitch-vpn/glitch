@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
@@ -22,6 +21,7 @@ import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_details.dart';
 import 'connect_press.dart';
+import 'home_connect.dart';
 import 'server_selection_panel.dart';
 import 'servers_table.dart';
 
@@ -29,10 +29,10 @@ import 'servers_table.dart';
 /// details on the right. The table is the picker, so advanced has none of its
 /// own.
 class AdvancedHome extends ConsumerWidget {
-  const AdvancedHome({this.animateMascot = true, this.mascotSeed, super.key});
+  const AdvancedHome({this.animate = true, this.mascotSeed, super.key});
 
-  /// The live mascot is a glitch animation; a golden holds it still and seeded.
-  final bool animateMascot;
+  /// False holds the mascot and the comet still.
+  final bool animate;
   final int? mascotSeed;
 
   /// The details column: what the 1180 frame leaves beside the 76 rail, the
@@ -105,13 +105,12 @@ class AdvancedHome extends ConsumerWidget {
                           child: Column(
                             spacing: metrics.spacingLg,
                             children: [
-                              ConnectButton(
+                              HomeConnect(
                                 phase: phase,
                                 dimmed: !hasServers,
-                                animate: animateMascot,
+                                animate: animate,
                                 mascotSeed: mascotSeed,
                                 mascotWidth: mascotWidth,
-                                label: visorLabel(context.t, phase),
                                 onPressed:
                                     () => pressConnect(
                                       context,

@@ -45,7 +45,10 @@ import 'shell/shell_destination.dart';
 import 'shell/tv_shell.dart';
 
 class HomeShell extends ConsumerWidget {
-  const HomeShell({super.key});
+  const HomeShell({this.animate = true, super.key});
+
+  /// False holds the mascot and the comet still.
+  final bool animate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,6 +109,7 @@ class HomeShell extends ConsumerWidget {
             selected: destination,
             onSelected: controller.select,
             onAddConfig: () => pushTvAddConfig(context, ref),
+            animate: animate,
           ),
           lead: switch (destination) {
             ShellDestination.settings => const TvSettingsSections(),
@@ -147,7 +151,7 @@ class HomeShell extends ConsumerWidget {
     ShellDestination destination,
     LauncherDisguise disguise,
   ) => switch (destination) {
-    ShellDestination.home => const HomeScreen(),
+    ShellDestination.home => HomeScreen(animate: animate),
     ShellDestination.settings =>
       context.shellMode.isTelevision
           ? TvSettingsScreen(

@@ -77,12 +77,13 @@ class TvHome extends ConsumerStatefulWidget {
     required this.selected,
     required this.onSelected,
     required this.onAddConfig,
-    this.animateMascot = true,
+    this.animate = true,
     this.mascotSeed,
     super.key,
   });
 
-  final bool animateMascot;
+  /// False holds the mascot and the comet still.
+  final bool animate;
   final int? mascotSeed;
   final List<ShellDestination> destinations;
   final ShellDestination selected;
@@ -1247,7 +1248,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
                         const TvSpot(TvZone.mascot),
                       ),
                       dimmed: empty,
-                      animateMascot: widget.animateMascot,
+                      animate: widget.animate,
                       mascotSeed: widget.mascotSeed,
                       onKeyEvent:
                           (event) =>

@@ -158,7 +158,9 @@ Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
 
 /// Pumps the television's Home at 960×540 over [groups]. [connected] brings
 /// the tunnel up on [liveServerId]'s node; the choice in force is [selection]
-/// (Glitch VPN's Auto when left out).
+/// (Glitch VPN's Auto when left out). [reduceMotion] draws the power button
+/// for the mascot, and [phase] holds the connection in a state the fake
+/// service has no status for.
 Future<FakeVpnService> pumpTvHome(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
@@ -168,6 +170,8 @@ Future<FakeVpnService> pumpTvHome(
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
   bool connected = false,
+  bool reduceMotion = false,
+  ConnectionPhase? phase,
   int? liveServerId,
   FakeVpnService? vpn,
   AppDatabase? db,
@@ -193,7 +197,9 @@ Future<FakeVpnService> pumpTvHome(
     mode: ShellMode.television,
     variant: variant,
     locale: locale,
+    reduceMotion: reduceMotion,
     overrides: [
+      if (phase != null) connectionPhaseProvider.overrideWithValue(phase),
       ...homeOverrides(
         db: db ?? inMemoryStore(),
         vpn: service,
@@ -239,7 +245,7 @@ Widget tvShell({
       selected: selected,
       onSelected: select,
       onAddConfig: () {},
-      animateMascot: false,
+      animate: false,
       mascotSeed: 11,
     ),
     lead: lead,

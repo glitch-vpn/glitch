@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch_vpn/data/repositories/server_group.dart';
@@ -350,5 +351,64 @@ void main() {
     CountingRefresh.fetchFails = true;
     await pressKeys(tester, [_select]);
     await pumpFrames(tester, frames: 6);
+  });
+
+  // Home under Reduce motion (K40): the power button for the mascot, the D-pad
+  // on it in the four states, then elsewhere with it at rest. The comet is held
+  // where it starts, since a turning layer has no frame of its own.
+  _frames('tv87', 'power button, not connected', (tester, variant) async {
+    await pumpTvHome(tester, variant: variant, reduceMotion: true);
+  });
+
+  _frames('tv88', 'power button, connecting', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  _frames('tv89', 'power button, connected', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      connected: true,
+      liveServerId: 11,
+    );
+  });
+
+  _frames('tv90', 'power button, error', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      phase: ConnectionPhase.error,
+    );
+  });
+
+  _frames('tv91', 'power button at rest, the D-pad on a tile', (
+    tester,
+    variant,
+  ) async {
+    await pumpTvHome(tester, variant: variant, reduceMotion: true);
+    await pressKeys(tester, [_right]);
+    await settleTv(tester);
+  });
+
+  _frames('tv92', 'power button at rest, down in the list', (
+    tester,
+    variant,
+  ) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      connected: true,
+      liveServerId: 11,
+    );
+    await pressKeys(tester, [_right, _down, _down, _down]);
+    await settleTv(tester);
   });
 }

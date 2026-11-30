@@ -1,0 +1,92 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/home_shell.dart';
+import 'package:glitch_vpn/app/shell/glitch_shell.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+
+import '../support/fake_vpn_service.dart';
+import '../support/fixtures.dart';
+import '../support/home_harness.dart';
+import '../support/pump_screen.dart';
+
+// Home under Reduce motion (K40): the power button as Connect on the phone, the
+// simple desktop and the advanced desktop, in each of its four states. The
+// comet is held where it starts (`animate: false`), since a turning layer
+// has no frame of its own to compare.
+
+final _amsterdam = savedServer(1, 'Amsterdam 1', countryCode: 'nl');
+final _groups = [
+  ProviderWithServers(
+    provider: manualProvider,
+    servers: [_amsterdam, savedServer(2, 'Amsterdam 2', countryCode: 'nl')],
+  ),
+];
+
+Future<void> _pumpHome(
+  WidgetTester tester, {
+  required ShellMode mode,
+  required ConnectionPhase phase,
+  required ThemeVariant variant,
+}) => pumpHome(
+  tester,
+  mode: mode,
+  variant: variant,
+  reduceMotion: true,
+  root: const HomeShell(animate: false),
+  overrides: [
+    ...homeOverrides(vpn: FakeVpnService(), groups: _groups),
+    coreCollectingProvider.overrideWithValue(false),
+    connectionPhaseProvider.overrideWithValue(phase),
+    homeControllerProvider.overrideWith(
+      () => SelectedHomeController(const SelectedServer(1)),
+    ),
+    if (phase == ConnectionPhase.connected)
+      liveConnectionProvider.overrideWithValue(
+        LiveSavedServer(provider: manualProvider, server: _amsterdam),
+      ),
+  ],
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final shell in goldenShells.entries) {
+    for (final phase in [
+      ConnectionPhase.disconnected,
+      ConnectionPhase.connecting,
+      ConnectionPhase.connected,
+      ConnectionPhase.error,
+    ]) {
+      for (final variant in goldenVariants.entries) {
+        testWidgets(
+          'reduce motion home ${shell.key} ${phase.name} ${variant.key}',
+          (tester) async {
+            await _pumpHome(
+              tester,
+              mode: shell.value,
+              phase: phase,
+              variant: variant.value,
+            );
+            await precacheVisibleImages(tester, settle: true);
+
+            await expectLater(
+              find.byType(GlitchShell),
+              matchesGoldenFile(
+                'goldens/reduce_motion_home_${shell.key}_${phase.name}_${variant.key}.png',
+              ),
+            );
+          },
+        );
+      }
+    }
+  }
+}
