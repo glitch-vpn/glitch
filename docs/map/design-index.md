@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:170` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; proposal B-0579
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:170` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-11-30 B-0579
 
 ## Frames
 
@@ -162,7 +162,7 @@ and run `apply.py`, never the card's file.
 - **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Выбор сервера · Desktop · simple · Главная, не подключено; built test/golden/goldens/home_select_server_simple_dark.png
 - **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Выбор сервера · Desktop · simple · Главная, подключено; unmarked
 - **SS19** `design/cross-platform/screens/S-desktop-servers.jsx:111` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, не подключено; approved 2026-11-30 B-0579
-- **SS20** `design/cross-platform/screens/S-desktop-servers.jsx:112` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, подключение; proposal B-0579
+- **SS20** `design/cross-platform/screens/S-desktop-servers.jsx:112` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, подключение; approved 2026-11-30 B-0579
 - **SS21** `design/cross-platform/screens/S-desktop-servers.jsx:113` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, подключено; approved 2026-11-30 B-0579
 - **SS22** `design/cross-platform/screens/S-desktop-servers.jsx:114` — S Выбор сервера · Desktop · simple · Меньше анимации, главная, ошибка; approved 2026-11-30 B-0579
 - **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Выбор сервера · Desktop · simple · Выбор провайдера; built test/golden/goldens/server_selection_providers_simple_dark.png
@@ -184,7 +184,7 @@ and run `apply.py`, never the card's file.
 - **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:88` — S Выбор сервера · Desktop · advanced · Главная, не подключено; built test/golden/goldens/advanced_home_favourites_dark.png
 - **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:89` — S Выбор сервера · Desktop · advanced · Главная, подключено; built test/golden/goldens/advanced_home_connected_dark.png
 - **SP14** `design/cross-platform/screens/S-desktop-servers.jsx:115` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, не подключено; approved 2026-11-30 B-0579
-- **SP15** `design/cross-platform/screens/S-desktop-servers.jsx:116` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, подключение; proposal B-0579
+- **SP15** `design/cross-platform/screens/S-desktop-servers.jsx:116` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, подключение; approved 2026-11-30 B-0579
 - **SP16** `design/cross-platform/screens/S-desktop-servers.jsx:117` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, подключено; approved 2026-11-30 B-0579
 - **SP17** `design/cross-platform/screens/S-desktop-servers.jsx:118` — S Выбор сервера · Desktop · advanced · Меньше анимации, главная, ошибка; approved 2026-11-30 B-0579
 - **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:90` — S Выбор сервера · Desktop · advanced · Share своего сервера; built test/golden/goldens/share_server_advanced_dark.png
@@ -202,7 +202,7 @@ and run `apply.py`, never the card's file.
 - **SM1** `design/cross-platform/screens/S-phone-servers.jsx:56` — S Выбор сервера · Mobile · Главная, не подключено; built test/golden/goldens/home_select_server_mobile_dark.png
 - **SM2** `design/cross-platform/screens/S-phone-servers.jsx:57` — S Выбор сервера · Mobile · Главная, подключено; built test/golden/goldens/home_select_server_mobile_connected_subscription_dark.png
 - **SM27** `design/cross-platform/screens/S-phone-servers.jsx:85` — S Выбор сервера · Mobile · Меньше анимации, главная, не подключено; approved 2026-11-30 B-0579
-- **SM28** `design/cross-platform/screens/S-phone-servers.jsx:86` — S Выбор сервера · Mobile · Меньше анимации, главная, подключение; proposal B-0579
+- **SM28** `design/cross-platform/screens/S-phone-servers.jsx:86` — S Выбор сервера · Mobile · Меньше анимации, главная, подключение; approved 2026-11-30 B-0579
 - **SM29** `design/cross-platform/screens/S-phone-servers.jsx:87` — S Выбор сервера · Mobile · Меньше анимации, главная, подключено; approved 2026-11-30 B-0579
 - **SM30** `design/cross-platform/screens/S-phone-servers.jsx:88` — S Выбор сервера · Mobile · Меньше анимации, главная, ошибка; approved 2026-11-30 B-0579
 - **SM6** `design/cross-platform/screens/S-phone-servers.jsx:61` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено; built test/golden/goldens/home_select_server_mobile_idle_own_dark.png
@@ -401,7 +401,7 @@ and run `apply.py`, never the card's file.
 - **TV6** `design/cross-platform/screens/T-tv-home.jsx:51` — T Android TV · Android TV · оболочка и Home · Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода; approved 2026-11-16 B-0469
 - **TV7** `design/cross-platform/screens/T-tv-home.jsx:60` — T Android TV · Android TV · оболочка и Home · Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel; approved 2026-11-16 B-0469
 - **TV87** `design/cross-platform/screens/T-tv-home.jsx:73` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, не подключено — D-pad: старт на кнопке питания (кольцо F1 3 по кругу, 2 от орбиты, ничего не движется); → полка; ↑ навигация; ↓ сервер в силе; OK подключает; approved 2026-11-30 B-0579
-- **TV88** `design/cross-platform/screens/T-tv-home.jsx:81` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, подключение — D-pad: фокус на кнопке, знак на месте, движется только комета; OK заблокирован, Back отменяет подключение; proposal B-0579
+- **TV88** `design/cross-platform/screens/T-tv-home.jsx:81` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, подключение — D-pad: фокус на кнопке, знак на месте, движется только комета; OK заблокирован, Back отменяет подключение; approved 2026-11-30 B-0579
 - **TV89** `design/cross-platform/screens/T-tv-home.jsx:89` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, подключено — D-pad: кнопка (OK — отключить); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»; approved 2026-11-30 B-0579
 - **TV90** `design/cross-platform/screens/T-tv-home.jsx:97` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, ошибка — D-pad: кнопка (OK — повтор); → полка; approved 2026-11-30 B-0579
 - **TV91** `design/cross-platform/screens/T-tv-home.jsx:105` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, фокус на плитке Glitch VPN — кнопка питания без кольца, в покое; approved 2026-11-30 B-0579
@@ -493,7 +493,7 @@ and run `apply.py`, never the card's file.
 - **TB9** `design/cross-platform/screens/B-tablet-layout.jsx:97` — B Планшет · Планшет · Home, альбомный · Серверов нет — маскот 60 % и не нажимается, пустое состояние K3 с «Add configuration» в main, полки нет; proposal B-0477
 - **TB10** `design/cross-platform/screens/B-tablet-layout.jsx:106` — B Планшет · Планшет · Home, альбомный · ⋮ провайдера в голове — меню F18 K10: Account, Support, Details, Send to TV, Delete; то же — долгим нажатием на плитку; proposal B-0477
 - **TB20** `design/cross-platform/screens/B-tablet-layout.jsx:180` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, не подключено — тап по кнопке питания подключает; логотип в полосе неподвижен; approved 2026-11-30 B-0579
-- **TB21** `design/cross-platform/screens/B-tablet-layout.jsx:188` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, подключение — знак на месте, движется только комета; тап заблокирован; proposal B-0579
+- **TB21** `design/cross-platform/screens/B-tablet-layout.jsx:188` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, подключение — знак на месте, движется только комета; тап заблокирован; approved 2026-11-30 B-0579
 - **TB22** `design/cross-platform/screens/B-tablet-layout.jsx:196` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, подключено — тап по кнопке отключает; approved 2026-11-30 B-0579
 - **TB23** `design/cross-platform/screens/B-tablet-layout.jsx:204` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, ошибка — тап по кнопке повторяет; approved 2026-11-30 B-0579
 - **TB11** `design/cross-platform/screens/B-tablet-layout.jsx:113` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Interface — разделы в lead (тап выбирает), блок INTERFACE телефона в колонке 640; proposal B-0477

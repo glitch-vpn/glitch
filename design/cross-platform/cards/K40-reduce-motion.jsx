@@ -36,7 +36,7 @@ function LogoStill({ height = 16.4 }) {
 // ── The power button ──
 
 // Orbit: an orbit round the bare power sign, and the orbit's shape says the state — empty while idle, a comet that
-// ticks round while connecting, closed in the four brand colours when connected, closed and broken once on an error.
+// turns smoothly while connecting, one turn in 1.6 s, closed in the four brand colours when connected, closed and broken once on an error.
 // The comet stands only while something happens, and it is the only thing that moves: the power sign stays in the
 // centre in every state. `brand` is the state's visor-frame colour, the ring's; `glow` the lens's accent-bg, the
 // centre's; `glyph` the accent's shade for a glyph: its -fg, and for connecting's yellow warning-mark. `label` is what
@@ -77,7 +77,7 @@ function OrbitComet({ look, m, band }) {
   const dot = band + 6;
   const tail = `conic-gradient(from ${ORBIT_COMET.from}deg, transparent 0deg, color-mix(in srgb, ${look.brand} 30%, transparent) ${ORBIT_COMET.sweep * 0.35}deg, ${look.brand} ${ORBIT_COMET.sweep}deg, transparent ${ORBIT_COMET.sweep + 0.5}deg)`;
   return (
-    <div style={{ position: 'absolute', inset: 0, animation: 'power-orbit 1.6s steps(16) -0.4s infinite' }}>
+    <div style={{ position: 'absolute', inset: 0, animation: 'power-orbit 1.6s linear -0.4s infinite' }}>
       <OrbitRing width={band} background={tail} />
       <span
         style={{
@@ -171,7 +171,7 @@ XP.specs.K40 = () => (
   <Spec>
     <span style={SPEC_HEAD}>Неподвижный логотип — кадр глитча того же логотипа, seed 3; выбор кадра — страница «Неподвижный логотип»</span>
     <LogoStillSpecimen />
-    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; в подключении движется одна комета, ступенями</span>
+    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; в подключении плавно движется одна комета</span>
     <SpecGrid
       columns={POWER_STATE_NAMES}
       labelWidth={128}

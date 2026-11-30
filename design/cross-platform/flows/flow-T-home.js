@@ -23,7 +23,7 @@ const status = {
   TV1: 'approved 2026-11-16 B-0469', TV2: 'approved 2026-11-16 B-0469', TV3: 'approved 2026-11-16 B-0469',
   TV4: 'approved 2026-11-16 B-0469', TV5: 'approved 2026-11-16 B-0469', TV6: 'approved 2026-11-16 B-0469',
   TV7: 'approved 2026-11-16 B-0469',
-  TV87: 'approved 2026-11-30 B-0579', TV88: 'proposal B-0579', TV89: 'approved 2026-11-30 B-0579', TV90: 'approved 2026-11-30 B-0579',
+  TV87: 'approved 2026-11-30 B-0579', TV88: 'approved 2026-11-30 B-0579', TV89: 'approved 2026-11-30 B-0579', TV90: 'approved 2026-11-30 B-0579',
   TV91: 'approved 2026-11-30 B-0579', TV92: 'approved 2026-11-30 B-0579',
 };
 
@@ -31,5 +31,5 @@ const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n]
 
 XP.flows.T.rows.push(
   { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 3, 4, 5, 6, 7].map(frame) },
-  { name: 'Android TV · Home, Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и кнопка питания вместо маскота, B-0579; одобрена 2026-11-30 (q32), кроме подключения (TV88) — предложение до q34.', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
+  { name: 'Android TV · Home, Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и кнопка питания вместо маскота, B-0579; одобрена 2026-11-30 (q32, подключение — q34).', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
 );
