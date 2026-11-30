@@ -74,6 +74,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0590](backlog/B-0590-windows-shell-walk-expects-old-rail.md) `repo` `app-ui` The Windows shell walkthrough expects an older rail and Info in simple mode
 - [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
 - [B-0584](backlog/B-0584-marionette-cannot-name-tv-send.md) `app-ui` `repo` Marionette cannot name the TV band's Send
