@@ -61,10 +61,7 @@ class ConnectLookLayout {
     this.focusRingRadius,
   });
 
-  /// The picture's box.
   final Size art;
-
-  /// The room over and under the picture.
   final double verticalPadding;
 
   /// The radius of F1's focus ring round the picture; null where the look draws

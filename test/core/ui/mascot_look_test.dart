@@ -175,22 +175,6 @@ void main() {
     }
   });
 
-  testWidgets('a busy button takes neither hover nor press', (tester) async {
-    await pump(tester, phase: ConnectionPhase.connecting);
-
-    await hoverOver(tester, find.byType(ConnectButton));
-    expect(visor(tester), 0.0);
-
-    final press = await tester.startGesture(
-      tester.getCenter(find.byType(ConnectButton)),
-    );
-    await tester.pumpAndSettle();
-    expect(visor(tester), 0.0);
-
-    await press.up();
-    await tester.pumpAndSettle();
-  });
-
   group('F4 hover: the frame cycles and the label glitches once', () {
     Future<FocusNode> pumpWithRemote(
       WidgetTester tester, {

@@ -54,10 +54,6 @@ enum OrbitSize {
 
   static OrbitSize fromSlotWidth(double slotWidth) =>
       slotWidth >= largeFrom ? large : medium;
-
-  /// The size whose disc [art] is, at the stage's [scale].
-  static OrbitSize fromArt(Size art, double scale) =>
-      art.width / scale > (large.disc + medium.disc) / 2 ? large : medium;
 }
 
 /// Connect on Home in Reduce motion: an orbit round the bare power sign in the
@@ -120,7 +116,8 @@ class OrbitLook extends ConnectLook {
   ConnectLookLayout layout({required double slotWidth, required double scale}) {
     final size = OrbitSize.fromSlotWidth(slotWidth);
     final disc = size.disc * scale;
-    return ConnectLookLayout(
+    return _OrbitLayout(
+      size: size,
       art: Size.square(disc),
       verticalPadding: size.padding * scale,
       focusRingRadius: disc / 2,
@@ -133,6 +130,18 @@ class OrbitLook extends ConnectLook {
   @override
   Widget build(BuildContext context, ConnectLookState state) =>
       _OrbitArt(state: state);
+}
+
+/// The layout with the size the look chose, which `build` reads back.
+class _OrbitLayout extends ConnectLookLayout {
+  const _OrbitLayout({
+    required this.size,
+    required super.art,
+    required super.verticalPadding,
+    required super.focusRingRadius,
+  });
+
+  final OrbitSize size;
 }
 
 class _OrbitArt extends StatefulWidget {
@@ -213,7 +222,7 @@ class _OrbitArtState extends State<_OrbitArt>
     final state = widget.state;
     return _Orbit(
       palette: _palette(context.tokens),
-      size: OrbitSize.fromArt(state.layout.art, context.tokens.metrics.scale),
+      size: (state.layout as _OrbitLayout).size,
       // Hover and press are one look: K40 says a press is drawn the same as a
       // hover (K40-reduce-motion.rules.md:69).
       lifted: state.hovered || state.pressed,
@@ -222,10 +231,9 @@ class _OrbitArtState extends State<_OrbitArt>
   }
 }
 
-/// The disc: the orbit, the comet over it while connecting, the glowing centre
-/// and the sign. [lifted] is a pointer's hover or press, which eases the track and the ring wider. The
-/// connection's own change of state is instant: K40 draws no transition between
-/// states (K40-reduce-motion.rules.md:96).
+/// The disc, eased wider while [lifted], a pointer's hover or press. The
+/// connection's own change of state is instant: K40 draws no transition
+/// between states (K40-reduce-motion.rules.md:96).
 class _Orbit extends StatelessWidget {
   const _Orbit({
     required this.palette,
@@ -233,9 +241,6 @@ class _Orbit extends StatelessWidget {
     required this.lifted,
     required this.turn,
   });
-
-  /// The glow's stops: solid to 40 %, then out to the backdrop.
-  static const glowStops = [0.0, 0.4, 1.0];
 
   final _OrbitPalette palette;
   final OrbitSize size;
@@ -247,10 +252,32 @@ class _Orbit extends StatelessWidget {
     tween: Tween(end: lifted ? 1 : 0),
     duration: GlitchMotion.stateDuration,
     curve: GlitchMotion.stateCurve,
-    builder: (context, lift, _) => _disc(context, lift),
+    builder:
+        (context, lift, _) =>
+            _Disc(palette: palette, size: size, lift: lift, turn: turn),
   );
+}
 
-  Widget _disc(BuildContext context, double lift) {
+/// The orbit, the comet over it while connecting, the glowing centre and the
+/// sign, with the track and the ring widened by [lift].
+class _Disc extends StatelessWidget {
+  const _Disc({
+    required this.palette,
+    required this.size,
+    required this.lift,
+    required this.turn,
+  });
+
+  /// The glow's stops: solid to 40 %, then out to the backdrop.
+  static const glowStops = [0.0, 0.4, 1.0];
+
+  final _OrbitPalette palette;
+  final OrbitSize size;
+  final double lift;
+  final Animation<double> turn;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final baseBand = size.band * scale;

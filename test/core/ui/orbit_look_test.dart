@@ -109,7 +109,7 @@ void main() {
     expect(OrbitSize.fromSlotWidth(140), OrbitSize.medium);
   });
 
-  test('the layout is the disc, and the size is read back from it', () {
+  test('the layout is the disc of the size the slot gives', () {
     for (final scale in [1.0, 1.25]) {
       for (final size in OrbitSize.values) {
         final layout = const OrbitLook().layout(
@@ -119,7 +119,6 @@ void main() {
         expect(layout.art, Size.square(size.disc * scale));
         expect(layout.verticalPadding, size.padding * scale);
         expect(layout.focusRingRadius, size.disc * scale / 2);
-        expect(OrbitSize.fromArt(layout.art, scale), size);
       }
     }
   });

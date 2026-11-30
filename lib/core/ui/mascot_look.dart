@@ -19,7 +19,7 @@ import 'keyboard_focus.dart';
 import 'visor_focus_ring.dart';
 
 /// The word on the mascot's visor.
-String visorLabel(Translations translations, ConnectionPhase phase) =>
+String _visorLabel(Translations translations, ConnectionPhase phase) =>
     switch (phase) {
       ConnectionPhase.connected => translations.connect.disconnect,
       ConnectionPhase.error => translations.connect.error,
@@ -174,7 +174,7 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
             state: state,
             child: _Headset(
               palette: palette,
-              label: visorLabel(context.t, state.phase),
+              label: _visorLabel(context.t, state.phase),
               labelScale:
                   mascot.width /
                   (MascotLook.defaultWidth * tokens.metrics.scale),

@@ -79,7 +79,7 @@ class _ConnectButtonState extends State<ConnectButton> {
       slotWidth: widget.slotWidth,
       scale: context.tokens.metrics.scale,
     );
-    ConnectLookState state(ConnectFocus focus) => ConnectLookState(
+    ConnectLookState lookState(ConnectFocus focus) => ConnectLookState(
       phase: widget.phase,
       layout: layout,
       hovered: _hovered && !busy,
@@ -122,7 +122,7 @@ class _ConnectButtonState extends State<ConnectButton> {
                         remote == null
                             ? _ConnectBody(
                               look: look,
-                              state: state(
+                              state: lookState(
                                 keyboardFocused
                                     ? ConnectFocus.keyboard
                                     : ConnectFocus.none,
@@ -133,7 +133,7 @@ class _ConnectButtonState extends State<ConnectButton> {
                               builder:
                                   (context, _) => _ConnectBody(
                                     look: look,
-                                    state: state(
+                                    state: lookState(
                                       remote.hasPrimaryFocus
                                           ? ConnectFocus.remote
                                           : ConnectFocus.none,
@@ -149,8 +149,8 @@ class _ConnectButtonState extends State<ConnectButton> {
   }
 }
 
-/// The look's picture in its box, with the room round it and F1's ring where
-/// the look has no focus mark of its own.
+/// The look's picture in its box and its own repaint boundary, with the room
+/// round it and F1's ring where the look has no focus mark of its own.
 class _ConnectBody extends StatelessWidget {
   const _ConnectBody({required this.look, required this.state});
 
@@ -160,10 +160,12 @@ class _ConnectBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layout = state.layout;
-    Widget art = SizedBox(
-      width: layout.art.width,
-      height: layout.art.height,
-      child: ExcludeSemantics(child: look.build(context, state)),
+    Widget art = RepaintBoundary(
+      child: SizedBox(
+        width: layout.art.width,
+        height: layout.art.height,
+        child: ExcludeSemantics(child: look.build(context, state)),
+      ),
     );
     if (layout.focusRingRadius case final radius?) {
       art = GlitchFocusRing.around(

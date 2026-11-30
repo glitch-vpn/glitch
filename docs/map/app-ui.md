@@ -914,10 +914,10 @@ components and the containers, and this file does not repeat them.
 - **Connect and its looks.** Connect on Home is one control, `ConnectButton` (`core/ui/connect_button.dart`), wearing a
   `ConnectLook` (`core/ui/connect_look.dart`). Behaviour lives only in the control: what a tap does in each phase and
   nothing while busy, hover and press (handed to the look false while busy), a keyboard's and a remote's focus (OK
-  blocked while connecting), the screen-reader words (`accessibility.*`), the dimmed opacity, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
+  blocked while connecting), the screen-reader words (`accessibility.*`), the dimmed opacity, the repaint boundary round the look's art, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
   says the art's size, its vertical padding and that radius (null where the look draws its own focus mark, as the
   mascot's visor does), `hitShape` the ink area (null is the padded box), and `build` returns the picture from a
-  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it, and a look takes no parameter only a test would use. A look isolates the repaints of its own motion (the Orbit's two boundaries). `HomeConnect` (`features/home/presentation/home_connect.dart`),
+  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it, and a look takes no parameter only a test would use. The Orbit keeps its own two boundaries inside it. `HomeConnect` (`features/home/presentation/home_connect.dart`),
   which every Home and the TV hero draw, takes the look from `connectLookProvider`
   (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under `reduceMotionProvider`, otherwise the
   mascot. `slotWidth` (F4's D) and `seed` are `ConnectButton`'s, passed through `HomeConnect` and named by each
