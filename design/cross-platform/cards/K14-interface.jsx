@@ -273,9 +273,9 @@ function BalancerStrategyDrawer({ engine = 'xray', value }) {
 }
 
 // The General tab's rows, desktop: one F19 block, Mode first in both modes; on advanced Engine, and under it
-// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `reduceMotion`: the Simple
-// mode row's toggle (K40) after the scale; left out, no row.
-function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', reduceMotion }) {
+// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `reduceMotion`: the Reduce
+// motion row's toggle (K40) after the scale, off unless the frame shows it on.
+function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', reduceMotion = false }) {
   return (
     <SettingsGroup>
       <ModeRow density="desktop" selected={mode || (advanced ? 'advanced' : 'standard')} />
@@ -284,7 +284,7 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
       <LanguageRow density="desktop" value={language} />
       <ThemeDesktopRow selected={theme} />
       <ScaleRow density="desktop" selected={scale} />
-      {reduceMotion != null && <ReduceMotionRow density="desktop" on={reduceMotion} />}
+      <ReduceMotionRow density="desktop" on={reduceMotion} />
     </SettingsGroup>
   );
 }
@@ -409,13 +409,13 @@ XP.specs.K14 = () => (
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer, Language, App theme, Interface scale">
+    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer, Language, App theme, Interface scale, Reduce motion (выключен)">
       {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced />)}
     </Specimen>
     <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer">
       {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced engine="mihomo" />)}
     </Specimen>
-    <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Mimic to app; справа Mode — Advanced второй строкой">
+    <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Reduce motion (выключен), Mimic to app; справа Mode — Advanced второй строкой">
       <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup /></Section></div>

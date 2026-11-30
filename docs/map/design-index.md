@@ -73,7 +73,7 @@ and run `apply.py`, never the card's file.
 - **K32** `design/cross-platform/cards/K32-tv-shell.jsx:164` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`; unmarked
 - **K33** `design/cross-platform/cards/K33-tv-home.jsx:100` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`; unmarked
 - **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`; unmarked
-- **K35** `design/cross-platform/cards/K35-tv-settings.jsx:370` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`; unmarked
+- **K35** `design/cross-platform/cards/K35-tv-settings.jsx:368` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`; unmarked
 - **K36** `design/cross-platform/cards/K36-tablet.jsx:47` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет; rules `design/cross-platform/cards/K36-tablet.rules.md`; proposal B-0477
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
@@ -1046,23 +1046,23 @@ and run `apply.py`, never the card's file.
 - `TvFocusRow` :67 — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV84 and 14 more (2 cards, 24 frames)
 - `TvChoiceGroup` :73 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47, TV60, TV61, TV67, TV68
 - `TvSegmentFocus` :87 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36, TV76, TV77, TV78, TV79
-- `TvInterfaceBody` :97 — `reduceMotion`: the Reduce motion row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
-- `TvRoutingBody` :115 — used by TV25, TV62, TV44
-- `tvRuleTypeFor` :152 — used by TV60, TV61
-- `TvSplitTunnelingLead` :158 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
-- `TvSplitTunnelingList` :174 — `ruleType` is the list the ticked apps are in; `focus` the app the D-pad holds. — used by TV60, TV61, TV67, TV68
-- `TvToastLayer` :202 — used by TV62, TV44
-- `TvConnectionBody` :212 — used by K35, TV42
-- `TvProxyBody` :242 — used by K35, TV43
-- `TvNotificationsBody` :269 — used by TV26
-- `TvMenuChoices` :284 — A setting's choice on a screen of its own (Language, TLS fingerprint): the values as F18 items, the current one marked, the one under the D-pad ringed; the s… — used by TV24, TV66
-- `TvLanguageChoices` :299 — used by TV24
-- `TvFingerprintChoices` :305 — TLS fingerprint on the TV is the general setting alone (the person, 2026-11-23): no provider sets its own here. — used by TV66
-- `TvAboutBody` :311 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
-- `TvLicencesList` :329 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
-- `TvLicenceText` :342 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
-- `TvInfoLinks` :356 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31, TV80
-- `tvSettingsCell` :368 — used by K35
+- `TvInterfaceBody` :97 — `reduceMotion`: the Reduce motion row's toggle (K40) after App theme, off unless the frame shows it on. — used by K35, TV23, TV93
+- `TvRoutingBody` :113 — used by TV25, TV62, TV44
+- `tvRuleTypeFor` :150 — used by TV60, TV61
+- `TvSplitTunnelingLead` :156 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
+- `TvSplitTunnelingList` :172 — `ruleType` is the list the ticked apps are in; `focus` the app the D-pad holds. — used by TV60, TV61, TV67, TV68
+- `TvToastLayer` :200 — used by TV62, TV44
+- `TvConnectionBody` :210 — used by K35, TV42
+- `TvProxyBody` :240 — used by K35, TV43
+- `TvNotificationsBody` :267 — used by TV26
+- `TvMenuChoices` :282 — A setting's choice on a screen of its own (Language, TLS fingerprint): the values as F18 items, the current one marked, the one under the D-pad ringed; the s… — used by TV24, TV66
+- `TvLanguageChoices` :297 — used by TV24
+- `TvFingerprintChoices` :303 — TLS fingerprint on the TV is the general setting alone (the person, 2026-11-23): no provider sets its own here. — used by TV66
+- `TvAboutBody` :309 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
+- `TvLicencesList` :327 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
+- `TvLicenceText` :340 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
+- `TvInfoLinks` :354 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31, TV80
+- `tvSettingsCell` :366 — used by K35
 
 ### `design/cross-platform/cards/K36-tablet-pages.jsx`
 

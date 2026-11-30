@@ -2,7 +2,7 @@
 
 ## Что остаётся на TV
 
-- Разделы: Interface (Language, App theme), Connection (режим подключения и TLS fingerprint), Routing в Standard
+- Разделы: Interface (Language, App theme, Reduce motion), Connection (режим подключения и TLS fingerprint), Routing в Standard
   (Routing mode, Ads and trackers, Split tunneling, DNS server: готовые и свой адрес, Custom), Announcements
   (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без
   копирования и Support). Connection — режим подключения и TLS fingerprint (ниже): Kill switch на TV не открыть (на

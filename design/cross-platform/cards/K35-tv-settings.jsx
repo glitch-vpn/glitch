@@ -93,8 +93,8 @@ function TvSegmentFocus({ index, width, height = 32, children }) {
   );
 }
 
-// `reduceMotion`: the Reduce motion row's toggle (K40) after App theme; left out, no row.
-function TvInterfaceBody({ focus = null, reduceMotion }) {
+// `reduceMotion`: the Reduce motion row's toggle (K40) after App theme, off unless the frame shows it on.
+function TvInterfaceBody({ focus = null, reduceMotion = false }) {
   return (
     <TvGroup>
       <TvFocusRow on={focus === 'language'}>
@@ -103,11 +103,9 @@ function TvInterfaceBody({ focus = null, reduceMotion }) {
       <TvFocusRow on={focus === 'theme'}>
         <SettingsGroupRow density="desktop" icon="dark_mode" label="App theme" control={<ThemePicker selected="dark" />} />
       </TvFocusRow>
-      {reduceMotion != null && (
-        <TvFocusRow on={focus === 'reduceMotion'}>
-          <ReduceMotionRow density="desktop" on={reduceMotion} />
-        </TvFocusRow>
-      )}
+      <TvFocusRow on={focus === 'reduceMotion'}>
+        <ReduceMotionRow density="desktop" on={reduceMotion} />
+      </TvFocusRow>
     </TvGroup>
   );
 }

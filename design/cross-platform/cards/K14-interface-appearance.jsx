@@ -190,15 +190,15 @@ function ReduceMotionRow({ on = false, density, state }) {
 
 // `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
 // the App theme row's control at its end, as on the desktop, rather than spread across 600, and the scale's slider
-// fills the row. `reduceMotion`: the Reduce motion row's toggle, after the scale; left out, the group is drawn without the row.
-function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion }) {
+// fills the row. `reduceMotion`: the Reduce motion row's toggle, after the scale, off unless the frame shows it on.
+function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion = false }) {
   return (
     <SettingsGroup>
       <ModeRow selected={mode} />
       <LanguageRow value={language} />
       {column ? <SettingsGroupRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} /> : <ThemeRow selected={theme} />}
       <ScaleRow selected={scale} width={column ? column - 24 : undefined} />
-      {reduceMotion != null && <ReduceMotionRow on={reduceMotion} />}
+      <ReduceMotionRow on={reduceMotion} />
       <MimicRow selected={mimic} />
     </SettingsGroup>
   );
