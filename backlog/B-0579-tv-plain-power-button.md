@@ -100,3 +100,16 @@ Base: oss at the tip when each part starts.
 
 The term for `docs/map/copy.md`: Simple mode («Простой режим») is the toggle for the still wordmark and
 the power button; never «Lite», «Light mode» or «Performance mode» — «Light» is the themes' word.
+
+## The second round of frames, 2026-11-30
+
+- **The still wordmark.** `design/logo-stills.html` (77d70961) steps the wordmark's own glitch and
+  lets the person scrub it and pick a frame by eye. The person named step 2201 the best one, and K40
+  holds it (16a150fc): one `LOGO_STILL` record with four slices and no colour split. K40 stays a
+  proposal until the whole look is approved.
+- **The power button.** K41 (e52c9d85) draws six looks side by side in the four states on the phone,
+  the TV and the desktop: Prism, Orbit, Slice, Visor, Screen, Signal. None asks for a frame at rest;
+  each uses F1's three-bar loader. Looks A–E need a bare power glyph (`power_settings_new`) through
+  icons-sync; Signal uses the font's `power_settings_circle`. Open with the person: which look, and
+  whether Orbit's comet turns all the time (q30); whether the loader steps at about 9 fps in Simple
+  mode (q31).
