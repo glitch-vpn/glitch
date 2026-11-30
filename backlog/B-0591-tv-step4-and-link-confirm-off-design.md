@@ -33,3 +33,24 @@ The stick: add a subscription through TV18–TV21 to reach step 4; `am start` a 
 ## Notes
 
 Design: TV84–TV86 and the K34 rules (B-0574).
+
+## Card
+
+Goal: The TV's add step 4 and an outside link's confirmation look and walk as TV84–TV86 draw them.
+Out of scope: the phone's and the desktop's confirmation and step 4; the link's routing and the input
+hold (B-0517, merged); the TLS fingerprint as a general setting (TV66 stays as it is).
+Domains: app-ui — `lib/features/home/presentation/tv/tv_add_config.dart` (step 4 and TV21's
+confirmation on the TV), the shared `LinkConfirmBody` only through a TV variant or parameters, never a
+second confirmation path.
+Contract: K7's `AddConfigFlow` and its steps as they are; the TV builds its own layout over the same
+flow state, as TV63 does over a subscription.
+Design: TV84 (step 4: `lead` the summary and the masked address, `main` TV63's blocks, `Done` at the
+band's right end with the opening focus), TV85 (a subscription link: Add in the band, the masked address
+without Show or Copy), TV86 (a server link: Add in the band, `Server` a reading stop, no Connection or
+fingerprint); the K34 rules; read through `docs/map/design-index.md`.
+Copy: none (existing strings).
+Flows: AF-01/shells; walked on the stick: step 4 after adding a made-up subscription, and both
+confirmations through `am start`.
+Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the tests the areas tool lists;
+D-pad tests for each frame's focus path; goldens of TV84–TV86 tagged with their frame ids; the walk.
+Base: oss at abbee2ef.
