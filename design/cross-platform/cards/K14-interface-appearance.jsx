@@ -182,23 +182,23 @@ function ScaleRow({ selected = '1', density, width = density === 'desktop' ? SET
 // The light look's switch (K40, B-0579): an F3 toggle with one line under the label. The toggle shows the look in
 // force: until the person touches it, the device's verdict; once touched, the person's choice. Strings are lib/i18n's
 // settings.simpleMode.
-const LITE_MODE = { icon: 'speed', label: 'Simple mode', description: 'Still logo, power button instead of the mascot' };
+const SIMPLE_MODE = { icon: 'speed', label: 'Simple mode', description: 'Still logo, power button instead of the mascot' };
 
-function LiteModeRow({ on = false, density, state }) {
-  return <SettingsGroupRow icon={LITE_MODE.icon} label={LITE_MODE.label} description={LITE_MODE.description} control={<Toggle on={on} />} density={density} state={state} />;
+function SimpleModeRow({ on = false, density, state }) {
+  return <SettingsGroupRow icon={SIMPLE_MODE.icon} label={SIMPLE_MODE.label} description={SIMPLE_MODE.description} control={<Toggle on={on} />} density={density} state={state} />;
 }
 
 // `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
 // the App theme row's control at its end, as on the desktop, rather than spread across 600, and the scale's slider
-// fills the row. `lite`: the Simple mode row's toggle, after the scale; left out, the group is drawn without the row.
-function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, lite }) {
+// fills the row. `simpleMode`: the Simple mode row's toggle, after the scale; left out, the group is drawn without the row.
+function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, simpleMode }) {
   return (
     <SettingsGroup>
       <ModeRow selected={mode} />
       <LanguageRow value={language} />
       {column ? <SettingsGroupRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} /> : <ThemeRow selected={theme} />}
       <ScaleRow selected={scale} width={column ? column - 24 : undefined} />
-      {lite != null && <LiteModeRow on={lite} />}
+      {simpleMode != null && <SimpleModeRow on={simpleMode} />}
       <MimicRow selected={mimic} />
     </SettingsGroup>
   );
@@ -213,7 +213,7 @@ Object.assign(window, {
   ThemeDesktopRow,
   MimicDialog,
   ScaleRow,
-  LITE_MODE,
-  LiteModeRow,
+  SIMPLE_MODE,
+  SimpleModeRow,
   InterfaceGroup,
 });

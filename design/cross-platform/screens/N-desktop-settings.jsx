@@ -33,7 +33,7 @@ Object.assign(XP.screens, {
     <LightLookOn>
       <SettingsWindow tab="general">
         <SettingsPage>
-          <GeneralTab lite />
+          <GeneralTab simpleMode />
         </SettingsPage>
       </SettingsWindow>
     </LightLookOn>

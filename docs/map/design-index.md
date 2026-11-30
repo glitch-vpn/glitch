@@ -589,7 +589,7 @@ and run `apply.py`, never the card's file.
 - `ThemeDesktopRow` :160 — The desktop's App theme: the swatches are the row's control, 12 from the block's edge. — used by K13, K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
 - `MimicDialog` :166 — A tap on a tile other than the active one asks first, since Android closes the app's window when the launcher identity changes; the tunnel's service lives on… — used by K14, NM35
 - `ScaleRow` :174 — used by K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51, NM27 and 36 more (1 cards, 47 frames)
-- `LiteModeRow` :187 — used by K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51 and 39 more (2 cards, 49 frames)
+- `SimpleModeRow` :187 — used by K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51 and 39 more (2 cards, 49 frames)
 - `InterfaceGroup` :194 — `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
 
 ### `design/cross-platform/cards/K14-interface.jsx`
@@ -1046,7 +1046,7 @@ and run `apply.py`, never the card's file.
 - `TvFocusRow` :67 — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV84 and 14 more (2 cards, 24 frames)
 - `TvChoiceGroup` :73 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47, TV60, TV61, TV67, TV68
 - `TvSegmentFocus` :87 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36, TV76, TV77, TV78, TV79
-- `TvInterfaceBody` :97 — `lite`: the Simple mode row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
+- `TvInterfaceBody` :97 — `simpleMode`: the Simple mode row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
 - `TvRoutingBody` :115 — used by TV25, TV62, TV44
 - `tvRuleTypeFor` :152 — used by TV60, TV61
 - `TvSplitTunnelingLead` :158 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
@@ -1512,7 +1512,7 @@ and run `apply.py`, never the card's file.
 - `MobileScreen` :211 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30 and 13 more (0 cards, 25 frames)
 - `PhoneRouting` :232 — used by NM3, NM4, NM5, NM6
 - `PhoneAdvanced` :239 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 9 more (0 cards, 21 frames)
-- `GeneralTab` :247 — The General tab: its rows (K14; `lite`, the Simple mode row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
+- `GeneralTab` :247 — The General tab: its rows (K14; `simpleMode`, the Simple mode row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
 
 ### `design/cross-platform/system/settings-shared.jsx`
 

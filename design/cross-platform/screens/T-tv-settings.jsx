@@ -15,7 +15,7 @@ XP.screens.TV23 = () => (
 XP.screens.TV93 = () => (
   <LightLookOn>
     <TvSettingsPage active="interface">
-      <TvInterfaceBody focus="lite" lite />
+      <TvInterfaceBody focus="simpleMode" simpleMode />
     </TvSettingsPage>
   </LightLookOn>
 );

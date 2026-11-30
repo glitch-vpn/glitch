@@ -273,9 +273,9 @@ function BalancerStrategyDrawer({ engine = 'xray', value }) {
 }
 
 // The General tab's rows, desktop: one F19 block, Mode first in both modes; on advanced Engine, and under it
-// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `lite`: the Simple
+// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `simpleMode`: the Simple
 // mode row's toggle (K40) after the scale; left out, no row.
-function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', lite }) {
+function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', simpleMode }) {
   return (
     <SettingsGroup>
       <ModeRow density="desktop" selected={mode || (advanced ? 'advanced' : 'standard')} />
@@ -284,7 +284,7 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
       <LanguageRow density="desktop" value={language} />
       <ThemeDesktopRow selected={theme} />
       <ScaleRow density="desktop" selected={scale} />
-      {lite != null && <LiteModeRow density="desktop" on={lite} />}
+      {simpleMode != null && <SimpleModeRow density="desktop" on={simpleMode} />}
     </SettingsGroup>
   );
 }
@@ -427,17 +427,17 @@ XP.specs.K14 = () => (
       <Specimen caption="Simple mode · desktop — выключен, включён, под курсором (B-0579, предложение; NS16)">
         {desktopStageFor(STAGE_SIMPLE, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <SettingsGroup><LiteModeRow density="desktop" /></SettingsGroup>
-            <SettingsGroup><LiteModeRow density="desktop" on /></SettingsGroup>
-            <SettingsGroup><LiteModeRow density="desktop" on state="hover" /></SettingsGroup>
+            <SettingsGroup><SimpleModeRow density="desktop" /></SettingsGroup>
+            <SettingsGroup><SimpleModeRow density="desktop" on /></SettingsGroup>
+            <SettingsGroup><SimpleModeRow density="desktop" on state="hover" /></SettingsGroup>
           </div>
         ))}
       </Specimen>
       <Specimen caption="Simple mode · телефон — строка группы INTERFACE после Interface scale (NM51)">
         {stageFor(PHONE_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <SettingsGroup><LiteModeRow /></SettingsGroup>
-            <SettingsGroup><LiteModeRow on /></SettingsGroup>
+            <SettingsGroup><SimpleModeRow /></SettingsGroup>
+            <SettingsGroup><SimpleModeRow on /></SettingsGroup>
           </div>
         ))}
       </Specimen>
