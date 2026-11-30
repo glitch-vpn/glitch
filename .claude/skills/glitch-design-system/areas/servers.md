@@ -37,6 +37,8 @@ Auto rows use a single line with the title and ping (K39). They have no menu.
 | 20 | No favourites | SS13, SP10, SM18 |
 | 21 | Favourites' Auto | SS14, SP11, SM19, SM20 (and SS9, SM14, SP1, TV14, TB4) |
 | 22 | A server from Favourites | SS15, SP12, SM21, SM22 |
+| 23 | Send to TV from the options | SS16, SS17, SS18, SP13, SM23, SM24, SM25, SM26 (and AS11, AP9, AM13) |
+| 24 | Home in Reduce motion | SS19–SS22, SP14–SP17, SM27–SM30 (and TV87–TV92, TB20–TB23) |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
 SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
@@ -221,6 +223,38 @@ Step rules:
     «Favourites» on the home button instead of the provider (it would not say whose subscription the bar below
     belongs to, and «Favourites» there means Favourites' Auto, SM19); a selected server row both in the
     favourites and under its provider (two selected places for one choice, the path not visible).
+
+23. **Send to TV from the options** (SS16, SS17, SS18, SP13, SM23–SM26; B-0559, the person's decision 2026-11-24). «Send to TV» (`send`,
+    the string `deviceLink.sendToTv`) stands in the options of an own server after Share and before Delete (SM23, SS16, SP13) and in the
+    options of a subscription after Details and before Delete (AS11, AP9, AM13; the same on the tablet, K36). The config of that row goes:
+    a subscription's address, an own server's link or the config it was added from. The item opens K38's Send to TV one step deeper
+    in the same container, with ← back to the list it was opened from, as Share (SS5, SM5): in simple a drawer, on the phone a sheet
+    without ×; in advanced the table's ⋮ opens a drawer without ←, as SP3. At the top of the body the chosen config: the name in
+    row-title `fg` and 4 under it the number of the subscription's servers (body-s `muted-fg`) or the own server's K8 protocol, with
+    no radio, fill, ring or caption: under the title «Send to TV» the name reads as what will go, as the item at the top of the
+    system Share sheet. 24 under it the K38 form (as AM24, AS21): Address and Code, and on the phone the «Scan QR code» link (SM24,
+    SM26, SS17). After Connect the form gives way to «To <TV>» and the TV's address under it, the config stays in its place and Send
+    is active at once (SS18, SM25): the last press stays — there the person sees which TV the config will go to. A TV's code read
+    by the «Scan QR code» sheet that this form's link opened (AM34) leads to the same step with the same config. Sent — as AS24,
+    AM26: «Sent to Mi TV Stick», the config's name, «Press Add on the TV»; Done closes the container. The TV does not change. The
+    list of configs is not shown once the choice is made: the choice was made in the config's own options, a radio in the list would
+    repeat it, and a long list would push Send down; another config is sent from its options or from Add configuration. No new
+    strings. Rejected: the whole list with the config marked (repeats the choice, scrolling to Send); a «Sending <name>» line over
+    the form (a new copy line repeating the title); the name in the title («Send Glitch VPN to TV»: a title with a substitution in
+    all six languages, two lines for a long name); the config as an F19 block (a `surface` block does not show in a sheet and
+    drawer of `surface`, K38); the config under «To <TV>» (the order «what, then to whom» keeps the config in one place in every
+    step); Send to TV before Share (Share would leave its usual place, and a person has one TV of their own, the item is rarer); a
+    button on K29's Share screen (a third way one step deeper, while it is decided: beside Share, in the options); Send to TV first
+    in a subscription's options (Account and Support are not everywhere, and the item would travel). Device-link rules: `areas/device-link.md`.
+24. **Home in Reduce motion** (SS19–SS22, SP14–SP17, SM27–SM30; K40, B-0579). Approved by the person 2026-11-30 (q32) except connecting
+    (SM28, SS20, SP15), a proposal until q34. The Reduce motion look (K40) is switched on by the Reduce motion row in Settings ›
+    Interface (K14) or by itself on a weak device until the person has touched it. The wordmark in the header is one frame of its
+    glitch, still; in place of the mascot the «Orbit» power button: 160 on the phone and in simple, 112 in advanced; at rest an empty
+    dim orbit, in connecting a gold comet going round it in steps — the only motion, the sign stays in the centre (a proposal on the
+    person's note to q32) —, connected the ring closed in the four brand colours, error the ring with one break. K9 under it is the
+    same as under the mascot, 24 from the button's box; in simple the stack stands in the body's centre (in place of the 82 top
+    margin). The rest of Home does not change. Connecting names the server it goes to, and an error the one it failed on, as K9 does
+    under the mascot. The rules: `areas/shell.md`, K40. On the TV TV87–TV92, on the tablet TB20–TB23.
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,
 `K1-window-header.jsx` to `K5-advanced-table.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):

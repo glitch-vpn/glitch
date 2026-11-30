@@ -25,6 +25,7 @@ In order of authority:
    The file and line of every replica, card, frame and flow step: `docs/map/design-index.md`.
 3. `design/Cross-platform app.dc.html` — the app-only components (K-cards) and the flows.
 4. `design/README.md` — project overview and the one-system rules.
+   `design/logo-stills.html` is the still wordmark's picker (K40), linked from the start page.
 
 Every path in this file is relative to the repository root.
 
@@ -55,7 +56,7 @@ colour token blocks.
 | `accent-blue-fg` | `#27c8f7` | `#0e6093` | `#0e6093` | `#0e6093` | blue text, and a blue glyph or ring that must show (link, TLS protocol, log level info, outcome direct, the nav pill's fill); dark: `accent-blue`'s value; light: 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and every `accent-bg-*` |
 | `accent-green-fg` | `#54fb43` | `#20693c` | `#20693c` | `#20693c` | green text, glyph and ring (the picked control, check, radio, ping up to 150, connected, outcome proxy); same floor as `accent-blue-fg` |
 | `accent-pink-fg` | `#fa5bb0` | `#b60354` | `#b60354` | `#b60354` | pink text (outcome reject, the danger button's label); same floor |
-| `warning-mark` | `#ffc43d` | `#97700d` | `#97700d` | `#97700d` | a warning's ring and lone glyph where `accent-yellow` falls under 3:1: the K8 mark, a field's warning ring, the content warning, a toast's warning edge; light: 3:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
+| `warning-mark` | `#ffc43d` | `#97700d` | `#97700d` | `#97700d` | a warning's ring and lone glyph where `accent-yellow` falls under 3:1: the K8 mark, a field's warning ring, the content warning, a toast's warning edge, the power sign while connecting (K40); light: 3:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
 | `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
 | `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger fill, ring and bar, hover, visor frame on error; the words are `danger-fg` |
 | `danger-fg` | `#ff5699` | `#b81e5a` | `#b80050` | `#b80050` | danger text and glyphs: error message, high ping and n/a, log level error, urgent deadline, destructive menu item; 4.5:1 or more on `bg`, the surfaces and every `accent-bg-*` (`danger` itself is 3.5:1 on dark `surface` and under 4.5 on rose and cyan `surface3`) |
@@ -279,7 +280,7 @@ mark, 16 × 12 in rows. A server without a country holds the slot with the neutr
 `muted-fg` — 16 in the 24 slot, 12 in the 16 one.
 
 **Icons** — 12 meta (inline beside body-s and code-s), 16 default (inside controls and rows), 24 nav
-(rail, bottom navigation, phone top-bar), 32 state (empty, error). Nothing at 8, 14, 18 or 20.
+(rail, bottom navigation, phone top-bar), 32 state (empty, error). Nothing at 8, 14, 18 or 20. The Reduce motion power button's sign, 72 and 48, is the one exception (K40).
 
 **Widths and lines**
 
@@ -346,7 +347,7 @@ Rules:
 
 ## Icons
 
-- **GlitchIcons**, the app's own font built from the icon vectors, 120 glyphs. The pages load their
+- **GlitchIcons**, the app's own font built from the icon vectors, 121 glyphs. The pages load their
   copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
   `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
   icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
@@ -356,18 +357,19 @@ Rules:
   is exactly 16 on its longest side. The font fits that side into part of its em box, so the glyph is
   set at `size × 240/169` — the app's `GlitchMetrics.iconEmScale`. The element's box is size × size,
   glyph centred. Icons are therefore larger than they were with Material Symbols — intended. Sizes
-  only 12 / 16 / 24 / 32.
+  only 12 / 16 / 24 / 32; the one exception is the Reduce motion power button's sign, 72 and 48 (K40: the main element of Home, as the mascot has its own size).
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (120 names, which the UI-kit page's `iconSet`, the S2
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (121 names, which the UI-kit page's `iconSet`, the S2
   grid, lists too); check a name in
   `GLYPHS` before using it. `star_outline` is the outline star for a server that is not a
   favourite, beside the filled `star` (K33, K36). `wifi_tethering` is the Wi-Fi hotspot's glyph: the rail's item, the
-  switch row in Settings › Connection and the hotspot's block (K37). `wifi_off` is the newest: the glyph of a TV
-  with no address to listen on, in the no-network card of the device link (K34: TV69, TV70); it took the font from
-  119 to 120 glyphs and shifted the codepoints of the names after it (`wifi_tethering` 0xe075,
-  `workspace_premium` 0xe076, `zoom_out` 0xe077).
+  switch row in Settings › Connection and the hotspot's block (K37). `wifi_off` is the glyph of a TV
+  with no address to listen on, in the no-network card of the device link (K34: TV69, TV70).
+  `power_settings_new` is the newest: the bare power sign of the Reduce motion power button (K40), 72 on the large button and 48 on the
+  medium; it took the font from 120 to 121 glyphs at 0xe056 and shifted the codepoints of the names after it by one (`public` 0xe057,
+  `wifi_tethering` 0xe076, `workspace_premium` 0xe077, `zoom_out` 0xe078).
 - **Missing from the set:** nothing today. Every icon name the UI-kit, Extension New and
   Cross-platform use is in the set, and S2 no longer has a missing-icon list.
 
@@ -383,7 +385,7 @@ This file is the core. Each area below is its own file in `areas/`; read the cor
 | `areas/k-cards.md` | Finding which card, file or flow holds a component; before opening any other app area |
 | `areas/add-config.md` | The add-config stepper, the empty home, scanning, links and subscription moves |
 | `areas/device-link.md` | Sending a config to a TV or receiving a report, logs or connections from one |
-| `areas/shell.md` | The rail, the home's status line, the phone's home layout |
+| `areas/shell.md` | The rail, the home's status line, the phone's home layout, Reduce motion (the still wordmark and the power button, K40) |
 | `areas/servers.md` | Choosing a server or a provider, the servers table, favourites, ping, Share your own server |
 | `areas/info-inspector.md` | Connection info, Logs, the Routing Inspector, sharing logs and connections |
 | `areas/diagnostics.md` | Diagnostics, the support report, Settings › About › Support |

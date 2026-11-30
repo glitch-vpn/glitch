@@ -87,6 +87,12 @@ and 24.
   bars 4 wide, gap 4, in a 14 box — `accent-yellow` 5, `accent-pink` 14, `accent-blue` 10,
   `accent-green` 7. Square icon-btn and secondary-icon use 3 bars (pink / blue / green): four run into
   the edges. A loading link shows «—». «Check ping» on one server puts the 3-bar loader in the ping slot of its row (K11, K12) until the number comes. Primary loading keeps aberration 1.
+- **loading in Reduce motion** (K40, B-0579): every loader steps — `steps(4)` on each half-period of `gl-bar`, eight
+  positions in 0.9 s, about 9 frames a second (`Loader({ stepped })`); outside the mode it stays smooth (ease-in-out). On a
+  weak device each frame is a raster of the whole page (about 33 ms on the Mi TV Stick, B-0578): the smooth loader asks for a
+  frame on every vsync for the whole connection, the stepped one for about a third of the time. Rejected: steps on every
+  device (on a fast screen the loader jerks for no reason); slower, 4–5 frames a second (the three bars stop reading as a
+  wave). Where the loader is gone altogether, the Home's connect button: K40 (`areas/shell.md`).
 - **disabled:** opacity 0.4, text `muted-fg`, cursor not-allowed, no hover.
 - **copied** («скопировано») — icon-btn and secondary-icon with `copy`: after a copy the icon turns
   into `check` in `accent-green` for 1s, then returns. On a labelled secondary compact with `copy`
@@ -298,6 +304,9 @@ focusWidth, focusHover })`; the card's states are idle, connecting, connected, e
   sway did, K1); a still glitch shadow for the whole focus (no longer a hover, a new kind of label). On the desktop
   and on a tablet with a keyboard the focus is the ring alone: there the real hover exists under a mouse.
 - Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
+- **Reduce motion** (K40, `areas/shell.md`): the mascot is not drawn on Home; `HomeConnect` draws the power button of the same
+  shell in its place, so F4 stays the mascot and the extension has no such mode. The replica also publishes `maskOf` and
+  `VisorFocusRing` on `window`.
 
 ### F5 — Cards, navigation, messages
 

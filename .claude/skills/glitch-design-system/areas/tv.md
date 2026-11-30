@@ -20,11 +20,12 @@ named in the rules of K32–K35.
 | row | frames | cards |
 |---|---|---|
 | shell and Home | TV1–TV7 | K32, K33 |
+| Home in Reduce motion | TV87–TV92 (TV87 idle, TV88 connecting, TV89 connected, TV90 error, each with the D-pad on the button; TV91 the D-pad on a tile, TV92 in the list: the button at rest without a ring) | K40, K33 |
 | provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad), TV73–TV75 (unfocused list and end), TV81–TV83 (localized shelf and pool actions beside Auto) | K33, K32 |
 | options and delete | TV50–TV58 | K33 |
 | a subscription's details | TV63–TV65 | K33 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint) | K35 (the back band: K32; the overlay: K34) |
+| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -125,7 +126,9 @@ named in the rules of K32–K35.
 - **K33 Home is one page:** at the left the hero: the logo and the navigation (K32), the mascot at D 140 and
   under it what it will connect or has connected: the status (K9's words, the timer in green when
   connected), the server's name in headline with its flag, the provider (`vpn_lock` 12 before it if the
-  server chose Auto, as select-server-btn writes it), the traffic. Only the mascot is pressable in the hero;
+  server chose Auto, as select-server-btn writes it), the traffic. In Reduce motion (K40, TV87–TV92, `HomeConnect`) the same place holds the
+  medium power button (112, 140 dp, its sign 60 dp) in place of the mascot, with K9 4 under its box; the D-pad starts on it and the ring is
+  F1's, 3, round, with nothing moving under focus (`areas/shell.md`). Only the mascot is pressable in the hero;
   there is no «Change» button: the choice is on the right, on the same page. At the right from the top of
   the safe area the shelf of tiles and under it the open tile: its head and its servers — at rest Auto and
   two servers, whole; no empty half, the list is always on the right. Focus at opening is on the mascot; ↓
@@ -451,7 +454,8 @@ named in the rules of K32–K35.
   The next OK on the row, or another way, clears it. Rejected: an F5 warning under the rows — it is yellow, and this is
   an error, and it stands under the list, far from the row in focus; a toast — it goes by itself while the person looks
   for what is wrong.
-- **K35 what stays on the TV:** the sections: Interface (Language, App theme), Connection (the connection mode and
+- **K35 what stays on the TV:** the sections: Interface (Language, App theme, Reduce motion: an F3 toggle row after App theme, K14, TV93; OK
+  switches it and Home takes the look at once), Connection (the connection mode and
   TLS fingerprint), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
@@ -526,7 +530,7 @@ named in the rules of K32–K35.
   a sheet by touch; a search — a TV has few launchable apps (the person, 2026-11-23); the ticked first — the person: the
   list goes by name; a re-sort right after OK — the row would leave from under the ring; «Hide
   system apps» as a switch — it is a filter of the view, not a setting, as on the phone.
-- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
+- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1); in Reduce motion, TV87–TV92 (K40), the button at rest and in four states;
   with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35, TV50–TV59,
   TV63–TV65 (K33):
   a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
@@ -554,7 +558,7 @@ named in the rules of K32–K35.
   With no network on the TV a card of the dead code with its own glyph and words stands in the QR's place, «New code»
   in focus (TV69, TV70); while a phone or a computer that proved the code is served, a card «Receiving from <name>» or
   «Sending to <name>» with a loader stands there instead of the countdown (TV71, TV72).
-  5 Settings, diagnostics and Info, TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 (K35): sections
+  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 (K35): sections
   in the lead, a section in main (Interface, Connection with the mode and TLS fingerprint, Routing in Standard,
   Announcements, About with Support). A row with › opens a choice screen (the language; TLS fingerprint, a general
   setting with no choice per provider, TV66; DNS server, and Custom with an own address). A text field is typed in K34's overlay:

@@ -3,7 +3,7 @@
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
 **Flow B — the tablet.** Card K36 in `design/cross-platform/cards/K36-tablet.jsx`, its stage and pages in
-`K36-tablet-stage.jsx` and `K36-tablet-pages.jsx`; frames `TB1`–`TB17` in `screens/B-tablet-layout.jsx`, flow N's
+`K36-tablet-stage.jsx` and `K36-tablet-pages.jsx`; frames `TB1`–`TB17` and `TB20`–`TB23` in `screens/B-tablet-layout.jsx`, flow N's
 `TB18`, `TB19` in `screens/N-tablet-settings.jsx`; the step rules and frame labels are `design/cross-platform/flows/flow-B.js`. The tablet
 (B-0477, the code B-0478): landscape — from 840 wide and 480 high — takes the TV Home's grid (K32, K33) at a
 finger's density: the phone's tokens, targets 48, no focus rings, a tap instead of focus, a swipe along the
@@ -16,6 +16,7 @@ rejected options are in K36's rules.
 | Settings, Info and containers | 1280 × 800 | TB11–TB15 |
 | portrait | 800 × 1280 | TB16 |
 | small landscape | 960 × 600 | TB17 |
+| Home in Reduce motion | 1280 × 800 | TB20–TB23 |
 
 - **K36 when the layout applies:** the window from 840 wide and 480 high (the window classes «expanded» and
   «medium»); otherwise the phone's shell. The window decides, not the device: a tablet in portrait (800), a
@@ -41,6 +42,10 @@ rejected options are in K36's rules.
   do not change under a finger. With a (Bluetooth) keyboard the F1 ring comes back as on the desktop: 2, not
   3. Rejected: TV ×1.25 density (from arm's length a 70 row and a 17.5 body are excessive, half as many
   servers fit); the desktop's density (rows 40 and icon-btn 28 are under 48 for a finger).
+- **K36 Home in Reduce motion (TB20–TB23; K40, B-0579):** the still wordmark in the band and the large power button (160) as Connect where the mascot
+  is D 217, its status 24 under its box, in four states: TB20 idle (a tap connects), TB21 connecting (a tap is blocked), TB22 connected (a tap
+  disconnects), TB23 error (a tap retries). Approved by the person 2026-11-30 (q32) except connecting (TB21), a proposal until q34. The rules
+  are in `areas/shell.md`, K40.
 - **K36 Home (TB1–TB10):** one page, as on the TV: the hero at the left (the mascot at D 217, under it K9's
   status, the server's name, the provider with `vpn_lock` if Auto chose, the traffic), at the right the shelf
   of tiles, the open tile's head and its servers with the countries column. Nothing scrolls away: the shelf

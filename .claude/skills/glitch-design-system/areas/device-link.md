@@ -188,3 +188,6 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
   «Scan again» are full-width F1 secondaries. A choice row's second line is a subscription's server count or a server's K8
   protocol, with no flag. The strings are DRAFTS until the copywriter; the terms are B-0469's: Send to TV,
   Receive from TV, Address, Code, Code expired, Sent to ….
+
+- **Send to TV from a config's options (flow S step 23; B-0559; SS16–SS18, SP13, SM23–SM26, AS11, AP9, AM13):** the same K38 form one step
+  deeper in the container of the options, with the chosen config on top. The rules are in `areas/servers.md`, step 23.
