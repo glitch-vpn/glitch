@@ -901,7 +901,8 @@ components and the containers, and this file does not repeat them.
   its height. The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
   Details is the status bar's, and the phone's detail is the Info destination.
-  **The start** (`coreCollectingProvider`, SM9): from launch until `initialize()` has returned — the core
+  **The start** (`coreCollectingProvider`, SM9; the status line, the TV hero and the details read it
+  through `homeCollectingProvider`, and the words through `connectionStatusWord`): from launch until `initialize()` has returned — the core
   says nothing at launch when it has no tunnel, so its first event is no signal — or the first status event,
   the mascot rests dimmed and unpressable and the line reads `home.status.collecting` with three dots that
   `ConnectionStatus` draws itself (still with reduced motion). On the phone the saved servers set the

@@ -118,6 +118,7 @@ areas:
       - test/golden/qr_scanner_golden_test.dart
       - test/golden/goldens/qr_scanner_*
       - test/features/home/advanced_home_test.dart
+      - test/features/home/connected_details_test.dart
       - test/features/home/advanced_home_tab_order_test.dart
       - test/golden/advanced_home_golden_test.dart
       - test/golden/goldens/advanced_home_*

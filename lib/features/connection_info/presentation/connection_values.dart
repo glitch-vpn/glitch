@@ -4,23 +4,19 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
 
-/// The words K22 writes for a phase, `connectionInfo.state`.
-String phaseWord(Translations translations, ConnectionPhase phase) {
-  final words = translations.connectionInfo.state;
-  return switch (phase) {
-    ConnectionPhase.connected => words.connected,
-    ConnectionPhase.connecting => words.connecting,
-    ConnectionPhase.disconnecting => words.disconnecting,
-    ConnectionPhase.disconnected => words.disconnected,
-    ConnectionPhase.error => words.error,
-  };
-}
+/// The words K22 writes for a phase: the status line's, except that a
+/// client with no session reads "Disconnected" here.
+String phaseWord(Translations translations, ConnectionPhase phase) =>
+    phase == ConnectionPhase.disconnected
+        ? translations.connectionInfo.state.disconnected
+        : connectionStatusWord(translations, phase);
 
 Color phaseColor(GlitchColors colors, ConnectionPhase phase) => switch (phase) {
   ConnectionPhase.connected => colors.accentGreenFg,

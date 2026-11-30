@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/format/units.dart';
+import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -150,15 +151,11 @@ class _ConnectSection extends ConsumerWidget {
     final live = ref.watch(liveConnectionProvider);
     final metrics = context.tokens.metrics;
 
-    final groupsState = ref.watch(serverGroupsProvider());
-    final groups = groupsState.value ?? const [];
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final hasServers = anyServers(groups);
-    // From launch until the core has said what it is doing and the saved
-    // servers are read, nothing is known: the mascot rests, dimmed and not
-    // pressable, and the line says so (K9 `collecting`, SM9).
-    final collecting =
-        ref.watch(coreCollectingProvider) ||
-        (!groupsState.hasValue && !groupsState.hasError);
+    // While collecting the mascot rests, dimmed and not pressable, and the
+    // line says so (K9 `collecting`, SM9).
+    final collecting = ref.watch(homeCollectingProvider);
     final (provider: selectedProvider, server: selected) = selectionIn(
       groups,
       home,
@@ -187,19 +184,11 @@ class _ConnectSection extends ConsumerWidget {
         ConnectionStatus(
           mode: context.shellMode,
           collecting: collecting,
-          status: switch (phase) {
-            ConnectionPhase.connected =>
-              translations.connectionInfo.state.connected,
-            ConnectionPhase.connecting =>
-              translations.connectionInfo.state.connecting,
-            ConnectionPhase.disconnecting =>
-              translations.connectionInfo.state.disconnecting,
-            ConnectionPhase.disconnected =>
-              collecting
-                  ? translations.home.status.collecting
-                  : translations.home.status.notConnected,
-            ConnectionPhase.error => translations.connectionInfo.state.error,
-          },
+          status: connectionStatusWord(
+            translations,
+            phase,
+            collecting: collecting,
+          ),
           isError: phase == ConnectionPhase.error,
           location: _location(
             phase: phase,

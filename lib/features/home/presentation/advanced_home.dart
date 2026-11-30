@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
+import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -167,9 +168,17 @@ class ConnectedDetails extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
-    final connected =
-        ref.watch(connectionPhaseProvider) == ConnectionPhase.connected;
-    if (!connected) return const AdvancedDetails(place: null);
+    final phase = ref.watch(connectionPhaseProvider);
+    if (phase != ConnectionPhase.connected) {
+      return AdvancedDetails(
+        phase: phase,
+        title: connectionStatusWord(
+          translations,
+          phase,
+          collecting: ref.watch(homeCollectingProvider),
+        ),
+      );
+    }
 
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
@@ -197,7 +206,8 @@ class ConnectedDetails extends ConsumerWidget {
     };
 
     return AdvancedDetails(
-      place: place,
+      phase: phase,
+      title: place ?? '-',
       session: SessionDetails(
         duration: stats == null ? null : formatDuration(stats.durationMs),
         protocol: node?.protocol,

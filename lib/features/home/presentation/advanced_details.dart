@@ -10,6 +10,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../data/live_session.dart';
 import '../../../data/sources/parsed_server.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
@@ -39,18 +40,26 @@ class SessionDetails {
 
 /// K5's connection details, the advanced home's right column: where the tunnel
 /// is, how long, over what, how much, and the exit addresses with a copy mark.
-/// Without a session the dot is grey, the title says so and every value is
-/// «-».
+/// Without a session the title says what the status line under Connect says
+/// and every value is «-».
 class AdvancedDetails extends StatelessWidget {
-  const AdvancedDetails({required this.place, this.session, super.key});
+  const AdvancedDetails({
+    required this.phase,
+    required this.title,
+    this.session,
+    super.key,
+  });
 
   static const cellMinWidth = 152.0;
   static const dotSize = 8.0;
   static const dotOpacity = 0.8;
   static const trafficGlyphSize = 12.0;
 
-  /// The node the tunnel is on, or null with no session.
-  final String? place;
+  /// The connection's phase, which colours the dot as the status line's word.
+  final ConnectionPhase phase;
+
+  /// The node the tunnel is on with a session, else the status line's words.
+  final String title;
   final SessionDetails? session;
 
   @override
@@ -108,15 +117,19 @@ class AdvancedDetails extends StatelessWidget {
                 height: dotSize * metrics.scale,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: connected ? colors.accentGreen : colors.divider,
+                  color: switch (phase) {
+                    ConnectionPhase.connected => colors.accentGreen,
+                    ConnectionPhase.connecting ||
+                    ConnectionPhase.disconnecting => colors.accentYellow,
+                    ConnectionPhase.error => colors.danger,
+                    ConnectionPhase.disconnected => colors.divider,
+                  },
                 ),
               ),
             ),
             Flexible(
               child: Text(
-                connected
-                    ? (place ?? '-')
-                    : translations.home.status.notConnected,
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tokens.typography.title.copyWith(

@@ -65,6 +65,51 @@ final class CoreCollectingProvider extends $FunctionalProvider<bool, bool, bool>
 
 String _$coreCollectingHash() => r'e74cc6dceb14ded4cb9246fae8cfc9322dbc0345';
 
+/// The core has not spoken, or the saved servers are not read yet.
+
+@ProviderFor(homeCollecting)
+final homeCollectingProvider = HomeCollectingProvider._();
+
+/// The core has not spoken, or the saved servers are not read yet.
+
+final class HomeCollectingProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// The core has not spoken, or the saved servers are not read yet.
+  HomeCollectingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'homeCollectingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$homeCollectingHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return homeCollecting(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$homeCollectingHash() => r'676673a7d001e7e8ccdfffc64e7660d585cdef4c';
+
 /// A geo-preparation failure rides its own signal, not the connect result: the
 /// connect reporter speaks on failure alone, and a session without its geo files
 /// still connects. The warning reads the same whatever the cause, so the shell

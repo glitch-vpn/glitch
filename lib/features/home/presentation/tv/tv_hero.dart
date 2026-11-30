@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/units.dart';
+import '../../../../core/l10n/connection_status_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
@@ -62,10 +63,7 @@ class TvHero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
-    final groupsState = ref.watch(serverGroupsProvider());
-    final collecting =
-        ref.watch(coreCollectingProvider) ||
-        (!groupsState.hasValue && !groupsState.hasError);
+    final collecting = ref.watch(homeCollectingProvider);
     final scale = context.tokens.metrics.scale;
 
     return Column(
@@ -134,18 +132,11 @@ class _Status extends ConsumerWidget {
       balancerSelected: home.balanced,
     );
 
-    final status = switch (phase) {
-      ConnectionPhase.connected => translations.connectionInfo.state.connected,
-      ConnectionPhase.connecting =>
-        translations.connectionInfo.state.connecting,
-      ConnectionPhase.disconnecting =>
-        translations.connectionInfo.state.disconnecting,
-      ConnectionPhase.disconnected =>
-        collecting
-            ? translations.home.status.collecting
-            : translations.home.status.notConnected,
-      ConnectionPhase.error => translations.connectionInfo.state.error,
-    };
+    final status = connectionStatusWord(
+      translations,
+      phase,
+      collecting: collecting,
+    );
     final stats =
         phase == ConnectionPhase.connected
             ? ref.watch(reportedStatsProvider)

@@ -45,6 +45,14 @@ bool coreCollecting(Ref ref) =>
     ref.watch(vpnInitializationProvider).isLoading &&
     ref.watch(reportedStatusProvider) == null;
 
+/// The core has not spoken, or the saved servers are not read yet.
+@riverpod
+bool homeCollecting(Ref ref) {
+  final groups = ref.watch(serverGroupsProvider());
+  return ref.watch(coreCollectingProvider) ||
+      (!groups.hasValue && !groups.hasError);
+}
+
 /// A geo-preparation failure rides its own signal, not the connect result: the
 /// connect reporter speaks on failure alone, and a session without its geo files
 /// still connects. The warning reads the same whatever the cause, so the shell

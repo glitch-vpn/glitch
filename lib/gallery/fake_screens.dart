@@ -8,6 +8,7 @@ import '../app/shell/bottom_bar.dart';
 import '../app/shell/glitch_shell.dart';
 import '../app/shell/shell_destination.dart';
 import '../core/layout/shell_mode.dart';
+import '../core/l10n/connection_status_text.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../core/ui/connect_looks/mascot_look.dart';
@@ -154,7 +155,6 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final labels = context.t.connectionInfo;
     final mode = context.shellMode;
 
     final column = Column(
@@ -175,10 +175,12 @@ class _Body extends StatelessWidget {
         SizedBox(height: metrics.spacingLg),
         ConnectionStatus(
           mode: mode,
-          status:
-              connected
-                  ? labels.state.connected
-                  : context.t.home.status.notConnected,
+          status: connectionStatusWord(
+            context.t,
+            connected
+                ? ConnectionPhase.connected
+                : ConnectionPhase.disconnected,
+          ),
           location: connected ? 'Amsterdam 1' : null,
           session:
               connected
