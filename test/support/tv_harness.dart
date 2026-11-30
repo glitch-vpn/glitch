@@ -158,7 +158,7 @@ Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
 
 /// Pumps the television's Home at 960×540 over [groups]. [connected] brings
 /// the tunnel up on [liveServerId]'s node; the choice in force is [selection]
-/// (Glitch VPN's Auto when left out). [reduceMotion] draws the power button
+/// (Glitch VPN's Auto when left out). [reduceMotion] draws the Orbit
 /// for the mascot, and [phase] holds the connection in a state the fake
 /// service has no status for.
 Future<FakeVpnService> pumpTvHome(
@@ -246,7 +246,7 @@ Widget tvShell({
       onSelected: select,
       onAddConfig: () {},
       animate: false,
-      mascotSeed: 11,
+      connectSeed: 11,
     ),
     lead: lead,
     body: body,

@@ -29,18 +29,18 @@ import 'servers_table.dart';
 /// details on the right. The table is the picker, so advanced has none of its
 /// own.
 class AdvancedHome extends ConsumerWidget {
-  const AdvancedHome({this.animate = true, this.mascotSeed, super.key});
+  const AdvancedHome({this.animate = true, this.connectSeed, super.key});
 
-  /// False holds the mascot and the comet still.
+  /// False holds Connect's motion still.
   final bool animate;
-  final int? mascotSeed;
+  final int? connectSeed;
 
   /// The details column: what the 1180 frame leaves beside the 76 rail, the
   /// 8 left padding and the table's 672. A wider window gives the table the rest.
   static const detailsWidth = 424.0;
 
-  /// F4's D on this shell.
-  static const mascotWidth = 151.9;
+  /// F4's D on this shell: the width of Connect's slot, whatever it wears.
+  static const connectSlotWidth = 151.9;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,8 +109,8 @@ class AdvancedHome extends ConsumerWidget {
                                 phase: phase,
                                 dimmed: !hasServers,
                                 animate: animate,
-                                mascotSeed: mascotSeed,
-                                mascotWidth: mascotWidth,
+                                seed: connectSeed,
+                                slotWidth: connectSlotWidth,
                                 onPressed:
                                     () => pressConnect(
                                       context,

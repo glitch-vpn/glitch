@@ -52,7 +52,7 @@ abstract final class TvLayout {
   static const band = 56.0;
 
   /// F4's D on the television's Home.
-  static const mascotWidth = 140.0;
+  static const connectSlotWidth = 140.0;
 
   /// F5 `compact`: the pill's height and padding, its gap, an item and its
   /// icon.

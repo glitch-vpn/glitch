@@ -229,7 +229,7 @@ components and the containers, and this file does not repeat them.
   band between the visor's silhouette grown by the hairline and the ring's clear and grown by the ring's width, cut
   into an image once per size like `BakedSvg`. It stands in a `bg` halo: the gap inside the ring and
   `VisorFocusRing.defaultHalo` outside it are painted `bg` up to the hairline, so the ring reads on the connected
-  dog's fg art; F1's ring elsewhere has none. `ConnectButton.remoteFocus` keeps it mounted and only its visibility
+  dog's fg art; F1's ring elsewhere has none. `ConnectButton.remoteFocus` lets `MascotLook` keep it mounted and only its visibility
   follows the focus; a keyboard mounts it while it stands.
   F4's hover is the frame's colour cycle while it lasts and the label's glitch once as it begins, never while
   connecting. A pointer's hover plays it on every shell; on the television (`GlitchDensity.television`, not a
@@ -911,14 +911,28 @@ components and the containers, and this file does not repeat them.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error), with no outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
-- **Connect under Reduce motion** is `PowerButton` (`core/ui/power_button.dart`, K40's Orbit), chosen by `HomeConnect`
-  (`features/home/presentation/home_connect.dart`), which every Home draws in place of `ConnectButton` and which watches
-  `reduceMotionProvider`: large where the mascot's width is `PowerButtonSize.largeFrom` (200) or more, medium below,
-  so the TV and the advanced desktop get the medium one. The comet is a `RotationTransition` between two
-  `RepaintBoundary`s, so a frame of its turn recomposites a picture drawn once and repaints nothing; it runs only
-  while connecting, and `animate: false` holds it at its start for a picture. Hover and press ease the track and the
-  ring, the connection's own state change does not (K40). The simple desktop's Home stands the stack in the middle
-  of the body under Reduce motion instead of at the top.
+- **Connect and its looks.** Connect on Home is one control, `ConnectButton` (`core/ui/connect_button.dart`), wearing a
+  `ConnectLook` (`core/ui/connect_look.dart`). Behaviour lives only in the control: what a tap does in each phase and
+  nothing while busy, hover and press (handed to the look false while busy), a keyboard's and a remote's focus (OK
+  blocked while connecting), the screen-reader words (`accessibility.*`), the dimmed opacity, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
+  says the art's size, its vertical padding and that radius (null where the look draws its own focus mark, as the
+  mascot's visor does), `hitShape` the ink area (null is the padded box), and `build` returns the picture from a
+  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it. A look isolates the repaints of its own motion (the Orbit's two boundaries). `HomeConnect` (`features/home/presentation/home_connect.dart`),
+  which every Home and the TV hero draw, takes the look from `connectLookProvider`
+  (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under `reduceMotionProvider`, otherwise the
+  mascot. `slotWidth` (F4's D) and `seed` are `ConnectButton`'s, passed through `HomeConnect` and named by each
+  shell's own constant (`AdvancedHome.connectSlotWidth`, `TvLayout.connectSlotWidth`).
+  To add a look, write a `ConnectLook` in `core/ui/<name>_look.dart` holding its drawing, numbers and assets together,
+  and return it from `connectLookProvider` ahead of the mascot and behind Reduce motion. Nothing else changes:
+  `test/core/ui/connect_button_test.dart` runs a test-only look (`test/support/recording_connect_look.dart`) through
+  each phase, hover, press and focus, and `home_connect_test.dart` on Home.
+  `MascotLook` (`mascot_look.dart`) draws F4's dog, visor and glitch label; `OrbitLook` (`orbit_look.dart`) draws K40's
+  Orbit under Reduce motion: large where the slot's width is `OrbitSize.largeFrom` (200) or more, medium below, so the
+  TV and the advanced desktop get the medium one. The comet is a `RotationTransition` between two `RepaintBoundary`s,
+  so a frame of its turn recomposites a picture drawn once and repaints nothing; it runs only while connecting, and
+  `animate: false` holds it at its start for a picture. Hover and press ease the track and the ring, the connection's
+  own state change does not (K40). The simple desktop's Home stands the stack in the middle of the body under Reduce
+  motion instead of at the top.
 - **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, unless
   Reduce motion holds it on one frame (`GlitchWordmark`, `lib/app/shell/glitch_wordmark.dart`, K40), so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them
@@ -932,7 +946,7 @@ components and the containers, and this file does not repeat them.
 - **A turning picture is one shaded stroke or a baked image.** Impeller keeps no raster cache, so a
   layer that only turns is drawn again every frame. On the TV stick (Impeller GLES, Mali-450) a comet
   made of stacked translucent arcs breaks 60 fps from about eight copies on Home, where one arc with a
-  sweep-gradient shader, or a pre-rendered image turned, holds 60 fps at sixteen (B-0578). `PowerButton`'s
+  sweep-gradient shader, or a pre-rendered image turned, holds 60 fps at sixteen (B-0578). `OrbitLook`'s
   comet is the shaded arc.
 - **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
   `fg`; the three light themes put a dog in `accent-bg-green` under a live
@@ -1074,7 +1088,7 @@ components and the containers, and this file does not repeat them.
   by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
   a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's
   form of the deadline; «$n more» counts the rest, and Manage all opens the provider choice. The mascot is drawn at the design's 151.9
-  (`AdvancedHome.mascotWidth`, F4's D, handed to `ConnectButton.mascotWidth`): the visor, label and
+  (`AdvancedHome.connectSlotWidth`, F4's D, handed to `ConnectButton.slotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.
 - A first fetch that fails in the add stepper ends on step 3.1 (K7, `AddConfigStep.fetchFailed`; AS13,
@@ -1234,7 +1248,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
-  `glitch_dialog`, `glitch_container_route`), `connect_button`,
+  `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, `mascot_look`, `orbit_look`),
   `connection_status` (K9), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),

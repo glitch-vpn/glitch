@@ -18,7 +18,7 @@ import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
-// Home under Reduce motion (K40): the power button as Connect on the phone, the
+// Home under Reduce motion (K40): the Orbit as Connect on the phone, the
 // simple desktop and the advanced desktop, in each of its four states. The
 // comet is held where it starts (`animate: false`), since a turning layer
 // has no frame of its own to compare.

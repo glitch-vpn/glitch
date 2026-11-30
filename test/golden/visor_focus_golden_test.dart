@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/mascot_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 
 import '../support/pump_screen.dart';
@@ -27,8 +28,9 @@ void main() {
           Center(
             child: ConnectButton(
               phase: ConnectionPhase.connected,
-              label: 'Connected',
-              mascotSeed: 11,
+              look: const MascotLook(label: 'Connected'),
+              slotWidth: MascotLook.defaultWidth,
+              seed: 11,
               animate: false,
               onPressed: () {},
             ),

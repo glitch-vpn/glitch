@@ -5,72 +5,29 @@
 import 'package:flutter/material.dart';
 
 import '../../data/live_session.dart' show ConnectionPhase;
-import '../theme/glitch_colors.dart';
-import '../theme/glitch_metrics.dart';
-import '../theme/glitch_motion.dart';
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
-import 'baked_svg.dart';
-import 'glitch/glitch_animator.dart';
-import 'glitch/glitch_effect_state.dart';
+import 'connect_look.dart';
 import 'glitch_interaction.dart';
-import 'glitch_loader.dart';
 import 'keyboard_focus.dart';
-import 'visor_focus_ring.dart';
 
-/// The idle mascot is a flat silhouette; the connected one is the glitch
-/// animator over slightly larger artwork, which is why the two states have
-/// different heights in the design.
+/// Connect on Home, whatever it wears: all the behaviour, with the [look]
+/// drawing (`docs/map/app-ui.md`, *Connect and its looks*).
 class ConnectButton extends StatefulWidget {
   const ConnectButton({
     required this.phase,
-    required this.label,
+    required this.look,
+    required this.slotWidth,
     this.onPressed,
-    this.mascotSeed,
+    this.seed,
     this.animate = true,
     this.dimmed = false,
-    this.mascotWidth = defaultMascotWidth,
     this.remoteFocus,
     super.key,
   });
 
   /// F4's `dimmed`, drawn on the no-servers home.
   static const dimmedOpacity = 0.6;
-
-  static const mascotAsset = 'assets/images/dog.svg';
-  static const headsetOutlineAsset = 'assets/images/vr_headset_outline.svg';
-  static const headsetCoverAsset = 'assets/images/vr_headset_inner.svg';
-
-  /// The dog's width on the simple and mobile shells, and the proportions of
-  /// every size: one box for every phase. The disconnected variant in Figma
-  /// carries a smaller box while holding the same 182x87 headset, which makes
-  /// it the broken one.
-  static const defaultMascotWidth = 217.0;
-  static const mascotAspect = 217 / 246;
-
-  static const headsetWidthRatio = 182 / 217;
-  static const headsetHeightRatio = 87 / 246;
-  static const headsetLeftRatio = 17 / 217;
-  static const headsetTopRatio = 64 / 246;
-
-  /// F4's padding: 24 at the default width, 16 below it.
-  static const verticalPadding = 24.0;
-  static const compactVerticalPadding = 16.0;
-
-  static const hoverOverlay = 0.10;
-  static const pressedOverlay = 0.18;
-
-  static const mascotFadeDuration = Duration(milliseconds: 300);
-
-  /// F4's hover: the frame cycles brand-blue, gold, pink and green over
-  /// [frameCycle], entering the cycle [frameCycleStart] of the way round (the
-  /// design's -0.6 s delay), and the label's glitch shadow runs for
-  /// [labelGlitch], three steps of a third each.
-  static const frameCycle = Duration(seconds: 3);
-  static const frameCycleStart = 0.2;
-  static const labelGlitch = Duration(milliseconds: 300);
-
-  /// The hairline the visor's focus ring clears.
-  static const outlineWidth = 1.0;
 
   /// What a tap does while [busy]: nothing, except that a remote's focus (K32:
   /// OK is blocked, Back cancels) needs a handler to keep it, since a control
@@ -82,125 +39,56 @@ class ConnectButton extends StatefulWidget {
   }) => busy ? (hasRemote ? () {} : null) : onPressed;
 
   final ConnectionPhase phase;
-  final String label;
+  final ConnectLook look;
+
+  /// F4's D, the width of the slot the button stands in.
+  final double slotWidth;
   final VoidCallback? onPressed;
-  final int? mascotSeed;
+
+  /// Pins the look's own randomness, for a picture that repeats.
+  final int? seed;
   final bool animate;
   final bool dimmed;
 
-  /// F4's D, the dog's width in the slot the button stands in; the visor and
-  /// its label scale from it.
-  final double mascotWidth;
-
-  /// A remote's focus (K32): the node the D-pad holds, and with it the visor's
-  /// ring drawn whenever the node has focus, key or not.
+  /// A remote's focus (K32): the node the D-pad holds, drawn as focused
+  /// whenever it has the primary focus, key or not.
   final FocusNode? remoteFocus;
 
   @override
   State<ConnectButton> createState() => _ConnectButtonState();
 }
 
-class _ConnectButtonState extends State<ConnectButton>
-    with TickerProviderStateMixin {
+class _ConnectButtonState extends State<ConnectButton> {
   bool _hovered = false;
   bool _pressed = false;
-  bool _playingHover = false;
 
-  late final AnimationController _frameCycle;
-  late final AnimationController _labelGlitch;
-
-  @override
-  void initState() {
-    super.initState();
-    _frameCycle = AnimationController(
-      vsync: this,
-      duration: ConnectButton.frameCycle,
-    );
-    _labelGlitch = AnimationController(
-      vsync: this,
-      duration: ConnectButton.labelGlitch,
-    );
-    widget.remoteFocus?.addListener(_syncHover);
-  }
-
-  @override
-  void didUpdateWidget(ConnectButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.remoteFocus != widget.remoteFocus) {
-      oldWidget.remoteFocus?.removeListener(_syncHover);
-      widget.remoteFocus?.addListener(_syncHover);
-    }
-    _syncHover();
-  }
-
-  @override
-  void dispose() {
-    widget.remoteFocus?.removeListener(_syncHover);
-    _frameCycle.dispose();
-    _labelGlitch.dispose();
-    super.dispose();
-  }
-
-  // F4's hover plays under a pointer, and on the television under the remote's
-  // focus, which has no pointer; the loader leaves it nothing to play on.
-  void _syncHover() {
-    final remoteFocused =
-        widget.remoteFocus?.hasPrimaryFocus == true &&
-        context.tokens.metrics.density == GlitchDensity.television;
-    final playing = !widget.phase.busy && (_hovered || remoteFocused);
-    if (playing == _playingHover) return;
-    setState(() => _playingHover = playing);
-    if (playing) {
-      _frameCycle.value = ConnectButton.frameCycleStart;
-      _frameCycle.repeat();
-      _labelGlitch.forward(from: 0);
-    } else {
-      _frameCycle.stop();
-      _labelGlitch.stop();
-    }
-  }
-
-  bool get _live => widget.phase == ConnectionPhase.connected;
-
-  _ConnectPalette _palette(GlitchTokens tokens) {
-    final colors = tokens.colors;
-    return switch (widget.phase) {
-      ConnectionPhase.connected => _ConnectPalette(
-        mascot: tokens.variant.isDark ? colors.fg : colors.accentBgGreen,
-        mascotFill: tokens.variant.isDark ? null : colors.accentBgGreen,
-        lens: colors.accentBgGreen,
-        frame: GlitchColors.brandGreen,
-      ),
-      ConnectionPhase.error => _ConnectPalette(
-        mascot: colors.accentBgPink,
-        lens: colors.accentBgPink,
-        frame: colors.danger,
-      ),
-      ConnectionPhase.connecting ||
-      ConnectionPhase.disconnecting => _ConnectPalette(
-        mascot: colors.accentBgYellow,
-        lens: colors.accentBgYellow,
-        frame: GlitchColors.brandGold,
-      ),
-      ConnectionPhase.disconnected => _ConnectPalette(
-        mascot: colors.accentBgBlue,
-        lens: colors.accentBgBlue,
-        frame: GlitchColors.brandBlue,
-      ),
-    };
-  }
+  String _semanticLabel(Translations translations) => switch (widget.phase) {
+    ConnectionPhase.connected => translations.accessibility.disconnect,
+    ConnectionPhase.error => translations.accessibility.retry,
+    ConnectionPhase.connecting ||
+    ConnectionPhase.disconnecting => translations.accessibility.connecting,
+    ConnectionPhase.disconnected => translations.accessibility.connect,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
-    final width = widget.mascotWidth * scale;
-    final mascot = Size(width, width / ConnectButton.mascotAspect);
-    final verticalPadding =
-        widget.mascotWidth >= ConnectButton.defaultMascotWidth
-            ? ConnectButton.verticalPadding
-            : ConnectButton.compactVerticalPadding;
-    final palette = _palette(tokens);
+    final look = widget.look;
+    final remote = widget.remoteFocus;
+    final busy = widget.phase.busy;
+    final layout = look.layout(
+      slotWidth: widget.slotWidth,
+      scale: context.tokens.metrics.scale,
+    );
+    ConnectLookState state(ConnectFocus focus) => ConnectLookState(
+      phase: widget.phase,
+      layout: layout,
+      hovered: _hovered && !busy,
+      pressed: _pressed && !busy,
+      focus: focus,
+      hasRemote: remote != null,
+      animate: widget.animate,
+      seed: widget.seed,
+    );
 
     return Opacity(
       opacity: widget.dimmed ? ConnectButton.dimmedOpacity : 1,
@@ -209,344 +97,84 @@ class _ConnectButtonState extends State<ConnectButton>
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: GlitchKeyboardFocus(
-            builder:
-                (context, keyboardFocused) => InkWell(
-                  focusNode: widget.remoteFocus,
-                  onTap: ConnectButton.tapWhile(
-                    busy: widget.phase.busy,
-                    hasRemote: widget.remoteFocus != null,
-                    onPressed: widget.onPressed,
-                  ),
-                  mouseCursor: glitchClickCursor,
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                  onHighlightChanged:
-                      (value) => setState(() => _pressed = value),
-                  onHover: (value) {
-                    setState(() => _hovered = value);
-                    _syncHover();
-                  },
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: verticalPadding * scale,
+          child: Semantics(
+            button: true,
+            label: _semanticLabel(context.t),
+            child: GlitchKeyboardFocus(
+              includeSemantics: false,
+              builder:
+                  (context, keyboardFocused) => InkWell(
+                    focusNode: remote,
+                    customBorder: look.hitShape,
+                    onTap: ConnectButton.tapWhile(
+                      busy: busy,
+                      hasRemote: remote != null,
+                      onPressed: widget.onPressed,
                     ),
-                    child: SizedBox(
-                      width: mascot.width,
-                      height: mascot.height,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
-                            child: _mascot(tokens, mascot, palette),
-                          ),
-                          Positioned(
-                            left: mascot.width * ConnectButton.headsetLeftRatio,
-                            top: mascot.height * ConnectButton.headsetTopRatio,
-                            width:
-                                mascot.width * ConnectButton.headsetWidthRatio,
-                            height:
-                                mascot.height *
-                                ConnectButton.headsetHeightRatio,
-                            child: _headsetRing(
-                              tokens,
-                              keyboardFocused: keyboardFocused,
-                              child: _Headset(
-                                palette: palette,
-                                label: widget.label,
-                                labelScale:
-                                    widget.mascotWidth /
-                                    ConnectButton.defaultMascotWidth,
-                                busy: widget.phase.busy,
-                                frameCycle: _playingHover ? _frameCycle : null,
-                                labelGlitch:
-                                    _playingHover ? _labelGlitch : null,
-                                hovered: _hovered,
-                                pressed: _pressed,
+                    mouseCursor: glitchClickCursor,
+                    overlayColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
+                    onHighlightChanged:
+                        (value) => setState(() => _pressed = value),
+                    onHover: (value) => setState(() => _hovered = value),
+                    child:
+                        remote == null
+                            ? _ConnectBody(
+                              look: look,
+                              state: state(
+                                keyboardFocused
+                                    ? ConnectFocus.keyboard
+                                    : ConnectFocus.none,
                               ),
+                            )
+                            : ListenableBuilder(
+                              listenable: remote,
+                              builder:
+                                  (context, _) => _ConnectBody(
+                                    look: look,
+                                    state: state(
+                                      remote.hasPrimaryFocus
+                                          ? ConnectFocus.remote
+                                          : ConnectFocus.none,
+                                    ),
+                                  ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-                ),
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  /// F4's visor-shaped ring, for a keyboard and for a remote.
-  Widget _headsetRing(
-    GlitchTokens tokens, {
-    required bool keyboardFocused,
-    required Widget child,
-  }) {
-    final remote = widget.remoteFocus;
-    final scale = tokens.metrics.scale;
-    final visorRing = IgnorePointer(
-      child: VisorFocusRing(
-        frameAsset: ConnectButton.headsetOutlineAsset,
-        lensAsset: ConnectButton.headsetCoverAsset,
-        color: tokens.colors.focus,
-        haloColor: tokens.colors.bg,
-        hairline: ConnectButton.outlineWidth * scale,
-        clear:
-            ConnectButton.outlineWidth * scale + GlitchFocusRing.offset * scale,
-        thickness: tokens.metrics.focusWidth,
-        halo: VisorFocusRing.defaultHalo * scale,
-      ),
+/// The look's picture in its box, with the room round it and F1's ring where
+/// the look has no focus mark of its own.
+class _ConnectBody extends StatelessWidget {
+  const _ConnectBody({required this.look, required this.state});
+
+  final ConnectLook look;
+  final ConnectLookState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = state.layout;
+    Widget art = SizedBox(
+      width: layout.art.width,
+      height: layout.art.height,
+      child: ExcludeSemantics(child: look.build(context, state)),
     );
-    if (remote == null) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(child: child),
-          // Mounted only while the keyboard stands on it: most desktops
-          // never Tab here, so nothing is baked for them.
-          if (keyboardFocused && !widget.phase.busy)
-            Positioned.fill(child: visorRing),
-        ],
+    if (layout.focusRingRadius case final radius?) {
+      art = GlitchFocusRing.around(
+        visible: state.focused,
+        radius: radius,
+        child: art,
       );
     }
-    // The ring stays mounted and only its visibility follows the focus, so it
-    // is baked once and not again on every arrival.
-    return ListenableBuilder(
-      listenable: remote,
-      child: visorRing,
-      builder:
-          (context, ring) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(child: child),
-              Positioned.fill(
-                child: Offstage(offstage: !remote.hasPrimaryFocus, child: ring),
-              ),
-            ],
-          ),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: layout.verticalPadding),
+      child: art,
     );
   }
-
-  Widget _mascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
-    return AnimatedSwitcher(
-      duration: ConnectButton.mascotFadeDuration,
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeOut,
-      child:
-          _live
-              ? _liveMascot(tokens, size, palette)
-              : _idleMascot(tokens, size, palette),
-    );
-  }
-
-  Widget _idleMascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
-    return KeyedSubtree(
-      key: const ValueKey('mascot-idle'),
-      child: _Dog(fill: palette.mascot),
-    );
-  }
-
-  Widget _liveMascot(GlitchTokens tokens, Size size, _ConnectPalette palette) {
-    final live = GlitchAnimator(
-      assetPath: ConnectButton.mascotAsset,
-      height: size.height,
-      config: GlitchEffectConfig.mascot,
-      seed: widget.mascotSeed,
-      animate: widget.animate,
-      onDarkSurface: tokens.variant.isDark,
-      baseColor: palette.mascot,
-    );
-    final fill = palette.mascotFill;
-    return Stack(
-      key: const ValueKey('mascot-live'),
-      alignment: Alignment.center,
-      children: [if (fill != null) _Dog(fill: fill), live],
-    );
-  }
-}
-
-/// The dog's silhouette in [fill].
-class _Dog extends StatelessWidget {
-  const _Dog({required this.fill});
-
-  final Color fill;
-
-  @override
-  Widget build(BuildContext context) {
-    return BakedSvg(
-      assetPath: ConnectButton.mascotAsset,
-      color: fill,
-      fit: BoxFit.fitHeight,
-    );
-  }
-}
-
-class _ConnectPalette {
-  const _ConnectPalette({
-    required this.mascot,
-    required this.lens,
-    required this.frame,
-    this.mascotFill,
-  });
-
-  final Color mascot;
-
-  /// The dog under the live layer; null where the live layer stands alone.
-  final Color? mascotFill;
-  final Color lens;
-  final Color frame;
-}
-
-class _Headset extends StatelessWidget {
-  const _Headset({
-    required this.palette,
-    required this.label,
-    required this.labelScale,
-    required this.busy,
-    required this.frameCycle,
-    required this.labelGlitch,
-    required this.hovered,
-    required this.pressed,
-  });
-
-  final _ConnectPalette palette;
-  final String label;
-
-  /// The visor label is F4's 24 at the default width and scales with the dog.
-  final double labelScale;
-  final bool busy;
-
-  /// F4's hover, played under a pointer and under a remote's focus: the frame's
-  /// colour cycle and the label's glitch shadow, null while the mascot is not
-  /// playing it.
-  final Animation<double>? frameCycle;
-  final Animation<double>? labelGlitch;
-  final bool hovered;
-  final bool pressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final labelStyle = tokens.typography.connectLabel;
-
-    final overlay = switch ((pressed, hovered)) {
-      (true, _) => ConnectButton.pressedOverlay,
-      (_, true) => ConnectButton.hoverOverlay,
-      _ => 0.0,
-    };
-
-    return Stack(
-      fit: StackFit.expand,
-      clipBehavior: Clip.none,
-      children: [
-        BakedSvg(
-          assetPath: ConnectButton.headsetCoverAsset,
-          color: palette.lens,
-        ),
-        AnimatedOpacity(
-          duration: GlitchMotion.stateDuration,
-          curve: GlitchMotion.stateCurve,
-          opacity: overlay,
-          child: BakedSvg(
-            assetPath: ConnectButton.headsetCoverAsset,
-            color: tokens.colors.fg,
-          ),
-        ),
-        if (frameCycle case final cycle?)
-          _CyclingFrame(cycle: cycle)
-        else
-          BakedSvg(
-            assetPath: ConnectButton.headsetOutlineAsset,
-            color: palette.frame,
-          ),
-        Center(
-          child:
-              busy
-                  ? const GlitchLoader()
-                  : FittedBox(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: tokens.metrics.spacingSm,
-                      ),
-                      child: AnimatedBuilder(
-                        animation: labelGlitch ?? kAlwaysDismissedAnimation,
-                        builder:
-                            (context, _) => Text(
-                              label,
-                              textAlign: TextAlign.center,
-                              style: labelStyle.copyWith(
-                                fontSize: labelStyle.fontSize! * labelScale,
-                                color: tokens.colors.strongMuted,
-                                shadows: _glitchShadows(
-                                  labelGlitch?.value ?? 1,
-                                  tokens.metrics.scale,
-                                ),
-                              ),
-                            ),
-                      ),
-                    ),
-                  ),
-        ),
-      ],
-    );
-  }
-}
-
-/// F4's label glitch: the three shadow sets of `gl-visor-label`, held a third
-/// of the animation each, then none.
-List<Shadow>? _glitchShadows(double progress, double scale) {
-  Shadow shadow(double dx, double dy, Color color) =>
-      Shadow(color: color, offset: Offset(dx, dy) * scale);
-  const pink = GlitchColors.brandPink;
-  const blue = GlitchColors.brandBlue;
-  const green = GlitchColors.brandGreen;
-
-  if (progress >= 1) return null;
-  return switch ((progress * 3).floor()) {
-    0 => [shadow(1, 0, pink), shadow(-1, -1, blue), shadow(-1, 1, green)],
-    1 => [shadow(-1, 0, pink), shadow(1, 1, blue), shadow(1, -1, green)],
-    _ => [shadow(2, 0, pink), shadow(-2, 0, green)],
-  };
-}
-
-/// F4's frame in the hover cycle: brand-blue, gold, pink, green and round to
-/// blue, each fading into the next. Each colour is a layer baked once, with
-/// the next one's opacity carrying the fade over the opaque one below it.
-class _CyclingFrame extends StatelessWidget {
-  const _CyclingFrame({required this.cycle});
-
-  final Animation<double> cycle;
-
-  static const _stops = [
-    GlitchColors.brandBlue,
-    GlitchColors.brandGold,
-    GlitchColors.brandPink,
-    GlitchColors.brandGreen,
-    GlitchColors.brandBlue,
-  ];
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: cycle,
-    builder: (context, _) {
-      final position = cycle.value * (_stops.length - 1);
-
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          for (var layer = 0; layer < _stops.length; layer++)
-            Opacity(
-              opacity:
-                  layer == 0 ? 1 : (position - (layer - 1)).clamp(0.0, 1.0),
-              child: BakedSvg(
-                assetPath: ConnectButton.headsetOutlineAsset,
-                color: _stops[layer],
-              ),
-            ),
-        ],
-      );
-    },
-  );
 }

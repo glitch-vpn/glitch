@@ -353,16 +353,16 @@ void main() {
     await pumpFrames(tester, frames: 6);
   });
 
-  // Home under Reduce motion (K40): the power button for the mascot, the D-pad
+  // Home under Reduce motion (K40): the Orbit for the mascot, the D-pad
   // on it in the four states, then elsewhere with it at rest. The comet is held
   // where it starts, since a turning layer has no frame of its own.
   // Design golden: TV87 goldens/tv_home_tv87
-  _frames('tv87', 'power button, not connected', (tester, variant) async {
+  _frames('tv87', 'Orbit, not connected', (tester, variant) async {
     await pumpTvHome(tester, variant: variant, reduceMotion: true);
   });
 
   // Design golden: TV88 goldens/tv_home_tv88
-  _frames('tv88', 'power button, connecting', (tester, variant) async {
+  _frames('tv88', 'Orbit, connecting', (tester, variant) async {
     await pumpTvHome(
       tester,
       variant: variant,
@@ -372,7 +372,7 @@ void main() {
   });
 
   // Design golden: TV89 goldens/tv_home_tv89
-  _frames('tv89', 'power button, connected', (tester, variant) async {
+  _frames('tv89', 'Orbit, connected', (tester, variant) async {
     await pumpTvHome(
       tester,
       variant: variant,
@@ -383,7 +383,7 @@ void main() {
   });
 
   // Design golden: TV90 goldens/tv_home_tv90
-  _frames('tv90', 'power button, error', (tester, variant) async {
+  _frames('tv90', 'Orbit, error', (tester, variant) async {
     await pumpTvHome(
       tester,
       variant: variant,
@@ -393,7 +393,7 @@ void main() {
   });
 
   // Design golden: TV91 goldens/tv_home_tv91
-  _frames('tv91', 'power button at rest, the D-pad on a tile', (
+  _frames('tv91', 'Orbit at rest, the D-pad on a tile', (
     tester,
     variant,
   ) async {
@@ -403,10 +403,7 @@ void main() {
   });
 
   // Design golden: TV92 goldens/tv_home_tv92
-  _frames('tv92', 'power button at rest, down in the list', (
-    tester,
-    variant,
-  ) async {
+  _frames('tv92', 'Orbit at rest, down in the list', (tester, variant) async {
     await pumpTvHome(
       tester,
       variant: variant,

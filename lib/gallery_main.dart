@@ -10,6 +10,7 @@ import 'core/theme/glitch_theme.dart';
 import 'core/theme/glitch_tokens.dart';
 import 'core/theme/theme_variant.dart';
 import 'core/ui/connect_button.dart';
+import 'core/ui/mascot_look.dart';
 import 'data/live_session.dart';
 import 'core/ui/glitch_button.dart';
 import 'core/ui/glitch_sheet.dart';
@@ -201,11 +202,9 @@ class _Components extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: tokens.metrics.spacingLg),
                     child: ConnectButton(
                       phase: phase,
-                      label:
-                          phase == ConnectionPhase.connected
-                              ? context.t.connect.disconnect
-                              : context.t.connect.connect,
-                      mascotSeed: 11,
+                      look: const MascotLook(),
+                      slotWidth: MascotLook.defaultWidth,
+                      seed: 11,
                       animate: phase == ConnectionPhase.connected,
                       onPressed: () {},
                     ),

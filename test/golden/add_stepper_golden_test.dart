@@ -14,6 +14,7 @@ import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/mascot_look.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/ui/empty_state.dart';
@@ -131,8 +132,9 @@ class _EmptyHome extends StatelessWidget {
         children: [
           ConnectButton(
             phase: ConnectionPhase.disconnected,
-            label: labels.connect.connect,
-            mascotSeed: 11,
+            look: MascotLook(label: labels.connect.connect),
+            slotWidth: MascotLook.defaultWidth,
+            seed: 11,
             animate: false,
             dimmed: true,
           ),

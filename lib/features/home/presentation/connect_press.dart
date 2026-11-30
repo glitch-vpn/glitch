@@ -7,21 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/failure_reporter.dart';
 import '../../../data/data_providers.dart';
-import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'server_selection_panel.dart';
 
-/// The word on the mascot's visor.
-String visorLabel(Translations translations, ConnectionPhase phase) =>
-    switch (phase) {
-      ConnectionPhase.connected => translations.connect.disconnect,
-      ConnectionPhase.error => translations.connect.error,
-      _ => translations.connect.connect,
-    };
-
-/// What a press on the mascot does: disconnects a live tunnel, connects the
+/// What a press on Connect does: disconnects a live tunnel, connects the
 /// selection, asks to choose a server where there is none, and offers the add
 /// flow where there is nothing to choose from.
 Future<void> pressConnect(

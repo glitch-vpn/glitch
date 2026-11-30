@@ -2,13 +2,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/connect_look_provider.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/power_button.dart';
+import 'package:glitch_vpn/core/ui/mascot_look.dart';
+import 'package:glitch_vpn/core/ui/orbit_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/presentation/home_connect.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/recording_connect_look.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -24,43 +29,74 @@ void main() {
         reduceMotion: reduceMotion,
       );
 
-  testWidgets('Connect is the mascot outside Reduce motion', (tester) async {
+  Type lookType(WidgetTester tester) =>
+      tester.widget<ConnectButton>(find.byType(ConnectButton)).look.runtimeType;
+
+  testWidgets('Connect wears the mascot outside Reduce motion', (tester) async {
     await pump(tester, reduceMotion: false);
-    expect(find.byType(ConnectButton), findsOneWidget);
-    expect(find.byType(PowerButton), findsNothing);
+    expect(lookType(tester), MascotLook);
   });
 
-  testWidgets('Connect is the power button under Reduce motion', (
-    tester,
-  ) async {
+  testWidgets('Connect wears the Orbit under Reduce motion', (tester) async {
     await pump(tester, reduceMotion: true);
-    expect(find.byType(PowerButton), findsOneWidget);
-    expect(find.byType(ConnectButton), findsNothing);
+    expect(lookType(tester), OrbitLook);
   });
 
   testWidgets('the toggle switches it without a restart', (tester) async {
     await pump(tester, reduceMotion: false);
     await pump(tester, reduceMotion: true);
-    expect(find.byType(PowerButton), findsOneWidget);
+    expect(lookType(tester), OrbitLook);
 
     await pump(tester, reduceMotion: false);
-    expect(find.byType(ConnectButton), findsOneWidget);
+    expect(lookType(tester), MascotLook);
   });
 
-  testWidgets('the mascot slot sets the power button\'s size', (tester) async {
+  testWidgets("the slot sets the Orbit's size", (tester) async {
+    Future<double> discAt(double slotWidth) async {
+      await pumpScreen(
+        tester,
+        Center(
+          child: HomeConnect(
+            phase: ConnectionPhase.disconnected,
+            animate: false,
+            slotWidth: slotWidth,
+          ),
+        ),
+        reduceMotion: true,
+      );
+      final scale =
+          tester.element(find.byType(ConnectButton)).tokens.metrics.scale;
+      return tester.getSize(find.byType(CustomPaint).first).width / scale;
+    }
+
+    expect(await discAt(217), OrbitSize.large.disc);
+    expect(await discAt(151.9), OrbitSize.medium.disc);
+  });
+
+  testWidgets('Home wears the look the provider names, with nothing else', (
+    tester,
+  ) async {
+    final look = RecordingConnectLook();
+    var taps = 0;
     await pumpScreen(
       tester,
-      HomeConnect(
-        phase: ConnectionPhase.disconnected,
-        animate: false,
-        mascotWidth: 151.9,
-        onPressed: () {},
+      Center(
+        child: HomeConnect(
+          phase: ConnectionPhase.connected,
+          animate: false,
+          seed: 5,
+          onPressed: () => taps++,
+        ),
       ),
-      reduceMotion: true,
+      overrides: [connectLookProvider.overrideWithValue(look)],
     );
-    expect(
-      tester.widget<PowerButton>(find.byType(PowerButton)).size,
-      PowerButtonSize.medium,
-    );
+    final box = find.byKey(RecordingConnectLook.boxKey);
+    expect(box, findsOneWidget);
+    expect(look.last.phase, ConnectionPhase.connected);
+    expect(look.last.seed, 5);
+    expect(tester.getSize(box).width, HomeConnect.defaultSlotWidth);
+
+    await tester.tap(box);
+    expect(taps, 1);
   });
 }

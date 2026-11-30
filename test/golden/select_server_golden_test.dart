@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/format/deadline.dart';
 import 'package:glitch_vpn/core/format/subscription_usage.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/mascot_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
@@ -81,8 +82,9 @@ Widget _home(
                   connected
                       ? ConnectionPhase.connected
                       : ConnectionPhase.disconnected,
-              label: connected ? 'DISCONNECT' : 'CONNECT',
-              mascotSeed: 11,
+              look: MascotLook(label: connected ? 'DISCONNECT' : 'CONNECT'),
+              slotWidth: MascotLook.defaultWidth,
+              seed: 11,
               animate: false,
             ),
             ConnectionStatus(

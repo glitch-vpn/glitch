@@ -5,12 +5,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/power_button.dart';
+import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/orbit_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 
 import '../support/pump_screen.dart';
 
-// K40's power button alone: the four states in the large and the medium disc,
+// K40's Orbit alone: the four states in the large and the medium disc,
 // the pointer's hover on the idle orbit, which lifts its track, and the focus
 // ring on the remote's button. The comet is held where it starts, since a
 // turning layer has no frame of its own to compare.
@@ -26,11 +27,20 @@ const _states = [
   ConnectionPhase.error,
 ];
 
-Widget _row(PowerButtonSize size) => Row(
+/// A slot width that gives each Orbit size.
+const _slotWidths = {OrbitSize.large: 217.0, OrbitSize.medium: 140.0};
+
+Widget _row(OrbitSize size) => Row(
   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
   children: [
     for (final phase in _states)
-      PowerButton(phase: phase, size: size, animate: false, onPressed: () {}),
+      ConnectButton(
+        phase: phase,
+        look: const OrbitLook(),
+        slotWidth: _slotWidths[size]!,
+        animate: false,
+        onPressed: () {},
+      ),
   ],
 );
 
@@ -38,16 +48,16 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('power button states ${variant.key}', (tester) async {
+    testWidgets('Orbit states ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _row(PowerButtonSize.large),
+              _row(OrbitSize.large),
               const SizedBox(height: 16),
-              _row(PowerButtonSize.medium),
+              _row(OrbitSize.medium),
             ],
           ),
         ),
@@ -57,16 +67,18 @@ void main() {
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/power_button_states_${variant.key}.png'),
+        matchesGoldenFile('goldens/orbit_look_states_${variant.key}.png'),
       );
     });
 
-    testWidgets('power button hover ${variant.key}', (tester) async {
+    testWidgets('Orbit hover ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(
           Center(
-            child: PowerButton(
+            child: ConnectButton(
+              look: const OrbitLook(),
+              slotWidth: _slotWidths[OrbitSize.large]!,
               phase: ConnectionPhase.disconnected,
               animate: false,
               onPressed: () {},
@@ -79,22 +91,24 @@ void main() {
         // The track's lift eases, so its ticker must run.
         tickersEnabled: true,
       );
-      await hoverOver(tester, find.byType(PowerButton));
+      await hoverOver(tester, find.byType(ConnectButton));
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/power_button_hover_${variant.key}.png'),
+        matchesGoldenFile('goldens/orbit_look_hover_${variant.key}.png'),
       );
     });
 
-    testWidgets('power button focus ${variant.key}', (tester) async {
+    testWidgets('Orbit focus ${variant.key}', (tester) async {
       final focus = FocusNode();
       addTearDown(focus.dispose);
       await pumpScreen(
         tester,
         framed(
           Center(
-            child: PowerButton(
+            child: ConnectButton(
+              look: const OrbitLook(),
+              slotWidth: _slotWidths[OrbitSize.large]!,
               phase: ConnectionPhase.disconnected,
               animate: false,
               remoteFocus: focus,
@@ -111,7 +125,7 @@ void main() {
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/power_button_focus_${variant.key}.png'),
+        matchesGoldenFile('goldens/orbit_look_focus_${variant.key}.png'),
       );
     });
   }

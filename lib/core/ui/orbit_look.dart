@@ -7,24 +7,21 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/live_session.dart' show ConnectionPhase;
-import '../../i18n/translations.g.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
-import 'connect_button.dart';
-import 'glitch_interaction.dart';
+import 'connect_look.dart';
 import 'glyph_slot.dart';
-import 'keyboard_focus.dart';
 
-/// K40's two sizes of the power button. Large stands where the mascot is the
-/// phone's D 217 (phone, desktop simple, tablet), medium where it is smaller
-/// (desktop advanced, television); [fromMascotWidth] picks the one a mascot
-/// slot of that width gives way to.
-enum PowerButtonSize {
+/// K40's two sizes of the Orbit. Large stands where the mascot is the phone's D
+/// 217 (phone, desktop simple, tablet), medium where it is smaller (desktop
+/// advanced, television); [fromSlotWidth] picks the one a slot of that width
+/// gives.
+enum OrbitSize {
   large(disc: 160, glyph: 72, band: 8, track: 2, gap: 8, padding: 8),
   medium(disc: 112, glyph: 48, band: 6, track: 2, gap: 6, padding: 16);
 
-  const PowerButtonSize({
+  const OrbitSize({
     required this.disc,
     required this.glyph,
     required this.band,
@@ -33,8 +30,8 @@ enum PowerButtonSize {
     required this.padding,
   });
 
-  /// The mascot width from which the large button stands: K40 gives the large
-  /// size to a mascot of 200 or more (K40-reduce-motion.jsx:128, HomeConnect).
+  /// The slot width from which the large Orbit stands: K40 gives the large
+  /// size to a slot of 200 or more (K40-reduce-motion.jsx:128, HomeConnect).
   static const largeFrom = 200.0;
 
   /// The orbit's outer diameter.
@@ -55,28 +52,25 @@ enum PowerButtonSize {
   /// The room over and under the disc, enough for the focus ring.
   final double padding;
 
-  static PowerButtonSize fromMascotWidth(double mascotWidth) =>
-      mascotWidth >= largeFrom ? large : medium;
+  static OrbitSize fromSlotWidth(double slotWidth) =>
+      slotWidth >= largeFrom ? large : medium;
+
+  /// The size whose disc [art] is, at the stage's [scale].
+  static OrbitSize fromArt(Size art, double scale) =>
+      art.width / scale > (large.disc + medium.disc) / 2 ? large : medium;
 }
 
-/// Connect on Home in Reduce motion: the mascot's place taken by an orbit round
-/// the bare power sign (K40). The orbit's shape says the state: an empty dim
-/// track when idle, a comet turning on it while connecting, a closed ring in
-/// the four brand colours when connected, a broken danger ring on an error.
+/// Connect on Home in Reduce motion: an orbit round the bare power sign in the
+/// mascot's place (K40). The orbit's shape says the state: an empty dim track
+/// when idle, a comet turning on it while connecting, a closed ring in the
+/// four brand colours when connected, a broken danger ring on an error.
 ///
 /// Nothing moves at rest and nothing moves under focus; the comet is the only
 /// motion, and it turns as a layer whose picture never repaints. The pointer's
-/// hover and press ease the track and the ring.
-class PowerButton extends StatefulWidget {
-  const PowerButton({
-    required this.phase,
-    this.onPressed,
-    this.size = PowerButtonSize.large,
-    this.dimmed = false,
-    this.animate = true,
-    this.remoteFocus,
-    super.key,
-  });
+/// hover and press ease the track and the ring. The focus mark is F1's round
+/// ring, which `ConnectButton` draws.
+class OrbitLook extends ConnectLook {
+  const OrbitLook();
 
   static const cometTurn = Duration(milliseconds: 1600);
 
@@ -122,39 +116,48 @@ class PowerButton extends StatefulWidget {
   static const hoverTrackGrowth = 1.0;
   static const hoverBandGrowth = 2.0;
 
-  final ConnectionPhase phase;
-  final VoidCallback? onPressed;
-  final PowerButtonSize size;
-  final bool dimmed;
-
-  /// False holds the comet where it starts, for a picture of the state.
-  final bool animate;
-
-  /// A remote's focus (K32): the node the D-pad holds, with the ring drawn
-  /// whenever it has focus, key or not.
-  final FocusNode? remoteFocus;
+  @override
+  ConnectLookLayout layout({required double slotWidth, required double scale}) {
+    final size = OrbitSize.fromSlotWidth(slotWidth);
+    final disc = size.disc * scale;
+    return ConnectLookLayout(
+      art: Size.square(disc),
+      verticalPadding: size.padding * scale,
+      focusRingRadius: disc / 2,
+    );
+  }
 
   @override
-  State<PowerButton> createState() => _PowerButtonState();
+  ShapeBorder? get hitShape => const CircleBorder();
+
+  @override
+  Widget build(BuildContext context, ConnectLookState state) =>
+      _OrbitArt(state: state);
 }
 
-class _PowerButtonState extends State<PowerButton>
-    with SingleTickerProviderStateMixin {
-  bool _hovered = false;
-  bool _pressed = false;
+class _OrbitArt extends StatefulWidget {
+  const _OrbitArt({required this.state});
 
+  final ConnectLookState state;
+
+  @override
+  State<_OrbitArt> createState() => _OrbitArtState();
+}
+
+class _OrbitArtState extends State<_OrbitArt>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _turn;
 
   @override
   void initState() {
     super.initState();
-    _turn = AnimationController(vsync: this, duration: PowerButton.cometTurn)
-      ..value = PowerButton.cometStart;
+    _turn = AnimationController(vsync: this, duration: OrbitLook.cometTurn)
+      ..value = OrbitLook.cometStart;
     _syncTurn();
   }
 
   @override
-  void didUpdateWidget(PowerButton oldWidget) {
+  void didUpdateWidget(_OrbitArt oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncTurn();
   }
@@ -166,37 +169,38 @@ class _PowerButtonState extends State<PowerButton>
   }
 
   void _syncTurn() {
-    final turning = widget.phase.busy && widget.animate;
+    final turning = widget.state.phase.busy && widget.state.animate;
     if (turning == _turn.isAnimating) return;
     if (turning) {
       _turn.repeat();
     } else {
       _turn.stop();
-      _turn.value = PowerButton.cometStart;
+      _turn.value = OrbitLook.cometStart;
     }
   }
 
-  _PowerLook _look(GlitchTokens tokens) {
+  _OrbitPalette _palette(GlitchTokens tokens) {
     final colors = tokens.colors;
-    return switch (widget.phase) {
-      ConnectionPhase.connected => _PowerLook(
+    return switch (widget.state.phase) {
+      ConnectionPhase.connected => _OrbitPalette(
         ring: _OrbitRing.closed,
         glow: colors.accentBgGreen,
         glyph: colors.accentGreenFg,
       ),
-      ConnectionPhase.error => _PowerLook(
+      ConnectionPhase.error => _OrbitPalette(
         ring: _OrbitRing.broken,
         brand: colors.danger,
         glow: colors.accentBgPink,
         glyph: colors.dangerFg,
       ),
-      ConnectionPhase.connecting || ConnectionPhase.disconnecting => _PowerLook(
+      ConnectionPhase.connecting ||
+      ConnectionPhase.disconnecting => _OrbitPalette(
         ring: _OrbitRing.comet,
         brand: GlitchColors.brandGold,
         glow: colors.accentBgYellow,
         glyph: colors.warningMark,
       ),
-      ConnectionPhase.disconnected => _PowerLook(
+      ConnectionPhase.disconnected => _OrbitPalette(
         ring: _OrbitRing.empty,
         glow: colors.accentBgBlue,
         glyph: colors.accentBlueFg,
@@ -204,106 +208,39 @@ class _PowerButtonState extends State<PowerButton>
     };
   }
 
-  String _semanticLabel(Translations translations) => switch (widget.phase) {
-    ConnectionPhase.connected => translations.accessibility.disconnect,
-    ConnectionPhase.error => translations.accessibility.retry,
-    ConnectionPhase.connecting ||
-    ConnectionPhase.disconnecting => translations.accessibility.connecting,
-    ConnectionPhase.disconnected => translations.accessibility.connect,
-  };
-
-  Widget _orbit(_PowerLook look, {required bool focused}) => _Orbit(
-    look: look,
-    size: widget.size,
-    // Hover and press are one look: K40 says a press is drawn the same as a
-    // hover (K40-reduce-motion.rules.md:69).
-    lifted: (_hovered || _pressed) && !widget.phase.busy,
-    turn: _turn,
-    focused: focused,
-  );
-
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final size = widget.size;
-    final look = _look(tokens);
-    final remote = widget.remoteFocus;
-
-    return Opacity(
-      opacity: widget.dimmed ? ConnectButton.dimmedOpacity : 1,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Semantics(
-            button: true,
-            label: _semanticLabel(context.t),
-            child: GlitchKeyboardFocus(
-              includeSemantics: false,
-              builder:
-                  (context, keyboardFocused) => InkWell(
-                    focusNode: remote,
-                    customBorder: const CircleBorder(),
-                    onTap: ConnectButton.tapWhile(
-                      busy: widget.phase.busy,
-                      hasRemote: remote != null,
-                      onPressed: widget.onPressed,
-                    ),
-                    mouseCursor: glitchClickCursor,
-                    overlayColor: const WidgetStatePropertyAll(
-                      Colors.transparent,
-                    ),
-                    onHighlightChanged:
-                        (value) => setState(() => _pressed = value),
-                    onHover: (value) => setState(() => _hovered = value),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: size.padding * tokens.metrics.scale,
-                      ),
-                      child:
-                          remote == null
-                              ? _orbit(look, focused: keyboardFocused)
-                              : ListenableBuilder(
-                                listenable: remote,
-                                builder:
-                                    (context, _) => _orbit(
-                                      look,
-                                      focused: remote.hasPrimaryFocus,
-                                    ),
-                              ),
-                    ),
-                  ),
-            ),
-          ),
-        ),
-      ),
+    final state = widget.state;
+    return _Orbit(
+      palette: _palette(context.tokens),
+      size: OrbitSize.fromArt(state.layout.art, context.tokens.metrics.scale),
+      // Hover and press are one look: K40 says a press is drawn the same as a
+      // hover (K40-reduce-motion.rules.md:69).
+      lifted: state.hovered || state.pressed,
+      turn: _turn,
     );
   }
 }
 
 /// The disc: the orbit, the comet over it while connecting, the glowing centre
-/// and the sign, with F1's ring round it while [focused]. [lifted] is a
-/// pointer's hover or press, which eases the track and the ring wider. The
+/// and the sign. [lifted] is a pointer's hover or press, which eases the track and the ring wider. The
 /// connection's own change of state is instant: K40 draws no transition between
 /// states (K40-reduce-motion.rules.md:96).
 class _Orbit extends StatelessWidget {
   const _Orbit({
-    required this.look,
+    required this.palette,
     required this.size,
     required this.lifted,
     required this.turn,
-    required this.focused,
   });
 
   /// The glow's stops: solid to 40 %, then out to the backdrop.
   static const glowStops = [0.0, 0.4, 1.0];
 
-  final _PowerLook look;
-  final PowerButtonSize size;
+  final _OrbitPalette palette;
+  final OrbitSize size;
   final bool lifted;
   final Animation<double> turn;
-  final bool focused;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -316,86 +253,73 @@ class _Orbit extends StatelessWidget {
   Widget _disc(BuildContext context, double lift) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final disc = size.disc * scale;
     final baseBand = size.band * scale;
 
-    return GlitchFocusRing.around(
-      visible: focused,
-      radius: disc / 2,
-      child: SizedBox.square(
-        dimension: disc,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            CustomPaint(
-              painter: _OrbitPainter(
-                ring: look.ring,
-                brand: look.brand,
-                baseBand: baseBand,
-                band: baseBand + lift * PowerButton.hoverBandGrowth * scale,
-                track:
-                    (size.track + lift * PowerButton.hoverTrackGrowth) * scale,
-                trackColor:
-                    Color.lerp(
-                      tokens.colors.border,
-                      tokens.colors.divider,
-                      lift,
-                    )!,
-              ),
-            ),
-            if (look.ring == _OrbitRing.comet)
-              // The outer boundary keeps the turn's own frame from repainting
-              // anything but its transform; the inner one holds the comet's
-              // picture, drawn once.
-              RepaintBoundary(
-                child: RotationTransition(
-                  turns: turn,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _CometPainter(
-                        brand: look.brand!,
-                        backdrop: tokens.colors.bg,
-                        band: baseBand,
-                        scale: scale,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.all(baseBand + size.gap * scale),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    // CSS's circle reaches the box's corner, so the disc's
-                    // edge stands at 71 % of the gradient and never quite
-                    // fades to the backdrop.
-                    radius: math.sqrt1_2,
-                    colors: [look.glow, look.glow, tokens.colors.bg],
-                    stops: glowStops,
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: GlyphSlot(
-                icon: tokens.icons.power,
-                size: size.glyph,
-                color: look.glyph,
-              ),
-            ),
-          ],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        CustomPaint(
+          painter: _OrbitPainter(
+            ring: palette.ring,
+            brand: palette.brand,
+            baseBand: baseBand,
+            band: baseBand + lift * OrbitLook.hoverBandGrowth * scale,
+            track: (size.track + lift * OrbitLook.hoverTrackGrowth) * scale,
+            trackColor:
+                Color.lerp(tokens.colors.border, tokens.colors.divider, lift)!,
+          ),
         ),
-      ),
+        if (palette.ring == _OrbitRing.comet)
+          // The outer boundary keeps the turn's own frame from repainting
+          // anything but its transform; the inner one holds the comet's
+          // picture, drawn once.
+          RepaintBoundary(
+            child: RotationTransition(
+              turns: turn,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _CometPainter(
+                    brand: palette.brand!,
+                    backdrop: tokens.colors.bg,
+                    band: baseBand,
+                    scale: scale,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.all(baseBand + size.gap * scale),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                // CSS's circle reaches the box's corner, so the disc's
+                // edge stands at 71 % of the gradient and never quite
+                // fades to the backdrop.
+                radius: math.sqrt1_2,
+                colors: [palette.glow, palette.glow, tokens.colors.bg],
+                stops: glowStops,
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: GlyphSlot(
+            icon: tokens.icons.power,
+            size: size.glyph,
+            color: palette.glyph,
+          ),
+        ),
+      ],
     );
   }
 }
 
 enum _OrbitRing { empty, comet, closed, broken }
 
-class _PowerLook {
-  const _PowerLook({
+class _OrbitPalette {
+  const _OrbitPalette({
     required this.ring,
     required this.glow,
     required this.glyph,
@@ -462,17 +386,17 @@ class _OrbitPainter extends CustomPainter {
           outer - band / 2,
           bandPaint
             ..shader = SweepGradient(
-              colors: PowerButton.spectrum,
-              stops: PowerButton.spectrumStops,
+              colors: OrbitLook.spectrum,
+              stops: OrbitLook.spectrumStops,
               transform: GradientRotation(_fromTwelve),
             ).createShader(bandRect),
         );
       case _OrbitRing.broken:
-        final start = PowerButton.breakAt - PowerButton.breakWidth / 2;
+        final start = OrbitLook.breakAt - OrbitLook.breakWidth / 2;
         canvas.drawArc(
           bandRect,
-          _fromTwelve + _radians(start + PowerButton.breakWidth),
-          _radians(360 - PowerButton.breakWidth),
+          _fromTwelve + _radians(start + OrbitLook.breakWidth),
+          _radians(360 - OrbitLook.breakWidth),
           false,
           bandPaint..color = brand!,
         );
@@ -511,8 +435,8 @@ class _CometPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2 - band / 2;
-    final start = _radians(PowerButton.cometFrom - 90);
-    final sweep = _radians(PowerButton.cometSweep);
+    final start = _radians(OrbitLook.cometFrom - 90);
+    final sweep = _radians(OrbitLook.cometSweep);
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -527,19 +451,19 @@ class _CometPainter extends CustomPainter {
           endAngle: start + sweep,
           colors: [
             brand.withValues(alpha: 0),
-            brand.withValues(alpha: PowerButton.cometTailAlpha),
+            brand.withValues(alpha: OrbitLook.cometTailAlpha),
             brand,
           ],
-          stops: const [0, PowerButton.cometTailStop, 1],
+          stops: const [0, OrbitLook.cometTailStop, 1],
         ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
 
     final head = start + sweep;
     final dot = center + Offset(math.cos(head), math.sin(head)) * radius;
-    final dotRadius = (band + PowerButton.cometDotExtra * scale) / 2;
+    final dotRadius = (band + OrbitLook.cometDotExtra * scale) / 2;
     canvas.drawCircle(
       dot,
-      dotRadius + PowerButton.cometDotOutline * scale,
+      dotRadius + OrbitLook.cometDotOutline * scale,
       Paint()..color = backdrop,
     );
     canvas.drawCircle(dot, dotRadius, Paint()..color = brand);

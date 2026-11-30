@@ -5,56 +5,48 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/reduce_motion.dart';
+import '../../../app/connect_look_provider.dart';
 import '../../../core/ui/connect_button.dart';
-import '../../../core/ui/power_button.dart';
 import '../../../data/live_session.dart';
-import '../../../i18n/translations.g.dart';
-import 'connect_press.dart';
 
-/// Connect on Home on every shell (K40).
+/// Connect on Home on every shell (K40): the one control, wearing the look
+/// `connectLookProvider` names.
 class HomeConnect extends ConsumerWidget {
   const HomeConnect({
     required this.phase,
     this.onPressed,
     this.dimmed = false,
     this.animate = true,
-    this.mascotSeed,
-    this.mascotWidth = ConnectButton.defaultMascotWidth,
+    this.seed,
+    this.slotWidth = defaultSlotWidth,
     this.remoteFocus,
     super.key,
   });
+
+  /// F4's D on the simple and mobile shells; `MascotLook.defaultWidth` is the
+  /// same number, for its padding step and its label.
+  static const defaultSlotWidth = 217.0;
 
   final ConnectionPhase phase;
   final VoidCallback? onPressed;
   final bool dimmed;
 
   final bool animate;
-  final int? mascotSeed;
-  final double mascotWidth;
+  final int? seed;
+
+  /// F4's D, the width of the slot Connect stands in.
+  final double slotWidth;
   final FocusNode? remoteFocus;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(reduceMotionProvider)) {
-      return PowerButton(
-        phase: phase,
-        size: PowerButtonSize.fromMascotWidth(mascotWidth),
-        dimmed: dimmed,
-        animate: animate,
-        remoteFocus: remoteFocus,
-        onPressed: onPressed,
-      );
-    }
-    return ConnectButton(
-      phase: phase,
-      label: visorLabel(context.t, phase),
-      dimmed: dimmed,
-      animate: animate,
-      mascotSeed: mascotSeed,
-      mascotWidth: mascotWidth,
-      remoteFocus: remoteFocus,
-      onPressed: onPressed,
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => ConnectButton(
+    phase: phase,
+    look: ref.watch(connectLookProvider),
+    dimmed: dimmed,
+    animate: animate,
+    seed: seed,
+    slotWidth: slotWidth,
+    remoteFocus: remoteFocus,
+    onPressed: onPressed,
+  );
 }

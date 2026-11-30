@@ -4,299 +4,235 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/baked_svg.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/connect_look.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/recording_connect_look.dart';
 
+// The control's behaviour, through a look that draws one box: whatever a look
+// draws, these hold.
 void main() {
   setUpAll(loadAppFonts);
 
+  final words = AppLocale.en.translations.accessibility;
+  final box = find.byKey(RecordingConnectLook.boxKey);
+
   Future<void> pump(
-    WidgetTester tester, {
+    WidgetTester tester,
+    RecordingConnectLook look, {
     ConnectionPhase phase = ConnectionPhase.disconnected,
+    VoidCallback? onPressed,
+    FocusNode? remoteFocus,
+    bool dimmed = false,
   }) => pumpScreen(
     tester,
     Center(
       child: ConnectButton(
         phase: phase,
-        label: 'Connect',
+        look: look,
+        slotWidth: 200,
         animate: false,
-        onPressed: () {},
+        seed: 3,
+        dimmed: dimmed,
+        remoteFocus: remoteFocus,
+        onPressed: onPressed,
       ),
     ),
   );
 
-  double visor(WidgetTester tester) =>
-      tester
-          .widget<AnimatedOpacity>(
-            find.descendant(
-              of: find.byType(ConnectButton),
-              matching: find.byType(AnimatedOpacity),
-            ),
-          )
-          .opacity;
-
-  testWidgets('the visor lights on press and clears on release', (
+  testWidgets('the look is given the phase, the layout, the motion and seed', (
     tester,
   ) async {
-    await pump(tester);
-    expect(visor(tester), 0.0);
-
-    final press = await tester.startGesture(
-      tester.getCenter(find.byType(ConnectButton)),
-    );
-    await tester.pumpAndSettle();
-    expect(visor(tester), ConnectButton.pressedOverlay);
-
-    await press.up();
-    await tester.pumpAndSettle();
-    expect(visor(tester), 0.0);
-  });
-
-  testWidgets('a press dragged off the button clears it', (tester) async {
-    await pump(tester);
-
-    final center = tester.getCenter(find.byType(ConnectButton));
-    final press = await tester.startGesture(center);
-    await tester.pumpAndSettle();
-    expect(visor(tester), ConnectButton.pressedOverlay);
-
-    await press.moveTo(center + const Offset(0, 400));
-    await tester.pumpAndSettle();
-    expect(visor(tester), 0.0);
-
-    await press.up();
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('the dog takes the width of its slot, with F4 padding', (
-    tester,
-  ) async {
-    Future<Size> sizeAt(double? width) async {
-      await pumpScreen(
-        tester,
-        Center(
-          child: ConnectButton(
-            phase: ConnectionPhase.disconnected,
-            label: 'Connect',
-            animate: false,
-            mascotWidth: width ?? ConnectButton.defaultMascotWidth,
-            onPressed: () {},
-          ),
-        ),
-      );
-      return tester.getSize(find.byType(ConnectButton));
+    final look = RecordingConnectLook();
+    for (final phase in ConnectionPhase.values) {
+      await pump(tester, look, phase: phase);
+      expect(look.last.phase, phase);
     }
-
-    final regular = await sizeAt(null);
-    expect(regular.width, ConnectButton.defaultMascotWidth);
-    expect(
-      regular.height,
-      closeTo(
-        ConnectButton.defaultMascotWidth / ConnectButton.mascotAspect +
-            2 * ConnectButton.verticalPadding,
-        0.01,
-      ),
-    );
-
-    const compactWidth = 151.9;
-    final compact = await sizeAt(compactWidth);
-    expect(compact.width, compactWidth);
-    expect(
-      compact.height,
-      closeTo(
-        compactWidth / ConnectButton.mascotAspect +
-            2 * ConnectButton.compactVerticalPadding,
-        0.01,
-      ),
-    );
+    expect(look.last.layout.art, const Size(200, 100));
+    expect(tester.getSize(box), const Size(200, 100));
+    expect(look.last.animate, isFalse);
+    expect(look.last.seed, 3);
   });
 
-  group('the connected dog is drawn by the theme (F4)', () {
-    Future<GlitchTokens> pumpConnected(
-      WidgetTester tester,
-      ThemeVariant variant,
-    ) async {
-      await pumpScreen(
+  testWidgets('each phase is named for a screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    final expected = {
+      ConnectionPhase.disconnected: words.connect,
+      ConnectionPhase.connecting: words.connecting,
+      ConnectionPhase.disconnecting: words.connecting,
+      ConnectionPhase.connected: words.disconnect,
+      ConnectionPhase.error: words.retry,
+    };
+
+    for (final entry in expected.entries) {
+      await pump(
         tester,
-        Center(
-          child: ConnectButton(
-            phase: ConnectionPhase.connected,
-            label: 'Disconnect',
-            animate: false,
-            mascotSeed: 11,
-            onPressed: () {},
-          ),
-        ),
-        variant: variant,
+        RecordingConnectLook(),
+        phase: entry.key,
+        onPressed: () {},
       );
-      return tester.element(find.byType(ConnectButton)).tokens;
+      expect(find.bySemanticsLabel(entry.value), findsOneWidget);
     }
+    handle.dispose();
+  });
 
-    Finder dogs() => find.descendant(
-      of: find.byKey(const ValueKey('mascot-live')),
-      matching: find.byType(BakedSvg),
-    );
+  testWidgets('a tap calls back, and does nothing while busy', (tester) async {
+    var taps = 0;
+    final look = RecordingConnectLook();
+    await pump(tester, look, onPressed: () => taps++);
+    await tester.tap(box);
+    expect(taps, 1);
 
-    GlitchAnimator live(WidgetTester tester) =>
-        tester.widget<GlitchAnimator>(find.byType(GlitchAnimator));
-
-    testWidgets('dark: the live layer alone, in fg', (tester) async {
-      final tokens = await pumpConnected(tester, ThemeVariant.dark);
-
-      expect(live(tester).baseColor, tokens.colors.fg);
-      expect(dogs(), findsNothing);
-    });
-
-    for (final variant in [
-      ThemeVariant.lightNeutral,
-      ThemeVariant.lightRose,
-      ThemeVariant.lightCyan,
+    for (final phase in [
+      ConnectionPhase.connecting,
+      ConnectionPhase.disconnecting,
     ]) {
-      testWidgets('${variant.name}: a green dog under it, with no outline', (
-        tester,
-      ) async {
-        final tokens = await pumpConnected(tester, variant);
-
-        expect(live(tester).baseColor, tokens.colors.accentBgGreen);
-        final layers = tester.widgetList<BakedSvg>(dogs());
-        expect(layers.map((svg) => svg.color), [tokens.colors.accentBgGreen]);
-      });
+      await pump(tester, look, phase: phase, onPressed: () => taps++);
+      await tester.tap(box);
     }
+    expect(taps, 1);
   });
 
-  testWidgets('a busy button takes neither hover nor press', (tester) async {
-    await pump(tester, phase: ConnectionPhase.connecting);
-
-    await hoverOver(tester, find.byType(ConnectButton));
-    expect(visor(tester), 0.0);
-
-    final press = await tester.startGesture(
-      tester.getCenter(find.byType(ConnectButton)),
+  testWidgets('a dimmed control is drawn at the dimmed opacity', (
+    tester,
+  ) async {
+    await pump(tester, RecordingConnectLook(), dimmed: true);
+    expect(
+      tester.widget<Opacity>(find.byType(Opacity).first).opacity,
+      ConnectButton.dimmedOpacity,
     );
-    await tester.pumpAndSettle();
-    expect(visor(tester), 0.0);
-
-    await press.up();
-    await tester.pumpAndSettle();
   });
 
-  group('F4 hover: the frame cycles and the label glitches once', () {
-    Future<FocusNode> pumpWithRemote(
-      WidgetTester tester, {
-      ShellMode mode = ShellMode.television,
-      ConnectionPhase phase = ConnectionPhase.disconnected,
-    }) async {
-      final node = FocusNode();
-      addTearDown(node.dispose);
-      await pumpScreen(
-        tester,
-        Center(
-          child: ConnectButton(
-            phase: phase,
-            label: 'Connect',
-            animate: false,
-            remoteFocus: node,
-            onPressed: () {},
-          ),
-        ),
-        mode: mode,
-        // The frame cycle repeats and never settles, and the test drives it.
-        settle: false,
-        tickersEnabled: true,
-      );
-      return node;
-    }
-
-    int frameLayers(WidgetTester tester) =>
-        tester
-            .widgetList<BakedSvg>(find.byType(BakedSvg))
-            .where((svg) => svg.assetPath == ConnectButton.headsetOutlineAsset)
-            .length;
-
-    testWidgets('the frame cycles while the focus stands, and rests after', (
-      tester,
-    ) async {
-      final node = await pumpWithRemote(tester);
-      expect(frameLayers(tester), 1);
-
-      node.requestFocus();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(frameLayers(tester), greaterThan(1));
-
-      node.unfocus();
-      await tester.pump();
-      expect(frameLayers(tester), 1);
-    });
-
-    testWidgets('the label glitches once as the focus arrives', (tester) async {
-      final node = await pumpWithRemote(tester);
-      List<Shadow>? shadows() =>
-          tester.widget<Text>(find.text('Connect')).style?.shadows;
-
-      expect(shadows(), isNull);
-      node.requestFocus();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(shadows(), isNotEmpty);
-
-      await tester.pump(ConnectButton.labelGlitch);
-      await tester.pump();
-      expect(shadows(), isNull);
-    });
-
-    testWidgets('a pointer plays it on a desktop, and stops on leaving', (
-      tester,
-    ) async {
-      await pumpWithRemote(tester, mode: ShellMode.desktopAdvanced);
-      expect(frameLayers(tester), 1);
-
-      // Not hoverOver: it settles, and the cycle never does.
+  group('the look is told of', () {
+    Future<TestGesture> hoverAt(WidgetTester tester, Offset at) async {
       final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await pointer.addPointer(location: Offset.zero);
       addTearDown(pointer.removePointer);
-      await pointer.moveTo(tester.getCenter(find.byType(ConnectButton)));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(frameLayers(tester), greaterThan(1));
-
-      await pointer.moveTo(const Offset(1, 1));
+      await pointer.moveTo(at);
       await tester.pump();
-      expect(frameLayers(tester), 1);
+      return pointer;
+    }
+
+    testWidgets('hover and press', (tester) async {
+      final look = RecordingConnectLook();
+      await pump(tester, look, onPressed: () {});
+      final center = tester.getCenter(box);
+
+      final pointer = await hoverAt(tester, center);
+      expect(look.last.hovered, isTrue);
+      expect(look.last.pressed, isFalse);
+
+      await pointer.down(center);
+      await tester.pump();
+      expect(look.last.pressed, isTrue);
+
+      await pointer.up();
+      await pointer.moveTo(Offset.zero);
+      await tester.pump();
+      expect(look.last.hovered, isFalse);
+      expect(look.last.pressed, isFalse);
     });
 
-    testWidgets(
-      'the focus of a remote on a tablet keeps the ring and nothing more',
-      (tester) async {
-        final node = await pumpWithRemote(
-          tester,
-          mode: ShellMode.desktopAdvanced,
-        );
-        node.requestFocus();
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-
-        expect(frameLayers(tester), 1);
-      },
-    );
-
-    testWidgets('it never plays while connecting', (tester) async {
-      final node = await pumpWithRemote(
+    testWidgets('neither hover nor press while busy', (tester) async {
+      // A remote's node keeps the control enabled while busy, so the pointer
+      // is still seen by it.
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      final look = RecordingConnectLook();
+      await pump(
         tester,
+        look,
         phase: ConnectionPhase.connecting,
+        remoteFocus: focus,
+        onPressed: () {},
       );
-      node.requestFocus();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      final center = tester.getCenter(box);
 
-      expect(frameLayers(tester), 1);
+      final pointer = await hoverAt(tester, center);
+      await pointer.down(center);
+      await tester.pump();
+      expect(look.last.hovered, isFalse);
+      expect(look.last.pressed, isFalse);
+      await pointer.up();
     });
+
+    testWidgets('a keyboard\'s focus', (tester) async {
+      final look = RecordingConnectLook();
+      await pump(tester, look, onPressed: () {});
+      expect(look.last.focus, ConnectFocus.none);
+      expect(look.last.hasRemote, isFalse);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(look.last.focus, ConnectFocus.keyboard);
+    });
+
+    testWidgets('a remote\'s focus', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      final look = RecordingConnectLook();
+      await pump(tester, look, remoteFocus: focus, onPressed: () {});
+      expect(look.last.hasRemote, isTrue);
+      expect(look.last.focus, ConnectFocus.none);
+
+      // The node's change reaches the look on the frame after it.
+      focus.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      expect(look.last.focus, ConnectFocus.remote);
+
+      focus.unfocus();
+      await tester.pump();
+      await tester.pump();
+      expect(look.last.focus, ConnectFocus.none);
+    });
+  });
+
+  testWidgets('a remote keeps its focus while connecting and OK does nothing', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var presses = 0;
+    await pump(
+      tester,
+      RecordingConnectLook(),
+      phase: ConnectionPhase.connecting,
+      remoteFocus: focus,
+      onPressed: () => presses++,
+    );
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+
+    await tester.tap(box);
+    await tester.pump();
+    expect(presses, 0);
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('F1\'s ring stands round a look that has no mark of its own', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await pump(
+      tester,
+      RecordingConnectLook(focusRingRadius: 50),
+      remoteFocus: focus,
+      onPressed: () {},
+    );
+    expect(find.byType(GlitchFocusRing), findsNothing);
+
+    focus.requestFocus();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(GlitchFocusRing), findsOneWidget);
   });
 }

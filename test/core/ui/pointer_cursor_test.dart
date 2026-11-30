@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/mascot_look.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_tap_target.dart';
 import 'package:glitch_vpn/data/live_session.dart';
@@ -107,7 +108,8 @@ void main() {
       Center(
         child: ConnectButton(
           phase: ConnectionPhase.disconnected,
-          label: 'Connect',
+          look: const MascotLook(label: 'Connect'),
+          slotWidth: MascotLook.defaultWidth,
           animate: false,
           onPressed: () {},
         ),

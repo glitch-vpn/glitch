@@ -40,7 +40,6 @@ MarionetteConfiguration glitchMarionetteConfiguration(
         GlitchField(:final placeholder) => placeholder,
         GlitchButton(:final label, :final semanticLabel) =>
           label ?? semanticLabel,
-        ConnectButton(:final label) => label,
         SelectServerButton(:final title) => title,
         GlitchToggle(:final value) ||
         GlitchCheckbox(:final value) => value ? 'on' : 'off',

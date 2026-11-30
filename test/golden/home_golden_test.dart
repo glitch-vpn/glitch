@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/mascot_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -27,9 +28,14 @@ void main() {
           Center(
             child: ConnectButton(
               phase: phase,
-              label:
-                  phase == ConnectionPhase.connected ? 'DISCONNECT' : 'CONNECT',
-              mascotSeed: 11,
+              look: MascotLook(
+                label:
+                    phase == ConnectionPhase.connected
+                        ? 'DISCONNECT'
+                        : 'CONNECT',
+              ),
+              slotWidth: MascotLook.defaultWidth,
+              seed: 11,
               animate: false,
             ),
           ),
@@ -67,9 +73,10 @@ void main() {
                 children: [
                   const ConnectButton(
                     phase: ConnectionPhase.disconnected,
-                    label: 'CONNECT',
+                    look: MascotLook(label: 'CONNECT'),
+                    slotWidth: MascotLook.defaultWidth,
                     dimmed: true,
-                    mascotSeed: 11,
+                    seed: 11,
                     animate: false,
                   ),
                   ConnectionStatus(

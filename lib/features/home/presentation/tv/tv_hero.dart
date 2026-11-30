@@ -24,7 +24,7 @@ import '../home_connect.dart';
 
 /// K33's hero under the lead's head: Connect, and under it what it will connect
 /// or has connected. Connect is the mascot at D 140 with its focus in the
-/// visor's shape, or under Reduce motion the medium power button with F1's
+/// visor's shape, or under Reduce motion the medium Orbit with F1's
 /// ring; only it is pressable.
 class TvHero extends ConsumerWidget {
   const TvHero({
@@ -35,7 +35,7 @@ class TvHero extends ConsumerWidget {
     required this.onKeyEvent,
     this.dimmed = false,
     this.animate = true,
-    this.mascotSeed,
+    this.connectSeed,
     super.key,
   });
 
@@ -57,7 +57,7 @@ class TvHero extends ConsumerWidget {
 
   /// False holds the mascot and the comet still.
   final bool animate;
-  final int? mascotSeed;
+  final int? connectSeed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,9 +77,9 @@ class TvHero extends ConsumerWidget {
           child: HomeConnect(
             phase: phase,
             dimmed: dimmed,
-            mascotWidth: TvLayout.mascotWidth,
+            slotWidth: TvLayout.connectSlotWidth,
             animate: animate,
-            mascotSeed: mascotSeed,
+            seed: connectSeed,
             remoteFocus: dimmed || collecting ? null : mascotFocus,
             onPressed:
                 dimmed || collecting
