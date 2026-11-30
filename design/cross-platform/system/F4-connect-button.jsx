@@ -160,4 +160,6 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus
 
 Object.assign(window, {
   ConnectBtn,
+  maskOf,
+  VisorFocusRing,
 });

@@ -47,12 +47,14 @@
         "K4",
         "K5",
         "K9",
-        "K40"
+        "K40",
+        "K41"
       ],
       "files": [
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
         "system/F2-config-editor.jsx",
+        "system/F4-connect-button.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
         "system/shell-layout.jsx",
@@ -65,6 +67,8 @@
         "system/servers-shared.jsx",
         "cards/K9-mascot-status.jsx",
         "cards/K40-light-look.jsx",
+        "cards/K41-power-looks.jsx",
+        "cards/K41-power-concepts.jsx",
         "system/settings-shared.jsx",
         "cards/K13-settings-page.jsx",
         "cards/K14-interface-appearance.jsx",
@@ -618,7 +622,8 @@
         "K37",
         "K38",
         "K39",
-        "K40"
+        "K40",
+        "K41"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -646,6 +651,8 @@
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
         "cards/K40-light-look.jsx",
+        "cards/K41-power-looks.jsx",
+        "cards/K41-power-concepts.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",

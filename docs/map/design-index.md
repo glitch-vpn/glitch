@@ -79,6 +79,7 @@ and run `apply.py`, never the card's file.
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
 - **K40** `design/cross-platform/cards/K40-light-look.jsx:135` — Лёгкий вид — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-light-look.rules.md`; proposal B-0579
+- **K41** `design/cross-platform/cards/K41-power-concepts.jsx:98` — Кнопка питания — варианты: шесть образов Connect для лёгкого вида, состояния, TV, desktop, движение и цена кадра; proposal B-0579
 
 ## Frames
 
@@ -517,13 +518,13 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 458 more (40 cards, 430 frames)
-- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 456 more (38 cards, 430 frames)
-- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 28 more (40 cards, 0 frames)
-- `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 5 more (17 cards, 0 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 459 more (41 cards, 430 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 457 more (39 cards, 430 frames)
+- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 29 more (41 cards, 0 frames)
+- `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 6 more (18 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 21 more (33 cards, 0 frames)
-- `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 28 more (40 cards, 0 frames)
-- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 28 more (40 cards, 0 frames)
+- `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 29 more (41 cards, 0 frames)
+- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 29 more (41 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -623,7 +624,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
 - `connectionModes` :15 — used by K4, K15, K35, K37, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7 and 79 more (4 cards, 87 frames)
-- `connectionModeWord` :16 — used by K4, K9, K22, K40, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AS11 and 119 more (4 cards, 127 frames)
+- `connectionModeWord` :16 — used by K4, K9, K22, K40, K41, AP0, AP1, AP2, AP3, AP5, AP11, AP6 and 120 more (5 cards, 127 frames)
 - `listenOptions` :31 — used by K15, K35, NS13, NP35, NM49, NM48, TV43, TB19
 - `proxyAddress` :32 — used by K15, K22, K35, K37, SS8, SM13, NS12, NS13, NS14, NS15, NP2, NP19 and 66 more (4 cards, 74 frames)
 - `SettingWarning` :47 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28, NP29, NP15 and 42 more (2 cards, 52 frames)
@@ -982,8 +983,8 @@ and run `apply.py`, never the card's file.
 - `TvScreen` :52 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19, TV71 and 31 more (0 cards, 43 frames)
 - `TvScreenBand` :73 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 32 more (1 cards, 43 frames)
 - `TvBandSpecimen` :87 — The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed line is an annotation, not product. — used by K32
-- `MarqueeMark` :104 — used by K32, K33, K36, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
-- `TvMarquee` :112 — used by K32, K33, K36, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
+- `MarqueeMark` :104 — used by K32, K33, K36, K40, K41, TV1, TV2, TV3, TV4, TV5, TV6, TV7 and 49 more (5 cards, 56 frames)
+- `TvMarquee` :112 — used by K32, K33, K36, K40, K41, TV1, TV2, TV3, TV4, TV5, TV6, TV7 and 49 more (5 cards, 56 frames)
 - `tvCell` :139 — used by K32
 - `TvCanvasDiagram` :141 — used by K32
 
@@ -1020,7 +1021,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K33-tv-home.jsx`
 
-- `TvHeroStatus` :19 — used by K32, K33, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88 and 47 more (3 cards, 56 frames)
+- `TvHeroStatus` :19 — used by K32, K33, K40, K41, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
 - `TvHero` :59 — On a tablet the logo and the navigation are the band's and the hero is the mascot and its status alone (`head` false); the mascot is the phone's D 217, its s… — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89, TV90 and 45 more (1 cards, 56 frames)
 - `TvHome` :80 — Home is one page: the hero at the left under the logo and the navigation, at the right the shelf of tiles from the top of the safe area, and the open tile's… — used by TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89, TV90, TV91 and 28 more (0 cards, 40 frames)
 - `tvMainCell` :98 — The main column's specimens stand on the page's bg, as on the TV, so the shelf's fades meet their own colour. — used by K33
@@ -1158,6 +1159,38 @@ and run `apply.py`, never the card's file.
 - `withStatus` :120 — used by K40
 - `tvCell` :127 — used by K40
 
+### `design/cross-platform/cards/K41-power-concepts.jsx`
+
+- `pcColumns` :11 — The rules' columns: one per look (its title is the look's letter and name), and the card's own after them. — used by K41
+- `pcConceptColumn` :12 — used by K41
+- `pcCardColumns` :13 — used by K41
+- `pcCell` :15 — used by K41
+- `pcWithStatus` :21 — used by K41
+- `pcTvCell` :28 — used by K41
+- `pcDesktopCell` :37 — The desktop's sample: simple's Home with a pointer over idle and the keyboard's focus on connected. — used by K41
+- `PcHead` :47 — A look's head: its letter and name, then its pitch, what stands at rest, what moves and what it costs. — used by K41
+- `PowerConceptSection` :62 — One look whole: its head and its grid. — used by K41
+- `PowerConceptOverview` :83 — The six looks side by side in the four states, on the phone: the first thing the person compares. — used by K41
+
+### `design/cross-platform/cards/K41-power-looks.jsx`
+
+- `pcMix` :27 — used by K41
+- `pcFocus` :28 — used by K41
+- `pcRing` :29 — used by K41
+- `PcLoader` :35 — The F1 loader with three bars, scaled with the glyph it stands in for. — used by K41
+- `SplitGlyph` :45 — The glyph with the brand's chromatic split behind it, as F1's primary carries its aberration: pink to the left, blue up, green down-right (`axis` x: pink lef… — used by K41
+- `pcCentreOf` :60 — used by K41
+- `PrismLook` :64 — used by K41
+- `OrbitLook` :99 — used by K41
+- `SliceDisc` :146 — used by K41
+- `SliceBand` :156 — A band as glitch-art cuts one: its place in the disc left empty (bg), then the band redrawn `x` aside, with the pink and blue channels peeking out at its ends. — used by K41
+- `SliceLook` :177 — used by K41
+- `VisorLook` :202 — used by K41
+- `ScreenLook` :233 — used by K41
+- `SignalRing` :281 — used by K41
+- `SignalLook` :308 — used by K41
+- `PowerConcept` :354 — Connect as a power button in look `concept` (A–F). — used by K41
+
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
 - `ServersToolbar` :29 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP14, SP15 and 14 more (2 cards, 24 frames)
@@ -1187,8 +1220,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 
-- `StatusDots` :13 — used by K9, K40, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23 and 77 more (2 cards, 87 frames)
-- `ConnectionStatus` :37 — used by K9, K40, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23 and 77 more (2 cards, 87 frames)
+- `StatusDots` :13 — used by K9, K40, K41, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 78 more (3 cards, 87 frames)
+- `ConnectionStatus` :37 — used by K9, K40, K41, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 78 more (3 cards, 87 frames)
 
 ### `design/cross-platform/data/diagnostics-samples.js`
 
@@ -1334,8 +1367,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 450 more (33 cards, 429 frames)
-- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 446 more (35 cards, 423 frames)
+- `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 451 more (34 cards, 429 frames)
+- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 447 more (36 cards, 423 frames)
 - `aberration` :37 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
 - `ButtonBox` :78 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 392 more (23 cards, 381 frames)
 - `BtnPrimary` :112 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
@@ -1344,7 +1377,7 @@ and run `apply.py`, never the card's file.
 - `BtnDanger` :142 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 24 more (4 cards, 32 frames)
 - `IconBtn` :176 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 409 more (30 cards, 391 frames)
 - `IconBtnToggle` :208 — used by K8, K11, K12, K16, K21, K32, K33, K36, AP9, AP10, AP13, AP14 and 91 more (8 cards, 95 frames)
-- `BtnLink` :225 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, K38 and 219 more (13 cards, 218 frames)
+- `BtnLink` :225 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, K38 and 220 more (14 cards, 218 frames)
 
 ### `design/cross-platform/system/F18-menu.jsx`
 
@@ -1399,8 +1432,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
-- `maskOf` :8 — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 199 more (2 cards, 209 frames)
-- `VisorFocusRing` :50 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 199 more (2 cards, 209 frames)
+- `maskOf` :8 — used by K32, K33, K41, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 200 more (3 cards, 209 frames)
+- `VisorFocusRing` :50 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, K41, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 200 more (3 cards, 209 frames)
 - `Visor` :87 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 199 more (2 cards, 209 frames)
 - `ConnectBtn` :131 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 199 more (2 cards, 209 frames)
 
@@ -1479,7 +1512,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/servers-shared.jsx`
 
-- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K10, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 225 more (16 cards, 221 frames)
+- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K10, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 226 more (17 cards, 221 frames)
 - `serverMenu` :63 — used by K8, K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, AP16, SS4 and 39 more (5 cards, 46 frames)
 - `ServerMenu` :74 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 14 more (4 cards, 22 frames)
 - `rowLook` :95 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by K8, K10, K11, K12, K15, K16, K21, K26, K39, AS11, AP9, AP10 and 76 more (9 cards, 79 frames)
@@ -1538,11 +1571,11 @@ and run `apply.py`, never the card's file.
 - `SimpleHome` :57 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
 - `AdvancedHome` :89 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
 - `MobileHome` :119 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM10, AM16 and 4 more (0 cards, 16 frames)
-- `Stage` :138 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 21 more (33 cards, 0 frames)
+- `Stage` :138 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 22 more (34 cards, 0 frames)
 
 ### `design/cross-platform/system/tv-stage.jsx`
 
-- `TvZoom` :37 — used by K32, K33, K34, K35, K40
+- `TvZoom` :37 — used by K32, K33, K34, K35, K40, K41
 - `TvStage` :46 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by TV42, TV43, TV40, TV41, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 81 more (0 cards, 93 frames)
 - `useDensity` :92 — used by K32, K33, K35, K36, K39, TV42, TB19, TB18, TV1, TV2, TV3, TV4 and 62 more (5 cards, 69 frames)
 
