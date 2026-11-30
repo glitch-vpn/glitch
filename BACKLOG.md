@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0601](backlog/B-0601-theme-swatches-spread.md) `design` `app-ui` On the phone the app theme's swatches are spread across the row
-- [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour
 - [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
@@ -157,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour — cbe4799b
 - [B-0598](backlog/B-0598-connected-with-no-network.md) `vpn` The TV stick reads «Подключено» with no network under it — expected
 - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware — 843a0de6
 - [B-0597](backlog/B-0597-connect-looks.md) `app-ui` Connect is one control with interchangeable looks, so a seasonal mascot is one new look — 9c5f225a

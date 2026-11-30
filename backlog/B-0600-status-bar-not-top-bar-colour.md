@@ -24,3 +24,15 @@ icons in the matching brightness.
 The phone (d3c7fce1), any screen with the top bar, dark theme; a Marionette screenshot shows the strip
 in the page's `bg` above the top bar's surface (`phone_03c_home_orbit_idle.png` from B-0579's walk, in a
 light theme).
+
+## Done
+
+The phone's status bar strip is the top bar's surface wherever the top bar is drawn, with the icons'
+brightness to match; `GlitchStatusBar` owns the status bar's style for the shell and the pushed
+screens. Pinned by `shell_top_bar_status_bar_mobile_{dark,light}` and a widget test in
+`test/app/system_bars_test.dart`; seen on the phone in the dark theme. The whole suite passed at the
+merge (7185 tests).
+
+## Cost
+
+One builder in two rounds, about 130k tokens; one phone install.
