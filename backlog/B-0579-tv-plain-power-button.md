@@ -154,3 +154,13 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
 - **The name is Reduce motion (q33),** «Меньше анимации»: «Простой режим» stood two rows from the
   Interface row «Режим: Стандартный / Расширенный» and read as a third interface mode. The keys, the
   term, the column, the provider and the design's names follow.
+
+## Progress, 2026-11-30
+
+- Parts 1–3 are on oss: the copy (16b203d9, renamed in 3c87541c), the decision (8ff09809, c1d58b95,
+  5d428c12), the toggle (d35a21f1) and the still wordmark (19b42b7d). Walked: on the stick Reduce motion
+  is on by itself and the wordmark holds still, with the toggle left untouched so its choice stays unset
+  for the final walk; on Windows it is off by default and the toggle switches the wordmark live both
+  ways. The phone was not walked.
+- The design marks the set approved, all but the connecting frames (SM28, SS20, SP15, TV88, TB21) and
+  K40, which wait on q34.
