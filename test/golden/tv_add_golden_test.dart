@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
 
+import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_add_harness.dart';
@@ -18,8 +20,9 @@ import '../support/tv_harness.dart';
 // themes: the ways to add (TV18), the typing overlay over them with a long link
 // (TV20), a file that did not read (TV49), Receive from phone or computer
 // waiting with its code (TV19), closed (TV22), with no network (TV69) and
-// serving a proven peer (TV71), and K7's step 2.2 with Add
-// holding the ring (TV21), and step 4 with Done holding it. The system keyboard over the overlay is Android TV's own and
+// serving a proven peer (TV71), K7's step 2.2 with Add
+// holding the ring (TV21), step 4 with Done in the band holding it (TV84), and an
+// outside link's confirmation with Add in the band (TV85, TV86). The system keyboard over the overlay is Android TV's own and
 // not drawn, so TV20's image shows the panel above the empty half the keyboard
 // covers.
 
@@ -40,6 +43,7 @@ void _frames(
   Future<void> Function(WidgetTester tester, FakeConfigReceiver receiver)
   steps, {
   PickedTextFile picked = const NothingPicked(),
+  IncomingImport? incoming,
 }) {
   for (final variant in goldenTelevisionVariants.entries) {
     testWidgets('$name $label, ${variant.key}', (tester) async {
@@ -53,6 +57,7 @@ void _frames(
           variant: variant.value,
           picked: picked,
           receiver: receiver,
+          incoming: incoming,
         );
         await steps(tester, receiver);
         await settleTv(tester);
@@ -127,9 +132,9 @@ void main() {
     await pressKeyboardDone(tester);
   });
 
-  // The pages have no TV frame for step 4, so this one has no id: K7's step 4 on the television: the subscription added, its details above
-  // Done, which holds the ring.
-  _frames('added_subscription', 'step 4', (tester, receiver) async {
+  // TV84: step 4, two columns like TV63, Done in the band holding the ring.
+  // Design golden: TV84 goldens/tv_add_tv84
+  _frames('tv84', 'step 4', (tester, receiver) async {
     await openTypeLink(tester);
     await enterLink(tester, tvAddedLink);
     await pressKeyboardDone(tester);
@@ -137,4 +142,26 @@ void main() {
     landFirstFetch();
     await pumpFrames(tester);
   });
+
+  // TV85: a subscription link from outside, Add in the band.
+  // Design golden: TV85 goldens/tv_add_tv85
+  _frames(
+    'tv85',
+    'a subscription link from outside',
+    (tester, receiver) async {},
+    incoming: incomingImportFrom(
+      'glitchvpn://import/${base64Text(tvAddedLink)}',
+    ),
+  );
+
+  // TV86: a server link from outside, Add in the band, Server a reading stop.
+  // Design golden: TV86 goldens/tv_add_tv86
+  _frames(
+    'tv86',
+    'a server link from outside',
+    (tester, receiver) async {},
+    incoming: incomingImportFrom(
+      'glitchvpn://import/${base64Text(tvAddedServer)}',
+    ),
+  );
 }

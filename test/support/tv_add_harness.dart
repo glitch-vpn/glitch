@@ -12,8 +12,10 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_motion.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/config_file_picker.dart';
 import 'package:glitch_vpn/features/home/application/config_receiver.dart';
@@ -111,7 +113,9 @@ final routingProfilesHandedOn = <String>[];
 /// The television's page that opens the add flow, at 960x540: a button stands
 /// where the shelf's add tile does. With [lateDetails], the added subscription's
 /// details are not there until the test sets its value, as a store's stream
-/// delivers them after the step is drawn.
+/// delivers them after the step is drawn. With [incoming], the button opens
+/// the confirmation of a link from outside, as the router does, and the input
+/// hold has passed once this returns.
 Future<void> pumpTvAdd(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
@@ -120,6 +124,7 @@ Future<void> pumpTvAdd(
   FakeConfigReceiver? receiver,
   PastedLinkReader reader = readLinkAtOnce,
   ValueNotifier<SubscriptionDetails?>? lateDetails,
+  IncomingImport? incoming,
 }) async {
   RecordingAddController.stored.clear();
   RecordingAddController.firstFetch = Completer();
@@ -132,7 +137,15 @@ Future<void> pumpTvAdd(
             body: Center(
               child: TextButton(
                 key: tvAddOpener,
-                onPressed: () => pushTvAddConfig(context, ref),
+                onPressed:
+                    () =>
+                        incoming == null
+                            ? pushTvAddConfig(context, ref)
+                            : pushTvIncomingConfig(
+                              context,
+                              ref,
+                              incoming: incoming,
+                            ),
                 child: const Text('open'),
               ),
             ),
@@ -162,7 +175,17 @@ Future<void> pumpTvAdd(
   );
   await tester.tap(find.byKey(tvAddOpener));
   await pumpFrames(tester);
+  if (incoming != null) {
+    await tester.pump(
+      GlitchContainerMotion.externalInputGuard + const Duration(seconds: 1),
+    );
+    await pumpFrames(tester);
+  }
 }
+
+/// What the router hands the television for [rawLink] in the app's own scheme.
+IncomingImport incomingImportFrom(String rawLink) =>
+    incomingLinkFrom(rawLink) as IncomingImport;
 
 /// TV18 to TV20: the D-pad down to Type a link, the last way, and OK.
 Future<void> openTypeLink(WidgetTester tester) => pressKeys(tester, [

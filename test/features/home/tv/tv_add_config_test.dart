@@ -542,7 +542,7 @@ void main() {
       });
     });
 
-    testWidgets('the added step is walked by the arrows, every stop ringed', (
+    testWidgets('TV84 is walked down from Done, every stop ringed', (
       tester,
     ) async {
       await underAndroid(() async {
@@ -553,17 +553,10 @@ void main() {
         landFirstFetch();
         await pumpFrames(tester);
 
-        // The D-pad's stops: the television's stops, each with its ring in
-        // view, and the way back.
-        final stops = <String>[_t.addConfig.done];
-        for (
-          var press = 0;
-          press < 12 && stops.last != tvScreenBackLabel;
-          press++
-        ) {
-          await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
-          final focus = FocusManager.instance.primaryFocus!;
-          stops.add(focus.debugLabel ?? '<no label>');
+        final stops = <String>[_focused()!];
+        for (var press = 0; press < 6; press++) {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+          stops.add(_focused()!);
           expect(
             find.byType(GlitchFocusRing),
             findsOneWidget,
@@ -573,48 +566,63 @@ void main() {
 
         expect(stops, [
           _t.addConfig.done,
-          _t.settings.routing.dns.title,
-          _t.subscriptionDetails.section.routingProfile,
-          _t.subscriptionDetails.row.interval,
           'tv subscription update',
-          tvScreenBackLabel,
+          _t.subscriptionDetails.row.interval,
+          _t.subscriptionDetails.section.routingProfile,
+          _t.settings.routing.dns.title,
+          _t.settings.routing.dns.title,
+          _t.settings.routing.dns.title,
         ]);
       });
     });
 
-    testWidgets(
-      'details arriving after step 4 is drawn leave Done on screen with its ring',
-      (tester) async {
-        await underAndroid(() async {
-          final details = ValueNotifier<SubscriptionDetails?>(null);
-          await pumpTvAdd(tester, lateDetails: details);
-          await openTypeLink(tester);
-          await _typeLink(tester, tvAddedLink);
-          await pressKeys(tester, [LogicalKeyboardKey.select]);
-          landFirstFetch();
-          await pumpFrames(tester);
-          expect(_focused(), _t.addConfig.done);
+    testWidgets('TV84: ← from Done is the way back, and → returns to Done', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        landFirstFetch();
+        await pumpFrames(tester);
 
-          details.value = spellboxDetails(providerId: 7);
-          await pumpFrames(tester);
+        await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+        expect(_focused(), tvScreenBackLabel);
+        await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+        expect(_focused(), _t.addConfig.done);
+      });
+    });
 
-          // The details push Done below the viewport, and a focus that stays
-          // put scrolls nothing into view.
-          expect(_focused(), _t.addConfig.done);
-          expect(find.byType(GlitchFocusRing), findsOneWidget);
-          final viewport =
-              Scrollable.of(
-                    FocusManager.instance.primaryFocus!.context!,
-                  ).context.findRenderObject()!
-                  as RenderBox;
-          final viewportRect =
-              viewport.localToGlobal(Offset.zero) & viewport.size;
-          final ring = tester.getRect(find.byType(GlitchFocusRing));
-          expect(viewportRect.top, lessThanOrEqualTo(ring.top));
-          expect(viewportRect.bottom, greaterThanOrEqualTo(ring.bottom));
-        });
-      },
-    );
+    testWidgets('TV84 keeps the summary and the masked address in the lead '
+        'and Done where it was when the details arrive', (tester) async {
+      await underAndroid(() async {
+        final details = ValueNotifier<SubscriptionDetails?>(null);
+        await pumpTvAdd(tester, lateDetails: details);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        landFirstFetch();
+        await pumpFrames(tester);
+        expect(_focused(), _t.addConfig.done);
+        final doneAt = tester.getTopLeft(find.byType(GlitchFocusRing));
+        expect(find.text('Example'), findsOneWidget);
+
+        details.value = spellboxDetails(providerId: 7);
+        await pumpFrames(tester);
+
+        expect(_focused(), _t.addConfig.done);
+        expect(find.byType(GlitchFocusRing), findsOneWidget);
+        expect(tester.getTopLeft(find.byType(GlitchFocusRing)), doneAt);
+        expect(find.text('Example'), findsOneWidget);
+        expect(find.textContaining('spellbox.io'), findsWidgets);
+        expect(
+          find.bySemanticsLabel(_t.accessibility.showAddress),
+          findsNothing,
+        );
+        expect(find.bySemanticsLabel(_t.accessibility.copy), findsNothing);
+      });
+    });
 
     testWidgets('a failed fetch puts the D-pad on Keep, not Delete', (
       tester,

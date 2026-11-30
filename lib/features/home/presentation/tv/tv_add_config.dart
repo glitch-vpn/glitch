@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
+import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -28,6 +29,7 @@ import '../../application/config_receiver.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 import '../add_config_typing.dart';
+import '../link_confirm.dart';
 import 'tv_subscription_details.dart';
 
 const _remote = TvRemoteControls();
@@ -381,7 +383,9 @@ class _TvAddWaysState extends State<_TvAddWays> {
 }
 
 /// TV21: K7's step 2.2 and what follows it, without Paste or the camera. Back
-/// ends the adding, asking first where K7 does.
+/// ends the adding, asking first where K7 does. Step 4 (TV84) and an outside
+/// link's confirmation (TV85, TV86) put their one action in the band, where it
+/// holds the focus.
 class _TvAddConfigReadStep extends StatelessWidget {
   const _TvAddConfigReadStep({required this.flow, required this.actions});
 
@@ -398,8 +402,7 @@ class _TvAddConfigReadStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
+    final metrics = context.tokens.metrics;
     final reach = TvLayout.focusRoom * metrics.scale;
 
     return PopScope<Object?>(
@@ -410,45 +413,98 @@ class _TvAddConfigReadStep extends StatelessWidget {
         builder:
             (context, _) => _TvInputHold(
               flow: flow,
-              child: TvScreen(
-                backLabel: t.navigation.home,
-                title:
-                    flow.step == AddConfigStep.added
-                        ? t.addConfig.addedTitle
-                        : t.addConfig.title,
-                child: TvFocusRoom(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(reach),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: metrics.spacingSm,
-                      children: [
-                        AddConfigStepperBody(
-                          flow: flow,
-                          showPaste: false,
-                          fillSheet: true,
-                          remote: _remote,
-                          addedDetails:
-                              (providerId) => TvAddedSubscriptionDetails(
-                                providerId: providerId,
-                              ),
-                        ),
-                        AddConfigStepperActions(
-                          flow: flow,
-                          onSubmit: actions.submit,
-                          onDeleteUnfetched: actions.deleteUnfetched,
-                          onClose: actions.close,
-                          remote: _remote,
-                        ),
-                      ],
+              child: switch (flow.step) {
+                AddConfigStep.added => TvScreen(
+                  key: const ValueKey('added'),
+                  backLabel: t.navigation.home,
+                  title: t.addConfig.addedTitle,
+                  main: false,
+                  actions: [
+                    _bandAction(
+                      context,
+                      label: t.addConfig.done,
+                      icon: context.tokens.icons.check,
+                      onSelect: actions.close,
+                    ),
+                  ],
+                  child: TvAddedSubscriptionDetails(added: flow.added!),
+                ),
+                AddConfigStep.linkConfirm => TvScreen(
+                  key: const ValueKey('confirm'),
+                  backLabel: t.navigation.home,
+                  title: t.addConfig.title,
+                  actions: [
+                    _bandAction(
+                      context,
+                      label: t.addConfig.submit,
+                      icon: context.tokens.icons.add,
+                      onSelect: flow.canSubmit ? actions.submit : null,
+                      loading: flow.storing,
+                    ),
+                  ],
+                  child: TvFocusRoom(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.all(reach),
+                      child: LinkConfirmBody(flow: flow, remote: _remote),
                     ),
                   ),
                 ),
-              ),
+                _ => TvScreen(
+                  backLabel: t.navigation.home,
+                  title: t.addConfig.title,
+                  child: TvFocusRoom(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.all(reach),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: metrics.spacingSm,
+                        children: [
+                          AddConfigStepperBody(
+                            flow: flow,
+                            showPaste: false,
+                            fillSheet: true,
+                            remote: _remote,
+                          ),
+                          AddConfigStepperActions(
+                            flow: flow,
+                            onSubmit: actions.submit,
+                            onDeleteUnfetched: actions.deleteUnfetched,
+                            onClose: actions.close,
+                            remote: _remote,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              },
             ),
       ),
     );
   }
+
+  /// The band's button at its right end, which takes the focus the screen
+  /// opens with; with no [onSelect] it stands disabled unless it [loading].
+  Widget _bandAction(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required VoidCallback? onSelect,
+    bool loading = false,
+  }) => _remote.stop(
+    label: label,
+    radius: context.tokens.metrics.roundControl,
+    autofocus: true,
+    enabled: onSelect != null || loading,
+    onSelect: onSelect,
+    builder:
+        (focused) => GlitchButton.secondary(
+          label: label,
+          icon: icon,
+          loading: loading,
+          onPressed: onSelect,
+        ),
+  );
 }
 
 /// Keeps TV21 from taking a key or a pointer while a link from outside has it

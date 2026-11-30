@@ -292,42 +292,64 @@ void main() {
     await passGuard(tester);
   });
 
-  group('TV21 on a link from outside is walked by the arrows', () {
-    Future<List<String>> stopsFromAdd(WidgetTester tester) async {
+  group('a link from outside is walked by the arrows', () {
+    Future<List<String>> stopsDownFromAdd(WidgetTester tester) async {
       await passGuard(tester);
       final stops = <String>[_stop()];
-      for (
-        var press = 0;
-        press < 12 && stops.last != tvScreenBackLabel;
-        press++
-      ) {
-        await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+      for (var press = 0; press < 4; press++) {
+        await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
         stops.add(_stop());
       }
       return stops;
     }
 
-    _tvTest('on a server: Add, the fingerprint, the way back', (tester) async {
+    _tvTest('TV86, a server: Add, then Server alone, with no fingerprint', (
+      tester,
+    ) async {
       await app.pump(tester, ShellMode.television);
       await app.deliver(tester, _serverLink);
 
-      expect(await stopsFromAdd(tester), [
+      expect(await stopsDownFromAdd(tester), [
         _labels.submit,
-        _t.subscriptionDetails.fromSettings,
-        tvScreenBackLabel,
+        _t.linkConfirm.section.server,
+        _t.linkConfirm.section.server,
+        _t.linkConfirm.section.server,
+        _t.linkConfirm.section.server,
       ]);
+      expect(find.text(_t.subscriptionDetails.fromSettings), findsNothing);
+      expect(
+        find.text(_t.subscriptionDetails.section.connection),
+        findsNothing,
+      );
     });
 
-    _tvTest('on a subscription: Add, copy, show, the way back', (tester) async {
+    _tvTest('TV85, a subscription: Add alone, with no show or copy', (
+      tester,
+    ) async {
       await app.pump(tester, ShellMode.television);
       await app.deliver(tester, _subscriptionLink);
 
-      expect(await stopsFromAdd(tester), [
-        _labels.submit,
-        _t.accessibility.copy,
-        _t.accessibility.showAddress,
-        tvScreenBackLabel,
-      ]);
+      expect(await stopsDownFromAdd(tester), everyElement(_labels.submit));
+      expect(find.bySemanticsLabel(_t.accessibility.showAddress), findsNothing);
+      expect(find.bySemanticsLabel(_t.accessibility.copy), findsNothing);
     });
+
+    for (final (name, link) in [
+      ('TV85', _subscriptionLink),
+      ('TV86', _serverLink),
+    ]) {
+      _tvTest('$name: ← from Add is the way back and → returns to Add', (
+        tester,
+      ) async {
+        await app.pump(tester, ShellMode.television);
+        await app.deliver(tester, link);
+        await passGuard(tester);
+
+        await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+        expect(_stop(), tvScreenBackLabel);
+        await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+        expect(_stop(), _labels.submit);
+      });
+    }
   });
 }

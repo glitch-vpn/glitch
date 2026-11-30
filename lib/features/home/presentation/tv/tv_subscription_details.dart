@@ -24,6 +24,7 @@ import '../../../../data/sources/incoming_link.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/home_notifier.dart';
 import '../../application/subscription_details.dart';
+import '../add_config_stepper.dart';
 import '../address_rows.dart';
 import '../server_actions.dart';
 import '../subscription_details_body.dart';
@@ -110,45 +111,64 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
       child:
           details == null
               ? const Center(child: GlitchLoader())
-              : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: TvLayout.gutter * scale,
-                children: [
-                  SizedBox(
-                    width: TvLayout.leadWidth * scale,
-                    child: _Lead(details: details),
-                  ),
-                  Expanded(
-                    child: TvFocusRoom.fading(
-                      scroll: _scroll,
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-                        child: _Blocks(
-                          providerId: widget.providerId,
-                          details: details,
-                          clearBelow: TvLayout.moreBelowFade * scale,
-                          updateFocus: _updateFocus,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              : _TwoColumns(
+                scroll: _scroll,
+                lead: _Lead(details: details),
+                blocks: _Blocks(
+                  providerId: widget.providerId,
+                  details: details,
+                  clearBelow: TvLayout.moreBelowFade * scale,
+                  updateFocus: _updateFocus,
+                ),
               ),
     );
   }
 }
 
-/// Step 4 of the add stepper on the television: the new subscription's address
-/// under the mask and the blocks of its details, standing in the stepper's body
-/// above Done, so every control of the step is a stop of the D-pad's.
-///
-/// Done holds the focus under the loader, so the focused stop is brought into
-/// view when the details arrive.
-class TvAddedSubscriptionDetails extends ConsumerStatefulWidget {
-  const TvAddedSubscriptionDetails({required this.providerId, super.key});
+/// The lead column, 244 wide, beside the main column that scrolls [blocks].
+class _TwoColumns extends StatelessWidget {
+  const _TwoColumns({
+    required this.scroll,
+    required this.lead,
+    required this.blocks,
+  });
 
-  final int providerId;
+  final ScrollController scroll;
+  final Widget lead;
+  final Widget blocks;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.tokens.metrics.scale;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: TvLayout.gutter * scale,
+      children: [
+        SizedBox(width: TvLayout.leadWidth * scale, child: lead),
+        Expanded(
+          child: TvFocusRoom.fading(
+            scroll: scroll,
+            child: SingleChildScrollView(
+              controller: scroll,
+              padding: EdgeInsets.all(TvLayout.focusRoom * scale),
+              child: blocks,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Step 4 of the add stepper on the television (TV84), in the screen's body:
+/// two columns like TV63. The lead holds the summary of what was added and the
+/// subscription's address under the mask; the main column holds the blocks of
+/// its details, which Done, in the screen's band, leads into with ↓.
+class TvAddedSubscriptionDetails extends ConsumerStatefulWidget {
+  const TvAddedSubscriptionDetails({required this.added, super.key});
+
+  final AddedSubscription added;
 
   @override
   ConsumerState<TvAddedSubscriptionDetails> createState() =>
@@ -157,27 +177,39 @@ class TvAddedSubscriptionDetails extends ConsumerStatefulWidget {
 
 class _TvAddedSubscriptionDetailsState
     extends ConsumerState<TvAddedSubscriptionDetails> {
+  final _scroll = ScrollController();
+
   @override
-  void initState() {
-    super.initState();
-    _whenDetailsArrive(this, widget.providerId, () {
-      final stop = FocusManager.instance.primaryFocus?.context;
-      if (stop != null && stop.mounted) ensureTvFocusVisible(stop);
-    });
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final details = ref.watch(subscriptionDetailsProvider(widget.providerId));
-    if (details == null) return const Center(child: GlitchLoader());
+    final providerId = widget.added.providerId;
+    final details = ref.watch(subscriptionDetailsProvider(providerId));
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.tokens.metrics.spacingLg,
-      children: [
-        _Lead(details: details, showServers: false),
-        _Blocks(providerId: widget.providerId, details: details, clearBelow: 0),
-      ],
+    return _TwoColumns(
+      scroll: _scroll,
+      lead: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.metrics.spacingMd,
+        children: [
+          AddedSummary(added: widget.added),
+          if (details != null) _Lead(details: details, showServers: false),
+        ],
+      ),
+      blocks:
+          details == null
+              ? const Center(child: GlitchLoader())
+              : _Blocks(
+                providerId: providerId,
+                details: details,
+                clearBelow: TvLayout.moreBelowFade * scale,
+              ),
     );
   }
 }
@@ -221,8 +253,8 @@ class _Lead extends StatelessWidget {
 }
 
 /// Update and Interval, then the routing profile and the DNS, each of the last
-/// two one stop to read. A column for the page that scrolls it: the screen's
-/// main column, or the add stepper's body under step 4.
+/// two one stop to read. A column for the screen's main column to scroll, in
+/// Details and under step 4 of the add flow alike.
 class _Blocks extends ConsumerStatefulWidget {
   const _Blocks({
     required this.providerId,
@@ -235,7 +267,7 @@ class _Blocks extends ConsumerStatefulWidget {
   final SubscriptionDetails details;
 
   /// What a reading stop keeps free under it once reached: the fade the
-  /// hosting column ends in, which the add stepper's has none of.
+  /// hosting column ends in.
   final double clearBelow;
 
   /// The node of Update, for a page that moves the D-pad there itself; the
