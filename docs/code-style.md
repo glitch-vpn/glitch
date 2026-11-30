@@ -866,6 +866,12 @@ reached. Such a ticker stops when the pass is over, honours reduced motion by a 
 and takes every measure from `GlitchMetrics` (`BottomBarGeometry`); the painter is the one place
 a glyph is drawn by hand, and it takes its size from `GlitchMetrics.icon`.
 
+A motion that only moves a still picture, turning it or fading it, is the other case and needs no
+`Ticker` of its own: it runs on an `AnimationController` through a `*Transition` over a
+`RepaintBoundary`, or an `Opacity` over a picture baked once, so each frame recomposites the picture
+and repaints nothing, and the painter draws once (`PowerButton`'s comet, `ConnectButton`'s
+`_CyclingFrame`).
+
 ### 3.10 A panel's body follows live state through the id it was opened with
 
 A sheet or drawer opened from a row is handed the id of what it edits, not the value the row held:
