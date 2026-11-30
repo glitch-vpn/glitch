@@ -137,3 +137,7 @@ the power button; never «Lite», «Light mode» or «Performance mode» — «L
   always-turning option.
 - In Simple mode F1's three-bar loader moves in steps, about 9 fps (q31); outside it the loader stays
   smooth.
+- Orbit's comet shows only while connecting (the person, on the coordinator's proposal): a still comet
+  at idle or on error read as progress stuck partway. Idle is an empty dim orbit with the blue glyph;
+  error is a closed pink ring with one break; connected stays the ring closed in the four brand
+  colours.
