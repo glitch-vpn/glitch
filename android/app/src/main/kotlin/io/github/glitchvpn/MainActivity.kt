@@ -317,7 +317,8 @@ class MainActivity : FlutterActivity() {
         const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
         // The same name is `televisionChannel` in `platform_channels.dart`.
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
-        // The same name is `deviceChannel` in `platform_channels.dart`.
+        // The same name is `deviceChannel` in `platform_channels.dart` and in
+        // `windows/runner/flutter_window.cpp`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410

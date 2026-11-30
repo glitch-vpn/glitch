@@ -16,6 +16,7 @@ areas:
       - test/app/launcher_disguise_test.dart
       - test/app/reduce_motion_test.dart
       - test/app/television_test.dart
+      - test/support/host_says.dart
     tests:
       - flutter build apk --debug
       - flutter test test/app/launcher_disguise_test.dart test/app/reduce_motion_test.dart test/app/television_test.dart

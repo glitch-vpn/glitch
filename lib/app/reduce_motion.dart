@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -45,12 +43,17 @@ Future<bool> isWeakDevice(Ref ref) async {
 /// the device channel. A failed call reads as not disabled.
 @Riverpod(keepAlive: true)
 class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
+  /// Completes once the first answer is in, so `main` can wait for it before the
+  /// first frame. Immediate where Flutter's flag is already known.
+  late Future<void> firstAnswer;
+
   @override
   bool build() {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-      unawaited(_followRunner());
+      firstAnswer = _followRunner();
       return false;
     }
+    firstAnswer = Future.value();
     final binding = WidgetsBinding.instance;
     bool read() =>
         binding.platformDispatcher.accessibilityFeatures.disableAnimations;
@@ -60,6 +63,7 @@ class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
     return read();
   }
 
+  /// A push that arrives before the answer is the newer fact, so it wins.
   Future<void> _followRunner() async {
     var pushed = false;
     deviceChannel.setMethodCallHandler((call) async {
@@ -75,9 +79,9 @@ class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
       );
       if (!pushed && ref.mounted) state = disabled ?? false;
     } on PlatformException {
-      return;
+      // Reads as not disabled.
     } on MissingPluginException {
-      return;
+      // Reads as not disabled.
     }
   }
 }

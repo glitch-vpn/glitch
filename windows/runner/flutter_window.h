@@ -47,6 +47,8 @@ class FlutterWindow : public Win32Window {
   // lib/core/utils/platform_channels.dart and in MainActivity.kt.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       device_channel_;
+  // The last value pushed or answered, so only a change is pushed.
+  bool animations_disabled_ = false;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

@@ -37,6 +37,7 @@ Future<void> main() async {
   // first, and a weak device never starts what Reduce motion then stops.
   await container.read(isTelevisionProvider.future);
   await container.read(isWeakDeviceProvider.future);
+  await container.read(systemAnimationsDisabledProvider.notifier).firstAnswer;
   unawaited(clearSharedReports());
   unawaited(_registerSystemStart(container));
 

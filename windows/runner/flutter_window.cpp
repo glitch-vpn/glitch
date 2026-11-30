@@ -4,8 +4,6 @@
 
 #include <optional>
 
-#include <windows.h>
-
 #include "flutter/generated_plugin_registrant.h"
 
 namespace {
@@ -63,21 +61,22 @@ bool FlutterWindow::OnCreate() {
           initial_link_.clear();
         }
       });
+  animations_disabled_ = ClientAreaAnimationsDisabled();
   device_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(),
           "io.github.glitchvpn/device",
           &flutter::StandardMethodCodec::GetInstance());
   device_channel_->SetMethodCallHandler(
-      [](const flutter::MethodCall<flutter::EncodableValue>& call,
-         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
-             result) {
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
         if (call.method_name() != "systemAnimationsDisabled") {
           result->NotImplemented();
           return;
         }
-        result->Success(
-            flutter::EncodableValue(ClientAreaAnimationsDisabled()));
+        animations_disabled_ = ClientAreaAnimationsDisabled();
+        result->Success(flutter::EncodableValue(animations_disabled_));
       });
   // A second instance run by an unelevated shell reaches an elevated window
   // only if the window lets WM_COPYDATA through.
@@ -96,6 +95,8 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  device_channel_ = nullptr;
+  link_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -133,11 +134,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       break;
     }
     case WM_SETTINGCHANGE:
-      if (wparam == SPI_SETCLIENTAREAANIMATION && device_channel_) {
-        device_channel_->InvokeMethod(
-            "systemAnimationsDisabledChanged",
-            std::make_unique<flutter::EncodableValue>(
-                ClientAreaAnimationsDisabled()));
+      if (device_channel_) {
+        const bool disabled = ClientAreaAnimationsDisabled();
+        if (disabled != animations_disabled_) {
+          animations_disabled_ = disabled;
+          device_channel_->InvokeMethod(
+              "systemAnimationsDisabledChanged",
+              std::make_unique<flutter::EncodableValue>(disabled));
+        }
       }
       break;
     case WM_FONTCHANGE:

@@ -104,7 +104,7 @@ final class SystemAnimationsDisabledProvider
 }
 
 String _$systemAnimationsDisabledHash() =>
-    r'82f26f79e3a9c26ddadf49a1f0d352e421222ced';
+    r'cbf9e0eb034b33eddf088c54c34f8525252ec838';
 
 /// Whether the system has animations off, followed while the app runs. Flutter's
 /// `disableAnimations` says so everywhere but Windows, whose embedder ignores

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import 'package:glitch_vpn/core/utils/platform_channels.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 
 import '../support/fixtures.dart' as fixtures;
+import '../support/host_says.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,34 +118,32 @@ void main() {
     );
   });
 
-  group('the system animations setting on Windows', () {
+  group('animations off on Windows', () {
     Future<ProviderContainer> start() async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       final container = ProviderContainer();
       addTearDown(container.dispose);
       container.listen(systemAnimationsDisabledProvider, (_, _) {});
-      await Future<void>.delayed(Duration.zero);
+      await container
+          .read(systemAnimationsDisabledProvider.notifier)
+          .firstAnswer;
       return container;
     }
 
-    Future<void> push(bool disabled) => messenger.handlePlatformMessage(
-      deviceChannel.name,
-      const StandardMethodCodec().encodeMethodCall(
-        MethodCall('systemAnimationsDisabledChanged', disabled),
-      ),
-      (_) {},
-    );
+    Future<void> push(bool disabled) =>
+        hostSays(deviceChannel, 'systemAnimationsDisabledChanged', disabled);
 
-    test('is on when the runner says animations are off', () async {
+    test('is true when Animation effects is off', () async {
       answer(() => true);
       final container = await start();
       expect(asked, ['systemAnimationsDisabled']);
       expect(container.read(systemAnimationsDisabledProvider), isTrue);
     });
 
-    test('is off when the runner says animations are on', () async {
+    test('is false when Animation effects is on', () async {
       answer(() => false);
       final container = await start();
+      expect(asked, ['systemAnimationsDisabled']);
       expect(container.read(systemAnimationsDisabledProvider), isFalse);
     });
 
@@ -156,11 +157,57 @@ void main() {
       expect(container.read(systemAnimationsDisabledProvider), isFalse);
     });
 
-    test('is off when the call fails', () async {
+    test('keeps a change pushed before the first answer arrives', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      final reply = Completer<bool>();
+      messenger.setMockMethodCallHandler(
+        deviceChannel,
+        (call) async => reply.future,
+      );
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.listen(systemAnimationsDisabledProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      await push(true);
+      reply.complete(false);
+      await container
+          .read(systemAnimationsDisabledProvider.notifier)
+          .firstAnswer;
+      expect(container.read(systemAnimationsDisabledProvider), isTrue);
+    });
+
+    test('is false when the call fails', () async {
       answer(() => throw PlatformException(code: 'broken'));
       final container = await start();
+      expect(asked, ['systemAnimationsDisabled']);
       expect(container.read(systemAnimationsDisabledProvider), isFalse);
     });
+
+    test('is false when the runner has no channel', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      messenger.setMockMethodCallHandler(deviceChannel, null);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.listen(systemAnimationsDisabledProvider, (_, _) {});
+      await container
+          .read(systemAnimationsDisabledProvider.notifier)
+          .firstAnswer;
+      expect(container.read(systemAnimationsDisabledProvider), isFalse);
+    });
+
+    test(
+      'releases the channel handler when the container is disposed',
+      () async {
+        answer(() => true);
+        final container = await start();
+        container.dispose();
+
+        // A handler left behind would write to the disposed notifier and
+        // report an error the test fails on.
+        await push(true);
+      },
+    );
   });
 
   group('Reduce motion', () {

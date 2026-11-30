@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/keyboard_forcer.dart';
 import 'package:glitch_vpn/core/utils/platform_channels.dart';
 
+import '../../support/host_says.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = televisionChannel;
@@ -73,17 +75,12 @@ void main() {
     final stop = container.read(keyboardWatcherProvider).listen(() => hidden++);
     expect(asked, ['watchKeyboard']);
 
-    Future<void> hostSays(String method) => messenger.handlePlatformMessage(
-      channel.name,
-      channel.codec.encodeMethodCall(MethodCall(method)),
-      (_) {},
-    );
-    await hostSays('keyboardHidden');
+    await hostSays(channel, 'keyboardHidden');
     expect(hidden, 1);
 
     stop();
     expect(asked, ['watchKeyboard', 'stopWatchingKeyboard']);
-    await hostSays('keyboardHidden');
+    await hostSays(channel, 'keyboardHidden');
     expect(hidden, 1);
   });
 
@@ -91,11 +88,7 @@ void main() {
     late List<String> asked;
     late KeyboardWatcher watcher;
 
-    Future<void> hostSaysHidden() => messenger.handlePlatformMessage(
-      channel.name,
-      channel.codec.encodeMethodCall(const MethodCall('keyboardHidden')),
-      (_) {},
-    );
+    Future<void> hostSaysHidden() => hostSays(channel, 'keyboardHidden');
 
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;

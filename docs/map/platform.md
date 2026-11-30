@@ -79,7 +79,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   (`SPI_GETCLIENTAREAANIMATION`) and pushes `systemAnimationsDisabledChanged` on `WM_SETTINGCHANGE`, and a
   failed call reads as not disabled); nothing else decides it. While
   the preferences load there is no choice, so the verdict decides, and a stored choice takes over when they
-  arrive; `main` awaits the verdict before the first frame, so the verdict is known by then.
+  arrive; `main` awaits the verdict, and the system setting's first answer (`firstAnswer` on
+  `SystemAnimationsDisabled`), before the first frame, so both are known by then.
 - **`canOpenDocument` is on the `documents` channel** (`documentsChannel`, `lib/core/utils/platform_channels.dart`):
   whether an activity resolves `ACTION_OPEN_DOCUMENT` (`MATCH_DEFAULT_ONLY`; `QUERY_ALL_PACKAGES` makes the answer
   visible), a stub (`com.google.android.tv.frameworkpackagestubs`, which Android TV answers with) counting as none, so
@@ -134,6 +135,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 
 ### Windows
 
+- **The `device` channel serves the system's animation setting.** The runner (`windows/runner/flutter_window.cpp`)
+  answers `systemAnimationsDisabled` from `SPI_GETCLIENTAREAANIMATION` and, on each `WM_SETTINGCHANGE`,
+  pushes `systemAnimationsDisabledChanged` when the value differs from the last one. Flutter's embedder does not
+  report this switch. `SystemAnimationsDisabled` (`lib/app/reduce_motion.dart`) holds the channel's single
+  Dart method-call handler, and nothing else sets one on it. A channel that carries pushes has exactly one
+  Dart owner, since a second `setMethodCallHandler` silently replaces the first.
 - The Windows runner's version resource supplies the company and product names for the database
   and secure storage folder (`docs/map/data.md`, *The encrypted database*).
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
