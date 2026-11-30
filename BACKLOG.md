@@ -16,6 +16,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
   - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
+  - [B-0591](backlog/B-0591-tv-step4-and-link-confirm-off-design.md) `app-ui` The TV's add step 4 and outside-link confirmation are not built as TV84–TV86 draw them
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
@@ -77,7 +78,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` Try a plain power button in place of the mascot on a weak TV
 - [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms
 - [B-0576](backlog/B-0576-tv-shelf-step-rebuilds-page.md) `app-ui` A step along the TV's shelf still rebuilds the whole Home page
-- [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for three TV behaviours the app now has
 - [B-0573](backlog/B-0573-tv-overlay-ring-frame-late.md) `app-ui` The TV's focus ring in the overlay shows a frame late
 - [B-0557](backlog/B-0557-build-runner-stalls-in-main-checkout.md) `repo` build_runner stalls in the main checkout, and every doc passes it a flag it ignores
 - [B-0549](backlog/B-0549-locked-field-own-box.md) `app-ui` LockedField draws its own field box beside GlitchFieldBox
@@ -153,6 +153,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for TV behaviours the app has — 40dd25c9
 - [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused — 76cb22af, 2ac46468, 0a126432
 - [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design shows frame status and app goldens, and finds its view scripts
 - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
