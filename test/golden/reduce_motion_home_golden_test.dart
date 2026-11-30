@@ -59,6 +59,18 @@ Future<void> _pumpHome(
 void main() {
   setUpAll(loadAppFonts);
 
+  // Design golden: SM27 goldens/reduce_motion_home_mobile_disconnected
+  // Design golden: SM28 goldens/reduce_motion_home_mobile_connecting
+  // Design golden: SM29 goldens/reduce_motion_home_mobile_connected
+  // Design golden: SM30 goldens/reduce_motion_home_mobile_error
+  // Design golden: SS19 goldens/reduce_motion_home_simple_disconnected
+  // Design golden: SS20 goldens/reduce_motion_home_simple_connecting
+  // Design golden: SS21 goldens/reduce_motion_home_simple_connected
+  // Design golden: SS22 goldens/reduce_motion_home_simple_error
+  // Design golden: SP14 goldens/reduce_motion_home_advanced_disconnected
+  // Design golden: SP15 goldens/reduce_motion_home_advanced_connecting
+  // Design golden: SP16 goldens/reduce_motion_home_advanced_connected
+  // Design golden: SP17 goldens/reduce_motion_home_advanced_error
   for (final shell in goldenShells.entries) {
     for (final phase in [
       ConnectionPhase.disconnected,
