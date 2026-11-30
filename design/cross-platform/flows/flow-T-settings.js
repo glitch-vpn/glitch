@@ -4,7 +4,7 @@
 
 const labels = {
   23: 'Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead',
-  93: 'Settings, Interface, Lite mode включён — D-pad на строке Lite mode (лёгкий вид, K40): OK переключает, Home сразу в новом виде; ↑ App theme',
+  93: 'Settings, Interface, Simple mode включён — D-pad на строке Simple mode (лёгкий вид, K40): OK переключает, Home сразу в новом виде; ↑ App theme',
   24: 'Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений',
   25: 'Settings, Routing — D-pad: ↑↓ Routing mode (←→ сегменты), Ads and trackers (OK переключает), Split tunneling › (TV60), DNS server › (TV39); ← разделы',
   26: 'Settings, Announcements — D-pad: ↑↓ провайдеры, OK переключает; ← разделы',

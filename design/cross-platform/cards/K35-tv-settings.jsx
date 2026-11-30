@@ -93,7 +93,7 @@ function TvSegmentFocus({ index, width, height = 32, children }) {
   );
 }
 
-// `lite`: the Lite mode row's toggle (K40) after App theme; left out, no row.
+// `lite`: the Simple mode row's toggle (K40) after App theme; left out, no row.
 function TvInterfaceBody({ focus = null, lite }) {
   return (
     <TvGroup>

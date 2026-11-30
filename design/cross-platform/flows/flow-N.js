@@ -20,7 +20,7 @@ const settingsLabels = {
 };
 const settingsFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: settingsLabels[step] }));
 // The Interface settings with the light look's switch (K40, K14), on, beside the Interface frames; drawn for the person's review.
-const liteFrame = (id) => ({ id, label: 'Интерфейс, Lite mode включён (лёгкий вид, K40)', status: 'proposal B-0579' });
+const liteFrame = (id) => ({ id, label: 'Интерфейс, Simple mode включён (лёгкий вид, K40)', status: 'proposal B-0579' });
 const settings = {
   id: 'N',
   name: 'Настройки',

@@ -1,4 +1,4 @@
-// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider, the Lite mode switch (K40), Mimic to app and its dialog, the
+// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider, the Simple mode switch (K40), Mimic to app and its dialog, the
 // INTERFACE group of the phone.
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
@@ -180,9 +180,9 @@ function ScaleRow({ selected = '1', density, width = density === 'desktop' ? SET
 }
 
 // The light look's switch (K40, B-0579): an F3 toggle with one line under the label. The toggle shows the look in
-// force: until the person touches it, the device's verdict; once touched, the person's choice. Strings are drafts
-// for the copywriter.
-const LITE_MODE = { icon: 'speed', label: 'Lite mode', description: 'Power button instead of the mascot, still logo' };
+// force: until the person touches it, the device's verdict; once touched, the person's choice. Strings are lib/i18n's
+// settings.simpleMode.
+const LITE_MODE = { icon: 'speed', label: 'Simple mode', description: 'Still logo, power button instead of the mascot' };
 
 function LiteModeRow({ on = false, density, state }) {
   return <SettingsGroupRow icon={LITE_MODE.icon} label={LITE_MODE.label} description={LITE_MODE.description} control={<Toggle on={on} />} density={density} state={state} />;
@@ -190,7 +190,7 @@ function LiteModeRow({ on = false, density, state }) {
 
 // `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
 // the App theme row's control at its end, as on the desktop, rather than spread across 600, and the scale's slider
-// fills the row. `lite`: the Lite mode row's toggle, after the scale; left out, the group is drawn without the row.
+// fills the row. `lite`: the Simple mode row's toggle, after the scale; left out, the group is drawn without the row.
 function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, lite }) {
   return (
     <SettingsGroup>

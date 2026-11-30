@@ -229,7 +229,7 @@ and run `apply.py`, never the card's file.
 - **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна; built test/golden/goldens/send_to_tv_from_options_sm25_mobile_dark.png
 - **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код; built test/golden/goldens/send_to_tv_from_options_sm26_mobile_dark.png
 - **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:41` — N Настройки · Desktop · simple · General; built test/golden/goldens/announcement_switches_simple_dark.png
-- **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Настройки · Desktop · simple · Интерфейс, Lite mode включён (лёгкий вид, K40); proposal B-0579
+- **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Настройки · Desktop · simple · Интерфейс, Simple mode включён (лёгкий вид, K40); proposal B-0579
 - **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Настройки · Desktop · simple · Language; built test/golden/goldens/settings_language_simple_dark.png
 - **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Настройки · Desktop · simple · Mode; built test/golden/goldens/settings_mode_simple_dark.png
 - **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:48` — N Настройки · Desktop · simple · Routing, Standard; unmarked
@@ -281,7 +281,7 @@ and run `apply.py`, never the card's file.
 - **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:251` — N Настройки · Desktop · advanced · Routing, Edit rule; unmarked
 - **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:256` — N Настройки · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Настройки · Mobile · Интерфейс; built test/golden/goldens/settings_mobile_dark.png
-- **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Настройки · Mobile · Интерфейс, Lite mode включён (лёгкий вид, K40); proposal B-0579
+- **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Настройки · Mobile · Интерфейс, Simple mode включён (лёгкий вид, K40); proposal B-0579
 - **NM27** `design/cross-platform/screens/N-phone-settings.jsx:6` — N Настройки · Mobile · Language; built test/golden/goldens/settings_language_mobile_dark.png
 - **NM34** `design/cross-platform/screens/N-phone-settings.jsx:7` — N Настройки · Mobile · Mode; built test/golden/goldens/settings_mode_mobile_dark.png
 - **NM35** `design/cross-platform/screens/N-phone-settings.jsx:8` — N Настройки · Mobile · Mimic to app, смена облика; unmarked
@@ -454,7 +454,7 @@ and run `apply.py`, never the card's file.
 - **TV70** `design/cross-platform/screens/T-tv-link.jsx:124` — T Android TV · Android TV · связь с устройством и добавить конфиг · Нет сети при Send (B-0551) — та же карточка, что TV69, на месте QR; что уходит, стоит слева. Так же на экранах отправки логов и маршрутов (TV33, TV36). D-pad: «New code» в фокусе; ↑ — «Diagnostics» в полосе; Back — результат диагностики; built test/golden/goldens/tv_send_tv70_dark.png
 - **TV33** `design/cross-platform/screens/T-tv-link.jsx:143` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs; built test/golden/goldens/tv_send_tv33_dark.png
 - **TV23** `design/cross-platform/screens/T-tv-settings.jsx:7` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead; built test/golden/goldens/tv_settings_tv23_dark.png
-- **TV93** `design/cross-platform/screens/T-tv-settings.jsx:15` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface, Lite mode включён — D-pad на строке Lite mode (лёгкий вид, K40): OK переключает, Home сразу в новом виде; ↑ App theme; proposal B-0579
+- **TV93** `design/cross-platform/screens/T-tv-settings.jsx:15` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface, Simple mode включён — D-pad на строке Simple mode (лёгкий вид, K40): OK переключает, Home сразу в новом виде; ↑ App theme; proposal B-0579
 - **TV24** `design/cross-platform/screens/T-tv-settings.jsx:24` — T Android TV · Android TV · Settings, диагностика и Info · Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; built test/golden/goldens/tv_settings_tv24_dark.png
 - **TV66** `design/cross-platform/screens/T-tv-settings.jsx:67` — T Android TV · Android TV · Settings, диагностика и Info · TLS fingerprint, экран под Settings — со строки TLS fingerprint в Connection (TV42), как выбор языка (TV24): «From the server» и имена K15 при Engine Auto, пункты F18, текущий отмечен. Список длиннее колонки и уходит под её низ в затухание. Общая настройка, без выбора по провайдеру (решение человека 2026-11-23). D-pad: экран открывается на текущем; ↑↓ по именам, список прокручивается за фокусом; OK применяет и возвращает на строку TLS fingerprint; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; built test/golden/goldens/tv_settings_tv66_dark.png
 - **TV39** `design/cross-platform/screens/T-tv-settings.jsx:42` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, экран под Settings — D-pad: ↑↓ серверы и Custom (свой адрес — второй строкой); OK на готовом применяет и возвращает на строку DNS server; OK на Custom — оверлей набора (TV46); ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений; built test/golden/goldens/tv_settings_tv39_dark.png
@@ -1046,7 +1046,7 @@ and run `apply.py`, never the card's file.
 - `TvFocusRow` :67 — used by K34, K35, TV42, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV84 and 14 more (2 cards, 24 frames)
 - `TvChoiceGroup` :73 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47, TV60, TV61, TV67, TV68
 - `TvSegmentFocus` :87 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36, TV76, TV77, TV78, TV79
-- `TvInterfaceBody` :97 — `lite`: the Lite mode row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
+- `TvInterfaceBody` :97 — `lite`: the Simple mode row's toggle (K40) after App theme; left out, no row. — used by K35, TV23, TV93
 - `TvRoutingBody` :115 — used by TV25, TV62, TV44
 - `tvRuleTypeFor` :152 — used by TV60, TV61
 - `TvSplitTunnelingLead` :158 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
@@ -1512,7 +1512,7 @@ and run `apply.py`, never the card's file.
 - `MobileScreen` :211 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30 and 13 more (0 cards, 25 frames)
 - `PhoneRouting` :232 — used by NM3, NM4, NM5, NM6
 - `PhoneAdvanced` :239 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 9 more (0 cards, 21 frames)
-- `GeneralTab` :247 — The General tab: its rows (K14; `lite`, the Lite mode row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
+- `GeneralTab` :247 — The General tab: its rows (K14; `lite`, the Simple mode row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
 
 ### `design/cross-platform/system/settings-shared.jsx`
 
