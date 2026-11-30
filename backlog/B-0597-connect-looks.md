@@ -53,3 +53,20 @@ and needs nothing else to work on Home; `docs/map/app-ui.md` says how a look is 
 behaviour lives only in the control; `flutter analyze` clean; `dart run tool/areas.dart --check`;
 the tests the areas tool lists.
 Base: oss at the tip after B-0579 part 4 merges.
+
+## Done
+
+67c011de, ccb4375c, 0cd4dd57, 9c5f225a. `ConnectButton` is the one control and owns Connect's behaviour
+and the repaint boundary its look sits in; `ConnectLook` is the open look type, given the phase, the
+control's state and its resolved layout; `MascotLook` and `OrbitLook` live in `lib/core/ui/connect_looks/`;
+`connectLookProvider` (`lib/app/connect_look_provider.dart`) picks the Orbit under Reduce motion and the
+mascot otherwise. A test-only look shows a new look works on Home with nothing else changed, and
+`docs/code-style.md` §3.22 and `docs/map/app-ui.md` say how a look is added. The mascot's screen-reader
+words are now `accessibility.*` (Connecting is announced while busy). Redrawn: `connect_error` and
+`visor_focus_keyboard_advanced_*` with the word the app shows, and five Orbit goldens by one or two
+antialiased levels under the control's boundary. The whole suite passed at the merge (7174 tests).
+
+## Cost
+
+One builder over four rounds (the first refactor and three review rounds, about 340k tokens by the end)
+and two reviewers over three rounds each; a fresh builder for the last round would have been cheaper.
