@@ -174,3 +174,16 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
   Reduce motion jerks; there is simply less that moves.
 - **The system's animations (q35):** Reduce motion is also on by itself when the system has animations
   off, until the person touches the toggle; the person's choice still wins.
+
+## Progress, later on 2026-11-30
+
+- Part 4 is on oss: the bare power glyph (7cde213b), the Orbit power button (63c6194c), Connect on
+  every Home under Reduce motion (15d6282e) and its golden tags (8fff1fb2); the comet turns smoothly
+  in a layer that repaints nothing. The system's animations turn Reduce motion on by itself too
+  (59873a62); what Windows and Android report for that flag is checked in the final walk. The whole
+  suite passed at the merge (7167 tests).
+- B-0578's measurement found the stick at 60 fps with one comet on Home; the 33 ms frames did not
+  come back, and the comet is drawn as one shaded arc, the cheap shape. The person chose to stay on
+  Impeller rather than Skia's deprecated opt-out.
+- Left: B-0597 (Connect as one control with interchangeable looks) lands first, then the final walk on
+  the stick, the phone and Windows with the stick's Home frame rate measured.
