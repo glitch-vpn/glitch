@@ -77,3 +77,12 @@ the schema dumped and its migration tested; the tests the areas tool lists, gold
 on each shell tagged with their frames; the walk, with the stick's frame rate on Home measured before
 and after.
 Base: oss at the tip when each part starts.
+
+## The person on the first frames, 2026-11-30
+
+- The still wordmark (q26): none of A, B, C; B does not read at all. More candidates are needed, or
+  another way to choose — a page where the person scrubs the glitch and picks the frame themselves.
+- The power button (q27): redo. It looks cheap; not "average" — it should be striking. The loader
+  sits badly with four bars: three. (The person's note continued past what was saved.)
+- The Interface toggle (q28): approved as drawn — one toggle, no Auto choice, the device decides until
+  the person touches it. The copywriter writes its words.
