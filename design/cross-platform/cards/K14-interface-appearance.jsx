@@ -13,10 +13,11 @@ const THEMES = [
 // theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) —
 // radius 8, the glyph 16. The swatch is its own colour and carries no ring at rest: only the selected one
 // is ringed, accent-green, and the one under the pointer fg. The name is the swatch's accessible label and
-// its tooltip. `spread`: the phone row shares its width between them; desktop keeps gap 12.
-function ThemePicker({ selected = 'dark', hover = null, spread = false }) {
+// its tooltip. They stand together, 12 apart, on every shell: on the phone from the start of the row under its label,
+// never spread across it.
+function ThemePicker({ selected = 'dark', hover = null }) {
   return (
-    <div role="radiogroup" style={{ display: 'flex', gap: 12, justifyContent: spread ? 'space-between' : 'flex-start' }}>
+    <div role="radiogroup" style={{ display: 'flex', gap: 12 }}>
       {THEMES.map((theme) => (
         <div
           key={theme.id}
@@ -151,7 +152,7 @@ function MimicRow({ selected = 'glitch' }) {
 function ThemeRow({ selected = 'dark' }) {
   return (
     <SettingsGroupRow icon="dark_mode" label="App theme">
-      <ThemePicker selected={selected} spread />
+      <ThemePicker selected={selected} />
     </SettingsGroupRow>
   );
 }
@@ -189,7 +190,7 @@ function ReduceMotionRow({ on = false, density, state }) {
 }
 
 // `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
-// the App theme row's control at its end, as on the desktop, rather than spread across 600, and the scale's slider
+// the App theme row's control at its end, as on the desktop, rather than under its label, and the scale's slider
 // fills the row. `reduceMotion`: the Reduce motion row's toggle, after the scale, off unless the frame shows it on.
 function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion = false }) {
   return (

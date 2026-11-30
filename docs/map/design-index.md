@@ -582,15 +582,15 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K14-interface-appearance.jsx`
 
-- `ThemePicker` :17 — theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) — radius 8, the glyph 16. — used by K13, K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1 and 40 more (3 cards, 49 frames)
-- `ScaleSlider` :61 — used by K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51, NM27 and 36 more (1 cards, 47 frames)
-- `MimicRow` :115 — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
-- `ThemeRow` :151 — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
-- `ThemeDesktopRow` :160 — The desktop's App theme: the swatches are the row's control, 12 from the block's edge. — used by K13, K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
-- `MimicDialog` :166 — A tap on a tile other than the active one asks first, since Android closes the app's window when the launcher identity changes; the tunnel's service lives on… — used by K14, NM35
-- `ScaleRow` :174 — used by K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51, NM27 and 36 more (1 cards, 47 frames)
-- `ReduceMotionRow` :187 — used by K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51 and 39 more (2 cards, 49 frames)
-- `InterfaceGroup` :194 — `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
+- `ThemePicker` :18 — theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) — radius 8, the glyph 16. — used by K13, K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1 and 40 more (3 cards, 49 frames)
+- `ScaleSlider` :62 — used by K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51, NM27 and 36 more (1 cards, 47 frames)
+- `MimicRow` :116 — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
+- `ThemeRow` :152 — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
+- `ThemeDesktopRow` :161 — The desktop's App theme: the swatches are the row's control, 12 from the block's edge. — used by K13, K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30
+- `MimicDialog` :167 — A tap on a tile other than the active one asks first, since Android closes the app's window when the launcher identity changes; the tunnel's service lives on… — used by K14, NM35
+- `ScaleRow` :175 — used by K14, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51, NM27 and 36 more (1 cards, 47 frames)
+- `ReduceMotionRow` :188 — used by K14, K35, NS1, NS16, NS8, NS9, NP1, NP18, NP24, NP30, NM1, NM51 and 39 more (2 cards, 49 frames)
+- `InterfaceGroup` :195 — `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). — used by K14, NM1, NM51, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37 and 28 more (1 cards, 39 frames)
 
 ### `design/cross-platform/cards/K14-interface.jsx`
 

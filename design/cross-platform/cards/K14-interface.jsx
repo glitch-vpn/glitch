@@ -342,7 +342,7 @@ XP.specs.K14 = () => (
         {desktopStageFor(CONTROL_COLUMN + 32, <ThemePicker selected="dark" hover="light-rose" />)}
       </Specimen>
       <Specimen caption="theme picker · телефон 40 — Light Neutral выбрана">
-        {stageFor(PHONE_COLUMN + 32, <ThemePicker selected="light-neutral" spread />)}
+        {stageFor(PHONE_COLUMN + 32, <ThemePicker selected="light-neutral" />)}
       </Specimen>
       <Specimen caption="interface scale · desktop 360 — 1 и 1.25">
         {desktopStageFor(CONTROL_COLUMN + 32, (

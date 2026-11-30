@@ -123,8 +123,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   as F18 items, 48 high on phones and 32 on desktop, the current one marked with `check` `accent-green`; no nested card or footer.
   Choosing a language applies it and closes the container; choosing the current one only closes it.
   Dismissal keeps the selection: swipe down, Back or scrim on the phone; ×, Escape or scrim on desktop.
-  **Theme swatches:** four, `--control` tall (32 desktop, 40 phone), radius 8, glyph 16; 12 apart on the
-  desktop, sharing the row's width on the phone; no ring at rest — the swatch is its own colour
+  **Theme swatches:** four, `--control` tall (32 desktop, 40 phone), radius 8, glyph 16; 12 apart and
+  together on every shell — on the phone from the start of the tall row under its label, never spread across it
+  (B-0601, the person, 2026-11-30); no ring at rest — the swatch is its own colour
   (`main-*-theme`, the same in every theme); a ring only on the one in use, `accent-green`, and `fg` on the
   one under the pointer. **Scale:** a 4 track in the four accents, 12 inset, points 12 → 18 with a ring in their accent;
   the selected one an `accent-green` fill 14 with its value in `accent-green`; the values in code 14/20
