@@ -11,8 +11,7 @@
 namespace {
 
 // Whether Settings > Accessibility > Visual effects > Animation effects is off.
-// Flutter's own `disableAnimations` does not follow it on Windows. A failed
-// query reads as not disabled.
+// Flutter's own `disableAnimations` does not follow it on Windows.
 bool ClientAreaAnimationsDisabled() {
   BOOL enabled = TRUE;
   if (!::SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0)) {

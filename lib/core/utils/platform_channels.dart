@@ -15,6 +15,9 @@ const documentsChannel = MethodChannel('io.github.glitchvpn/documents');
 /// a television's text field shows.
 const televisionChannel = MethodChannel('io.github.glitchvpn/television');
 
-/// `DEVICE_CHANNEL`: the device's own facts: the name its user gave it, and how
-/// much memory it has.
+/// `DEVICE_CHANNEL`: the device's own facts: the name its user gave it, how much
+/// memory it has, and on Windows whether the system has animations off, which
+/// the runner also pushes. Named also in `MainActivity.kt` and
+/// `windows/runner/flutter_window.cpp`. A channel has one Dart handler, and
+/// `systemAnimationsDisabledProvider` holds it for those pushes.
 const deviceChannel = MethodChannel('io.github.glitchvpn/device');

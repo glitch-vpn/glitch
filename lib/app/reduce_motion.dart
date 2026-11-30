@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -46,7 +48,7 @@ class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
   @override
   bool build() {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-      _followRunner();
+      unawaited(_followRunner());
       return false;
     }
     final binding = WidgetsBinding.instance;

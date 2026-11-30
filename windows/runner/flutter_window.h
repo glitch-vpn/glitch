@@ -44,7 +44,7 @@ class FlutterWindow : public Win32Window {
 
   // The channel Dart reads the system's animation setting from:
   // `io.github.glitchvpn/device`, named also in
-  // lib/core/utils/platform_channels.dart.
+  // lib/core/utils/platform_channels.dart and in MainActivity.kt.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       device_channel_;
 };
