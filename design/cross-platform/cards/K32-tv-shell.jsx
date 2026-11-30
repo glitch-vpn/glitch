@@ -109,7 +109,7 @@ function MarqueeMark() {
   );
 }
 
-function TvMarquee({ text, run = 'mid', mark = false, style }) {
+function TvMarquee({ text, run = 'mid', mark = false, style, textStyle }) {
   const box = React.useRef(null);
   const [shift, setShift] = React.useState(0);
   React.useLayoutEffect(() => {
@@ -126,7 +126,7 @@ function TvMarquee({ text, run = 'mid', mark = false, style }) {
   const mask = `linear-gradient(to right, ${edge(shift > 0)}, #000 ${MARQUEE_FADE}px, #000 calc(100% - ${MARQUEE_FADE}px), ${edge(run !== 'end')})`;
   return (
     <span style={{ position: 'relative', display: 'block', minWidth: 0, ...style }}>
-      <span ref={box} style={{ ...ROW_TEXT, display: 'block', textOverflow: 'clip', WebkitMaskImage: mask, maskImage: mask }}>
+      <span ref={box} style={{ ...ROW_TEXT, ...textStyle, display: 'block', textOverflow: 'clip', WebkitMaskImage: mask, maskImage: mask }}>
         <span style={{ display: 'inline-block', transform: `translateX(${-shift}px)` }}>{text}</span>
       </span>
       {mark && <MarqueeMark />}
@@ -179,6 +179,7 @@ XP.specs.K32 = () => (
           tvCell('строка · focus на ★', <TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" />),
           tvCell('строка · выбрано и подключено', <TvServerRow flag="nl" name="Amsterdam 1" protocol={{ transport: 'vless', network: 'xhttp' }} ping={87} selected connected />),
           tvCell('длинное имя · покой, бег, пауза в конце', <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><TvServerRow {...TV_LONG_OWN} /><TvServerRow {...TV_LONG_OWN} focus="row" run="mid" mark /><TvServerRow {...TV_LONG_OWN} focus="row" run="end" /></div>),
+          tvCell('длинное имя · под маскотом, бег', <TvHeroStatus state="connected" hero={{ ...TV_HERO.connected, name: TV_LONG_OWN.name, flag: TV_LONG_OWN.flag }} run="mid" mark />, TV_LEAD + 16),
           tvCell('длинное имя · плитка, бег', <TvTile tile={TV_MANY_TILES[9]} look="focused" run="mid" mark />),
           tvCell('кнопка · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
           tvCell('полоса экрана · назад, покой', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),

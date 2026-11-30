@@ -76,13 +76,40 @@ const TV_UPDATE_FAILED = "Couldn't update — it will retry";
 // A read-only block the D-pad stops on to read it: the hover fill and the ring outside it.
 const TV_READING_STOP = { ...TV_FOCUS, background: 'var(--surface2)' };
 
+// Updates, Routing profile and DNS blocks shared by Details (TV63–TV65) and step 4 of the add flow (TV84).
+function TvSubscriptionBlocks({ subscription = TV_SPEEDY_SUBSCRIPTION, focus = null, interval = 'auto', update = 'calm' }) {
+  const s = subscription;
+  const value = (text) => <AddressText>{breakAtTokens(text)}</AddressText>;
+  const button = update === 'loading' ? 'loading' : focus === 'update' ? 'focus' : 'calm';
+  return (
+    <>
+      <Section title="Updates">
+        <TvGroup>
+          <SettingsGroupRow density="desktop" label="Updated" value={s.updated} control={<BtnSecondary label="Update" icon="reset" state={button} />} />
+          <TvFocusRow on={focus === 'interval'}>
+            <SettingsGroupRow density="desktop" label="Interval" control={<Segmented options={REFRESH_INTERVALS} selected={interval} plate itemWidth={52} />} />
+          </TvFocusRow>
+        </TvGroup>
+        {update === 'failed' && <ContentWarning text={TV_UPDATE_FAILED} />}
+      </Section>
+      <DetailsSection title="Routing profile" groupStyle={focus === 'routing' ? TV_READING_STOP : undefined}>
+        <SettingsGroupValueRow label="Address">{value(s.routing)}</SettingsGroupValueRow>
+        <SettingsGroupValueRow label="Geoip.dat">{value(s.geoip)}</SettingsGroupValueRow>
+        <SettingsGroupValueRow label="Geosite.dat">{value(s.geosite)}</SettingsGroupValueRow>
+      </DetailsSection>
+      <DetailsSection title="DNS" groupStyle={focus === 'dns' ? TV_READING_STOP : undefined}>
+        <SettingsGroupValueRow label="Through VPN">{value(s.dns)}</SettingsGroupValueRow>
+        <SettingsGroupValueRow label="Bypass VPN">{value(s.directDns)}</SettingsGroupValueRow>
+      </DetailsSection>
+    </>
+  );
+}
+
 // `focus` is what the D-pad holds: 'update', 'interval', 'routing' or 'dns'; `update` the button's state (calm,
 // loading) or 'failed', which puts TV16's warning under the block and keeps the focus on the button; `scroll` how far
 // the main column has moved up to hold the focused block whole.
 function TvSubscriptionDetails({ subscription = TV_SPEEDY_SUBSCRIPTION, focus = 'update', interval = 'auto', update = 'calm', scroll = 0 }) {
   const s = subscription;
-  const value = (text) => <AddressText>{breakAtTokens(text)}</AddressText>;
-  const button = update === 'loading' ? 'loading' : focus === 'update' ? 'focus' : 'calm';
   return (
     <>
       <div style={{ width: TV_LEAD, flexShrink: 0, minWidth: 0 }}>
@@ -95,24 +122,7 @@ function TvSubscriptionDetails({ subscription = TV_SPEEDY_SUBSCRIPTION, focus = 
       </div>
       <div style={{ position: 'relative', width: TV_MAIN + 2 * FOCUS_ROOM, flexShrink: 0, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
         <div style={{ marginTop: -scroll, display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
-          <Section title="Updates">
-            <TvGroup>
-              <SettingsGroupRow density="desktop" label="Updated" value={s.updated} control={<BtnSecondary label="Update" icon="reset" state={button} />} />
-              <TvFocusRow on={focus === 'interval'}>
-                <SettingsGroupRow density="desktop" label="Interval" control={<Segmented options={REFRESH_INTERVALS} selected={interval} plate itemWidth={52} />} />
-              </TvFocusRow>
-            </TvGroup>
-            {update === 'failed' && <ContentWarning text={TV_UPDATE_FAILED} />}
-          </Section>
-          <DetailsSection title="Routing profile" groupStyle={focus === 'routing' ? TV_READING_STOP : undefined}>
-            <SettingsGroupValueRow label="Address">{value(s.routing)}</SettingsGroupValueRow>
-            <SettingsGroupValueRow label="Geoip.dat">{value(s.geoip)}</SettingsGroupValueRow>
-            <SettingsGroupValueRow label="Geosite.dat">{value(s.geosite)}</SettingsGroupValueRow>
-          </DetailsSection>
-          <DetailsSection title="DNS" groupStyle={focus === 'dns' ? TV_READING_STOP : undefined}>
-            <SettingsGroupValueRow label="Through VPN">{value(s.dns)}</SettingsGroupValueRow>
-            <SettingsGroupValueRow label="Bypass VPN">{value(s.directDns)}</SettingsGroupValueRow>
-          </DetailsSection>
+          <TvSubscriptionBlocks subscription={s} focus={focus} interval={interval} update={update} />
         </div>
         {focus !== 'dns' && <MoreBelow />}
       </div>
@@ -120,8 +130,32 @@ function TvSubscriptionDetails({ subscription = TV_SPEEDY_SUBSCRIPTION, focus = 
   );
 }
 
-// The F18 panel a long OK opens on the TV, at its row or tile, 4 from it: a row's under the row, right edge on its
-// buttons (`up` above it where the screen ends first); a tile's under the tile, left edge on it (TvShelf places it).
+// Step 4 of the TV add flow (B-0574, TV84): two columns like TV63. The lead holds K7's summary and the masked
+// address without show or copy (no Servers row, since the summary already shows it), always in view; main scrolls
+// TV63's Updates, Routing profile and DNS blocks. Done stands at the band's right end and holds the opening focus.
+function TvAddedSubscriptionDetails({ subscription = SUBSCRIPTIONS.spellbox, focus = null, interval = 'auto', update = 'calm', scroll = 0 }) {
+  return (
+    <>
+      <div style={{ width: TV_LEAD, flexShrink: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <AddedSubscriptionSummary />
+        </div>
+        <DetailsSection title="Subscription">
+          <SubscriptionAddressRow label="Address" host={subscription.host} controls={false} />
+        </DetailsSection>
+      </div>
+      <div style={{ position: 'relative', width: TV_MAIN + 2 * FOCUS_ROOM, flexShrink: 0, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+        <div style={{ marginTop: -scroll, display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+          <TvSubscriptionBlocks subscription={subscription} focus={focus} interval={interval} update={update} />
+        </div>
+        {focus !== 'dns' && <MoreBelow />}
+      </div>
+    </>
+  );
+}
+
+// The F18 panel a long OK opens on the TV, at its row or tile, 4 from it: a row's under the row, 8 from its right
+// edge (`up` above it where the screen ends first); a tile's under the tile, left edge on it (TvShelf places it).
 // The item the D-pad is on lifts its fill one step over the panel's surface2 and takes the ring, as a focused row
 // does (K32). ↑↓ walk the items, OK chooses, Back closes it; the ring goes back to the row or the tile.
 function TvOptionsMenu({ items, focus = null, up = false, right = 8, left = null }) {
@@ -142,5 +176,6 @@ Object.assign(window, {
   TV_OWN_SERVER_OPTIONS,
   TV_PROVIDER_OPTIONS,
   TvSubscriptionDetails,
+  TvAddedSubscriptionDetails,
   TvOptionsMenu,
 });

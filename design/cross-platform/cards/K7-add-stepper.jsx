@@ -215,6 +215,7 @@ XP.specs.K7 = () => (
 );
 
 Object.assign(window, {
+  AddedSubscriptionSummary: SubscriptionSummary,
   AddConfigStepper,
   ExitDialog,
 });

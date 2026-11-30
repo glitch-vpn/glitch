@@ -53,20 +53,24 @@ function DetailsSection({ title, groupStyle, children }) {
 // A single server's confirmation: SERVER — its name and K8 protocol, then what the link sets, each a
 // value row in code-s (address and port, security, SNI, path); CONNECTION — the TLS fingerprint, the K14
 // select at 32, the link's own until another is picked, «From the settings» when the link names none.
-function ServerConfirm({ server = LINKED.server }) {
+// `fingerprint` false leaves CONNECTION out on the TV (TV86): TLS fingerprint is the general setting alone
+// there (K33, K35).
+function ServerConfirm({ server = LINKED.server, fingerprint = true, groupStyle }) {
   return (
     <Sections>
-      <DetailsSection title="Server">
+      <DetailsSection title="Server" groupStyle={groupStyle}>
         <ServerNameRow label="Name" name={server.name} protocol={server.protocol} />
         {server.settings.map(([label, value]) => (
           <SettingsGroupValueRow key={label} label={label}><AddressText>{value}</AddressText></SettingsGroupValueRow>
         ))}
       </DetailsSection>
-      <DetailsSection title="Connection">
-        <SettingsGroupValueRow label="TLS fingerprint" control>
-          <SettingsSelect value={server.fingerprint} options={FINGERPRINTS} height={32} />
-        </SettingsGroupValueRow>
-      </DetailsSection>
+      {fingerprint && (
+        <DetailsSection title="Connection">
+          <SettingsGroupValueRow label="TLS fingerprint" control>
+            <SettingsSelect value={server.fingerprint} options={FINGERPRINTS} height={32} />
+          </SettingsGroupValueRow>
+        </DetailsSection>
+      )}
     </Sections>
   );
 }
@@ -103,24 +107,24 @@ function ToneAddress({ tone, message, children }) {
   );
 }
 
-function LinkConfirm({ kind = 'subscription', height = 308, insecure = false }) {
+function LinkConfirm({ kind = 'subscription', height = 308, insecure = false, focusAction = false, controls = true, fingerprint = true, action = true, serverGroupStyle }) {
   const { address, host } = LINKED.subscription;
   const grows = kind === 'server' && typeof height === 'number';
   const subscription = (
     <SettingsGroup>
-      <SubscriptionAddressRow label="Subscription" address={address} host={insecure ? host.replace('https:', 'http:') : host} />
+      <SubscriptionAddressRow label="Subscription" address={address} host={insecure ? host.replace('https:', 'http:') : host} controls={controls} />
     </SettingsGroup>
   );
   return (
     <div style={{ width: '100%', height: grows ? 'auto' : height, minHeight: grows ? height : undefined, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: kind === 'server' ? 'var(--spacing-lg)' : 'var(--spacing-sm)' }}>
       <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column' }}>
         {kind === 'server' ? (
-          <ServerConfirm />
+          <ServerConfirm fingerprint={fingerprint} groupStyle={serverGroupStyle} />
         ) : (
           insecure ? <ToneAddress tone="warning" message={INSECURE_MESSAGE}>{subscription}</ToneAddress> : subscription
         )}
       </div>
-      <BtnSecondary label="Add" icon="add" block />
+      {action && <BtnSecondary label="Add" icon="add" block state={focusAction ? 'focus' : 'calm'} />}
     </div>
   );
 }

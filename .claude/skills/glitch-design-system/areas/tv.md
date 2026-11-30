@@ -5,7 +5,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 The K33 pool pane owns the order of the heading, Auto and its actions. Frames supply the pool,
 its available actions and their state. TV81–TV83 and K39 show the control layout.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx`, `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV83` in
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx`, `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV86` in
 `screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx` and `T-tv-inspector.jsx`, flow N's
 `TV40`–`TV43` in `screens/N-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flows/flow-T.js`. TV is a v1 target (B-0469). Everything is
@@ -23,7 +23,7 @@ named in the rules of K32–K35.
 | provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad), TV73–TV75 (unfocused list and end), TV81–TV83 (localized shelf and pool actions beside Auto) | K33, K32 |
 | options and delete | TV50–TV58 | K33 |
 | a subscription's details | TV63–TV65 | K33 |
-| link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served) | K34 (the back band: K32) |
+| link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
 | Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
@@ -109,10 +109,12 @@ named in the rules of K32–K35.
   waits 1 s and runs again, until the focus has left. When the focus leaves, the name stands at the start with its
   ellipsis. While the name runs there is no ellipsis: the hidden edge fades into the fill under it over 12, on the
   side where the text is hidden. A name that fits, and rows not in focus, do not move: they have the ellipsis.
-  Where: the name of a server in its row, a data-derived tile name on the shelf, the open tile's head. The head writes the
+  Where: the name of a server in its row, the server's name under the mascot on Home (while the D-pad is on the
+  mascot), a data-derived tile name on the shelf, the open tile's head. The head writes the
   name in two lines and cuts only after the second; then its second line runs — the rest of the name in one line —
   while the D-pad is on either pool action and the first line stands. One name runs on the screen: the one
-  the D-pad is on — a focused tile runs, the head under it stands. The strip of names (`TvShelfStrip`) does not run:
+  the D-pad is on — a focused tile runs, the head under it stands; while the D-pad is on the mascot, the name under it
+  runs and the shelf and list stand still. The strip of names (`TvShelfStrip`) does not run:
   it has no focus. With the system animations off (Remove animations, duration scale 0) nothing runs: the
   ellipsis, as at rest. The dashed line with an arrow under a name in the frame is the page's marker, not the TV's.
   Rejected: a run at once with the focus (the D-pad passes over rows, and each would twitch on the way); a run
@@ -231,7 +233,7 @@ named in the rules of K32–K35.
 - **K33 options and delete (the person's review, 2026-11-19: «a server cannot be deleted on the TV»; a second round the
   same day; TV50–TV58):** the way in is a long OK. On a server of the user's own — a long OK on the row, and
   the remote's Menu key where it has one — opens the F18 menu at the row, as a long press does on the phone: under
-  it, right edge on its buttons, and where the screen ends sooner, above it (TV50, TV51). The row stays lifted
+  it, 8 from the row's right edge, and where the screen ends sooner, above it (TV50, TV51). The row stays lifted
   (`surface2`, its buttons showing) with no ring: the ring has gone into the menu. On a provider, a long OK on its
   tile opens the menu under the tile, left edge on it, over the head and the list (TV55); the tile is lifted the
   same way, with no ring. ↑↓ along the items, the item under the D-pad is `surface3` with the ring, OK chooses, Back
@@ -378,6 +380,15 @@ named in the rules of K32–K35.
   under the QR — the camera and the QR are then far from the words about them. Rejected: a page over http from the TV for the phone's
   browser (no WebCrypto outside a secure context, the key would travel in the open); a cloud queue and a
   «code on a page» (a first-party endpoint); voice input (Google's service recognises the speech).
+  **Step 4 on the TV (B-0574, TV84):** after a subscription is fetched, «Subscription added» opens in two columns like
+  TV63: K7's summary and masked address (without show or copy) stay visible in lead, main scrolls TV63's Updates,
+  Routing profile and DNS blocks, and Done stands at the band's right end holding the opening focus (as Send on TV28).
+  Rejected: a single column in main with Done at the bottom (focusing Done scrolled the summary and address off the top
+  with no stop above Update to scroll back).
+  **Outside link on the TV (B-0574, TV85, TV86):** a `glitchvpn://` subscription or server link opens «Add
+  configuration» with Add at the band's right holding focus (after the entry input hold clears) and K7's confirmation in
+  main adapted for TV: masked subscription without show or copy (TV85, as TV63), or Server facts without TLS
+  fingerprint (TV86, general setting only on TV, TV66) as a reading stop when taller than the column.
 - **K34 the typing overlay (the person, 2026-11-19; TV45–TV48, TV20):** a text field on the TV is typed in an
   overlay, not in its row: OK on a field's row dims the screen with the `overlay` scrim (as under F13) and stands
   the field with its label over the system keyboard (`TvSystemKeyboard`, the lower half: the system draws it, not the

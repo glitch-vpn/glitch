@@ -276,7 +276,7 @@ XP.screens.TV50 = () => (
   </TvHome>
 );
 
-// TV51 a long OK on Office: the F18 menu at the row, right edge on its buttons — over the row, since under it the menu
+// TV51 a long OK on Office: the F18 menu at the row, 8 from its right edge — over the row, since under it the menu
 // would cross the safe area's foot; the row stays lit without the ring, the D-pad gone down to Delete.
 XP.screens.TV51 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>

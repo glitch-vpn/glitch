@@ -16,7 +16,7 @@ const TV_HERO = {
   error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
 };
 
-function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD }) {
+function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false }) {
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
   return (
     <div style={{ width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
@@ -26,7 +26,11 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = T
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', minWidth: 0 }}>
         <Flag code={hero.flag} width={24} />
-        <span style={{ ...T.headline, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{hero.name}</span>
+        {run ? (
+          <TvMarquee text={hero.name} run={run} mark={mark} textStyle={T.headline} style={{ flex: '0 1 auto', minWidth: 0 }} />
+        ) : (
+          <span style={{ ...T.headline, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{hero.name}</span>
+        )}
       </span>
       <span style={{ ...T.bodyS, color: 'var(--muted-fg)', display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
         {hero.auto && <Icon name="vpn_lock" size={12} />}
@@ -126,6 +130,8 @@ XP.specs.K33 = () => (
 );
 
 Object.assign(window, {
+  TV_HERO,
+  TvHeroStatus,
   TvHero,
   TvHome,
 });

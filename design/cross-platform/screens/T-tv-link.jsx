@@ -1,4 +1,4 @@
-// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72 · Android TV, the device link (K34): adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86 · Android TV, the device link (K34): adding a config without a
 // keyboard, and sending the diagnostics report or the logs to another device of the user's. Every screen's band
 // names the page Back returns to (K32, TvBack).
 
@@ -52,6 +52,32 @@ XP.screens.TV49 = () => (
 XP.screens.TV21 = () => (
   <TvScreen back="Home" title="Add configuration" main>
     <AddConfigStepper step="2.2" qr={false} paste={false} width={TV_MAIN} focusAction />
+  </TvScreen>
+);
+
+// TV84 step 4 on the TV (B-0574): the subscription has been fetched and added; two columns like TV63 — K7's summary
+// and masked address (without show or copy) stay in view in lead, while main holds TV63's Updates, Routing profile
+// and DNS blocks. Done stands in the band at the right and holds the opening focus (as Send on TV28).
+XP.screens.TV84 = () => (
+  <TvScreen back="Home" title={ADDED_TITLE} actions={<BtnSecondary label="Done" icon="check" state="focus" />}>
+    <TvAddedSubscriptionDetails />
+  </TvScreen>
+);
+
+// TV85 an outside subscription link on the TV (B-0574): K7's confirmation adapted for TV — the masked subscription row
+// in main without show or copy (as TV63), and Add at the band's right holding the focus once the input hold clears.
+XP.screens.TV85 = () => (
+  <TvScreen back="Home" title={ADD_TITLE} actions={<BtnSecondary label="Add" icon="add" state="focus" />} main>
+    <LinkConfirm kind="subscription" height="auto" controls={false} action={false} />
+  </TvScreen>
+);
+
+// TV86 an outside server link on the TV (B-0574): K7's server confirmation adapted for TV — Server facts in main
+// without Connection's TLS fingerprint (general setting only on TV, TV66), as a reading stop when longer than the
+// column, and Add at the band's right holding the focus once the input hold clears.
+XP.screens.TV86 = () => (
+  <TvScreen back="Home" title={ADD_TITLE} actions={<BtnSecondary label="Add" icon="add" state="focus" />} main>
+    <LinkConfirm kind="server" height="auto" fingerprint={false} action={false} />
   </TvScreen>
 );
 
