@@ -42,6 +42,9 @@ class AppIcons {
 
   IconData get connect => GlitchIcons.playArrow;
 
+  /// The Reduce motion power button's sign: Connect on Home in every state (K40).
+  IconData get power => GlitchIcons.powerSettingsNew;
+
   IconData get disconnect => GlitchIcons.pause;
 
   /// Holds and resumes a stream (K23, K24).
