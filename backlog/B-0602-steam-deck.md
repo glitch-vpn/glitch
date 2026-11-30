@@ -5,7 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-11-30, the person
 Related: B-0190, B-0603, B-0469, B-0579
-Milestone: B-0078 (After v1)
+Milestone: v1 for the game-mode app, with B-0190; the Decky plugin after
 Depends on: B-0190, B-0603
 
 ## What happens

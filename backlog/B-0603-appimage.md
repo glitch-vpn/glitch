@@ -5,7 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-11-30, the person
 Related: B-0190, B-0602
-Milestone: B-0078 (After v1)
+Milestone: v1, with B-0190
 Depends on: B-0190
 
 ## What happens

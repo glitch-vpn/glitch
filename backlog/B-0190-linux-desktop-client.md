@@ -5,7 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-10-20, the v1 implementation plan
 Related: B-0602, B-0603, B-0189
-Milestone: B-0078 (After v1)
+Milestone: v1 (the person, 2026-11-30: «an important platform»)
 Depends on: nothing
 Size: L
 Lands in: libglitchcore, glitch_vpn_core_plugin, then a new ref here
@@ -16,7 +16,7 @@ The app runs on Android and Windows only.
 
 ## What should happen
 
-A Linux desktop client, after v1. It needs the core's Linux build, the plugin's `linux/` folder, TUN and
+A Linux desktop client, in v1. It needs the core's Linux build, the plugin's `linux/` folder, TUN and
 its permissions, and the tray. This card is the parent of its units once they are cut.
 
 ## Notes

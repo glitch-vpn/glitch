@@ -50,6 +50,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
   - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
   - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
+- [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client — in v1 (the person)
+  - [B-0603](backlog/B-0603-appimage.md) `release` `platform` The Linux client ships as an AppImage
+  - [B-0602](backlog/B-0602-steam-deck.md) `platform` `app-ui` `release` The Linux client on the Steam Deck, from its game mode and later from the quick access menu
+- [B-0189](backlog/B-0189-macos-client.md) `vpn` `platform` A macOS client — in v1 (the person)
 - [B-0077](backlog/B-0077-m12-v1-walked-user-walks.md) `repo` `vpn` `platform` `data` `copy` M12: v1 is walked as a user walks it
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the published pages still need correcting (pre-release)
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
@@ -146,10 +150,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0172](backlog/B-0172-routing-inspector-shows-matched-rule-xray.md) `vpn` The Routing Inspector shows the matched rule on xray
   - [B-0178](backlog/B-0178-xray-json-subscriptions-mihomos-groups-rules.md) `data` `vpn` xray-JSON subscriptions, and mihomo's groups and rules — not planned
   - [B-0180](backlog/B-0180-ios-client.md) `vpn` `platform` An iOS client — undecided
-  - [B-0189](backlog/B-0189-macos-client.md) `vpn` `platform` A macOS client
-  - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
-    - [B-0603](backlog/B-0603-appimage.md) `release` `platform` The Linux client ships as an AppImage
-    - [B-0602](backlog/B-0602-steam-deck.md) `platform` `app-ui` `release` The Linux client on the Steam Deck, from its game mode and later from the quick access menu
 - [B-0510](backlog/B-0510-hotspot-block-hits-next-holder-of-address.md) `vpn` A device given a blocked device's old address is cut off until the next poll
 - [B-0511](backlog/B-0511-hotspot-blocked-page.md) `vpn` `platform` `copy` `design` A blocked hotspot device sees a «You are blocked» page
 - [B-0508](backlog/B-0508-windows-accessibility-tree-update-errors.md) `app-ui` `platform` The Windows engine logs accessibility tree errors on the hotspot screen and on quitting — waits on a Flutter release with the fixes
