@@ -235,4 +235,57 @@ void main() {
       );
     });
   });
+
+  group('tvScrollOnArrows', () {
+    Future<ScrollController> pumpBlock(
+      WidgetTester tester, {
+      required bool disableAnimations,
+    }) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: disableAnimations),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Builder(
+              builder:
+                  (context) => Focus(
+                    autofocus: true,
+                    onKeyEvent:
+                        (_, event) => tvScrollOnArrows(context, scroll, event),
+                    child: SingleChildScrollView(
+                      controller: scroll,
+                      child: const SizedBox(height: 3000, width: 100),
+                    ),
+                  ),
+            ),
+          ),
+        ),
+      );
+      return scroll;
+    }
+
+    testWidgets('with animations off, down jumps to the next half viewport', (
+      tester,
+    ) async {
+      final scroll = await pumpBlock(tester, disableAnimations: true);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+
+      expect(tester.takeException(), isNull);
+      expect(scroll.offset, scroll.position.viewportDimension / 2);
+    });
+
+    testWidgets('with animations on, down scrolls there over time', (
+      tester,
+    ) async {
+      final scroll = await pumpBlock(tester, disableAnimations: false);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+
+      expect(scroll.offset, scroll.position.viewportDimension / 2);
+    });
+  });
 }

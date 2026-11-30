@@ -135,14 +135,15 @@ KeyEventResult tvScrollOnArrows(
     position.minScrollExtent,
     position.maxScrollExtent,
   );
-  scroll.animateTo(
-    target,
-    duration:
-        MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : TvLayout.focusScroll,
-    curve: TvLayout.focusScrollCurve,
-  );
+  if (MediaQuery.disableAnimationsOf(context)) {
+    scroll.jumpTo(target);
+  } else {
+    scroll.animateTo(
+      target,
+      duration: TvLayout.focusScroll,
+      curve: TvLayout.focusScrollCurve,
+    );
+  }
   return KeyEventResult.handled;
 }
 
