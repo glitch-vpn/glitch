@@ -352,12 +352,13 @@ components and the containers, and this file does not repeat them.
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop, and a failed fetch starts
   on Keep, never on Delete. Two steps are their own `TvScreen` with their one action in the band, holding the opening
-  focus (`_bandAction`). Step 4 (TV84) is `TvAddedSubscriptionDetails`: two columns like TV63, `lead` K7's `AddedSummary` and
+  focus (`_bandAction`). Step 4 (TV84), titled K7's «Subscription added», is `TvAddedSubscriptionDetails`: two columns like TV63, `lead` K7's `AddedSummary` and
   the masked address, `main` TV63's blocks (Update, Interval and the two reading stops), Done at the band's right end and
   ↓ from it walking the blocks. The details are read on their own and may arrive after the step is drawn, a loader
-  in `main` until then. An outside link's confirmation (TV85, TV86) is `LinkConfirmBody` given the `RemoteControls`: a
-  subscription's masked address with no show or copy, a server's Server block alone as one reading stop, no TLS
-  fingerprint (a general setting on the TV), and Add in the band. The step's title is K7's «Subscription added». Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
+  in `main` until then. An outside link's confirmation (TV85, TV86) is `LinkConfirmBody` given the television's parameters: a
+  subscription's masked address with no show or copy (`showAddressControls`), a server's Server block alone (`serverBlock`, no
+  `showFingerprint`: the TLS fingerprint is a general setting on the TV) as one reading stop that scrolls inside itself on ↑ and ↓, and
+  Add in the band. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
   does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
   open the flow is in `openAddConfigProvider`. A subscription, a server or several servers from outside open TV21 on
   the television, never the phone's panel: `openIncomingLink` calls `pushTvIncomingConfig`, which registers a new

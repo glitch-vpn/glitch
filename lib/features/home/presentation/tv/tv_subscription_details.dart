@@ -125,7 +125,7 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
   }
 }
 
-/// The lead column, 244 wide, beside the main column that scrolls [blocks].
+/// The lead column, `TvLayout.leadWidth` wide, beside the main column that scrolls [blocks].
 class _TwoColumns extends StatelessWidget {
   const _TwoColumns({
     required this.scroll,
@@ -175,6 +175,9 @@ class TvAddedSubscriptionDetails extends ConsumerStatefulWidget {
       _TvAddedSubscriptionDetailsState();
 }
 
+/// The lead does not scroll, so the name of the provider keeps to two lines.
+const _leadNameLines = 2;
+
 class _TvAddedSubscriptionDetailsState
     extends ConsumerState<TvAddedSubscriptionDetails> {
   final _scroll = ScrollController();
@@ -196,9 +199,9 @@ class _TvAddedSubscriptionDetailsState
       scroll: _scroll,
       lead: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: tokens.metrics.spacingMd,
+        spacing: tokens.metrics.spacingSm,
         children: [
-          AddedSummary(added: widget.added),
+          AddedSummary(added: widget.added, nameMaxLines: _leadNameLines),
           if (details != null) _Lead(details: details, showServers: false),
         ],
       ),

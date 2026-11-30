@@ -9,8 +9,6 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/glitch_field.dart';
-import '../../../core/ui/glitch_section.dart';
-import '../../../core/ui/remote_controls.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
@@ -22,36 +20,52 @@ import 'address_rows.dart';
 /// unreadable and a key makes secret. The add stepper's Add action stores it;
 /// nothing is stored or fetched before.
 ///
-/// Given a [remote], the body is the television's (TV85, TV86): the address of
-/// a subscription stays masked, with no show or copy, and a server is its
-/// Server block alone, one stop to read, with no TLS fingerprint, which is a
-/// general setting there.
+/// The television's confirmation (TV85, TV86) drops what a remote has no use
+/// for: [showAddressControls] false leaves a subscription's address masked
+/// with no show or copy, [showFingerprint] false leaves out the TLS
+/// fingerprint, a general setting there, and [serverBlock] draws the Server
+/// section as the screen's own stop.
 class LinkConfirmBody extends StatelessWidget {
-  const LinkConfirmBody({required this.flow, this.remote, super.key});
+  const LinkConfirmBody({
+    required this.flow,
+    this.showAddressControls = true,
+    this.showFingerprint = true,
+    this.serverBlock,
+    super.key,
+  });
 
   final AddConfigFlow flow;
-  final RemoteControls? remote;
+  final bool showAddressControls;
+  final bool showFingerprint;
+
+  /// Draws the Server section's [title] and its [rows]; the plain section
+  /// without it.
+  final Widget Function(String title, List<Widget> rows)? serverBlock;
 
   @override
   Widget build(BuildContext context) => switch (flow.confirming) {
     final IncomingSubscription subscription => _SubscriptionConfirm(
       subscription: subscription,
-      remote: remote,
+      showControls: showAddressControls,
     ),
     final IncomingServer server => _ServerConfirm(
       flow: flow,
       link: server,
-      remote: remote,
+      showFingerprint: showFingerprint,
+      serverBlock: serverBlock,
     ),
     null => const SizedBox.shrink(),
   };
 }
 
 class _SubscriptionConfirm extends StatefulWidget {
-  const _SubscriptionConfirm({required this.subscription, this.remote});
+  const _SubscriptionConfirm({
+    required this.subscription,
+    required this.showControls,
+  });
 
   final IncomingSubscription subscription;
-  final RemoteControls? remote;
+  final bool showControls;
 
   @override
   State<_SubscriptionConfirm> createState() => _SubscriptionConfirmState();
@@ -70,7 +84,7 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
       tone: warning != null ? GlitchFieldTone.warning : GlitchFieldTone.none,
       message: warning?.localized(context.t),
       rows: [
-        if (widget.remote == null)
+        if (widget.showControls)
           SubscriptionAddressRow(
             label: context.t.subscriptionDetails.section.subscription,
             maskedText: subscription.maskedAddress,
@@ -93,11 +107,17 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
 }
 
 class _ServerConfirm extends StatelessWidget {
-  const _ServerConfirm({required this.flow, required this.link, this.remote});
+  const _ServerConfirm({
+    required this.flow,
+    required this.link,
+    required this.showFingerprint,
+    required this.serverBlock,
+  });
 
   final AddConfigFlow flow;
   final IncomingServer link;
-  final RemoteControls? remote;
+  final bool showFingerprint;
+  final Widget Function(String title, List<Widget> rows)? serverBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -149,41 +169,27 @@ class _ServerConfirm extends StatelessWidget {
         ),
     ];
 
-    if (remote case final remote?) {
-      return GlitchSection(
-        title: labels.section.server,
-        children: [
-          remote.stop(
-            label: labels.section.server,
-            radius: tokens.metrics.roundCard,
-            enabled: true,
-            builder:
-                (focused) => GlitchSettingsGroup.unclipped(
-                  fill: focused ? tokens.colors.surface2 : null,
-                  children: rows,
-                ),
-          ),
-        ],
-      );
-    }
+    final server =
+        serverBlock?.call(labels.section.server, rows) ??
+        DetailsSection(title: labels.section.server, rows: rows);
+    if (!showFingerprint || !details.setsFingerprint) return server;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        DetailsSection(title: labels.section.server, rows: rows),
-        if (details.setsFingerprint)
-          DetailsSection(
-            title: translations.subscriptionDetails.section.connection,
-            rows: [
-              TlsFingerprintRow(
-                value: flow.fingerprintChoice,
-                names: flow.fingerprintChoices,
-                alsoOffered: details.fingerprint,
-                onChanged: flow.chooseFingerprint,
-              ),
-            ],
-          ),
+        server,
+        DetailsSection(
+          title: translations.subscriptionDetails.section.connection,
+          rows: [
+            TlsFingerprintRow(
+              value: flow.fingerprintChoice,
+              names: flow.fingerprintChoices,
+              alsoOffered: details.fingerprint,
+              onChanged: flow.chooseFingerprint,
+            ),
+          ],
+        ),
       ],
     );
   }

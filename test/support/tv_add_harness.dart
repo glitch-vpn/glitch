@@ -11,8 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_motion.dart';
+import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
@@ -24,6 +24,7 @@ import 'package:glitch_vpn/features/home/application/pasted_link_reader.dart';
 import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_add_config.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import 'fake_listening_link.dart';
 import 'fake_vpn_service.dart';
@@ -46,6 +47,8 @@ const tvAddOpener = Key('tv add opener');
 /// subscription's first fetch until a test completes [firstFetch].
 class RecordingAddController extends HomeController {
   static final stored = <String>[];
+  static final subscribed = <String>[];
+  static final deleted = <int>[];
   static var firstFetch = Completer<Result<FirstFetch, RepositoryFailure>>();
 
   @override
@@ -54,14 +57,16 @@ class RecordingAddController extends HomeController {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
   }) {
+    subscribed.add(url);
     onCreated?.call(7);
     return firstFetch.future;
   }
 
   @override
-  Future<Result<void, RepositoryFailure>> deleteProvider(
-    int providerId,
-  ) async => const Ok(null);
+  Future<Result<void, RepositoryFailure>> deleteProvider(int providerId) async {
+    deleted.add(providerId);
+    return const Ok(null);
+  }
 
   @override
   HomeState build() => const HomeState();
@@ -80,13 +85,13 @@ class RecordingAddController extends HomeController {
 
 /// Lands the first fetch of the subscription [RecordingAddController] holds:
 /// step 4 draws, with the id the harness's details are made for.
-void landFirstFetch() => RecordingAddController.firstFetch.complete(
-  const Ok(
-    FirstFetchLanded(
-      AddedSubscription(providerId: 7, name: 'Example', serverCount: 3),
-    ),
+void landFirstFetch({
+  AddedSubscription added = const AddedSubscription(
+    providerId: 7,
+    name: 'Example',
+    serverCount: 3,
   ),
-);
+}) => RecordingAddController.firstFetch.complete(Ok(FirstFetchLanded(added)));
 
 /// Hands back the file a test names, as the system's dialog does.
 class FakeConfigFilePicker implements ConfigFilePicker {
@@ -125,8 +130,11 @@ Future<void> pumpTvAdd(
   PastedLinkReader reader = readLinkAtOnce,
   ValueNotifier<SubscriptionDetails?>? lateDetails,
   IncomingImport? incoming,
+  AppLocale locale = AppLocale.en,
 }) async {
   RecordingAddController.stored.clear();
+  RecordingAddController.subscribed.clear();
+  RecordingAddController.deleted.clear();
   RecordingAddController.firstFetch = Completer();
   routingProfilesHandedOn.clear();
   await pumpHome(
@@ -153,6 +161,7 @@ Future<void> pumpTvAdd(
     ),
     mode: ShellMode.television,
     variant: variant,
+    locale: locale,
     overrides: [
       ...homeOverrides(vpn: FakeVpnService()),
       if (lateDetails == null)

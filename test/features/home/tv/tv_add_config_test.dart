@@ -8,15 +8,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
+import 'package:glitch_vpn/core/ui/tv_screen.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../../support/base64_text.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/subscription_details_fixture.dart';
 import '../../../support/tv_add_harness.dart';
@@ -44,6 +47,19 @@ String? _focused() => FocusManager.instance.primaryFocus?.debugLabel;
 Future<void> _typeLink(WidgetTester tester, String link) async {
   await enterLink(tester, link);
   await pressKeyboardDone(tester);
+}
+
+/// Expects [finder] to stand wholly in the lead column, inside the safe area.
+void _expectInLead(WidgetTester tester, Finder finder) {
+  final rect = tester.getRect(finder);
+  const scale = 1.25;
+  final view = tester.view.physicalSize / tester.view.devicePixelRatio;
+  expect(rect.left, greaterThanOrEqualTo(TvLayout.safeHorizontal));
+  expect(
+    rect.right,
+    lessThanOrEqualTo(TvLayout.safeHorizontal + TvLayout.leadWidth * scale),
+  );
+  expect(rect.bottom, lessThanOrEqualTo(view.height - TvLayout.safeVertical));
 }
 
 void main() {
@@ -606,7 +622,7 @@ void main() {
         await pumpFrames(tester);
         expect(_focused(), _t.addConfig.done);
         final doneAt = tester.getTopLeft(find.byType(GlitchFocusRing));
-        expect(find.text('Example'), findsOneWidget);
+        _expectInLead(tester, find.text('Example'));
 
         details.value = spellboxDetails(providerId: 7);
         await pumpFrames(tester);
@@ -614,8 +630,8 @@ void main() {
         expect(_focused(), _t.addConfig.done);
         expect(find.byType(GlitchFocusRing), findsOneWidget);
         expect(tester.getTopLeft(find.byType(GlitchFocusRing)), doneAt);
-        expect(find.text('Example'), findsOneWidget);
-        expect(find.textContaining('spellbox.io'), findsWidgets);
+        _expectInLead(tester, find.text('Example'));
+        _expectInLead(tester, find.textContaining('spellbox.io').first);
         expect(
           find.bySemanticsLabel(_t.accessibility.showAddress),
           findsNothing,
@@ -623,6 +639,54 @@ void main() {
         expect(find.bySemanticsLabel(_t.accessibility.copy), findsNothing);
       });
     });
+
+    testWidgets('OK on Done leaves for Home and keeps the subscription', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        landFirstFetch();
+        await pumpFrames(tester);
+        expect(_focused(), _t.addConfig.done);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(find.byKey(tvAddOpener), findsOneWidget);
+        expect(find.byType(TvScreen), findsNothing);
+        expect(RecordingAddController.deleted, isEmpty);
+      });
+    });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('TV84 fits the lead for the longest summary in '
+          '${locale.languageTag}', (tester) async {
+        await underAndroid(() async {
+          await pumpTvAdd(tester, locale: locale);
+          await openTypeLink(tester);
+          await _typeLink(tester, tvAddedLink);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+          landFirstFetch(
+            added: AddedSubscription(
+              providerId: 7,
+              name:
+                  'A provider whose name runs over several lines of the '
+                  'lead column on a television screen',
+              serverCount: 128,
+              trafficTotal: 1024 * 1024 * 1024 * 1024,
+              refillAt: DateTime(2026, 12, 31),
+              expiresAt: DateTime(2027, 12, 31),
+            ),
+          );
+          await pumpFrames(tester);
+
+          expect(tester.takeException(), isNull);
+          _expectInLead(tester, find.textContaining('spellbox.io').first);
+        });
+      });
+    }
 
     testWidgets('a failed fetch puts the D-pad on Keep, not Delete', (
       tester,
@@ -644,6 +708,81 @@ void main() {
         await pumpFrames(tester);
 
         expect(_focused(), _t.addConfig.failure.keep);
+      });
+    });
+  });
+
+  group('a link from outside', () {
+    final subscriptionLink = incomingImportFrom(
+      'glitchvpn://import/${base64Text(tvAddedLink)}',
+    );
+    final serverLink = incomingImportFrom(
+      'glitchvpn://import/${base64Text(tvAddedServer)}',
+    );
+
+    testWidgets('OK on Add (TV85) adds the subscription', (tester) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, incoming: subscriptionLink);
+        expect(_focused(), _t.addConfig.submit);
+        expect(RecordingAddController.subscribed, isEmpty);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(RecordingAddController.subscribed, [tvAddedLink]);
+      });
+    });
+
+    testWidgets('OK on Add (TV86) adds the server and returns to Home', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, incoming: serverLink);
+        expect(_focused(), _t.addConfig.submit);
+        expect(RecordingAddController.stored, isEmpty);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(RecordingAddController.stored, [tvAddedServer]);
+        expect(find.byKey(tvAddOpener), findsOneWidget);
+      });
+    });
+
+    testWidgets('a Server block taller than the screen is read to its end '
+        'with the arrows', (tester) async {
+      await underAndroid(() async {
+        final path = '/${List.filled(24, 'segment').join('/')}';
+        final blob =
+            '$tvAddedServer?type=ws&security=tls&sni=cdn.example.net'
+            '&path=${Uri.encodeComponent(path)}';
+        final long = incomingImportFrom(
+          'glitchvpn://import/${base64Text(blob)}',
+        );
+        await pumpTvAdd(tester, incoming: long);
+        await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+        expect(_focused(), _t.linkConfirm.section.server);
+
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(TvScreen),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(scroll.position.maxScrollExtent, greaterThan(0));
+        for (var press = 0; press < 8; press++) {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+          await pumpFrames(tester, frames: 20);
+        }
+
+        expect(scroll.position.pixels, scroll.position.maxScrollExtent);
+        expect(_focused(), _t.linkConfirm.section.server);
+
+        for (var press = 0; press < 8; press++) {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+          await pumpFrames(tester, frames: 20);
+        }
+        expect(scroll.position.pixels, 0);
+        await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+        expect(_focused(), tvScreenBackLabel);
       });
     });
   });

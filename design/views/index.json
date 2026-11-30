@@ -2759,6 +2759,27 @@
         "light": "test/golden/goldens/tv_home_tv83_neutral.png"
       }
     },
+    "TV84": {
+      "status": "built test/golden/goldens/tv_add_tv84_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_add_tv84_dark.png",
+        "light": "test/golden/goldens/tv_add_tv84_neutral.png"
+      }
+    },
+    "TV85": {
+      "status": "built test/golden/goldens/tv_add_tv85_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_add_tv85_dark.png",
+        "light": "test/golden/goldens/tv_add_tv85_neutral.png"
+      }
+    },
+    "TV86": {
+      "status": "built test/golden/goldens/tv_add_tv86_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_add_tv86_dark.png",
+        "light": "test/golden/goldens/tv_add_tv86_neutral.png"
+      }
+    },
     "TV9": {
       "status": "built test/golden/goldens/tv_home_tv9_dark.png",
       "images": {

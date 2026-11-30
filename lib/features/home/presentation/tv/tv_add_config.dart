@@ -12,6 +12,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -443,9 +444,23 @@ class _TvAddConfigReadStep extends StatelessWidget {
                     ),
                   ],
                   child: TvFocusRoom(
-                    child: SingleChildScrollView(
+                    child: Padding(
                       padding: EdgeInsets.all(reach),
-                      child: LinkConfirmBody(flow: flow, remote: _remote),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Flexible(
+                            child: LinkConfirmBody(
+                              flow: flow,
+                              showAddressControls: false,
+                              showFingerprint: false,
+                              serverBlock:
+                                  (title, rows) =>
+                                      _TvServerBlock(title: title, rows: rows),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -484,7 +499,8 @@ class _TvAddConfigReadStep extends StatelessWidget {
   }
 
   /// The band's button at its right end, which takes the focus the screen
-  /// opens with; with no [onSelect] it stands disabled unless it [loading].
+  /// opens with. It stands disabled with no [onSelect], unless it is
+  /// [loading].
   Widget _bandAction(
     BuildContext context, {
     required String label,
@@ -505,6 +521,59 @@ class _TvAddConfigReadStep extends StatelessWidget {
           onPressed: onSelect,
         ),
   );
+}
+
+/// TV86's Server section: a block the D-pad stops on to read, whose rows wrap
+/// at their tokens and are never cut. A block taller than the screen scrolls
+/// inside itself on ↑ and ↓, as the licence text (TV41) does, and ↑ at its top
+/// goes on to the way back.
+class _TvServerBlock extends StatefulWidget {
+  const _TvServerBlock({required this.title, required this.rows});
+
+  final String title;
+  final List<Widget> rows;
+
+  @override
+  State<_TvServerBlock> createState() => _TvServerBlockState();
+}
+
+class _TvServerBlockState extends State<_TvServerBlock> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        GlitchSectionTitle(widget.title),
+        Flexible(
+          child: TvFocusBox(
+            label: widget.title,
+            radius: tokens.metrics.roundCard,
+            onKeyEvent: (event) => tvScrollOnArrows(context, _scroll, event),
+            builder:
+                (context, focused) => SingleChildScrollView(
+                  controller: _scroll,
+                  child: GlitchSettingsGroup.unclipped(
+                    fill: focused ? tokens.colors.surface2 : null,
+                    children: widget.rows,
+                  ),
+                ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Keeps TV21 from taking a key or a pointer while a link from outside has it

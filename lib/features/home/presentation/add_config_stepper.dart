@@ -329,9 +329,12 @@ class _FetchingKind extends StatelessWidget {
 
 /// Step 4's name and facts of the subscription just added.
 class AddedSummary extends StatelessWidget {
-  const AddedSummary({required this.added, super.key});
+  const AddedSummary({required this.added, this.nameMaxLines, super.key});
 
   final AddedSubscription added;
+
+  /// The name is cut with an ellipsis after this many lines; null lets it wrap.
+  final int? nameMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -356,6 +359,8 @@ class AddedSummary extends StatelessWidget {
       children: [
         Text(
           added.name,
+          maxLines: nameMaxLines,
+          overflow: nameMaxLines == null ? null : TextOverflow.ellipsis,
           style: tokens.typography.title.copyWith(color: colors.fg),
         ),
         Padding(

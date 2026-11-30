@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';
@@ -36,6 +37,12 @@ const _longLink =
     '&flow=xtls-rprx-vision&spx=%2Fexample%2Fpath%2Fthat%2Fgoes%2Fon%2Fand%2Fon'
     '&ech=AEn%2BDQBFSwAgACBeJAN3kSMu9Kz5xH7fK4gqQ1cT2wPzVnYbRlXoUhJmE0sAEAAEAAEAC3B1YmxpYy5leGFtcGxl'
     '#Example%20Frankfurt%201';
+
+/// A server whose Server block has the frame's five rows: name, address,
+/// security, SNI and path.
+const _serverWithFiveRows =
+    'vless://11111111-2222-3333-4444-555555555555@a.example.net:443'
+    '?type=ws&security=tls&sni=cdn.example.net&path=%2Fapi%2Fv2#Alpha';
 
 void _frames(
   String name,
@@ -139,7 +146,16 @@ void main() {
     await enterLink(tester, tvAddedLink);
     await pressKeyboardDone(tester);
     await pressKeys(tester, [LogicalKeyboardKey.select]);
-    landFirstFetch();
+    landFirstFetch(
+      added: AddedSubscription(
+        providerId: 7,
+        name: 'Example',
+        serverCount: 3,
+        trafficTotal: 500 * 1024 * 1024 * 1024,
+        refillAt: DateTime(2026, 12, 1),
+        expiresAt: DateTime(2027, 6, 30),
+      ),
+    );
     await pumpFrames(tester);
   });
 
@@ -161,7 +177,7 @@ void main() {
     'a server link from outside',
     (tester, receiver) async {},
     incoming: incomingImportFrom(
-      'glitchvpn://import/${base64Text(tvAddedServer)}',
+      'glitchvpn://import/${base64Text(_serverWithFiveRows)}',
     ),
   );
 }
