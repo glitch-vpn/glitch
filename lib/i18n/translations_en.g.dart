@@ -918,6 +918,7 @@ class Translations$settings$en {
 	/// en: 'Announcements'
 	String get announcementsSection => 'Announcements';
 
+	late final Translations$settings$simpleMode$en simpleMode = Translations$settings$simpleMode$en.internal(_root);
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
 	late final Translations$settings$scale$en scale = Translations$settings$scale$en.internal(_root);
@@ -1122,6 +1123,18 @@ class Translations$accessibility$en {
 
 	/// en: 'QR code. Address $address, code $code'
 	String linkQr({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}';
+
+	/// en: 'Connect'
+	String get connect => 'Connect';
+
+	/// en: 'Disconnect'
+	String get disconnect => 'Disconnect';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
+
+	/// en: 'Connecting'
+	String get connecting => 'Connecting';
 }
 
 // Path: notification
@@ -1905,6 +1918,21 @@ class Translations$geo$refresh$en {
 
 	/// en: 'The geo database could not be saved'
 	String get unwritable => 'The geo database could not be saved';
+}
+
+// Path: settings.simpleMode
+class Translations$settings$simpleMode$en {
+	Translations$settings$simpleMode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Simple mode'
+	String get title => 'Simple mode';
+
+	/// en: 'Still logo, power button instead of the mascot'
+	String get description => 'Still logo, power button instead of the mascot';
 }
 
 // Path: settings.language
@@ -3707,6 +3735,8 @@ extension on Translations {
 			'settings.interfaceSection' => 'Interface',
 			'settings.connectionSection' => 'Connection',
 			'settings.announcementsSection' => 'Announcements',
+			'settings.simpleMode.title' => 'Simple mode',
+			'settings.simpleMode.description' => 'Still logo, power button instead of the mascot',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -3949,10 +3979,10 @@ extension on Translations {
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',
 			'routingImport.dnsThroughVpn' => 'DNS through VPN',
-			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
-			'routingImport.nameTaken' => 'A group with this name exists',
 			_ => null,
 		} ?? switch (path) {
+			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
+			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
@@ -4003,6 +4033,10 @@ extension on Translations {
 			'accessibility.sendIcon' => 'Send',
 			'accessibility.receiveIcon' => 'Receive',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}',
+			'accessibility.connect' => 'Connect',
+			'accessibility.disconnect' => 'Disconnect',
+			'accessibility.retry' => 'Retry',
+			'accessibility.connecting' => 'Connecting',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',

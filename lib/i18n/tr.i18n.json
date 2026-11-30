@@ -374,6 +374,10 @@
     "interfaceSection": "Arayüz",
     "connectionSection": "Bağlantı",
     "announcementsSection": "Duyurular",
+    "simpleMode": {
+      "title": "Basit mod",
+      "description": "Sabit logo, maskot yerine güç düğmesi"
+    },
     "language": {
       "title": "Dil",
       "en": "English",
@@ -802,7 +806,11 @@
     "removeServer": "Sunucuyu kaldır",
     "sendIcon": "Gönder",
     "receiveIcon": "Al",
-    "linkQr": "QR kodu. Adres $address, kod $code"
+    "linkQr": "QR kodu. Adres $address, kod $code",
+    "connect": "Bağlan",
+    "disconnect": "Kes",
+    "retry": "Yeniden dene",
+    "connecting": "Bağlanıyor"
   },
   "notification": {
     "title": "Glitch VPN",

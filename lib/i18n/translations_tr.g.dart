@@ -521,6 +521,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get interfaceSection => 'Arayüz';
 	@override String get connectionSection => 'Bağlantı';
 	@override String get announcementsSection => 'Duyurular';
+	@override late final _Translations$settings$simpleMode$tr simpleMode = _Translations$settings$simpleMode$tr._(_root);
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -629,6 +630,10 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get sendIcon => 'Gönder';
 	@override String get receiveIcon => 'Al';
 	@override String linkQr({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}';
+	@override String get connect => 'Bağlan';
+	@override String get disconnect => 'Kes';
+	@override String get retry => 'Yeniden dene';
+	@override String get connecting => 'Bağlanıyor';
 }
 
 // Path: notification
@@ -1085,6 +1090,17 @@ class _Translations$geo$refresh$tr extends Translations$geo$refresh$en {
 	@override String get unparseable => 'İndirilen dosya geçerli bir geo veritabanı değil';
 	@override String get sliceUnsound => 'Geo veritabanı bu bağlantı için hazırlanamadı';
 	@override String get unwritable => 'Geo veritabanı kaydedilemedi';
+}
+
+// Path: settings.simpleMode
+class _Translations$settings$simpleMode$tr extends Translations$settings$simpleMode$en {
+	_Translations$settings$simpleMode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Basit mod';
+	@override String get description => 'Sabit logo, maskot yerine güç düğmesi';
 }
 
 // Path: settings.language
@@ -2280,6 +2296,8 @@ extension on TranslationsTr {
 			'settings.interfaceSection' => 'Arayüz',
 			'settings.connectionSection' => 'Bağlantı',
 			'settings.announcementsSection' => 'Duyurular',
+			'settings.simpleMode.title' => 'Basit mod',
+			'settings.simpleMode.description' => 'Sabit logo, maskot yerine güç düğmesi',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2522,10 +2540,10 @@ extension on TranslationsTr {
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',
 			'routingImport.dnsThroughVpn' => 'VPN üzerinden DNS',
-			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
-			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			_ => null,
 		} ?? switch (path) {
+			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
+			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
@@ -2576,6 +2594,10 @@ extension on TranslationsTr {
 			'accessibility.sendIcon' => 'Gönder',
 			'accessibility.receiveIcon' => 'Al',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}',
+			'accessibility.connect' => 'Bağlan',
+			'accessibility.disconnect' => 'Kes',
+			'accessibility.retry' => 'Yeniden dene',
+			'accessibility.connecting' => 'Bağlanıyor',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

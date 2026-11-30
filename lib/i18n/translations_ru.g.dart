@@ -537,6 +537,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get interfaceSection => 'Интерфейс';
 	@override String get connectionSection => 'Подключение';
 	@override String get announcementsSection => 'Объявления';
+	@override late final _Translations$settings$simpleMode$ru simpleMode = _Translations$settings$simpleMode$ru._(_root);
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -661,6 +662,10 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get sendIcon => 'Отправить';
 	@override String get receiveIcon => 'Получить';
 	@override String linkQr({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}';
+	@override String get connect => 'Подключиться';
+	@override String get disconnect => 'Отключиться';
+	@override String get retry => 'Повторить';
+	@override String get connecting => 'Подключение';
 }
 
 // Path: notification
@@ -1133,6 +1138,17 @@ class _Translations$geo$refresh$ru extends Translations$geo$refresh$en {
 	@override String get unparseable => 'Загруженный файл не является корректной базой geo';
 	@override String get sliceUnsound => 'Не удалось подготовить базу geo для этого подключения';
 	@override String get unwritable => 'Не удалось сохранить базу geo';
+}
+
+// Path: settings.simpleMode
+class _Translations$settings$simpleMode$ru extends Translations$settings$simpleMode$en {
+	_Translations$settings$simpleMode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Простой режим';
+	@override String get description => 'Неподвижный логотип, кнопка вместо маскота';
 }
 
 // Path: settings.language
@@ -2351,6 +2367,8 @@ extension on TranslationsRu {
 			'settings.interfaceSection' => 'Интерфейс',
 			'settings.connectionSection' => 'Подключение',
 			'settings.announcementsSection' => 'Объявления',
+			'settings.simpleMode.title' => 'Простой режим',
+			'settings.simpleMode.description' => 'Неподвижный логотип, кнопка вместо маскота',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2593,10 +2611,10 @@ extension on TranslationsRu {
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',
 			'routingImport.dnsThroughVpn' => 'DNS через VPN',
-			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
-			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			_ => null,
 		} ?? switch (path) {
+			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
+			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
@@ -2647,6 +2665,10 @@ extension on TranslationsRu {
 			'accessibility.sendIcon' => 'Отправить',
 			'accessibility.receiveIcon' => 'Получить',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}',
+			'accessibility.connect' => 'Подключиться',
+			'accessibility.disconnect' => 'Отключиться',
+			'accessibility.retry' => 'Повторить',
+			'accessibility.connecting' => 'Подключение',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

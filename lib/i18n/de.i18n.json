@@ -380,6 +380,10 @@
     "interfaceSection": "Oberfläche",
     "connectionSection": "Verbindung",
     "announcementsSection": "Ankündigungen",
+    "simpleMode": {
+      "title": "Einfacher Modus",
+      "description": "Statisches Logo, Ein-Aus-Taste statt Maskottchen"
+    },
     "language": {
       "title": "Sprache",
       "en": "English",
@@ -816,7 +820,11 @@
     "removeServer": "Server entfernen",
     "sendIcon": "Senden",
     "receiveIcon": "Empfangen",
-    "linkQr": "QR-Code. Adresse $address, Code $code"
+    "linkQr": "QR-Code. Adresse $address, Code $code",
+    "connect": "Verbinden",
+    "disconnect": "Trennen",
+    "retry": "Erneut versuchen",
+    "connecting": "Verbinde"
   },
   "notification": {
     "title": "Glitch VPN",

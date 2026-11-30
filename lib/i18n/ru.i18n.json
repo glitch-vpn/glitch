@@ -398,6 +398,10 @@
     "interfaceSection": "Интерфейс",
     "connectionSection": "Подключение",
     "announcementsSection": "Объявления",
+    "simpleMode": {
+      "title": "Простой режим",
+      "description": "Неподвижный логотип, кнопка вместо маскота"
+    },
     "language": {
       "title": "Язык",
       "en": "English",
@@ -861,7 +865,11 @@
     "removeServer": "Удалить сервер",
     "sendIcon": "Отправить",
     "receiveIcon": "Получить",
-    "linkQr": "QR-код. Адрес $address, код $code"
+    "linkQr": "QR-код. Адрес $address, код $code",
+    "connect": "Подключиться",
+    "disconnect": "Отключиться",
+    "retry": "Повторить",
+    "connecting": "Подключение"
   },
   "notification": {
     "title": "Glitch VPN",

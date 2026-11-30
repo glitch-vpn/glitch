@@ -51,6 +51,8 @@ design's annotations are not product copy.
 - **Route** («маршрут») is one row of the Routing Inspector: a host and the outcome the rules gave it
   (`inspector.routes`, `routeCount`, `noRoutes`). «Connection» stays for the tunnel and the network, never
   for an Inspector row.
+- **Simple mode** («Простой режим», `settings.simpleMode`) is the toggle for the still wordmark and the
+  power button. Never «Lite», «Light mode» or «Performance mode»: «Light» is the themes' word.
 - **Auto** (`serverSelection.auto.title`) selects the automatic pool for the current list. Advanced
   settings name the strategy separately for each engine.
 

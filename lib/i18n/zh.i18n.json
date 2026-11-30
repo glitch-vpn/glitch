@@ -374,6 +374,10 @@
     "interfaceSection": "界面",
     "connectionSection": "连接",
     "announcementsSection": "公告",
+    "simpleMode": {
+      "title": "简易模式",
+      "description": "静态徽标，用电源按钮代替吉祥物"
+    },
     "language": {
       "title": "语言",
       "en": "English",
@@ -801,7 +805,11 @@
     "removeServer": "移除服务器",
     "sendIcon": "发送",
     "receiveIcon": "接收",
-    "linkQr": "二维码。地址 $address，代码 $code"
+    "linkQr": "二维码。地址 $address，代码 $code",
+    "connect": "连接",
+    "disconnect": "断开",
+    "retry": "重试",
+    "connecting": "正在连接"
   },
   "notification": {
     "title": "Glitch VPN",

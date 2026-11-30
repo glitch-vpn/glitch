@@ -521,6 +521,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get interfaceSection => '界面';
 	@override String get connectionSection => '连接';
 	@override String get announcementsSection => '公告';
+	@override late final _Translations$settings$simpleMode$zh simpleMode = _Translations$settings$simpleMode$zh._(_root);
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -629,6 +630,10 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get sendIcon => '发送';
 	@override String get receiveIcon => '接收';
 	@override String linkQr({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}';
+	@override String get connect => '连接';
+	@override String get disconnect => '断开';
+	@override String get retry => '重试';
+	@override String get connecting => '正在连接';
 }
 
 // Path: notification
@@ -1085,6 +1090,17 @@ class _Translations$geo$refresh$zh extends Translations$geo$refresh$en {
 	@override String get unparseable => '下载的文件不是有效的 geo 数据库';
 	@override String get sliceUnsound => '无法为此连接准备 geo 数据库';
 	@override String get unwritable => '无法保存 geo 数据库';
+}
+
+// Path: settings.simpleMode
+class _Translations$settings$simpleMode$zh extends Translations$settings$simpleMode$en {
+	_Translations$settings$simpleMode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '简易模式';
+	@override String get description => '静态徽标，用电源按钮代替吉祥物';
 }
 
 // Path: settings.language
@@ -2279,6 +2295,8 @@ extension on TranslationsZh {
 			'settings.interfaceSection' => '界面',
 			'settings.connectionSection' => '连接',
 			'settings.announcementsSection' => '公告',
+			'settings.simpleMode.title' => '简易模式',
+			'settings.simpleMode.description' => '静态徽标，用电源按钮代替吉祥物',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2521,10 +2539,10 @@ extension on TranslationsZh {
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',
 			'routingImport.dnsThroughVpn' => '通过 VPN 的 DNS',
-			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
-			'routingImport.nameTaken' => '已存在同名分组',
 			_ => null,
 		} ?? switch (path) {
+			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
+			'routingImport.nameTaken' => '已存在同名分组',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
@@ -2575,6 +2593,10 @@ extension on TranslationsZh {
 			'accessibility.sendIcon' => '发送',
 			'accessibility.receiveIcon' => '接收',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}',
+			'accessibility.connect' => '连接',
+			'accessibility.disconnect' => '断开',
+			'accessibility.retry' => '重试',
+			'accessibility.connecting' => '正在连接',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

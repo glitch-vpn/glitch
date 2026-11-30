@@ -525,6 +525,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get interfaceSection => 'Interfaz';
 	@override String get connectionSection => 'Conexión';
 	@override String get announcementsSection => 'Anuncios';
+	@override late final _Translations$settings$simpleMode$es simpleMode = _Translations$settings$simpleMode$es._(_root);
 	@override late final _Translations$settings$language$es language = _Translations$settings$language$es._(_root);
 	@override late final _Translations$settings$theme$es theme = _Translations$settings$theme$es._(_root);
 	@override late final _Translations$settings$scale$es scale = _Translations$settings$scale$es._(_root);
@@ -637,6 +638,10 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get sendIcon => 'Enviar';
 	@override String get receiveIcon => 'Recibir';
 	@override String linkQr({required Object address, required Object code}) => 'Código QR. Dirección ${address}, código ${code}';
+	@override String get connect => 'Conectar';
+	@override String get disconnect => 'Desconectar';
+	@override String get retry => 'Reintentar';
+	@override String get connecting => 'Conectando';
 }
 
 // Path: notification
@@ -1097,6 +1102,17 @@ class _Translations$geo$refresh$es extends Translations$geo$refresh$en {
 	@override String get unparseable => 'El archivo descargado no es una base de datos geo válida';
 	@override String get sliceUnsound => 'No se pudo preparar la base de datos geo para esta conexión';
 	@override String get unwritable => 'No se pudo guardar la base de datos geo';
+}
+
+// Path: settings.simpleMode
+class _Translations$settings$simpleMode$es extends Translations$settings$simpleMode$en {
+	_Translations$settings$simpleMode$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Modo simple';
+	@override String get description => 'Logotipo fijo y botón de encendido en lugar de la mascota';
 }
 
 // Path: settings.language
@@ -2297,6 +2313,8 @@ extension on TranslationsEs {
 			'settings.interfaceSection' => 'Interfaz',
 			'settings.connectionSection' => 'Conexión',
 			'settings.announcementsSection' => 'Anuncios',
+			'settings.simpleMode.title' => 'Modo simple',
+			'settings.simpleMode.description' => 'Logotipo fijo y botón de encendido en lugar de la mascota',
 			'settings.language.title' => 'Idioma',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2539,10 +2557,10 @@ extension on TranslationsEs {
 			'routingImport.name' => 'Nombre',
 			'routingImport.rules' => 'Reglas',
 			'routingImport.dnsThroughVpn' => 'DNS a través de la VPN',
-			'routingImport.dnsBypassVpn' => 'DNS que omite la VPN',
-			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
 			_ => null,
 		} ?? switch (path) {
+			'routingImport.dnsBypassVpn' => 'DNS que omite la VPN',
+			'routingImport.nameTaken' => 'Ya existe un grupo con este nombre',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla envía tráfico fuera de la VPN', other: '${n} reglas envían tráfico fuera de la VPN', ), 
 			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
@@ -2593,6 +2611,10 @@ extension on TranslationsEs {
 			'accessibility.sendIcon' => 'Enviar',
 			'accessibility.receiveIcon' => 'Recibir',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'Código QR. Dirección ${address}, código ${code}',
+			'accessibility.connect' => 'Conectar',
+			'accessibility.disconnect' => 'Desconectar',
+			'accessibility.retry' => 'Reintentar',
+			'accessibility.connecting' => 'Conectando',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',

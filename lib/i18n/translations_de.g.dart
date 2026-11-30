@@ -525,6 +525,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get interfaceSection => 'Oberfläche';
 	@override String get connectionSection => 'Verbindung';
 	@override String get announcementsSection => 'Ankündigungen';
+	@override late final _Translations$settings$simpleMode$de simpleMode = _Translations$settings$simpleMode$de._(_root);
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
 	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
@@ -637,6 +638,10 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get sendIcon => 'Senden';
 	@override String get receiveIcon => 'Empfangen';
 	@override String linkQr({required Object address, required Object code}) => 'QR-Code. Adresse ${address}, Code ${code}';
+	@override String get connect => 'Verbinden';
+	@override String get disconnect => 'Trennen';
+	@override String get retry => 'Erneut versuchen';
+	@override String get connecting => 'Verbinde';
 }
 
 // Path: notification
@@ -1097,6 +1102,17 @@ class _Translations$geo$refresh$de extends Translations$geo$refresh$en {
 	@override String get unparseable => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank';
 	@override String get sliceUnsound => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden';
 	@override String get unwritable => 'Die Geo-Datenbank konnte nicht gespeichert werden';
+}
+
+// Path: settings.simpleMode
+class _Translations$settings$simpleMode$de extends Translations$settings$simpleMode$en {
+	_Translations$settings$simpleMode$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Einfacher Modus';
+	@override String get description => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen';
 }
 
 // Path: settings.language
@@ -2297,6 +2313,8 @@ extension on TranslationsDe {
 			'settings.interfaceSection' => 'Oberfläche',
 			'settings.connectionSection' => 'Verbindung',
 			'settings.announcementsSection' => 'Ankündigungen',
+			'settings.simpleMode.title' => 'Einfacher Modus',
+			'settings.simpleMode.description' => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen',
 			'settings.language.title' => 'Sprache',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2539,10 +2557,10 @@ extension on TranslationsDe {
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Regeln',
 			'routingImport.dnsThroughVpn' => 'DNS über das VPN',
-			'routingImport.dnsBypassVpn' => 'DNS am VPN vorbei',
-			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
 			_ => null,
 		} ?? switch (path) {
+			'routingImport.dnsBypassVpn' => 'DNS am VPN vorbei',
+			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
 			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
 			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
@@ -2593,6 +2611,10 @@ extension on TranslationsDe {
 			'accessibility.sendIcon' => 'Senden',
 			'accessibility.receiveIcon' => 'Empfangen',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-Code. Adresse ${address}, Code ${code}',
+			'accessibility.connect' => 'Verbinden',
+			'accessibility.disconnect' => 'Trennen',
+			'accessibility.retry' => 'Erneut versuchen',
+			'accessibility.connecting' => 'Verbinde',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',
