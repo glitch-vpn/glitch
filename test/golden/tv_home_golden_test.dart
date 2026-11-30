@@ -2,10 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
@@ -94,10 +97,17 @@ void main() {
     WidgetTester tester,
     ThemeVariant variant,
   ) async {
-    final northern = tvGroups(many: true).last;
+    final last = tvGroups(many: true).last;
+    final northern = ProviderWithServers(
+      provider: last.provider.copyWith(
+        lastUsedAt: Value(DateTime(2026, 7, 20)),
+      ),
+      servers: last.servers,
+    );
     await pumpTvHome(
       tester,
       variant: variant,
+      locale: AppLocale.ru,
       groups: [northern, ...tvGroups()],
       subscriptions: tvSubscriptions(many: true),
       selection: SelectedBalancer.ofProvider(northern.provider.id),
@@ -254,7 +264,7 @@ void main() {
     );
     await pressKeys(tester, [
       _right,
-      for (var tile = 0; tile < 9; tile++) _right,
+      for (var tile = 0; tile < 7; tile++) _right,
     ]);
     await settleTv(tester);
   });
