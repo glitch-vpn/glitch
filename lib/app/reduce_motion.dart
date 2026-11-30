@@ -37,12 +37,18 @@ Future<bool> isWeakDevice(Ref ref) async {
   }
 }
 
-/// Whether the system has animations off, as Flutter reports it
-/// (`disableAnimations`), followed while the app runs.
+/// Whether the system has animations off, followed while the app runs. Flutter's
+/// `disableAnimations` says so everywhere but Windows, whose embedder ignores
+/// the «Animation effects» switch: there the runner answers and pushes it over
+/// the device channel. A failed call reads as not disabled.
 @Riverpod(keepAlive: true)
 class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
   @override
   bool build() {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+      _followRunner();
+      return false;
+    }
     final binding = WidgetsBinding.instance;
     bool read() =>
         binding.platformDispatcher.accessibilityFeatures.disableAnimations;
@@ -50,6 +56,27 @@ class SystemAnimationsDisabled extends _$SystemAnimationsDisabled {
     binding.addObserver(observer);
     ref.onDispose(() => binding.removeObserver(observer));
     return read();
+  }
+
+  Future<void> _followRunner() async {
+    var pushed = false;
+    deviceChannel.setMethodCallHandler((call) async {
+      if (call.method == 'systemAnimationsDisabledChanged') {
+        pushed = true;
+        state = call.arguments == true;
+      }
+    });
+    ref.onDispose(() => deviceChannel.setMethodCallHandler(null));
+    try {
+      final disabled = await deviceChannel.invokeMethod<bool>(
+        'systemAnimationsDisabled',
+      );
+      if (!pushed && ref.mounted) state = disabled ?? false;
+    } on PlatformException {
+      return;
+    } on MissingPluginException {
+      return;
+    }
   }
 }
 

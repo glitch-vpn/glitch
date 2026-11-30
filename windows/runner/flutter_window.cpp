@@ -4,7 +4,24 @@
 
 #include <optional>
 
+#include <windows.h>
+
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+
+// Whether Settings > Accessibility > Visual effects > Animation effects is off.
+// Flutter's own `disableAnimations` does not follow it on Windows. A failed
+// query reads as not disabled.
+bool ClientAreaAnimationsDisabled() {
+  BOOL enabled = TRUE;
+  if (!::SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0)) {
+    return false;
+  }
+  return !enabled;
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -46,6 +63,22 @@ bool FlutterWindow::OnCreate() {
           result->Success(flutter::EncodableValue(initial_link_));
           initial_link_.clear();
         }
+      });
+  device_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "io.github.glitchvpn/device",
+          &flutter::StandardMethodCodec::GetInstance());
+  device_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+             result) {
+        if (call.method_name() != "systemAnimationsDisabled") {
+          result->NotImplemented();
+          return;
+        }
+        result->Success(
+            flutter::EncodableValue(ClientAreaAnimationsDisabled()));
       });
   // A second instance run by an unelevated shell reaches an elevated window
   // only if the window lets WM_COPYDATA through.
@@ -100,6 +133,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       }
       break;
     }
+    case WM_SETTINGCHANGE:
+      if (wparam == SPI_SETCLIENTAREAANIMATION && device_channel_) {
+        device_channel_->InvokeMethod(
+            "systemAnimationsDisabledChanged",
+            std::make_unique<flutter::EncodableValue>(
+                ClientAreaAnimationsDisabled()));
+      }
+      break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

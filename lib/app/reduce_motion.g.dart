@@ -58,18 +58,24 @@ final class IsWeakDeviceProvider
 
 String _$isWeakDeviceHash() => r'c8ebe921dd6c1c4bbf7c1a8a1a9d2b353dcde2e5';
 
-/// Whether the system has animations off, as Flutter reports it
-/// (`disableAnimations`), followed while the app runs.
+/// Whether the system has animations off, followed while the app runs. Flutter's
+/// `disableAnimations` says so everywhere but Windows, whose embedder ignores
+/// the «Animation effects» switch: there the runner answers and pushes it over
+/// the device channel. A failed call reads as not disabled.
 
 @ProviderFor(SystemAnimationsDisabled)
 final systemAnimationsDisabledProvider = SystemAnimationsDisabledProvider._();
 
-/// Whether the system has animations off, as Flutter reports it
-/// (`disableAnimations`), followed while the app runs.
+/// Whether the system has animations off, followed while the app runs. Flutter's
+/// `disableAnimations` says so everywhere but Windows, whose embedder ignores
+/// the «Animation effects» switch: there the runner answers and pushes it over
+/// the device channel. A failed call reads as not disabled.
 final class SystemAnimationsDisabledProvider
     extends $NotifierProvider<SystemAnimationsDisabled, bool> {
-  /// Whether the system has animations off, as Flutter reports it
-  /// (`disableAnimations`), followed while the app runs.
+  /// Whether the system has animations off, followed while the app runs. Flutter's
+  /// `disableAnimations` says so everywhere but Windows, whose embedder ignores
+  /// the «Animation effects» switch: there the runner answers and pushes it over
+  /// the device channel. A failed call reads as not disabled.
   SystemAnimationsDisabledProvider._()
     : super(
         from: null,
@@ -98,10 +104,12 @@ final class SystemAnimationsDisabledProvider
 }
 
 String _$systemAnimationsDisabledHash() =>
-    r'a5703e2735723b4bdb6b96198d8cdae8b0713879';
+    r'b03e7275e713d34e42b4e41366956f7930ba31d4';
 
-/// Whether the system has animations off, as Flutter reports it
-/// (`disableAnimations`), followed while the app runs.
+/// Whether the system has animations off, followed while the app runs. Flutter's
+/// `disableAnimations` says so everywhere but Windows, whose embedder ignores
+/// the «Animation effects» switch: there the runner answers and pushes it over
+/// the device channel. A failed call reads as not disabled.
 
 abstract class _$SystemAnimationsDisabled extends $Notifier<bool> {
   bool build();

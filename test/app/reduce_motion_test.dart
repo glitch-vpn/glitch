@@ -115,6 +115,54 @@ void main() {
     );
   });
 
+  group('the system animations setting on Windows', () {
+    Future<ProviderContainer> start() async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.listen(systemAnimationsDisabledProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      return container;
+    }
+
+    Future<void> push(bool disabled) => messenger.handlePlatformMessage(
+      deviceChannel.name,
+      const StandardMethodCodec().encodeMethodCall(
+        MethodCall('systemAnimationsDisabledChanged', disabled),
+      ),
+      (_) {},
+    );
+
+    test('is on when the runner says animations are off', () async {
+      answer(() => true);
+      final container = await start();
+      expect(asked, ['systemAnimationsDisabled']);
+      expect(container.read(systemAnimationsDisabledProvider), isTrue);
+    });
+
+    test('is off when the runner says animations are on', () async {
+      answer(() => false);
+      final container = await start();
+      expect(container.read(systemAnimationsDisabledProvider), isFalse);
+    });
+
+    test('follows a change the runner pushes', () async {
+      answer(() => false);
+      final container = await start();
+
+      await push(true);
+      expect(container.read(systemAnimationsDisabledProvider), isTrue);
+      await push(false);
+      expect(container.read(systemAnimationsDisabledProvider), isFalse);
+    });
+
+    test('is off when the call fails', () async {
+      answer(() => throw PlatformException(code: 'broken'));
+      final container = await start();
+      expect(container.read(systemAnimationsDisabledProvider), isFalse);
+    });
+  });
+
   group('Reduce motion', () {
     Future<ProviderContainer> pumpedContainer(
       WidgetTester tester, {
