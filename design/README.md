@@ -14,6 +14,7 @@ project as it was first downloaded:
 | `glitch-art.js` | instances re-read their colour token when a `data-theme` changes |
 | `glitch-icons.js`, `assets/fonts/glitch-icons/` | new: `<glitch-icon>` on the app's own icon font |
 | `index.html`, `views/` | new: the design's start — the app's areas, a view of each, the search and links by address (`#TV19`); `cross-platform/README.md`, *Looking at it* |
+| `logo-stills.html` | new: the still wordmark's picker (K40) — every step of the logo's glitch as a still, the frames that read best, and the numbers the app draws the chosen one from; linked from the start, opened through `tool/design/serve.py` |
 
 ## One system
 

@@ -188,6 +188,9 @@ one view per area, a start view listing the areas, and in every view a side menu
   1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.
 - `design/Extension New.dc.html` — the extension's screens.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
+- `design/logo-stills.html` — the light look's still wordmark picker (K40): a grid of readable frames of the logo's
+  glitch and a scrubber over every step, with the numbers of the chosen step; it reads the token block over HTTP, so
+  it opens through `serve.py`.
 - `docs/map/design-index.md` — where each card, frame, component and flow step is drawn, written by
   `tool/design/design_index.py`; search it by id, never read it whole.
 - `.claude/skills/glitch-design-system/SKILL.md`, `.claude/agents/design-system-sync.md`.

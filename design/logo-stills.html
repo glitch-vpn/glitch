@@ -1,0 +1,376 @@
+<!doctype html>
+<!-- The still wordmark's picker (K40, B-0579): every step of the GLITCH wordmark's own glitch (seed 3, the top bar's
+     logo) as a still, a grid of the frames that read best, and a scrubber over all of them. Opened through
+     tool/design/serve.py, since it reads the token block from Cross-platform app.dc.html. The still itself is
+     glitch-art's `frame`; the numbers the app draws it from come from GlitchArt.effectState. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Неподвижный логотип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500&amp;family=Fira+Sans:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style id="tokens"></style>
+<style>
+html, body { margin: 0; background: var(--surface2); color: var(--fg); font: 400 14px/20px 'Fira Sans', sans-serif; }
+* { box-sizing: border-box; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) 560px; gap: 24px; align-items: start; padding: 24px; max-width: 1760px; margin: 0 auto; }
+@media (max-width: 1180px) { .page { grid-template-columns: minmax(0, 1fr); padding: 16px; } .chosen { position: static !important; order: -1; } .step-line { flex-wrap: wrap; align-items: flex-start; } }
+h1 { font: 500 20px/28px Tektur, sans-serif; margin: 0; }
+h2 { font: 400 16px/24px Tektur, sans-serif; margin: 0; }
+.overline { font: 500 12px/16px Tektur, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-fg); }
+.muted { color: var(--muted-fg); }
+.body-s { font-size: 12px; line-height: 16px; }
+.code-s { font: 400 12px/16px 'JetBrains Mono', monospace; }
+.lead { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; max-width: 900px; }
+.lead p { margin: 0; color: var(--strong-muted); }
+.panel { background: var(--surface); border-radius: 12px; padding: 16px; }
+.chosen { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+.step-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.step-big { font: 500 48px/56px 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+.step-meta { display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+button:not(.tile), .field { white-space: nowrap; font: 500 14px/20px Tektur, sans-serif; color: var(--fg); height: 32px; border-radius: 8px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; cursor: pointer; background: var(--surface2); }
+button:not(.tile):hover { background: var(--surface3); }
+[data-glitch-pause] { display: none !important; }
+button:focus-visible, .field:focus-visible, input[type=range]:focus-visible, .tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button.primary { background: var(--fg); color: var(--bg); }
+button.primary:hover { box-shadow: 2px 2px 0 0 var(--accent-blue), -2px -2px 0 0 var(--accent-pink); background: var(--fg); }
+button.icon { width: 32px; padding: 0; }
+.field { font: 400 14px/20px 'JetBrains Mono', monospace; width: 96px; cursor: text; background: transparent; box-shadow: inset 0 0 0 1px var(--strong-muted); text-align: center; }
+.field:hover { box-shadow: inset 0 0 0 1px var(--fg); }
+input[type=range] { width: 100%; margin: 0; accent-color: var(--fg); height: 24px; }
+canvas.strip { width: 100%; height: 20px; display: block; cursor: pointer; }
+.plates { display: flex; flex-direction: column; gap: 12px; }
+.plate { background: var(--surface); color: var(--fg); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); padding: 0 12px 12px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.bar { height: 40px; display: flex; align-items: center; justify-content: space-between; box-shadow: inset 0 -1px 0 0 var(--border); margin: 0 -12px 8px; padding: 0 12px; }
+.bar > span:first-child { padding: 4px; display: flex; }
+.big { line-height: 0; display: flex; justify-content: center; padding: 8px 0 4px; }
+.big > span { zoom: 3; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+.facts dt { color: var(--muted-fg); }
+.facts dd { margin: 0; font: 400 12px/16px 'JetBrains Mono', monospace; padding-top: 2px; }
+pre.numbers { margin: 0; white-space: pre-wrap; word-break: break-word; background: var(--surface2); border-radius: 8px; padding: 12px; font: 400 12px/16px 'JetBrains Mono', monospace; color: var(--strong-muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.tile { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; border: 0; text-align: left; color: var(--fg); font: inherit; }
+.tile:hover { background: var(--surface3); }
+.tile[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent-green); }
+.tile .plate { padding: 8px 12px; }
+.tile .pair { display: flex; align-items: center; justify-content: space-between; line-height: 0; min-height: 57px; }
+.tile .pair > span:first-child { zoom: 3; }
+.tile-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tile-step { font: 500 16px/24px 'JetBrains Mono', monospace; }
+.section-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.measure { margin: 0; padding-left: 20px; color: var(--strong-muted); }
+.measure li { margin: 2px 0; }
+kbd { font: 400 12px/16px 'JetBrains Mono', monospace; background: var(--surface2); border-radius: 4px; padding: 0 4px; }
+</style>
+<script src="glitch-art.js"></script>
+<script src="glitch-icons.js"></script>
+</head>
+<body data-theme="dark">
+<div class="page">
+  <main>
+    <div class="lead">
+      <span class="overline">K40 · B-0579 · лёгкий вид</span>
+      <h1>Неподвижный логотип: выбор кадра</h1>
+      <p>Каждый шаг — кадр того же логотипа, что бежит в шапке (seed 3), на тот шаг его собственного глитча: шаг — 16.67 ms от старта. Сетка — кадры, отобранные как читаемые; ползунок справа — любой шаг на глаз. Номер выбранного шага — всё, что нужно сказать в ответ.</p>
+    </div>
+    <div class="section-head">
+      <h2 id="grid-title">Читаемые кадры</h2>
+      <ul class="measure" id="measure"></ul>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+  <aside class="chosen">
+    <div class="panel" style="display:flex;flex-direction:column;gap:16px">
+      <div class="step-line">
+        <div class="step-meta">
+          <span class="overline">Выбранный шаг</span>
+          <span class="step-big" id="step-big">0</span>
+          <span class="muted body-s" id="step-where"></span>
+        </div>
+        <div class="row" style="flex-direction:column;align-items:stretch">
+          <button class="primary" id="copy-step" title="Копирует «logo still: seed 3, step N»"><glitch-icon name="copy" size="16"></glitch-icon><span>Копировать шаг</span></button>
+          <button id="copy-numbers" title="Копирует числа кадра в форме LOGO_STILL (K40)"><glitch-icon name="data_object" size="16"></glitch-icon><span>Копировать числа</span></button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <input type="range" id="slider" min="0" step="1" aria-label="Шаг">
+        <canvas class="strip" id="strip" title="Всплески срезов: серые — все, зелёные — из сетки. Щелчок — ближайший всплеск."></canvas>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <button id="prev-burst" title="Первый кадр предыдущего всплеска (Shift + ←)"><glitch-icon name="arrow_back" size="16"></glitch-icon><span>Всплеск</span></button>
+        <div class="row">
+          <button class="icon" id="minus" title="Шаг назад (←)"><glitch-icon name="remove" size="16"></glitch-icon></button>
+          <input class="field" id="step-field" inputmode="numeric" aria-label="Номер шага">
+          <button class="icon" id="plus" title="Шаг вперёд (→)"><glitch-icon name="add" size="16"></glitch-icon></button>
+        </div>
+        <button id="next-burst" title="Первый кадр следующего всплеска (Shift + →)"><span>Всплеск</span><glitch-icon name="arrow_forward" size="16"></glitch-icon></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px"><div class="plates" id="plates"></div><span class="muted body-s">В шапке — 1×, как в приложении; ниже — 3×.</span></div>
+      <dl class="facts" id="facts"></dl>
+      <pre class="numbers" id="numbers"></pre>
+      <span class="muted body-s">Клавиши: <kbd>←</kbd> <kbd>→</kbd> — шаг, <kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> — всплеск. Адрес страницы хранит шаг (<span class="code-s">#step=N</span>).</span>
+    </div>
+  </aside>
+</div>
+<script>
+// The token block is the Cross-platform page's, read as the views read it (views/model.js, readPage); the stills read
+// their plate's --fg when they connect, so the page is built once it is in.
+fetch(encodeURI('Cross-platform app.dc.html'), { cache: 'no-store' })
+  .then((response) => response.text())
+  .then((page) => {
+    document.getElementById('tokens').textContent = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/html,body\{[^}]*\}/, '').replace(/a(:hover)?\{color:[^}]*\}/g, '');
+    start();
+  });
+
+function start() {
+  // The top bar's logo (K1 LogoText): seed 3 at a height of 16.4 in a 40 box. Slice shifts are logical px at that size.
+  const SEED = 3;
+  const LOGO_HEIGHT = 16.4;
+  const LAST_STEP = 60000; // 16.7 minutes of the logo running, about 390 bursts of slices
+  const PICKS = 30;
+  const MAX_SLICES = 4;
+  const MIN_VISIBLE_SHIFT = 1;
+  const THEMES = [{ id: 'dark', name: 'Dark' }, { id: 'light-neutral', name: 'Light Neutral' }];
+  const STEP_MS = GlitchArt.STEP_MS;
+
+  const $ = (id) => document.getElementById(id);
+  const round = (value, places) => +value.toFixed(places);
+
+  // ── The effect, step by step ──
+
+  // What a frame shows: its slices, and how far each colour channel stands off the white (or black) letters drawn
+  // over them, as glitch-art's drawFrame places them.
+  function measure(fx) {
+    const x = fx.danceX + fx.glitchOffsetX, y = fx.danceY + fx.glitchOffsetY;
+    const channels = [
+      [x + fx.aberrationY + fx.splitBlue, y - fx.aberrationX],
+      [x - fx.aberrationX + fx.splitGreen, y - fx.aberrationY],
+      [x + fx.aberrationX + fx.splitRed, y + fx.aberrationY],
+    ];
+    const slices = fx.activeSlices.map((s) => [s.y, s.height, s.offsetX]);
+    const shift = slices.reduce((most, s) => Math.max(most, Math.abs(s[2])), 0);
+    const fringe = Math.max(...channels.map(([cx, cy]) => Math.hypot(cx, cy)));
+    const split = Math.max(Math.abs(fx.splitRed), Math.abs(fx.splitGreen), Math.abs(fx.splitBlue));
+    return {
+      slices, shift, fringe, split, score: shift + fringe,
+      record: {
+        aberration: [fx.aberrationX, fx.aberrationY],
+        dance: [fx.danceX, fx.danceY],
+        glitch: [fx.glitchOffsetX, fx.glitchOffsetY],
+        split: [fx.splitRed, fx.splitGreen, fx.splitBlue],
+      },
+    };
+  }
+
+  // Every burst of slices over the run: the step its first frame is on, the step it ends on, and that first frame's
+  // measure.
+  function traceBursts() {
+    const fx = GlitchArt.effectState('logo', SEED);
+    const bursts = [];
+    let open = null;
+    for (let step = 1; step <= LAST_STEP; step++) {
+      fx.update(STEP_MS);
+      if (!fx.activeSlices.length) { open = null; continue; }
+      if (open) { open.end = step; continue; }
+      open = Object.assign({ start: step, end: step }, measure(fx));
+      bursts.push(open);
+    }
+    return bursts;
+  }
+
+  function stateAt(step) {
+    const fx = GlitchArt.effectState('logo', SEED);
+    for (let k = 0; k < step; k++) fx.update(STEP_MS);
+    return measure(fx);
+  }
+
+  const readable = (b) => b.split < 0.05 && b.slices.length <= MAX_SLICES && b.shift >= MIN_VISIBLE_SHIFT;
+
+  const bursts = traceBursts();
+  const picks = bursts.filter(readable).sort((a, b) => a.score - b.score || a.slices.length - b.slices.length).slice(0, PICKS);
+  const pickSet = new Set(picks.map((b) => b.start));
+
+  // ── Drawing a still ──
+
+  // A still in a span, which the stylesheet zooms to 3× where it stands for the large one; glitch-art rasterises
+  // at the zoomed size, so the slices stay sharp.
+  function still(step) {
+    const wrap = document.createElement('span');
+    const art = document.createElement('glitch-art');
+    art.setAttribute('art', 'logo');
+    art.setAttribute('seed', String(SEED));
+    art.setAttribute('frame', String(step));
+    art.setAttribute('height', String(LOGO_HEIGHT));
+    wrap.appendChild(art);
+    return wrap;
+  }
+
+  // ── The grid ──
+
+  $('measure').innerHTML = [
+    `Первый кадр каждого всплеска срезов за ${LAST_STEP} шагов (${Math.round(LAST_STEP * STEP_MS / 60000)} мин бега): ${bursts.length} всплесков.`,
+    `Отброшены кадры с расщеплением каналов, с числом срезов больше ${MAX_SLICES} и те, где ни один срез не сдвинут на ${MIN_VISIBLE_SHIFT} px — там срезов не видно.`,
+    `Мера — <b>сдвиг</b>: наибольший сдвиг среза плюс наибольшее смещение цветного канала от букв, в px логотипа высотой ${LOGO_HEIGHT}. Меньше — читается лучше; при равном — меньше срезов.`,
+    `Показаны ${picks.length} лучших из ${bursts.filter(readable).length} прошедших, по возрастанию сдвига; под кадром — шаг, сдвиг и срезы.`,
+  ].map((line) => `<li>${line}</li>`).join('');
+  $('grid-title').textContent = `Читаемые кадры: ${picks.length}`;
+
+  const tiles = new Map();
+  for (const burst of picks) {
+    const tile = document.createElement('button');
+    tile.className = 'tile';
+    tile.type = 'button';
+    tile.setAttribute('aria-pressed', 'false');
+    tile.title = `Выбрать шаг ${burst.start}`;
+    const caption = document.createElement('div');
+    caption.className = 'tile-caption';
+    caption.innerHTML = `<span class="tile-step">${burst.start}</span><span class="code-s muted" style="display:flex;gap:12px"><span>сдвиг ${burst.score.toFixed(1)} px</span><span>срезы: ${burst.slices.length}</span></span>`;
+    tile.appendChild(caption);
+    $('grid').appendChild(tile);
+    for (const theme of THEMES) {
+      const plate = document.createElement('div');
+      plate.className = 'plate';
+      plate.dataset.theme = theme.id;
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+      plate.appendChild(pair);
+      tile.appendChild(plate);
+      // Connected before the stills, so each reads its plate's --fg.
+      pair.appendChild(still(burst.start));
+      pair.appendChild(still(burst.start));
+    }
+    tile.addEventListener('click', () => go(burst.start));
+    tiles.set(burst.start, tile);
+  }
+
+  // ── The chosen step ──
+
+  const chosenStills = [];
+  for (const theme of THEMES) {
+    const plate = document.createElement('div');
+    plate.className = 'plate';
+    plate.dataset.theme = theme.id;
+    plate.innerHTML = `<div class="bar"><span></span><span class="body-s muted">${theme.name}</span></div><div class="big"></div>`;
+    $('plates').appendChild(plate);
+    const small = still(0), big = still(0);
+    plate.querySelector('.bar > span').appendChild(small);
+    plate.querySelector('.big').appendChild(big);
+    chosenStills.push(small.firstChild, big.firstChild);
+  }
+
+  const slider = $('slider');
+  slider.max = String(LAST_STEP);
+  let current = -1;
+
+  function burstOf(step) {
+    let lo = 0, hi = bursts.length - 1, found = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (bursts[mid].start <= step) { found = mid; lo = mid + 1; } else hi = mid - 1; }
+    return found;
+  }
+
+  function recordText(step, m) {
+    const pair = (v) => `[${v.map((n) => round(n, 2)).join(', ')}]`;
+    const slices = m.slices.slice().sort((a, b) => a[0] - b[0]).map((s) => `[${round(s[0], 3)}, ${round(s[1], 3)}, ${round(s[2], 2)}]`).join(', ');
+    return `{ step: ${step}, seconds: '${(step * STEP_MS / 1000).toFixed(2)}', slices: [${slices}], aberration: ${pair(m.record.aberration)}, dance: ${pair(m.record.dance)}, glitch: ${pair(m.record.glitch)}, split: ${pair(m.record.split)} }`;
+  }
+
+  let numbers = '';
+  function show(step) {
+    const m = stateAt(step);
+    const index = burstOf(step);
+    const burst = index >= 0 ? bursts[index] : null;
+    const inside = burst && step <= burst.end;
+    $('step-big').textContent = String(step);
+    $('step-field').value = String(step);
+    slider.value = String(step);
+    $('step-where').textContent = `${(step * STEP_MS / 1000).toFixed(2)} s от старта. ` + (inside
+      ? `Всплеск ${index + 1}, кадр ${step - burst.start + 1} из ${burst.end - burst.start + 1}${pickSet.has(burst.start) ? ', всплеск из сетки' : ''}.`
+      : 'Между всплесками: срезов нет.');
+    chosenStills.forEach((art) => art.setAttribute('frame', String(step)));
+    $('facts').innerHTML = [
+      ['Срезы, сверху вниз', m.slices.length ? m.slices.slice().sort((p, q) => p[0] - q[0]).map((s) => `${round(s[2], 1)} px`).join('   ') : 'нет'],
+      ['Сдвиг', `${m.score.toFixed(2)} px  (срез ${m.shift.toFixed(2)} + канал ${m.fringe.toFixed(2)})`],
+      ['Расщепление', m.split < 0.05 ? 'нет' : `${m.split.toFixed(2)} px`],
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    numbers = recordText(step, m);
+    $('numbers').textContent = numbers;
+    tiles.forEach((tile, start) => tile.setAttribute('aria-pressed', String(start === step)));
+    drawStrip(step);
+    try { history.replaceState(null, '', '#step=' + step); } catch (e) {}
+  }
+
+  let pending = null;
+  function go(step) {
+    step = Math.max(0, Math.min(LAST_STEP, Math.round(step) || 0));
+    if (step === current) return;
+    current = step;
+    if (pending == null) pending = requestAnimationFrame(() => { pending = null; show(current); });
+  }
+
+  function nextBurst(direction) {
+    const index = burstOf(current);
+    if (direction > 0) { const b = bursts[index + 1]; if (b) go(b.start); return; }
+    const b = index >= 0 && bursts[index].start < current ? bursts[index] : bursts[index - 1];
+    if (b) go(b.start);
+  }
+
+  // The strip under the slider: a tick per burst, the grid's in green, the chosen step as a bar.
+  const strip = $('strip');
+  function drawStrip(step) {
+    const ratio = window.devicePixelRatio || 1, w = strip.clientWidth, h = strip.clientHeight;
+    strip.width = Math.round(w * ratio); strip.height = Math.round(h * ratio);
+    const ctx = strip.getContext('2d'), css = getComputedStyle(document.body);
+    ctx.scale(ratio, ratio);
+    const at = (s) => Math.round((s / LAST_STEP) * (w - 2)) + 1;
+    ctx.fillStyle = css.getPropertyValue('--border');
+    for (const b of bursts) ctx.fillRect(at(b.start), 6, 1, 8);
+    ctx.fillStyle = css.getPropertyValue('--accent-green');
+    for (const b of picks) ctx.fillRect(at(b.start) - 1, 2, 2, 16);
+    ctx.fillStyle = css.getPropertyValue('--fg');
+    ctx.fillRect(at(step) - 1, 0, 2, h);
+  }
+  strip.addEventListener('click', (event) => {
+    const box = strip.getBoundingClientRect();
+    const target = ((event.clientX - box.left) / box.width) * LAST_STEP;
+    let best = bursts[0];
+    for (const b of bursts) if (Math.abs(b.start - target) < Math.abs(best.start - target)) best = b;
+    go(best.start);
+  });
+  window.addEventListener('resize', () => drawStrip(current));
+
+  slider.addEventListener('input', () => go(+slider.value));
+  $('step-field').addEventListener('change', (event) => go(+event.target.value));
+  $('step-field').addEventListener('keydown', (event) => { if (event.key === 'Enter') go(+event.target.value); });
+  $('minus').addEventListener('click', () => go(current - 1));
+  $('plus').addEventListener('click', () => go(current + 1));
+  $('prev-burst').addEventListener('click', () => nextBurst(-1));
+  $('next-burst').addEventListener('click', () => nextBurst(1));
+  document.addEventListener('keydown', (event) => {
+    if ((event.target.matches && event.target.matches('input')) || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    const direction = event.key === 'ArrowRight' ? 1 : -1;
+    event.preventDefault();
+    if (event.shiftKey) nextBurst(direction); else go(current + direction);
+  });
+
+  // A copy is confirmed by the button itself (F1 «copied»): its glyph turns to a green check for a moment.
+  function copier(button, text) {
+    button.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(text()); } catch (e) { return; }
+      const icon = button.querySelector('glitch-icon'), label = button.querySelector(':scope > span'), was = [icon.getAttribute('name'), label.textContent];
+      icon.setAttribute('name', 'check'); icon.style.color = button.classList.contains('primary') ? '' : 'var(--accent-green-fg)'; label.textContent = 'Скопировано';
+      setTimeout(() => { icon.setAttribute('name', was[0]); icon.style.color = ''; label.textContent = was[1]; }, 1500);
+    });
+  }
+  copier($('copy-step'), () => `logo still: seed ${SEED}, step ${current}`);
+  copier($('copy-numbers'), () => numbers);
+
+  const stepInHash = () => { const match = /step=(\d+)/.exec(location.hash); return match ? +match[1] : null; };
+  window.addEventListener('hashchange', () => { const step = stepInHash(); if (step != null) go(step); });
+  go(stepInHash() ?? picks[0].start);
+}
+</script>
+</body>
+</html>

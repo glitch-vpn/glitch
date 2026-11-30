@@ -6,7 +6,10 @@
 // light (multiply channels; auto when the base colour is dark); animate="false" (settled still); time="<sec>" (deterministic, driven externally;
 // renders into an <img> so frame exporters capture it); frame="<step>" (a still: the effect's state after that many
 // 16.67 ms steps from the seed, never animated and unaffected by the pause; the light look's wordmark, K40).
-// Instances with identical looks share one renderer and one global ticker.
+// Instances with identical looks share one renderer and one global ticker. An instance under CSS `zoom` rasterises at
+// the zoomed size, so a magnified still stays sharp with its shifts in proportion.
+// window.GlitchArt.effectState(preset, seed) is the effect alone, stepped by update(16.67): the still picker
+// (logo-stills.html) reads each step's slices and offsets from it.
 (function () {
   if (customElements.get('glitch-art')) return;
   const BASE = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : document.baseURI;
@@ -237,7 +240,7 @@
     }
     _setup() {
       const o = this._opts();
-      const dpr = o.timed ? 1 : Math.min(3, window.devicePixelRatio || 1);
+      const dpr = o.timed ? 1 : Math.min(3, window.devicePixelRatio || 1) * (this.currentCSSZoom || 1);
       const key = JSON.stringify([o.src, o.cfg === LOGO, o.w, o.h, o.seed, o.frame, o.color, o.light, o.animate, dpr]);
       if (key === this._key && this._R) return;
       this._detach();
@@ -296,7 +299,10 @@
     if (!paused) { last = 0; wake(); document.querySelectorAll('glitch-art[time]').forEach((el) => el._R && el._R.ready && el._seek()); }
     syncBtn();
   }
-  window.GlitchArt = { pause: () => setPaused(true), play: () => setPaused(false), toggle: () => setPaused(!paused), get paused() { return paused; } };
+  window.GlitchArt = {
+    pause: () => setPaused(true), play: () => setPaused(false), toggle: () => setPaused(!paused), get paused() { return paused; },
+    effectState: (preset, seed) => effectState(PRESETS[preset] || MASCOT, seed), STEP_MS: REF,
+  };
 
   let btn = null;
   function syncBtn() {
