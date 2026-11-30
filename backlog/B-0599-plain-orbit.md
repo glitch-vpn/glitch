@@ -33,3 +33,9 @@ Done when: design drawn and the person shown it; `flutter analyze` clean; `dart 
 --check`; the tests the areas tool lists; the Orbit's goldens redrawn and read, tagged with their
 frames.
 Base: oss at the tip.
+
+## The person on the design, 2026-11-30
+
+Approved (q36) as drawn in 1bbffbc5: contour 4 on the large button and 3 on the medium; idle the dim
+track and blue glyph, connecting and disconnecting `warning-mark`, connected `accent-green-fg`, error
+`danger` with its break; only `bg` inside, nothing moving.

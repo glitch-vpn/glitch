@@ -25,3 +25,9 @@ one, in the frames of every state and in the app.
 ## How to see it
 
 The design pages, SP15 and SP17, next to SP14 and SP16.
+
+## The person, 2026-11-30
+
+Not a design question: the details show the same status as the status line under the button, in its
+words (`connectionInfo.state.connecting` / `.error`). a0881568 fixed the design page's wiring the same
+way.

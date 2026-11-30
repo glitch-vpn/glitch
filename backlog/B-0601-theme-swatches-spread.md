@@ -20,3 +20,7 @@ across the row. The desktop and the TV already keep them together.
 ## How to see it
 
 The phone, Settings › Interface; the design's NM1.
+
+## The person on the design, 2026-11-30
+
+Approved (q38) as drawn in d99bc110: the swatches 12 apart from the row's start under the label.
