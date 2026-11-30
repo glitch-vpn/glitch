@@ -62,7 +62,7 @@ whole-page raster (B-0578); removing the mascot from the full look.
 Domains: design — the still wordmark's frame, the power button as Connect in its four states on every
 shell, the Interface row; copy — the toggle's label and line; data — the stored choice (unset, on, off)
 beside the interface scale in the preferences, with a migration; platform — what the device reports
-(Android's `ActivityManager.isLowRamDevice`, total memory, the 64-bit ABIs; Windows reports nothing
+(Android's `ActivityManager.isLowRamDevice` and total memory; Windows reports nothing
 and stays full); app-ui — the wordmark and Connect read the light look wherever they are drawn.
 Contract: one provider says whether the light look is on: the person's stored choice when set,
 otherwise the device's verdict. The wordmark (`GlitchAnimator` in the top bar and `tv_lead_head`) and
@@ -122,8 +122,8 @@ the power button; never «Lite», «Light mode» or «Performance mode» — «L
      (null is unset), the schema bumped with its migration and the dumps, and
      `SettingsRepository.setSimpleMode(bool)`;
    - the device's verdict from Android over an existing channel: `ActivityManager.isLowRamDevice`,
-     total memory, the 64-bit ABIs. On when the low-RAM flag is set or total memory is under 1.5 GiB.
-     A 32-bit userspace alone does not turn it on: many TVs that run well have one. Windows reports
+     total memory. On when the low-RAM flag is set or total memory is under 1.5 GiB. The CPU's
+     architecture is not read: many TVs that run well have a 32-bit userspace. Windows reports
      nothing and stays off. The stick reads `ro.config.low_ram` true, 32-bit only and 982 MiB;
    - one provider, `simpleModeProvider`, that is the stored choice when set and the verdict otherwise.
 3. **app-ui** — the Interface toggle (K14, NS16, NM51, TV93), the still wordmark painted from K40's
