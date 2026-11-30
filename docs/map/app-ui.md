@@ -933,10 +933,9 @@ components and the containers, and this file does not repeat them.
   each phase, hover, press and focus, and `home_connect_test.dart` on Home.
   `MascotLook` (`connect_looks/mascot_look.dart`) draws F4's dog, visor and glitch label; `OrbitLook` (`connect_looks/orbit_look.dart`) draws K40's
   Orbit under Reduce motion: large where the slot's width is `OrbitSize.largeFrom` (200) or more, medium below, so the
-  TV and the advanced desktop get the medium one. The comet is a `RotationTransition` between two `RepaintBoundary`s,
-  so a frame of its turn recomposites a picture drawn once and repaints nothing; it runs only while connecting, and
-  `animate: false` holds it at its start for a picture. Hover and press ease the track and the ring, the connection's
-  own state change does not (K40). The simple desktop's Home stands the stack in the middle of the body under Reduce
+  TV and the advanced desktop get the medium one. It is a flat contour and sign in the state's colour and moves in no state
+  (`animate` has no effect on it). Hover and press ease the track and the contour, the connection's own state change
+  does not (K40). The simple desktop's Home stands the stack in the middle of the body under Reduce
   motion instead of at the top.
 - **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, unless
   Reduce motion holds it on one frame (`GlitchWordmark`, `lib/app/shell/glitch_wordmark.dart`, K40), so the
@@ -949,10 +948,9 @@ components and the containers, and this file does not repeat them.
   scene stacked until the frame runs past its budget, because the GPU's clock follows the load and a
   single idle frame's raster time does not compare between runs.
 - **A turning picture is one shaded stroke or a baked image.** Impeller keeps no raster cache, so a
-  layer that only turns is drawn again every frame. On the TV stick (Impeller GLES, Mali-450) a comet
-  made of stacked translucent arcs breaks 60 fps from about eight copies on Home, where one arc with a
-  sweep-gradient shader, or a pre-rendered image turned, holds 60 fps at sixteen (B-0578). `OrbitLook`'s
-  comet is the shaded arc.
+  layer that only turns is drawn again every frame. On the TV stick (Impeller GLES, Mali-450) a turning
+  arc made of stacked translucent copies breaks 60 fps from about eight on Home, where one arc with a
+  sweep-gradient shader, or a pre-rendered image turned, holds 60 fps at sixteen (B-0578).
 - **The connected mascot** is drawn by the theme (F4): the dark theme draws the live glitch layer alone, in
   `fg`; the three light themes put a dog in `accent-bg-green` under a live
   layer of the same fill, with no outline. The pages derive these from tokens, and the widget does the same.

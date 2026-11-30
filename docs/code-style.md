@@ -869,8 +869,7 @@ a glyph is drawn by hand, and it takes its size from `GlitchMetrics.icon`.
 A motion that only moves a still picture, turning it or fading it, is the other case and needs no
 `Ticker` of its own: it runs on an `AnimationController` through a `*Transition` over a
 `RepaintBoundary`, or an `Opacity` over a picture baked once, so each frame recomposites the picture
-and repaints nothing, and the painter draws once (`OrbitLook`'s comet, `MascotLook`'s
-`_CyclingFrame`).
+and repaints nothing, and the painter draws once (`MascotLook`'s `_CyclingFrame`).
 
 ### 3.10 A panel's body follows live state through the id it was opened with
 

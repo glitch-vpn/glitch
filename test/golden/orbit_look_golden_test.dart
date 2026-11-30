@@ -13,8 +13,7 @@ import '../support/pump_screen.dart';
 
 // K40's Orbit alone: the four states in the large and the medium disc,
 // the pointer's hover on the idle orbit, which lifts its track, and the focus
-// ring on the remote's button. The comet is held where it starts, since a
-// turning layer has no frame of its own to compare.
+// ring on the remote's button.
 
 /// Four buttons of each size side by side, and one button alone.
 const _statesFrame = Size(800, 420);
@@ -38,7 +37,6 @@ Widget _row(OrbitSize size) => Row(
         phase: phase,
         look: const OrbitLook(),
         slotWidth: _slotWidths[size]!,
-        animate: false,
         onPressed: () {},
       ),
   ],
@@ -80,7 +78,6 @@ void main() {
               look: const OrbitLook(),
               slotWidth: _slotWidths[OrbitSize.large]!,
               phase: ConnectionPhase.disconnected,
-              animate: false,
               onPressed: () {},
             ),
           ),
@@ -110,7 +107,6 @@ void main() {
               look: const OrbitLook(),
               slotWidth: _slotWidths[OrbitSize.large]!,
               phase: ConnectionPhase.disconnected,
-              animate: false,
               remoteFocus: focus,
               onPressed: () {},
             ),

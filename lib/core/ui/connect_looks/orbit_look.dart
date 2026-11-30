@@ -7,7 +7,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../data/live_session.dart' show ConnectionPhase;
-import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_motion.dart';
 import '../../theme/glitch_tokens.dart';
 import '../connect_look.dart';
@@ -18,15 +17,14 @@ import '../glyph_slot.dart';
 /// advanced, television); [fromSlotWidth] picks the one a slot of that width
 /// gives.
 enum OrbitSize {
-  large(disc: 160, glyph: 72, band: 8, track: 2, gap: 8, padding: 8),
-  medium(disc: 112, glyph: 48, band: 6, track: 2, gap: 6, padding: 16);
+  large(disc: 160, glyph: 72, contourWidth: 4, track: 2, padding: 8),
+  medium(disc: 112, glyph: 48, contourWidth: 3, track: 2, padding: 16);
 
   const OrbitSize({
     required this.disc,
     required this.glyph,
-    required this.band,
+    required this.contourWidth,
     required this.track,
-    required this.gap,
     required this.padding,
   });
 
@@ -40,14 +38,11 @@ enum OrbitSize {
   /// The power sign, outside the icon scale like the mascot's own size.
   final double glyph;
 
-  /// The ring's width.
-  final double band;
+  /// The contour's width.
+  final double contourWidth;
 
-  /// The empty orbit's line, at the middle of the band.
+  /// The empty orbit's line, at the middle of the contourWidth.
   final double track;
-
-  /// The room between the ring and the glowing centre.
-  final double gap;
 
   /// The room over and under the disc, enough for the focus ring.
   final double padding;
@@ -65,51 +60,17 @@ enum OrbitSize {
   );
 }
 
-/// Connect on Home in Reduce motion: an orbit round the bare power sign in the
-/// mascot's place (K40). The orbit's shape says the state: an empty dim track
-/// when idle, a comet turning on it while connecting, a closed ring in the
-/// four brand colours when connected, a broken danger ring on an error.
+/// Connect on Home in Reduce motion: a flat contour round the bare power sign
+/// in the mascot's place (K40), both in the state's colour with only the
+/// backdrop inside. A dim track when idle, a closed warning contour while
+/// connecting or disconnecting, a closed green one when connected, a danger
+/// contour with one break on an error.
 ///
-/// Nothing moves at rest and nothing moves under focus; the comet is the only
-/// motion, and it turns as a layer whose picture never repaints. The pointer's
-/// hover and press ease the track and the ring. The focus mark is F1's round
-/// ring, which `ConnectButton` draws.
+/// Nothing moves in any state. The pointer's hover and press ease the track
+/// and the contour wider. The focus mark is F1's round ring, which
+/// `ConnectButton` draws.
 class OrbitLook extends ConnectLook {
   const OrbitLook();
-
-  static const cometTurn = Duration(milliseconds: 1600);
-
-  /// Where in its turn the comet stands when it starts, the design's -0.4 s.
-  static const cometStart = 0.25;
-
-  /// The ring's closed colours, clockwise from twelve.
-  static const spectrum = [
-    GlitchColors.brandBlue,
-    GlitchColors.brandGreen,
-    GlitchColors.brandGold,
-    GlitchColors.brandPink,
-    GlitchColors.brandBlue,
-  ];
-
-  /// The spectrum's stops, evenly round the ring.
-  static final spectrumStops = [
-    for (var index = 0; index < spectrum.length; index++)
-      index / (spectrum.length - 1),
-  ];
-
-  /// The comet's tail starts [cometFrom] degrees clockwise from twelve and its
-  /// head stands [cometSweep] degrees on.
-  static const cometFrom = 200.0;
-  static const cometSweep = 180.0;
-
-  /// The tail's middle: this opaque, this far along the sweep.
-  static const cometTailAlpha = 0.3;
-  static const cometTailStop = 0.35;
-
-  /// How much wider than the band the head's dot stands, and the backdrop's
-  /// outline round it.
-  static const cometDotExtra = 6.0;
-  static const cometDotOutline = 3.0;
 
   /// The error's one break: its middle and its arc, degrees clockwise from
   /// twelve.
@@ -117,9 +78,9 @@ class OrbitLook extends ConnectLook {
   static const breakWidth = 32.0;
 
   /// How much a pointer's hover or press widens the empty orbit's line and the
-  /// ring.
+  /// contour.
   static const hoverTrackGrowth = 1.0;
-  static const hoverBandGrowth = 2.0;
+  static const hoverContourGrowth = 2.0;
 
   @override
   ConnectLookLayout layout({required double slotWidth, required double scale}) {
@@ -136,113 +97,58 @@ class OrbitLook extends ConnectLook {
   ShapeBorder? get hitShape => const CircleBorder();
 
   @override
-  Widget build(BuildContext context, ConnectLookState state) =>
-      _OrbitArt(state: state);
-}
-
-class _OrbitArt extends StatefulWidget {
-  const _OrbitArt({required this.state});
-
-  final ConnectLookState state;
-
-  @override
-  State<_OrbitArt> createState() => _OrbitArtState();
-}
-
-class _OrbitArtState extends State<_OrbitArt>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn;
-
-  @override
-  void initState() {
-    super.initState();
-    _turn = AnimationController(vsync: this, duration: OrbitLook.cometTurn)
-      ..value = OrbitLook.cometStart;
-    _syncTurn();
+  Widget build(BuildContext context, ConnectLookState state) {
+    final tokens = context.tokens;
+    return _Orbit(
+      palette: _palette(tokens, state.phase),
+      size: OrbitSize.fromDisc(state.layout.art.width / tokens.metrics.scale),
+      // Hover and press are one look: K40 says a press is drawn the same as a
+      // hover (K40-reduce-motion.rules.md, «Кнопка питания «Орбита»: состояния»).
+      lifted: state.hovered || state.pressed,
+    );
   }
 
-  @override
-  void didUpdateWidget(_OrbitArt oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncTurn();
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  void _syncTurn() {
-    final turning = widget.state.phase.busy && widget.state.animate;
-    if (turning == _turn.isAnimating) return;
-    if (turning) {
-      _turn.repeat();
-    } else {
-      _turn.stop();
-      _turn.value = OrbitLook.cometStart;
-    }
-  }
-
-  _OrbitPalette _palette(GlitchTokens tokens) {
+  static _OrbitPalette _palette(GlitchTokens tokens, ConnectionPhase phase) {
     final colors = tokens.colors;
-    return switch (widget.state.phase) {
+    return switch (phase) {
       ConnectionPhase.connected => _OrbitPalette(
         ring: _OrbitRing.closed,
-        glow: colors.accentBgGreen,
+        contour: colors.accentGreenFg,
         glyph: colors.accentGreenFg,
       ),
       ConnectionPhase.error => _OrbitPalette(
         ring: _OrbitRing.broken,
-        brand: colors.danger,
-        glow: colors.accentBgPink,
+        contour: colors.danger,
         glyph: colors.dangerFg,
       ),
       ConnectionPhase.connecting ||
       ConnectionPhase.disconnecting => _OrbitPalette(
-        ring: _OrbitRing.comet,
-        brand: GlitchColors.brandGold,
-        glow: colors.accentBgYellow,
+        ring: _OrbitRing.closed,
+        contour: colors.warningMark,
         glyph: colors.warningMark,
       ),
       ConnectionPhase.disconnected => _OrbitPalette(
         ring: _OrbitRing.empty,
-        glow: colors.accentBgBlue,
+        contour: colors.border,
         glyph: colors.accentBlueFg,
       ),
     };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final state = widget.state;
-    final tokens = context.tokens;
-    return _Orbit(
-      palette: _palette(tokens),
-      size: OrbitSize.fromDisc(state.layout.art.width / tokens.metrics.scale),
-      // Hover and press are one look: K40 says a press is drawn the same as a
-      // hover (K40-reduce-motion.rules.md:69).
-      lifted: state.hovered || state.pressed,
-      turn: _turn,
-    );
   }
 }
 
 /// The disc, eased wider while [lifted], a pointer's hover or press. The
 /// connection's own change of state is instant: K40 draws no transition
-/// between states (K40-reduce-motion.rules.md:96).
+/// between states (K40-reduce-motion.rules.md, «Движение и цена кадра»).
 class _Orbit extends StatelessWidget {
   const _Orbit({
     required this.palette,
     required this.size,
     required this.lifted,
-    required this.turn,
   });
 
   final _OrbitPalette palette;
   final OrbitSize size;
   final bool lifted;
-  final Animation<double> turn;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -250,34 +156,23 @@ class _Orbit extends StatelessWidget {
     duration: GlitchMotion.stateDuration,
     curve: GlitchMotion.stateCurve,
     builder:
-        (context, lift, _) =>
-            _Disc(palette: palette, size: size, lift: lift, turn: turn),
+        (context, lift, _) => _Disc(palette: palette, size: size, lift: lift),
   );
 }
 
-/// The orbit, the comet over it while connecting, the glowing centre and the
-/// sign, with the track and the ring widened by [lift].
+/// The orbit and the sign, with the track and the contour widened by [lift].
 class _Disc extends StatelessWidget {
-  const _Disc({
-    required this.palette,
-    required this.size,
-    required this.lift,
-    required this.turn,
-  });
-
-  /// The glow's stops: solid to 40 %, then out to the backdrop.
-  static const glowStops = [0.0, 0.4, 1.0];
+  const _Disc({required this.palette, required this.size, required this.lift});
 
   final _OrbitPalette palette;
   final OrbitSize size;
   final double lift;
-  final Animation<double> turn;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final baseBand = size.band * scale;
+    final baseContourWidth = size.contourWidth * scale;
 
     return Stack(
       fit: StackFit.expand,
@@ -285,47 +180,13 @@ class _Disc extends StatelessWidget {
         CustomPaint(
           painter: _OrbitPainter(
             ring: palette.ring,
-            brand: palette.brand,
-            baseBand: baseBand,
-            band: baseBand + lift * OrbitLook.hoverBandGrowth * scale,
+            contour: palette.contour,
+            baseContourWidth: baseContourWidth,
+            contourWidth:
+                baseContourWidth + lift * OrbitLook.hoverContourGrowth * scale,
             track: (size.track + lift * OrbitLook.hoverTrackGrowth) * scale,
             trackColor:
                 Color.lerp(tokens.colors.border, tokens.colors.divider, lift)!,
-          ),
-        ),
-        if (palette.ring == _OrbitRing.comet)
-          // The outer boundary keeps the turn's own frame from repainting
-          // anything but its transform; the inner one holds the comet's
-          // picture, drawn once.
-          RepaintBoundary(
-            child: RotationTransition(
-              turns: turn,
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: _CometPainter(
-                    brand: palette.brand!,
-                    backdrop: tokens.colors.bg,
-                    band: baseBand,
-                    scale: scale,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        Padding(
-          padding: EdgeInsets.all(baseBand + size.gap * scale),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                // CSS's circle reaches the box's corner, so the disc's
-                // edge stands at 71 % of the gradient and never quite
-                // fades to the backdrop.
-                radius: math.sqrt1_2,
-                colors: [palette.glow, palette.glow, tokens.colors.bg],
-                stops: glowStops,
-              ),
-            ),
           ),
         ),
         Center(
@@ -340,45 +201,41 @@ class _Disc extends StatelessWidget {
   }
 }
 
-enum _OrbitRing { empty, comet, closed, broken }
+enum _OrbitRing { empty, closed, broken }
 
 class _OrbitPalette {
   const _OrbitPalette({
     required this.ring,
-    required this.glow,
+    required this.contour,
     required this.glyph,
-    this.brand,
   });
 
   final _OrbitRing ring;
 
-  /// The visor-frame colour of the state, the comet's and the break's.
-  final Color? brand;
-
-  /// The lens's accent-bg, the centre's glow.
-  final Color glow;
+  /// The contour's colour, unused by an empty orbit.
+  final Color contour;
 
   final Color glyph;
 }
 
 double _radians(double degrees) => degrees * math.pi / 180;
 
-/// The track and, once connected or failed, the ring over it. Angles in the
-/// design are clockwise from twelve; a canvas counts from three.
+/// The track and, while connecting, connected or failed, the contour over it.
+/// Angles in the design are clockwise from twelve; a canvas counts from three.
 class _OrbitPainter extends CustomPainter {
   const _OrbitPainter({
     required this.ring,
-    required this.brand,
-    required this.band,
-    required this.baseBand,
+    required this.contour,
+    required this.contourWidth,
+    required this.baseContourWidth,
     required this.track,
     required this.trackColor,
   });
 
   final _OrbitRing ring;
-  final Color? brand;
-  final double band;
-  final double baseBand;
+  final Color contour;
+  final double contourWidth;
+  final double baseContourWidth;
   final double track;
   final Color trackColor;
 
@@ -391,41 +248,32 @@ class _OrbitPainter extends CustomPainter {
 
     canvas.drawCircle(
       center,
-      outer - baseBand / 2,
+      outer - baseContourWidth / 2,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = track
         ..color = trackColor,
     );
 
-    final bandPaint =
+    final contourPaint =
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = band;
-    final bandRect = Rect.fromCircle(center: center, radius: outer - band / 2);
+          ..strokeWidth = contourWidth
+          ..color = contour;
+    final contourRadius = outer - contourWidth / 2;
     switch (ring) {
       case _OrbitRing.closed:
-        canvas.drawCircle(
-          center,
-          outer - band / 2,
-          bandPaint
-            ..shader = SweepGradient(
-              colors: OrbitLook.spectrum,
-              stops: OrbitLook.spectrumStops,
-              transform: GradientRotation(_fromTwelve),
-            ).createShader(bandRect),
-        );
+        canvas.drawCircle(center, contourRadius, contourPaint);
       case _OrbitRing.broken:
         final start = OrbitLook.breakAt - OrbitLook.breakWidth / 2;
         canvas.drawArc(
-          bandRect,
+          Rect.fromCircle(center: center, radius: contourRadius),
           _fromTwelve + _radians(start + OrbitLook.breakWidth),
           _radians(360 - OrbitLook.breakWidth),
           false,
-          bandPaint..color = brand!,
+          contourPaint,
         );
       case _OrbitRing.empty:
-      case _OrbitRing.comet:
         break;
     }
   }
@@ -433,70 +281,9 @@ class _OrbitPainter extends CustomPainter {
   @override
   bool shouldRepaint(_OrbitPainter old) =>
       old.ring != ring ||
-      old.brand != brand ||
-      old.band != band ||
-      old.baseBand != baseBand ||
+      old.contour != contour ||
+      old.contourWidth != contourWidth ||
+      old.baseContourWidth != baseContourWidth ||
       old.track != track ||
       old.trackColor != trackColor;
-}
-
-/// The comet at rest: a tail fading in towards a head that is a dot ringed in
-/// the backdrop, drawn once and turned by the transition above it.
-class _CometPainter extends CustomPainter {
-  const _CometPainter({
-    required this.brand,
-    required this.backdrop,
-    required this.band,
-    required this.scale,
-  });
-
-  final Color brand;
-  final Color backdrop;
-  final double band;
-  final double scale;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide / 2 - band / 2;
-    final start = _radians(OrbitLook.cometFrom - 90);
-    final sweep = _radians(OrbitLook.cometSweep);
-
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      start,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = band
-        ..shader = SweepGradient(
-          startAngle: start,
-          endAngle: start + sweep,
-          colors: [
-            brand.withValues(alpha: 0),
-            brand.withValues(alpha: OrbitLook.cometTailAlpha),
-            brand,
-          ],
-          stops: const [0, OrbitLook.cometTailStop, 1],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
-
-    final head = start + sweep;
-    final dot = center + Offset(math.cos(head), math.sin(head)) * radius;
-    final dotRadius = (band + OrbitLook.cometDotExtra * scale) / 2;
-    canvas.drawCircle(
-      dot,
-      dotRadius + OrbitLook.cometDotOutline * scale,
-      Paint()..color = backdrop,
-    );
-    canvas.drawCircle(dot, dotRadius, Paint()..color = brand);
-  }
-
-  @override
-  bool shouldRepaint(_CometPainter old) =>
-      old.brand != brand ||
-      old.backdrop != backdrop ||
-      old.band != band ||
-      old.scale != scale;
 }

@@ -354,8 +354,7 @@ void main() {
   });
 
   // Home under Reduce motion (K40): the Orbit for the mascot, the D-pad
-  // on it in the four states, then elsewhere with it at rest. The comet is held
-  // where it starts, since a turning layer has no frame of its own.
+  // on it in the four states, then elsewhere with it at rest.
   // Design golden: TV87 goldens/tv_home_tv87
   _frames('tv87', 'Orbit, not connected', (tester, variant) async {
     await pumpTvHome(tester, variant: variant, reduceMotion: true);

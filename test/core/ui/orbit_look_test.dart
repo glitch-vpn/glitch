@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/connect_looks/orbit_look.dart';
@@ -17,7 +16,6 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     ConnectionPhase phase = ConnectionPhase.disconnected,
-    bool animate = true,
   }) => pumpScreen(
     tester,
     Center(
@@ -25,82 +23,17 @@ void main() {
         look: const OrbitLook(),
         slotWidth: 217,
         phase: phase,
-        animate: animate,
       ),
     ),
-    // The comet turns for as long as the phase holds, so a settle never ends
-    // and the tickers it runs on must be live.
-    settle: false,
-    tickersEnabled: true,
   );
 
-  testWidgets('the comet turns only while connecting', (tester) async {
-    await pump(tester, phase: ConnectionPhase.connecting);
-    expect(find.byType(RotationTransition), findsOneWidget);
-    final turn = tester.widget<RotationTransition>(
-      find.byType(RotationTransition),
-    );
-    final before = turn.turns.value;
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(turn.turns.value, isNot(before));
-
-    await pump(tester);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(RotationTransition), findsNothing);
-    expect(tester.hasRunningAnimations, isFalse);
-  });
-
-  // Guards what a golden cannot see: a frame of the comet's turn must
-  // recomposite its picture, never paint it again.
-  testWidgets('a frame of the comet\'s turn paints no picture again', (
-    tester,
-  ) async {
-    final paints = <RenderObject, int>{};
-    debugProfilePaintsEnabled = true;
-    debugOnProfilePaint = (render) {
-      if (render is RenderCustomPaint || render is RenderParagraph) {
-        paints.update(render, (count) => count + 1, ifAbsent: () => 1);
-      }
-    };
-    // The binding rejects a test that leaves a rendering debug flag set, and
-    // checks before any tear-down runs.
-    try {
-      await pump(tester, phase: ConnectionPhase.connecting);
-      await tester.pump(const Duration(milliseconds: 50));
-      final pictures = {
-        for (final element
-            in find
-                .descendant(
-                  of: find.byType(ConnectButton),
-                  matching: find.byType(CustomPaint),
-                )
-                .evaluate())
-          element.renderObject,
-      };
-      expect(paints.keys.toSet().intersection(pictures), isNotEmpty);
-
-      final turn = tester.widget<RotationTransition>(
-        find.byType(RotationTransition),
-      );
-      final before = turn.turns.value;
-      paints.clear();
-      for (var frame = 0; frame < 5; frame++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      expect(turn.turns.value, isNot(before));
-      expect(paints.keys.toSet().intersection(pictures), isEmpty);
-    } finally {
-      debugProfilePaintsEnabled = false;
-      debugOnProfilePaint = null;
+  // A golden is one frame, so it cannot see an animation left running.
+  testWidgets('nothing moves in any state', (tester) async {
+    for (final phase in ConnectionPhase.values) {
+      await pump(tester, phase: phase);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.hasRunningAnimations, isFalse, reason: '$phase');
     }
-  });
-
-  testWidgets('the comet stands still when told not to animate', (
-    tester,
-  ) async {
-    await pump(tester, phase: ConnectionPhase.connecting, animate: false);
-    expect(tester.hasRunningAnimations, isFalse);
   });
 
   test('the size follows the slot it stands in', () {
