@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour
 - [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
