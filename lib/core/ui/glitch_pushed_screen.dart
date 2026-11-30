@@ -3,11 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'glitch_status_bar.dart';
 import 'pushed_screen_presence.dart';
 
 /// K21's pushed screen: a 56 `surface` header with ← and the title, over
@@ -60,17 +60,8 @@ class _GlitchPushedScreenState extends State<GlitchPushedScreen> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final statusBarInset = MediaQuery.paddingOf(context).top;
-    final onDarkSurface =
-        ThemeData.estimateBrightnessForColor(tokens.colors.surface) ==
-        Brightness.dark;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            onDarkSurface ? Brightness.light : Brightness.dark,
-        statusBarBrightness: onDarkSurface ? Brightness.dark : Brightness.light,
-      ),
+    return GlitchStatusBar(
       child: Material(
         type: MaterialType.transparency,
         child: Column(

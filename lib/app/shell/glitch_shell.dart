@@ -11,6 +11,7 @@ import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_drawer.dart';
 import '../../core/ui/glitch_focus_group.dart';
+import '../../core/ui/glitch_status_bar.dart';
 import '../../core/ui/pushed_screen_presence.dart';
 import '../../core/ui/select_server_button.dart';
 import 'bottom_bar.dart';
@@ -115,17 +116,19 @@ class GlitchShell extends StatelessWidget {
             if (!hideTopBar)
               GlitchFocusGroup(
                 order: GlitchShellFocusOrder.topBar,
-                child: SafeArea(
-                  bottom: false,
-                  child: _TopBar(
-                    mode: mode,
-                    onAdd: onAdd,
-                    onScanQr: onScanQr,
-                    onNotifications: onNotifications,
-                    unreadNotifications: unreadNotifications,
-                    onDragWindow: onDragWindow,
-                    onMinimize: onMinimize,
-                    onClose: onClose,
+                child: _StatusBarStrip(
+                  child: SafeArea(
+                    bottom: false,
+                    child: _TopBar(
+                      mode: mode,
+                      onAdd: onAdd,
+                      onScanQr: onScanQr,
+                      onNotifications: onNotifications,
+                      unreadNotifications: unreadNotifications,
+                      onDragWindow: onDragWindow,
+                      onMinimize: onMinimize,
+                      onClose: onClose,
+                    ),
                   ),
                 ),
               ),
@@ -292,6 +295,18 @@ class _DrawerStrip extends StatelessWidget {
       },
     );
   }
+}
+
+/// The top bar's `surface` carried up under the phone's status bar (SM1).
+class _StatusBarStrip extends StatelessWidget {
+  const _StatusBarStrip({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GlitchStatusBar(
+    child: ColoredBox(color: context.tokens.colors.surface, child: child),
+  );
 }
 
 /// The top bar, which a desktop dialog leaves outside its scrim: its actions

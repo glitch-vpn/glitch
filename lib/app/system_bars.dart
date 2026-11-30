@@ -17,7 +17,7 @@ Future<void> drawUnderSystemBars() async {
 
 /// A transparent navigation bar over the app, its icons dark on a light
 /// `surface` and light on a dark one. The status bar is left to the screens:
-/// `GlitchPushedScreen` sets it.
+/// `GlitchStatusBar` sets it.
 class GlitchNavigationBar extends StatelessWidget {
   const GlitchNavigationBar({required this.child, super.key});
 
