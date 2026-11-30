@@ -77,6 +77,20 @@ Future<void> loadAppFonts() async {
   }
 }
 
+/// The phone's status bar, which `pumpScreen` zeroes out.
+const phoneStatusBar = EdgeInsets.only(top: 48);
+
+/// [child] under the phone's status bar.
+Widget underStatusBar(Widget child) => Builder(
+  builder:
+      (context) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(padding: phoneStatusBar, viewPadding: phoneStatusBar),
+        child: child,
+      ),
+);
+
 const frameKey = Key('frame');
 
 Widget framed(Widget child) => Builder(

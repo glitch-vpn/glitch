@@ -607,6 +607,8 @@ components and the containers, and this file does not repeat them.
   needs (`viewPaddingOf`, not `paddingOf`, for the status bar: `padding.bottom` shrinks as the keyboard
   rises), and a sheet's `_InsetAvoider` is the only reader of the inset, handed the panel already built, so a
   frame of the climb rebuilds neither the page under the sheet nor the sheet's content.
+- `GlitchStatusBar` (`core/ui/glitch_status_bar.dart`) owns the status bar's style: the shell's top bar and a pushed
+  screen's header sit in it, and no screen sets its own `SystemUiOverlayStyle`.
 - `disableAnimations` turns every shift and scale into a 150 ms fade.
 
 ### Settings in two depths

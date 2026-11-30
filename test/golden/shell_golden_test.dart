@@ -56,22 +56,15 @@ void main() {
     testWidgets('shell mobile top bar under a status bar ${variant.key}', (
       tester,
     ) async {
-      const statusBar = EdgeInsets.only(top: 48);
       await pumpScreen(
         tester,
-        Builder(
-          builder:
-              (context) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(padding: statusBar, viewPadding: statusBar),
-                child: GlitchShell(
-                  selected: ShellDestination.home,
-                  onSelected: (_) {},
-                  onToggleTheme: () {},
-                  body: const _Placeholder(),
-                ),
-              ),
+        underStatusBar(
+          GlitchShell(
+            selected: ShellDestination.home,
+            onSelected: (_) {},
+            onToggleTheme: () {},
+            body: const _Placeholder(),
+          ),
         ),
         mode: ShellMode.mobile,
         variant: variant.value,
@@ -92,26 +85,19 @@ void main() {
     testWidgets(
       'shell mobile pushed screen under a status bar ${variant.key}',
       (tester) async {
-        const statusBar = EdgeInsets.only(top: 48);
         await pumpScreen(
           tester,
-          Builder(
-            builder:
-                (context) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(padding: statusBar, viewPadding: statusBar),
-                  child: GlitchShell(
-                    selected: ShellDestination.settings,
-                    onSelected: (_) {},
-                    onToggleTheme: () {},
-                    body: GlitchPushedScreen(
-                      title: 'Routing',
-                      onBack: () {},
-                      body: const _Placeholder(),
-                    ),
-                  ),
-                ),
+          underStatusBar(
+            GlitchShell(
+              selected: ShellDestination.settings,
+              onSelected: (_) {},
+              onToggleTheme: () {},
+              body: GlitchPushedScreen(
+                title: 'Routing',
+                onBack: () {},
+                body: const _Placeholder(),
+              ),
+            ),
           ),
           mode: ShellMode.mobile,
           variant: variant.value,

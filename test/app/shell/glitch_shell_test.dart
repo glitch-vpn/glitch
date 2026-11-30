@@ -17,29 +17,22 @@ import 'package:glitch_vpn/core/ui/glitch_pushed_screen.dart';
 import '../../support/pump_screen.dart';
 
 const _bodyKey = Key('shell-body');
-const _statusBar = EdgeInsets.only(top: 48);
 
 Widget _shell({
   VoidCallback? onDragWindow,
   VoidCallback? onMinimize,
   VoidCallback? onClose,
-}) => Builder(
-  builder:
-      (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(padding: _statusBar, viewPadding: _statusBar),
-        child: GlitchShell(
-          selected: ShellDestination.home,
-          onSelected: (_) {},
-          onToggleTheme: () {},
-          onAdd: () {},
-          onDragWindow: onDragWindow,
-          onMinimize: onMinimize,
-          onClose: onClose,
-          body: const SizedBox.expand(key: _bodyKey),
-        ),
-      ),
+}) => underStatusBar(
+  GlitchShell(
+    selected: ShellDestination.home,
+    onSelected: (_) {},
+    onToggleTheme: () {},
+    onAdd: () {},
+    onDragWindow: onDragWindow,
+    onMinimize: onMinimize,
+    onClose: onClose,
+    body: const SizedBox.expand(key: _bodyKey),
+  ),
 );
 
 Finder _inTopBar(Finder matching) =>
@@ -97,7 +90,7 @@ void main() {
   testWidgets('the top bar still clears the status bar', (tester) async {
     await pumpScreen(tester, _shell());
 
-    expect(tester.getRect(find.byType(GlitchTopBar)).top, _statusBar.top);
+    expect(tester.getRect(find.byType(GlitchTopBar)).top, phoneStatusBar.top);
   });
 
   group("the phone's floating bar", () {
@@ -142,23 +135,17 @@ void main() {
   });
 
   group('a pushed screen', () {
-    Widget pushed() => Builder(
-      builder:
-          (context) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(padding: _statusBar, viewPadding: _statusBar),
-            child: GlitchShell(
-              selected: ShellDestination.settings,
-              onSelected: (_) {},
-              onToggleTheme: () {},
-              body: GlitchPushedScreen(
-                title: 'Logs',
-                onBack: () {},
-                body: const SizedBox.expand(key: _bodyKey),
-              ),
-            ),
-          ),
+    Widget pushed() => underStatusBar(
+      GlitchShell(
+        selected: ShellDestination.settings,
+        onSelected: (_) {},
+        onToggleTheme: () {},
+        body: GlitchPushedScreen(
+          title: 'Logs',
+          onBack: () {},
+          body: const SizedBox.expand(key: _bodyKey),
+        ),
+      ),
     );
 
     testWidgets('paints its header behind the status bar of the phone', (
@@ -178,7 +165,7 @@ void main() {
       expect(tester.widget<ColoredBox>(header.first).color, surface);
       expect(
         tester.getSize(header.first).height,
-        _statusBar.top + 56,
+        phoneStatusBar.top + 56,
         reason: 'the header owns the status bar inset and keeps its 56',
       );
       expect(
@@ -187,7 +174,7 @@ void main() {
               find.byIcon(tester.element(header.first).tokens.icons.collapse),
             )
             .dy,
-        greaterThanOrEqualTo(_statusBar.top),
+        greaterThanOrEqualTo(phoneStatusBar.top),
       );
     });
 
