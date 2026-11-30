@@ -93,7 +93,8 @@ function TvSegmentFocus({ index, width, height = 32, children }) {
   );
 }
 
-function TvInterfaceBody({ focus = null }) {
+// `lite`: the Lite mode row's toggle (K40) after App theme; left out, no row.
+function TvInterfaceBody({ focus = null, lite }) {
   return (
     <TvGroup>
       <TvFocusRow on={focus === 'language'}>
@@ -102,6 +103,11 @@ function TvInterfaceBody({ focus = null }) {
       <TvFocusRow on={focus === 'theme'}>
         <SettingsGroupRow density="desktop" icon="dark_mode" label="App theme" control={<ThemePicker selected="dark" />} />
       </TvFocusRow>
+      {lite != null && (
+        <TvFocusRow on={focus === 'lite'}>
+          <LiteModeRow density="desktop" on={lite} />
+        </TvFocusRow>
+      )}
     </TvGroup>
   );
 }

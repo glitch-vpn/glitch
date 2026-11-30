@@ -1,4 +1,4 @@
-// Area: servers | SM1–SM23 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// Area: servers | SM1–SM23, SM27–SM30 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
 // choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
 // Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
@@ -79,6 +79,13 @@ Object.assign(XP.screens, {
   // (F18, K11). Six items do not fit under the row before the sheet's end, so they open above it (F18 place).
   SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress={OWN_SENT} menuUp />} />,
   SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
+
+  // The light look (K40, B-0579): the still wordmark in the top bar and the power button as Connect, in its four
+  // states, K9 under it.
+  SM27: () => <LightLookOn><MobileServerHome choice={LIGHT_SELECTION.disconnected} /></LightLookOn>,
+  SM28: () => <LightLookOn><MobileServerHome state="connecting" choice={LIGHT_SELECTION.connecting} /></LightLookOn>,
+  SM29: () => <LightLookOn><MobileServerHome state="connected" choice={LIGHT_SELECTION.connected} /></LightLookOn>,
+  SM30: () => <LightLookOn><MobileServerHome state="error" choice={LIGHT_SELECTION.error} /></LightLookOn>,
 });
 
 Object.assign(window, {

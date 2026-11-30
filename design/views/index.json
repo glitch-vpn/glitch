@@ -8,6 +8,7 @@
     "flows/flow-S.js",
     "flows/flow-S-steps-choice.js",
     "flows/flow-S-steps-favourites.js",
+    "flows/flow-S-steps-light.js",
     "flows/flow-N.js",
     "flows/flow-N-steps-1-12.js",
     "flows/flow-N-steps-13-43.js",
@@ -45,7 +46,8 @@
         "K3",
         "K4",
         "K5",
-        "K9"
+        "K9",
+        "K40"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -62,13 +64,17 @@
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "system/settings-shared.jsx",
         "cards/K13-settings-page.jsx",
         "cards/K14-interface-appearance.jsx",
         "cards/K14-interface.jsx",
         "cards/K15-connection-mode.jsx",
         "cards/K21-phone-routing.jsx",
-        "screens/S-desktop-servers.jsx"
+        "screens/S-desktop-servers.jsx",
+        "system/tv-stage.jsx",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home.jsx"
       ]
     },
     "add": {
@@ -100,6 +106,7 @@
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",
@@ -158,6 +165,7 @@
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",
@@ -216,6 +224,7 @@
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "data/settings-samples.js",
@@ -273,6 +282,7 @@
         "cards/K5-advanced-table.jsx",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
+        "cards/K40-light-look.jsx",
         "data/settings-samples.js",
         "system/settings-shared.jsx",
         "cards/K13-settings-page.jsx",
@@ -325,6 +335,7 @@
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",
@@ -390,6 +401,7 @@
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",
         "cards/K29-share-server.jsx",
@@ -450,6 +462,7 @@
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K29-share-server.jsx",
         "data/settings-samples.js",
@@ -525,6 +538,7 @@
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "data/settings-samples.js",
         "system/settings-shared.jsx",
@@ -603,7 +617,8 @@
         "K36",
         "K37",
         "K38",
-        "K39"
+        "K39",
+        "K40"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -630,6 +645,7 @@
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
+        "cards/K40-light-look.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",

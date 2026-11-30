@@ -62,7 +62,7 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, empty 
     <div style={{ width: d.lead, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       {head && <TvLeadHead active="home" focus={navFocus} />}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: d.statusGap }}>
-        <ConnectBtn state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} focusHover={!d.touch} />
+        <HomeConnect state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} focusHover={!d.touch} />
         {!empty && <TvHeroStatus state={state} hero={{ ...TV_HERO[state], ...choice }} width={d.lead} />}
       </div>
     </div>

@@ -13,8 +13,10 @@ const SELECT_BUTTON_WIDTH = 361;
 
 // drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body keeps its width and slides left
 // by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
-// scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30).
+// scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). In the light look
+// (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
 function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn', selection = SELECTION[state] }) {
+  const light = useLightLook();
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -27,14 +29,15 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
             flex: 1,
             minWidth: 0,
             boxSizing: 'border-box',
-            padding: `${MASCOT_TOP}px var(--spacing-md) 0`,
+            padding: light ? '0 var(--spacing-md)' : `${MASCOT_TOP}px var(--spacing-md) 0`,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
+            justifyContent: light ? 'center' : undefined,
             gap: 'var(--spacing-lg)',
           }}
         >
-          <ConnectBtn state={state} />
+          <HomeConnect state={state} />
           <ConnectionStatus state={state} location={selection.title} mode={mode} />
           <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
@@ -50,7 +53,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
 // favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone.
-function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS }) {
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -66,7 +69,7 @@ function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, l
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
-              <ConnectBtn state={connected ? 'connected' : 'disconnected'} width={151.9} />
+              <HomeConnect state={state} width={151.9} />
               <AdvancedDetails connected={connected} />
             </div>
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
@@ -104,7 +107,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
       <MobileHeader unread={unread} />
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
-          <ConnectBtn state={collecting ? 'disconnected' : state} dimmed={collecting} />
+          <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} />
           <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} />
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>

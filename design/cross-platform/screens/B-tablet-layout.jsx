@@ -1,4 +1,4 @@
-// Area: tablet | TB1–TB17 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB23 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Glitch VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
@@ -173,4 +173,38 @@ XP.screens.TB17 = () => (
   <TabletHome width={TABLET_COMPACT.width} state="connected">
     <TabletHomeList connected="Amsterdam 1" />
   </TabletHome>
+);
+
+// The light look (K40, B-0579): the still wordmark in the band and the power button as Connect, the large disc where
+// the mascot is D 217, its status 24 under it, in its four states.
+XP.screens.TB20 = () => (
+  <LightLookOn>
+    <TabletHome state="disconnected">
+      <TabletHomeList />
+    </TabletHome>
+  </LightLookOn>
+);
+
+XP.screens.TB21 = () => (
+  <LightLookOn>
+    <TabletHome state="connecting">
+      <TabletHomeList />
+    </TabletHome>
+  </LightLookOn>
+);
+
+XP.screens.TB22 = () => (
+  <LightLookOn>
+    <TabletHome state="connected">
+      <TabletHomeList connected="Amsterdam 1" />
+    </TabletHome>
+  </LightLookOn>
+);
+
+XP.screens.TB23 = () => (
+  <LightLookOn>
+    <TabletHome state="error">
+      <TabletHomeList />
+    </TabletHome>
+  </LightLookOn>
 );

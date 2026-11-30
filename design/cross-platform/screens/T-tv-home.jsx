@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
@@ -65,6 +65,59 @@ XP.screens.TV7 = () => (
   >
     <TvHomeList connected="Amsterdam 1" />
   </TvHome>
+);
+
+// The light look (K40, B-0579): the still wordmark at the head of the lead and the power button as Connect, the medium
+// disc, 140 dp. The D-pad starts on it as on the mascot; its focus is F1's ring, round as the disc, with nothing that
+// moves. TV87–TV90 the four states with the D-pad on it; TV91 and TV92 the D-pad elsewhere, the disc at rest.
+XP.screens.TV87 = () => (
+  <LightLookOn>
+    <TvHome state="disconnected" focus="mascot">
+      <TvHomeList />
+    </TvHome>
+  </LightLookOn>
+);
+
+XP.screens.TV88 = () => (
+  <LightLookOn>
+    <TvHome state="connecting" focus="mascot">
+      <TvHomeList />
+    </TvHome>
+  </LightLookOn>
+);
+
+XP.screens.TV89 = () => (
+  <LightLookOn>
+    <TvHome state="connected" focus="mascot">
+      <TvHomeList connected="Amsterdam 1" />
+    </TvHome>
+  </LightLookOn>
+);
+
+XP.screens.TV90 = () => (
+  <LightLookOn>
+    <TvHome state="error" focus="mascot">
+      <TvHomeList />
+    </TvHome>
+  </LightLookOn>
+);
+
+XP.screens.TV91 = () => (
+  <LightLookOn>
+    <TvHome state="disconnected" tileFocus="Glitch VPN">
+      <TvHomeList />
+    </TvHome>
+  </LightLookOn>
+);
+
+XP.screens.TV92 = () => (
+  <LightLookOn>
+    <TvHome state="connected" scrolled>
+      <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} collapsed>
+        <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
+      </TvPoolPane>
+    </TvHome>
+  </LightLookOn>
 );
 
 Object.assign(window, { TvHomeList });

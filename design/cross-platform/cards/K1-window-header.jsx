@@ -34,11 +34,13 @@ function ArtGlyph({ file, width, height, color = 'var(--fg)', style }) {
 // ── Logo Text: the extension's glitch-art logo (logo_static.svg), sized to Figma's GLITCH wordmark, in a 40 box ──
 const LOGO_HEIGHT = 16.4;
 
+// In the light look (K40) the wordmark holds one frame of its glitch and never moves.
 function LogoText() {
+  const still = useLightLook();
   return (
     <div style={{ height: 40, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
       <div style={{ padding: 4, display: 'flex', alignItems: 'center' }}>
-        <glitch-art art="logo" seed="3" height={String(LOGO_HEIGHT)} />
+        {still ? <LogoStill height={LOGO_HEIGHT} /> : <glitch-art art="logo" seed="3" height={String(LOGO_HEIGHT)} />}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SP1–SP13 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS16, SS19–SS22, SP1–SP17 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -101,4 +101,23 @@ Object.assign(XP.screens, {
   // SP13: My own servers at the table's top, Home router's ⋮ open: Send to TV after Share (B-0559).
   SP13: () => <AdvancedServerHome groups={[hovering(OWN_TABLE_GROUP, 'Home router', { menuOpen: true }), ...TABLE_GROUPS]} />,
 
+});
+
+// The light look (K40, B-0579): Home with the still wordmark in the window header and the power button as Connect, in
+// its four states. Connecting names the server it goes to, an error the one it failed on, as K9 does under the mascot.
+const LIGHT_SELECTION = { disconnected: SELECTION.disconnected, connecting: SELECTION.connected, connected: SELECTION.connected, error: SELECTION.disconnected };
+
+Object.assign(XP.screens, {
+  SS19: () => <LightLookOn><SimpleServerHome selection={LIGHT_SELECTION.disconnected} /></LightLookOn>,
+  SS20: () => <LightLookOn><SimpleServerHome state="connecting" selection={LIGHT_SELECTION.connecting} /></LightLookOn>,
+  SS21: () => <LightLookOn><SimpleServerHome state="connected" selection={LIGHT_SELECTION.connected} /></LightLookOn>,
+  SS22: () => <LightLookOn><SimpleServerHome state="error" selection={LIGHT_SELECTION.error} /></LightLookOn>,
+  SP14: () => <LightLookOn><AdvancedServerHome /></LightLookOn>,
+  SP15: () => <LightLookOn><AdvancedServerHome state="connecting" /></LightLookOn>,
+  SP16: () => <LightLookOn><AdvancedServerHome connected inUse="StreamGuard VPN" /></LightLookOn>,
+  SP17: () => <LightLookOn><AdvancedServerHome state="error" /></LightLookOn>,
+});
+
+Object.assign(window, {
+  LIGHT_SELECTION,
 });

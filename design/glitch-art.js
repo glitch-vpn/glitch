@@ -4,7 +4,8 @@
 // Attributes: art="dog|logo" (preset src/aspect/config) | src, aspect, config;
 // width | height; seed; color (base fill or CSS var name, default --fg → #fefef1);
 // light (multiply channels; auto when the base colour is dark); animate="false" (settled still); time="<sec>" (deterministic, driven externally;
-// renders into an <img> so frame exporters capture it).
+// renders into an <img> so frame exporters capture it); frame="<step>" (a still: the effect's state after that many
+// 16.67 ms steps from the seed, never animated and unaffected by the pause; the light look's wordmark, K40).
 // Instances with identical looks share one renderer and one global ticker.
 (function () {
   if (customElements.get('glitch-art')) return;
@@ -121,7 +122,7 @@
     R.loaded = raster(o.src, Math.max(1, Math.round(o.w * dpr)), Math.max(1, Math.round(o.h * dpr))).then((r) => {
       R.ch = { blue: tint(r, CH.blue), green: tint(r, CH.green), pink: tint(r, CH.pink) };
       R.base = tint(r, o.color); R.ready = true;
-      if (!o.animate && !brain) for (let k = 0; k < 90; k++) R.fx.update(REF);
+      if (!o.animate && !brain) for (let k = 0, n = o.frame != null ? o.frame : 90; k < n; k++) R.fx.update(REF);
       drawFrame(R);
       return R;
     });
@@ -197,7 +198,7 @@
   }
 
   class GlitchArt extends HTMLElement {
-    static get observedAttributes() { return ['art', 'src', 'aspect', 'config', 'width', 'height', 'seed', 'color', 'light', 'animate', 'time']; }
+    static get observedAttributes() { return ['art', 'src', 'aspect', 'config', 'width', 'height', 'seed', 'color', 'light', 'animate', 'time', 'frame']; }
     connectedCallback() {
       this._alive = true;
       if (!this._io) this._io = new IntersectionObserver((es) => {
@@ -224,18 +225,20 @@
       if (!w) w = h * aspect; if (!h) h = w / aspect;
       const timed = this.hasAttribute('time');
       const seedAttr = this.getAttribute('seed');
-      const seed = seedAttr != null ? +seedAttr : timed ? 1 : null;
+      const frameAttr = this.getAttribute('frame');
+      const frame = frameAttr != null ? Math.max(0, Math.round(+frameAttr) || 0) : null;
+      const seed = seedAttr != null ? +seedAttr : (timed || frame != null) ? 1 : null;
       let color = this.getAttribute('color') || '--fg';
       if (color.startsWith('--')) color = getComputedStyle(this).getPropertyValue(color).trim() || '#fefef1';
       const probe = mk(1, 1).getContext('2d', { willReadFrequently: true }); probe.fillStyle = color; probe.fillRect(0, 0, 1, 1);
       const px = probe.getImageData(0, 0, 1, 1).data, lum = (0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]) / 255;
       const light = this.hasAttribute('light') ? this.getAttribute('light') !== 'false' : lum < 0.5;
-      return { src, cfg, w, h, seed, timed, color, light, animate: this.getAttribute('animate') !== 'false' };
+      return { src, cfg, w, h, seed, timed, frame, color, light, animate: frame == null && this.getAttribute('animate') !== 'false' };
     }
     _setup() {
       const o = this._opts();
       const dpr = o.timed ? 1 : Math.min(3, window.devicePixelRatio || 1);
-      const key = JSON.stringify([o.src, o.cfg === LOGO, o.w, o.h, o.seed, o.color, o.light, o.animate, dpr]);
+      const key = JSON.stringify([o.src, o.cfg === LOGO, o.w, o.h, o.seed, o.frame, o.color, o.light, o.animate, dpr]);
       if (key === this._key && this._R) return;
       this._detach();
       this._key = key; this._timed = o.timed;

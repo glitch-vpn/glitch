@@ -1,9 +1,10 @@
-// Area: tv | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
 // Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
 // The strings are the page's documentation, in Russian.
 
 const labels = {
   23: 'Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead',
+  93: 'Settings, Interface, Lite mode включён — D-pad на строке Lite mode (лёгкий вид, K40): OK переключает, Home сразу в новом виде; ↑ App theme',
   24: 'Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений',
   25: 'Settings, Routing — D-pad: ↑↓ Routing mode (←→ сегменты), Ads and trackers (OK переключает), Split tunneling › (TV60), DNS server › (TV39); ← разделы',
   26: 'Settings, Announcements — D-pad: ↑↓ провайдеры, OK переключает; ← разделы',
@@ -34,10 +35,11 @@ const status = {
   TV26: 'approved 2026-11-16 B-0469', TV27: 'approved 2026-11-16 B-0469', TV28: 'approved 2026-11-16 B-0469',
   TV31: 'approved 2026-11-16 B-0469', TV45: 'approved 2026-11-19 B-0469', TV46: 'approved 2026-11-19 B-0469',
   TV47: 'approved 2026-11-19 B-0469', TV48: 'approved 2026-11-19 B-0469',
+  TV93: 'proposal B-0579',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · Settings, диагностика и Info', size: '960 × 540', note: 'K35; полоса с кнопкой назад — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 24, 66, 39, 46, 47, 25, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 32, 36].map(frame) },
+  { name: 'Android TV · Settings, диагностика и Info', size: '960 × 540', note: 'K35; полоса с кнопкой назад — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 24, 66, 39, 46, 47, 25, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 32, 36].map(frame) },
 );

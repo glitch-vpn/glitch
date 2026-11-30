@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM50 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM51 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -7,6 +7,8 @@ Object.assign(XP.screens, {
   NM34: () => <MobileSettings sheet={<ModeSheet />} />,
   NM35: () => <MobileSettings dialog={<MimicDialog />} />,
   NM1: () => <MobileSettings />,
+  // NM51 the light look's switch on (K40, B-0579): INTERFACE's Lite mode row after Interface scale.
+  NM51: () => <LightLookOn><MobileSettings lite /></LightLookOn>,
   NM2: () => <MobileSettings section="Connection" />,
 
   // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;

@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS15, NP1–NP36 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS16, NP1–NP36 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
 // licences. The window and page are system/settings-pages.jsx.
 
@@ -27,6 +27,16 @@ Object.assign(XP.screens, {
     <SettingsWindow advanced tab="general" drawer={<BalancerStrategyDrawer engine="xray" />}>
       <SettingsPage><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
+  ),
+  // NS16 General with the light look's switch on (K40, B-0579): the Lite mode row after Interface scale.
+  NS16: () => (
+    <LightLookOn>
+      <SettingsWindow tab="general">
+        <SettingsPage>
+          <GeneralTab lite />
+        </SettingsPage>
+      </SettingsWindow>
+    </LightLookOn>
   ),
   NS1: () => (
     <SettingsWindow tab="general">

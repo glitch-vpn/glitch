@@ -1,5 +1,5 @@
-// Area: tv | TV1–TV7 · Android TV, the shell and Home: flow T's row of frames and their labels, drawn by
-// screens/T-tv-home.jsx.
+// Area: tv | TV1–TV7, TV87–TV92 · Android TV, the shell and Home, and Home in the light look: flow T's rows of frames and
+// their labels, drawn by screens/T-tv-home.jsx.
 // The strings are the page's documentation, in Russian.
 
 const labels = {
@@ -10,6 +10,12 @@ const labels = {
   5: 'Home, ошибка — D-pad: маскот RETRY (OK — повтор); → полка',
   6: 'Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода',
   7: 'Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel',
+  87: 'Лёгкий вид, Home, не подключено — D-pad: старт на кнопке питания (кольцо F1 3 по кругу, 2 от диска, ничего не движется); → полка; ↑ навигация; ↓ сервер в силе; OK подключает',
+  88: 'Лёгкий вид, Home, подключение — D-pad: фокус на кнопке, в ней лоадер F1; OK заблокирован, Back отменяет подключение',
+  89: 'Лёгкий вид, Home, подключено — D-pad: кнопка (OK — отключить); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»',
+  90: 'Лёгкий вид, Home, ошибка — D-pad: кнопка (OK — повтор); → полка',
+  91: 'Лёгкий вид, Home, фокус на плитке Glitch VPN — кнопка питания без кольца, в покое',
+  92: 'Лёгкий вид, Home, подключено, фокус в списке на Amsterdam 2 — полка свёрнута, кнопка без кольца; ← из списка — на кнопку',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -17,10 +23,13 @@ const status = {
   TV1: 'approved 2026-11-16 B-0469', TV2: 'approved 2026-11-16 B-0469', TV3: 'approved 2026-11-16 B-0469',
   TV4: 'approved 2026-11-16 B-0469', TV5: 'approved 2026-11-16 B-0469', TV6: 'approved 2026-11-16 B-0469',
   TV7: 'approved 2026-11-16 B-0469',
+  TV87: 'proposal B-0579', TV88: 'proposal B-0579', TV89: 'proposal B-0579', TV90: 'proposal B-0579',
+  TV91: 'proposal B-0579', TV92: 'proposal B-0579',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
   { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 3, 4, 5, 6, 7].map(frame) },
+  { name: 'Android TV · Home, лёгкий вид', size: '960 × 540', note: 'K40: неподвижный логотип и кнопка питания вместо маскота, предложение B-0579.', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
 );
