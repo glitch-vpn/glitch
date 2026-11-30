@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-light-look.jsx:135` — Лёгкий вид — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-light-look.rules.md`; proposal B-0579
+- **K40** `design/cross-platform/cards/K40-light-look.jsx:137` — Лёгкий вид — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-light-look.rules.md`; proposal B-0579
 - **K41** `design/cross-platform/cards/K41-power-concepts.jsx:98` — Кнопка питания — варианты: шесть образов Connect для лёгкого вида, состояния, TV, desktop, движение и цена кадра; proposal B-0579
 
 ## Frames
@@ -1151,13 +1151,13 @@ and run `apply.py`, never the card's file.
 
 - `useLightLook` :7 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
 - `LightLookOn` :9 — used by SS19, SS20, SS21, SS22, SP14, SP15, SP16, SP17, SM27, SM28, SM29, SM30 and 13 more (0 cards, 25 frames)
-- `LogoStill` :28 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 342 more (3 cards, 351 frames)
-- `PowerBtn` :56 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the disc, round as the disc is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `HomeConnect` :91 — Connect on Home, on every shell: the mascot at D `width`, or in the light look the power button of the same shell — large where the mascot is 200 or more, me… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
-- `LogoStillSpecimen` :102 — A candidate wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
-- `lightCell` :118 — used by K40
-- `withStatus` :120 — used by K40
-- `tvCell` :127 — used by K40
+- `LogoStill` :31 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 342 more (3 cards, 351 frames)
+- `PowerBtn` :59 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the disc, round as the disc is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `HomeConnect` :94 — Connect on Home, on every shell: the mascot at D `width`, or in the light look the power button of the same shell — large where the mascot is 200 or more, me… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
+- `LogoStillSpecimen` :105 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
+- `lightCell` :120 — used by K40
+- `withStatus` :122 — used by K40
+- `tvCell` :129 — used by K40
 
 ### `design/cross-platform/cards/K41-power-concepts.jsx`
 

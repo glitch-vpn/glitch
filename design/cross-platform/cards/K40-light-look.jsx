@@ -15,18 +15,21 @@ function LightLookOn({ children }) {
 // One frame of the logo's own glitch, caught on the step a burst of slices starts: glitch-art's `frame` is the effect's
 // state after that many 16.67 ms steps from the seed. Seed 3 is the one the top bar's logo runs on (LogoText), so the
 // still is a moment of the same wordmark. `slices` are the bands as the frame draws them — y and height as parts of
-// the artwork's height, the shift in logical px at the logo's 16.4 — so the app can draw the frame from these numbers.
+// the artwork's height, the shift in logical px at the logo's 16.4 — so the app can draw the frame from these numbers;
+// the picker (design/logo-stills.html, «Копировать числа») gives them for any step.
 const LOGO_STILL_SEED = 3;
-const LOGO_STILLS = {
-  A: { step: 2954, seconds: '49.24', slices: [[0.016, 0.125, -5.42], [0.153, 0.15, 4.71], [0.392, 0.093, 4.22], [0.607, 0.09, -0.29]], aberration: [-0.42, -1.13], dance: [0.47, 0.03], glitch: [-0.32, 0.07] },
-  B: { step: 6837, seconds: '113.97', slices: [[0.076, 0.115, -2.81], [0.48, 0.115, 4.46], [0.736, 0.15, -5.33]], aberration: [0.29, -0.89], dance: [0.27, 0.24], glitch: [0, 0] },
-  C: { step: 3831, seconds: '63.86', slices: [[0.126, 0.078, 0.49], [0.249, 0.093, -4.35], [0.505, 0.085, 2.99], [0.775, 0.085, 5.86]], aberration: [1.28, -0.07], dance: [-0.06, 0.55], glitch: [1.6, -0.5] },
+const LOGO_STILL = {
+  step: 2201,
+  seconds: '36.69',
+  slices: [[0.016, 0.1, 1.1], [0.286, 0.115, 0.38], [0.458, 0.125, 0.11], [0.782, 0.138, -2.68]],
+  aberration: [-0.32, 1.19],
+  dance: [-0.45, -0.06],
+  glitch: [0, 0],
+  split: [0, 0, 0],
 };
-// The candidate the light look's frames draw until the person chooses.
-const LOGO_STILL = 'B';
 
-function LogoStill({ still = LOGO_STILL, height = 16.4 }) {
-  return <glitch-art art="logo" seed={String(LOGO_STILL_SEED)} frame={String(LOGO_STILLS[still].step)} height={String(height)} />;
+function LogoStill({ height = 16.4 }) {
+  return <glitch-art art="logo" seed={String(LOGO_STILL_SEED)} frame={String(LOGO_STILL.step)} height={String(height)} />;
 }
 
 // ── The power button ──
@@ -98,17 +101,16 @@ function HomeConnect({ state = 'disconnected', width = 217, dimmed = false, focu
 const LIGHT_STATES = ['disconnected', 'connecting', 'connected', 'error'];
 const LIGHT_STATE_NAMES = ['idle', 'connecting', 'connected', 'error'];
 
-// A candidate wordmark at 1:1 on the top bar's surface, and four times larger to read its slices.
-function LogoStillSpecimen({ id }) {
-  const still = LOGO_STILLS[id];
+// The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices.
+function LogoStillSpecimen() {
   return (
-    <Specimen caption={`${id} · seed ${LOGO_STILL_SEED}, шаг ${still.step} (${still.seconds} s от старта)${id === LOGO_STILL ? ' · в кадрах' : ''}`}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, background: 'var(--surface)', borderRadius: 'var(--round-control)' }}>
+    <Specimen caption={`seed ${LOGO_STILL_SEED}, шаг ${LOGO_STILL.step} (${LOGO_STILL.seconds} s от старта) · 1× и 4×`}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: '8px 16px', background: 'var(--surface)', borderRadius: 'var(--round-control)' }}>
         <div style={{ height: 40, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
-          <LogoStill still={id} />
+          <LogoStill />
         </div>
         <div style={{ zoom: 4, lineHeight: 0, padding: '4px 6px' }}>
-          <LogoStill still={id} />
+          <LogoStill />
         </div>
       </div>
     </Specimen>
@@ -134,12 +136,8 @@ const tvCell = (state, focus) => (
 
 XP.specs.K40 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Неподвижный логотип — кандидаты: кадр глитча того же логотипа, seed 3</span>
-    <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      {Object.keys(LOGO_STILLS).map((id) => (
-        <LogoStillSpecimen key={id} id={id} />
-      ))}
-    </div>
+    <span style={SPEC_HEAD}>Неподвижный логотип — кадр глитча того же логотипа, seed 3; выбор кадра — страница «Неподвижный логотип»</span>
+    <LogoStillSpecimen />
     <span style={SPEC_HEAD}>Кнопка питания — четыре состояния и статус под ней</span>
     <SpecGrid
       columns={LIGHT_STATE_NAMES}
@@ -165,7 +163,7 @@ Object.assign(window, {
   LightLook,
   useLightLook,
   LightLookOn,
-  LOGO_STILLS,
+  LOGO_STILL,
   LogoStill,
   PowerBtn,
   HomeConnect,
