@@ -136,3 +136,12 @@ shelf tiles across every TV frame, and keeps the K33 action specimen free of str
 K10–K12 use K39's single-line Auto across every picker and table frame without temporary feature
 flags, and the TV and servers design digests reflect the unified layout. `design_index.py`
 rebuilt the index and `probe_page.py` reported all 441 cards and frames clean.
+
+## Independent review, 2026-11-30
+
+The coordinator's own review of 76cb22af and 2ac46468 found no blocking defect; the whole suite on oss
+passed (7035). Its follow-ups merged: 37ebea32 (the docs, the digest, the design's flows and K14/K32
+rules no longer describe the removed Auto strategy caption), ce78c97c (`TvSpot.inPane`,
+`TvLayout.stripTabMaxWidth`, the unused `onPickAuto` gone), 8fb5919a (TV82 and TV83 goldens on the
+Russian shelf as the frames draw them; TV35's pump lands on its tile). The whole suite passed again
+(7035).
