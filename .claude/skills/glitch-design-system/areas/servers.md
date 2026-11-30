@@ -246,12 +246,12 @@ Step rules:
     step); Send to TV before Share (Share would leave its usual place, and a person has one TV of their own, the item is rarer); a
     button on K29's Share screen (a third way one step deeper, while it is decided: beside Share, in the options); Send to TV first
     in a subscription's options (Account and Support are not everywhere, and the item would travel). Device-link rules: `areas/device-link.md`.
-24. **Home in Reduce motion** (SS19–SS22, SP14–SP17, SM27–SM30; K40, B-0579). Approved by the person 2026-11-30 (q32;
-    connecting, q34). The Reduce motion look (K40) is switched on by the Reduce motion row in Settings › Interface (K14) or by
+24. **Home in Reduce motion** (SS19–SS22, SP14–SP17, SM27–SM30; K40, B-0579). The mode approved by the person 2026-11-30 (q32);
+    the button is redrawn flat at the person's note the same day (B-0599), and K40 is a proposal again. The Reduce motion look (K40) is switched on by the Reduce motion row in Settings › Interface (K14) or by
     itself until the person has touched it, on a weak device or with the system's animations off (q35). The wordmark in the header is one frame of its
-    glitch, still; in place of the mascot the «Orbit» power button: 160 on the phone and in simple, 112 in advanced; at rest an empty
-    dim orbit, in connecting a gold comet going round it smoothly, a turn in 1.6 s — the only motion, the sign stays in the centre in
-    `warning-mark` —, connected the ring closed in the four brand colours, error the ring with one break. K9 under it is the
+    glitch, still; in place of the mascot the «Orbit» power button: 160 on the phone and in simple, 112 in advanced; a flat contour and
+    sign in the state's colour, nothing moving: at rest a dim contour and a blue sign, connecting the contour and sign yellow
+    (`warning-mark`), connected a green contour (`accent-green-fg`), error a pink contour with one break; no comet, no gradient, no glow. K9 under it is the
     same as under the mascot, 24 from the button's box; in simple the stack stands in the body's centre (in place of the 82 top
     margin). The rest of Home does not change. Connecting names the server it goes to, and an error the one it failed on, as K9 does
     under the mascot. The rules: `areas/shell.md`, K40. On the TV TV87–TV92, on the tablet TB20–TB23.

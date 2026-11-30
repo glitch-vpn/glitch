@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:170` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-11-30 B-0579
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:140` — Меньше анимации — неподвижный логотип и кнопка питания вместо маскота: состояния, размеры по оболочкам, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; proposal B-0599
 
 ## Frames
 
@@ -401,7 +401,7 @@ and run `apply.py`, never the card's file.
 - **TV6** `design/cross-platform/screens/T-tv-home.jsx:51` — T Android TV · Android TV · оболочка и Home · Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода; approved 2026-11-16 B-0469
 - **TV7** `design/cross-platform/screens/T-tv-home.jsx:60` — T Android TV · Android TV · оболочка и Home · Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel; approved 2026-11-16 B-0469
 - **TV87** `design/cross-platform/screens/T-tv-home.jsx:73` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, не подключено — D-pad: старт на кнопке питания (кольцо F1 3 по кругу, 2 от орбиты, ничего не движется); → полка; ↑ навигация; ↓ сервер в силе; OK подключает; built test/golden/goldens/tv_home_tv87_dark.png
-- **TV88** `design/cross-platform/screens/T-tv-home.jsx:81` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, подключение — D-pad: фокус на кнопке, знак на месте, движется только комета; OK заблокирован, Back отменяет подключение; built test/golden/goldens/tv_home_tv88_dark.png
+- **TV88** `design/cross-platform/screens/T-tv-home.jsx:81` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, подключение — D-pad: фокус на кнопке, контур и знак жёлтые, ничего не движется; OK заблокирован, Back отменяет подключение; built test/golden/goldens/tv_home_tv88_dark.png
 - **TV89** `design/cross-platform/screens/T-tv-home.jsx:89` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, подключено — D-pad: кнопка (OK — отключить); → полка; ↓ строка Auto в силе; Amsterdam 1 — «Connected»; built test/golden/goldens/tv_home_tv89_dark.png
 - **TV90** `design/cross-platform/screens/T-tv-home.jsx:97` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, ошибка — D-pad: кнопка (OK — повтор); → полка; built test/golden/goldens/tv_home_tv90_dark.png
 - **TV91** `design/cross-platform/screens/T-tv-home.jsx:105` — T Android TV · Android TV · Home, Меньше анимации · Меньше анимации, Home, фокус на плитке Glitch VPN — кнопка питания без кольца, в покое; built test/golden/goldens/tv_home_tv91_dark.png
@@ -493,7 +493,7 @@ and run `apply.py`, never the card's file.
 - **TB9** `design/cross-platform/screens/B-tablet-layout.jsx:97` — B Планшет · Планшет · Home, альбомный · Серверов нет — маскот 60 % и не нажимается, пустое состояние K3 с «Add configuration» в main, полки нет; proposal B-0477
 - **TB10** `design/cross-platform/screens/B-tablet-layout.jsx:106` — B Планшет · Планшет · Home, альбомный · ⋮ провайдера в голове — меню F18 K10: Account, Support, Details, Send to TV, Delete; то же — долгим нажатием на плитку; proposal B-0477
 - **TB20** `design/cross-platform/screens/B-tablet-layout.jsx:180` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, не подключено — тап по кнопке питания подключает; логотип в полосе неподвижен; approved 2026-11-30 B-0579
-- **TB21** `design/cross-platform/screens/B-tablet-layout.jsx:188` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, подключение — знак на месте, движется только комета; тап заблокирован; approved 2026-11-30 B-0579
+- **TB21** `design/cross-platform/screens/B-tablet-layout.jsx:188` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, подключение — контур и знак жёлтые, ничего не движется; тап заблокирован; approved 2026-11-30 B-0579
 - **TB22** `design/cross-platform/screens/B-tablet-layout.jsx:196` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, подключено — тап по кнопке отключает; approved 2026-11-30 B-0579
 - **TB23** `design/cross-platform/screens/B-tablet-layout.jsx:204` — B Планшет · Планшет · Home, Меньше анимации · Меньше анимации, Home, ошибка — тап по кнопке повторяет; approved 2026-11-30 B-0579
 - **TB11** `design/cross-platform/screens/B-tablet-layout.jsx:113` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Interface — разделы в lead (тап выбирает), блок INTERFACE телефона в колонке 640; proposal B-0477
@@ -1151,14 +1151,13 @@ and run `apply.py`, never the card's file.
 - `useReduceMotion` :7 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
 - `ReduceMotionOn` :9 — used by SS19, SS20, SS21, SS22, SP14, SP15, SP16, SP17, SM27, SM28, SM29, SM30 and 13 more (0 cards, 25 frames)
 - `LogoStill` :32 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 342 more (3 cards, 351 frames)
-- `OrbitRing` :69 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `OrbitComet` :74 — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `PowerBtn` :101 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the orbit, round as the orbit is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `HomeConnect` :127 — Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell — large where the mascot is 200 or more, med… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
-- `LogoStillSpecimen` :138 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
-- `powerCell` :153 — used by K40
-- `withStatus` :155 — used by K40
-- `tvCell` :162 — used by K40
+- `OrbitRing` :64 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `PowerBtn` :73 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the contour, round as the contour is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `HomeConnect` :97 — Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell — large where the mascot is 200 or more, med… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
+- `LogoStillSpecimen` :108 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
+- `powerCell` :123 — used by K40
+- `withStatus` :125 — used by K40
+- `tvCell` :132 — used by K40
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
@@ -1336,7 +1335,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 449 more (32 cards, 429 frames)
+- `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 450 more (33 cards, 429 frames)
 - `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 445 more (34 cards, 423 frames)
 - `aberration` :37 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
 - `ButtonBox` :78 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 392 more (23 cards, 381 frames)

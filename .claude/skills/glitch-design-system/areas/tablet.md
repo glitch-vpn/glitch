@@ -44,7 +44,7 @@ rejected options are in K36's rules.
   servers fit); the desktop's density (rows 40 and icon-btn 28 are under 48 for a finger).
 - **K36 Home in Reduce motion (TB20–TB23; K40, B-0579):** the still wordmark in the band and the large power button (160) as Connect where the mascot
   is D 217, its status 24 under its box, in four states: TB20 idle (a tap connects), TB21 connecting (a tap is blocked), TB22 connected (a tap
-  disconnects), TB23 error (a tap retries). Approved by the person 2026-11-30 (q32; connecting, q34). The rules
+  disconnects), TB23 error (a tap retries). The mode approved by the person 2026-11-30 (q32); the button is redrawn flat at the person's note the same day (B-0599). The rules
   are in `areas/shell.md`, K40.
 - **K36 Home (TB1–TB10):** one page, as on the TV: the hero at the left (the mascot at D 217, under it K9's
   status, the server's name, the provider with `vpn_lock` if Auto chose, the traffic), at the right the shelf

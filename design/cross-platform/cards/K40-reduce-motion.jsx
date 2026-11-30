@@ -35,35 +35,30 @@ function LogoStill({ height = 16.4 }) {
 
 // ── The power button ──
 
-// Orbit: an orbit round the bare power sign, and the orbit's shape says the state — empty while idle, a comet that
-// turns smoothly while connecting, one turn in 1.6 s, closed in the four brand colours when connected, closed and broken once on an error.
-// The comet stands only while something happens, and it is the only thing that moves: the power sign stays in the
-// centre in every state. `brand` is the state's visor-frame colour, the ring's; `glow` the lens's accent-bg, the
-// centre's; `glyph` the accent's shade for a glyph: its -fg, and for connecting's yellow warning-mark. `label` is what
-// a screen reader says, the mascot's word.
+// Orbit: a contour round the bare power sign, flat, in the state's one colour — the dim neutral track while idle, a
+// closed yellow contour while connecting, a closed green one when connected, a pink one broken once on an error.
+// Nothing in the button moves in any state, and nothing lies under the sign: no comet, no gradient, no glow. `contour`
+// is the ring's colour and `glyph` the sign's, each the state's shade for a ring and a lone glyph, 3:1 or more on bg in
+// every theme. `label` is what a screen reader says, the mascot's word.
 const POWER_LOOK = {
-  disconnected: { ring: 'empty', glow: 'var(--accent-bg-blue)', glyph: 'var(--accent-blue-fg)', label: 'Connect' },
-  connecting: { ring: 'comet', brand: 'var(--brand-gold)', glow: 'var(--accent-bg-yellow)', glyph: 'var(--warning-mark)', label: 'Connecting' },
-  connected: { ring: 'closed', glow: 'var(--accent-bg-green)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
-  error: { ring: 'broken', brand: 'var(--danger)', glow: 'var(--accent-bg-pink)', glyph: 'var(--danger-fg)', label: 'Retry' },
+  disconnected: { ring: 'track', glyph: 'var(--accent-blue-fg)', label: 'Connect' },
+  connecting: { ring: 'closed', contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Connecting' },
+  connected: { ring: 'closed', contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
+  error: { ring: 'broken', contour: 'var(--danger)', glyph: 'var(--danger-fg)', label: 'Retry' },
 };
 
 // large: phone, desktop simple and tablet, where the mascot is D 217; medium: desktop advanced (D 151.9) and the TV
-// (D 140, read 140 dp at TV_SCALE). `band` is the ring's width, `track` the empty orbit's line at the band's middle,
-// `gap` the bg between the band and the glowing centre. `pad` is the room over and under the button, enough for the
-// focus ring; K9 stands the home's gap under it, 32 from the ring on the phone (a circle has no bottom of its own to
-// carry 48 as the dog does).
+// (D 140, read 140 dp at TV_SCALE). `ring` is the contour's width at the button's edge, `track` the idle line in the
+// middle of it. `pad` is the room over and under the button, enough for the focus ring; K9 stands the home's gap under
+// it, 32 from the ring on the phone (a circle has no bottom of its own to carry 48 as the dog does).
 const POWER_SIZE = {
-  large: { disc: 160, glyph: 72, band: 8, track: 2, gap: 8, pad: 8 },
-  medium: { disc: 112, glyph: 48, band: 6, track: 2, gap: 6, pad: 16 },
+  large: { disc: 160, glyph: 72, ring: 4, track: 2, pad: 8 },
+  medium: { disc: 112, glyph: 48, ring: 3, track: 2, pad: 16 },
 };
 const POWER_GLYPH = 'power_settings_new';
 
-// The comet while connecting: its tail fades in from `from` and its head stands at from + sweep, degrees clockwise from
-// twelve; the error's one break, `at` its middle and `width` its arc.
-const ORBIT_COMET = { from: 200, sweep: 180 };
+// The error's one break: `at` its middle, degrees clockwise from twelve, and `width` its arc.
 const ORBIT_BREAK = { at: 42, width: 32 };
-const ORBIT_SPECTRUM = 'conic-gradient(from 0deg, var(--brand-blue), var(--brand-green) 25%, var(--brand-gold) 50%, var(--brand-pink) 75%, var(--brand-blue))';
 
 // A ring `width` thick standing `inset` inside the button's edge, its fill `background`.
 function OrbitRing({ inset = 0, width, background }) {
@@ -71,49 +66,24 @@ function OrbitRing({ inset = 0, width, background }) {
   return <div style={{ position: 'absolute', inset, borderRadius: '50%', WebkitMaskImage: mask, maskImage: mask, background }} />;
 }
 
-function OrbitComet({ look, m, band }) {
-  const radius = m.disc / 2 - band / 2;
-  const head = ((ORBIT_COMET.from + ORBIT_COMET.sweep) * Math.PI) / 180;
-  const dot = band + 6;
-  const tail = `conic-gradient(from ${ORBIT_COMET.from}deg, transparent 0deg, color-mix(in srgb, ${look.brand} 30%, transparent) ${ORBIT_COMET.sweep * 0.35}deg, ${look.brand} ${ORBIT_COMET.sweep}deg, transparent ${ORBIT_COMET.sweep + 0.5}deg)`;
-  return (
-    <div style={{ position: 'absolute', inset: 0, animation: 'power-orbit 1.6s linear -0.4s infinite' }}>
-      <OrbitRing width={band} background={tail} />
-      <span
-        style={{
-          position: 'absolute',
-          left: m.disc / 2 + radius * Math.sin(head) - dot / 2,
-          top: m.disc / 2 - radius * Math.cos(head) - dot / 2,
-          width: dot,
-          height: dot,
-          borderRadius: '50%',
-          background: look.brand,
-          boxShadow: '0 0 0 3px var(--bg)',
-        }}
-      />
-    </div>
-  );
-}
-
 // `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of
-// the orbit, round as the orbit is. `hover` (a pointer, pressed the same) lifts the track to `divider` and widens the
-// band by 2. `dimmed` is Home before the core's first status and with no servers: 60 %, not pressable.
+// the contour, round as the contour is. `hover` (a pointer, pressed the same) lifts the track to `divider` and thickens
+// it by 1, and widens the contour by 2 inward. `dimmed` is Home before the core's first status and with no servers:
+// 60 %, not pressable.
 function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover = false, dimmed = false }) {
   const look = POWER_LOOK[state] || POWER_LOOK.disconnected;
   const m = POWER_SIZE[size];
-  const band = m.band + (hover ? 2 : 0);
+  const ring = m.ring + (hover ? 2 : 0);
   const track = hover ? m.track + 1 : m.track;
   const breakFrom = ORBIT_BREAK.at - ORBIT_BREAK.width / 2;
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: `${m.pad}px 0`, opacity: dimmed ? 0.6 : 1, flexShrink: 0 }}>
       <div role="button" aria-label={look.label} style={{ position: 'relative', width: m.disc, height: m.disc, borderRadius: '50%', ...(focus ? FOCUS_OUTLINE : null) }}>
-        <OrbitRing inset={(m.band - track) / 2} width={track} background={hover ? 'var(--divider)' : 'var(--border)'} />
-        {look.ring === 'comet' && <OrbitComet look={look} m={m} band={band} />}
-        {look.ring === 'closed' && <OrbitRing width={band} background={ORBIT_SPECTRUM} />}
+        <OrbitRing inset={(m.ring - track) / 2} width={track} background={hover ? 'var(--divider)' : 'var(--border)'} />
+        {look.ring === 'closed' && <OrbitRing width={ring} background={look.contour} />}
         {look.ring === 'broken' && (
-          <OrbitRing width={band} background={`conic-gradient(from ${breakFrom}deg, transparent 0deg ${ORBIT_BREAK.width}deg, ${look.brand} ${ORBIT_BREAK.width}deg 360deg)`} />
+          <OrbitRing width={ring} background={`conic-gradient(from ${breakFrom}deg, transparent 0deg ${ORBIT_BREAK.width}deg, ${look.contour} ${ORBIT_BREAK.width}deg 360deg)`} />
         )}
-        <div style={{ position: 'absolute', inset: m.band + m.gap, borderRadius: '50%', background: `radial-gradient(circle, ${look.glow} 0%, ${look.glow} 40%, var(--bg) 100%)` }} />
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={POWER_GLYPH} size={m.glyph} color={look.glyph} />
         </div>
@@ -171,7 +141,7 @@ XP.specs.K40 = () => (
   <Spec>
     <span style={SPEC_HEAD}>Неподвижный логотип — кадр глитча того же логотипа, seed 3; выбор кадра — страница «Неподвижный логотип»</span>
     <LogoStillSpecimen />
-    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; в подключении плавно движется одна комета</span>
+    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; плоский контур и знак в цвете состояния, ничего не движется</span>
     <SpecGrid
       columns={POWER_STATE_NAMES}
       labelWidth={128}
