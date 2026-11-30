@@ -49,3 +49,15 @@ Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the test
 with one that presses ↓ under `MediaQuery(disableAnimations: true)` and finds the block moved and no
 exception.
 Base: oss at the tip.
+
+## Done
+
+4d62f1cc: with the system's animations off, `tvScrollOnArrows` jumps to the next half viewport; with
+them on it animates as before. Two widget tests in `test/core/ui/tv_focus_test.dart` press ↓ on a long
+block with animations off and on; the first fails on the old code with the assertion. The whole suite
+passed at the merge (7058 tests).
+
+## Cost
+
+One small builder, about five minutes and 8 tool calls; a coordinator review and a check that the new
+test fails without the fix.
