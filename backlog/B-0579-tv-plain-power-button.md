@@ -1,4 +1,4 @@
-# B-0579: Try a plain power button in place of the mascot on a weak TV
+# B-0579: A light look: a still wordmark and a power button, switched in Interface, on by itself on weak hardware
 
 Domain: app-ui, design
 Kind: idea
@@ -33,3 +33,47 @@ To settle in the design first: the power button's frames and states on K33 (idle
 connected), and what measure of the device picks it — RAM and the ABI known at start, or the frame
 times the app measures while running, and whether a choice made once is kept. B-0578's routes may make
 the stick fast enough that this is not needed.
+
+## Decided, 2026-11-30 (the person)
+
+Take it now, wider than the TV: a light look the person can switch on any device, and that turns
+itself on for weak hardware. On the person's own Google TV the app runs as well as on a phone; the
+light look is for budget devices like the stick, where the wordmark's glitch and the mascot hold the
+frame rate down.
+
+- **A still wordmark.** The GLITCH wordmark drawn as one captured frame of its glitch, slices
+  included — not the clean logo — and never animated.
+- **A power button in place of the mascot.** An icon button with the power glyph is Connect: its
+  states (idle, connecting, connected, error) say what the mascot's do, and the TV's focus is the
+  shell's usual focus mark.
+- **Every shell.** Phone, desktop, TV and tablet can use it.
+- **A toggle in Settings › Interface.** It turns the light look on and off.
+- **On by itself on weak hardware.** Until the person touches the toggle, the app decides from the
+  device (memory, the CPU's architecture, Android's own low-RAM flag); once touched, the person's
+  choice holds.
+
+## Card
+
+Goal: A light look — a still glitch frame of the wordmark and a power button in place of the mascot —
+that the person switches in Settings › Interface on any shell, and that is on by itself on weak
+hardware until the person chooses.
+Out of scope: the TV's focus style (B-0592) and the TV's settings layout (B-0593); the stick's
+whole-page raster (B-0578); removing the mascot from the full look.
+Domains: design — the still wordmark's frame, the power button as Connect in its four states on every
+shell, the Interface row; copy — the toggle's label and line; data — the stored choice (unset, on, off)
+beside the interface scale in the preferences, with a migration; platform — what the device reports
+(Android's `ActivityManager.isLowRamDevice`, total memory, the 64-bit ABIs; Windows reports nothing
+and stays full); app-ui — the wordmark and Connect read the light look wherever they are drawn.
+Contract: one provider says whether the light look is on: the person's stored choice when set,
+otherwise the device's verdict. The wordmark (`GlitchAnimator` in the top bar and `tv_lead_head`) and
+Connect (`ConnectButton` on Home, on every shell) read it; nothing else decides it.
+Design: K4/K9 for the wordmark, F4 and K32/K33 for Connect, K14 for the Interface row — the frames the
+designer draws for this card, marked as proposals until the person approves.
+Copy: the toggle's label and one line, approved by the person in English and Russian.
+Flows: AF-01/shells; walked on the stick (on by itself), the phone and Windows (off by default, the
+toggle switching it live).
+Done when: design approved; copy approved; `flutter analyze` clean; `dart run tool/areas.dart --check`;
+the schema dumped and its migration tested; the tests the areas tool lists, goldens of the light look
+on each shell tagged with their frames; the walk, with the stick's frame rate on Home measured before
+and after.
+Base: oss at the tip when each part starts.
