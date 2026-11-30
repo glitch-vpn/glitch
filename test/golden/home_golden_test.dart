@@ -28,12 +28,7 @@ void main() {
           Center(
             child: ConnectButton(
               phase: phase,
-              look: MascotLook(
-                label:
-                    phase == ConnectionPhase.connected
-                        ? 'DISCONNECT'
-                        : 'CONNECT',
-              ),
+              look: const MascotLook(),
               slotWidth: MascotLook.defaultWidth,
               seed: 11,
               animate: false,
@@ -73,7 +68,7 @@ void main() {
                 children: [
                   const ConnectButton(
                     phase: ConnectionPhase.disconnected,
-                    look: MascotLook(label: 'CONNECT'),
+                    look: MascotLook(),
                     slotWidth: MascotLook.defaultWidth,
                     dimmed: true,
                     seed: 11,

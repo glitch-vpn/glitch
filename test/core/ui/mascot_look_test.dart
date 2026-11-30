@@ -27,7 +27,7 @@ void main() {
     Center(
       child: ConnectButton(
         phase: phase,
-        look: const MascotLook(label: 'Connect'),
+        look: const MascotLook(),
         slotWidth: MascotLook.defaultWidth,
         animate: false,
         onPressed: () {},
@@ -87,7 +87,7 @@ void main() {
         Center(
           child: ConnectButton(
             phase: ConnectionPhase.disconnected,
-            look: const MascotLook(label: 'Connect'),
+            look: const MascotLook(),
             animate: false,
             slotWidth: width ?? MascotLook.defaultWidth,
             onPressed: () {},
@@ -131,7 +131,7 @@ void main() {
         Center(
           child: ConnectButton(
             phase: ConnectionPhase.connected,
-            look: const MascotLook(label: 'Disconnect'),
+            look: const MascotLook(),
             slotWidth: MascotLook.defaultWidth,
             animate: false,
             seed: 11,
@@ -204,7 +204,7 @@ void main() {
         Center(
           child: ConnectButton(
             phase: phase,
-            look: const MascotLook(label: 'Connect'),
+            look: const MascotLook(),
             slotWidth: MascotLook.defaultWidth,
             animate: false,
             remoteFocus: node,
@@ -244,7 +244,7 @@ void main() {
     testWidgets('the label glitches once as the focus arrives', (tester) async {
       final node = await pumpWithRemote(tester);
       List<Shadow>? shadows() =>
-          tester.widget<Text>(find.text('Connect')).style?.shadows;
+          tester.widget<Text>(find.text('CONNECT')).style?.shadows;
 
       expect(shadows(), isNull);
       node.requestFocus();

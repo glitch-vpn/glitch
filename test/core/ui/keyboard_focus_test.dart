@@ -231,7 +231,7 @@ void main() {
               padding: const EdgeInsets.all(24),
               child: ConnectButton(
                 phase: ConnectionPhase.disconnected,
-                look: const MascotLook(label: 'Connect'),
+                look: const MascotLook(),
                 slotWidth: MascotLook.defaultWidth,
                 animate: false,
                 onPressed: () {},

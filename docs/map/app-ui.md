@@ -917,7 +917,7 @@ components and the containers, and this file does not repeat them.
   blocked while connecting), the screen-reader words (`accessibility.*`), the dimmed opacity, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
   says the art's size, its vertical padding and that radius (null where the look draws its own focus mark, as the
   mascot's visor does), `hitShape` the ink area (null is the padded box), and `build` returns the picture from a
-  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it. A look isolates the repaints of its own motion (the Orbit's two boundaries). `HomeConnect` (`features/home/presentation/home_connect.dart`),
+  `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it, and a look takes no parameter only a test would use. A look isolates the repaints of its own motion (the Orbit's two boundaries). `HomeConnect` (`features/home/presentation/home_connect.dart`),
   which every Home and the TV hero draw, takes the look from `connectLookProvider`
   (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under `reduceMotionProvider`, otherwise the
   mascot. `slotWidth` (F4's D) and `seed` are `ConnectButton`'s, passed through `HomeConnect` and named by each

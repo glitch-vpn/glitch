@@ -132,7 +132,7 @@ class _EmptyHome extends StatelessWidget {
         children: [
           ConnectButton(
             phase: ConnectionPhase.disconnected,
-            look: MascotLook(label: labels.connect.connect),
+            look: const MascotLook(),
             slotWidth: MascotLook.defaultWidth,
             seed: 11,
             animate: false,

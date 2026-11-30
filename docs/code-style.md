@@ -1033,7 +1033,8 @@ When one control is to be drawn in several ways, the control keeps everything th
 and press, focus, the screen-reader words, the dimmed opacity) and wears an open
 abstract type that only draws. The look is handed the state as data, with its layout already resolved, and owns
 its own animation; the control hands it hover and press as false while busy, so no look re-checks it. One provider
-chooses the look, and a new look is a new class and a line there. `ConnectButton` and
+chooses the look, and a new look is a new class and a line there. A look takes no parameter only a test would use: a test reaches
+another picture through the provider or through a test-only look. `ConnectButton` and
 `ConnectLook` are the example (`docs/map/app-ui.md`, *Connect and its looks*).
 
 ---

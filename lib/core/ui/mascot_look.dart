@@ -32,10 +32,7 @@ String visorLabel(Translations translations, ConnectionPhase phase) =>
 /// states have different heights in the design. The visor's focus ring is the
 /// look's own mark.
 class MascotLook extends ConnectLook {
-  const MascotLook({this.label});
-
-  /// The visor's word where it is not the phase's own (`visorLabel`).
-  final String? label;
+  const MascotLook();
 
   static const mascotAsset = 'assets/images/dog.svg';
   static const headsetOutlineAsset = 'assets/images/vr_headset_outline.svg';
@@ -90,13 +87,12 @@ class MascotLook extends ConnectLook {
 
   @override
   Widget build(BuildContext context, ConnectLookState state) =>
-      _Mascot(look: this, state: state);
+      _Mascot(state: state);
 }
 
 class _Mascot extends StatefulWidget {
-  const _Mascot({required this.look, required this.state});
+  const _Mascot({required this.state});
 
-  final MascotLook look;
   final ConnectLookState state;
 
   @override
@@ -178,7 +174,7 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
             state: state,
             child: _Headset(
               palette: palette,
-              label: widget.look.label ?? visorLabel(context.t, state.phase),
+              label: visorLabel(context.t, state.phase),
               labelScale:
                   mascot.width /
                   (MascotLook.defaultWidth * tokens.metrics.scale),

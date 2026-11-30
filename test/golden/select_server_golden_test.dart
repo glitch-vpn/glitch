@@ -82,7 +82,7 @@ Widget _home(
                   connected
                       ? ConnectionPhase.connected
                       : ConnectionPhase.disconnected,
-              look: MascotLook(label: connected ? 'DISCONNECT' : 'CONNECT'),
+              look: const MascotLook(),
               slotWidth: MascotLook.defaultWidth,
               seed: 11,
               animate: false,

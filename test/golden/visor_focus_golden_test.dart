@@ -28,7 +28,7 @@ void main() {
           Center(
             child: ConnectButton(
               phase: ConnectionPhase.connected,
-              look: const MascotLook(label: 'Connected'),
+              look: const MascotLook(),
               slotWidth: MascotLook.defaultWidth,
               seed: 11,
               animate: false,
