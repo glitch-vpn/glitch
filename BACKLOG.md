@@ -16,7 +16,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
   - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
-  - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware
   - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's
   - [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
@@ -73,6 +72,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0598](backlog/B-0598-connected-with-no-network.md) `vpn` The TV stick reads «Подключено» with no network under it
 - [B-0596](backlog/B-0596-held-wordmark-save-layers.md) `app-ui` The held wordmark draws about four layers every time the page repaints
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0590](backlog/B-0590-windows-shell-walk-expects-old-rail.md) `repo` `app-ui` The Windows shell walkthrough expects an older rail and Info in simple mode
@@ -155,6 +155,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware — 843a0de6
 - [B-0597](backlog/B-0597-connect-looks.md) `app-ui` Connect is one control with interchangeable looks, so a seasonal mascot is one new look — 9c5f225a
 - [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms — not reproduced
 - [B-0594](backlog/B-0594-tv-scroll-assert-with-animations-off.md) `app-ui` With the system's animations off, the TV's arrow scrolling stops on a debug assertion — 4d62f1cc

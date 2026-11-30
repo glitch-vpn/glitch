@@ -187,3 +187,33 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
   Impeller rather than Skia's deprecated opt-out.
 - Left: B-0597 (Connect as one control with interchangeable looks) lands first, then the final walk on
   the stick, the phone and Windows with the stick's Home frame rate measured.
+
+## Done
+
+On oss: the copy (16b203d9, 3c87541c), the decision and its system-animations trigger (8ff09809, c1d58b95,
+5d428c12, 59873a62, and on Windows 515c122e, b51e8c21, 843a0de6, since Flutter's Windows embedder ignores
+the «Animation effects» switch), the toggle (d35a21f1), the still wordmark (19b42b7d), the power button
+(7cde213b, 63c6194c, 15d6282e, 8fff1fb2), and Connect as one control with interchangeable looks (B-0597).
+The whole suite passed at each merge, last at 7181 tests.
+
+Walked at b025d24d (the same code as oss but for a regenerated doc comment): on the stick Reduce motion
+is on by itself with the choice unset, and connect and disconnect work; on the phone it is off by
+default, comes on live when the system's transition animation scale is 0, and once the person chooses,
+the system's setting no longer changes it; on Windows the Orbit shows in simple and advanced with hover
+and keyboard focus, and a probe build saw the «Animation effects» switch at start and live both ways.
+
+Home on the stick (profile build, Impeller GLES), against B-0578's mascot of the same day:
+
+| | the mascot | Reduce motion |
+|---|---|---|
+| idle | 60 fps, the visor's cycle | no frames |
+| connecting | — | about 26 fps at about 25 ms, for the second a connect lasts there |
+| connected | 53 fps, the live mascot | bursts of 60 fps at 16.5 ms for the marquee and timer, else none |
+
+Found on the way: B-0595, B-0596, B-0598.
+
+## Cost
+
+Four parts and a refactor across two days: about a dozen builders, designers and copywriter runs, two
+reviewers per part with re-checks, three live walks and the stick's raster measurement (B-0578), and
+five full-suite merge checks.
