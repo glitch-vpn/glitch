@@ -4,8 +4,9 @@
 
 const serverLabels = { 16: 'Избранное', 17: 'Опции сервера', 18: 'Пинг одного сервера', 19: 'Снята последняя звезда', 20: 'Избранного нет', 21: 'Auto избранного', 22: 'Сервер из избранного', 12: 'Главная, режим Proxy', 15: 'Главная, режим Proxy, адрес открыт', 13: 'Чип режима', 14: 'Чип режима, меню', 9: 'Главная, запуск', 10: 'Свои серверы, замер пинга', 11: 'Свой сервер, переименование', 1: 'Главная, не подключено', 2: 'Главная, подключено', 6: 'Главная, свой сервер, не подключено', 7: 'Главная, свой сервер, подключено', 3: 'Выбор провайдера', 4: 'Выбор сервера', 5: 'Share своего сервера', 8: 'Auto, исключённые серверы' };
 const frames = (prefix, stepNumbers, names) => stepNumbers.map((n) => ({ id: prefix + n, label: names[n] }));
-// Reduce motion's Home (K40, flow S step 24), in its four states, beside the Home frames; drawn for the person's review.
-const reduceMotionFrames = (prefix, first) => ['не подключено', 'подключение', 'подключено', 'ошибка'].map((state, i) => ({ id: prefix + (first + i), label: 'Меньше анимации, главная, ' + state, status: 'proposal B-0579' }));
+// Reduce motion's Home (K40, flow S step 24), in its four states, beside the Home frames. The person approved them
+// (q32) but connecting, whose comet-only indicator waits on q34.
+const reduceMotionFrames = (prefix, first) => ['не подключено', 'подключение', 'подключено', 'ошибка'].map((state, i) => ({ id: prefix + (first + i), label: 'Меньше анимации, главная, ' + state, status: i === 1 ? 'proposal B-0579' : 'approved 2026-11-30 B-0579' }));
 const serverSelection = {
   id: 'S',
   name: 'Выбор сервера',

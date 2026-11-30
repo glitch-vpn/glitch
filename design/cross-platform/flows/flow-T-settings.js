@@ -35,7 +35,7 @@ const status = {
   TV26: 'approved 2026-11-16 B-0469', TV27: 'approved 2026-11-16 B-0469', TV28: 'approved 2026-11-16 B-0469',
   TV31: 'approved 2026-11-16 B-0469', TV45: 'approved 2026-11-19 B-0469', TV46: 'approved 2026-11-19 B-0469',
   TV47: 'approved 2026-11-19 B-0469', TV48: 'approved 2026-11-19 B-0469',
-  TV93: 'proposal B-0579',
+  TV93: 'approved 2026-11-30 B-0579',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });

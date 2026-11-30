@@ -19,8 +19,8 @@ const settingsLabels = {
   57: 'Ping address', 58: 'Ping address, свой адрес', 59: 'Ping address, адрес не читается', 60: 'Стратегия балансировщика', 61: 'Routing, Add rule', 62: 'Routing, Edit rule', 63: 'Routing, Applies to', 64: 'Routing, DNS группы провайдера',
 };
 const settingsFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: settingsLabels[step] }));
-// The Interface settings with Reduce motion's switch (K40, K14), on, beside the Interface frames; drawn for the person's review.
-const reduceMotionFrame = (id) => ({ id, label: 'Интерфейс, Reduce motion включён (Меньше анимации, K40)', status: 'proposal B-0579' });
+// The Interface settings with Reduce motion's switch (K40, K14), on, beside the Interface frames.
+const reduceMotionFrame = (id) => ({ id, label: 'Интерфейс, Reduce motion включён (Меньше анимации, K40)', status: 'approved 2026-11-30 B-0579' });
 const settings = {
   id: 'N',
   name: 'Настройки',

@@ -424,7 +424,7 @@ XP.specs.K14 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Reduce motion · desktop — выключен, включён, под курсором (B-0579, предложение; NS16)">
+      <Specimen caption="Reduce motion · desktop — выключен, включён, под курсором (B-0579, одобрено 2026-11-30; NS16)">
         {desktopStageFor(STAGE_SIMPLE, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <SettingsGroup><ReduceMotionRow density="desktop" /></SettingsGroup>
