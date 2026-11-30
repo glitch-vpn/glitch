@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app_container.dart';
 import 'app/desktop_window.dart';
+import 'app/reduce_motion.dart';
 import 'app/glitch_app.dart';
 import 'app/system_bars.dart';
 import 'app/system_start.dart';
@@ -33,8 +34,9 @@ Future<void> main() async {
   final container = await appContainer();
   adoptUiContainer(container);
   // Read before the first frame, so a television never draws the phone's shell
-  // first.
+  // first, and a weak device never starts what Reduce motion then stops.
   await container.read(isTelevisionProvider.future);
+  await container.read(isWeakDeviceProvider.future);
   unawaited(clearSharedReports());
   unawaited(_registerSystemStart(container));
 
