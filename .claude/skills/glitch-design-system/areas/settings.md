@@ -148,7 +148,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   is «Still logo, power button instead of the mascot», approved by the person (2026-11-30); the icon `speed`
   (`REDUCE_MOTION`: `{ icon, label, description }`, the strings are lib/i18n's `settings.reduceMotion`). The row is needed:
   the label does not show that the mascot goes away altogether. The toggle shows the look in force: until the person
-  touched it, the device's verdict (on for a weak device); once touched, the person's choice. Rejected: a third value Auto as
+  touched it, the device's verdict (on for a weak device — Android's low-RAM flag or under 1.5 GiB — or with the system's
+  animations off, q35); once touched, the person's choice. Rejected: a third value Auto as
   a segment (the person asked for a toggle, and Auto is the state before the first touch, not a choice); a second line «On for
   this device» (repeats what the toggle shows). Rejected terms: «Simple mode» («Простой режим»), the first approved term, which
   the person replaced with Reduce motion (q33); «Lite mode» («Lite» is not used in the product); «Light look» (collides with

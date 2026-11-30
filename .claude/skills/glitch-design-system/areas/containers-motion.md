@@ -150,7 +150,7 @@ event (the pulse runs twice, a toast once). Shared curve: `cubic-bezier(.32,.72,
 Flutter `SpringDescription(mass: 1, stiffness: 256, damping: 19.2)`.
 
 **Component motion:** F1 state transitions 200ms ease. Loader bars `scaleY 1 → 0.25 → 1`, 0.9s
-ease-in-out, delays 0 / 0.15 / 0.3 / 0.45s; the visor loader 0.5s. In Reduce motion (K40) every loader steps instead: `steps(4)` on each half-period, eight positions in 0.9s, about 9 frames a second (F1, «loading in Reduce motion»); the Home's connect button has none, its single comet ticks round in 16 steps of 22.5° over 1.6s, 10 frames a second, and nothing on Home moves at rest (`areas/shell.md`, K40). F4 hover: frame colour cycle 3s,
+ease-in-out, delays 0 / 0.15 / 0.3 / 0.45s; the visor loader 0.5s. In Reduce motion (K40) the loaders stay smooth; the Home's connect button has none, its single comet makes one smooth turn in 1.6s while connecting, and nothing on Home moves at rest (`areas/shell.md`, K40). F4 hover: frame colour cycle 3s,
 label glitch shadow 0.3s. Field caret and F15 caret blink 1s. F1 «copied»: `check` for 1s, then the icon returns. F18 menu: in 150ms ease-out (opacity,
 scale .96 → 1 from the anchor's corner), out 100ms ease-in (opacity).
 

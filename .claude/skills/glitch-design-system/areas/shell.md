@@ -46,18 +46,19 @@ Shell cards, from flow S's K-card rules:
   state at 100 % (SM9).
 
 **K40 · Reduce motion — the still wordmark and the power button** (`design/cross-platform/cards/K40-reduce-motion.jsx`, rules
-`K40-reduce-motion.rules.md`; B-0579). Status: the wordmark, the button at rest, connected and error, the Reduce motion row
-and their frames are approved by the person (2026-11-30, q32); connecting (SM28, SS20, SP15, TV88, TB21) and the card itself
-are a proposal until q34. The card is app-only, not a variant of F4: the extension has no such mode and F4 stays the
+`K40-reduce-motion.rules.md`; B-0579). Status: approved by the person 2026-11-30 — the wordmark, the button in its four
+states, the Reduce motion row and their frames (q32), and connecting's smooth comet with no loader (q34; SM28, SS20, SP15,
+TV88, TB21). The card is app-only, not a variant of F4: the extension has no such mode and F4 stays the
 mascot. If the person decides otherwise, the button moves into F4 and its replica.
 
 - **What it is.** Reduce motion is a look of the app for weak devices: the GLITCH wordmark stands on one frame of its glitch,
   and Connect on Home is an «Orbit» power button instead of the mascot. Nothing else changes: layout, K9, the server choice,
   colours and the focus of other elements. It is switched on by the Reduce motion row in Settings › Interface (K14) on any shell.
-  Until the person touches the row the device chooses (Android's low-RAM flag and the total memory); once touched, the person's
-  choice holds. Windows reports nothing about itself and stays in the full look until it is switched on. It switches at once,
+  Until the person touches the row it is on by itself when the device is weak (Android's low-RAM flag or under 1.5 GiB of
+  memory) or the system has animations off (q35); once touched, the person's choice holds. Windows reports no memory verdict,
+  so there only the system's animations turn it on by itself. It switches at once,
   without a restart: Home and the header are redrawn in the new look on return to them. At rest nothing on screen moves: not the
-  logo, not the button, not the focus. Motion is only in connecting: one comet on the orbit, in steps.
+  logo, not the button, not the focus. Motion is only in connecting: one comet on the orbit, turning smoothly.
 - **The still wordmark.** One frame of the same logo that runs in the header (seed 3), caught on the step where a burst of slices
   starts: the slices shifted, the blue / green / pink channels apart by their aberration. Not the clean `logo_static.svg`: with
   less animation it is still Glitch. The frame is step 2201 (36.69 s): four slices, one prominent — the word's lower edge 2.7 px
@@ -84,11 +85,11 @@ mascot. If the person decides otherwise, the button moves into F4 and its replic
   - **idle:** an empty dim orbit — a thin neutral track (2, `border`) in the middle of the ring band, no comet; the sign
     `accent-blue-fg`, a soft `accent-bg-blue` glow in the centre fading to `bg`.
   - **connecting:** a gold (`brand-gold`) comet on the track, its tail brightening to the head, the head a dot with a `bg` outline;
-    it turns in steps (Motion below). The power sign stays in the centre, still, in `warning-mark`, glow `accent-bg-yellow`;
+    it turns smoothly (Motion below). The power sign stays in the centre, still, in `warning-mark`, glow `accent-bg-yellow`;
     pressing is blocked. The indicator of connecting is the comet; the F1 loader is not on the button. The comet in place of the
-    loader is a proposal on the person's note to q32 (2026-11-30: «remove the loader altogether, bring the icon back, and the
-    indicator through the comet»), awaiting confirmation. Rejected: the F1 loader in the centre together with the comet (two
-    motions, 9 and 10 frames a second, fight for the eye, and the sign disappears for the connection); the comet and the loader
+    loader is the person's note to q32 (2026-11-30: «remove the loader altogether, bring the icon back, and the indicator
+    through the comet»), confirmed by the person (q34). Rejected: the F1 loader in the centre together with the comet (two
+    motions fight for the eye, and the sign disappears for the connection); the comet and the loader
     both turning (two rasters on the stick instead of one).
   - **the sign's colour in connecting** is `warning-mark`: the yellow for a lone glyph (3:1 or more on `bg`, the surfaces and
     `accent-bg-yellow`), equal to `accent-yellow` in dark. Yellow is the colour of connecting in the state code (F4's visor, the
@@ -124,15 +125,16 @@ mascot. If the person decides otherwise, the button moves into F4 and its replic
     (`servers-homes.jsx`).
   - Rejected: box 144 (Home was empty on the phone and in simple); a box the mascot's size (220: an empty circle across half the
     screen); one size on all shells (in the TV lead 244 and the right column of advanced 144 are tight).
-- **Motion and cost of a frame.** The comet is the button's only motion: a turn of 1.6 s in 16 steps of 22.5°, a radar's tick, 10
-  frames a second, only in connecting (keyframes `power-orbit`; a proposal, above). On the stick (about 33 ms per raster of the
-  whole page, B-0578) connecting takes about a third of the time instead of all of it, and no second motion adds rasters. F1's
-  rule (loading in Reduce motion) stays for the other loaders: stepped, `steps(4)` on each half-period of `gl-bar`, about 9
-  frames a second; smooth outside the mode. At rest 0 frames a second: idle, connected and error are still; a change of state is
-  at once, with no transition. On the page the comet runs live in steps (SM28, SS20, SP15, TV88, TB21 and the card's
-  «connecting» row); the «Glitch: pause» pill stops it. Rejected: an orbit that always turns (a turn of 8 s): smooth is a frame
-  per vsync at rest, exactly what the mode removes; in 32 steps a turn, 4 frames a second at rest, on the stick about 13 % of the
-  time on rasters and up to 33 ms of waiting for a press.
+- **Motion and cost of a frame.** The comet is the button's only motion: one continuous turn in 1.6 s, smooth (linear), only in
+  connecting (keyframes `power-orbit`; q34). On the stick it runs at what its 33 ms frame allows until B-0578 lands. No second
+  motion stands beside it. The other F1 loaders stay as they are, smooth, in the mode too: nothing in Reduce motion jerks, there
+  is simply less that moves (the person, 2026-11-30). At rest 0 frames a second: idle, connected and error are still; a change
+  of state is at once, with no transition. On the page the comet runs live (SM28, SS20, SP15, TV88, TB21 and the card's
+  «connecting» row); the «Glitch: pause» pill stops it. Rejected: the comet in steps, 16 of 22.5° in 1.6 s (the person, q34: ten
+  frames a second read jerky and cheap); F1's loader stepped in the mode, `steps(4)`, about 9 frames a second (q31, replaced
+  2026-11-30 for the same reason); an orbit that always turns (a turn of 8 s): smooth is a frame per vsync at rest, exactly
+  what the mode removes; in 32 steps a turn, 4 frames a second at rest, on the stick about 13 % of the time on rasters and up
+  to 33 ms of waiting for a press.
 - **Focus on the TV and with a keyboard.** F1's ring, the `focus` token, thickness `--focus-width` (3 on the TV, 3.75 dp; 2 with
   a keyboard on the desktop), 2 from the orbit's edge, round as the orbit. The same in every state: the focus ring outside, the
   state inside. Nothing moves under focus: no border cycle, no label glitch as on the mascot (K32) — that is the very work the
