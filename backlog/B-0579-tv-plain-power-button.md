@@ -86,3 +86,17 @@ Base: oss at the tip when each part starts.
   sits badly with four bars: three. (The person's note continued past what was saved.)
 - The Interface toggle (q28): approved as drawn — one toggle, no Auto choice, the device decides until
   the person touches it. The copywriter writes its words.
+
+## Copy approved, 2026-11-30
+
+| key | EN | RU |
+|---|---|---|
+| `settings.simpleMode.title` | Simple mode | Простой режим |
+| `settings.simpleMode.description` | Still logo, power button instead of the mascot | Неподвижный логотип, кнопка вместо маскота |
+| `accessibility.connect` | Connect | Подключиться |
+| `accessibility.disconnect` | Disconnect | Отключиться |
+| `accessibility.retry` | Retry | Повторить |
+| `accessibility.connecting` | Connecting | Подключение |
+
+The term for `docs/map/copy.md`: Simple mode («Простой режим») is the toggle for the still wordmark and
+the power button; never «Lite», «Light mode» or «Performance mode» — «Light» is the themes' word.
