@@ -342,7 +342,7 @@ Rules:
   between data. Different data take different slots: ping in its own column or slot, traffic as a bar
   and its value, status as a colour or one phrase. Parts of one value differ by colour or weight, with
   a plain space or gap: «vless xhttp». A phrase is written in words: «Search by name, protocol or
-  country», «Least ping across all providers».
+  country», «Search in Favourites».
 
 ## Icons
 

@@ -56,8 +56,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   not at the right (F19, wrap); `SettingCard` (`surface`, no ring, radius 12 on the phone and 8 on the desktop,
   padding 12, a 32 header) is only for a thing with its own content and state: the K22 connection card.
 - **K14 engine and balancer strategy:** one per engine, for the pools that engine runs — across all providers and
-  inside one. Auto rows (K10–K12) have no strategy menu; their caption names the strategy of the engine
-  the pool runs on («Least ping across all providers»). Desktop advanced: under Engine one row per
+  inside one. Auto rows (K10–K12) have no strategy menu and no strategy caption (K39). Desktop advanced: under Engine one row per
   engine, «Xray balancer» and «Mihomo balancer» (`vpn_lock`), each a row as Mode is
   (`BalancerStrategyRow` with `density` `desktop`): the label naming the engine, the strategy in force as the
   second line and › 12. Under Engine Auto both rows stand, one under the other; with an engine pinned, only its
