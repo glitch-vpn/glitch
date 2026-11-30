@@ -81,6 +81,7 @@ Future<void> pumpHome(
   double scale = 1,
   AppLocale locale = AppLocale.en,
   ThemeVariant variant = ThemeVariant.dark,
+  bool? reduceMotion = false,
 }) async {
   await pumpScreen(
     tester,
@@ -91,6 +92,7 @@ Future<void> pumpHome(
     size: size,
     scale: scale,
     locale: locale,
+    reduceMotion: reduceMotion,
     settle: false,
     tickersEnabled: true,
   );

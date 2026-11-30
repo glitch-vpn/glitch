@@ -2801,6 +2801,13 @@
         "light": "test/golden/goldens/tv_home_tv9_neutral.png"
       }
     },
+    "TV93": {
+      "status": "built test/golden/goldens/tv_settings_tv93_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_settings_tv93_dark.png",
+        "light": "test/golden/goldens/tv_settings_tv93_neutral.png"
+      }
+    },
     "UM1": {
       "status": "built test/golden/goldens/notification_centre_announcements_mobile_dark.png",
       "images": {

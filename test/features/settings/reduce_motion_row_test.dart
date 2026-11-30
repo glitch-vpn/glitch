@@ -62,6 +62,8 @@ void main() {
         preferencesProvider.overrideWith((ref) => stream.stream),
         isWeakDeviceProvider.overrideWith((ref) async => weakDevice),
       ],
+      // The look follows the preferences stream the test drives.
+      reduceMotion: null,
       // The preferences stream rebuilds on a ticker; frames are pumped by hand.
       settle: false,
       tickersEnabled: true,

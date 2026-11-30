@@ -911,7 +911,8 @@ components and the containers, and this file does not repeat them.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error), with no outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
-- **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, so the
+- **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, unless
+  Reduce motion holds it on one frame (`GlitchWordmark`, `lib/app/shell/glitch_wordmark.dart`, K40), so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them
   and a filter over one costs several milliseconds on the phone's GLES. `BakedSvg`
   (`core/ui/baked_svg.dart`) draws the dog and the visor's parts, with no stroke outside the silhouettes, from an image cut once
@@ -1248,4 +1249,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   once, for the whole run. A golden file is its own Flutter process, and the runner's default
   of half the processors exhausts commit charge. A command that passes `--concurrency` uses
   that number, as CI does.
+- `pumpScreen` and `pumpHome` pin `reduceMotionProvider` to false, so no header opens the real preferences stream
+  (a drift stream that outlives the tree): a test that needs the look on, or that lets it follow the preferences
+  it overrides, passes `reduceMotion: true` or `reduceMotion: null`.
 - `test/support/pump_screen.dart` (`pumpScreen`, the golden matrix), `panel_host.dart` (a shell to open a sheet or drawer over, for a panel golden), `home_harness.dart`, `console.dart`.

@@ -7,14 +7,13 @@ import 'package:flutter/material.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_metrics.dart';
 import '../../core/theme/glitch_tokens.dart';
-import '../../core/ui/glitch/glitch_animator.dart';
-import '../../core/ui/glitch/glitch_effect_state.dart';
 import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glitch_inbox_card.dart';
 import '../../core/ui/glitch_interaction.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../core/ui/keyboard_focus.dart';
 import '../../i18n/translations.g.dart';
+import 'glitch_wordmark.dart';
 
 /// On the desktop shells this is the window's header (K1, win-header): the
 /// window has no system frame, so the bar carries the window's own controls and
@@ -44,13 +43,8 @@ class GlitchTopBar extends StatelessWidget {
   /// What K1 leaves between the bar's own controls and the window's.
   static const windowButtonGap = 48.0;
 
-  static const logoAsset = 'assets/images/logo_static.svg';
-
-  /// K1's Logo Text: the wordmark 16.4 high, in a box as tall as the bar with
-  /// 4 around it.
-  static const logoHeight = 16.4;
+  /// K1's Logo Text sits in a box as tall as the bar with 4 around it.
   static const logoInset = 4.0;
-  static const logoSeed = 3;
 
   final ShellMode mode;
   final VoidCallback? onAdd;
@@ -112,19 +106,7 @@ class GlitchTopBar extends StatelessWidget {
                   padding: EdgeInsets.only(
                     left: metrics.spacingMd + logoInset * scale,
                   ),
-                  // The wordmark ships as a single white shape, so on a light
-                  // surface it needs the foreground colour and a subtractive
-                  // aberration to exist at all. The seed only fixes where the
-                  // loop starts, so a still frame taken under a disabled
-                  // TickerMode is the same one every time.
-                  child: GlitchAnimator(
-                    assetPath: logoAsset,
-                    height: logoHeight * scale,
-                    config: GlitchEffectConfig.logo,
-                    seed: logoSeed,
-                    onDarkSurface: tokens.variant.isDark,
-                    baseColor: tokens.colors.fg,
-                  ),
+                  child: const GlitchWordmark(),
                 ),
               ),
             ),

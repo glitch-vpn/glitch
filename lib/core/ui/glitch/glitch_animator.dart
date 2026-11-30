@@ -36,9 +36,10 @@ class GlitchAnimator extends StatefulWidget {
     this.maxSliceHeight,
     this.seed,
     this.animate = true,
+    this.heldFrame,
   }) : assert(
-         animate || seed != null,
-         'a still frame needs a seed to be reproducible',
+         animate || heldFrame != null || seed != null,
+         'a settled frame needs a seed to be reproducible',
        );
 
   static const defaultWidth = 250.0;
@@ -67,8 +68,13 @@ class GlitchAnimator extends StatefulWidget {
 
   /// False renders one settled frame and runs no ticker. A disabled
   /// [TickerMode] does the same without the caller knowing, which is how an
-  /// offscreen route and a golden both get a still frame.
+  /// offscreen route and a golden both get a settled frame.
   final bool animate;
+
+  /// A frame to hold: it is painted as it stands and no ticker runs, whatever
+  /// [animate] and the seed say. Handing it over or taking it back at runtime
+  /// switches the animation off or on without rebuilding the raster.
+  final GlitchEffectState? heldFrame;
 
   @override
   State<GlitchAnimator> createState() => _GlitchAnimatorState();
@@ -87,7 +93,8 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
   Duration _previousElapsed = Duration.zero;
   bool _tickerEnabled = true;
 
-  bool get _animating => widget.animate && _tickerEnabled;
+  bool get _animating =>
+      widget.animate && widget.heldFrame == null && _tickerEnabled;
 
   GlitchEffectConfig get _effectiveConfig {
     if (widget.maxSlices == null &&
@@ -110,6 +117,12 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
   }
 
   void _resetEffectState() {
+    final heldFrame = widget.heldFrame;
+    if (heldFrame != null) {
+      _effectState = heldFrame;
+      _repaint.notify();
+      return;
+    }
     _effectState = GlitchEffectState(
       config: _effectiveConfig,
       seed: widget.seed,
@@ -149,16 +162,18 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
         oldWidget.assetPath != widget.assetPath) {
       _loadImage(MediaQuery.devicePixelRatioOf(context));
     }
-    final animateChanged = oldWidget.animate != widget.animate;
+    final motionChanged =
+        oldWidget.animate != widget.animate ||
+        oldWidget.heldFrame != widget.heldFrame;
     if (oldWidget.config != widget.config ||
         oldWidget.seed != widget.seed ||
-        animateChanged ||
+        motionChanged ||
         oldWidget.maxSlices != widget.maxSlices ||
         oldWidget.minSliceHeight != widget.minSliceHeight ||
         oldWidget.maxSliceHeight != widget.maxSliceHeight) {
       _resetEffectState();
     }
-    if (animateChanged) _syncTicker();
+    if (motionChanged) _syncTicker();
   }
 
   /// The raster is cut for one device pixel ratio and laid out at the logical

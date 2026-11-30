@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/layout/tv_layout.dart';
 import '../../core/theme/glitch_tokens.dart';
-import '../../core/ui/glitch/glitch_animator.dart';
-import '../../core/ui/glitch/glitch_effect_state.dart';
-import 'glitch_top_bar.dart';
+import 'glitch_wordmark.dart';
 
 /// The head of the lead column (K32): the logo and under it the navigation,
 /// both centred on the column's axis, which is the mascot's.
@@ -30,16 +28,7 @@ class TvLeadHead extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: EdgeInsets.all(tokens.metrics.spacing2xs),
-              // The top bar's wordmark and seed, so the still frame is the one every
-              // shell draws.
-              child: GlitchAnimator(
-                assetPath: GlitchTopBar.logoAsset,
-                height: GlitchTopBar.logoHeight * scale,
-                config: GlitchEffectConfig.logo,
-                seed: GlitchTopBar.logoSeed,
-                onDarkSurface: tokens.variant.isDark,
-                baseColor: tokens.colors.fg,
-              ),
+              child: const GlitchWordmark(),
             ),
           ),
         ),

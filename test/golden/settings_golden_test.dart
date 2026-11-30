@@ -67,7 +67,7 @@ List<Override> _overrides(
   Stream<UpdateRouteReset>? resets,
   bool? killSwitchOn = false,
   Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
-  bool? reduceMotion,
+  bool? reduceMotionChoice,
 }) => [
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
@@ -86,7 +86,7 @@ List<Override> _overrides(
         updateRoute: updateRoute,
         updateProxy: 'socks5://me:pw@10.0.0.2:1080',
         updateServer: updateServer,
-        reduceMotion: reduceMotion,
+        reduceMotion: reduceMotionChoice,
       ),
     ),
   ),
@@ -137,7 +137,7 @@ void main() {
     Stream<UpdateRouteReset>? resets,
     bool? killSwitchOn = false,
     Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
-    bool? reduceMotion,
+    bool? reduceMotionChoice,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -161,8 +161,10 @@ void main() {
         resets: resets,
         killSwitchOn: killSwitchOn,
         linkedEngines: linkedEngines,
-        reduceMotion: reduceMotion,
+        reduceMotionChoice: reduceMotionChoice,
       ),
+      // The look follows the stored choice the overrides carry.
+      reduceMotion: null,
       settle: false,
       tickersEnabled: true,
     );
@@ -200,7 +202,7 @@ void main() {
             tester,
             shell.value,
             variant.value,
-            reduceMotion: true,
+            reduceMotionChoice: true,
           );
           await tester.ensureVisible(
             find.text(_labels.settings.reduceMotion.title),

@@ -89,6 +89,7 @@ Future<void> pumpTvSettings(
   Stream<StandardProjection> Function()? routingProjection,
   Future<Result<void, ConnectFailure>> Function()? reconnect,
   bool diagnosticsOpen = false,
+  bool? reduceMotionChoice,
   List<Override> extraOverrides = const [],
 }) async {
   final licences = await licenceCatalogueOverrides(tester, windows: false);
@@ -97,6 +98,7 @@ Future<void> pumpTvSettings(
     lightPalette: variant.palette,
     standardDns: standardDns,
     tlsFingerprint: tlsFingerprint,
+    reduceMotion: reduceMotionChoice,
   );
 
   await pumpHome(
@@ -115,6 +117,8 @@ Future<void> pumpTvSettings(
     ),
     mode: ShellMode.television,
     variant: variant,
+    // The look follows the stored choice the preferences carry.
+    reduceMotion: null,
     overrides: [
       ...homeOverrides(
         db: inMemoryStore(),

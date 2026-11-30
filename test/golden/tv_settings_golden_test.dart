@@ -84,6 +84,13 @@ void main() {
     await pressKeys(tester, [_right]);
   });
 
+  // TV93: Interface with Reduce motion on, the D-pad on its row.
+  // Design golden: TV93 goldens/tv_settings_tv93
+  _frames('tv93', 'Interface, Reduce motion', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant, reduceMotionChoice: true);
+    await pressKeys(tester, [_right, _down, _down]);
+  });
+
   // TV24: the language choice, a screen of its own; the current language holds
   // the D-pad.
   // Design golden: TV24 goldens/tv_settings_tv24

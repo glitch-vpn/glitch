@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/reduce_motion.dart';
 import 'package:glitch_vpn/app/route_observer.dart';
 import 'package:glitch_vpn/app/shell/tv_key_map.dart';
 import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
@@ -180,6 +181,11 @@ Future<void> pumpScreen(
   /// True for a test that drives an interaction and needs the implicit
   /// animation behind it to land: muted tickers freeze it where it started.
   bool tickersEnabled = false,
+
+  /// The look Reduce motion is held at. The wordmark in every header reads it,
+  /// and the stored choice sits behind a drift stream that would outlive the
+  /// tree; null leaves the provider to the preferences the test overrides.
+  bool? reduceMotion = false,
 }) async {
   // The platform answers the hold's round trip on a device; a test has none.
   tester.binding.defaultBinaryMessenger.setMockMessageHandler(
@@ -203,6 +209,8 @@ Future<void> pumpScreen(
       child: ProviderScope(
         overrides: [
           appVersionProvider.overrideWithValue(appVersion),
+          if (reduceMotion case final look?)
+            reduceMotionProvider.overrideWithValue(look),
           hotspotServiceProvider.overrideWith(
             (ref) => hotspot ?? FakeHotspotService(),
           ),

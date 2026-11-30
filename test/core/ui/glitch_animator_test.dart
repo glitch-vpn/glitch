@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
+import 'package:glitch_vpn/core/ui/glitch/glitch_effect_state.dart';
 
 import '../../support/settle_raster.dart';
 
@@ -148,6 +149,45 @@ void main() {
       await pumpWithAnimate(tester, on: false);
 
       expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
+  group('a held frame handed over at runtime', () {
+    Future<void> pumpWithHeld(WidgetTester tester, {required bool on}) =>
+        _pumpAnimator(
+          tester,
+          GlitchAnimator(
+            assetPath: _logoAsset,
+            width: 116,
+            seed: 3,
+            heldFrame:
+                on
+                    ? GlitchEffectState(
+                      config: GlitchEffectConfig.logo,
+                      seed: 3,
+                    )
+                    : null,
+          ),
+        );
+
+    testWidgets('turning it on stops the ticker', (tester) async {
+      await pumpWithHeld(tester, on: false);
+      await settleRaster(tester);
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await pumpWithHeld(tester, on: true);
+
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('turning it off starts the ticker', (tester) async {
+      await pumpWithHeld(tester, on: true);
+      await settleRaster(tester);
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await pumpWithHeld(tester, on: false);
+
+      expect(tester.hasRunningAnimations, isTrue);
     });
   });
 }
