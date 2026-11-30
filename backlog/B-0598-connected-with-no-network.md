@@ -22,3 +22,13 @@ where awg reads as up eleven seconds late.
 
 The stick with its Wi-Fi not associated (its 5 GHz trouble in CLAUDE.local.md), `io.github.glitchvpn.debug`,
 OK on Connect on Home. `stick_05_home_connected.png` from the walk shows it.
+
+## Done
+
+Not a defect (the person, 2026-11-30): «Подключено» says the core is up and traffic goes through it;
+whether the config carries it is the provider's, not the client's. `docs/map/vpn.md`, *What «connected»
+means*, holds the rule.
+
+## Cost
+
+None beyond the walk that saw it.

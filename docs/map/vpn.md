@@ -26,6 +26,13 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 `libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: CLAUDE.md,
 *A build does not run what it did not generate*.
 
+### What «connected» means
+
+«Connected» says the core is up and the device's traffic goes through it. It does not say the server
+carries that traffic: whether a config works is the provider's, not a state the client shows (the
+person, 2026-11-30). With no network under the device, an engine that comes up at once, as AmneziaWG
+does, reads connected with 0 B moved (B-0598), and that is expected.
+
 ### Reattach, and what the core owns
 
 - `initialize()` is idempotent and runs on every UI restore: it re-registers the FFI callbacks after
