@@ -169,10 +169,7 @@ class _Home extends ConsumerWidget {
                   GlitchSettingsRow(
                     icon: icons.themeDark,
                     label: labels.theme.title,
-                    child: ThemePicker(
-                      selected: preferences.themeVariant,
-                      spread: true,
-                    ),
+                    child: ThemePicker(selected: preferences.themeVariant),
                   ),
                   GlitchSettingsRow(
                     icon: icons.interfaceScale,

@@ -396,13 +396,11 @@ Future<void> selectThemeVariant(
 
 /// K14's theme swatches: four, `--control` tall, each its own colour with no
 /// ring at rest; the one in use is ringed `accent-green`, the one under the
-/// pointer `fg`. [spread] shares the row's width between them, as the phone's
-/// tall row does.
+/// pointer `fg`.
 class ThemePicker extends ConsumerWidget {
-  const ThemePicker({required this.selected, this.spread = false, super.key});
+  const ThemePicker({required this.selected, super.key});
 
   final ThemeVariant selected;
-  final bool spread;
 
   static const variants = <ThemeVariant>[
     ThemeVariant.dark,
@@ -434,7 +432,6 @@ class ThemePicker extends ConsumerWidget {
     final translations = context.t;
 
     return Wrap(
-      alignment: spread ? WrapAlignment.spaceBetween : WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: tokens.metrics.spacingSm,
       runSpacing: tokens.metrics.spacingSm,
