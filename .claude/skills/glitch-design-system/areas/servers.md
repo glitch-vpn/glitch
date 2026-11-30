@@ -361,6 +361,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   every server; tooltips «Update all» and «Ping all». The one that runs shows the loader in the icon's place.
   F2 allows one icon-btn beside a field; the table toolbar's two are the exception. A table with no servers
   has no such pair: the search alone.
+- **K5 details** (`AdvancedDetails({ state })`, under Connect in advanced) say what K9 says under the button (B-0595,
+  proposal): a grey dot and «Not connected», a yellow (`accent-yellow`) dot and «Connecting», a `danger` dot and «Error» —
+  `connectionInfo.state`'s words, values «-» — and connected a green dot, the server's place and the session's values.
+  Rejected: «Connecting…» (the notification's word; the status under the button has no ellipsis).
 - **K12 table:** over it the search with its two icon-btns (K5) and the K5 head. Columns: Server 208 (flag 16,
   gap 8, name in row-title), ping 56 to the right, Protocol 120, Updated 80 to the right in code-s `muted-fg`,
   an actions cell 64 (`TABLE_ACTIONS`: the star 24, 8 after it the ⋮ 32); gap 24, padding 0 16 0 8 — 648 inside the 672 column: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.

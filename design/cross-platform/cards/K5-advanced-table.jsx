@@ -108,10 +108,20 @@ const CONNECTED_DETAILS = {
   ipv6: '2001:db8:381:76cb::',
 };
 
-// connected (29:10305): a green dot and the server's place, values in fg and the protocol in its K8
-// colour. Disconnected: a grey dot and «Not connected», every value «-» in muted-fg, download and
-// upload icons under the traffic values. There is never a user location (K9).
-function AdvancedDetails({ connected = false }) {
+// The status line says what K9 says under the button, by `state`: disconnected a grey dot and «Not connected»,
+// connecting a yellow dot and «Connecting», error a pink dot and «Error» — each with every value «-» in muted-fg and
+// download and upload icons under the traffic values, since no session stands yet. Connected (29:10305): a green dot
+// and the server's place, values in fg and the protocol in its K8 colour. There is never a user location (K9).
+const DETAILS_STATUS = {
+  disconnected: { dot: 'var(--divider)', word: 'Not connected' },
+  connecting: { dot: 'var(--accent-yellow)', word: 'Connecting' },
+  connected: { dot: 'var(--accent-green)', word: CONNECTED_DETAILS.place },
+  error: { dot: 'var(--danger)', word: 'Error' },
+};
+
+function AdvancedDetails({ state = 'disconnected' }) {
+  const connected = state === 'connected';
+  const status = DETAILS_STATUS[state] || DETAILS_STATUS.disconnected;
   const d = connected ? CONNECTED_DETAILS : {};
   const cell = (label, value, { copy, icon } = {}) => (
     <div style={{ minWidth: 152, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', alignItems: 'flex-start', color: 'var(--muted-fg)' }}>
@@ -126,8 +136,8 @@ function AdvancedDetails({ connected = false }) {
   return (
     <div style={{ width: ADVANCED_COLUMN, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', flexShrink: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-        <span style={{ width: 8, height: 8, borderRadius: 999, background: connected ? 'var(--accent-green)' : 'var(--divider)', opacity: 0.8, flexShrink: 0 }} />
-        <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{connected ? d.place : 'Not connected'}</span>
+        <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
+        <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{status.word}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
         {cell('Duration', d.duration)}
@@ -153,8 +163,14 @@ XP.specs.K5 = () => (
       <Specimen caption="advanced-mode-details — без подключения, 392">
         <Stage padding={16}><AdvancedDetails /></Stage>
       </Specimen>
+      <Specimen caption="advanced-mode-details — подключение, 392">
+        <Stage padding={16}><AdvancedDetails state="connecting" /></Stage>
+      </Specimen>
       <Specimen caption="advanced-mode-details — подключено, 392">
-        <Stage padding={16}><AdvancedDetails connected /></Stage>
+        <Stage padding={16}><AdvancedDetails state="connected" /></Stage>
+      </Specimen>
+      <Specimen caption="advanced-mode-details — ошибка, 392">
+        <Stage padding={16}><AdvancedDetails state="error" /></Stage>
       </Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K5-advanced-table.rules.md')} />
