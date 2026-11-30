@@ -54,3 +54,25 @@ confirmations through `am start`.
 Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the tests the areas tool lists;
 D-pad tests for each frame's focus path; goldens of TV84–TV86 tagged with their frame ids; the walk.
 Base: oss at abbee2ef.
+
+## Done
+
+ed1df832: step 4 in two columns as TV84 draws it, with K7's summary and the masked address in `lead`,
+TV63's blocks in `main` and Done at the band's right end holding the opening focus; an outside link's
+confirmation with Add in the band, no Show, Copy or fingerprint on the TV (`LinkConfirmBody` takes
+parameters, no second path), and Server one reading stop. 12c52bc1: the tests press the band's actions,
+and a long Server block scrolls. Goldens `tv_add_tv84/85/86_*`, tagged with their frames.
+
+The walk on the stick (2026-11-30, `io.github.glitchvpn.debug` built from 12c52bc1) passed all three
+steps: step 4 after adding a made-up subscription through TV18–TV21 (↓ Update → Interval → Routing
+profile → DNS with the lead column in view, Update refetched, Interval picked and reset, Done back to
+Home with the tile kept); a `glitchvpn://add/…` link (Add focused, the address masked with no Show or
+Copy, Back adds nothing); a `glitchvpn://import/…` server link with a long path (Server one stop that
+↓ scrolls to its end and ↑ back, Back adds nothing). With the system's animations off, ↓ on that Server
+block does not scroll in a debug build: an assertion in the shared scroll helper, older than this card
+(B-0594).
+
+## Cost
+
+One app build, a coordinator review of the diff, and one QA walk on the stick of about twenty minutes
+and 107 tool calls. The runner did not report the build's tokens.
