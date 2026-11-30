@@ -1737,6 +1737,13 @@
         "light": "test/golden/goldens/standard_routing_add_app_mobile_light.png"
       }
     },
+    "NM51": {
+      "status": "built test/golden/goldens/settings_reduce_motion_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_reduce_motion_mobile_dark.png",
+        "light": "test/golden/goldens/settings_reduce_motion_mobile_light.png"
+      }
+    },
     "NM8": {
       "status": "built test/golden/goldens/routing_advanced_selection_mobile_dark.png",
       "images": {
@@ -1966,6 +1973,13 @@
       "images": {
         "dark": "test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_dark.png",
         "light": "test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_light.png"
+      }
+    },
+    "NS16": {
+      "status": "built test/golden/goldens/settings_reduce_motion_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_reduce_motion_simple_dark.png",
+        "light": "test/golden/goldens/settings_reduce_motion_simple_light.png"
       }
     },
     "NS3": {

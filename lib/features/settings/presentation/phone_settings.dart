@@ -21,6 +21,7 @@ import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
+import 'reduce_motion_row.dart';
 import 'routing_settings_body.dart';
 import 'setting_toggle_row.dart';
 import 'balancer_strategy_panel.dart';
@@ -178,6 +179,7 @@ class _Home extends ConsumerWidget {
                     label: labels.scale.title,
                     child: ScaleSlider(scale: preferences.interfaceScale),
                   ),
+                  const ReduceMotionRow(),
                   if (readLauncherIdentity != null &&
                       selectLauncherIdentity != null)
                     SettingsMimic(

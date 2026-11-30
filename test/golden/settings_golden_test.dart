@@ -67,6 +67,7 @@ List<Override> _overrides(
   Stream<UpdateRouteReset>? resets,
   bool? killSwitchOn = false,
   Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
+  bool? reduceMotion,
 }) => [
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
@@ -85,6 +86,7 @@ List<Override> _overrides(
         updateRoute: updateRoute,
         updateProxy: 'socks5://me:pw@10.0.0.2:1080',
         updateServer: updateServer,
+        reduceMotion: reduceMotion,
       ),
     ),
   ),
@@ -135,6 +137,7 @@ void main() {
     Stream<UpdateRouteReset>? resets,
     bool? killSwitchOn = false,
     Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
+    bool? reduceMotion,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -158,6 +161,7 @@ void main() {
         resets: resets,
         killSwitchOn: killSwitchOn,
         linkedEngines: linkedEngines,
+        reduceMotion: reduceMotion,
       ),
       settle: false,
       tickersEnabled: true,
@@ -183,6 +187,29 @@ void main() {
 
         await expectFrame(tester, 'settings_$suffix');
       });
+
+      // NS16 and NM51: Settings › Interface with Reduce motion on, its toggler
+      // lit. The desktop's frame is the simple shell's.
+      // Design golden: NS16 goldens/settings_reduce_motion_simple
+      // Design golden: NM51 goldens/settings_reduce_motion_mobile
+      if (shell.value != ShellMode.desktopAdvanced) {
+        testWidgets('settings reduce motion ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            reduceMotion: true,
+          );
+          await tester.ensureVisible(
+            find.text(_labels.settings.reduceMotion.title),
+          );
+          await pumpFrames(tester);
+
+          await expectFrame(tester, 'settings_reduce_motion_$suffix');
+        });
+      }
 
       // Design golden: NS8 goldens/settings_language_simple
       // Design golden: NP18 goldens/settings_language_advanced

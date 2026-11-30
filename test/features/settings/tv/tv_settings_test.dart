@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/reduce_motion.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -134,7 +135,7 @@ void main() {
     final rows = <String, List<String>>{};
 
     for (final (name, count) in [
-      ('interface', 2),
+      ('interface', 3),
       ('connection', 1),
       ('routing', 4),
       ('announcements', 2),
@@ -155,7 +156,7 @@ void main() {
     expect(
       {for (final entry in rows.entries) entry.key: entry.value.length},
       {
-        'interface': 2,
+        'interface': 3,
         'connection': 1,
         'routing': 4,
         'announcements': 2,
@@ -163,6 +164,25 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'select on Reduce motion turns the look a weak device holds off and keeps '
+    'the choice',
+    (tester) async {
+      await pumpTvSettings(
+        tester,
+        extraOverrides: [
+          isWeakDeviceProvider.overrideWith((ref) async => true),
+        ],
+      );
+      await pressKeys(tester, [_right, _down, _down]);
+      expect(focusedSpot(), _t.reduceMotion.title);
+
+      await pressKeys(tester, [_select]);
+
+      expect((await _stored(tester)).reduceMotion, isFalse);
+    },
+  );
 
   group('into the rows and out', () {
     testWidgets('right goes into the first row, left back to the section', (
@@ -176,7 +196,13 @@ void main() {
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.theme.title);
       await pressKeys(tester, [_down]);
-      expect(focusedSpot(), _t.theme.title, reason: 'the last row holds');
+      expect(focusedSpot(), _t.reduceMotion.title);
+      await pressKeys(tester, [_down]);
+      expect(
+        focusedSpot(),
+        _t.reduceMotion.title,
+        reason: 'the last row holds',
+      );
 
       await pressKeys(tester, [_left]);
       expect(focusedSpot(), _section('interface'));

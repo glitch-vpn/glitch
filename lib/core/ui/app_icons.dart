@@ -130,6 +130,9 @@ class AppIcons {
 
   IconData get interfaceScale => GlitchIcons.designServices;
 
+  /// K40's Reduce motion row.
+  IconData get reduceMotion => GlitchIcons.speed;
+
   /// K35's Interface section in the television's list of sections.
   IconData get interfaceSection => GlitchIcons.palette;
   IconData get mode => GlitchIcons.tune;
@@ -230,6 +233,7 @@ class AppIcons {
     dragHandle,
     language,
     interfaceScale,
+    reduceMotion,
     disguise,
     hideAppNames,
     mode,

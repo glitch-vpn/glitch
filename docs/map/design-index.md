@@ -229,7 +229,7 @@ and run `apply.py`, never the card's file.
 - **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна; built test/golden/goldens/send_to_tv_from_options_sm25_mobile_dark.png
 - **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код; built test/golden/goldens/send_to_tv_from_options_sm26_mobile_dark.png
 - **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:41` — N Настройки · Desktop · simple · General; built test/golden/goldens/announcement_switches_simple_dark.png
-- **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Настройки · Desktop · simple · Интерфейс, Reduce motion включён (Меньше анимации, K40); approved 2026-11-30 B-0579
+- **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Настройки · Desktop · simple · Интерфейс, Reduce motion включён (Меньше анимации, K40); built test/golden/goldens/settings_reduce_motion_simple_dark.png
 - **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Настройки · Desktop · simple · Language; built test/golden/goldens/settings_language_simple_dark.png
 - **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Настройки · Desktop · simple · Mode; built test/golden/goldens/settings_mode_simple_dark.png
 - **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:48` — N Настройки · Desktop · simple · Routing, Standard; unmarked
@@ -281,7 +281,7 @@ and run `apply.py`, never the card's file.
 - **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:251` — N Настройки · Desktop · advanced · Routing, Edit rule; unmarked
 - **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:256` — N Настройки · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Настройки · Mobile · Интерфейс; built test/golden/goldens/settings_mobile_dark.png
-- **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Настройки · Mobile · Интерфейс, Reduce motion включён (Меньше анимации, K40); approved 2026-11-30 B-0579
+- **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Настройки · Mobile · Интерфейс, Reduce motion включён (Меньше анимации, K40); built test/golden/goldens/settings_reduce_motion_mobile_dark.png
 - **NM27** `design/cross-platform/screens/N-phone-settings.jsx:6` — N Настройки · Mobile · Language; built test/golden/goldens/settings_language_mobile_dark.png
 - **NM34** `design/cross-platform/screens/N-phone-settings.jsx:7` — N Настройки · Mobile · Mode; built test/golden/goldens/settings_mode_mobile_dark.png
 - **NM35** `design/cross-platform/screens/N-phone-settings.jsx:8` — N Настройки · Mobile · Mimic to app, смена облика; unmarked

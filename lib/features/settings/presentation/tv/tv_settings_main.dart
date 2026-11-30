@@ -5,20 +5,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/reduce_motion.dart';
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/settings_repository.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../../application/tv_settings_section.dart';
 import '../announcement_switches_section.dart';
+import '../reduce_motion_row.dart';
 import '../settings_controls.dart';
 import 'tv_about_section.dart';
 import 'tv_choice_list_screen.dart';
@@ -184,6 +188,21 @@ class _InterfaceSectionState extends ConsumerState<_InterfaceSection> {
             child: ThemePicker(selected: widget.preferences.themeVariant),
           ),
           onKeyEvent: _walkThemes,
+        ),
+        TvSettingsRow(
+          icon: tokens.icons.reduceMotion,
+          label: labels.reduceMotion.title,
+          description: labels.reduceMotion.description,
+          control: GlitchRowToggle(value: ref.watch(reduceMotionProvider)),
+          onSelect: () async {
+            final report = repositoryFailureReporter(context);
+            report(
+              await toggleReduceMotion(
+                ref.read(settingsRepositoryProvider),
+                inForce: ref.read(reduceMotionProvider),
+              ),
+            );
+          },
         ),
       ],
     );
