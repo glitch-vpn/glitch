@@ -164,3 +164,13 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
   ways. The phone was not walked.
 - The design marks the set approved, all but the connecting frames (SM28, SS20, SP15, TV88, TB21) and
   K40, which wait on q34.
+
+## The person on connecting and the system's animations, 2026-11-30
+
+- **Connecting (q34, answered in the session):** the glyph stays, in `warning-mark`, and the comet alone
+  shows progress. It turns smoothly, not in steps: «16 steps in 1.6 s is 10 frames a second» read as
+  jerky and cheap. On the stick it runs at what its 33 ms frame allows until B-0578 lands.
+- **F1's loader turns smoothly in Reduce motion too,** replacing the stepped loader of q31: nothing in
+  Reduce motion jerks; there is simply less that moves.
+- **The system's animations (q35):** Reduce motion is also on by itself when the system has animations
+  off, until the person touches the toggle; the person's choice still wins.

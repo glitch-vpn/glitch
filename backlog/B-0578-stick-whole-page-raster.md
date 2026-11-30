@@ -71,3 +71,10 @@ Routes, in the order they would be tried:
 The measurement left a throwaway profile install, `io.github.glitchvpn` (no data), on the stick.
 
 The person, 2026-11-25: not now; the card waits in Later.
+
+## Taken into work, 2026-11-30
+
+The person, on the Reduce motion power button (B-0579): a stepped comet at 10 frames a second reads
+cheap, and a simple spinner must run on this stick without holding the interface back. The comet turns
+smoothly, so on the stick it runs at what a 33 ms frame allows until this card lands; the work starts
+now, beside B-0579's power button.
