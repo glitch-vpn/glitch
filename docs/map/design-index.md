@@ -557,7 +557,7 @@ and run `apply.py`, never the card's file.
 - **LS8** `design/cross-platform/screens/L-play-home.jsx:58` — L Главная с Play · Главная с Play · desktop Standard · Поиск по всем серверам — Ctrl+F поставил каретку, «United»: результаты на месте серверов, под заголовками стран, провайдер во второй строке; ветка Glitch VPN свёрнута; курсор над London 4: ★ и пинг; approved 2026-12-01 B-0605
 - **LS9** `design/cross-platform/screens/L-play-home.jsx:59` — L Главная с Play · Главная с Play · desktop Standard · Ничего не найдено — «Tokyo»: заголовок K3 «No servers found» посередине места серверов; Esc очищает поиск; approved 2026-12-01 B-0605
 - **LS3** `design/cross-platform/screens/L-play-home.jsx:47` — L Главная с Play · Главная с Play · desktop Standard · Desktop Standard, Settings › General — строка «Server list on Home» включена, после Reduce motion; approved 2026-12-01 B-0605
-- **LB1** `design/cross-platform/screens/L-play-home.jsx:63` — L Главная с Play · Главная с Play · планшет, портрет · Планшет, портрет 800 × 1280, подключено — идёт за телефоном: страница телефона в колонке 500, провайдер в голове, поиск, полоса стран; панель с Play по центру; approved 2026-12-01 B-0605
+- **LB1** `design/cross-platform/screens/L-play-home.jsx:63` — L Главная с Play · Главная с Play · планшет, портрет · Планшет, портрет 800 × 1280, подключено — идёт за телефоном: страница телефона в колонке 500, провайдер в голове, поиск, полоса стран; панель с Play по центру; proposal B-0605
 
 ## Components
 

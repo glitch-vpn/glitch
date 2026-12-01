@@ -43,7 +43,7 @@ const playLabels = {
   LB1: 'Планшет, портрет 800 × 1280, подключено — идёт за телефоном: страница телефона в колонке 500, провайдер в голове, поиск, полоса стран; панель с Play по центру',
 };
 
-const playStatus = (id) => 'approved 2026-12-01 B-0605';
+const playStatus = (id) => (id === 'LB1' ? 'proposal B-0605' : 'approved 2026-12-01 B-0605');
 const playFrame = (id) => ({ id, label: playLabels[id], status: playStatus(id) });
 
 XP.flows.L = {
