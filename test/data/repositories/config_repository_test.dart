@@ -126,8 +126,11 @@ void main() {
             isA<StoreUnwritable>(),
           ),
         );
-        expect(printed.join(), contains('local store unavailable'));
-        expect(printed.join(), isNot(contains('servers')));
+        final console = printed.join();
+        expect(console, contains('local store unavailable'));
+        expect(console, contains('no such table: servers'));
+        expect(console, isNot(contains('SELECT')));
+        expect(console, isNot(contains('FROM')));
       });
     });
   });
