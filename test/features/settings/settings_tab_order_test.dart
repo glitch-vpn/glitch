@@ -108,6 +108,12 @@ Future<({List<String> hidden, List<FocusNode> stops})> _walk(
   return (hidden: hidden, stops: stops);
 }
 
+/// A page longer than its frame scrolls as Tab walks it, so its rows are read
+/// at two offsets and one stop's box seems to hold another's: the phone's
+/// Settings home and Routing are drawn on a frame that holds all of them.
+Size? _frameHoldingThePage(ShellMode shell) =>
+    shell == ShellMode.mobile ? Size(ShellMode.mobile.frame.width, 1200) : null;
+
 /// The block a stop sits in: its settings group or section, else a block of its
 /// own, since a control outside every block is not part of one.
 List<Object> _blockOwners(List<TabStop> stops) => [
@@ -181,7 +187,7 @@ void main() {
     testWidgets('Tab finishes each block of the ${shell.name} home in turn', (
       tester,
     ) async {
-      await pump(tester, shell);
+      await pump(tester, shell, size: _frameHoldingThePage(shell));
 
       final stops = await tabRound(tester);
 
@@ -192,17 +198,7 @@ void main() {
     testWidgets('Tab finishes each block of Routing on ${shell.name}', (
       tester,
     ) async {
-      // A page longer than its frame scrolls as Tab walks it, so its rows are
-      // read at two offsets and one stop's box seems to hold another's: the
-      // phone's Routing is drawn on a frame that holds all of it.
-      await pump(
-        tester,
-        shell,
-        size:
-            shell == ShellMode.mobile
-                ? Size(ShellMode.mobile.frame.width, 1200)
-                : null,
-      );
+      await pump(tester, shell, size: _frameHoldingThePage(shell));
 
       final labels = tester.element(find.byType(SettingsScreen)).t.settings;
       await tester.tap(find.text(labels.routing.title));

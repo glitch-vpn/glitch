@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/play_home.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -15,6 +16,7 @@ import '../../../i18n/translations.g.dart';
 import 'balancer_strategy_panel.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
+import 'play_home_row.dart';
 import 'reduce_motion_row.dart';
 import 'setting_toggle_row.dart';
 import 'settings_controls.dart';
@@ -76,6 +78,7 @@ class InterfaceBlock extends ConsumerWidget {
           child: ScaleSlider(scale: preferences.interfaceScale),
         ),
         const ReduceMotionRow(),
+        if (playHomeFits(context)) const PlayHomeRow(),
         if (readLauncherIdentity != null && selectLauncherIdentity != null)
           SettingsMimic(
             readIdentity: readLauncherIdentity!,

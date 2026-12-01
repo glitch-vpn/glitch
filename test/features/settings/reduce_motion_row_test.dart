@@ -8,40 +8,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/reduce_motion.dart';
-import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart'
+    show AppPreferences;
 import 'package:glitch_vpn/features/settings/presentation/reduce_motion_row.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+import '../../support/stored_toggle_settings.dart';
 
 final _labels = AppLocale.en.buildSync();
-
-/// Takes the choice and answers it the way the store does, by putting it into
-/// the preferences the row watches.
-class _ReduceMotionSettings extends SettingsRepository {
-  _ReduceMotionSettings(super.db, this._preferences);
-
-  final StreamController<AppPreferences> _preferences;
-  final writes = <bool>[];
-
-  @override
-  Future<Result<void, RepositoryFailure>> setReduceMotion(bool on) async {
-    writes.add(on);
-    _preferences.add(preferences(reduceMotion: on));
-    return const Ok(null);
-  }
-}
 
 void main() {
   setUpAll(loadAppFonts);
 
   /// Pumps the row over an unset choice; the device's verdict is [weakDevice].
-  Future<(_ReduceMotionSettings, ProviderContainer)> pumpRow(
+  Future<(StoredToggleSettings, ProviderContainer)> pumpRow(
     WidgetTester tester, {
     required bool weakDevice,
   }) async {
@@ -51,7 +35,7 @@ void main() {
       await stream.close();
       await db.close();
     });
-    final settings = _ReduceMotionSettings(db, stream);
+    final settings = StoredToggleSettings(db, stream);
     stream.add(preferences());
 
     await pumpScreen(
