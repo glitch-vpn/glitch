@@ -3,15 +3,18 @@
 // ── K33: the open tile's head ──
 
 // The name occupies up to two lines above a single line of subscription facts.
-// At touch density K36 places its actions and provider menu beside the name.
+// At touch density K36 places its actions and provider menu beside the name. In a phone's column (K42) they are icon
+// buttons 16 apart, as the phone header's, so their 48 areas meet: two labelled buttons and ⋮ leave a name no room in 358.
 function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = null, options = false, menu = null, density }) {
   const d = useDensity(density);
+  const action = (label, icon, id) =>
+    d.phone ? <IconBtn icon={icon} state={busy === id ? 'loading' : 'calm'} /> : <BtnSecondary label={label} icon={icon} state={busy === id ? 'loading' : 'calm'} />;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-      <div style={{ minHeight: 'var(--control)', display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
+      <div style={{ minHeight: 'var(--control)', display: 'flex', alignItems: 'flex-start', gap: d.phone ? PHONE_ACTION_GAP : 12, minWidth: 0 }}>
         <span style={{ ...T.title, flex: 1, minWidth: 0, paddingTop: 'calc((var(--control) - 24px) / 2)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{name}</span>
-        {d.touch && update && <BtnSecondary label={update} icon="reset" state={busy === 'update' ? 'loading' : 'calm'} />}
-        {d.touch && ping && <BtnSecondary label={ping} icon="pulse" state={busy === 'ping' ? 'loading' : 'calm'} />}
+        {d.touch && update && <span style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action(update, 'reset', 'update')}</span>}
+        {d.touch && ping && <span style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action(ping, 'pulse', 'ping')}</span>}
         {options && (
           <span style={{ position: 'relative', height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <IconBtn icon="more_vert" style={menu ? { color: 'var(--muted-fg)' } : undefined} />

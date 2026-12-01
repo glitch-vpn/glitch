@@ -24,7 +24,8 @@
     "flows/flow-T-inspector.js",
     "flows/flow-T-focus.js",
     "flows/flow-B.js",
-    "flows/flow-H.js"
+    "flows/flow-H.js",
+    "flows/flow-L.js"
   ],
   "menu": [
     "system/F1-buttons.jsx",
@@ -144,7 +145,8 @@
         "K11",
         "K12",
         "K29",
-        "K39"
+        "K39",
+        "K42"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -160,6 +162,7 @@
         "system/shell-layout.jsx",
         "cards/K1-window-header.jsx",
         "cards/K2-rail.jsx",
+        "cards/K3-empty-state.jsx",
         "cards/K4-status-bar.jsx",
         "cards/K5-advanced-table.jsx",
         "data/servers-samples.js",
@@ -176,12 +179,21 @@
         "cards/K13-settings-page.jsx",
         "cards/K14-interface-appearance.jsx",
         "cards/K14-interface.jsx",
+        "cards/K15-connection-tls-ping.jsx",
+        "cards/K15-connection-updates.jsx",
         "cards/K15-connection-mode.jsx",
+        "cards/K15-connection.jsx",
+        "cards/K16-routing-outcomes.jsx",
         "cards/K16-routing-groups.jsx",
+        "cards/K16-routing-rules.jsx",
+        "cards/K20-about.jsx",
         "cards/K21-phone-routing.jsx",
+        "data/notify-samples.js",
+        "cards/K30-notifications.jsx",
         "system/servers-homes.jsx",
         "screens/S-desktop-servers.jsx",
         "screens/S-phone-servers.jsx",
+        "system/settings-pages.jsx",
         "system/info-shared.jsx",
         "cards/K22-connection-info.jsx",
         "data/diagnostics-samples.js",
@@ -190,9 +202,17 @@
         "screens/S-desktop-send-to-tv.jsx",
         "screens/S-phone-send-to-tv.jsx",
         "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-shelf.jsx",
         "cards/K33-tv-home-servers.jsx",
+        "cards/K33-tv-home-provider.jsx",
         "cards/K36-tablet-stage.jsx",
-        "cards/K39-auto-choice.jsx"
+        "cards/K36-tablet-pages.jsx",
+        "cards/K39-auto-choice.jsx",
+        "cards/K42-play-home.jsx",
+        "cards/K42-play-home-pages.jsx",
+        "screens/L-play-home.jsx"
       ]
     },
     "settings": {
@@ -630,7 +650,8 @@
         "K37",
         "K38",
         "K39",
-        "K40"
+        "K40",
+        "K42"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -718,7 +739,8 @@
         "cards/K36-tablet.jsx",
         "cards/K24-inspector-recording.jsx",
         "cards/K32-tv-focus.jsx",
-        "cards/K39-auto-choice.jsx"
+        "cards/K39-auto-choice.jsx",
+        "cards/K42-play-home.jsx"
       ]
     }
   },

@@ -189,10 +189,20 @@ function ReduceMotionRow({ on = false, density, state }) {
   return <SettingsGroupRow icon={REDUCE_MOTION.icon} label={REDUCE_MOTION.label} description={REDUCE_MOTION.description} control={<Toggle on={on} />} density={density} state={state} />;
 }
 
+// The switch of Home with Play (K42, proposal B-0605): an F3 toggle row after Reduce motion, on the phone, the tablet and
+// the desktop's Standard mode (Advanced lists every server in its table already, so the row is not offered there). The
+// words are placeholders until the copywriter writes them; they are not in lib/i18n.
+const PLAY_HOME = { icon: 'rows_view', label: 'Server list on Home', description: 'Connect from the bottom bar' };
+
+function PlayHomeRow({ on = false, density, state }) {
+  return <SettingsGroupRow icon={PLAY_HOME.icon} label={PLAY_HOME.label} description={PLAY_HOME.description} control={<Toggle on={on} />} density={density} state={state} />;
+}
+
 // `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
 // the App theme row's control at its end, as on the desktop, rather than under its label, and the scale's slider
 // fills the row. `reduceMotion`: the Reduce motion row's toggle, after the scale, off unless the frame shows it on.
-function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion = false }) {
+// `playHome`: Home with Play's toggle (K42) after it; null leaves the row out of a frame that is not about it.
+function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion = false, playHome = null }) {
   return (
     <SettingsGroup>
       <ModeRow selected={mode} />
@@ -200,6 +210,7 @@ function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark
       {column ? <SettingsGroupRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} /> : <ThemeRow selected={theme} />}
       <ScaleRow selected={scale} width={column ? column - 24 : undefined} />
       <ReduceMotionRow on={reduceMotion} />
+      {playHome != null && <PlayHomeRow on={playHome} />}
       <MimicRow selected={mimic} />
     </SettingsGroup>
   );
@@ -216,5 +227,7 @@ Object.assign(window, {
   ScaleRow,
   REDUCE_MOTION,
   ReduceMotionRow,
+  PLAY_HOME,
+  PlayHomeRow,
   InterfaceGroup,
 });

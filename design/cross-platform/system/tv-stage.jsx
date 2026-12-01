@@ -107,11 +107,17 @@ const DENSITY = {
   tv: { tile: 172, buttonGap: 8, statusGap: 4, country: { width: 148, folded: 40, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
   touch: { tile: 152, buttonGap: 16, statusGap: 24, country: { width: 200, row: 48, gap: 8, radius: 12 }, section: { row: 48, gap: 8, radius: 12 }, bleed: 24 },
 };
+// Home with Play (K42) stands the same parts on two more: `phone` is the touch density in a phone's column — a 144 tile,
+// so two whole tiles and a cut third show at 360, and the page's 16 to the screen's edge; `pointer` is the remote's
+// density at 1:1 in the desktop's scope, where a mouse's hover lights a row as the D-pad's focus does, and the shelf
+// runs into the window's 24 padding.
+DENSITY.phone = { ...DENSITY.touch, tile: 144, bleed: 16 };
+DENSITY.pointer = { ...DENSITY.tv, bleed: 24 };
 
 function useDensity(density) {
   const page = React.useContext(TvDensity);
   const name = density || page.name;
-  return { ...page, ...DENSITY[name], name, touch: name === 'touch' };
+  return { ...page, ...DENSITY[name], name, touch: name === 'touch' || name === 'phone', phone: name === 'phone' };
 }
 
 Object.assign(window, {

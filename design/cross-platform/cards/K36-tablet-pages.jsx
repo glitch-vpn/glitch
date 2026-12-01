@@ -164,16 +164,23 @@ function TabletInspectorToolbar({ filter = 'all', recording = 'stopped', lang = 
 // up with it; the header and the navigation keep the screen's width.
 const PORTRAIT_COLUMN = 500;
 
+// The phone's top-bar across the portrait screen: the logo, then Add, QR and the bell at the right.
+function TabletPortraitBand() {
+  return (
+    <div style={{ height: TABLET_BAND, boxSizing: 'border-box', padding: `0 ${TABLET_SIDE}px`, background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: PHONE_ACTION_GAP, flexShrink: 0 }}>
+      <LogoText />
+      <span style={{ flex: 1 }} />
+      <IconBtn icon="add" />
+      <IconBtn icon="qr_scan" />
+      <HeaderBell />
+    </div>
+  );
+}
+
 function TabletPortraitHome({ state = 'connected' }) {
   return (
     <TabletPortraitStage>
-      <div style={{ height: TABLET_BAND, boxSizing: 'border-box', padding: `0 ${TABLET_SIDE}px`, background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: PHONE_ACTION_GAP, flexShrink: 0 }}>
-        <LogoText />
-        <span style={{ flex: 1 }} />
-        <IconBtn icon="add" />
-        <IconBtn icon="qr_scan" />
-        <HeaderBell />
-      </div>
+      <TabletPortraitBand />
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingBottom: 10 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
           <ConnectBtn state={state} />
@@ -212,4 +219,7 @@ Object.assign(window, {
   TabletInspectorActions,
   TabletInspectorToolbar,
   TabletPortraitHome,
+  TabletPortraitStage,
+  TabletPortraitBand,
+  PORTRAIT_COLUMN,
 });

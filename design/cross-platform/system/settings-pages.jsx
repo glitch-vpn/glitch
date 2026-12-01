@@ -176,7 +176,8 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // what CONNECTION's rows read (K15); mode and proxy: the connection mode's block (K15). `section` starts the
 // page at that section, or `past` px below its top (above it when negative), so a scrolled frame's top cut
 // falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX. reduceMotion: INTERFACE's Reduce motion row (K40).
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion }) {
+// playHome: INTERFACE's row of Home with Play (K42), and `nav` the bottom bar that stands in the navigation's place.
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -186,7 +187,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
           <Sections>
             <span style={{ ...T.display, color: 'var(--fg)' }}>Settings</span>
             <Section title="Interface">
-              <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} />
+              <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} playHome={playHome} />
             </Section>
             <PhoneAnnouncementSwitches />
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} />
@@ -196,7 +197,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
           </Sections>
         </div>
       </div>
-      <MobileNav active="settings" floating />
+      {nav || <MobileNav active="settings" floating />}
       {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
       {dialog && <div style={MOBILE_OVERLAY_BOX}>{dialog}</div>}
       {toast && <div style={MOBILE_TOAST_BOX}>{toast}</div>}
@@ -243,10 +244,10 @@ const PhoneAdvanced = ({ scrolled = false, sheet, dialog, ...routing }) => (
 );
 
 // The General tab: its rows (K14; `reduceMotion`, the Reduce motion row's toggle, K40), then 24 under them the providers'
-// notification switches (K30).
-const GeneralTab = ({ advanced = false, reduceMotion }) => (
+// notification switches (K30). `playHome`: the row of Home with Play (K42), in Standard.
+const GeneralTab = ({ advanced = false, reduceMotion, playHome }) => (
   <Sections>
-    <GeneralRows advanced={advanced} reduceMotion={reduceMotion} />
+    <GeneralRows advanced={advanced} reduceMotion={reduceMotion} playHome={playHome} />
     <AnnouncementSwitches />
   </Sections>
 );

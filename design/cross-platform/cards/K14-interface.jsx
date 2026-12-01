@@ -274,8 +274,9 @@ function BalancerStrategyDrawer({ engine = 'xray', value }) {
 
 // The General tab's rows, desktop: one F19 block, Mode first in both modes; on advanced Engine, and under it
 // the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise. `reduceMotion`: the Reduce
-// motion row's toggle (K40) after the scale, off unless the frame shows it on.
-function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', reduceMotion = false }) {
+// motion row's toggle (K40) after the scale, off unless the frame shows it on. `playHome`: Home with Play's toggle (K42)
+// after it, in Standard only; null leaves the row out of a frame that is not about it.
+function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1', reduceMotion = false, playHome = null }) {
   return (
     <SettingsGroup>
       <ModeRow density="desktop" selected={mode || (advanced ? 'advanced' : 'standard')} />
@@ -285,6 +286,7 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
       <ThemeDesktopRow selected={theme} />
       <ScaleRow density="desktop" selected={scale} />
       <ReduceMotionRow density="desktop" on={reduceMotion} />
+      {!advanced && playHome != null && <PlayHomeRow density="desktop" on={playHome} />}
     </SettingsGroup>
   );
 }

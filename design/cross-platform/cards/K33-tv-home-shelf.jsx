@@ -198,4 +198,5 @@ Object.assign(window, {
   TvAddTile,
   TvShelf,
   TvShelfStrip,
+  SHELF_FADE,
 });

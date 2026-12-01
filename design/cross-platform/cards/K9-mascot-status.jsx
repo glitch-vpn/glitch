@@ -101,4 +101,6 @@ XP.specs.K9 = () => (
 
 Object.assign(window, {
   ConnectionStatus,
+  STATUS_WORD,
+  StatusDots,
 });

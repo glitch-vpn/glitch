@@ -170,4 +170,6 @@ Object.assign(window, {
   LogoStill,
   PowerBtn,
   HomeConnect,
+  OrbitRing,
+  ORBIT_BREAK,
 });
