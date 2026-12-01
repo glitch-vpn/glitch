@@ -1,0 +1,191 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/format/units.dart';
+import '../../../core/l10n/connection_status_text.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/connection_status.dart';
+import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/select_server_button.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/live_session.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
+import '../application/link_lost.dart';
+import '../application/live_node.dart';
+
+/// K42's status at the top of Home with Play: what Play acts on. The status in
+/// body-s, the session's time beside it and, at the line's right end, the
+/// traffic; under it the chosen server, its flag and its name in headline, in
+/// every state; this page has no select-server button.
+///
+/// The traffic leaves the line on a screen under [trafficFrom], where it would
+/// run into the side padding; Info has it.
+class PlayStatusHead extends ConsumerWidget {
+  const PlayStatusHead({super.key});
+
+  /// The width from which the traffic stands in the status line.
+  static const trafficFrom = 340.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final translations = context.t;
+    final phase = ref.watch(connectionPhaseProvider);
+    final collecting = ref.watch(homeCollectingProvider);
+    final reconnecting = ref.watch(linkLostProvider);
+    final home = ref.watch(homeControllerProvider);
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+    final (provider: selectedProvider, server: selected) = selectionIn(
+      groups,
+      home,
+    );
+    final node = liveNode(
+      live: ref.watch(liveConnectionProvider),
+      selectedProvider: selectedProvider,
+      selectedServer: selected,
+      balancerSelected: home.balanced,
+    );
+    final stats =
+        phase == ConnectionPhase.connected
+            ? ref.watch(reportedStatsProvider)
+            : null;
+    final units = translations.notification.units;
+
+    // Under Auto, before the core names a node, the pool stands in the name's
+    // place; with nothing chosen yet, Play would connect Auto.
+    final flagged = node != null && !node.balancer ? node : null;
+    final name = switch (node) {
+      null => translations.serverSelection.auto.title,
+      LiveNode(balancer: true, :final poolSize?) => translations
+          .connectionInfo
+          .live
+          .balancing(n: poolSize),
+      LiveNode(balancer: true) => translations.serverSelection.auto.title,
+      LiveNode(:final name) => name ?? '',
+    };
+    final sessionRuns = phase == ConnectionPhase.connected && stats != null;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showTraffic =
+            sessionRuns &&
+            !reconnecting &&
+            constraints.maxWidth >= PlayStatusHead.trafficFrom * metrics.scale;
+
+        return Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: metrics.spacingMd,
+              vertical: metrics.spacingSm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacing2xs,
+              children: [
+                SizedBox(
+                  height: ConnectionStatus.statusHeight * metrics.scale,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    spacing: metrics.spacingXs,
+                    children: [
+                      // A polite live region on the status word alone: the time and
+                      // the traffic change every second and are not announced;
+                      // the button reads the action.
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          connectionStatusWord(
+                            translations,
+                            phase,
+                            collecting: collecting,
+                            reconnecting: reconnecting,
+                          ),
+                          maxLines: 1,
+                          style: tokens.typography.bodyS.copyWith(
+                            color:
+                                phase == ConnectionPhase.error
+                                    ? colors.dangerFg
+                                    : colors.mutedFg,
+                          ),
+                        ),
+                      ),
+                      if (collecting) const CollectingDots(),
+                      if (sessionRuns)
+                        Text(
+                          formatDuration(stats.durationMs),
+                          maxLines: 1,
+                          style: tokens.typography.codeS.copyWith(
+                            // The session goes on while the link is down, but
+                            // nothing passes until it is back.
+                            color:
+                                reconnecting
+                                    ? colors.mutedFg
+                                    : colors.accentGreenFg,
+                          ),
+                        ),
+                      const Spacer(),
+                      if (showTraffic)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: metrics.spacingMd,
+                          children: [
+                            TrafficFigure(
+                              icon: tokens.icons.download,
+                              value: formatBytes(stats.downloadBytes, units),
+                              gap: metrics.spacing2xs,
+                            ),
+                            TrafficFigure(
+                              icon: tokens.icons.upload,
+                              value: formatBytes(stats.uploadBytes, units),
+                              gap: metrics.spacing2xs,
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: ConnectionStatus.locationHeight * metrics.scale,
+                  child: Row(
+                    spacing: metrics.spacingSm,
+                    children: [
+                      if (flagged != null)
+                        CountryFlag.card(countryCode: flagged.countryCode)
+                      else
+                        GlyphSlot(
+                          icon: tokens.icons.vpnLock,
+                          size: SelectServerButton.balancingMarkSize,
+                          box: CountryFlag.cardWidth,
+                          color: colors.fg,
+                        ),
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.typography.headline.copyWith(
+                            color: colors.fg,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

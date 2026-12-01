@@ -12,7 +12,7 @@ part 'link_lost.g.dart';
 /// the core is bringing it back, and Home with Play says «Reconnecting». The
 /// core's stats carry the link's level every second (`VpnStats.linkUp`, null
 /// until its first conclusive probe); a link that was never seen up is not
-/// lost, so a tunnel that is up on a dead network reads as it did before.
+/// lost, so a tunnel that is up on a dead network reads Connected.
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.

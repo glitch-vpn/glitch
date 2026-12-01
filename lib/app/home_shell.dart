@@ -22,9 +22,10 @@ import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../features/home/application/subscription_status.dart';
-import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/home/presentation/play_home.dart';
 import '../features/home/presentation/subscription_status_host.dart';
 import '../features/home/presentation/tablet/tablet_home.dart';
 import '../features/home/presentation/tv/tv_add_config.dart';
@@ -37,16 +38,16 @@ import '../features/settings/presentation/tablet_settings.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
-import 'qr_scanner_panel.dart';
-import 'receive_from_tv/receive_from_tv_panel.dart';
 import 'desktop_window.dart';
 import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
+import 'play_home.dart';
+import 'qr_scanner_panel.dart';
+import 'receive_from_tv/receive_from_tv_panel.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/hotspot_destination.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
-import 'play_home.dart';
 import 'shell/tablet_shell.dart';
 import 'shell/tv_shell.dart';
 
@@ -96,6 +97,8 @@ class HomeShell extends ConsumerWidget {
             ? shell.destination
             : ShellDestination.home;
 
+    final playHome = ref.watch(playHomeProvider) && playHomeFits(context);
+
     // Simple draws the bar on its two destinations, once a subscription exists;
     // advanced replaces it with tables, and the phone puts it under the server.
     final statusBar =
@@ -122,7 +125,7 @@ class HomeShell extends ConsumerWidget {
             ShellDestination.info => const TvInfoLinks(),
             ShellDestination.home || ShellDestination.hotspot => null,
           },
-          body: _body(context, ref, destination, disguise),
+          body: _body(context, ref, destination, disguise, playHome: false),
         ),
       );
     }
@@ -165,10 +168,7 @@ class HomeShell extends ConsumerWidget {
     return MoveOfferListener(
       child: GlitchShell(
         selected: destination,
-        play:
-            context.shellMode == ShellMode.mobile && ref.watch(playHomeProvider)
-                ? const HomePlayButton()
-                : null,
+        play: playHome ? const HomePlayButton() : null,
         statusBar: statusBar,
         hotspotShown: hotspotShown,
         statusBarHeight:
@@ -185,7 +185,7 @@ class HomeShell extends ConsumerWidget {
         onDragWindow: desktopScope ? startWindowDrag : null,
         onMinimize: desktopScope ? minimizeWindow : null,
         onClose: desktopScope ? closeWindow : null,
-        body: _body(context, ref, destination, disguise),
+        body: _body(context, ref, destination, disguise, playHome: playHome),
       ),
     );
   }
@@ -194,9 +194,11 @@ class HomeShell extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     ShellDestination destination,
-    LauncherDisguise disguise,
-  ) => switch (destination) {
-    ShellDestination.home => HomeScreen(animate: animate),
+    LauncherDisguise disguise, {
+    required bool playHome,
+  }) => switch (destination) {
+    ShellDestination.home =>
+      playHome ? const PlayHome() : HomeScreen(animate: animate),
     ShellDestination.settings =>
       context.shellMode.isTelevision
           ? TvSettingsScreen(

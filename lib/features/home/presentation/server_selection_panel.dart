@@ -634,9 +634,9 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
     required this.server,
     required this.groupKey,
     required this.own,
-    required this.onShare,
-    required this.onSendToTv,
     required this.onPicked,
+    this.onShare,
+    this.onSendToTv,
     this.providerName,
     this.onUnmarking,
     this.heldUnstarred = false,
@@ -647,8 +647,11 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
   final GroupKey groupKey;
   final bool own;
   final String? providerName;
-  final ValueChanged<SavedServer> onShare;
-  final ValueChanged<SendChoice> onSendToTv;
+
+  /// What Share and Send to TV do for an own server; null leaves them out of
+  /// its menu, for a list that is a place to choose from.
+  final ValueChanged<SavedServer>? onShare;
+  final ValueChanged<SendChoice>? onSendToTv;
   final VoidCallback onPicked;
   final VoidCallback? onUnmarking;
   final bool heldUnstarred;
@@ -700,9 +703,14 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
         onToggleFavourite: toggleFavourite,
         onCheckPing: () => measureServerPing(context, ref, server),
         onRename: own ? () => _rename(true) : null,
-        onShare: own ? () => widget.onShare(server) : null,
+        onShare:
+            own && widget.onShare != null
+                ? () => widget.onShare!(server)
+                : null,
         onSendToTv:
-            own ? () => widget.onSendToTv(serverSendChoice(server)) : null,
+            own && widget.onSendToTv != null
+                ? () => widget.onSendToTv!(serverSendChoice(server))
+                : null,
         onDelete: own ? () => deleteServer(context, ref, server) : null,
       ),
       renaming: _renaming,

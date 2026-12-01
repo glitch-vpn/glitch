@@ -10,8 +10,10 @@ import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
@@ -20,6 +22,7 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'pool_pane_head.dart' show WholeFact;
 import 'shelf_tiles.dart' show autoTileId;
 
 /// Whether the open tile's Update and its Ping all run, which the television's
@@ -100,26 +103,15 @@ List<Widget> _subscriptionFacts(
 
   return [
     if (usage.metered)
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: tokens.metrics.spacingXs,
-        children: [
-          SizedBox(
-            width: TvLayout.usageBarWidth * tokens.metrics.scale,
-            child: TrafficBar(
-              fraction: usage.fraction,
-              color: usageToneColor(colors, usageToneOf(usage)),
-            ),
-          ),
-          Text(
+      _TrafficFact(
+        fraction: usage.fraction,
+        barColor: usageToneColor(colors, usageToneOf(usage)),
+        figures:
             '${formatBytes(usage.used, units)} / '
             '${formatBytes(usage.total!, units)}',
-            maxLines: 1,
-            style: tokens.typography.codeS.copyWith(
-              color: usage.exhausted ? colors.dangerFg : colors.strongMuted,
-            ),
-          ),
-        ],
+        figuresStyle: tokens.typography.codeS.copyWith(
+          color: usage.exhausted ? colors.dangerFg : colors.strongMuted,
+        ),
       ),
     if (expiry != null)
       Text(
@@ -179,6 +171,50 @@ class EmptyPoolBody extends StatelessWidget {
           style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
         ),
       ),
+    );
+  }
+}
+
+/// K4's bar with its figures as one fact, whole or not at all: a column too
+/// narrow for it holds nothing rather than a cut figure.
+class _TrafficFact extends StatelessWidget implements WholeFact {
+  const _TrafficFact({
+    required this.fraction,
+    required this.barColor,
+    required this.figures,
+    required this.figuresStyle,
+  });
+
+  final double fraction;
+  final Color barColor;
+  final String figures;
+  final TextStyle figuresStyle;
+
+  double _barWidth(GlitchMetrics metrics) =>
+      TvLayout.usageBarWidth * metrics.scale;
+
+  @override
+  double widthOf(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    return _barWidth(metrics) +
+        metrics.spacingXs +
+        measureLineWidth(context, figures, figuresStyle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: metrics.spacingXs,
+      children: [
+        SizedBox(
+          width: _barWidth(metrics),
+          child: TrafficBar(fraction: fraction, color: barColor),
+        ),
+        Text(figures, maxLines: 1, style: figuresStyle),
+      ],
     );
   }
 }

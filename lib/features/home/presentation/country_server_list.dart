@@ -125,9 +125,12 @@ class CountryListLayout {
 /// its count. It takes no focus; the head of the country in view holds at the
 /// top while its rows move under it.
 class CountryHead extends StatelessWidget {
-  const CountryHead({required this.country, super.key});
+  const CountryHead({required this.country, this.background, super.key});
 
   final CountryServers country;
+
+  /// The ground the head stands on: the page's `bg`, or a sheet's own fill.
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +141,7 @@ class CountryHead extends StatelessWidget {
     );
 
     return Container(
-      color: tokens.colors.bg,
+      color: background ?? tokens.colors.bg,
       padding: EdgeInsets.only(
         left: metrics.spacingSm,
         right: metrics.spacingSm,
@@ -195,6 +198,10 @@ class CountryServerList extends StatelessWidget {
     required this.controller,
     required this.rowBuilder,
     this.room,
+    this.sideInset = 0,
+    this.pinnedHeads = true,
+    this.leading = const [],
+    this.trailing = const [],
     this.physics,
     super.key,
   });
@@ -209,6 +216,19 @@ class CountryServerList extends StatelessWidget {
   /// The padding all round the list, where it is not the television's room for
   /// a focus ring: the tablet has no ring and asks for none.
   final double? room;
+
+  /// What the rows keep from the sides, where the list is a page's foot and the
+  /// countries strip above them runs to the screen's edge.
+  final double sideInset;
+
+  /// The head of the country in view holds at the top. A list under a pinned
+  /// strip of its own lets them go with the rows.
+  final bool pinnedHeads;
+
+  /// What stands in the same scroll before the first head and after the last
+  /// row: the phone's page is one scroll from its provider's head to its foot.
+  final List<Widget> leading;
+  final List<Widget> trailing;
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
   @override
@@ -222,8 +242,14 @@ class CountryServerList extends StatelessWidget {
       controller: controller,
       physics: physics,
       slivers: [
+        ...leading,
         SliverPadding(
-          padding: EdgeInsets.all(room),
+          padding: EdgeInsets.fromLTRB(
+            room + sideInset,
+            room,
+            room + sideInset,
+            room,
+          ),
           sliver: SliverMainAxisGroup(
             slivers: [
               for (final (groupIndex, country) in layout.countries.indexed)
@@ -231,7 +257,7 @@ class CountryServerList extends StatelessWidget {
                   slivers: [
                     if (layout.hasHead(country))
                       SliverPersistentHeader(
-                        pinned: true,
+                        pinned: pinnedHeads,
                         delegate: _HeadDelegate(
                           extent: layout.headExtent,
                           country: country,
@@ -263,6 +289,7 @@ class CountryServerList extends StatelessWidget {
             ],
           ),
         ),
+        ...trailing,
       ],
     );
   }

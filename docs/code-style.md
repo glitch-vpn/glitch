@@ -1076,8 +1076,10 @@ Where two pages are layouts over one list, the state and the actions that are th
 provider, the scroll, the search text, what a tap on a row does) live once, in a mixin on the page's
 `ConsumerState`, and the parts both draw are widgets handed a model and handlers the mixin builds. A
 layout adds its own placement and keeps no copy of the shared state; a layout that needs the mixin's
-state in a part of its own passes it down as a parameter. Where it lives: `ProviderServersState` in
-`provider_servers.dart`, under the tablet's Home and Home with Play.
+state in a part of its own passes it down as a parameter. `CountryServerList` takes `leading` and
+`trailing` slivers so a page puts its own blocks before the first head and after the last row in the
+list's one scroll, instead of nesting a second scroll view or measuring the list from outside. Where it
+lives: `ProviderServersState` in `provider_servers.dart`, under the tablet's Home and Home with Play.
 
 ---
 

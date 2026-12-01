@@ -48,7 +48,9 @@ import 'subscription_details_body.dart';
 /// [ProviderAutoRow], [ProviderServerRows]) from it.
 ///
 /// A tap does what the focus does on the television: a tile opens its servers,
-/// a row chooses its server, a country scrolls the list.
+/// a row chooses its server, a country scrolls the list. The search inside the
+/// open provider is kept here too, and a provider opened in its place starts a
+/// new one.
 mixin ProviderServersState<T extends ConsumerStatefulWidget>
     on ConsumerState<T>, HeldServerOrder<T> {
   final listScroll = ScrollController();
@@ -68,6 +70,9 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The tile whose last Update failed; the warning stays under its head.
   Object? failedUpdateId;
 
+  /// The text of the search inside the open provider.
+  String searchQuery = '';
+
   /// What stands in the scroll before the list's first head: nothing where the
   /// list is the whole scroll, the page's top block where the list is its
   /// foot.
@@ -82,6 +87,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(_followList);
+    ref.listenManual(openProviderTileProvider, (_, _) => searchQuery = '');
   }
 
   @override
@@ -95,6 +101,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   HomeController get _controller => ref.read(homeControllerProvider.notifier);
 
   void rename(int? serverId) => setState(() => renamingServerId = serverId);
+
+  void search(String query) => setState(() {
+    searchQuery = query;
+    releaseHeldOrder();
+  });
 
   /// The country whose head is at the top of the list names the country in view.
   void _followList() {
@@ -205,21 +216,12 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     BuildContext context,
     List<ServerGroup> ordered,
   ) {
-    final subscriptions =
-        ref.watch(subscriptionsProvider).value ??
-        const <int, SubscriptionWithProvider>{};
-    final home = ref.watch(homeControllerProvider);
-    final tiles = shelfTiles(
+    final (:subscriptions, :tiles, :openId) = watchShelf(
       context,
-      groups: ordered,
-      subscriptions: subscriptions,
-      home: home,
-      now: ref.watch(statusBarMomentProvider),
-      menuOf: (group, name) => _providerMenu(group, name, subscriptions),
+      ref,
+      ordered,
+      menuOf: _providerMenu,
     );
-    final stored = ref.watch(openProviderTileProvider);
-    final chosen = chosenTileId(ordered, home, tiles);
-    final openId = tiles.any((tile) => tile.id == stored) ? stored! : chosen;
     final openGroup =
         openId is GroupKey
             ? ordered.firstWhere((group) => group.key == openId)
@@ -278,6 +280,18 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     );
   }
 }
+
+/// The tile a page lists: the one the person opened, else the one the choice in
+/// force stands in.
+Object openTileId(
+  List<ServerGroup> ordered,
+  HomeState home,
+  List<ShelfTile> tiles, {
+  required Object? stored,
+}) =>
+    tiles.any((tile) => tile.id == stored)
+        ? stored!
+        : chosenTileId(ordered, home, tiles);
 
 /// What the page's parts do, and the state they draw over.
 class ProviderServersHandlers {
@@ -473,8 +487,9 @@ class ProviderAutoRow extends ConsumerWidget {
 }
 
 /// Draws the rows of the open provider's list: [row] answers a server's row
-/// for a [CountryServerList] or a flat result list. [pingsShown] false is the
-/// phone's row of Home with Play, whose ping stays behind the long press.
+/// for a [CountryServerList] or a flat result list. [showPing] false is the
+/// phone's row of Home with Play: no ping and no ping button, the ping being
+/// behind the long press.
 ///
 /// Made in a widget's build, which is where the state it reads is watched.
 class ProviderServerRows {
@@ -485,8 +500,7 @@ class ProviderServerRows {
     required this.home,
     required this.liveServerId,
     required this.pinging,
-    required this.pingsShown,
-    required this.touchActions,
+    required this.showPing,
   });
 
   factory ProviderServerRows.watch(
@@ -495,8 +509,7 @@ class ProviderServerRows {
     required ProviderServersHandlers handlers,
     required ServerGroup group,
     required bool pinging,
-    bool pingsShown = true,
-    bool touchActions = true,
+    bool showPing = true,
   }) {
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
@@ -510,8 +523,7 @@ class ProviderServerRows {
               ? live.server.id
               : null,
       pinging: pinging,
-      pingsShown: pingsShown,
-      touchActions: touchActions,
+      showPing: showPing,
     );
   }
 
@@ -523,10 +535,10 @@ class ProviderServerRows {
 
   /// A run over the whole provider is open.
   final bool pinging;
-  final bool pingsShown;
 
-  /// The row ends in the star and the ping button, as the tablet's does.
-  final bool touchActions;
+  /// The row writes the ping and ends in the star and the ping button, as the
+  /// tablet's does.
+  final bool showPing;
 
   Widget row(BuildContext context, WidgetRef ref, SavedServer server) {
     final translations = context.t;
@@ -548,7 +560,7 @@ class ProviderServerRows {
               ? providerDisplayName(translations, ownerOf[server.id]!)
               : null,
       pingMilliseconds: server.lastPingMs,
-      showPing: pingsShown,
+      showPing: showPing,
       pinging: home.pingingServers.contains(server.id),
       pendingPing:
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
@@ -556,8 +568,7 @@ class ProviderServerRows {
       selected: home.choosesServerIn(group.key, server.id),
       onPage: true,
       favourite: (on: server.favourite, onToggle: toggleFavourite),
-      onPing:
-          touchActions ? () => measureServerPing(context, ref, server) : null,
+      onPing: showPing ? () => measureServerPing(context, ref, server) : null,
       menuItems: serverMenu(
         context,
         favourite: server.favourite,
@@ -580,7 +591,42 @@ class ProviderServerRows {
   }
 }
 
-/// The width a touch row gives the star and the ping button, which Auto's row
-/// above it leaves empty so the pings stand together.
-double touchActionsWidth(BuildContext context) =>
-    ServerChoiceRow.touchActionsWidth(context.tokens.metrics);
+/// What the shelf of a Home that lists providers is made of, watched: the
+/// subscriptions by provider, the tiles, and the open one's id. [menuOf] is a
+/// group's options on its tile, given the subscriptions it may look up.
+({
+  Map<int, SubscriptionWithProvider> subscriptions,
+  List<ShelfTile> tiles,
+  Object openId,
+})
+watchShelf(
+  BuildContext context,
+  WidgetRef ref,
+  List<ServerGroup> groups, {
+  required List<GlitchMenuItem>? Function(
+    ServerGroup group,
+    String name,
+    Map<int, SubscriptionWithProvider> subscriptions,
+  )
+  menuOf,
+}) {
+  final subscriptions =
+      ref.watch(subscriptionsProvider).value ??
+      const <int, SubscriptionWithProvider>{};
+  final home = ref.watch(homeControllerProvider);
+  final tiles = shelfTiles(
+    context,
+    groups: groups,
+    subscriptions: subscriptions,
+    home: home,
+    now: ref.watch(statusBarMomentProvider),
+    menuOf: (group, name) => menuOf(group, name, subscriptions),
+  );
+  final openId = openTileId(
+    groups,
+    home,
+    tiles,
+    stored: ref.watch(openProviderTileProvider),
+  );
+  return (subscriptions: subscriptions, tiles: tiles, openId: openId);
+}

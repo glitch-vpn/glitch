@@ -1,0 +1,466 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/shell/play_bar.dart';
+import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/shell_mode.dart';
+import '../../../core/theme/glitch_motion.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/glitch_content_warning.dart';
+import '../../../core/ui/glitch_refresh_indicator.dart';
+import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/store_failure_card.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/server_choice.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/auto_left_out.dart';
+import '../application/home_notifier.dart';
+import '../application/live_node.dart';
+import 'add_config_panel.dart';
+import 'country_server_list.dart';
+import 'country_strip.dart';
+import 'held_server_order.dart';
+import 'left_out_line.dart';
+import 'play_status_head.dart';
+import 'pool_pane.dart';
+import 'provider_pick_sheet.dart';
+import 'provider_servers.dart';
+import 'shelf_tiles.dart';
+
+/// K42's Home on the phone: the status and the chosen server at the top, and
+/// under it, in one scroll, the open provider's head, its search, its Auto, the
+/// countries strip and the servers. Play stands in the bottom bar.
+///
+/// The list is the tablet's own parts ([ProviderServersState]) at a phone's
+/// width: the countries are a strip over the servers instead of a column beside
+/// them, and a row shows its star alone — its ping is behind the long press.
+class PlayHome extends ConsumerStatefulWidget {
+  const PlayHome({super.key});
+
+  @override
+  ConsumerState<PlayHome> createState() => _PlayHomeState();
+}
+
+class _PlayHomeState extends ConsumerState<PlayHome>
+    with HeldServerOrder<PlayHome>, ProviderServersState<PlayHome> {
+  /// The providers' sheet is up, which the head's arrow shows.
+  bool _picking = false;
+
+  /// Names the page's top block, which stands in the scroll before the first
+  /// country head.
+  final _topKey = GlobalKey();
+
+  @override
+  double get listLeadingExtent => _heightOf(_topKey);
+
+  Future<void> _pick() async {
+    setState(() => _picking = true);
+    await showProviderPick(context);
+    if (mounted) setState(() => _picking = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = ref.watch(serverGroupsProvider(byLastUse: true));
+
+    if (groups case AsyncValue(:final error?)) {
+      return Center(child: StoreFailureCard(error: error));
+    }
+    final loaded = groups.value;
+    // The saved servers set the page; until they are read nothing is drawn,
+    // rather than a status that moves when they arrive.
+    if (loaded == null) return const SizedBox.shrink();
+    if (!anyServers(loaded)) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: BottomBarPlayScope.clearanceOf(context),
+        ),
+        child: Center(
+          child: EmptyState(
+            title: context.t.home.empty.title,
+            description: context.t.home.empty.description,
+            actionLabel: context.t.home.empty.action,
+            mode: context.shellMode,
+            onAction: () => showAddConfig(context, ref),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PlayStatusHead(),
+        Expanded(
+          child: _PlayPage(
+            model: buildModel(context, loaded),
+            handlers: handlers,
+            topKey: _topKey,
+            leadingExtent: () => listLeadingExtent,
+            query: searchQuery,
+            onSearch: search,
+            rankedByPing: rankedByPing,
+            picking: _picking,
+            onPick: () => unawaited(_pick()),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The page under the status: the open provider's head, its search, its Auto,
+/// the countries strip and the servers, or what stands in their place.
+class _PlayPage extends ConsumerWidget {
+  const _PlayPage({
+    required this.model,
+    required this.handlers,
+    required this.topKey,
+    required this.leadingExtent,
+    required this.query,
+    required this.onSearch,
+    required this.rankedByPing,
+    required this.picking,
+    required this.onPick,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+
+  /// Names the top block, whose height the list's offsets are counted from.
+  final GlobalKey topKey;
+
+  /// The top block's height, as the page measures it.
+  final ValueGetter<double> leadingExtent;
+
+  /// The text of the search inside the open provider.
+  final String query;
+  final ValueChanged<String> onSearch;
+
+  /// The page's held order of a list's servers.
+  final List<SavedServer> Function(Object? key, List<SavedServer> servers)
+  rankedByPing;
+  final bool picking;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final translations = context.t;
+    final home = ref.watch(homeControllerProvider);
+    final id = model.openId;
+    final group = model.openGroup;
+    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
+    final searching = query.trim().isNotEmpty;
+    final layout = model.layout;
+    final named = [
+      for (final country in layout?.countries ?? const <CountryServers>[])
+        if (country.code.isNotEmpty) country,
+    ];
+    final hasStrip = !searching && named.length > 1;
+    final stripExtent =
+        CountryStrip.tabHeight * metrics.scale + 2 * metrics.spacing2xs;
+    final providerName =
+        group == null
+            ? translations.serverSelection.auto.title
+            : serverGroupTitle(translations, group);
+
+    final top = SliverToBoxAdapter(
+      child: Padding(
+        key: topKey,
+        // K42 draws 12 between Auto and the strip, 4 of which the pinned
+        // strip's own room above its tabs already holds.
+        padding: EdgeInsets.fromLTRB(
+          metrics.spacingMd,
+          metrics.spacing2xs,
+          metrics.spacingMd,
+          hasStrip ? metrics.spacingSm - metrics.spacing2xs : metrics.spacingSm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: metrics.spacingSm,
+          children: [
+            ProviderPaneHead(
+              model: model,
+              handlers: handlers,
+              onPick: onPick,
+              pickOpen: picking,
+            ),
+            if (handlers.failedUpdateId == id)
+              GlitchContentWarning(
+                text: translations.subscription.updateFailed,
+              ),
+            if (group != null && group.servers.isNotEmpty)
+              GlitchSearchField(
+                key: ValueKey(id),
+                placeholder: translations.serverSelection.search.inProvider(
+                  provider: providerName,
+                ),
+                onChanged: onSearch,
+              ),
+            if (!searching && providerOffersAuto(model))
+              ProviderAutoRow(model: model, handlers: handlers),
+          ],
+        ),
+      ),
+    );
+    final bottom = SliverToBoxAdapter(
+      child: SizedBox(height: BottomBarPlayScope.clearanceOf(context)),
+    );
+
+    final Widget scroll;
+    if (id == autoTileId) {
+      scroll = CustomScrollView(
+        controller: handlers.listScroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          top,
+          SliverToBoxAdapter(
+            child: LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
+          ),
+          bottom,
+        ],
+      );
+    } else if (group == null) {
+      scroll = const SizedBox.shrink();
+    } else if (layout == null) {
+      scroll = CustomScrollView(
+        controller: handlers.listScroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          top,
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: BottomBarPlayScope.clearanceOf(context),
+              ),
+              child: EmptyPoolBody(group: group),
+            ),
+          ),
+        ],
+      );
+    } else {
+      final rows = ProviderServerRows.watch(
+        ref,
+        model: model,
+        handlers: handlers,
+        group: group,
+        pinging: pinging,
+        showPing: false,
+      );
+      Widget row(BuildContext context, SavedServer server) =>
+          rows.row(context, ref, server);
+
+      if (searching) {
+        final found = rankedByPing(group.key, [
+          for (final server in group.servers)
+            if (serverMatchesQuery(server, query)) server,
+        ]);
+        scroll = CustomScrollView(
+          controller: handlers.listScroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            top,
+            if (found.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: BottomBarPlayScope.clearanceOf(context),
+                  ),
+                  child: Center(
+                    child: EmptyState(
+                      title: translations.serverSelection.noResults,
+                      mode: context.shellMode,
+                    ),
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+                sliver: SliverFixedExtentList(
+                  itemExtent: metrics.listRowTall + metrics.spacingXs,
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => Padding(
+                      padding: EdgeInsets.only(bottom: metrics.spacingXs),
+                      child: row(context, found[index]),
+                    ),
+                    childCount: found.length,
+                  ),
+                ),
+              ),
+            bottom,
+          ],
+        );
+      } else {
+        scroll = NotificationListener<UserScrollNotification>(
+          onNotification: handlers.onUserScroll,
+          child: CountryServerList(
+            layout: layout,
+            controller: handlers.listScroll,
+            rowBuilder: row,
+            room: 0,
+            sideInset: metrics.spacingMd,
+            pinnedHeads: false,
+            physics: const AlwaysScrollableScrollPhysics(),
+            leading: [
+              top,
+              if (hasStrip)
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _StripDelegate(
+                    gap: metrics.spacing2xs,
+                    extent: stripExtent,
+                    strip: CountryStrip(
+                      countries: named,
+                      inView: handlers.countryInView,
+                      firstCode: named.first.code,
+                      onTap: handlers.scrollToCountry,
+                    ),
+                    background: tokens.colors.bg,
+                  ),
+                ),
+            ],
+            trailing: [bottom],
+          ),
+        );
+      }
+    }
+
+    final refreshing = GlitchRefreshIndicator(
+      onRefresh: handlers.refreshEverySubscription,
+      child: scroll,
+    );
+    if (!hasStrip) return refreshing;
+
+    return Stack(
+      children: [
+        Positioned.fill(child: refreshing),
+        _PinnedStripFade(
+          listScroll: handlers.listScroll,
+          leadingExtent: leadingExtent,
+          top: stripExtent,
+        ),
+      ],
+    );
+  }
+}
+
+/// The countries strip pinned under the status while the servers scroll
+/// beneath it, 4 above and below its tabs.
+class _StripDelegate extends SliverPersistentHeaderDelegate {
+  const _StripDelegate({
+    required this.extent,
+    required this.gap,
+    required this.strip,
+    required this.background,
+  });
+
+  final double extent;
+
+  /// The room over and under the tabs.
+  final double gap;
+  final Widget strip;
+  final Color background;
+
+  @override
+  double get minExtent => extent;
+
+  @override
+  double get maxExtent => extent;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => ColoredBox(
+    color: background,
+    child: Padding(padding: EdgeInsets.symmetric(vertical: gap), child: strip),
+  );
+
+  @override
+  bool shouldRebuild(_StripDelegate oldDelegate) =>
+      oldDelegate.extent != extent ||
+      oldDelegate.gap != gap ||
+      oldDelegate.strip != strip ||
+      oldDelegate.background != background;
+}
+
+/// The fade under the countries strip while it holds pinned over the servers:
+/// once the list has scrolled past the top block, which stands in its place
+/// before.
+class _PinnedStripFade extends StatelessWidget {
+  const _PinnedStripFade({
+    required this.listScroll,
+    required this.leadingExtent,
+    required this.top,
+  });
+
+  static const height = 16.0;
+
+  final ScrollController listScroll;
+
+  /// The top block's height: the fade stands once the list has scrolled past it.
+  final ValueGetter<double> leadingExtent;
+
+  /// Where the strip ends.
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final background = tokens.colors.bg;
+
+    return ListenableBuilder(
+      listenable: listScroll,
+      builder: (context, _) {
+        final leading = leadingExtent();
+        // Two scroll views hold the controller for the frames a provider
+        // changes in; the fade waits for one.
+        final pinned =
+            listScroll.positions.length == 1 && listScroll.offset >= leading;
+
+        return Positioned(
+          top: top,
+          left: 0,
+          right: 0,
+          height: _PinnedStripFade.height * tokens.metrics.scale,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              duration: GlitchMotion.stateDuration,
+              curve: GlitchMotion.stateCurve,
+              opacity: pinned ? 1 : 0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [background, background.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The height the widget keyed [key] has been laid out at, or 0 before it is.
+double _heightOf(GlobalKey key) {
+  final box = key.currentContext?.findRenderObject();
+  return box is RenderBox && box.hasSize ? box.size.height : 0;
+}

@@ -1,0 +1,193 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/features/home/presentation/provider_servers.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../support/golden_frames.dart';
+import '../support/play_home_harness.dart';
+import '../support/pump_screen.dart';
+import '../support/tv_harness.dart' show homeGroups;
+
+// Flow L's phone pages as K42 draws them, in the two themes. A golden cannot
+// see a tap or a scroll, which the widget tests of the page drive.
+
+final _labels = AppLocale.en.translations;
+
+void _frames(
+  String name,
+  String label,
+  Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
+) => goldenFrames(
+  file: 'play_home',
+  name: name,
+  label: label,
+  pump: pump,
+  variants: goldenVariants,
+);
+
+/// A tap on the head's name, which carries the arrow after it.
+Future<void> _openProviderSheet(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(ProviderPaneHead),
+      matching: find.textContaining('Glitch VPN'),
+    ),
+  );
+}
+
+Future<void> _search(WidgetTester tester, String query) async {
+  await tester.enterText(find.byType(EditableText).last, query);
+  await pumpFrames(tester);
+}
+
+void main() {
+  setUpAll(() async {
+    await loadAppFonts();
+    await preloadFlags(const ['nl', 'de', 'fi', 'gb', 'pl', 'se', 'fr']);
+  });
+
+  // Design golden: LM1 goldens/play_home_lm1
+  _frames('lm1', 'not connected', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant);
+  });
+
+  // Design golden: LM2 goldens/play_home_lm2
+  _frames('lm2', 'connecting', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  // Design golden: LM3 goldens/play_home_lm3
+  _frames('lm3', 'connected', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, connected: true);
+  });
+
+  // Design golden: LM4 goldens/play_home_lm4
+  _frames('lm4', 'error', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, phase: ConnectionPhase.error);
+  });
+
+  // Design golden: LM5 goldens/play_home_lm5
+  _frames('lm5', 'before the first status', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, collecting: true);
+  });
+
+  // Design golden: LM6 goldens/play_home_lm6
+  _frames('lm6', 'no servers', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, groups: const []);
+  });
+
+  // Design golden: LM7 goldens/play_home_lm7
+  _frames('lm7', 'scrolled to Germany', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      groups: homeGroups(long: true),
+    );
+    await tester.tap(find.text('Germany'));
+    await pumpFrames(tester, frames: 12);
+  });
+
+  // Design golden: LM8 goldens/play_home_lm8
+  _frames('lm8', 'a long press on Amsterdam 2', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant);
+    await longPress(tester, find.text('Amsterdam 2'));
+    expect(find.text(_labels.serverSelection.serverMenu.checkPing), findsOne);
+  });
+
+  // Design golden: LM9 goldens/play_home_lm9
+  _frames('lm9', 'narrow screen', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, size: playPhoneNarrow);
+  });
+
+  // Design golden: LM10 goldens/play_home_lm10
+  _frames('lm10', 'Settings with the switch on', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      destination: ShellDestination.settings,
+    );
+  });
+
+  // Design golden: LM11 goldens/play_home_lm11
+  _frames('lm11', 'Reduce motion, connecting', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  // Design golden: LM14 goldens/play_home_lm14
+  _frames('lm14', 'the provider head and its search', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, size: playPhone360);
+  });
+
+  // Design golden: LM15 goldens/play_home_lm15
+  _frames('lm15', 'Choose a provider', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, size: playPhone360);
+    await _openProviderSheet(tester);
+    await pumpFrames(tester, frames: 14);
+    expect(find.text(_labels.serverSelection.chooseProvider), findsOne);
+  });
+
+  // Design golden: LM20 goldens/play_home_lm20
+  _frames('lm20', 'search inside the provider', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, size: playPhone360);
+    await _search(tester, 'Amst');
+  });
+
+  // Design golden: LM21 goldens/play_home_lm21
+  _frames('lm21', 'nothing found', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, size: playPhone360);
+    await _search(tester, 'Tokyo');
+  });
+
+  // Design golden: LM22 goldens/play_home_lm22
+  _frames('lm22', 'search across every server', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, size: playPhone360);
+    await _openProviderSheet(tester);
+    await pumpFrames(tester, frames: 14);
+    await _search(tester, 'in');
+  });
+
+  // Design golden: LM23 goldens/play_home_lm23
+  _frames('lm23', 'disconnecting', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      phase: ConnectionPhase.disconnecting,
+    );
+  });
+
+  // Design golden: LM24 goldens/play_home_lm24
+  _frames('lm24', 'reconnecting', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      connected: true,
+      linkLost: true,
+    );
+  });
+
+  // Design golden: LM25 goldens/play_home_lm25
+  _frames('lm25', 'narrow screen, connected', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      size: playPhoneNarrow,
+      connected: true,
+    );
+  });
+}

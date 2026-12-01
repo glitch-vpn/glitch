@@ -1,0 +1,94 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/home_shell.dart';
+import 'package:glitch_vpn/app/play_home.dart';
+import 'package:glitch_vpn/app/shell/shell_controller.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+
+import 'fake_vpn_service.dart';
+import 'pump_screen.dart';
+import 'tv_harness.dart';
+
+/// K42's 360 phone, where the provider and the search are drawn.
+const playPhone360 = Size(360, 780);
+
+/// K42's narrow screen, 300 wide: the pill and Play do not fit between the
+/// sides, so Play floats over the bar.
+const playPhoneNarrow = Size(300, 640);
+
+/// Pumps the phone's whole shell with Home with Play on, over the groups the
+/// television's Home is drawn over, with the choice in force Amsterdam 1 and,
+/// connected, the tunnel through it.
+Future<FakeVpnService> pumpPlayHome(
+  WidgetTester tester, {
+  List<ProviderWithServers>? groups,
+  Map<int, SubscriptionWithProvider>? subscriptions,
+  ServerSelection? selection = const SelectedServer(11),
+  ThemeVariant variant = ThemeVariant.dark,
+  AppLocale locale = AppLocale.en,
+  bool connected = false,
+
+  /// The connected tunnel's link drops after it was seen up.
+  bool linkLost = false,
+  bool reduceMotion = false,
+  bool collecting = false,
+  ConnectionPhase? phase,
+  int? liveServerId,
+
+  /// The phone's frame where left out.
+  Size? size,
+  ShellDestination destination = ShellDestination.home,
+  AppDatabase? db,
+  List<Override> extraOverrides = const [],
+}) async {
+  final service = await pumpHomeOver(
+    tester,
+    groups: groups,
+    subscriptions: subscriptions,
+    selection: selection,
+    variant: variant,
+    locale: locale,
+    connected: connected,
+    reduceMotion: reduceMotion,
+    phase: phase,
+    liveServerId: liveServerId ?? (connected ? 11 : null),
+    root: const HomeShell(animate: false),
+    mode: ShellMode.mobile,
+    size: size ?? ShellMode.mobile.frame,
+    db: db,
+    extraOverrides: [
+      playHomeProvider.overrideWithValue(true),
+      homeCollectingProvider.overrideWithValue(collecting),
+      ...extraOverrides,
+    ],
+  );
+  if (linkLost) {
+    service.emitStats(VpnStats.now(4404019, 439398, 1438000, linkUp: true));
+    await pumpFrames(tester);
+    service.emitStats(VpnStats.now(4404019, 439398, 1439000, linkUp: false));
+    await pumpFrames(tester);
+  }
+  if (destination != ShellDestination.home) {
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(shellControllerProvider.notifier).select(destination);
+    await pumpFrames(tester);
+  }
+  return service;
+}

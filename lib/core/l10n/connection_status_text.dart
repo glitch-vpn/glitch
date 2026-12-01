@@ -11,7 +11,12 @@ String connectionStatusWord(
   Translations translations,
   ConnectionPhase phase, {
   bool collecting = false,
+
+  /// The session is connected and its link dropped (Home with Play).
+  bool reconnecting = false,
 }) => switch (phase) {
+  ConnectionPhase.connected when reconnecting =>
+    translations.connectionInfo.state.reconnecting,
   ConnectionPhase.connected => translations.connectionInfo.state.connected,
   ConnectionPhase.connecting => translations.connectionInfo.state.connecting,
   ConnectionPhase.disconnecting =>

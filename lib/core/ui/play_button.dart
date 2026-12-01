@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../data/live_session.dart' show ConnectionPhase;
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_colors.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'connect_looks/orbit_look.dart';
 import 'glitch_interaction.dart';
@@ -31,11 +32,19 @@ class PlayButton extends StatefulWidget {
     super.key,
   });
 
+  /// The plate's own ring, which a hover and a press widen.
+  static const trackWidth = 1.0;
+
+  /// The Play triangle's shift to the right, twice its optical 2.
+  static const playNudge = 4.0;
+
+  static const playGlyphSize = 24.0;
+  static const stopGlyphSize = 16.0;
+
   /// The state's contour, over the plate's own ring.
   static const contourWidth = 2.0;
 
-  /// The error's one break, in degrees, centred where the Orbit's is. Wider
-  /// than the Orbit's: on a circle of 56 its 32° would read as a flaw.
+  /// The error's one break, in degrees, centred where the Orbit's is.
   static const breakWidth = 56.0;
 
   /// How much a pointer's hover and a press widen the contour inward.
@@ -101,16 +110,16 @@ class _PlayButtonState extends State<PlayButton> {
     final lift =
         !tapped
             ? 0.0
-            : _pressed
-            ? PlayButton.pressGrowth
-            : _hovered
-            ? PlayButton.hoverGrowth
-            : 0.0;
+            : switch ((_pressed, _hovered)) {
+              (true, _) => PlayButton.pressGrowth,
+              (_, true) => PlayButton.hoverGrowth,
+              _ => 0.0,
+            };
     final disc = tokens.metrics.pillHeight;
     final look = _look(colors, _tone);
 
     return Opacity(
-      opacity: disabled ? 0.4 : 1,
+      opacity: disabled ? GlitchMetrics.disabledOpacity : 1,
       child: Material(
         type: MaterialType.transparency,
         child: Semantics(
@@ -145,7 +154,7 @@ class _PlayButtonState extends State<PlayButton> {
                           ),
                           child: CustomPaint(
                             painter: _PlayRingPainter(
-                              track: (1 + lift) * scale,
+                              track: (PlayButton.trackWidth + lift) * scale,
                               trackColor:
                                   lift > 0 ? colors.divider : colors.border,
                               contour:
@@ -158,20 +167,19 @@ class _PlayButtonState extends State<PlayButton> {
                             ),
                             child: Center(
                               child: Padding(
-                                // A triangle's mass lies a third of its width
-                                // from its flat side: set 2 right, it reads
-                                // centred in the circle.
                                 padding: EdgeInsets.only(
-                                  left: _stops ? 0 : 4 * scale,
+                                  left:
+                                      _stops ? 0 : PlayButton.playNudge * scale,
                                 ),
                                 child: GlyphSlot(
                                   icon:
                                       _stops
                                           ? tokens.icons.stopSession
                                           : tokens.icons.connect,
-                                  // Stop is 16: a 24 square would weigh twice
-                                  // the triangle.
-                                  size: _stops ? 16 : 24,
+                                  size:
+                                      _stops
+                                          ? PlayButton.stopGlyphSize
+                                          : PlayButton.playGlyphSize,
                                   color: look.glyph,
                                 ),
                               ),

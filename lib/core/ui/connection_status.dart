@@ -89,7 +89,7 @@ class ConnectionStatus extends StatelessWidget {
                         color: isError ? colors.dangerFg : colors.mutedFg,
                       ),
                     ),
-                    if (collecting) const _CollectingDots(),
+                    if (collecting) const CollectingDots(),
                   ],
                 ),
                 if (session != null)
@@ -129,13 +129,15 @@ class ConnectionStatus extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         spacing: metrics.spacingLg,
                         children: [
-                          _Traffic(
+                          TrafficFigure(
                             icon: tokens.icons.download,
                             value: session.downloaded,
+                            gap: metrics.spacingXs,
                           ),
-                          _Traffic(
+                          TrafficFigure(
                             icon: tokens.icons.upload,
                             value: session.uploaded,
+                            gap: metrics.spacingXs,
                           ),
                         ],
                       ),
@@ -149,23 +151,23 @@ class ConnectionStatus extends StatelessWidget {
 /// The three dots after the status: a slot of three dots' width, so the centred
 /// line never moves, and the dots come in one by one — none, one, two, three —
 /// 0.3s a step over a 1.2s cycle. With reduced motion all three stand still.
-class _CollectingDots extends StatefulWidget {
-  const _CollectingDots();
+class CollectingDots extends StatefulWidget {
+  const CollectingDots({super.key});
 
   static const cycle = Duration(milliseconds: 1200);
   static const steps = 4;
 
   @override
-  State<_CollectingDots> createState() => _CollectingDotsState();
+  State<CollectingDots> createState() => _CollectingDotsState();
 }
 
-class _CollectingDotsState extends State<_CollectingDots>
+class _CollectingDotsState extends State<CollectingDots>
     with SingleTickerProviderStateMixin {
   /// Starts on the last step, so a frame that never advances shows all three.
   late final AnimationController _cycle = AnimationController(
     vsync: this,
-    duration: _CollectingDots.cycle,
-    value: (_CollectingDots.steps - 1) / _CollectingDots.steps,
+    duration: CollectingDots.cycle,
+    value: (CollectingDots.steps - 1) / CollectingDots.steps,
   );
 
   @override
@@ -196,12 +198,12 @@ class _CollectingDotsState extends State<_CollectingDots>
         builder: (context, _) {
           final shown =
               still
-                  ? _CollectingDots.steps - 1
-                  : (_cycle.value * _CollectingDots.steps).floor();
+                  ? CollectingDots.steps - 1
+                  : (_cycle.value * CollectingDots.steps).floor();
           return Text.rich(
             TextSpan(
               children: [
-                for (var dot = 1; dot < _CollectingDots.steps; dot++)
+                for (var dot = 1; dot < CollectingDots.steps; dot++)
                   TextSpan(
                     text: '.',
                     style: TextStyle(
@@ -219,11 +221,18 @@ class _CollectingDotsState extends State<_CollectingDots>
   }
 }
 
-class _Traffic extends StatelessWidget {
-  const _Traffic({required this.icon, required this.value});
+/// One direction's figure of the traffic: its glyph and the bytes, [gap] apart.
+class TrafficFigure extends StatelessWidget {
+  const TrafficFigure({
+    required this.icon,
+    required this.value,
+    required this.gap,
+    super.key,
+  });
 
   final IconData icon;
   final String value;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +240,7 @@ class _Traffic extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: tokens.metrics.spacingXs,
+      spacing: gap,
       children: [
         GlyphSlot(
           icon: icon,

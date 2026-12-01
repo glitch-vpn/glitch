@@ -10,25 +10,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tablet_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/choice_rows.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
+import '../../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/auto_left_out.dart';
 import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
-import '../held_server_order.dart';
-import '../left_out_line.dart';
-import '../pool_pane.dart';
-import '../shelf_tiles.dart';
-import '../home_hero.dart';
-import '../provider_servers.dart';
-
-import 'tablet_country_column.dart';
-import '../open_provider_tile.dart';
-import 'tablet_shelf.dart';
 import '../country_server_list.dart';
+import '../held_server_order.dart';
+import '../home_hero.dart';
+import '../left_out_line.dart';
+import '../open_provider_tile.dart';
+import '../pool_pane.dart';
+import '../provider_servers.dart';
+import '../shelf_tiles.dart';
+import 'tablet_country_column.dart';
+import 'tablet_shelf.dart';
 
 /// K36's Home: the television's one page at a finger's density. The hero at the
 /// left (Connect, what it connects, the traffic), at the right the shelf of
@@ -177,7 +178,7 @@ class _Pane extends ConsumerWidget {
           ProviderAutoRow(
             model: model,
             handlers: handlers,
-            trailingWidth: touchActionsWidth(context),
+            trailingWidth: ServerChoiceRow.touchActionsWidth(tokens.metrics),
           ),
           SizedBox(height: tokens.metrics.listGap),
         ],
@@ -296,11 +297,7 @@ class _PullToRefresh extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tokens.colors;
-
-    return RefreshIndicator(
-      color: colors.fg,
-      backgroundColor: colors.surface2,
+    return GlitchRefreshIndicator(
       onRefresh: onRefresh,
       child:
           child is CountryServerList

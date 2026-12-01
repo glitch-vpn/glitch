@@ -10,6 +10,7 @@ import 'glitch_body_swaps.dart';
 import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_panel_body_budget.dart';
+import 'glitch_refresh_indicator.dart';
 import 'keyboard_focus.dart';
 
 /// The route's end of a swipe on the sheet's handle. The sheet reports the
@@ -424,10 +425,8 @@ class _FadingBodyState extends State<_FadingBody> {
                   child:
                       onRefresh == null
                           ? scrolling
-                          : RefreshIndicator(
+                          : GlitchRefreshIndicator(
                             onRefresh: onRefresh,
-                            color: colors.fg,
-                            backgroundColor: colors.surface2,
                             child: scrolling,
                           ),
                 ),

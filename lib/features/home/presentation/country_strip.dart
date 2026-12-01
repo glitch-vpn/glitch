@@ -1,0 +1,182 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/selectable_button_semantics.dart';
+import 'country_server_list.dart';
+import 'shelf_tiles.dart' show ShelfFade;
+
+/// K42's countries strip: the countries column turned on its side for a
+/// phone's column. Each country is a tab, its flag and name; the one in view is
+/// `surface3` and `fg`, the others `surface` and `strong-muted`. A tap scrolls
+/// the list to the country, and the strip brings the marked tab into view. It
+/// runs across the screen's width, the cut tab saying there is more, with a
+/// fade at its right edge and, once scrolled, at its left.
+class CountryStrip extends StatefulWidget {
+  const CountryStrip({
+    required this.countries,
+    required this.inView,
+    required this.firstCode,
+    required this.onTap,
+    super.key,
+  });
+
+  static const tabHeight = 32.0;
+
+  final List<CountryServers> countries;
+
+  /// The country the list shows, or null while none is chosen, when
+  /// [firstCode] stands in.
+  final ValueListenable<String?> inView;
+  final String? firstCode;
+  final ValueChanged<String> onTap;
+
+  @override
+  State<CountryStrip> createState() => _CountryStripState();
+}
+
+class _CountryStripState extends State<CountryStrip> {
+  final _scroll = ScrollController();
+  final _keys = <String, GlobalKey>{};
+  bool _scrolled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_followScroll);
+    widget.inView.addListener(_bringMarkedIntoView);
+  }
+
+  @override
+  void didUpdateWidget(CountryStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.inView == widget.inView) return;
+    oldWidget.inView.removeListener(_bringMarkedIntoView);
+    widget.inView.addListener(_bringMarkedIntoView);
+  }
+
+  @override
+  void dispose() {
+    widget.inView.removeListener(_bringMarkedIntoView);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _followScroll() {
+    final scrolled = _scroll.hasClients && _scroll.offset > 0;
+    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+  }
+
+  void _bringMarkedIntoView() {
+    final code = widget.inView.value ?? widget.firstCode;
+    final marked = _keys[code]?.currentContext;
+    if (marked == null) return;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    Scrollable.ensureVisible(
+      marked,
+      alignment: 0.5,
+      duration: reduced ? Duration.zero : TvLayout.focusScroll,
+      curve: TvLayout.focusScrollCurve,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return SizedBox(
+      height: CountryStrip.tabHeight * metrics.scale,
+      child: Stack(
+        children: [
+          ListenableBuilder(
+            listenable: widget.inView,
+            builder:
+                (context, _) => ListView.separated(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+                  itemCount: widget.countries.length,
+                  separatorBuilder:
+                      (context, _) => SizedBox(width: metrics.spacingXs),
+                  itemBuilder: (context, index) {
+                    final country = widget.countries[index];
+                    return _CountryTab(
+                      key: _keys.putIfAbsent(country.code, GlobalKey.new),
+                      country: country,
+                      inView:
+                          (widget.inView.value ?? widget.firstCode) ==
+                          country.code,
+                      onTap: () => widget.onTap(country.code),
+                    );
+                  },
+                ),
+          ),
+          ShelfFade(color: tokens.colors.bg, left: true, shown: _scrolled),
+          ShelfFade(color: tokens.colors.bg, left: false),
+        ],
+      ),
+    );
+  }
+}
+
+class _CountryTab extends StatelessWidget {
+  const _CountryTab({
+    required this.country,
+    required this.inView,
+    required this.onTap,
+    super.key,
+  });
+
+  final CountryServers country;
+  final bool inView;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    return SelectableButtonSemantics(
+      label: country.name,
+      selected: inView,
+      onTap: onTap,
+      child: GlitchSurface(
+        calm: colors.surface,
+        selected: inView,
+        onTap: onTap,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(metrics.roundControl),
+            ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: metrics.spacingXs,
+            children: [
+              CountryFlag.row(countryCode: country.code),
+              Text(
+                country.name,
+                maxLines: 1,
+                softWrap: false,
+                style: tokens.typography.body.copyWith(
+                  color: inView ? colors.fg : colors.strongMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

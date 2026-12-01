@@ -197,7 +197,10 @@ components and the containers, and this file does not repeat them.
   and `ShelfThumb`, and the choice's tile. What a finger changes is new: `TabletShelf` swipes, `TabletCountryColumn` scrolls the
   list on a tap, and the row is the phone's `ServerChoiceRow` with `onPing` (the pulse button beside the star), `onPage` (a
   row on `bg`: `surface2` and `surface3` under a pointer and a press) and `connected`. The open tile is
-  `tabletOpenTileProvider`, not the page's state, so a window that turns to the phone's shell and back finds it open. The
+  `openProviderTileProvider`, not the page's state, so a window that turns to the phone's shell and back finds it open. What a
+  tap on the list's parts does, the model of the open tile, its head, its Auto row and its server rows are
+  `provider_servers.dart`'s (`ProviderServersState`, `ProviderServersModel`, `ProviderPaneHead`, `ProviderAutoRow`,
+  `ProviderServerRows`), which Home with Play draws from as well (*Home with Play*). The
   pane's facts, its Update and Ping all running, and its empty pool are `pool_pane.dart`'s, which `TvHome` draws from too;
   the numbers the two grids share (the band, a tile's height and gap, the fade, the thumb, the gutter, the column gap) are
   `TvLayout`'s, which `TabletLayout` reads.
@@ -953,6 +956,46 @@ components and the containers, and this file does not repeat them.
   The address a move names reaches the widget layer, masked, and in full only on show or copy.
 - Behaviour the design does not draw: `docs/map/platform.md`, *Ported from history*.
 
+### Home with Play
+
+K42, flow L: another Home, off by default, switched on by the Interface row `PlayHomeRow` (`settings.playHome.title`, over
+`playHomeProvider`, `lib/app/play_home.dart`). The row and the page stand only where `playHomeFits` says: the phone's shell on a
+window whose shortest side is under the tablet's minimum height (`ShellMode.tabletMinimum`), so a phone in either orientation and
+not a tablet held upright, which the mobile shell draws in a column. Stage 1 builds the phone; the tablet in portrait (LB1) and the
+desktop's Standard window (LS1) take the same parts and get their layouts, and the row, with stage 2; Advanced and the television
+never have the row.
+
+- **No Home feature lives in one Home only.** What Home shows of a provider's servers (the head and its actions, Auto, the
+  countries, the server rows, the star, the long-press menu, the update and ping runs, the search, the empty pool) is built once,
+  in `provider_servers.dart` (`ProviderServersState`, which also holds the search text and drops it when another provider opens) and
+  the parts it draws from (`PoolPaneHead`, `CountryServerList`, `ShelfTile`, `ServerChoiceRow`, `pool_pane.dart`), and every Home
+  that lists servers draws from them: the television's, the tablet's, Home with Play's. A fact of the head that does not fit its
+  column is left out whole (the traffic bar with its figures), never cut. A feature
+  added to one Home is added there, and a layout differs only in how it places the parts (a countries column or a strip). The
+  status at the top of a Home with Play is `PlayStatusHead`; the television's and the mascot Home's are `HomeHero`'s and
+  `ConnectionStatus`.
+- **The button** is `PlayButton` (`core/ui/play_button.dart`), K42's Lens look, drawn from the phase and `linkLostProvider`.
+  `HomePlayButton` wires it: a tap disconnects a connected tunnel, **ends an attempt that is still connecting**
+  (`HomeController.disconnect`), and otherwise connects, which settles Auto across every provider where nothing is chosen
+  (`HomeController.connect`); it takes nothing while disconnecting. `pressConnect` ends a connect too, for the Homes that call it.
+  The mascot's and the Orbit's `ConnectButton` still blocks a tap while busy (B-0610). Its label is the action
+  (`accessibility.*`); the state is told by the status word, a polite live region of its own: the time and the traffic beside it
+  change every second and are not announced.
+- **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp`, once
+  seen up in this session, reads false (B-0615). Stats that arrived before the session was connected do not count.
+- **The bar.** `GlitchShell.play` puts the button beside the pill on every tab (`PlayBar`, 12 apart, centred together), and over
+  the bar's right end, 16 above the pill, where `PlayBar.fits` says the row does not fit between the 16 sides. The fit is measured
+  from the pill's width (`GlitchBottomBar.geometryOf`: the language; the labels are measured at the unscaled type, so the system
+  font scale does not move it), taken at the widest tab so it does not change between tabs. A page leaves room for the floating
+  button through `BottomBarPlayScope.clearanceOf(context)` (`play_bar.dart`); none reads `GlitchBottomBar.clearance` directly.
+  Where no phone shell stands above a page the scope is missing and nothing floats.
+- **The page** (`PlayHome`): the status and the chosen server stand above one scroll holding the provider's head (its name with an
+  arrow opens `showProviderPick`, K10's rows over a search across every server), the search inside the provider, Auto, the
+  countries strip (`CountryStrip`, pinned, with a 16 fade under it while it holds) and the servers. The rows show the star alone
+  (`ProviderServerRows.showPing` false, which is `ServerChoiceRow.showPing` and no ping button); the
+  ping is behind the long press. The scroll's top block is measured (`listLeadingExtent`) so a country tap and the strip's
+  mark agree with the list's offsets. The traffic leaves the status line under 340.
+
 ### Home and connect
 
 - `home_notifier.dart` loads the preferences and rule groups, builds the geo folder through
@@ -979,7 +1022,8 @@ components and the containers, and this file does not repeat them.
   running tunnel, so once `initialize()` has returned with no event heard it emits the service's `status`.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error), with no outline; the phone's navigation pill
-  stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.
+  stands alone, with no connect button beside it (SM1), because the mascot is the one connect control; Home with Play (below)
+  puts its Play button beside it instead of the mascot.
 - **Connect and its looks.** Connect on Home is one control, `ConnectButton` (`core/ui/connect_button.dart`), wearing
   a `ConnectLook` (`core/ui/connect_look.dart`). Behaviour lives only in the control: what a tap does in each phase and
   nothing while busy, hover and press (handed to the look false while busy), a keyboard's and a remote's focus (OK
@@ -1320,7 +1364,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `orbit_look` in `connect_looks/`),
-  `connection_status` (K9), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
+  `connection_status` (K9), `play_button` (K42), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),
   `theme_variant.dart`, `glitch_icons.g.dart` (generated).

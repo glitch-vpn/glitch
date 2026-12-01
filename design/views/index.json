@@ -1616,6 +1616,139 @@
         "light": "test/golden/goldens/inspector_recording_advanced_light.png"
       }
     },
+    "LM1": {
+      "status": "built test/golden/goldens/play_home_lm1_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm1_dark.png",
+        "light": "test/golden/goldens/play_home_lm1_light.png"
+      }
+    },
+    "LM10": {
+      "status": "built test/golden/goldens/play_home_lm10_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm10_dark.png",
+        "light": "test/golden/goldens/play_home_lm10_light.png"
+      }
+    },
+    "LM11": {
+      "status": "built test/golden/goldens/play_home_lm11_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm11_dark.png",
+        "light": "test/golden/goldens/play_home_lm11_light.png"
+      }
+    },
+    "LM14": {
+      "status": "built test/golden/goldens/play_home_lm14_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm14_dark.png",
+        "light": "test/golden/goldens/play_home_lm14_light.png"
+      }
+    },
+    "LM15": {
+      "status": "built test/golden/goldens/play_home_lm15_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm15_dark.png",
+        "light": "test/golden/goldens/play_home_lm15_light.png"
+      }
+    },
+    "LM2": {
+      "status": "built test/golden/goldens/play_home_lm2_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm2_dark.png",
+        "light": "test/golden/goldens/play_home_lm2_light.png"
+      }
+    },
+    "LM20": {
+      "status": "built test/golden/goldens/play_home_lm20_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm20_dark.png",
+        "light": "test/golden/goldens/play_home_lm20_light.png"
+      }
+    },
+    "LM21": {
+      "status": "built test/golden/goldens/play_home_lm21_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm21_dark.png",
+        "light": "test/golden/goldens/play_home_lm21_light.png"
+      }
+    },
+    "LM22": {
+      "status": "built test/golden/goldens/play_home_lm22_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm22_dark.png",
+        "light": "test/golden/goldens/play_home_lm22_light.png"
+      }
+    },
+    "LM23": {
+      "status": "built test/golden/goldens/play_home_lm23_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm23_dark.png",
+        "light": "test/golden/goldens/play_home_lm23_light.png"
+      }
+    },
+    "LM24": {
+      "status": "built test/golden/goldens/play_home_lm24_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm24_dark.png",
+        "light": "test/golden/goldens/play_home_lm24_light.png"
+      }
+    },
+    "LM25": {
+      "status": "built test/golden/goldens/play_home_lm25_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm25_dark.png",
+        "light": "test/golden/goldens/play_home_lm25_light.png"
+      }
+    },
+    "LM3": {
+      "status": "built test/golden/goldens/play_home_lm3_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm3_dark.png",
+        "light": "test/golden/goldens/play_home_lm3_light.png"
+      }
+    },
+    "LM4": {
+      "status": "built test/golden/goldens/play_home_lm4_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm4_dark.png",
+        "light": "test/golden/goldens/play_home_lm4_light.png"
+      }
+    },
+    "LM5": {
+      "status": "built test/golden/goldens/play_home_lm5_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm5_dark.png",
+        "light": "test/golden/goldens/play_home_lm5_light.png"
+      }
+    },
+    "LM6": {
+      "status": "built test/golden/goldens/play_home_lm6_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm6_dark.png",
+        "light": "test/golden/goldens/play_home_lm6_light.png"
+      }
+    },
+    "LM7": {
+      "status": "built test/golden/goldens/play_home_lm7_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm7_dark.png",
+        "light": "test/golden/goldens/play_home_lm7_light.png"
+      }
+    },
+    "LM8": {
+      "status": "built test/golden/goldens/play_home_lm8_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm8_dark.png",
+        "light": "test/golden/goldens/play_home_lm8_light.png"
+      }
+    },
+    "LM9": {
+      "status": "built test/golden/goldens/play_home_lm9_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_lm9_dark.png",
+        "light": "test/golden/goldens/play_home_lm9_light.png"
+      }
+    },
     "NM1": {
       "status": "built test/golden/goldens/settings_mobile_dark.png",
       "images": {
