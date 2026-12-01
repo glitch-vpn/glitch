@@ -816,6 +816,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     final message = widget.message;
     _countdown = AnimationController(
       vsync: this,
+      // A timer, not motion: reduced motion must not cut the time it shows.
+      animationBehavior: AnimationBehavior.preserve,
       duration:
           message.duration ??
           GlitchToast.timeout(hasAction: message.onAction != null, lines: 1),

@@ -286,6 +286,9 @@ Where it lives: `glitch_motion.dart` declares the 200 ms, the shared curve, the 
 neither a state nor a layout change — `glitch_loader.dart` easing a bar's rise — picks the
 curve its motion needs.
 
+A controller that times something rather than moves it (a toast's countdown) sets
+`AnimationBehavior.preserve`, so the system's reduced motion does not cut its duration.
+
 ### 1.6 `GlitchSurface` owns §1.1–§1.5 — use it, do not retype it
 
 `lib/core/ui/glitch_surface.dart` holds the two state flags, the `InkWell`, the suppressed

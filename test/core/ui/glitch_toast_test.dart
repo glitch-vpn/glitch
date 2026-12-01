@@ -476,6 +476,35 @@ void main() {
     expect(find.byType(GlitchToast), findsNothing);
   });
 
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets(
+      'a toast keeps its full time with animations disabled on $mode',
+      (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await pumpScreen(
+          tester,
+          _trigger(message: 'Saved'),
+          mode: mode,
+          tickersEnabled: true,
+        );
+        await _tapTrigger(tester);
+        // The countdown restarts after the first frame, which starts its clock.
+        await tester.pump(const Duration(milliseconds: 16));
+
+        await tester.pump(GlitchToast.duration - const Duration(seconds: 1));
+        expect(find.byType(GlitchToast), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+        expect(find.byType(GlitchToast), findsNothing);
+      },
+    );
+  }
+
   testWidgets('a toast behind the newest holds its countdown until it shows', (
     tester,
   ) async {
