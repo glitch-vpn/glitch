@@ -281,7 +281,6 @@ Object.assign(window, {
   TvPoolPane,
   TvServerRow,
   TvAutoRow,
-  TvCountryHead,
   TvCountryColumn,
   TvServerList,
   MoreBelow,

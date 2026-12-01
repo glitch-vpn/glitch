@@ -1,6 +1,7 @@
-// Area: servers | LM1–LM25, LS1–LS11, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
-// list scrolled and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window and
-// its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
+// Area: servers | LM1–LM11, LM14, LM15, LM20–LM25, LS1–LS4, LS8–LS11, LB1 · Home with Play (flow L, approved 2026-12-01
+// B-0605): the phone in each state of Play, the provider chosen in its head through a sheet, the search, the list scrolled
+// and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window with the
+// providers' tree, its search and its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
 
 XP.screens.LM1 = () => <PlayHomePhone state="disconnected" />;
 XP.screens.LM2 = () => <PlayHomePhone state="connecting" />;
@@ -23,6 +24,22 @@ XP.screens.LM11 = () => (
   </ReduceMotionOn>
 );
 
+// The phone at 360, the narrow end of the person's 300–412: the provider in the head (LM14) and its sheet up (LM15).
+XP.screens.LM14 = () => <PlayHomePhone width={360} />;
+XP.screens.LM15 = () => <PlayHomePhone width={360} sheet />;
+
+// Search at 360: inside the open provider holding «Amst» (LM20) and «Tokyo», nothing found (LM21); the providers' sheet
+// with K10's search across every server holding «United» (LM22).
+XP.screens.LM20 = () => <PlayHomePhone width={360} search="results" />;
+XP.screens.LM21 = () => <PlayHomePhone width={360} search="none" />;
+XP.screens.LM22 = () => <PlayHomePhone width={360} sheet sheetSearch />;
+
+// The two passing states of Play/Stop — disconnecting (LM23) and reconnecting after the link dropped (LM24) — and Stop
+// floating over a narrow screen (LM25).
+XP.screens.LM23 = () => <PlayHomePhone state="disconnecting" />;
+XP.screens.LM24 = () => <PlayHomePhone state="reconnecting" />;
+XP.screens.LM25 = () => <PlayHomePhone width={300} state="connected" connected="Amsterdam 1" narrow />;
+
 XP.screens.LS1 = () => <PlayHomeDesktop state="disconnected" />;
 XP.screens.LS2 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" hover="Amsterdam 3" />;
 
@@ -35,45 +52,12 @@ XP.screens.LS3 = () => (
   </SettingsWindow>
 );
 
-XP.screens.LB1 = () => <PlayHomePortrait state="connected" />;
-
-// q44, the providers on a phone's page with their names whole, at 360 (inside the person's 300–412): A a shelf of whole
-// tiles, B the names as tabs that wrap, C the head's name opening a sheet, closed (LM14) and open (LM15).
-XP.screens.LM12 = () => <PlayHomePhone width={360} providers="whole" />;
-XP.screens.LM13 = () => <PlayHomePhone width={360} providers="tabs" />;
-XP.screens.LM14 = () => <PlayHomePhone width={360} providers="pick" />;
-XP.screens.LM15 = () => <PlayHomePhone width={360} providers="pick" sheet />;
-
-// q45, the desktop's Standard window with no sideways scroll, the pointer on SecureNet VPN: A the providers as a tree in
-// the left column, B the head's name opening an F18 menu, C the names as tabs that wrap.
-XP.screens.LS4 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="tree" tileHover="SecureNet VPN" />;
-XP.screens.LS5 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="menu" menu tileHover="SecureNet VPN" />;
-// q46, way 2 beside way 1: Home as one list of groups, «as Happ and INCY do». Not connected with Glitch VPN open
-// (LM16), connected (LM17), Glitch VPN closed and SecureNet VPN open (LM18), the narrow screen with Play floating (LM19);
-// the desktop's Standard window, connected, the pointer on Amsterdam 3 (LS7).
-XP.screens.LM16 = () => <PlayHomePhone groups={['Glitch VPN']} />;
-XP.screens.LM17 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" groups={['Glitch VPN']} />;
-XP.screens.LM18 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" groups={['SecureNet VPN']} />;
-XP.screens.LM19 = () => <PlayHomePhone width={300} narrow groups={['Glitch VPN']} />;
-XP.screens.LS7 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="groups" hover="Amsterdam 3" />;
-
-XP.screens.LS6 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="tabs" tileHover="SecureNet VPN" />;
-
-// Search in way 1, at q44's 360 and q45's window: option C's search inside the open provider holding «Amst» (LM20) and
-// «Tokyo», nothing found (LM21); the providers' sheet with K10's search across every server holding «United» (LM22);
-// option A's search at the top of the providers' column, across every server, the caret in it — «United» (LS8) and
-// «Tokyo», nothing found (LS9).
-XP.screens.LM20 = () => <PlayHomePhone width={360} providers="pick" search="results" />;
-XP.screens.LM21 = () => <PlayHomePhone width={360} providers="pick" search="none" />;
-XP.screens.LM22 = () => <PlayHomePhone width={360} providers="pick" sheet sheetSearch />;
-XP.screens.LS8 = () => <PlayHomeDesktop providers="tree" search="results" hover="London 4" />;
-XP.screens.LS9 = () => <PlayHomeDesktop providers="tree" search="none" />;
-
-// q52, the Play/Stop button worked out (K42-play-button.jsx): the two passing states the phone had not shown — disconnecting
-// (LM23) and reconnecting after the link dropped (LM24) —, Stop floating over a narrow screen (LM25), and the desktop's head
-// while connecting (LS10) and after an error with the keyboard's focus on Play (LS11).
-XP.screens.LM23 = () => <PlayHomePhone state="disconnecting" />;
-XP.screens.LM24 = () => <PlayHomePhone state="reconnecting" />;
-XP.screens.LM25 = () => <PlayHomePhone width={300} state="connected" connected="Amsterdam 1" narrow />;
+// LS4 the providers' tree under the pointer on SecureNet VPN; LS8 and LS9 its search across every server, the caret in
+// it — «United» and «Tokyo», nothing found; LS10 connecting, LS11 the keyboard's focus on Play after an error.
+XP.screens.LS4 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" tileHover="SecureNet VPN" />;
+XP.screens.LS8 = () => <PlayHomeDesktop search="results" hover="London 4" />;
+XP.screens.LS9 = () => <PlayHomeDesktop search="none" />;
 XP.screens.LS10 = () => <PlayHomeDesktop state="connecting" />;
 XP.screens.LS11 = () => <PlayHomeDesktop state="error" playFocus />;
+
+XP.screens.LB1 = () => <PlayHomePortrait state="connected" />;

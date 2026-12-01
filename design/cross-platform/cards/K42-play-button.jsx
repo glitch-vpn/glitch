@@ -1,5 +1,5 @@
-// Area: servers | K42 · the Play/Stop button of Home with Play: its states, its two looks (A «Orbit», B «Lens»), hover,
-// press, keyboard focus and disabled, what a screen reader says, and where it stands — beside the bar's pill, floating over
+// Area: servers | K42 · the Play/Stop button of Home with Play: its states in its look «Lens», hover, press, keyboard
+// focus and disabled, what a screen reader says, and where it stands — beside the bar's pill, floating over
 // a narrow screen, at the head of the desktop's Standard window. Its rules: K42-play-button.rules.md. The bar and the page
 // built round it are K42-play-home.jsx and K42-play-home-pages.jsx.
 
@@ -21,7 +21,7 @@ const PLAY_BREAK = 56;
 // two hold about the same ink (16 × 16 against half of 20 × 24) and the glyph does not swell when it turns into Stop.
 const PLAY_GLYPH = { play_arrow: { size: 24, shift: 2 }, stop: { size: 16, shift: 0 } };
 
-// The colour each tone gives the contour, the glyph and look B's lens: the tokens' «ring and lone glyph» shades, 3:1 or
+// The colour each tone gives the contour, the glyph and the lens: the tokens' «ring and lone glyph» shades, 3:1 or
 // more on bg and on their own accent-bg in every theme (K40). The lens is the mascot visor's own lens tint (F4).
 const PLAY_TONE = {
   idle: { glyph: 'var(--accent-blue-fg)', lens: 'var(--accent-bg-blue)' },
@@ -42,16 +42,12 @@ const PLAY_STATE = {
   reconnecting: { glyph: 'stop', tone: 'moving', label: 'Disconnect', status: 'Reconnecting' },
 };
 
-// A: «Orbit» — K40's contour on the bar's plate, bg inside. B: «Lens» — the same contour and glyph on the state's
-// accent-bg, the mascot's lens tint. The frames draw PLAY_LOOK_DEFAULT, the recommended one.
-const PLAY_LOOKS = ['orbit', 'lens'];
-const PLAY_LOOK_DEFAULT = 'lens';
-
+// The look is «Lens» (the person, q52): the contour and the glyph on the state's accent-bg, the mascot visor's lens tint.
 // `disabled` is Home with no servers and before the core's first status: F1's disabled, 0.4, not pressable, the idle look.
 // `hover` (a pointer) widens the contour by 1 inward and, at rest, lifts the plate's ring to divider at 2; `pressed` (touch
 // and pointer) by 2, the ring at 3 — K40's grammar, the plate itself unchanged. `focus` is the keyboard's ring, F1's, 2
 // clear of the round edge as on the power button (K40).
-function PlayBtn({ state = 'disconnected', look = PLAY_LOOK_DEFAULT, disabled = false, hover = false, pressed = false, focus = false }) {
+function PlayBtn({ state = 'disconnected', disabled = false, hover = false, pressed = false, focus = false }) {
   const s = disabled ? PLAY_STATE.disconnected : PLAY_STATE[state] || PLAY_STATE.disconnected;
   const tone = PLAY_TONE[s.tone];
   const glyph = PLAY_GLYPH[s.glyph];
@@ -70,7 +66,7 @@ function PlayBtn({ state = 'disconnected', look = PLAY_LOOK_DEFAULT, disabled = 
         height: PLAY,
         borderRadius: '50%',
         flexShrink: 0,
-        background: look === 'lens' ? tone.lens : 'var(--bg)',
+        background: tone.lens,
         boxShadow: '0 10px 14px 0 var(--overlay-inv)',
         opacity: disabled ? 0.4 : 1,
         ...(focus ? { ...FOCUS_OUTLINE, outlineOffset: 'var(--focus-offset-round, 2px)' } : null),
@@ -108,7 +104,6 @@ const PLAY_COLUMNS = [
   { id: 'error', head: 'error' },
   { id: 'reconnecting', head: 'reconnecting' },
 ];
-const PLAY_LOOK_NAME = { orbit: 'A · Орбита', lens: 'B · Линза' };
 
 // A cell in one theme: the theme scope is the page's own [data-theme] block, so every token below it takes that theme.
 function ThemeCell({ theme, platform, padding = 12, children }) {
@@ -121,17 +116,17 @@ function ThemeCell({ theme, platform, padding = 12, children }) {
   );
 }
 
-function PlayStateGrid({ look }) {
+function PlayStateGrid() {
   return (
     <SpecGrid
       columns={PLAY_COLUMNS.map((c) => c.head)}
       labelWidth={128}
       gap="12px 16px"
       rows={PLAY_THEMES.map((t) => ({
-        label: `${PLAY_LOOK_NAME[look]} · ${t.name}`,
+        label: t.name,
         cells: PLAY_COLUMNS.map((c) => (
           <ThemeCell theme={t.id}>
-            <PlayBtn look={look} state={c.disabled ? 'disconnected' : c.id} disabled={c.disabled} />
+            <PlayBtn state={c.disabled ? 'disconnected' : c.id} disabled={c.disabled} />
           </ThemeCell>
         )),
       }))}
@@ -139,7 +134,7 @@ function PlayStateGrid({ look }) {
   );
 }
 
-// Hover, press and focus on the three states a tap is taken in most, and disabled, for one look in every theme.
+// Hover, press and focus on the three states a tap is taken in most, and disabled, in every theme.
 const PLAY_INTERACTIONS = [
   { head: 'idle · hover', state: 'disconnected', hover: true, platform: 'desktop' },
   { head: 'idle · press', state: 'disconnected', pressed: true },
@@ -152,17 +147,17 @@ const PLAY_INTERACTIONS = [
   { head: 'disabled', state: 'disconnected', disabled: true },
 ];
 
-function PlayInteractionGrid({ look }) {
+function PlayInteractionGrid() {
   return (
     <SpecGrid
       columns={PLAY_INTERACTIONS.map((c) => c.head)}
       labelWidth={128}
       gap="12px 16px"
       rows={PLAY_THEMES.map((t) => ({
-        label: `${PLAY_LOOK_NAME[look]} · ${t.name}`,
+        label: t.name,
         cells: PLAY_INTERACTIONS.map(({ head, platform, ...props }) => (
           <ThemeCell theme={t.id} platform={platform}>
-            <PlayBtn look={look} {...props} />
+            <PlayBtn {...props} />
           </ThemeCell>
         )),
       }))}
@@ -204,7 +199,7 @@ function PlaySpeechTable() {
   );
 }
 
-// The recommended look where it stands, in one theme: beside the pill at 390, floating over a narrow 300, and at the head
+// The button where it stands, in one theme: beside the pill at 390, floating over a narrow 300, and at the head
 // of the desktop's Standard window.
 const PLACE_STATES = PLAY_COLUMNS;
 
@@ -245,11 +240,10 @@ function PlayPlacementGrid({ theme }) {
 function PlayButtonSpecimens() {
   return (
     <>
-      <span style={SPEC_HEAD}>Play/Stop — все состояния, два вида, четыре темы: знак говорит действие, контур и знак одного цвета говорят состояние; ничего не движется</span>
-      <PlayStateGrid look="orbit" />
-      <PlayStateGrid look="lens" />
-      <span style={SPEC_HEAD}>Курсор, нажатие, фокус клавиатуры и disabled — вид B (рекомендую), четыре темы; вид A — в конце карточки</span>
-      <PlayInteractionGrid look="lens" />
+      <span style={SPEC_HEAD}>Play/Stop, вид «Линза» — все состояния, четыре темы: знак говорит действие, контур, знак и линза одного тона говорят состояние; ничего не движется</span>
+      <PlayStateGrid />
+      <span style={SPEC_HEAD}>Курсор, нажатие, фокус клавиатуры и disabled — четыре темы</span>
+      <PlayInteractionGrid />
       <span style={SPEC_HEAD}>Меньше анимации — та же кнопка в каждом состоянии: в ней нечему двигаться</span>
       <ReduceMotionOn>
         <SpecGrid
@@ -257,7 +251,7 @@ function PlayButtonSpecimens() {
           labelWidth={128}
           gap="12px 16px"
           rows={['dark', 'light-neutral'].map((theme) => ({
-            label: `B · ${theme === 'dark' ? 'Dark' : 'Light Neutral'} · Reduce motion`,
+            label: `${theme === 'dark' ? 'Dark' : 'Light Neutral'} · Reduce motion`,
             cells: PLAY_COLUMNS.map((c) => (
               <ThemeCell theme={theme}>
                 <PlayBtn state={c.disabled ? 'disconnected' : c.id} disabled={c.disabled} />
@@ -268,12 +262,10 @@ function PlayButtonSpecimens() {
       </ReduceMotionOn>
       <span style={SPEC_HEAD}>Что говорит скринридер</span>
       <PlaySpeechTable />
-      <span style={SPEC_HEAD}>Где стоит — вид B, Dark</span>
+      <span style={SPEC_HEAD}>Где стоит — Dark</span>
       <PlayPlacementGrid theme="dark" />
-      <span style={SPEC_HEAD}>Где стоит — вид B, Light Neutral</span>
+      <span style={SPEC_HEAD}>Где стоит — Light Neutral</span>
       <PlayPlacementGrid theme="light-neutral" />
-      <span style={SPEC_HEAD}>Вид A — курсор, нажатие, фокус и disabled</span>
-      <PlayInteractionGrid look="orbit" />
       <SpecRules columns={3} rules={rulesFrom('cards/K42-play-button.rules.md')} />
     </>
   );
@@ -282,7 +274,6 @@ function PlayButtonSpecimens() {
 Object.assign(window, {
   PLAY,
   PLAY_STATE,
-  PLAY_LOOK_DEFAULT,
   PlayBtn,
   PlayButtonSpecimens,
 });

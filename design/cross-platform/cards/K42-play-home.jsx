@@ -1,6 +1,7 @@
 // Area: servers | K42 · Home with Play: the round Play button beside the bottom navigation, the connection's status and the
-// chosen server at the top of the page, the countries as a strip, the providers chosen from the head or a tree (q44, q45), the search (q49),
-// way 2's groups (q46), and the Settings row that switches this Home on. Its rules: K42-play-home.rules.md. The page built from these parts is K42-play-home-pages.jsx.
+// chosen server at the top of the page, the countries as a strip, the provider chosen in the phone's head through a sheet
+// (q44, C) and the desktop's providers as a tree (q45, A), the search (q49), and the Settings row that switches this Home
+// on. Its rules: K42-play-home.rules.md. The page built from these parts is K42-play-home-pages.jsx.
 
 // ── K42: the bar ──
 
@@ -50,10 +51,11 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // 30 servers»). The block is the page's own, on bg, with no card: one cue — the list's selected row — already marks
 // the choice. `layout` desktop puts Play at the left of the two lines (the desktop has no bottom bar) and leaves the timer
 // to the K4 bar, as K9 does there. Reconnecting — the link dropped and the core is bringing it back — keeps the session's
-// timer in muted-fg, not green: the session goes on, but nothing passes until the link is back.
+// timer in muted-fg, not green: the session goes on, but nothing passes until the link is back. `traffic` false leaves the
+// traffic out on a phone under 340, where it would run into the side padding; Info has it.
 const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting', reconnecting: 'Reconnecting' };
 
-function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', play, padding }) {
+function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding }) {
   const desktop = layout === 'desktop';
   const connected = state === 'connected';
   const lines = (
@@ -65,7 +67,7 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
         </span>
         {(connected || state === 'reconnecting') && !desktop && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
         <span style={{ flex: 1 }} />
-        {connected && !desktop && (
+        {connected && !desktop && traffic && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 16, ...T.codeS, color: 'var(--strong-muted)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <Icon name="arrow_downward" size={12} />
@@ -103,9 +105,9 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
 // The TV's countries column (K33) turned on its side for a phone's column: a strip of the provider's countries under the
 // pinned Auto, by best ping as the list is, each a flag 16 × 12 and the name in body in a 32 tab, 8 apart so the 48 areas
 // of two tabs meet over and under them. The country in view is the selected row's surface3 with its name in fg, the others
-// surface and strong-muted — the shelf strip's look (TvShelfStrip), so the two strips read as one language. A tap scrolls
+// surface and strong-muted — the TV's shelf strip's look (TvShelfStrip), one language for a strip of tabs. A tap scrolls
 // the list to the country; scrolling the list moves the mark, and the strip brings the marked tab into view. It runs past
-// the column to the screen's edge into the shelf's fade, the cut tab saying there is more. A provider in one country has
+// the column to the screen's edge into a fade, the cut tab saying there is more. A provider in one country has
 // no strip, as it has no column.
 const COUNTRY_TAB = { height: 32, gap: 8 };
 
@@ -144,10 +146,10 @@ function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inV
   );
 }
 
-// ── K42: the provider as a choice in the head (option C of q44, option B of q45) ──
+// ── K42: the provider as a choice in the phone's head (q44, C) ──
 
-// The open provider's name in its head with keyboard_arrow_down 16 after it, the two one button: a tap (a click) opens
-// the providers, a sheet on the phone, an F18 menu under the name on the desktop; the arrow turns up while they are open.
+// The open provider's name in its head with keyboard_arrow_down 16 after it, the two one button: a tap opens the
+// providers' sheet; the arrow turns up while it is open.
 // The name keeps the head's two lines and is never cut in the middle of a word.
 function ProviderPickName({ name = 'Glitch VPN', open = false }) {
   return (
@@ -188,7 +190,7 @@ function ProviderChoiceSheet({ open = 'Glitch VPN', query = null }) {
   );
 }
 
-// ── K42: search (way 1) ──
+// ── K42: search ──
 
 // Two scopes, each where its scope reads. On the phone the field under the open provider's head searches that provider
 // alone, as K11's «Search in Glitch VPN» does: a field under one provider's head that found another's servers would
@@ -261,20 +263,7 @@ function NoServersFound() {
   );
 }
 
-// The desktop's providers under the name: F18's panel, 4 under the head's first line, its left edge on the name; one item
-// per tile, the open one checked, the names alone (Auto's and Favourites' glyphs would stand the providers' names off
-// their column).
-function ProviderMenu({ open = 'Glitch VPN', hover = 'SecureNet VPN' }) {
-  return (
-    <MenuPanel style={{ position: 'absolute', zIndex: 10, left: 0, top: 'calc(var(--control) + 4px)' }}>
-      {TV_TILES.map((t) => (
-        <MenuItem key={t.id} label={t.name} checked={t.id === open} state={t.id === hover ? 'hover' : 'calm'} />
-      ))}
-    </MenuPanel>
-  );
-}
-
-// ── K42: the providers as a tree (option A of q45) ──
+// ── K42: the providers as a tree on the desktop (q45, A) ──
 
 // The desktop's left column holds the providers, and the open provider's countries under it, one level in: a mail
 // client's folders. A provider's row is a desktop list row, 40, padding 0 12, radius 8: its lead slot 16 holds the
@@ -319,81 +308,6 @@ function ProviderTree({ tiles = TV_TILES, open = 'Glitch VPN', selected = 'Glitc
   );
 }
 
-// ── K42: way 2, the groups (q46) ──
-
-// Way 2, «as Happ and INCY do», drawn beside way 1 for the person to compare (q46): Home is one list of groups, with no
-// shelf and no countries strip. Every group is a card — surface, --round-card, padding 4 — holding one object: its bar
-// and, while open, its servers. The bar is K10's provider row put together from the same parts: the 32 lead (⋮ of the
-// provider's options, or Auto's and Favourites' glyph), the name in full over K10's one fact in its K4 colour, the best
-// ping, and F19's disclosure in the 32 trailing slot (keyboard_arrow_down 12 closed, keyboard_arrow_up 12 open, as the
-// left-out line has it). An open provider's card holds the provider's Auto with K11's two summary actions beside it,
-// Update and Ping all, ghost icon-btns 16 apart on the phone and 8 on the desktop, as way 1's Auto line on the desktop
-// (K33's Auto bar), then its countries' heads where it has several (K33's head: the overline and the count) and K11's rows: on the phone the ★ alone, a long
-// press for the options and one server's ping; on the desktop the ★ and ⋮, filled under the pointer. A tap on the bar
-// opens or closes the group; several may be open at once. Auto across all providers is a card of one row, first.
-const GROUP_GAP = 8;
-
-function GroupBar({ tile, open = false, desktop = false, state }) {
-  const lead = tile.icon ? <Icon name={tile.icon} size={16} /> : <Menu items={tile.appNamed ? MENUS.myConfig : MENUS.provider} open={false} />;
-  const facts = { count: tile.count, used: tile.used, limit: tile.limit, ended: tile.ended, expiresIn: tile.expiresIn };
-  return (
-    <ChoiceListRow state={state}>
-      <span style={{ width: 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>{lead}</span>
-      <TwoLines title={tile.name} sub={<MetaLine {...facts} />} />
-      <Ping ms={tile.ping} />
-      <TrailingSlot>
-        <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={12} />
-      </TrailingSlot>
-    </ChoiceListRow>
-  );
-}
-
-const groupCard = { boxSizing: 'border-box', padding: 4, borderRadius: 'var(--round-card)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 0, flexShrink: 0 };
-
-// One group: its bar and, `open`, its servers by country. `selected` is the choice in force (a server's name or
-// 'Auto'), `hover` a row under the pointer, `pressed` a row the finger holds, with its options under it.
-function ServerGroup({ tile, open = false, countries = TV_COUNTRIES, desktop = false, selected = null, hover = null, pressed = null }) {
-  return (
-    <div style={groupCard}>
-      <GroupBar tile={tile} open={open} desktop={desktop} />
-      {open && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: desktop ? 0 : LIST_GAP, paddingBottom: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <AutoRow lead={16} trailing={false} selected={selected === 'Auto'} />
-            </div>
-            <ListHeadActions gap={desktop ? ROW_ACTION_GAP : SUMMARY_ACTION_GAP} />
-            <span style={{ width: 'var(--spacing-sm)', flexShrink: 0 }} />
-          </div>
-          {countries.map((c) => (
-            <React.Fragment key={c.code}>
-              {countries.length > 1 && <TvCountryHead name={c.name} count={c.count} />}
-              {c.rows.map((r) => (
-                <ServerRow key={r.name} flag={c.code} {...r} home touch={!desktop} desktop={desktop} selected={selected === r.name} state={hover === r.name ? 'hover' : undefined} longPress={pressed === r.name} />
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// The list of groups: Auto across all providers, Favourites, then the providers by last use, as the shelf orders its
-// tiles. `open` names the open groups.
-function ServerGroups({ open = ['Glitch VPN'], desktop = false, selected, hover, pressed, countries = {} }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_GAP }}>
-      <div style={groupCard}>
-        <AutoRow selected={selected === 'All providers'} />
-      </div>
-      {TV_TILES.filter((t) => t.id !== 'auto').map((t) => (
-        <ServerGroup key={t.id} tile={t} open={open.includes(t.id)} countries={countries[t.id] || TV_COUNTRIES} desktop={desktop} selected={selected} hover={hover} pressed={pressed} />
-      ))}
-    </div>
-  );
-}
-
 // ── K42: the specimens ──
 
 const playCell = (node, platform, padding = 16) => (
@@ -414,7 +328,7 @@ function PlayBarSpecimen({ width, height = MOBILE_NAV_AREA, play, narrow, disabl
   );
 }
 
-// A desktop page's column at the remote's density in a mouse's hands, for the q45 specimens.
+// A desktop page's column at the remote's density in a mouse's hands, for the tree's specimen.
 function PointerCell({ width = 640, height, children }) {
   return (
     <Stage platform="desktop" width={width + 48} height={height} padding="16px 24px">
@@ -462,51 +376,33 @@ XP.specs.K42 = () => (
         <CountryStrip />
       </div>
     </PhoneCell>
-    <span style={SPEC_HEAD}>Вопрос q44 — имена провайдеров на телефоне целиком, при 360: A, B или C (рекомендую C) — LM12–LM15</span>
+    <span style={SPEC_HEAD}>Провайдер на телефоне — имя в голове со стрелкой открывает шторку «Choose a provider», под головой поиск внутри провайдера (q44, C) — LM1, LM14, LM15</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="A · целые плитки, у края только край следующей">
+      <Specimen caption="голова · шторка закрыта">
         <PhoneCell width={360}>
-          <div style={{ padding: '16px 16px 28px' }}>
-            <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} start={2} whole />
-          </div>
-        </PhoneCell>
-      </Specimen>
-      <Specimen caption="B · имена вкладками, с переносом строк">
-        <PhoneCell width={360}>
-          <div style={{ padding: 16 }}>
-            <TvShelfStrip open="Glitch VPN" selected="Glitch VPN" wrap />
-          </div>
-        </PhoneCell>
-      </Specimen>
-      <Specimen caption="C · имя в голове со стрелкой открывает шторку">
-        <PhoneCell width={360}>
-          <div style={{ padding: 16 }}>
+          <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <TvPaneHead name={<ProviderPickName />} options facts={<span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>} />
+            <ProviderSearch />
+          </div>
+        </PhoneCell>
+      </Specimen>
+      <Specimen caption="голова · шторка открыта">
+        <PhoneCell width={360}>
+          <div style={{ padding: 16 }}>
+            <TvPaneHead name={<ProviderPickName open />} options facts={<span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>} />
           </div>
         </PhoneCell>
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Вопрос q45 — desktop Standard без прокрутки вбок: A, B или C (рекомендую A) — LS4–LS6</span>
-    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="A · провайдеры деревом в левой колонке, страны открытого под ним">
-        <PointerCell width={176}>
+    <span style={SPEC_HEAD}>Провайдеры на desktop — дерево в левой колонке, страны открытого под ним, поиск по всем серверам вверху (q45, A) — LS1, LS4, LS8</span>
+    <Specimen caption="курсор над SecureNet VPN">
+      <PointerCell width={176}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+          <Field type="search" placeholder="Search all servers" style={{ width: 176 }} />
           <ProviderTree hover="SecureNet VPN" />
-        </PointerCell>
-      </Specimen>
-      <Specimen caption="B · имя в голове открывает меню F18">
-        <PointerCell width={320} height={312}>
-          <div style={{ position: 'relative' }}>
-            <TvPaneHead name={<ProviderPickName open />} options facts={<SubscriptionFacts />} />
-            <ProviderMenu />
-          </div>
-        </PointerCell>
-      </Specimen>
-      <Specimen caption="C · имена вкладками, с переносом строк">
-        <PointerCell width={640}>
-          <TvShelfStrip open="Glitch VPN" selected="Glitch VPN" wrap hover="SecureNet VPN" />
-        </PointerCell>
-      </Specimen>
-    </div>
+        </div>
+      </PointerCell>
+    </Specimen>
     <span style={SPEC_HEAD}>Строка в Settings › Interface — слова-заглушки до копирайтера</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="телефон · выключено">
@@ -534,9 +430,8 @@ Object.assign(window, {
   CountryStrip,
   ProviderPickName,
   ProviderChoiceSheet,
-  ProviderMenu,
   ProviderTree,
-  ServerGroups,
+  TREE_WIDTH,
   ProviderSearch,
   SearchResults,
   NoServersFound,

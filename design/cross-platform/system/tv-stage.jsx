@@ -107,16 +107,15 @@ const DENSITY = {
   tv: { tile: 172, buttonGap: 8, statusGap: 4, country: { width: 148, folded: 40, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
   touch: { tile: 152, buttonGap: 16, statusGap: 24, country: { width: 200, row: 48, gap: 8, radius: 12 }, section: { row: 48, gap: 8, radius: 12 }, bleed: 24 },
 };
-// Home with Play (K42) stands the same parts on three more: `phone` is the touch density in a phone's column — a 144
-// tile, so two whole tiles and a cut third show at 360, and the page's 16 to the screen's edge; a server row there holds
-// the ★ alone, its ping on the long press, as the phone's own server list does (K11; the person, q43). `portrait` is the
-// phone's page in the tablet's portrait column (LB1), where the row keeps the tablet's ★ and ping. `pointer` is the
-// remote's density at 1:1 in the desktop's scope, where a mouse's hover lights a row as the D-pad's focus does, and the
-// shelf runs into the window's 24 padding.
+// Home with Play (K42) stands the same parts on three more: `phone` is the touch density in a phone's column, the
+// countries strip running the page's 16 to the screen's edge; a server row there holds the ★ alone, its ping on the long
+// press, as the phone's own server list does (K11; the person, q43). `portrait` is the phone's page in the tablet's
+// portrait column (LB1), where the row keeps the tablet's ★ and ping. `pointer` is the remote's density at 1:1 in the
+// desktop's scope, where a mouse's hover lights a row as the D-pad's focus does.
 DENSITY.touch.pulse = true;
-DENSITY.phone = { ...DENSITY.touch, tile: 144, bleed: 16, pulse: false };
+DENSITY.phone = { ...DENSITY.touch, bleed: 16, pulse: false };
 DENSITY.portrait = { ...DENSITY.phone, pulse: true };
-DENSITY.pointer = { ...DENSITY.tv, bleed: 24 };
+DENSITY.pointer = { ...DENSITY.tv };
 
 const TOUCH_DENSITIES = ['touch', 'phone', 'portrait'];
 

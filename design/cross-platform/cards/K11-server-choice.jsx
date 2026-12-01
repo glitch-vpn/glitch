@@ -245,7 +245,6 @@ XP.specs.K11 = () => (
 
 Object.assign(window, {
   MENU_ANCHOR_BOX,
-  ROW_ACTION_GAP,
   ServerRow,
   UNENCRYPTED_SERVER,
   SUMMARY_ACTION_GAP,

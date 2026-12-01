@@ -189,7 +189,7 @@ function ReduceMotionRow({ on = false, density, state }) {
   return <SettingsGroupRow icon={REDUCE_MOTION.icon} label={REDUCE_MOTION.label} description={REDUCE_MOTION.description} control={<Toggle on={on} />} density={density} state={state} />;
 }
 
-// The switch of Home with Play (K42, proposal B-0605): an F3 toggle row after Reduce motion, on the phone, the tablet and
+// The switch of Home with Play (K42, approved 2026-12-01 B-0605): an F3 toggle row after Reduce motion, on the phone, the tablet and
 // the desktop's Standard mode (Advanced lists every server in its table already, so the row is not offered there). The
 // words are placeholders until the copywriter writes them; they are not in lib/i18n.
 const PLAY_HOME = { icon: 'rows_view', label: 'Server list on Home', description: 'Connect from the bottom bar' };
