@@ -132,9 +132,6 @@ abstract final class TvLayout {
   static const focusScroll = Duration(milliseconds: 150);
   static const focusScrollCurve = Curves.easeOut;
 
-  /// A section's glyph in the lead column of Settings.
-  static const sectionGlyph = 16.0;
-
   /// K34's typing panel: its width, and the gap between its bottom and the top
   /// of the system keyboard.
   static const typingWidth = 560.0;

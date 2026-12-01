@@ -525,7 +525,7 @@ areas:
       - lib/core/ui/visor_focus_ring.dart
       - lib/features/home/presentation/tv/**
       - lib/features/licences/presentation/tv/tv_licences_screen.dart
-      - lib/features/settings/application/tv_settings_section*.dart
+      - lib/features/settings/application/settings_section*.dart
       - lib/features/settings/presentation/tv/**
       - test/app/shell/tv_*
       - test/app/tv_incoming_link_test.dart

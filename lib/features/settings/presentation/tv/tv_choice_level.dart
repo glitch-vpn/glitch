@@ -12,23 +12,23 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/tv_settings_section.dart';
+import '../../application/settings_section.dart';
+import '../settings_section_row.dart';
 import 'tv_choice_row.dart';
-import 'tv_settings_sections.dart';
 
 /// The settings whose choice opens in place in the main column (K35).
 enum TvSettingsChoice {
-  language(TvSettingsSection.interface),
-  theme(TvSettingsSection.interface),
-  tlsFingerprint(TvSettingsSection.connection),
-  routingMode(TvSettingsSection.routing),
-  dnsServer(TvSettingsSection.routing);
+  language(SettingsSection.interface),
+  theme(SettingsSection.interface),
+  tlsFingerprint(SettingsSection.connection),
+  routingMode(SettingsSection.routing),
+  dnsServer(SettingsSection.routing);
 
   const TvSettingsChoice(this.section);
 
   /// The section whose row opens it, and whose name the level shows above its
   /// title.
-  final TvSettingsSection section;
+  final SettingsSection section;
 }
 
 /// What the main column gives the rows and the levels it opens.
@@ -186,7 +186,7 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
           spacing: metrics.spacing2xs,
           children: [
             Text(
-              tvSettingsSectionLabel(context.t, widget.choice.section),
+              settingsSectionLabel(context.t, widget.choice.section),
               style: tokens.typography.bodyS.copyWith(
                 color: tokens.colors.mutedFg,
               ),

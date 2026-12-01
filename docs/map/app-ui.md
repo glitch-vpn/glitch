@@ -201,8 +201,9 @@ components and the containers, and this file does not repeat them.
   `TvLayout`'s, which `TabletLayout` reads.
   `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`.
 - **The tablet's Settings and Info** (`tablet_settings.dart`, `tablet_info.dart`) are a `TabletPage`: a lead and a main column.
-  Settings lists the sections in the lead (`TabletSettingsSections`, over the television's `TvSettingsSection` and its
-  shown-section provider, in the tablet's order) and draws the shown one's blocks as the phone does, from `settings_blocks.dart`
+  Settings lists the sections in the lead (`TabletSettingsSections`, over `SettingsSection`,
+  `settingsSectionsProvider`, `requestedSettingsSectionProvider` and the `shownSettingsSectionProvider` drawn from it, with `SettingsSectionRow` for each row, so both shells list the same
+  sections in the same order) and draws the shown one's blocks as the phone does, from `settings_blocks.dart`
   (`InterfaceBlock`, `ConnectionBlock`, `AboutBlocks`, which `PhoneSettings` draws too); Routing is a section, with no screen
   pushed. Info keeps K22's card in the lead and, in the main column, the Logs and Routing Inspector tabs with the stream's
   actions (`LogsStreamActions`, `InspectorStreamActions`), the one-line `TabletLogsToolbar` or `TabletInspectorToolbar` (the Inspector's recording stands on the tab line, with its
@@ -280,7 +281,7 @@ components and the containers, and this file does not repeat them.
   (`TvSettingsSections`: Interface, Connection, Routing, Announcements while a provider has a subscription, About), and
   `body`, the section's plain list (`TvList` of `TvSettingsRow`s with no block, `TvSettingsMain`, inside `TvSettingsScreen`,
   which `HomeShell` chooses on the television). The shown
-  section is `shownTvSettingsSectionProvider`, set by a section's focus arriving, so ↑↓ in the lead turn the
+  section asked for is `requestedSettingsSectionProvider` (`shownSettingsSectionProvider` is the one drawn), set by a section's focus arriving, so ↑↓ in the lead turn the
   rows at once. A page and its shell talk through `TvPageScope`: the lead registers `leadEntry`, the node ↓ and OK
   in the navigation enter and Back from the body returns to, and the body's first control is read when → is
   pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home

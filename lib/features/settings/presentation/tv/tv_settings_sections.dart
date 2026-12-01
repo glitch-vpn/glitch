@@ -8,25 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/tv_settings_section.dart';
-import '../settings_section_labels.dart';
-
-/// The name of a settings section, as the lead shows it and a level opened from
-/// it shows it above its title.
-String tvSettingsSectionLabel(Translations t, TvSettingsSection section) {
-  final labels = t.settings;
-  return switch (section) {
-    TvSettingsSection.interface => labels.interfaceSection,
-    TvSettingsSection.connection => labels.tab.connection,
-    TvSettingsSection.routing => labels.routing.title,
-    TvSettingsSection.announcements => labels.announcementsSection,
-    TvSettingsSection.about => labels.aboutSection,
-  };
-}
+import '../../application/settings_section.dart';
+import '../settings_section_row.dart';
 
 /// K35's sections in the lead column under the navigation: rows with an icon
 /// and the label, in no block. The section shown is
@@ -42,7 +28,7 @@ class TvSettingsSections extends ConsumerStatefulWidget {
 
 class _TvSettingsSectionsState extends ConsumerState<TvSettingsSections> {
   final _nodes = {
-    for (final section in TvSettingsSection.values)
+    for (final section in SettingsSection.values)
       section: FocusNode(debugLabel: 'tv section $section'),
   };
   ValueNotifier<FocusNode?>? _entry;
@@ -65,17 +51,17 @@ class _TvSettingsSectionsState extends ConsumerState<TvSettingsSections> {
     super.dispose();
   }
 
-  void _onFocusChange(TvSettingsSection section) {
+  void _onFocusChange(SettingsSection section) {
     if (!mounted) return;
     if (_nodes[section]!.hasFocus) {
-      ref.read(shownTvSettingsSectionProvider.notifier).show(section);
+      ref.read(requestedSettingsSectionProvider.notifier).request(section);
     }
     setState(() {});
   }
 
   KeyEventResult _onKeyEvent(
-    TvSettingsSection section,
-    List<TvSettingsSection> sections,
+    SettingsSection section,
+    List<SettingsSection> sections,
     KeyEvent event,
   ) {
     final scope = TvPageScope.of(context);
@@ -104,9 +90,8 @@ class _TvSettingsSectionsState extends ConsumerState<TvSettingsSections> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final sections = ref.watch(tvSettingsSectionsProvider);
-    final shown = ref.watch(shownTvSettingsSectionProvider);
-    final active = sections.contains(shown) ? shown : sections.first;
+    final sections = ref.watch(settingsSectionsProvider);
+    final active = ref.watch(shownSettingsSectionProvider);
 
     // ↓ and OK in the navigation, and Back from the rows, land on the section
     // that is shown.
@@ -138,7 +123,7 @@ class _SectionRow extends StatelessWidget {
     required this.onKeyEvent,
   });
 
-  final TvSettingsSection section;
+  final SettingsSection section;
   final FocusNode node;
   final bool active;
   final KeyEventResult Function(KeyEvent event) onKeyEvent;
@@ -150,10 +135,8 @@ class _SectionRow extends StatelessWidget {
     final metrics = tokens.metrics;
     final radius = TvLayout.rowRadius * metrics.scale;
 
-    final (icon, label) = section.glyphAndLabel(context);
-
     return TvFocusBox(
-      label: label,
+      label: settingsSectionLabel(context.t, section),
       radius: radius,
       selected: active,
       focusNode: node,
@@ -162,8 +145,6 @@ class _SectionRow extends StatelessWidget {
         final tone = focused || active ? colors.fg : colors.strongMuted;
 
         return Container(
-          height: metrics.listRow,
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
           decoration: BoxDecoration(
             color: switch ((focused, active)) {
               (true, _) => colors.surface2,
@@ -172,20 +153,7 @@ class _SectionRow extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(radius),
           ),
-          child: Row(
-            spacing: metrics.spacingSm,
-            children: [
-              GlyphSlot(icon: icon, size: TvLayout.sectionGlyph, color: tone),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.rowTitle.copyWith(color: tone),
-                ),
-              ),
-            ],
-          ),
+          child: SettingsSectionRow(section: section, tone: tone),
         );
       },
     );

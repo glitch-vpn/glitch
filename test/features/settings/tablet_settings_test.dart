@@ -2,17 +2,23 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
+import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
+import 'package:glitch_vpn/features/settings/application/settings_section.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_blocks.dart';
+import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tablet_harness.dart';
 
@@ -56,6 +62,57 @@ void main() {
 
     expect(find.byType(AboutBlocks), findsOneWidget);
   });
+
+  testWidgets('the section chosen stays when Settings leaves and returns', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    await tester.tap(find.text(_labels.settings.tab.connection));
+    await pumpFrames(tester);
+
+    await pumpTabletPage(
+      tester,
+      ThemeVariant.dark,
+      ShellDestination.info,
+      const SizedBox.expand(),
+    );
+    await pumpSettings(tester);
+
+    expect(find.byType(ConnectionBlock), findsOneWidget);
+    expect(find.byType(InterfaceBlock), findsNothing);
+  });
+
+  testWidgets(
+    'the phone opening Routing asks for it, and back asks for the first',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        const SettingsScreen(),
+        overrides: [
+          subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences()),
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      SettingsSection asked() =>
+          container.read(requestedSettingsSectionProvider);
+
+      await tester.tap(find.text(_labels.settings.routing.title));
+      await pumpFrames(tester);
+      expect(asked(), SettingsSection.routing);
+
+      await tester.tap(find.bySemanticsLabel(_labels.accessibility.back));
+      await pumpFrames(tester);
+      expect(asked(), SettingsSection.interface);
+    },
+  );
 
   testWidgets('Announcements has no overline over its block', (tester) async {
     await pumpSettings(

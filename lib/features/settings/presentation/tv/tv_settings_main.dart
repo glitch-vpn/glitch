@@ -21,7 +21,7 @@ import '../../../../data/repositories/settings_repository.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
-import '../../application/tv_settings_section.dart';
+import '../../application/settings_section.dart';
 import '../announcement_switches_section.dart';
 import '../reduce_motion_row.dart';
 import '../settings_controls.dart';
@@ -137,9 +137,7 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
   @override
   Widget build(BuildContext context) {
     final scale = context.tokens.metrics.scale;
-    final sections = ref.watch(tvSettingsSectionsProvider);
-    final shown = ref.watch(shownTvSettingsSectionProvider);
-    final section = sections.contains(shown) ? shown : sections.first;
+    final section = ref.watch(shownSettingsSectionProvider);
     final room = TvLayout.focusRoom * scale;
     final choice = _open;
 
@@ -162,16 +160,16 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
                     key: ValueKey(section),
                     padding: EdgeInsets.all(room),
                     child: switch (section) {
-                      TvSettingsSection.interface => _InterfaceSection(
+                      SettingsSection.interface => _InterfaceSection(
                         preferences: widget.preferences,
                       ),
-                      TvSettingsSection.connection => _ConnectionSection(
+                      SettingsSection.connection => _ConnectionSection(
                         preferences: widget.preferences,
                       ),
-                      TvSettingsSection.routing => const TvRoutingSection(),
-                      TvSettingsSection.announcements =>
+                      SettingsSection.routing => const TvRoutingSection(),
+                      SettingsSection.announcements =>
                         const _AnnouncementsSection(),
-                      TvSettingsSection.about => TvAboutSection(
+                      SettingsSection.about => TvAboutSection(
                         onCollectDiagnostics: widget.onCollectDiagnostics,
                       ),
                     },

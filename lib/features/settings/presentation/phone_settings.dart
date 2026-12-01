@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/settings_section.dart';
 import 'announcement_switches_section.dart';
 import 'routing_settings_body.dart';
 import 'settings_blocks.dart';
@@ -21,7 +22,7 @@ import 'settings_blocks.dart';
 /// K13's phone half: the settings home, one scrolling page whose sections are
 /// each one F19 block, and Routing as a screen of its own with a ← header. The
 /// bottom navigation stays under both.
-class PhoneSettings extends StatefulWidget {
+class PhoneSettings extends ConsumerStatefulWidget {
   const PhoneSettings({
     required this.preferences,
     this.readLauncherIdentity,
@@ -41,13 +42,22 @@ class PhoneSettings extends StatefulWidget {
   final VoidCallback? onReceiveFromTv;
 
   @override
-  State<PhoneSettings> createState() => _PhoneSettingsState();
+  ConsumerState<PhoneSettings> createState() => _PhoneSettingsState();
 }
 
-class _PhoneSettingsState extends State<PhoneSettings> {
+class _PhoneSettingsState extends ConsumerState<PhoneSettings> {
   bool _routingOpen = false;
 
-  void _setRoutingOpen(bool open) => setState(() => _routingOpen = open);
+  /// Opening Routing asks for its section, so a window that widens into the
+  /// tablet's layout shows it; leaving it asks for the first again. The phone
+  /// has no section of its own to come back to, so a window that narrows lands
+  /// on the settings home whatever the tablet had open.
+  void _setRoutingOpen(bool open) {
+    ref
+        .read(requestedSettingsSectionProvider.notifier)
+        .request(open ? SettingsSection.routing : SettingsSection.interface);
+    setState(() => _routingOpen = open);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -46,7 +46,7 @@ const _select = LogicalKeyboardKey.select;
 
 final _t = AppLocale.en.translations.settings;
 
-String _section(String name) => 'tv section TvSettingsSection.$name';
+String _section(String name) => 'tv section SettingsSection.$name';
 
 /// Walks the lead from the section the D-pad stands on, the first when it
 /// stands elsewhere, to [name].

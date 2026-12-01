@@ -37,16 +37,16 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => PreferencesScope(
     builder:
         (preferences) =>
-            !context.shellMode.isDesktopScope
-                ? PhoneSettings(
+            context.shellMode.isDesktopScope
+                ? DesktopSettings(
                   preferences: preferences,
-                  readLauncherIdentity: readLauncherIdentity,
-                  selectLauncherIdentity: selectLauncherIdentity,
                   onCollectDiagnostics: onCollectDiagnostics,
                   onReceiveFromTv: onReceiveFromTv,
                 )
-                : DesktopSettings(
+                : PhoneSettings(
                   preferences: preferences,
+                  readLauncherIdentity: readLauncherIdentity,
+                  selectLauncherIdentity: selectLauncherIdentity,
                   onCollectDiagnostics: onCollectDiagnostics,
                   onReceiveFromTv: onReceiveFromTv,
                 ),
