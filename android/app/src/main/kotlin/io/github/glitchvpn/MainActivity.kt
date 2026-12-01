@@ -23,6 +23,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
 /**
@@ -244,8 +248,9 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Raises the system's document picker and answers with the picked file's bytes, or `tooLarge` when
-     * the file is over `maximumBytes`, or null when nothing was picked. The picker plugin reads a whole
+     * Raises the system's document picker and answers `{bytes}` with the picked file's content, null when
+     * nothing was picked, or the error `TOO_LARGE` for a file over `maximumBytes` and `READ_FAILED` for one
+     * that could not be read. The picker plugin reads a whole
      * file into memory before Dart sees it, which a large file can turn into an out-of-memory end.
      */
     private fun openDocument(call: MethodCall, result: MethodChannel.Result) {
@@ -267,28 +272,58 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun readDocument(uri: Uri, limit: Long): Map<String, Any> {
+    /**
+     * The picked document's bytes, read up to [limit]. Throws [DocumentTooLarge] for one over it, and
+     * [java.io.IOException] for one that cannot be read, that stops sending for [DOCUMENT_SILENCE_SECONDS],
+     * that takes longer than [DOCUMENT_READ_SECONDS] in all, or that does not come from another app's
+     * content provider.
+     */
+    private fun readDocument(uri: Uri, limit: Long): ByteArray {
+        val authority = uri.authority
+        // The resolver strips a multi-user `userId@` prefix before it looks the provider up, so the owner is
+        // resolved the same way.
+        val owner = authority?.let { packageManager.resolveContentProvider(it.substringAfter('@'), 0)?.packageName }
+        if (uri.scheme != "content" || owner == null || owner == packageName) {
+            throw java.io.IOException("Not another app's document: $uri")
+        }
         val reported = contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
             if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null
         }
-        if (reported != null && reported > limit) return mapOf("tooLarge" to true)
+        if (reported != null && reported > limit) throw DocumentTooLarge()
         // A provider may report no size or a wrong one, so the read stops one byte past the limit.
         val stream = contentResolver.openInputStream(uri) ?: throw java.io.IOException("No stream for $uri")
-        val bytes = stream.use {
-            val buffer = ByteArrayOutputStream()
+        val reader = Executors.newSingleThreadExecutor()
+        try {
+            val buffer = ByteArrayOutputStream(minOf(maxOf(reported ?: 0L, 0L), limit + 1).toInt())
             val chunk = ByteArray(8192)
             var total = 0L
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(DOCUMENT_READ_SECONDS)
             while (total <= limit) {
+                val remaining = deadline - System.nanoTime()
+                if (remaining <= 0) throw java.io.IOException("Provider too slow: $uri")
                 val wanted = minOf(chunk.size.toLong(), limit + 1 - total).toInt()
-                val read = it.read(chunk, 0, wanted)
+                val read = try {
+                    reader.submit(Callable { stream.read(chunk, 0, wanted) }).get(minOf(TimeUnit.SECONDS.toNanos(DOCUMENT_SILENCE_SECONDS), remaining), TimeUnit.NANOSECONDS)
+                } catch (error: TimeoutException) {
+                    throw java.io.IOException("Provider went silent: $uri")
+                }
                 if (read < 0) break
                 buffer.write(chunk, 0, read)
                 total += read
             }
-            if (total > limit) null else buffer.toByteArray()
+            if (total > limit) throw DocumentTooLarge()
+            return buffer.toByteArray()
+        } finally {
+            reader.shutdownNow()
+            try {
+                stream.close()
+            } catch (error: Exception) {
+                // A stalled provider may refuse to close.
+            }
         }
-        return if (bytes == null) mapOf("tooLarge" to true) else mapOf("bytes" to bytes)
     }
+
+    private class DocumentTooLarge : Exception()
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -302,13 +337,18 @@ class MainActivity : FlutterActivity() {
                 return
             }
             thread {
-                val answer = try {
+                val bytes = try {
                     readDocument(uri, limit)
+                } catch (error: DocumentTooLarge) {
+                    runOnUiThread { result.error(DOCUMENT_TOO_LARGE, null, null) }
+                    return@thread
                 } catch (error: Exception) {
+                    null
+                } catch (error: OutOfMemoryError) {
                     null
                 }
                 runOnUiThread {
-                    if (answer != null) result.success(answer) else result.error("READ_FAILED", null, null)
+                    if (bytes != null) result.success(mapOf("bytes" to bytes)) else result.error(DOCUMENT_READ_FAILED, null, null)
                 }
             }
             return
@@ -400,5 +440,12 @@ class MainActivity : FlutterActivity() {
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
         const val OPEN_DOCUMENT_REQUEST = 7411
+        // The same names are in `picked_text_file.dart`.
+        const val DOCUMENT_TOO_LARGE = "TOO_LARGE"
+        const val DOCUMENT_READ_FAILED = "READ_FAILED"
+        // A provider silent for this long has stalled, and the read gives up.
+        const val DOCUMENT_SILENCE_SECONDS = 15L
+        // A provider that keeps trickling bytes is cut off after this long in all.
+        const val DOCUMENT_READ_SECONDS = 60L
     }
 }

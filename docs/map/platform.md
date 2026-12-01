@@ -201,11 +201,15 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   which refuses a file over the caller's cap before it is read. Windows offers text extensions and checks the
   picked path's length first. Android does not use the plugin's picker, which reads a whole file into memory
   before Dart sees it: `openDocument` on the `documents` channel raises `ACTION_OPEN_DOCUMENT` for every file
-  (a MIME filter hides a WireGuard or AmneziaWG `.conf` the system gives no type), refuses a file whose
+  (a MIME filter hides a WireGuard or AmneziaWG `.conf` the system gives no type). It takes only a `content` URI
+  whose provider resolves, after any `userId@` prefix, to another app's package, refuses a file whose
   `OpenableColumns.SIZE` is over the cap, and reads at most the cap plus one byte where the provider reports no
-  size or a wrong one. It answers `bytes`, `tooLarge`, or null for a closed dialog; `NO_PICKER` and `BUSY` pick
-  nothing, and `READ_FAILED` is an unreadable file. A file over the cap or not UTF-8 is unreadable, and the
-  television and Routing's New group say so like a paste. No copy of the file is left in the cache.
+  size or a wrong one, giving up on a provider silent for 15 s, on one that takes over 60 s in all, and on an
+  out-of-memory. It answers `{bytes}`, null for a closed dialog, or the error `TOO_LARGE`, `READ_FAILED`,
+  `NO_PICKER` or `BUSY`; the first two are an unreadable file and the others pick nothing. A file over the cap or
+  not UTF-8 is unreadable, and the television and Routing's New group say so like a paste. On Windows the picked
+  path is opened once and read, across short reads, to the cap plus one byte. No copy of the file is left in the
+  cache.
 
 ### Ported from history
 

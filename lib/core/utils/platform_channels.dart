@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 
 /// `DOCUMENTS_CHANNEL`: saving a file through the system's picker, reading a
 /// picked file up to a limit, and whether any app opens a document.
+/// `openDocument` answers `{bytes}`, null for a closed dialog, or the error
+/// `TOO_LARGE`, `READ_FAILED`, `NO_PICKER` or `BUSY`.
 const documentsChannel = MethodChannel('io.github.glitchvpn/documents');
 
 /// `TELEVISION_CHANNEL`: whether the device is a television, and the keyboard

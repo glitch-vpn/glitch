@@ -50,8 +50,8 @@ void main() {
       },
     );
 
-    test('a file the platform reports over the limit is unreadable', () async {
-      answer = (_) => {'tooLarge': true};
+    test('a file the platform refuses as too large is unreadable', () async {
+      answer = (_) => throw PlatformException(code: 'TOO_LARGE');
 
       expect(await pick(), isA<PickedUnreadable>());
     });
@@ -138,6 +138,17 @@ void main() {
       );
     });
 
+    test('an empty file reads as empty text', () async {
+      final picked = await pick(const []);
+
+      expect(picked, isA<PickedText>().having((p) => p.text, 'text', ''));
+    });
+
+    test('a file of exactly the limit is read, one byte more is not', () async {
+      expect(await pick(List.filled(1024, 0x61)), isA<PickedText>());
+      expect(await pick(List.filled(1025, 0x61)), isA<PickedUnreadable>());
+    });
+
     test('a file that cannot be opened is unreadable', () async {
       expect(await pick(const [], create: false), isA<PickedUnreadable>());
     });
@@ -172,4 +183,48 @@ void main() {
       expect(picked, isA<NothingPicked>());
     });
   });
+
+  group('readAtMost', () {
+    test('collects a file handed over in short reads', () async {
+      final handle = _ChunkedHandle(List.filled(100, 0x61), chunk: 7);
+
+      final bytes = await readAtMost(handle, 40);
+
+      expect(bytes, hasLength(40));
+      expect(handle.reads, greaterThan(1));
+    });
+
+    test('stops at the end of a file shorter than asked', () async {
+      final bytes = await readAtMost(
+        _ChunkedHandle(List.filled(10, 0x61), chunk: 3),
+        40,
+      );
+
+      expect(bytes, hasLength(10));
+    });
+  });
+}
+
+class _ChunkedHandle implements RandomAccessFile {
+  _ChunkedHandle(this._content, {required this.chunk});
+
+  final List<int> _content;
+  final int chunk;
+  int _position = 0;
+  int reads = 0;
+
+  @override
+  Future<Uint8List> read(int count) async {
+    reads++;
+    final end = (_position + (count < chunk ? count : chunk)).clamp(
+      0,
+      _content.length,
+    );
+    final part = Uint8List.fromList(_content.sublist(_position, end));
+    _position = end;
+    return part;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
