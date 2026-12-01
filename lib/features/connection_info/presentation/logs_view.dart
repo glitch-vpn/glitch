@@ -339,18 +339,12 @@ class TabletLogsToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
-
-    return SizedBox(
-      height: InfoToolbar.controlHeight * metrics.scale,
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: const [
-          _LevelLabel(),
-          _LogLevelChoice(),
-          Expanded(child: _LogsSearch()),
-        ],
-      ),
+    return const TabletInfoToolbar(
+      children: [
+        _LevelLabel(),
+        _LogLevelChoice(),
+        Expanded(child: _LogsSearch()),
+      ],
     );
   }
 }

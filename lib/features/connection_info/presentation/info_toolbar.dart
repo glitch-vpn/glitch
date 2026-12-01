@@ -35,6 +35,24 @@ class InfoToolbar extends StatelessWidget {
   }
 }
 
+/// The touch toolbar line of an Info tab on the tablet: [children] in a row the
+/// height of one control. The padding is the caller's.
+class TabletInfoToolbar extends StatelessWidget {
+  const TabletInfoToolbar({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+
+    return SizedBox(
+      height: InfoToolbar.controlHeight * metrics.scale,
+      child: Row(spacing: metrics.spacingSm, children: children),
+    );
+  }
+}
+
 /// An advanced Info tab's body: the [toolbar] across the whole width with its
 /// border under it, then the [table] and, beside it, the record's [details]
 /// column (K25) while one is open. Opening the column narrows only the table.

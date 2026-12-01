@@ -381,17 +381,11 @@ class TabletInspectorToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
-
-    return SizedBox(
-      height: InfoToolbar.controlHeight * metrics.scale,
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: const [
-          InspectorOutcomeTabs(fill: false),
-          Expanded(child: InspectorSearch()),
-        ],
-      ),
+    return const TabletInfoToolbar(
+      children: [
+        InspectorOutcomeTabs(fill: false),
+        Expanded(child: InspectorSearch()),
+      ],
     );
   }
 }
