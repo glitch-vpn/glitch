@@ -130,8 +130,8 @@ div{box-sizing:border-box}
     ReactDOM.createRoot(root).render(tree);
     await document.fonts.ready;
     // Google Fonts serves Tektur's Cyrillic as a separate subset that loads on first use; without it
-    // the Cyrillic sample would be measured in the fallback font.
-    if (window.__measure) await document.fonts.load("400 16px 'Tektur'", 'Закрыть без добавления');
+    // the Cyrillic sample would be measured, and a frame in Russian drawn, in the fallback font.
+    await Promise.all(['400', '500'].map((weight) => document.fonts.load(`${weight} 16px 'Tektur'`, 'Закрыть без добавления')));
     setTimeout(() => {
       // A name GlitchIcons lacks is marked data-missing and falls back to Material Symbols; where that
       // font lacks the ligature too, the name renders as text, wider than the icon's box.
