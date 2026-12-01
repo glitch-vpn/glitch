@@ -121,7 +121,11 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
     _link = link;
     _peer = opened.peer;
     _phase = SendToTvPhase.choose;
-    unawaited(link.listenerEnded.then((_) => _listenerEnded(link)));
+    unawaited(
+      link.endedBeforeTransfer.then(
+        (failure) => _endedBeforeTransfer(link, failure),
+      ),
+    );
     notifyListeners();
   }
 
@@ -194,11 +198,11 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
     await link?.close();
   }
 
-  void _listenerEnded(SendingLink link) {
+  void _endedBeforeTransfer(SendingLink link, LinkFailure failure) {
     if (_left || !identical(_link, link)) return;
     _link = null;
     unawaited(link.close());
-    _endedWith(const ExpiredCodeFailure());
+    _endedWith(linkFormFailureOf(failure));
   }
 
   void _endedWith(LinkFormFailure failure) {

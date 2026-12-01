@@ -42,12 +42,12 @@ class FakeReceivingLink implements ReceivingLink {
   @override
   final String peerName;
   final _answer = Completer<Result<Uint8List, LinkFailure>>();
-  final _ended = Completer<void>();
+  final _ended = Completer<LinkFailure>();
   var received = 0;
   var closed = false;
 
   @override
-  Future<void> get listenerEnded => _ended.future;
+  Future<LinkFailure> get endedBeforeTransfer => _ended.future;
 
   /// Settles a transfer that was left unanswered.
   void deliver(Result<Uint8List, LinkFailure> answer) =>

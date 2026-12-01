@@ -118,12 +118,12 @@ final class LinkWire {
       },
       onError: (Object _) {
         _closed = true;
-        _completePeerEnded();
+        _completePeerEnded(const LinkClosed());
         _wake();
       },
       onDone: () {
         _closed = true;
-        _completePeerEnded();
+        _completePeerEnded(const LinkCodeExpired());
         _wake();
       },
       cancelOnError: true,
@@ -137,12 +137,14 @@ final class LinkWire {
   var _closed = false;
   var _held = false;
   var _idle = false;
-  final _peerEnded = Completer<void>();
+  final _peerEnded = Completer<LinkFailure>();
   Completer<void>? _waiting;
 
-  /// Completes when the peer ends the stream, or sends a byte, while the wire
-  /// is watched for it ([watchForPeerEnd]).
-  Future<void> get peerEnded => _peerEnded.future;
+  /// Completes when the peer ends the stream, breaks it or sends a byte while
+  /// the wire is watched for it ([watchForPeerEnd]). A clean end is
+  /// [LinkCodeExpired], since only a listener that closed its link ends one;
+  /// a socket error or a byte out of turn is [LinkClosed], a link lost.
+  Future<LinkFailure> get peerEnded => _peerEnded.future;
 
   /// Starts watching a stream nothing is expected on: the peer leaving, or
   /// any byte it sends out of turn, completes [peerEnded]. Until [stopWatchingForPeerEnd]
@@ -159,12 +161,12 @@ final class LinkWire {
   /// Stops watching: the next [read] takes the stream again.
   void stopWatchingForPeerEnd() => _idle = false;
 
-  void _completePeerEnded() {
-    if (_idle && !_peerEnded.isCompleted) _peerEnded.complete();
+  void _completePeerEnded(LinkFailure failure) {
+    if (_idle && !_peerEnded.isCompleted) _peerEnded.complete(failure);
   }
 
   void _endWatched() {
-    _completePeerEnded();
+    _completePeerEnded(const LinkClosed());
     destroy();
   }
 

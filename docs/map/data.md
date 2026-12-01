@@ -709,11 +709,13 @@ The link opens as soon as the code is read, names both ends, and only then moves
   ends the link with nothing delivered and no receipt sent. Once a peer is proven, the listener's lifetime
   stops counting and the transfer has `linkTransferDeadline` (two minutes) for the person to choose; a peer
   that leaves costs nothing and the lifetime resumes, but all the time proven peers hold it still is capped
-  at `linkMaximumPausedTime` (ten minutes). `listenerEnded` completes when the listener ends the link before a
-  transfer begins, so the screen shows «Code expired» while the person is still choosing, and a screen that
-  leaves closes its open connection. Which end yields which failure is in `link_failure.dart`: a refused
-  connection, or a link this end did not close that ends under a transfer, reads as `LinkCodeExpired`; no
-  route, no answer, or a drop before the listener answers as `LinkPeerNotReached`.
+  at `linkMaximumPausedTime` (ten minutes). `endedBeforeTransfer` completes with why the link ended before a
+  transfer begins, so the screen can say so while the person is still choosing, and a screen that
+  leaves closes its open connection. Which end yields which failure is in `link_failure.dart`: `LinkCodeExpired`
+  reaches a client only as a clean end of the stream while idle (and the TV's own refusal of the code, with no
+  tries left, reads the same on the form); a socket error, a deadline, an answer that does not verify or a
+  byte out of turn is `LinkClosed`, the link lost; a refused connection (a mistyped port is refused too), no
+  route, no answer, or a drop before the listener answers is `LinkPeerNotReached`.
 - **A client never connects to this device's own address.** Both openers refuse an address that is one of this
   device's interfaces (`listOwnAddresses`, `NetworkInterface.list`) as `LinkPeerNotReached`, with nothing
   connected, as they do any address `isLinkAddress` does not allow; the list is read for each link under

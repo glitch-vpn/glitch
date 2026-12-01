@@ -26,13 +26,14 @@ class FakeSendingLink implements SendingLink {
   final Result<void, LinkFailure> sendResult;
   final bool hangs;
   final received = <String>[];
-  final _ended = Completer<void>();
+  final _ended = Completer<LinkFailure>();
   var closed = false;
 
   @override
-  Future<void> get listenerEnded => _ended.future;
+  Future<LinkFailure> get endedBeforeTransfer => _ended.future;
 
-  void endFromTv() => _ended.complete();
+  void endLink([LinkFailure failure = const LinkCodeExpired()]) =>
+      _ended.complete(failure);
 
   @override
   Future<Result<void, LinkFailure>> send(Uint8List payload) {

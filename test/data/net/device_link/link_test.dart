@@ -139,6 +139,32 @@ Future<Result<Uint8List, LinkFailure>> _receive(
   return valueOf(opened).receive();
 }
 
+/// A socket whose stream fails on demand, as one a reset leaves.
+class _BrokenSocket extends Stream<Uint8List> implements Socket {
+  final _chunks = StreamController<Uint8List>();
+
+  void breakStream() => _chunks.addError(const SocketException('reset'));
+
+  @override
+  StreamSubscription<Uint8List> listen(
+    void Function(Uint8List event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => _chunks.stream.listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+
+  @override
+  void destroy() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Matcher _wrongCode(int triesLeft) => isA<LinkWrongCode>().having(
   (failure) => failure.triesLeft,
   'triesLeft',
@@ -305,7 +331,7 @@ void main() {
       await _send(listener, _bytes('a'));
       await listener.outcome;
       final again = await _send(listener, _bytes('b'));
-      expect(failureOf(again), isA<LinkCodeExpired>());
+      expect(failureOf(again), isA<LinkPeerNotReached>());
     });
 
     test('a connection carries one transfer', () async {
@@ -433,12 +459,29 @@ void main() {
       expect(failureOf(await listener.outcome), isA<LinkClosed>());
     });
 
-    test('a listener that ends after both are named is a code that has '
-        'expired', () async {
+    test('a listener that ends after both are named is a link lost', () async {
       final listener = await _receiver();
       final opened = valueOf(await _openToSend(listener));
       await listener.close();
-      expect(failureOf(await opened.send(_bytes('x'))), isA<LinkCodeExpired>());
+      expect(failureOf(await opened.send(_bytes('x'))), isA<LinkClosed>());
+    });
+
+    test('a transfer that outlasts its deadline is a link lost', () async {
+      final listener = await _sender(() => Completer<Uint8List>().future);
+      final opened = valueOf(
+        await openLinkToReceive(
+          address: listener.address,
+          port: listener.port,
+          code: listener.code,
+          ownName: _phoneName,
+          transferDeadline: const Duration(milliseconds: 300),
+          random: Random(2),
+          addressRule: anyLinkAddress,
+          ownAddresses: noOwnAddresses,
+        ),
+      );
+      expect(failureOf(await opened.receive()), isA<LinkClosed>());
+      await listener.close();
     });
 
     test(
@@ -452,12 +495,60 @@ void main() {
       },
     );
 
-    test('a listener that ends is told to the connection at once', () async {
+    test('a listener that ends is told to the connection at once, as a '
+        'code that has expired', () async {
       final listener = await _receiver();
       final opened = valueOf(await _openToSend(listener));
-      final ended = opened.listenerEnded.then((_) => true);
+      final ended = opened.endedBeforeTransfer;
       await listener.close();
-      expect(await ended.timeout(const Duration(seconds: 2)), isTrue);
+      expect(
+        await ended.timeout(const Duration(seconds: 2)),
+        isA<LinkCodeExpired>(),
+      );
+    });
+
+    group('an idle wire', () {
+      Future<({LinkWire wire, Socket peer})> idlePair() async {
+        final server = await ServerSocket.bind(_loopback, 0);
+        final accepted = server.first;
+        final wire = LinkWire(await Socket.connect(_loopback, server.port));
+        final peer = await accepted;
+        await server.close();
+        wire.watchForPeerEnd();
+        return (wire: wire, peer: peer);
+      }
+
+      test('a clean end of the stream is a code that has expired', () async {
+        final pair = await idlePair();
+        await pair.peer.close();
+        expect(
+          await pair.wire.peerEnded.timeout(const Duration(seconds: 2)),
+          isA<LinkCodeExpired>(),
+        );
+        pair.wire.destroy();
+      });
+
+      test('a byte out of turn is a link lost', () async {
+        final pair = await idlePair();
+        pair.peer.add([1]);
+        await pair.peer.flush();
+        expect(
+          await pair.wire.peerEnded.timeout(const Duration(seconds: 2)),
+          isA<LinkClosed>(),
+        );
+        pair.peer.destroy();
+      });
+
+      test('a socket error is a link lost', () async {
+        final socket = _BrokenSocket();
+        final wire = LinkWire(socket)..watchForPeerEnd();
+        socket.breakStream();
+        expect(
+          await wire.peerEnded.timeout(const Duration(seconds: 2)),
+          isA<LinkClosed>(),
+        );
+        wire.destroy();
+      });
     });
 
     test(
@@ -466,7 +557,7 @@ void main() {
         final listener = await _receiver();
         final opened = valueOf(await _openToSend(listener));
         var ended = false;
-        unawaited(opened.listenerEnded.then((_) => ended = true));
+        unawaited(opened.endedBeforeTransfer.then((_) => ended = true));
         await opened.send(_bytes('done'));
         await listener.outcome;
         await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -494,7 +585,7 @@ void main() {
       expect(failureOf(last!), _wrongCode(0));
       expect(failureOf(await listener.outcome), isA<LinkAttemptsExhausted>());
       final after = await _send(listener, _bytes('x'));
-      expect(failureOf(after), isA<LinkCodeExpired>());
+      expect(failureOf(after), isA<LinkPeerNotReached>());
     });
 
     test('the third refusal settles the listener before it is told', () async {
@@ -574,7 +665,7 @@ void main() {
       );
       expect(failureOf(await listener.outcome), isA<LinkCodeExpired>());
       final after = await _send(listener, _bytes('x'));
-      expect(failureOf(after), isA<LinkCodeExpired>());
+      expect(failureOf(after), isA<LinkPeerNotReached>());
     });
 
     test('a proven peer stops the lifetime from counting', () async {
@@ -844,7 +935,7 @@ void main() {
         () async => Uint8List(maximumPayloadBytes + 1),
       );
       final result = await _receive(listener);
-      expect(failureOf(result), isA<LinkCodeExpired>());
+      expect(failureOf(result), isA<LinkClosed>());
       expect(failureOf(await listener.outcome), isA<LinkPayloadTooLarge>());
     });
   });
@@ -886,7 +977,7 @@ void main() {
   });
 
   group('who is reached, and what is told', () {
-    test('a refused connection is a code that has expired', () async {
+    test('a refused connection is a peer not reached', () async {
       final server = await ServerSocket.bind(_loopback, 0);
       final port = server.port;
       await server.close();
@@ -898,7 +989,7 @@ void main() {
         addressRule: anyLinkAddress,
         ownAddresses: noOwnAddresses,
       );
-      expect(failureOf(result), isA<LinkCodeExpired>());
+      expect(failureOf(result), isA<LinkPeerNotReached>());
     });
 
     test('no answer from the connector is a peer not reached', () async {
@@ -931,7 +1022,7 @@ void main() {
       }
     });
 
-    test('a refusal by any platform is a code that has expired', () async {
+    test('any connect error is a peer not reached', () async {
       for (final errno in [1225, 10061, 111, 61]) {
         Future<Socket> refused(
           dynamic host,
@@ -951,7 +1042,7 @@ void main() {
           ownName: _phoneName,
           connect: refused,
         );
-        expect(failureOf(result), isA<LinkCodeExpired>(), reason: '$errno');
+        expect(failureOf(result), isA<LinkPeerNotReached>(), reason: '$errno');
       }
     });
 

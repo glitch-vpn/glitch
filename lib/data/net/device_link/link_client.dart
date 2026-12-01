@@ -38,11 +38,13 @@ abstract class LinkConnection {
   /// The listener's name for itself, cleaned. May be empty.
   final String peerName;
 
-  /// Completes when the listener ends the link before a transfer has begun,
-  /// so the screen can say the code expired while the person is still
-  /// choosing. It never completes for a link this end closed or a transfer
-  /// that has begun, whose result says how it ended.
-  Future<void> get listenerEnded => _wire.peerEnded;
+  /// Completes when the link ends before a transfer has begun, so the screen
+  /// can say so while the person is still choosing: with [LinkCodeExpired]
+  /// when the listener closed it cleanly, and with [LinkClosed] when the
+  /// stream broke or carried something out of turn. It never completes for a
+  /// link this end closed or a transfer that has begun, whose result says how
+  /// it ended.
+  Future<LinkFailure> get endedBeforeTransfer => _wire.peerEnded;
 
   final LinkWire _wire;
   final LinkSession _session;
@@ -67,23 +69,17 @@ abstract class LinkConnection {
     return true;
   }
 
-  // A link this end did not close and that ended under a transfer, by a cut
-  // wire, a passed deadline or an answer that did not verify, was ended by the
-  // listener: only a peer that proved the code can do that.
-  LinkFailure get _failureOfEndedLink =>
-      _closed ? const LinkClosed() : const LinkCodeExpired();
-
   Future<Result<T, LinkFailure>> _run<T extends Object?>(
     Future<T> Function() step,
   ) async {
     try {
       return Ok(await step().within(_deadline));
-    } on LinkClosed {
-      return Err(_failureOfEndedLink);
     } on LinkFailure catch (failure) {
       return Err(failure);
     } on Object {
-      return Err(_failureOfEndedLink);
+      // A cut wire, a passed deadline or an answer that did not verify: the
+      // link is lost, whoever ended it.
+      return const Err(LinkClosed());
     } finally {
       await close();
     }
@@ -96,8 +92,9 @@ abstract interface class ClosableLink {
   /// The listener's name for itself, cleaned. May be empty.
   String get peerName;
 
-  /// Completes when the listener ends the link before the transfer begins.
-  Future<void> get listenerEnded;
+  /// Completes with why the link ended, when it ends before the transfer
+  /// begins.
+  Future<LinkFailure> get endedBeforeTransfer;
 
   Future<void> close();
 }
@@ -314,11 +311,6 @@ _open<Connection extends LinkConnection>({
   final Socket socket;
   try {
     socket = await connect(address, port, timeout: connectionDeadline);
-  } on SocketException catch (error) {
-    prepared.wipe();
-    return Err(
-      _refused(error) ? const LinkCodeExpired() : const LinkPeerNotReached(),
-    );
   } on Object {
     prepared.wipe();
     return const Err(LinkPeerNotReached());
@@ -367,12 +359,6 @@ Future<bool> _isOwnAddress(
     return true;
   }
 }
-
-// What the operating systems call a connection refused: Windows (twice),
-// Linux and Android, macOS. A refusal means the host is up and nothing
-// listens, so the listener has ended.
-bool _refused(SocketException error) =>
-    const {1225, 10061, 111, 61}.contains(error.osError?.errorCode);
 
 /// This end's share of the key exchange, worked out from the code alone. It
 /// holds the scalar until [wipe].

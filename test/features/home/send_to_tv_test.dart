@@ -467,13 +467,23 @@ void main() {
       'a TV that closes meanwhile returns to the form, code expired',
       (tester) async {
         final tv = await reachChoice(tester);
-        tv.endFromTv();
+        tv.endLink();
         await tester.pumpAndSettle();
 
         expect(find.text(_labels.codeExpiredHint), findsOneWidget);
         expect(find.text(_labels.connect), findsOneWidget);
       },
     );
+
+    testWidgets('a link that breaks meanwhile is a connection lost, not an '
+        'expired code', (tester) async {
+      final tv = await reachChoice(tester);
+      tv.endLink(const LinkClosed());
+      await tester.pumpAndSettle();
+
+      expect(find.text(_labels.connectionLost), findsOneWidget);
+      expect(find.text(_labels.codeExpiredHint), findsNothing);
+    });
 
     testWidgets('a store that cannot give the address up is reported', (
       tester,

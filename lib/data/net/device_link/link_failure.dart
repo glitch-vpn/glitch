@@ -11,12 +11,14 @@
 /// Which end yields which:
 /// - opening a listener yields [LinkCannotListen];
 /// - the client yields [LinkPeerNotReached] when nothing answers, the address
-///   is not a LAN address, or the listener drops the connection before it
-///   answers; [LinkCodeExpired] when the connection is refused or a link
-///   this end did not close ends under a transfer; [LinkWrongCode] when
-///   the code is refused; [LinkClosed] when this end closed the link; and
+///   is not a LAN address, the connection is refused (a mistyped port is
+///   refused too, so a refusal cannot say the code expired), or the listener
+///   drops the connection before it answers; [LinkWrongCode] when the code
+///   is refused; [LinkClosed] when the link is lost or this end closed it: a
+///   socket error, a deadline, an answer that did not verify; and
 ///   [LinkPayloadTooLarge] for a payload it will not send or the peer
-///   announces;
+///   announces. [LinkCodeExpired] reaches a client only as a clean end of the
+///   stream before a transfer begins (`LinkConnection.endedBeforeTransfer`);
 /// - the listener's outcome is [LinkCodeExpired] when its time runs out,
 ///   [LinkAttemptsExhausted] when it refuses its limit, [LinkPayloadTooLarge]
 ///   for a payload over the ceiling either way, and [LinkClosed] when it is
@@ -33,10 +35,9 @@ final class LinkWrongCode extends LinkFailure {
   final int triesLeft;
 }
 
-/// There is no listener to talk to any more: the code's time ran out, or its
-/// device closed it. Only a device that proved the code can end a link after
-/// both ends are named, so a client reports this only for a refused connection
-/// or a link that ended under its transfer. On the listener's end, the time ran
+/// The listener's code is spent: its time ran out, or its device closed the
+/// link. A client reports this only for a link whose stream the listener
+/// ended cleanly before a transfer began. On the listener's end, the time ran
 /// out before a transfer completed.
 final class LinkCodeExpired extends LinkFailure {
   const LinkCodeExpired();

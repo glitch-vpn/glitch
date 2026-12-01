@@ -1344,7 +1344,7 @@ When a long-lived thing is opened and shown to the user before the work starts, 
 is refused before the transfer starts, such as an own payload over the ceiling, returns its failure and leaves
 the connection open for another choice. A `close()` before the transfer ends the link with nothing delivered,
 and calling it twice is safe; a screen that leaves with a connection open closes it. The object says when the
-other end ended the link before a transfer began (`listenerEnded`), so a screen need not wait for the transfer
+other end ended the link before a transfer began (`endedBeforeTransfer`), so a screen need not wait for the transfer
 to learn it.
 
 ```dart

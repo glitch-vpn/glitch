@@ -537,7 +537,7 @@ void main() {
         await typeAddressAndCode(tester);
         await connect(tester);
 
-        link.deliver(const Err(LinkCodeExpired()));
+        link.deliver(const Err(LinkClosed()));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
 
@@ -606,10 +606,6 @@ void main() {
     testWidgets('a link that ends under the transfer is a cut link', (
       tester,
     ) async {
-      expect(
-        await endedBy(const Err(LinkCodeExpired())),
-        isA<LinkCutFailure>(),
-      );
       expect(await endedBy(const Err(LinkClosed())), isA<LinkCutFailure>());
     });
   });

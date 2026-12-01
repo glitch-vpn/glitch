@@ -10,7 +10,6 @@ import '../../core/result.dart';
 import '../../core/ui/link_form.dart';
 import '../../data/net/device_link/link_client.dart';
 import '../../data/net/device_link/link_direction.dart';
-import '../../data/net/device_link/link_failure.dart';
 import '../../data/vpn/received_document.dart';
 import '../../features/home/application/device_link_steps.dart';
 import '../../features/home/application/qr_scan_flow.dart'
@@ -97,12 +96,7 @@ class ReceiveFromTvFlow extends ChangeNotifier with DeviceLinkInput {
         _phase = ReceiveFromTvPhase.arrived;
         notifyListeners();
       case Err(:final failure):
-        // The link was open when it ended, so a listener that is gone is a link
-        // cut under the transfer, not a code that ran out before it.
-        _returnToForm(switch (failure) {
-          LinkCodeExpired() => const LinkCutFailure(),
-          _ => linkFormFailureOf(failure),
-        });
+        _returnToForm(linkFormFailureOf(failure));
     }
   }
 
