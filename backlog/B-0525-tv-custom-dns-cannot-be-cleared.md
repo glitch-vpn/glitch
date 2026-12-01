@@ -24,3 +24,15 @@ On the stick: TV39, Custom, type an address, Save; choose Automatic; Custom stil
 ## Notes
 
 The walk left the made-up `192.0.2.53` on the stick's default group.
+
+## Done
+
+31de51c2. The person, 2026-12-01: an emptied field saved removes the own address, as on the phone, and
+Back cancels. The TV's Custom entry now clears the stored address through the phone's editor call and
+leaves the DNS choice as it was; the Custom row shows the address as its second line while there is one.
+K34's rule says so (a014b523). A widget test covers type, save, empty, save; the TV settings tests and
+goldens passed (202). The walk's made-up `192.0.2.53` on the stick can now be cleared from the TV.
+
+## Cost
+
+One builder in two rounds (a brief of mine read «loses its second line» as always), about 130k tokens.
