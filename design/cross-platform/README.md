@@ -343,7 +343,7 @@ settings', so the view `#notify` runs those too.
 | `cards/K36-tablet-stage.jsx` | K36's stage: the frame's geometry and the grid it takes from the TV at `touch`, the status and gesture bars, the keyboard's place, the stage, the band |
 | `cards/K36-tablet-pages.jsx` | K36's pages: Home from the TV's parts with its head and the provider's menu, a page with its lead and scroll, Settings and Info, the Logs' toolbar, the portrait home |
 | `cards/K36-tablet.jsx` | K36, the card's specimens and the grid's diagram |
-| `screens/B-tablet-layout.jsx` | TB1–TB17: Home in landscape, Settings, Info and the drawer, portrait, the small landscape |
+| `screens/B-tablet-layout.jsx` | TB1–TB17, TB20–TB25: Home in landscape, Settings, Info with Logs and the Routing Inspector, the drawer, portrait, the small landscape, Home in Reduce motion |
 | `screens/N-tablet-settings.jsx` | TB18, TB19, flow N's tablet row: the proxy's panel and the licences in the drawer |
 
 K36's rules are in `K36-tablet.rules.md`. The tablet's Home is the TV's (K33) at `touch` density, and its frames use

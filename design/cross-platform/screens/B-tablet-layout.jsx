@@ -1,4 +1,4 @@
-// Area: tablet | TB1–TB17, TB20–TB23 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB25 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Glitch VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
@@ -145,6 +145,22 @@ XP.screens.TB14 = () => (
         <PhoneLogRow key={i} {...r} />
       ))}
     </PhoneRecordList>
+  </TabletInfo>
+);
+
+// TB24 Info › Routing Inspector while a recording runs: the recording, Clear and Share at the tabs' line's end, where
+// Logs' pause, Clear and Share stand; the outcome tabs and the search on one line under it, as Logs' level and search.
+XP.screens.TB24 = () => (
+  <TabletInfo tab="inspector" actions={<TabletInspectorActions recording="recording" time="4:12" />} toolbar={<TabletInspectorToolbar />}>
+    <PhoneInspectorList rows={SAMPLE_CONNECTIONS} />
+  </TabletInfo>
+);
+
+// TB25 the same tab at the smallest landscape, 960 × 600, in Russian, the longest line: the recording stopped, so the
+// line carries the count and «Начать запись», its widest pair.
+XP.screens.TB25 = () => (
+  <TabletInfo width={TABLET_COMPACT.width} tab="inspector" lang="ru" actions={<TabletInspectorActions recording="stopped" count={1284} lang="ru" />} toolbar={<TabletInspectorToolbar lang="ru" />}>
+    <PhoneInspectorList rows={RECORDING_LAST} />
   </TabletInfo>
 );
 

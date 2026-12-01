@@ -563,6 +563,7 @@
         "system/info-shared.jsx",
         "cards/K22-connection-info.jsx",
         "cards/K23-logs.jsx",
+        "cards/K24-inspector.jsx",
         "data/diagnostics-samples.js",
         "system/tv-stage.jsx",
         "data/tv-samples.js",
@@ -577,7 +578,9 @@
         "cards/K36-tablet-pages.jsx",
         "cards/K36-tablet.jsx",
         "screens/B-tablet-layout.jsx",
-        "screens/N-tablet-settings.jsx"
+        "screens/N-tablet-settings.jsx",
+        "data/inspector-samples.js",
+        "cards/K24-inspector-recording.jsx"
       ]
     },
     "cards": {

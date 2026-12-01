@@ -4,7 +4,7 @@
 
 // The recording's words, and the toolbar's around them, in the locales its width is checked in: English, which every
 // frame draws; Russian, the longest line; German, the longest button. Quoted from lib/i18n/{en,ru,de}.i18n.json
-// (inspector.*, stream.clear, settings.routing.filter.all), as the person approved them on 2026-11-25. The Inspector
+// (inspector.*, logs.title, stream.clear, settings.routing.filter.all), as the person approved them on 2026-11-25. The Inspector
 // lists routes, not connections. `left` is the time-left string around its time: the Russian and the German put the
 // word first («Осталось 4:12», «Noch 4:12»).
 const ruPlural = (n, one, few, many) => {
@@ -15,9 +15,9 @@ const ruPlural = (n, one, few, many) => {
   return units >= 2 && units <= 4 ? few : many;
 };
 const INSPECTOR_WORDS = {
-  en: { all: 'All', search: 'Search hosts', start: 'Start recording', stop: 'Stop', clear: 'Clear', left: ['', 'left'], count: (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'route' : 'routes'}` },
-  ru: { all: 'Все', search: 'Поиск по хостам', start: 'Начать запись', stop: 'Остановить', clear: 'Очистить', left: ['Осталось', ''], count: (n) => `${n.toLocaleString('ru-RU')} ${ruPlural(n, 'маршрут', 'маршрута', 'маршрутов')}` },
-  de: { all: 'Alle', search: 'Hosts suchen', start: 'Aufzeichnung starten', stop: 'Stopp', clear: 'Leeren', left: ['Noch', ''], count: (n) => `${n.toLocaleString('de-DE')} ${n === 1 ? 'Route' : 'Routen'}` },
+  en: { logs: 'Logs', inspector: 'Routing Inspector', all: 'All', search: 'Search hosts', start: 'Start recording', stop: 'Stop', clear: 'Clear', left: ['', 'left'], count: (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'route' : 'routes'}` },
+  ru: { logs: 'Логи', inspector: 'Инспектор маршрутов', all: 'Все', search: 'Поиск по хостам', start: 'Начать запись', stop: 'Остановить', clear: 'Очистить', left: ['Осталось', ''], count: (n) => `${n.toLocaleString('ru-RU')} ${ruPlural(n, 'маршрут', 'маршрута', 'маршрутов')}` },
+  de: { logs: 'Logs', inspector: 'Routing-Inspektor', all: 'Alle', search: 'Hosts suchen', start: 'Aufzeichnung starten', stop: 'Stopp', clear: 'Leeren', left: ['Noch', ''], count: (n) => `${n.toLocaleString('de-DE')} ${n === 1 ? 'Route' : 'Routen'}` },
 };
 
 // The advanced Info page's body (1180 − the rail's 56); system/info-shared.jsx keeps the same number as

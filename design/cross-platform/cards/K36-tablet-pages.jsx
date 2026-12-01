@@ -98,13 +98,16 @@ function TabletSettings({ width, section = 'interface', overlay, more = false, c
 // Info: the K22 card in the lead, beside the hero's place on Home; in the main the K13 tabs Logs and Routing
 // Inspector with the stream's actions at the line's end (the phone's header actions, PhoneStreamActions), the
 // toolbar on one line, the phone's two-line rows (K23, K24) under it. A record opens its details in the drawer.
-function TabletInfo({ width, tab = 'logs', toolbar, overlay, children }) {
+// `actions` the line's end: Logs' pause, Clear and Share, or the Inspector's recording, Clear and Share
+// (TabletInspectorActions). `lang` the tabs' words (INSPECTOR_WORDS).
+function TabletInfo({ width, tab = 'logs', toolbar, actions = <PhoneStreamActions />, lang = 'en', overlay, children }) {
+  const words = INSPECTOR_WORDS[lang];
   return (
     <TabletPage width={width} active="info" overlay={overlay} lead={<ConnectionSummaryCard state="connected" />}>
       <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: PHONE_ACTION_GAP, flexShrink: 0 }}>
-        <Segmented tabs options={INFO_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))} selected={tab} />
+        <Segmented tabs options={INFO_TABS.map((t) => ({ id: t.id, label: words[t.id], icon: t.icon }))} selected={tab} />
         <span style={{ flex: 1 }} />
-        <PhoneStreamActions />
+        {actions}
       </div>
       {toolbar}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
@@ -122,6 +125,34 @@ function TabletLogsToolbar({ level = 'info' }) {
       <span style={{ ...T.label, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Log level</span>
       <LogLevelSegmented selected={level} />
       <Field type="search" size="compact" placeholder="Search logs" style={{ flex: '1 1 0', minWidth: 200 }} />
+    </div>
+  );
+}
+
+// The Inspector's end of the tabs' line, in the places Logs' actions hold: the recording where pause stands — its
+// status, 12, the F1 secondary compact (32, the line's control height), as the phone's recording line pairs them —
+// then Clear and Share, icon-btns 32, 16 apart. The toolbar under it keeps the Logs' shape: the outcome tabs where
+// the level stands, then the search. Before the first recording Clear and Share are disabled (K24).
+function TabletInspectorActions({ recording = 'stopped', time, count, lang = 'en' }) {
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+        {recording !== 'idle' && <RecordingStatus state={recording} time={time} count={count} lang={lang} />}
+        <RecordingButton state={recording} size="compact" lang={lang} />
+      </div>
+      <PhoneInspectorActions disabled={recording === 'idle'} />
+    </>
+  );
+}
+
+// The Inspector's toolbar on one line: the outcome tabs (4 × 72) in the level's place, then the search across the
+// rest — every control 32.
+function TabletInspectorToolbar({ filter = 'all', recording = 'stopped', lang = 'en' }) {
+  const idle = recording === 'idle';
+  return (
+    <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+      <OutcomeFilter selected={filter} disabled={idle} lang={lang} />
+      <ToolbarSearch placeholder={INSPECTOR_WORDS[lang].search} disabled={idle} />
     </div>
   );
 }
@@ -178,5 +209,7 @@ Object.assign(window, {
   TabletSettings,
   TabletInfo,
   TabletLogsToolbar,
+  TabletInspectorActions,
+  TabletInspectorToolbar,
   TabletPortraitHome,
 });
