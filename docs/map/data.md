@@ -621,7 +621,12 @@ refresh added afterwards is not in the tunnel.
   Keystore, DPAPI), which is what makes a stolen `glitch.db` inert; logging it undoes that.
 - So the statement never leaves its closure — `setup:` turns the exception into
   `DatabaseKeyRejected` — and no raw store error is logged or shown: only a type name and sqlite's
-  result code (`_describe` in `lib/data/repositories/store_failure.dart`). `debugPrint` survives a
+  result code (`_describe` in `lib/data/repositories/store_failure.dart`), and, after the code, a
+  `SqliteException`'s own `message` when it is exactly `no such column: <identifier>`,
+  `no such table: <identifier>` or, from an insert, `table <identifier> has no column named <identifier>`
+  (`[A-Za-z_][A-Za-z0-9_.]*`), so a write refused on a device whose schema lags the code can be diagnosed
+  without a probe build. Never `toString()`, the statement or its
+  arguments; any other message (a `near "…"` fragment, quotes or spaces in the name) logs the code alone. `debugPrint` survives a
   release build and lands in logcat. `test/data/repositories/store_failure_test.dart` holds both.
 - **The key read waits `databaseKeyReadTimeout` (60 s), because a failed open is never retried.** drift's
   `LazyDatabase` keeps the first open's failed future for the life of the process, so a read abandoned at 10 s

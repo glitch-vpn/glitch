@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../support/console.dart';
 
@@ -97,6 +98,65 @@ void main() {
         printed.join('\n'),
         contains('DatabaseStepFailed(upgrade-to-9, 1)'),
       );
+    });
+  });
+
+  group('a sqlite error that names a missing column or table', () {
+    void expectLogged(String message) {
+      reportWriteFailure(
+        SqliteException(extendedResultCode: 1, message: message),
+        StackTrace.empty,
+      );
+      expect(printed.join('\n'), contains('SqliteException(1: $message)'));
+    }
+
+    SqliteException withStatement(String message) => SqliteException(
+      extendedResultCode: 1,
+      message: message,
+      causingStatement: "PRAGMA key = '$_keyFragment'",
+      parametersToStatement: [_keyFragment],
+    );
+
+    void expectNotLogged(String message) {
+      printed.clear();
+      reportWriteFailure(withStatement(message), StackTrace.empty);
+      expect(printed.join('\n'), contains('SqliteException(1)'));
+      expect(printed.join('\n'), isNot(contains(_keyFragment)));
+    }
+
+    test('logs the column after the code', () {
+      expectLogged('no such column: reduce_motion');
+    });
+
+    test('logs the table, qualified or not', () {
+      expectLogged('no such table: servers');
+      expectLogged('no such table: main.servers');
+    });
+
+    test('logs the column an insert names', () {
+      expectLogged('table app_settings has no column named reduce_motion');
+    });
+
+    test('never logs the statement or its arguments beside the name', () {
+      reportWriteFailure(withStatement('no such column: a'), StackTrace.empty);
+
+      final console = printed.join('\n');
+      expect(console, contains('SqliteException(1: no such'));
+      expect(console, isNot(contains(_keyFragment)));
+      expect(console, isNot(contains('PRAGMA')));
+    });
+
+    test('leaves out a message that carries anything else', () {
+      expectNotLogged("no such column: '$_keyFragment'");
+      expectNotLogged('no such column: "reduce motion"');
+      expectNotLogged('no such column: reduce motion');
+      expectNotLogged('no such column: 1abc');
+      expectNotLogged('x no such column: a');
+      expectNotLogged("table app_settings has no column named '$_keyFragment'");
+      expectNotLogged('near "$_keyFragment": syntax error');
+      expectNotLogged('no such table: servers near "x"');
+      expectNotLogged('no such table: servers\nPRAGMA key = x');
+      expectNotLogged("PRAGMA key = '$_keyFragment'");
     });
   });
 
