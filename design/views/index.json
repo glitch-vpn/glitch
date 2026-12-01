@@ -2617,6 +2617,20 @@
         "light": "test/golden/goldens/tv_settings_tv107_neutral.png"
       }
     },
+    "TV109": {
+      "status": "built test/golden/goldens/toast_wrapped_tv109_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/toast_wrapped_tv109_dark.png",
+        "light": "test/golden/goldens/toast_wrapped_tv109_neutral.png"
+      }
+    },
+    "TV112": {
+      "status": "built test/golden/goldens/toast_wrapped_ru_television_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/toast_wrapped_ru_television_dark.png",
+        "light": "test/golden/goldens/toast_wrapped_ru_television_neutral.png"
+      }
+    },
     "TV12": {
       "status": "built test/golden/goldens/tv_home_tv12_dark.png",
       "images": {
@@ -3203,6 +3217,13 @@
       "images": {
         "dark": "test/golden/goldens/notification_centre_at_limit_simple_dark.png",
         "light": "test/golden/goldens/notification_centre_at_limit_simple_light.png"
+      }
+    },
+    "US6": {
+      "status": "built test/golden/goldens/toast_wrapped_ru_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/toast_wrapped_ru_simple_dark.png",
+        "light": "test/golden/goldens/toast_wrapped_ru_simple_light.png"
       }
     }
   }

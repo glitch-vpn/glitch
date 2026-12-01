@@ -21,6 +21,7 @@ import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart'
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_screen.dart';
 import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_sections.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart' show AppLocale;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -90,6 +91,7 @@ Future<void> pumpTvSettings(
   Future<Result<void, ConnectFailure>> Function()? reconnect,
   bool diagnosticsOpen = false,
   bool? reduceMotionChoice,
+  AppLocale locale = AppLocale.en,
   List<Override> extraOverrides = const [],
 }) async {
   final licences = await licenceCatalogueOverrides(tester, windows: false);
@@ -117,6 +119,7 @@ Future<void> pumpTvSettings(
     ),
     mode: ShellMode.television,
     variant: variant,
+    locale: locale,
     // The look follows the stored choice the preferences carry.
     reduceMotion: null,
     overrides: [

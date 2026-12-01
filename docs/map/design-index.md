@@ -348,12 +348,12 @@ and run `apply.py`, never the card's file.
 - **UM4** `design/cross-platform/screens/U-phone-notifications.jsx:9` — U Уведомления · Mobile · Пусто; built test/golden/goldens/notification_centre_empty_mobile_dark.png
 - **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Уведомления · Mobile · Настройки, переключатели провайдеров; built test/golden/goldens/announcement_switches_mobile_dark.png
 - **US5** `design/cross-platform/screens/U-desktop-notifications.jsx:43` — U Уведомления · Desktop · тосты по языкам · Тосты на английском; approved 2026-12-01 B-0608
-- **US6** `design/cross-platform/screens/U-desktop-notifications.jsx:44` — U Уведомления · Desktop · тосты по языкам · Тосты на русском; approved 2026-12-01 B-0608
+- **US6** `design/cross-platform/screens/U-desktop-notifications.jsx:44` — U Уведомления · Desktop · тосты по языкам · Тосты на русском; built test/golden/goldens/toast_wrapped_ru_simple_dark.png
 - **US7** `design/cross-platform/screens/U-desktop-notifications.jsx:45` — U Уведомления · Desktop · тосты по языкам · Тосты на немецком; approved 2026-12-01 B-0608
-- **TV109** `design/cross-platform/screens/U-tv-notifications.jsx:7` — U Уведомления · Android TV · Тост на русском: запись маршрутизации не удалась, без действия; approved 2026-12-01 B-0608
+- **TV109** `design/cross-platform/screens/U-tv-notifications.jsx:7` — U Уведомления · Android TV · Тост на русском: запись маршрутизации не удалась, без действия; built test/golden/goldens/toast_wrapped_tv109_dark.png
 - **TV110** `design/cross-platform/screens/U-tv-notifications.jsx:21` — U Уведомления · Android TV · Тост K16 на немецком, «Neu verbinden» в фокусе; approved 2026-12-01 B-0608
 - **TV111** `design/cross-platform/screens/U-tv-notifications.jsx:49` — U Уведомления · Android TV · Тосты на английском; approved 2026-12-01 B-0608
-- **TV112** `design/cross-platform/screens/U-tv-notifications.jsx:50` — U Уведомления · Android TV · Тосты на русском; approved 2026-12-01 B-0608
+- **TV112** `design/cross-platform/screens/U-tv-notifications.jsx:50` — U Уведомления · Android TV · Тосты на русском; built test/golden/goldens/toast_wrapped_ru_television_dark.png
 - **TV113** `design/cross-platform/screens/U-tv-notifications.jsx:51` — U Уведомления · Android TV · Тосты на немецком; approved 2026-12-01 B-0608
 - **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи; built test/golden/goldens/info_logs_advanced_dark.png
 - **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта; built test/golden/goldens/info_log_open_advanced_dark.png

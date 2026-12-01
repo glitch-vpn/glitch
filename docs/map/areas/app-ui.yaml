@@ -496,6 +496,7 @@ areas:
       - test/golden/goldens/glitch_step_bars_*
       - test/golden/glitch_container_golden_test.dart
       - test/golden/goldens/container_*
+      - test/golden/toast_wrapped_golden_test.dart
       - test/golden/goldens/toast_*
     tests:
       - flutter test test/core/ui test/golden/protocol_line_golden_test.dart
