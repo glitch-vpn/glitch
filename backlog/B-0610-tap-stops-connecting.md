@@ -26,3 +26,10 @@ Tap Connect, then tap it again before it connects.
 Design first: K9's and K40's connecting states take hover, press and focus, and say what a screen reader
 hears. Then the code: `ConnectButton` and the phase it reads, and what stopping does to the core's attempt
 (`live_session.dart`, `docs/map/vpn.md`): a stop mid-handshake must leave no half-up tunnel.
+
+## Found, 2026-12-01
+
+The TV's Back does not cancel a connect today, though K32 says it does: `tv_home.dart` `_back()` only climbs
+the focus chain and asks to exit. The one path that stops an attempt is `HomeController.disconnect()`, which
+`pressConnect` now takes while connecting (B-0605's Play button). The mascot and the Orbit still drop the
+press while busy; this card opens them, and settles what Back does on the TV.
