@@ -10,7 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
-  - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
   - [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked
@@ -157,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV — 31de51c2
 - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — removed
 - [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour — cbe4799b
 - [B-0598](backlog/B-0598-connected-with-no-network.md) `vpn` The TV stick reads «Подключено» with no network under it — expected
