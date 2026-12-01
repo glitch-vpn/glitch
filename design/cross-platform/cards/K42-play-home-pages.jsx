@@ -17,12 +17,13 @@ function PhoneFacts({ width }) {
 }
 
 // The list under the shelf: the open tile's head, its Auto, the countries strip and the servers by country. `rows`
-// overrides a row's props by name (a long press's state and menu).
-function PlayList({ width, selected, connected, rows = {}, busy = null }) {
+// overrides a row's props by name (a long press's state and menu). `pick` makes the head's name the providers' choice
+// (option C of q44): the name with its arrow, `pick` 'open' while the sheet is up.
+function PlayList({ width, selected, connected, rows = {}, busy = null, pick = null }) {
   const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, ...rows[r.name] })) }));
   return (
     <>
-      <TvPaneHead name="Glitch VPN" options busy={busy} facts={<PhoneFacts width={width} />} />
+      <TvPaneHead name={pick ? <ProviderPickName open={pick === 'open'} /> : 'Glitch VPN'} options busy={busy} facts={<PhoneFacts width={width} />} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <TvAutoRow selected={selected === 'Auto'} />
         <CountryStrip />
@@ -42,9 +43,18 @@ const OPEN_TILE = TV_TILES.findIndex((t) => t.id === 'Glitch VPN');
 // list deep in a country: the shelf has folded into its strip (TvShelfStrip) and the countries strip holds under it, the
 // two pinned under the status with a fade below them; the head and Auto have gone up. `empty` is Home with no servers:
 // no status, K3 in the page's centre, Play disabled. `collecting` is the start before the core's first status.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false }) {
+// `providers` is how the page offers the providers (q44): 'shelf' the TV's shelf as drawn first; 'whole' a shelf of whole
+// tiles (option A); 'tabs' the names as tabs that wrap (option B); 'pick' none on the page, the head's name opening
+// them in a sheet (option C), `sheet` the sheet up.
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, providers = 'shelf', sheet = false }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
+  const shelf = {
+    shelf: <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} start={OPEN_TILE} />,
+    whole: <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} start={OPEN_TILE} whole />,
+    tabs: <TvShelfStrip open="Glitch VPN" selected="Glitch VPN" wrap />,
+    pick: null,
+  }[providers];
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
@@ -64,10 +74,10 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
               <TvServerList countries={TV_COUNTRIES.slice(1)} selected={selected} connected={connected} />
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '4px var(--spacing-md) 0' }}>
-              <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} start={OPEN_TILE} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: providers === 'whole' ? 'var(--spacing-lg)' : 16, padding: '4px var(--spacing-md) 0' }}>
+              {shelf}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <PlayList width={width} selected={selected} connected={connected} rows={rows} busy={busy} />
+                <PlayList width={width} selected={selected} connected={connected} rows={rows} busy={busy} pick={providers === 'pick' ? (sheet ? 'open' : 'closed') : null} />
               </div>
             </div>
           )}
@@ -75,6 +85,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
         {scrolled && <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 4 + 32 + 12 + 32 + 4, height: 16, background: 'linear-gradient(to top, transparent, var(--bg))', pointerEvents: 'none' }} />}
       </div>
       <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} />
+      {sheet && <ProviderChoiceSheet />}
     </div>
   );
 }
@@ -84,10 +95,59 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // TV Home's servers part at the remote's density in a mouse's hands (`pointer`): the shelf, the head with ⋮, Auto with
 // Update and Ping all beside it, the countries column at the left of the servers. `hover` lights a row under the pointer:
 // its ★ and ping come up, as under the D-pad.
+// `providers` is how the window offers the providers (q45): 'shelf' the TV's shelf as drawn first; 'tree' the providers
+// in the left column with the open one's countries under it (option A); 'menu' the head's name opening an F18 menu
+// (option B), `menu` it open; 'tabs' the names as tabs that wrap over the head (option C). `tileHover` is a provider
+// under the pointer.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
+  const servers = <TvServerList selected={selected} connected={connected} focus={lit} />;
+  const auto = { selected: selected === 'Auto' };
+  const actions = { update: 'Update', ping: true };
+  const head = (name) => <TvPaneHead name={name} options facts={<SubscriptionFacts />} />;
+  const list = (
+    <TvListArea auto={auto} actions={actions}>
+      {servers}
+    </TvListArea>
+  );
+  const body = {
+    shelf: (
+      <>
+        <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} />
+        {head('Glitch VPN')}
+        {list}
+      </>
+    ),
+    tree: (
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
+        <ProviderTree hover={tileHover} />
+        <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+          {head('Glitch VPN')}
+          <TvListArea columns={false} auto={auto} actions={actions}>
+            {servers}
+          </TvListArea>
+        </div>
+      </div>
+    ),
+    menu: (
+      <>
+        <div style={{ position: 'relative', zIndex: 4 }}>
+          {head(<ProviderPickName open={menu} />)}
+          {menu && <ProviderMenu hover={tileHover} />}
+        </div>
+        {list}
+      </>
+    ),
+    tabs: (
+      <>
+        <TvShelfStrip open="Glitch VPN" selected="Glitch VPN" wrap hover={tileHover} />
+        {head('Glitch VPN')}
+        {list}
+      </>
+    ),
+  }[providers];
   return (
     <div style={FILL}>
       <WinHeader />
@@ -96,13 +156,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: '16px var(--spacing-lg) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
           <PlayStatusHead layout="desktop" state={state} name={connected || selected} play={{ state }} />
           <TvDensity.Provider value={{ name: 'pointer', main: STANDARD_COLUMN, lead: 0, mascot: 0 }}>
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-              <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} />
-              <TvPaneHead name="Glitch VPN" options facts={<SubscriptionFacts />} />
-              <TvListArea auto={{ selected: selected === 'Auto' }} actions={{ update: 'Update', ping: true }}>
-                <TvServerList selected={selected} connected={connected} focus={lit} />
-              </TvListArea>
-            </div>
+            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>{body}</div>
           </TvDensity.Provider>
         </div>
       </div>

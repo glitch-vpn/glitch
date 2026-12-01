@@ -100,14 +100,26 @@ function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add =
 // there is more. `press` is the tile under the finger; it has no Add tile (`add`).
 // `menu` is a provider's options, opened by a long OK on the tile `menuAt`: the panel hangs under the tile, 4 from it,
 // left edge on the tile, over the head and the list; it stands outside the row's clip, which would cut it.
-function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, focusedRun = null }) {
+// `whole` is a shelf of whole tiles only, for a phone's column (K42, option A of q44): the tiles share the width to the
+// screen's edge, as many as fit at the density's tile or wider, less a peek of the next tile's plate (WHOLE_PEEK), which
+// is its padding alone, with no fade and never a letter; a swipe moves by whole tiles, the row
+// stands at `start`, and the thumb stays under the row at rest, since the peek alone says less than a cut tile did.
+const WHOLE_PEEK = 12;
+
+function wholeTileWidth(d) {
+  const visible = d.main + d.bleed - WHOLE_PEEK;
+  const count = Math.max(1, Math.floor(visible / (d.tile + TILE.gap)));
+  return (visible - count * TILE.gap) / count;
+}
+
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, focusedRun = null, whole = false }) {
   const d = useDensity(density);
-  const tileWidth = d.tile;
+  const tileWidth = whole ? wholeTileWidth(d) : d.tile;
   const total = shelfLength(tiles, tileWidth, add);
   const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
-  const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, tileWidth, d.main, add);
-  const more = { left: offset > 0, right: offset + d.main < total };
-  const thumb = d.touch ? swiping : total > d.main;
+  const offset = scroll ?? (whole ? Math.min(start * (tileWidth + TILE.gap), Math.max(0, total - d.main - d.bleed)) : shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, tileWidth, d.main, add));
+  const more = { left: offset > 0 && !whole, right: offset + d.main < total && !whole };
+  const thumb = whole || (d.touch ? swiping : total > d.main);
   const look = (id) => (menuAt === id ? 'menu' : focus === id ? 'focused' : open === id ? 'open' : press === id ? 'pressed' : 'rest');
   const menuIndex = tiles.findIndex((t) => t.id === menuAt);
   const fade = (side) => (
@@ -156,12 +168,19 @@ const STRIP = { height: 32, gap: 8, maxWidth: 140 };
 
 // `start` is where the shelf stood when it folded: the strip shows the open tile where the shelf had it, the tile
 // before it cut into a fade at the left, as the shelf's row is.
-function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, density }) {
+// `wrap` stands the strip in place of the shelf (K42, option B of q44 and option C of q45): the tabs wrap onto as many
+// lines as they need inside the column, 8 apart (16 between lines under a finger, so the 32 tabs' 48 areas meet and
+// do not overlap), so nothing scrolls sideways and no tab is cut; a tab is as
+// wide as its name, up to the column, and only a name longer than the column takes the ellipsis. `selected` is the
+// provider of the choice in force: the tile's check 16 after its name.
+const WRAP_LINE_GAP_TOUCH = 16;
+
+function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, wrap = false, selected = null, hover = null, density }) {
   const d = useDensity(density);
   const shown = start > 0 ? tiles.slice(start - 1) : tiles;
   return (
-    <div style={{ position: 'relative', flexShrink: 0, marginRight: -d.bleed, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', gap: STRIP.gap, marginLeft: start > 0 ? -STRIP.maxWidth / 2 : 0 }}>
+    <div style={{ position: 'relative', flexShrink: 0, marginRight: wrap ? 0 : -d.bleed, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', flexWrap: wrap ? 'wrap' : 'nowrap', gap: wrap && d.touch ? `${WRAP_LINE_GAP_TOUCH}px ${STRIP.gap}px` : STRIP.gap, marginLeft: start > 0 ? -STRIP.maxWidth / 2 : 0 }}>
         {shown.map((t) => {
           const here = open === t.id;
           return (
@@ -169,7 +188,7 @@ function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, densit
               key={t.id}
               style={{
                 height: STRIP.height,
-                maxWidth: STRIP.maxWidth,
+                maxWidth: wrap ? '100%' : STRIP.maxWidth,
                 boxSizing: 'border-box',
                 padding: '0 12px',
                 borderRadius: 8,
@@ -177,18 +196,19 @@ function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, densit
                 alignItems: 'center',
                 gap: 8,
                 flexShrink: 0,
-                background: here ? SELECTED_ROW : 'var(--surface)',
+                background: here ? SELECTED_ROW : hover === t.id ? 'var(--surface2)' : 'var(--surface)',
                 color: here ? 'var(--fg)' : 'var(--strong-muted)',
               }}
             >
               {t.icon && <Icon name={t.icon} size={16} />}
               <span style={{ ...ROW_TEXT, color: 'inherit' }}>{t.name}</span>
+              {selected === t.id && <Icon name="check" size={16} color="var(--accent-green-fg)" />}
             </span>
           );
         })}
       </div>
       {start > 0 && <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: SHELF_FADE, background: 'linear-gradient(to left, transparent, var(--bg))' }} />}
-      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
+      {!wrap && <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />}
     </div>
   );
 }
