@@ -226,9 +226,14 @@ components and the containers, and this file does not repeat them.
 - **The television** (`ShellMode.television`, chosen when `isTelevisionProvider` is true and read before the
   first frame in `main()`) is the desktop's scope of the tokens at a fixed `ShellMode.televisionScale` 1.25,
   whatever «Interface scale» says (`ShellMode.scaleFor`), with `GlitchDensity.television`, whose
-  `focusWidth` is 3 where the others' is 2 (`GlitchMetrics.focusWidth`). `GlitchFocusRing` is the one ring: it, its `reach`,
-  its inner ring and the visor's ring read `focusWidth`, so a sheet, drawer, field or menu reserves the
-  television's wider ring; `TvFocusFrame` wraps a node and draws its ring with `GlitchFocusRing.above`, so the next row of a
+  `focusWidth` is the others' 2 (2.5 dp at the scale) and whose `focusOffset` is 0, the ring flush on the element where the others' is 2
+  (`GlitchMetrics.focusWidth`, `focusOffset`). `GlitchFocusRing` is the one ring: it, its `reach` (offset plus width), its inner
+  ring and the visor's ring read them, so a sheet, drawer, field or menu reserves the ring's room; the round elements keep 2
+  (`focusOffsetRound`: the Reduce motion power button through `GlitchFocusRing.around(round: true)`, and the visor's `clear`). Only the
+  shelf's tiles, the Add tile with them, grow on focus, to `TvLayout.tileFocusScale` over `GlitchMotion.stateDuration` (one `AnimatedScale` round each tile's `TvFocusFrame`, so the
+  ring follows the grown tile), and not under `reduceMotionProvider`; rows, buttons and the navigation do not scale, and
+  `TvLayout.focusRoom` (6) holds the ring and the tile's growth whole at a column's or a scroll view's edge (TV104 and TV105
+  draw the first and the last tile focused there). `TvFocusFrame` wraps a node and draws its ring with `GlitchFocusRing.above`, so the next row of a
   list never covers it (the ring is laid out a frame after its element, so an element that changes its size with
   the focus, as the navigation pill's item names itself, draws `GlitchFocusRing.around` instead); the overlay cuts that ring to its scroll view's viewport, widened at the sides by the ring's reach so
   a row as wide as its list keeps its whole ring, and Logs' and the Inspector's lists end in the fade's height of room

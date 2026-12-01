@@ -145,7 +145,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   engine, domain strategy) is `accent-bg-green` with its label in `accent-green` (K14); an outbound
   choice takes its outbound's colour (K16).
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
-- **Focus** — 2px `focus` outline (`strong-muted` in every theme), offset 2, keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: neutral, so it stands off every accent fill and every visor state, and a tone lighter than the text it rings (the person, 2026-11-17). The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the dark theme's connected dog is drawn in `fg`, a tone beside the ring, and stays `fg` (F4). On the TV the mascot's focus also plays F4's hover (K32).
+- **Focus** — 2px `focus` outline (`strong-muted` in every theme), offset 2 (flush on the TV, K32), keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: neutral, so it stands off every accent fill and every visor state, and a tone lighter than the text it rings (the person, 2026-11-17). The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the dark theme's connected dog is drawn in `fg`, a tone beside the ring, and stays `fg` (F4). On the TV the mascot's focus also plays F4's hover (K32).
 - **Field tones** (F2, F15) — a ring carries a hue only for a warning (`accent-yellow`) or an error
   (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`

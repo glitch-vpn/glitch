@@ -82,7 +82,7 @@ and 24.
   toasts and the inbox (F8), and for the Edit / Done button of a phone list's header.
 - **focus** (Tab): 2px `focus` ring (a token valued `strong-muted` in every theme), offset 2. The mouse shows no ring. Rejected `accent-blue-fg`: the blue ring got lost against blue fills (primary's aberration, the active tab, the direct segment) and the visor's blue frame; the neutral ring is set apart from any accent fill. `strong-muted`, not `fg`: the ring is a tone lighter than the button's text and does not argue with it (the person, 2026-11-17), and on `bg` and the surfaces up to `surface3` it is at least 8:1 in every theme. The ring's width is
   `--focus-width` (`FOCUS_OUTLINE`, and the F19 row's inset ring): 2px on every shell; the Android TV
-  stage widens it to 3px (K32). On a tablet with a keyboard the ring is the desktop's 2, not 3 (K36).
+  the Android TV draws it at 2.5 dp (its scale), flush on the element; a shelf tile, the Add tile included, grows to 1.04 (K32). A tablet with a keyboard rings as the desktop does (K36).
 - **loading:** the loader replaces the text, the width does not change, clicks are blocked. Loader:
   bars 4 wide, gap 4, in a 14 box — `accent-yellow` 5, `accent-pink` 14, `accent-blue` 10,
   `accent-green` 7. Square icon-btn and secondary-icon use 3 bars (pink / blue / green): four run into
@@ -286,7 +286,7 @@ focusWidth, focusHover })`; the card's states are idle, connecting, connected, e
   `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
   text gets a glitch shadow 0.3s.
 - **focus** (keyboard, D-pad): the F1 ring in the visor's own shape, not a box round the dog —
-  the `focus` token (valued `strong-muted`), 2px (3 on the TV, K32), 3 clear of the frame; in any state, over it. A filter
+  the `focus` token (valued `strong-muted`), 2px (K32), 3 clear of the frame; in any state, over it. A filter
   dilates the visor's silhouette (frame and lens) twice and keeps the band between, so the ring's
   thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness). A neutral colour, not
   `accent-blue-fg`: a blue ring beside the idle visor's `brand-blue` frame merged with it, and focus on a VPN that is off
@@ -406,7 +406,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   bottom edge at scale .95 and .9. The stack hangs from the front toast's bottom edge, whatever its
   height; when the front one leaves, the next takes its own height over 200ms (`ToastStack({ toasts,
   width })`, the newest first).
-- **TV toast (`remote`, K35):** the desktop's line. A toast with an action takes the D-pad on the action at once (the F1 ring) and stays until OK presses the action or Back dismisses it: no ×, since its place is the remote's Back, and no timer bar, since the toast does not leave by itself. Padding 0 12, so the ring (2 clear, 3 wide on the TV) keeps air inside the toast's edge. The arrows do not take focus out of the toast. Replica: `Toast({ …, remote })`; the card draws it as a third specimen of the app toast: action in focus, no × and no timer.
+- **TV toast (`remote`, K35):** the desktop's line. A toast with an action takes the D-pad on the action at once (the F1 ring) and stays until OK presses the action or Back dismisses it: no ×, since its place is the remote's Back, and no timer bar, since the toast does not leave by itself. Padding 0 12, so the ring (flush, 2 wide on the TV) keeps air inside the toast's edge. The arrows do not take focus out of the toast. Replica: `Toast({ …, remote })`; the card draws it as a third specimen of the app toast: action in focus, no × and no timer.
 - **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning — «Applies
   on next connection» with Reconnect, «Subscription not updated»; error — «Could not connect» with
   Retry, «Network error».

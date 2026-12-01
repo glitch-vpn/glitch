@@ -125,7 +125,7 @@ function Visor({ look, focus = null, hoverLook = false }) {
 // `width` is the dog's width D (217 on simple and mobile, 151.9 on advanced); the visor and its
 // label scale from it, the padding takes the spacing step: 24 at 217, 16 below. `dimmed` is the
 // no-servers home: 60 %. `focus` draws the keyboard and D-pad focus, the ring in the visor's shape;
-// `focusWidth` is its thickness, 2 as F1's and 3 on the TV (K32). `focusHover` adds F4's hover to the focus —
+// `focusWidth` is its thickness, 2 as F1's, also on the TV (K32). `focusHover` adds F4's hover to the focus —
 // the TV's, since a remote has no hover (K32). Connecting keeps its loader and its gold: OK is blocked there, so
 // there is nothing to hover.
 function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth = 2, focusHover = false }) {

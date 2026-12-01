@@ -253,7 +253,9 @@ gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds whe
   reduced motion every shift becomes an opacity change of this length) and `GlitchMotion.spring`
   (ζ 0.6, ω 16: the toggler's switch, the bottom bar's opening). A widget that moves on one of them
   reads it from `GlitchMotion`; a second `Cubic(0.32, 0.72, 0, 1)`, a second reduced-motion `150` or a second
-  `SpringDescription` is a copy that drifts. A spring is run as `SpringSimulation`, or, where a
+  `SpringDescription` is a copy that drifts. A focus transform on the TV, a tile's grow, runs the
+  state's duration on `sharedCurve` (K32, K33) and does not run under Reduce motion: the widget that
+  draws the transform reads `reduceMotionProvider` itself. A spring is run as `SpringSimulation`, or, where a
   frame is a pure function of the time since a tap, as its closed form derived from the same
   description (`BottomBarPass.spring`).
 
