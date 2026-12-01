@@ -82,11 +82,13 @@ void main() {
         child: HomeConnect(
           phase: ConnectionPhase.connected,
           animate: false,
-          seed: 5,
           onPressed: () => taps++,
         ),
       ),
-      overrides: [connectLookProvider.overrideWithValue(look)],
+      overrides: [
+        connectLookProvider.overrideWithValue(look),
+        connectSeedProvider.overrideWithValue(5),
+      ],
     );
     final box = find.byKey(RecordingConnectLook.boxKey);
     expect(box, findsOneWidget);

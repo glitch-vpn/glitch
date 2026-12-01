@@ -20,6 +20,7 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/home_connect.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart' as fixtures;
@@ -54,6 +55,9 @@ List<Override> homeOverrides({
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
+  // The live mascot is held at one seed's frame, so a picture of Home is the
+  // same on every run.
+  connectSeedProvider.overrideWithValue(11),
   if (active case final ActiveConnection connection)
     activeConnectionProvider.overrideWithValue(connection),
   // Like the groups, a plain stream: the settings row's query stream would
@@ -82,6 +86,7 @@ Future<void> pumpHome(
   AppLocale locale = AppLocale.en,
   ThemeVariant variant = ThemeVariant.dark,
   bool? reduceMotion = false,
+  ShellMode? windowDevice,
 }) async {
   await pumpScreen(
     tester,
@@ -93,6 +98,7 @@ Future<void> pumpHome(
     scale: scale,
     locale: locale,
     reduceMotion: reduceMotion,
+    windowDevice: windowDevice,
     settle: false,
     tickersEnabled: true,
   );

@@ -10,6 +10,10 @@ import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connect_looks/mascot_look.dart';
 import '../../../data/live_session.dart';
 
+/// Pins the randomness of Connect's look, so a picture of Home repeats. A test
+/// overrides it; the app leaves it unset.
+final connectSeedProvider = Provider<int?>((ref) => null);
+
 /// Connect on Home on every shell (K40): the one control, wearing the look
 /// `connectLookProvider` names.
 class HomeConnect extends ConsumerWidget {
@@ -18,7 +22,6 @@ class HomeConnect extends ConsumerWidget {
     this.onPressed,
     this.dimmed = false,
     this.animate = true,
-    this.seed,
     this.slotWidth = MascotLook.defaultWidth,
     this.remoteFocus,
     super.key,
@@ -29,7 +32,6 @@ class HomeConnect extends ConsumerWidget {
   final bool dimmed;
 
   final bool animate;
-  final int? seed;
 
   final double slotWidth;
   final FocusNode? remoteFocus;
@@ -40,7 +42,7 @@ class HomeConnect extends ConsumerWidget {
     look: ref.watch(connectLookProvider),
     dimmed: dimmed,
     animate: animate,
-    seed: seed,
+    seed: ref.watch(connectSeedProvider),
     slotWidth: slotWidth,
     remoteFocus: remoteFocus,
     onPressed: onPressed,

@@ -4,11 +4,13 @@
 
 import 'package:flutter/material.dart';
 
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
 import 'badges/protocol_line.dart';
 import 'country_flag.dart';
+import 'glitch_button.dart';
 import 'glitch_loader.dart';
 import 'glitch_options_menu.dart';
 import 'glitch_radio.dart';
@@ -28,6 +30,7 @@ class ChoiceRow extends StatelessWidget {
     this.selected = false,
     this.held = false,
     this.lifted = false,
+    this.onPage = false,
     this.onTap,
     this.onSecondaryTap,
     this.onLongPress,
@@ -37,6 +40,7 @@ class ChoiceRow extends StatelessWidget {
   const ChoiceRow.singleLine({
     required this.children,
     this.selected = false,
+    this.onPage = false,
     this.onTap,
     super.key,
   }) : held = false,
@@ -61,6 +65,11 @@ class ChoiceRow extends StatelessWidget {
 
   /// The remote's focus, which takes the pointer's one-rung-up fill.
   final bool lifted;
+
+  /// The row stands on the page's `bg` rather than in a container's `surface`
+  /// (the tablet's list): at rest it has no fill, under a pointer `surface2`
+  /// and pressed `surface3`.
+  final bool onPage;
   final bool _singleLine;
   final VoidCallback? onTap;
   final VoidCallback? onSecondaryTap;
@@ -73,7 +82,14 @@ class ChoiceRow extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return GlitchSurface(
-      calm: lifted ? colors.surface2 : colors.surface,
+      calm:
+          onPage
+              ? colors.bg
+              : lifted
+              ? colors.surface2
+              : colors.surface,
+      hovered: onPage ? colors.surface2 : null,
+      pressed: onPage ? colors.surface3 : null,
       selected: selected,
       held: held,
       onTap: onTap,
@@ -87,7 +103,12 @@ class ChoiceRow extends StatelessWidget {
       child: SizedBox(
         height: _singleLine ? metrics.listRow : metrics.listRowTall,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          padding: EdgeInsets.fromLTRB(
+            metrics.spacingSm,
+            0,
+            onPage ? metrics.spacingXs : metrics.spacingSm,
+            0,
+          ),
           child: Row(spacing: metrics.spacingSm, children: children),
         ),
       ),
@@ -323,6 +344,7 @@ class AutoChoiceRow extends StatelessWidget {
     required this.pingMilliseconds,
     required this.onTap,
     this.selected = false,
+    this.onPage = false,
     this.leadWidth = CountryFlag.rowWidth,
     this.trailingWidth,
     super.key,
@@ -335,6 +357,9 @@ class AutoChoiceRow extends StatelessWidget {
   final int? pingMilliseconds;
   final VoidCallback onTap;
   final bool selected;
+
+  /// The row stands on the page ([ChoiceRow.onPage]).
+  final bool onPage;
 
   /// The width of the column the glyph is centred in.
   final double leadWidth;
@@ -349,6 +374,7 @@ class AutoChoiceRow extends StatelessWidget {
 
     return ChoiceRow.singleLine(
       selected: selected,
+      onPage: onPage,
       onTap: onTap,
       children: [
         GlyphSlot(
@@ -423,6 +449,41 @@ class FavouritesChoiceRow extends StatelessWidget {
   }
 }
 
+/// The node the tunnel runs through: a green dot and «Connected», in the
+/// second line of its row.
+class ConnectedMark extends StatelessWidget {
+  const ConnectedMark({super.key});
+
+  static const dotSize = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        Container(
+          width: dotSize * scale,
+          height: dotSize * scale,
+          decoration: BoxDecoration(
+            color: colors.accentGreen,
+            shape: BoxShape.circle,
+          ),
+        ),
+        Text(
+          context.t.connectionInfo.state.connected,
+          maxLines: 1,
+          style: tokens.typography.bodyS.copyWith(color: colors.accentGreenFg),
+        ),
+      ],
+    );
+  }
+}
+
 /// K11's server: the flag, the name over its protocol line, the ping and, in
 /// Home's choice, the favourite's star. A phone row has no ⋮: its options
 /// ([menuItems]) open by a long press on the row. A desktop row ends in
@@ -443,6 +504,10 @@ class ServerChoiceRow extends StatefulWidget {
     this.heldUnstarred = false,
     this.menuItems = const [],
     this.pinging = false,
+    this.pendingPing = false,
+    this.connected = false,
+    this.onPing,
+    this.onPage = false,
     this.selected = false,
     this.renaming = false,
     this.onRenamed,
@@ -471,8 +536,28 @@ class ServerChoiceRow extends StatefulWidget {
   final bool heldUnstarred;
   final List<GlitchMenuItem> menuItems;
 
-  /// The server's own ping runs: the loader holds the ping's slot.
+  /// The server's own ping runs: the loader holds the ping's slot, or the
+  /// ping button's where [onPing] puts one on the row.
   final bool pinging;
+
+  /// A run over the server's provider is open and this server has no number
+  /// yet: the loader holds the ping's slot.
+  final bool pendingPing;
+
+  /// The tunnel runs through this server: a green dot and «Connected» take the
+  /// protocol line's place.
+  final bool connected;
+
+  /// What the star and the ping button take at the end of a touch row, so
+  /// Auto's ping above them stands where the servers' do.
+  static double touchActionsWidth(GlitchMetrics metrics) =>
+      2 * metrics.iconButton + metrics.spacingMd;
+
+  /// The touch row's own ping button, after the star (the tablet, K36).
+  final VoidCallback? onPing;
+
+  /// The row stands on the page, not in a container ([ChoiceRow.onPage]).
+  final bool onPage;
   final int? pingMilliseconds;
   final VoidCallback onTap;
   final bool selected;
@@ -495,9 +580,11 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
     final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
     final desktop = widget.desktop;
 
+    final onPing = widget.onPing;
     final row = ChoiceRow(
       selected: widget.selected,
       held: _menuOpen,
+      onPage: widget.onPage,
       onTap: widget.renaming ? null : widget.onTap,
       onSecondaryTap: hasMenu ? _menu.open : null,
       onLongPress: hasMenu && !desktop ? _menu.open : null,
@@ -513,6 +600,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
           ChoiceTwoLines(
             title: widget.name,
             subtitle: switch (widget.provider) {
+              _ when widget.connected => const ConnectedMark(),
               final provider? => ChoiceCaption(text: provider),
               null => ProtocolLine(
                 protocol: widget.protocol,
@@ -521,7 +609,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
               ),
             },
           ),
-          if (widget.pinging)
+          if (onPing != null ? widget.pendingPing : widget.pinging)
             GlitchLoader(
               bars: 3,
               height: PingBadge.loaderHeight * tokens.metrics.scale,
@@ -535,6 +623,23 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
               menuItems: widget.menuItems,
               menu: _menu,
               onToggleFavourite: favourite.onToggle,
+            )
+          else if (favourite != null && onPing != null)
+            Row(
+              spacing: tokens.metrics.spacingMd,
+              children: [
+                FavouriteToggle(
+                  on: favourite.on,
+                  onPressed: favourite.onToggle,
+                ),
+                GlitchButton.icon(
+                  icon: tokens.icons.measurePing,
+                  semanticLabel: context.t.serverSelection.serverMenu.checkPing,
+                  quiet: true,
+                  loading: widget.pinging,
+                  onPressed: onPing,
+                ),
+              ],
             )
           else if (favourite != null)
             FavouriteToggle(on: favourite.on, onPressed: favourite.onToggle)

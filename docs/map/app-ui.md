@@ -189,6 +189,17 @@ components and the containers, and this file does not repeat them.
   `ShellMode.tabletMinimum` (840×480) is `tablet`, otherwise `mobile`, so a phone on its side, a tablet in portrait and a split
   screen keep the phone's shell and an unfolded foldable gets the tablet's. A desktop window and a television never change shell
   with their size.
+- **The tablet's Home** (K36, `lib/features/home/presentation/tablet/`) is the television's page at touch density, built from the
+  same parts where they have no focus in them: `TvHero` (its focus and key relay are optional, and it takes the slot and the
+  width), `TvPaneHead`, `TvServerList` (`room` 0, no ring to leave space for), `TvListLayout`, and the shelf's tiles and the
+  choice's tile from `shelf_tiles.dart`. What a finger changes is new: `TabletShelf` swipes, `TabletCountryColumn` scrolls the
+  list on a tap, and the row is the phone's `ServerChoiceRow` with `onPing` (the pulse button beside the star), `onPage` (a
+  row on `bg`: `surface2` and `surface3` under a pointer and a press) and `connected`. The open tile is
+  `tabletOpenTileProvider`, not the page's state, so a window that turns to the phone's shell and back finds it open. The
+  pane's facts, its Update and Ping all running, and its empty pool are `pool_pane.dart`'s, which `TvHome` draws from too;
+  the numbers the two grids share (the band, a tile's height and gap, the fade, the thumb, the gutter, the column gap) are
+  `TvLayout`'s, which `TabletLayout` reads.
+  `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`.
 
 - **The television** (`ShellMode.television`, chosen when `isTelevisionProvider` is true and read before the
   first frame in `main()`) is the desktop's scope of the tokens at a fixed `ShellMode.televisionScale` 1.25,
@@ -945,9 +956,10 @@ components and the containers, and this file does not repeat them.
   a look takes no parameter only a test would use. The Orbit keeps its own two boundaries inside it.
   `HomeConnect` (`features/home/presentation/home_connect.dart`), which every Home and the TV hero draw, takes the
   look from `connectLookProvider` (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under
-  `reduceMotionProvider`, otherwise the mascot. `slotWidth` (F4's D) and `seed` are `ConnectButton`'s, passed through
+  `reduceMotionProvider`, otherwise the mascot. `slotWidth` (F4's D) is `ConnectButton`'s, passed through
   `HomeConnect` and named by each shell's own constant (`AdvancedHome.connectSlotWidth`,
-  `TvLayout.connectSlotWidth`).
+  `TvLayout.connectSlotWidth`). The look's randomness is pinned by `connectSeedProvider`, which `homeOverrides` sets for
+  every Home a test draws; no Home takes a seed.
   To add a look, write a `ConnectLook` in `core/ui/connect_looks/<name>_look.dart` holding its drawing, numbers and assets together,
   and return it from `connectLookProvider` ahead of the mascot and behind Reduce motion. Nothing else changes:
   `test/core/ui/connect_button_test.dart` runs a test-only look (`test/support/recording_connect_look.dart`) through

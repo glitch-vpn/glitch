@@ -80,7 +80,7 @@ class GlitchTopBar extends StatelessWidget {
           semanticLabel: context.t.accessibility.scanQr,
           onPressed: onScanQr,
         ),
-      _Bell(unread: unreadNotifications, onPressed: onNotifications),
+      HeaderBell(unread: unreadNotifications, onPressed: onNotifications),
     ];
 
     // A `DecoratedBox` paints the rule without insetting the row: the window's
@@ -140,8 +140,17 @@ class GlitchTopBar extends StatelessWidget {
 
 /// K1's bell: a ghost icon button, with an 8 `accent-pink` dot ringed 2 in the
 /// header's `surface` at the glyph's top right corner while something is unread.
-class _Bell extends StatelessWidget {
-  const _Bell({required this.unread, required this.onPressed});
+/// [ground] is the fill behind the bell that the dot's ring takes: the header's
+/// `surface`, or the tablet band's `bg`.
+class HeaderBell extends StatelessWidget {
+  const HeaderBell({
+    required this.unread,
+    required this.onPressed,
+    this.ground,
+    super.key,
+  });
+
+  final Color? ground;
 
   static const _ringWidth = 2.0;
 
@@ -174,7 +183,7 @@ class _Bell extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.all(_ringWidth * scale),
                   decoration: BoxDecoration(
-                    color: tokens.colors.surface,
+                    color: ground ?? tokens.colors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: Container(

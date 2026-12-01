@@ -24,6 +24,7 @@ import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/subscription_status_host.dart';
+import '../features/home/presentation/tablet/tablet_home.dart';
 import '../features/home/presentation/tv/tv_add_config.dart';
 import '../features/home/presentation/tv/tv_home.dart';
 import '../features/hotspot/presentation/hotspot_screen.dart';
@@ -42,6 +43,7 @@ import 'shell/glitch_shell.dart';
 import 'shell/hotspot_destination.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
+import 'shell/tablet_shell.dart';
 import 'shell/tv_shell.dart';
 
 class HomeShell extends ConsumerWidget {
@@ -117,6 +119,30 @@ class HomeShell extends ConsumerWidget {
             ShellDestination.home || ShellDestination.hotspot => null,
           },
           body: _body(context, ref, destination, disguise),
+        ),
+      );
+    }
+
+    if (context.shellMode == ShellMode.tablet) {
+      return MoveOfferListener(
+        child: TabletShell(
+          destinations: destinations,
+          selected: destination,
+          onSelected: controller.select,
+          onAdd: () => showAddConfig(context, ref),
+          onScanQr: () => showQrScanner(context, ref),
+          onNotifications: () => showNotificationCentre(context, ref),
+          unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
+          page: switch (destination) {
+            ShellDestination.home => TabletHome(
+              animate: animate,
+              onAddConfig: () => showAddConfig(context, ref),
+            ),
+            _ => TabletPage(
+              lead: const SizedBox.shrink(),
+              main: _body(context, ref, destination, disguise),
+            ),
+          },
         ),
       );
     }

@@ -9,7 +9,8 @@ import 'package:flutter/painting.dart';
 /// the stage's scale (`ShellMode.televisionScale`) where it is drawn, as the
 /// tokens are; the safe inset is in screen dp and is not. The gaps equal spacing
 /// tokens but belong to the grid, which K32 fixes apart from them. Nothing here
-/// is a design token.
+/// is a design token. The tablet's grid (`TabletLayout`) reads the numbers the
+/// two share from here.
 abstract final class TvLayout {
   /// The title-safe inset in screen dp: 48 at the sides, 27 above and below.
   static const safeHorizontal = 48.0;
@@ -111,9 +112,8 @@ abstract final class TvLayout {
   /// The bar that shows a subscription's usage.
   static const usageBarWidth = 64.0;
 
-  /// The dot before a connected row's sub-line, and the least width a row
-  /// keeps for its ping, with the loader that stands in for it.
-  static const statusDot = 8.0;
+  /// The least width a row keeps for its ping, with the loader that stands in
+  /// for it.
   static const pingWidth = 40.0;
 
   /// The glyph sizes of the shelf and its rows (the design's icon sizes): the

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/reduce_motion.dart';
 import 'package:glitch_vpn/app/route_observer.dart';
 import 'package:glitch_vpn/app/shell/tv_key_map.dart';
+import 'package:glitch_vpn/app/window_shell.dart';
 import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
 import 'package:glitch_vpn/core/layout/container_regions.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -200,6 +201,11 @@ Future<void> pumpScreen(
   /// and the stored choice sits behind a drift stream that would outlive the
   /// tree; null leaves the provider to the preferences the test overrides.
   bool? reduceMotion = false,
+
+  /// Puts a `WindowShell` for this device above the app, as production does, so
+  /// the shell follows the window; [mode] is then only what the window's size
+  /// defaults from.
+  ShellMode? windowDevice,
 }) async {
   // The platform answers the hold's round trip on a device; a test has none.
   tester.binding.defaultBinaryMessenger.setMockMessageHandler(
@@ -231,49 +237,58 @@ Future<void> pumpScreen(
           ...overrides,
         ],
         child: TranslationProvider(
-          child: ShellModeScope(
+          child: _WindowedApp(
+            device: windowDevice,
             mode: mode,
-            child: ContainerRegions(
-              child: GlitchToastHost(
-                child: Consumer(
-                  builder:
-                      (context, ref, _) => MaterialApp(
-                        navigatorObservers: [
-                          ref.watch(appRouteObserverProvider),
-                        ],
-                        debugShowCheckedModeBanner: false,
-                        // A desktop shell runs on a desktop platform: a text field
-                        // there draws no touch selection handle under its caret.
-                        // The television runs on Android, where the scroll
-                        // behaviour adds no scrollbar.
-                        theme: glitchTheme(
-                          variant,
-                          scale: mode.scaleFor(scale),
-                          density: mode.density,
-                        ).copyWith(
-                          platform:
-                              mode.isDesktopScope && !mode.isTelevision
-                                  ? TargetPlatform.windows
-                                  : TargetPlatform.android,
-                        ),
-                        locale: locale.flutterLocale,
+            builder:
+                (shellMode) => ShellModeScope(
+                  mode: shellMode,
+                  child: ContainerRegions(
+                    child: GlitchToastHost(
+                      child: Consumer(
                         builder:
-                            (context, navigator) => GlitchToastLayer(
-                              child: TvKeyMap(
-                                enabled: mode.isTelevision,
-                                child: navigator!,
+                            (context, ref, _) => MaterialApp(
+                              navigatorObservers: [
+                                ref.watch(appRouteObserverProvider),
+                              ],
+                              debugShowCheckedModeBanner: false,
+                              // A desktop shell runs on a desktop platform: a text field
+                              // there draws no touch selection handle under its caret.
+                              // The television runs on Android, where the scroll
+                              // behaviour adds no scrollbar.
+                              theme: glitchTheme(
+                                variant,
+                                scale: shellMode.scaleFor(scale),
+                                density: shellMode.density,
+                              ).copyWith(
+                                platform:
+                                    shellMode.isDesktopScope &&
+                                            !shellMode.isTelevision
+                                        ? TargetPlatform.windows
+                                        : TargetPlatform.android,
+                              ),
+                              locale: locale.flutterLocale,
+                              builder:
+                                  (context, navigator) => GlitchToastLayer(
+                                    child: TvKeyMap(
+                                      enabled: shellMode.isTelevision,
+                                      child: navigator!,
+                                    ),
+                                  ),
+                              // Widgets that run a ticker of their own — the glitch animator
+                              // above all — would leave `pumpAndSettle` waiting forever and would
+                              // capture a different frame on every run. Muting them is what a
+                              // route does when it goes offscreen, so nothing here has to know it
+                              // is a test.
+                              home: TickerMode(
+                                enabled: tickersEnabled,
+                                child: child,
                               ),
                             ),
-                        // Widgets that run a ticker of their own — the glitch animator
-                        // above all — would leave `pumpAndSettle` waiting forever and would
-                        // capture a different frame on every run. Muting them is what a
-                        // route does when it goes offscreen, so nothing here has to know it
-                        // is a test.
-                        home: TickerMode(enabled: tickersEnabled, child: child),
                       ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
           ),
         ),
       ),
@@ -382,4 +397,27 @@ class _BlurredShadowsState extends State<_BlurredShadows> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// The app under a `WindowShell` for [device], as `GlitchApp` stands it, or
+/// under [mode] alone where no device is given.
+class _WindowedApp extends StatelessWidget {
+  const _WindowedApp({
+    required this.device,
+    required this.mode,
+    required this.builder,
+  });
+
+  final ShellMode? device;
+  final ShellMode mode;
+  final Widget Function(ShellMode shellMode) builder;
+
+  @override
+  Widget build(BuildContext context) => switch (device) {
+    final ShellMode device => WindowShell(
+      device: device,
+      builder: (context, shellMode) => builder(shellMode),
+    ),
+    null => builder(mode),
+  };
 }

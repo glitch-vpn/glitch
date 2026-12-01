@@ -287,27 +287,7 @@ class _TvServerRowState extends State<TvServerRow> {
 
     final subLine =
         widget.live
-            ? Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: metrics.spacing2xs,
-              children: [
-                Container(
-                  width: TvLayout.statusDot * metrics.scale,
-                  height: TvLayout.statusDot * metrics.scale,
-                  decoration: BoxDecoration(
-                    color: colors.accentGreen,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                Text(
-                  translations.connectionInfo.state.connected,
-                  maxLines: 1,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: colors.accentGreenFg,
-                  ),
-                ),
-              ],
-            )
+            ? const ConnectedMark()
             : providerName != null
             ? Text(
               providerName,
@@ -890,22 +870,33 @@ class TvServerList extends StatelessWidget {
     required this.layout,
     required this.controller,
     required this.rowBuilder,
+    this.room,
+    this.physics,
     super.key,
   });
 
   final TvListLayout layout;
   final ScrollController controller;
+
+  /// How the list answers a drag; the tablet's stays pullable while it fits, for
+  /// a pull to refresh.
+  final ScrollPhysics? physics;
+
+  /// The padding all round the list, where it is not the television's room for
+  /// a focus ring: the tablet has no ring and asks for none.
+  final double? room;
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final room = TvLayout.focusRoom * layout.scale;
+    final room = this.room ?? TvLayout.focusRoom * layout.scale;
     // The list's last row carries no gap below it: it ends on the area's foot,
     // as the pages draw it.
     final lastIndex = layout.countries.length - 1;
 
     return CustomScrollView(
       controller: controller,
+      physics: physics,
       slivers: [
         SliverPadding(
           padding: EdgeInsets.all(room),

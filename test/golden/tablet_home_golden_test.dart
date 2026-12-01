@@ -1,0 +1,115 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../support/pump_screen.dart';
+import '../support/tablet_harness.dart';
+import '../support/tv_harness.dart';
+
+// Flow B's Home as K36 draws it, 1280×800 in the two themes. The choice in
+// force is Glitch VPN's Auto; connected, the tunnel runs through Amsterdam 1.
+// A golden cannot see a tap, a swipe or a long press, which the widget tests
+// of the tablet's Home drive.
+
+final _labels = AppLocale.en.translations;
+
+void _frames(
+  String name,
+  String label,
+  Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
+) {
+  for (final variant in goldenVariants.entries) {
+    testWidgets('$name $label, ${variant.key}', (tester) async {
+      await underAndroid(() async {
+        await pump(tester, variant.value);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_home_${name}_${variant.key}.png'),
+        );
+      });
+    });
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    await loadAppFonts();
+    await preloadFlags(const ['nl', 'de', 'fi', 'gb']);
+  });
+
+  // Design golden: TB1 goldens/tablet_home_tb1
+  _frames('tb1', 'Home, not connected', (tester, variant) async {
+    await pumpTabletHome(tester, variant: variant);
+  });
+
+  // Design golden: TB2 goldens/tablet_home_tb2
+  _frames('tb2', 'Home, connected', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      connected: true,
+      unread: true,
+      liveServerId: 11,
+    );
+  });
+
+  // Design golden: TB6 goldens/tablet_home_tb6
+  _frames('tb6', 'a long press on Amsterdam 2', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+    );
+    await longPress(tester, find.text('Amsterdam 2'));
+    expect(find.text(_labels.serverSelection.serverMenu.checkPing), findsOne);
+  });
+
+  // Design golden: TB9 goldens/tablet_home_tb9
+  _frames('tb9', 'no servers', (tester, variant) async {
+    await pumpTabletHome(tester, variant: variant, groups: const []);
+  });
+
+  // Reduce motion (K40): the still wordmark and the power button as Connect.
+  // Design golden: TB20 goldens/tablet_home_tb20
+  _frames('tb20', 'Reduce motion, not connected', (tester, variant) async {
+    await pumpTabletHome(tester, variant: variant, reduceMotion: true);
+  });
+
+  // Design golden: TB21 goldens/tablet_home_tb21
+  _frames('tb21', 'Reduce motion, connecting', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  // Design golden: TB22 goldens/tablet_home_tb22
+  _frames('tb22', 'Reduce motion, connected', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      connected: true,
+      liveServerId: 11,
+    );
+  });
+
+  // Design golden: TB23 goldens/tablet_home_tb23
+  _frames('tb23', 'Reduce motion, error', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      phase: ConnectionPhase.error,
+    );
+  });
+}

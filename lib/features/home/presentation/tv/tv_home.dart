@@ -12,9 +12,7 @@ import '../../../../app/app_exit.dart';
 import '../../../../app/shell/shell_destination.dart';
 import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
-import '../../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../../core/l10n/failure_text.dart';
-import '../../../../core/l10n/provider_fact_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
@@ -29,7 +27,6 @@ import '../../../../core/ui/glitch_dialog.dart';
 import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/remote_controls.dart';
 import '../../../../core/ui/store_failure_card.dart';
-import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
@@ -38,7 +35,6 @@ import '../../../../data/db/app_database.dart';
 import '../../../../data/db/tables.dart';
 import '../../../../data/live_session.dart';
 import '../../../../data/repositories/active_connection.dart';
-import '../../../../data/repositories/config_repository.dart';
 import '../../../../data/repositories/server_group.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
@@ -49,6 +45,8 @@ import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
+import '../pool_pane.dart';
+import '../shelf_tiles.dart';
 import '../server_actions.dart'
     show
         deleteProvider,
@@ -78,13 +76,11 @@ class TvHome extends ConsumerStatefulWidget {
     required this.onSelected,
     required this.onAddConfig,
     this.animate = true,
-    this.connectSeed,
     super.key,
   });
 
   /// False holds Connect's motion still.
   final bool animate;
-  final int? connectSeed;
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
@@ -93,9 +89,6 @@ class TvHome extends ConsumerStatefulWidget {
   @override
   ConsumerState<TvHome> createState() => _TvHomeState();
 }
-
-/// The Auto tile's id on the shelf; a group's tile is its [GroupKey].
-const _autoTile = 'auto';
 
 const _remote = TvRemoteControls();
 
@@ -124,7 +117,7 @@ class _Model {
   final Map<GroupKey, List<SavedServer>> groupLeftOut;
 
   // What the listed tile holds; set by `_describe`.
-  Object listId = _autoTile;
+  Object listId = autoTileId;
   ServerGroup? group;
   TvListLayout? layout;
   List<SavedServer> rows = const [];
@@ -227,8 +220,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
   // ───────────────────────── what the page holds ─────────────────────────
 
   _Model _build(BuildContext context) {
-    final translations = context.t;
-    final colors = context.tokens.colors;
     final ordered =
         ref.watch(serverGroupsProvider(byLastUse: true)).value ?? const [];
     final subscriptions =
@@ -238,53 +229,32 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final home = ref.watch(homeControllerProvider);
     final now = ref.watch(statusBarMomentProvider);
     final every = allServers(ordered);
-    final firstProvider =
-        ordered.where((group) => group.provider != null).firstOrNull;
-    final chosenGroup =
-        groups.values
-            .where(home.choiceIsIn)
-            .map((group) => group.key)
-            .firstOrNull;
-
-    final tiles = [
-      if (every.isNotEmpty)
-        TvTile(
-          id: _autoTile,
-          nameFromData: false,
-          wrapMeta: true,
-          icon: context.tokens.icons.vpnLock,
-          name: translations.serverSelection.auto.title,
-          meta: translations.serverSelection.auto.allProviders,
-          metaColor: colors.mutedFg,
-          pingMilliseconds: bestPingOf(every),
-          chosen: home.selectedAllProviders,
-        ),
-      for (final group in ordered)
-        _groupTile(
-          context,
-          group,
-          group.provider == null ? null : subscriptions[group.provider!.id],
-          now,
-          chosen: group.key == chosenGroup,
-        ),
-    ];
-
-    // With no choice yet the default is about to settle on Auto across every
-    // provider, so that is the tile drawn as open, not the first provider's.
-    final Object chosenId =
-        home.selectedAllProviders
-            ? _autoTile
-            : chosenGroup ??
-                (every.isNotEmpty || firstProvider == null
-                    ? _autoTile
-                    : firstProvider.key);
+    final tiles = shelfTiles(
+      context,
+      groups: ordered,
+      subscriptions: subscriptions,
+      home: home,
+      now: now,
+      menuOf:
+          (group, name) => providerMenu(
+            context,
+            provider: group.provider!,
+            subscription: null,
+            onDetails:
+                () => unawaited(
+                  _showDetails(group.key, group.provider!.id, name),
+                ),
+            onDelete:
+                () => unawaited(
+                  _deleteProvider(group.key, group.provider!, name),
+                ),
+          ),
+    );
+    final chosenId = chosenTileId(ordered, home, tiles);
 
     final model = _Model(
       tiles: tiles,
-      chosenId:
-          tiles.any((tile) => tile.id == chosenId)
-              ? chosenId
-              : tiles.firstOrNull?.id ?? _autoTile,
+      chosenId: chosenId,
       groups: groups,
       subscriptions: subscriptions,
       allServers: every,
@@ -300,73 +270,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
       tiles.any((tile) => tile.id == listed) ? listed : model.chosenId,
     );
     return model;
-  }
-
-  TvTile _groupTile(
-    BuildContext context,
-    ServerGroup group,
-    SubscriptionWithProvider? subscription,
-    DateTime now, {
-    required bool chosen,
-  }) {
-    final translations = context.t;
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final provider = group.provider;
-    final fact = switch (group.kind) {
-      ServerGroupKind.favourites => (
-        text:
-            group.members.isEmpty
-                ? translations.serverSelection.noFavourites
-                : translations.serverSelection.serverCount(
-                  n: group.members.length,
-                ),
-        tone: DeadlineTone.calm,
-      ),
-      ServerGroupKind.subscription || ServerGroupKind.user => providerFactText(
-        translations,
-        group: ProviderWithServers(
-          provider: group.provider!,
-          servers: group.servers,
-        ),
-        subscription: subscription,
-        now: now,
-      ),
-    };
-
-    final tileName = serverGroupTitle(translations, group);
-
-    return TvTile(
-      id: group.key,
-      icon:
-          group.kind == ServerGroupKind.favourites
-              ? tokens.icons.favourite
-              : null,
-      name: tileName,
-      nameFromData:
-          group.kind != ServerGroupKind.favourites &&
-          (provider == null || !providerHasDefaultManualName(provider)),
-      meta: fact.text,
-      metaColor: deadlineToneColor(colors, fact.tone),
-      pingMilliseconds: bestPingOf(group.servers),
-      chosen: chosen,
-      menuItems:
-          provider == null || provider.kind != ProviderKind.subscription
-              ? null
-              : providerMenu(
-                context,
-                provider: provider,
-                subscription: null,
-                onDetails:
-                    () => unawaited(
-                      _showDetails(group.key, provider.id, tileName),
-                    ),
-                onDelete:
-                    () => unawaited(
-                      _deleteProvider(group.key, provider, tileName),
-                    ),
-              ),
-    );
   }
 
   /// [fresh] in the order the list held when the focus entered it, which an
@@ -408,7 +311,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final locale = Localizations.localeOf(context);
 
     switch (id) {
-      case _autoTile:
+      case autoTileId:
         model.hasAuto = true;
         model.hasUpdate = model.subscriptions.isNotEmpty;
         model.hasServers = model.allServers.isNotEmpty;
@@ -521,7 +424,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   bool _autoInForce(_Model model, HomeState home) => switch (model.listId) {
-    _autoTile => home.selectedAllProviders,
+    autoTileId => home.selectedAllProviders,
     final GroupKey key => home.selectedGroupAuto == key,
     _ => false,
   };
@@ -614,7 +517,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         return switch (direction) {
           TvDirection.left => const TvSpot(TvZone.connect),
           TvDirection.up => TvAutoRow.spot,
-          TvDirection.down when model.listId != _autoTile => _rowInView(),
+          TvDirection.down when model.listId != autoTileId => _rowInView(),
           _ => null,
         };
       case TvZone.country:
@@ -692,7 +595,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   TvSpot? _belowAuto() {
     final model = _model!;
     if (model.leftOut.isNotEmpty &&
-        (model.listId == _autoTile || model.hasLeftOutUnderAuto)) {
+        (model.listId == autoTileId || model.hasLeftOutUnderAuto)) {
       return const TvSpot(TvZone.leftOut);
     }
     return _rowInView();
@@ -1162,7 +1065,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final report = repositoryFailureReporter(context);
     var failed = false;
     switch (id) {
-      case _autoTile:
+      case autoTileId:
         final result = await _controller.refreshEverySubscription();
         report(result);
         failed = switch (result) {
@@ -1186,7 +1089,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final model = _model!;
     final report = repositoryFailureReporter(context);
     switch (model.listId) {
-      case _autoTile:
+      case autoTileId:
         report(await _controller.measureEveryProviderPings());
       case final GroupKey key:
         await measureGroupPings(context, ref, key);
@@ -1249,7 +1152,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
                       ),
                       dimmed: empty,
                       animate: widget.animate,
-                      connectSeed: widget.connectSeed,
                       onKeyEvent:
                           (event) =>
                               _onKeyEvent(const TvSpot(TvZone.connect), event),
@@ -1397,44 +1299,23 @@ class _Pane extends ConsumerWidget {
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
 
-    final updating = switch (id) {
-      _autoTile => home.refreshing.isNotEmpty,
-      _ => provider != null && home.refreshing.contains(provider.id),
-    };
-    final pinging = switch (id) {
-      _autoTile => home.pingingEveryProvider,
-      final GroupKey key => home.pinging.contains(key),
-      _ => false,
-    };
+    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
     const updateSpot = TvSpot(TvZone.update);
     const pingSpot = TvSpot(TvZone.ping);
 
     final name = switch (id) {
-      _autoTile => translations.serverSelection.auto.title,
+      autoTileId => translations.serverSelection.auto.title,
       _ => serverGroupTitle(translations, group!),
     };
-    final facts = switch (id) {
-      _autoTile => [
-        plainFact(
-          context,
-          translations.serverSelection.serverCount(n: model.allServers.length),
-        ),
-      ],
-      _ when subscription != null => subscriptionFacts(
-        context,
-        subscription,
-        now: now,
-        updating: updating,
-      ),
-      _ => [
-        plainFact(
-          context,
-          translations.serverSelection.serverCount(
-            n: group?.members.length ?? 0,
-          ),
-        ),
-      ],
-    };
+    final facts = poolFacts(
+      context,
+      id: id,
+      group: group,
+      subscription: subscription,
+      everyServerCount: model.allServers.length,
+      now: now,
+      updating: updating,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1480,7 +1361,7 @@ class _Pane extends ConsumerWidget {
                     onKeyEvent: (event) => state._onKeyEvent(updateSpot, event),
                     icon: tokens.icons.refresh,
                     label:
-                        id == _autoTile
+                        id == autoTileId
                             ? translations.serverSelection.updateAll
                             : translations.serverSelection.update,
                     loading: updating,
@@ -1551,7 +1432,6 @@ class _ListArea extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final translations = context.t;
     final model = state._model!;
@@ -1562,25 +1442,8 @@ class _ListArea extends ConsumerWidget {
     final id = model.listId;
     final group = model.group;
 
-    if (group != null && !model.hasServers && !group.key.isBuiltIn) {
-      return Center(
-        child: EmptyState(
-          title: translations.home.empty.title,
-          mode: ShellMode.television,
-        ),
-      );
-    }
     if (group != null && !model.hasServers) {
-      return Padding(
-        padding: EdgeInsets.only(left: tokens.metrics.spacingSm),
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: Text(
-            translations.serverSelection.noFavourites,
-            style: tokens.typography.body.copyWith(color: colors.mutedFg),
-          ),
-        ),
-      );
+      return EmptyPoolBody(group: group);
     }
 
     final actions = TvListActions(
@@ -1632,7 +1495,7 @@ class _ListArea extends ConsumerWidget {
     );
 
     final list = switch (id) {
-      _autoTile => SingleChildScrollView(
+      autoTileId => SingleChildScrollView(
         controller: state._listScroll,
         padding: EdgeInsets.all(TvLayout.focusRoom * scale),
         child: LeftOutLine(

@@ -160,7 +160,8 @@ Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
 /// the tunnel up on [liveServerId]'s node; the choice in force is [selection]
 /// (Glitch VPN's Auto when left out). [reduceMotion] draws the Orbit
 /// for the mascot, and [phase] holds the connection in a state the fake
-/// service has no status for.
+/// service has no status for. The tablet's Home is the same page at touch
+/// density: it passes its own [root], [mode] and [size].
 Future<FakeVpnService> pumpTvHome(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
@@ -176,6 +177,9 @@ Future<FakeVpnService> pumpTvHome(
   FakeVpnService? vpn,
   AppDatabase? db,
   List<Override> extraOverrides = const [],
+  Widget? root,
+  ShellMode mode = ShellMode.television,
+  Size? size,
 }) async {
   final service = vpn ?? FakeVpnService();
   final shown = groups ?? tvGroups();
@@ -191,10 +195,9 @@ Future<FakeVpnService> pumpTvHome(
 
   await pumpHome(
     tester,
-    // The live mascot is held at one seed's frame, so an image is the same on
-    // every run.
-    root: tvShell(),
-    mode: ShellMode.television,
+    root: root ?? tvShell(),
+    mode: mode,
+    size: size,
     variant: variant,
     locale: locale,
     reduceMotion: reduceMotion,
@@ -246,7 +249,6 @@ Widget tvShell({
       onSelected: select,
       onAddConfig: () {},
       animate: false,
-      connectSeed: 11,
     ),
     lead: lead,
     body: body,

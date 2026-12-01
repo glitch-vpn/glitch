@@ -23,6 +23,7 @@ class GlitchBottomBar extends StatefulWidget {
     required this.destinations,
     required this.selected,
     required this.onSelected,
+    this.inline = false,
     super.key,
   });
 
@@ -33,6 +34,10 @@ class GlitchBottomBar extends StatefulWidget {
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
+
+  /// The bar stands in a row of its own, such as the tablet's band, and keeps
+  /// no margin around its pill.
+  final bool inline;
 
   @override
   State<GlitchBottomBar> createState() => _GlitchBottomBarState();
@@ -130,10 +135,13 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
     final lefts = geometry.lefts(frame.widths);
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: tokens.metrics.spacingMd,
-        vertical: tokens.metrics.spacingXl,
-      ),
+      padding:
+          widget.inline
+              ? EdgeInsets.zero
+              : EdgeInsets.symmetric(
+                horizontal: tokens.metrics.spacingMd,
+                vertical: tokens.metrics.spacingXl,
+              ),
       child: Center(
         child: SizedBox(
           width: geometry.barWidth(frame.widths),

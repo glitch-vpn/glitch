@@ -27,23 +27,34 @@ import '../home_connect.dart';
 /// or has connected. Connect is the mascot at D 140 with its focus in the
 /// visor's shape, or under Reduce motion the medium Orbit with F1's
 /// ring; only it is pressable.
+///
+/// The tablet's Home (K36) draws the same hero at its own width: it gives the
+/// [slotWidth] of Connect and the [width] of the status, and no focus, since a
+/// finger holds none.
 class TvHero extends ConsumerWidget {
   const TvHero({
-    required this.connectFocus,
-    required this.connectFocused,
     required this.onChooseServer,
     required this.onAddConfig,
-    required this.onKeyEvent,
+    this.connectFocus,
+    this.connectFocused = false,
+    this.onKeyEvent,
+    this.slotWidth = TvLayout.connectSlotWidth,
+    this.width,
     this.dimmed = false,
     this.animate = true,
-    this.connectSeed,
     super.key,
   });
 
-  final FocusNode connectFocus;
+  final FocusNode? connectFocus;
 
   /// The D-pad is on Connect, as the page's focus hub reads it.
   final bool connectFocused;
+
+  /// F4's D, the width of Connect's slot.
+  final double slotWidth;
+
+  /// The status's width; the television's lead column where left out.
+  final double? width;
 
   /// A press with nothing selected: the choice is on the same page, so the
   /// page moves the focus to it.
@@ -51,14 +62,13 @@ class TvHero extends ConsumerWidget {
   final VoidCallback onAddConfig;
 
   /// The arrows on Connect.
-  final KeyEventResult Function(KeyEvent event) onKeyEvent;
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   /// The no-servers Home: Connect rests at 60 % and takes no focus.
   final bool dimmed;
 
   /// False holds Connect's motion still.
   final bool animate;
-  final int? connectSeed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,14 +80,12 @@ class TvHero extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: context.tokens.metrics.spacing2xs,
       children: [
-        TvKeyRelay(
-          onKeyEvent: onKeyEvent,
-          child: HomeConnect(
+        _keyed(
+          HomeConnect(
             phase: phase,
             dimmed: dimmed,
-            slotWidth: TvLayout.connectSlotWidth,
+            slotWidth: slotWidth,
             animate: animate,
-            seed: connectSeed,
             remoteFocus: dimmed || collecting ? null : connectFocus,
             onPressed:
                 dimmed || collecting
@@ -92,7 +100,7 @@ class TvHero extends ConsumerWidget {
         ),
         if (!dimmed)
           SizedBox(
-            width: TvLayout.leadWidth * scale,
+            width: width ?? TvLayout.leadWidth * scale,
             child: _Status(
               collecting: collecting,
               connectFocused: connectFocused,
@@ -101,6 +109,11 @@ class TvHero extends ConsumerWidget {
       ],
     );
   }
+
+  Widget _keyed(Widget connect) => switch (onKeyEvent) {
+    final onKeyEvent? => TvKeyRelay(onKeyEvent: onKeyEvent, child: connect),
+    null => connect,
+  };
 }
 
 class _Status extends ConsumerWidget {

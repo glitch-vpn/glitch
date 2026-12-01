@@ -105,7 +105,7 @@ void main() {
               onToggleTheme: () {},
               onMinimize: () {},
               onClose: () {},
-              body: const AdvancedHome(animate: false, connectSeed: 11),
+              body: const AdvancedHome(animate: false),
             ),
             mode: shell.value,
             variant: variant.value,

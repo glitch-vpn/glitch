@@ -31,15 +31,15 @@ void main() {
 
   const regionOrder = {
     ShellMode.mobile: [_Region.topBar, _Region.page, _Region.bottomBar],
+    // The pill stands in the band, which comes first; Add, QR, the bell and the
+    // page's own controls follow it.
+    ShellMode.tablet: [_Region.bottomBar, _Region.page],
     ShellMode.desktopSimple: [_Region.topBar, _Region.rail, _Region.page],
     ShellMode.desktopAdvanced: [_Region.topBar, _Region.rail, _Region.page],
   };
 
   // The television has no Tab: its D-pad moves by spot (tv_shell_test.dart).
-  // The tablet has no shell of its own yet.
-  for (final mode in ShellMode.values.where(
-    (mode) => !mode.isTelevision && mode != ShellMode.tablet,
-  )) {
+  for (final mode in ShellMode.values.where((mode) => !mode.isTelevision)) {
     testWidgets('the ${mode.name} home takes its regions one after another', (
       tester,
     ) async {

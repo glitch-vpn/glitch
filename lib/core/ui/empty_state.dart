@@ -42,7 +42,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final touch = !mode.isDesktopScope;
+    final wide = mode.isWide;
     final textStyle = TextStyle(color: tokens.colors.strongMuted);
 
     return ConstrainedBox(
@@ -50,7 +50,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment:
-            touch ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
+            wide ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
         spacing:
             mode == ShellMode.desktopAdvanced
                 ? metrics.spacingMd
@@ -79,7 +79,7 @@ class EmptyState extends StatelessWidget {
                 onKeyEvent: onActionKeyEvent,
                 child: GlitchButton.primary(
                   label: actionLabel,
-                  block: touch,
+                  block: !wide,
                   focusNode: actionFocus,
                   onPressed: onAction,
                 ),

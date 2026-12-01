@@ -41,6 +41,7 @@ class GlitchButton extends StatefulWidget {
     this.dangerGlyph = false,
     this.glyphSize = iconSize,
     this.dismisses = false,
+    this.quiet = false,
     this.on,
     this.lit = false,
     this.forcedState,
@@ -158,6 +159,8 @@ class GlitchButton extends StatefulWidget {
   /// is the plate for a control over content or one standing alone; [dense]
   /// fits a table row or a field, with a smaller [glyphSize] where the page
   /// draws one. [danger] draws the glyph in `danger`, for a control that removes.
+  /// [quiet] draws it in `muted-fg` in every state, for a column of buttons that
+  /// stands beside names (a touch row's ping).
   const GlitchButton.icon({
     required IconData icon,
     required String semanticLabel,
@@ -165,6 +168,7 @@ class GlitchButton extends StatefulWidget {
     bool tonal = false,
     bool dense = false,
     bool danger = false,
+    bool quiet = false,
     double glyphSize = iconSize,
     bool loading = false,
     bool confirmsCopy = false,
@@ -180,6 +184,7 @@ class GlitchButton extends StatefulWidget {
          tonal: tonal,
          dense: dense,
          dangerGlyph: danger,
+         quiet: quiet,
          glyphSize: glyphSize,
          loading: loading,
          confirmsCopy: confirmsCopy,
@@ -304,6 +309,8 @@ class GlitchButton extends StatefulWidget {
   /// Dense, with its glyph muted and a regular icon-btn's slot around it.
   final bool dismisses;
 
+  final bool quiet;
+
   /// A toggle's position, null for every other button.
   final bool? on;
 
@@ -403,6 +410,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   glyphSize: widget.glyphSize,
                   muted:
                       widget.dismisses ||
+                      widget.quiet ||
                       (widget.on == false &&
                           !widget.lit &&
                           !focused &&

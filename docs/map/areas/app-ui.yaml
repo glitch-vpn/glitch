@@ -554,6 +554,25 @@ areas:
     checklists: []
     risk: high
 
+  - id: app-ui/tablet
+    what: The tablet's layout — the window that chooses it, its shell and band, Home with its shelf, head, countries and server rows, and the pages and drawers that stand under the band
+    paths:
+      - lib/app/shell/tablet_*.dart
+      - lib/app/window_shell.dart
+      - lib/core/layout/tablet_layout.dart
+      - lib/features/home/presentation/tablet/**
+      - lib/features/home/presentation/shelf_tiles.dart
+      - test/app/window_shell_test.dart
+      - test/features/home/tablet/**
+      - test/support/tablet_harness.dart
+      - test/golden/tablet_*
+      - test/golden/goldens/tablet_*
+    tests:
+      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/features/home/tablet
+      - flutter test test/golden/tablet_home_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-02]
+
   - id: app-ui/connect-button
     what: The connect button, the mascot, the status line under it and the glitch animator
     paths:

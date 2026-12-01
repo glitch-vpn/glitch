@@ -25,6 +25,7 @@ import 'refresh_lifecycle.dart';
 import 'shell/tv_key_map.dart';
 import 'system_bars.dart';
 import 'update_route_reset_listener.dart';
+import 'window_shell.dart';
 import 'window_sizer.dart';
 
 class GlitchApp extends ConsumerStatefulWidget {
@@ -72,37 +73,45 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
 
     // Above MaterialApp, not inside `home:`: a pushed route renders in the
     // Navigator's overlay, which does not inherit from the home widget.
-    final shellMode = ref.watch(drawnShellModeProvider);
-    return ShellModeScope(
-      mode: shellMode,
-      child: ContainerRegions(
-        child: GlitchToastHost(
-          child: MaterialApp(
-            title: 'Glitch',
-            theme: glitchTheme(
-              ref.watch(themeVariantProvider),
-              scale: shellMode.scaleFor(ref.watch(interfaceScaleProvider)),
-              density: shellMode.density,
-            ),
-            locale: TranslationProvider.of(context).flutterLocale,
-            supportedLocales: AppLocaleUtils.supportedLocales,
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            navigatorObservers: [ref.watch(appRouteObserverProvider)],
-            builder:
-                (context, navigator) => GlitchNavigationBar(
-                  child: GlitchToastLayer(
-                    child: TvKeyMap(
-                      enabled: shellMode.isTelevision,
-                      child: navigator!,
-                    ),
+    final device = ref.watch(drawnShellModeProvider);
+    final themeVariant = ref.watch(themeVariantProvider);
+    final interfaceScale = ref.watch(interfaceScaleProvider);
+    final navigatorObserver = ref.watch(appRouteObserverProvider);
+    final flutterLocale = TranslationProvider.of(context).flutterLocale;
+    return WindowShell(
+      device: device,
+      builder:
+          (context, shellMode) => ShellModeScope(
+            mode: shellMode,
+            child: ContainerRegions(
+              child: GlitchToastHost(
+                child: MaterialApp(
+                  title: 'Glitch',
+                  theme: glitchTheme(
+                    themeVariant,
+                    scale: shellMode.scaleFor(interfaceScale),
+                    density: shellMode.density,
+                  ),
+                  locale: flutterLocale,
+                  supportedLocales: AppLocaleUtils.supportedLocales,
+                  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                  navigatorObservers: [navigatorObserver],
+                  builder:
+                      (context, navigator) => GlitchNavigationBar(
+                        child: GlitchToastLayer(
+                          child: TvKeyMap(
+                            enabled: shellMode.isTelevision,
+                            child: navigator!,
+                          ),
+                        ),
+                      ),
+                  home: const OsLinkListener(
+                    child: UpdateRouteResetListener(child: HomeShell()),
                   ),
                 ),
-            home: const OsLinkListener(
-              child: UpdateRouteResetListener(child: HomeShell()),
+              ),
             ),
           ),
-        ),
-      ),
     );
   }
 }
