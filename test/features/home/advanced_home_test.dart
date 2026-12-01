@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/format/units.dart';
@@ -11,6 +13,7 @@ import 'package:glitch_vpn/core/ui/traffic_bar.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
+import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -235,6 +238,28 @@ void main() {
 
       expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
     });
+  });
+
+  testWidgets('rests Connect dimmed and unpressable until the core has '
+      'answered, then wakes it', (tester) async {
+    final initializing = Completer<void>();
+    final store = await storeWithGroups(names: ['Alpha']);
+    await pumpAdvancedHome(
+      tester,
+      db: store.db,
+      groups: store.groups,
+      vpn: FakeVpnService()..initializing = initializing,
+    );
+    final connect = find.byType(ConnectButton);
+
+    expect(tester.widget<ConnectButton>(connect).dimmed, isTrue);
+    expect(tester.widget<ConnectButton>(connect).onPressed, isNull);
+
+    initializing.complete();
+    await pumpFrames(tester);
+
+    expect(tester.widget<ConnectButton>(connect).dimmed, isFalse);
+    expect(tester.widget<ConnectButton>(connect).onPressed, isNotNull);
   });
 
   testWidgets('a window far below the frame reports no overflow', (

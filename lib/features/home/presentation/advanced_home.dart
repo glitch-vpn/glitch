@@ -50,6 +50,7 @@ class AdvancedHome extends ConsumerWidget {
     final phase = ref.watch(connectionPhaseProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final hasServers = anyServers(groups);
+    final collecting = ref.watch(homeCollectingProvider);
 
     return Padding(
       padding: EdgeInsets.only(left: metrics.spacingXs),
@@ -108,17 +109,19 @@ class AdvancedHome extends ConsumerWidget {
                             children: [
                               HomeConnect(
                                 phase: phase,
-                                dimmed: !hasServers,
+                                dimmed: !hasServers || collecting,
                                 animate: animate,
                                 seed: connectSeed,
                                 slotWidth: connectSlotWidth,
                                 onPressed:
-                                    () => pressConnect(
-                                      context,
-                                      ref,
-                                      onAddConfig:
-                                          () => showAddConfig(context, ref),
-                                    ),
+                                    collecting
+                                        ? null
+                                        : () => pressConnect(
+                                          context,
+                                          ref,
+                                          onAddConfig:
+                                              () => showAddConfig(context, ref),
+                                        ),
                               ),
                               const SizedBox(
                                 width: double.infinity,
