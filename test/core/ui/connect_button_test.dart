@@ -65,7 +65,7 @@ void main() {
     final expected = {
       ConnectionPhase.disconnected: words.connect,
       ConnectionPhase.connecting: words.connecting,
-      ConnectionPhase.disconnecting: words.connecting,
+      ConnectionPhase.disconnecting: words.disconnecting,
       ConnectionPhase.connected: words.disconnect,
       ConnectionPhase.error: words.retry,
     };

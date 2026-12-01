@@ -60,6 +60,10 @@ class GlitchMetrics {
   /// An F18 menu item, `2 × --control` − 32: 48 on the phone, 32 on the desktop.
   double get menuItem => (isDesktopScope ? 32 : 48) * scale;
 
+  /// F5's navigation pill: a control and the `spacing-xs` padding either side
+  /// of it. The bar and the Play button standing beside it both read it.
+  double get pillHeight => control + 2 * spacingXs;
+
   /// The F8 toast, one line: `--control` + 8.
   double get toast => control + 8 * scale;
 

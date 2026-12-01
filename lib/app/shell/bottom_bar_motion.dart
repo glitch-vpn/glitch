@@ -42,7 +42,7 @@ final class BottomBarGeometry {
   double get iconItemWidth => iconSize * scale + 2 * itemPadding;
   double get itemHeight => metrics.control;
   double get iconLabelGap => metrics.spacingXs;
-  double get barHeight => itemHeight + 2 * padding;
+  double get barHeight => metrics.pillHeight;
 
   /// The indicator closed on an icon, `circle` wide inside an icon item.
   double get circle => itemHeight;

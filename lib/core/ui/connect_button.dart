@@ -68,8 +68,8 @@ class _ConnectButtonState extends State<ConnectButton> {
   String _semanticLabel(Translations translations) => switch (widget.phase) {
     ConnectionPhase.connected => translations.accessibility.disconnect,
     ConnectionPhase.error => translations.accessibility.retry,
-    ConnectionPhase.connecting ||
-    ConnectionPhase.disconnecting => translations.accessibility.connecting,
+    ConnectionPhase.connecting => translations.accessibility.connecting,
+    ConnectionPhase.disconnecting => translations.accessibility.disconnecting,
     ConnectionPhase.disconnected => translations.accessibility.connect,
   };
 

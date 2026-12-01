@@ -367,11 +367,13 @@ and its hit shape must follow the painted shape, or a round control answers taps
 corners it does not cover. `GlitchSurface` clips for hit-testing with `Clip.none`, which
 leaves painting — and the chromatic aberration outside the box — untouched.
 
-Two controls are deliberately outside it, and neither is a debt: `glitch_button.dart`, whose
+Three controls are deliberately outside it, and none is a debt: `glitch_button.dart`, whose
 label and glyph change colour with the state, which `GlitchSurface` hands to the box and
-not to its child, and `connect_looks/mascot_look.dart`, whose feedback is an `AnimatedOpacity` over
+not to its child, `connect_looks/mascot_look.dart`, whose feedback is an `AnimatedOpacity` over
 stacked artwork and F4's hover, a colour cycle of the visor frame with a glitch of the
-label (`MascotLook.frameCycle`, `labelGlitch`), rather than a box fill. A control that paints no fill at all — the window controls
+label (`MascotLook.frameCycle`, `labelGlitch`), rather than a box fill, and `play_button.dart`, a
+round plate whose one fill is the state's tone in every state and whose hover and press widen the
+contour inward at once, with no transition (K42), so there is no rung of the ladder to walk. A control that paints no fill at all — the window controls
 of `glitch_top_bar.dart` — keeps Material's ripple and stays outside too.
 
 **A control painted on a fixed swatch keeps its fill in every state.** A theme swatch shows a
@@ -1060,6 +1062,8 @@ container is a drawer, a detail stands beside its list); `isDesktopScope` asks w
 or a remote's (rows of 40, hover, the desktop's forms and dialogs). A check never means «not the phone»: the
 tablet is wide and touch. The local that holds the answer carries the question's word (`wide`, `touch`,
 `desktopScope`), never `phone` or `desktop` where the other shell shares the value.
+
+---
 
 ---
 
