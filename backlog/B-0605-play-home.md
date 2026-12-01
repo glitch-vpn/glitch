@@ -56,3 +56,9 @@ open: q46 reads way 2, while in the conversation the person leaned to way 1. Sea
 phone inside the chosen provider, never across the others from under its head; on the desktop at the top
 of the providers' column, across every server. Where the Home is first offered goes to a first-run
 stepper, to be discussed (q48).
+
+## Approved on the redrawn K42, 2026-12-01
+
+Search in way 1 as drawn (q49): LM14, LM15, LM20–LM22, LS4, LS8, LS9. The Play/Stop button's look B
+«Lens», the state's tint under the contour and the glyph (q52). A tap on Stop while connecting stops the
+attempt, and Connect does the same on every look (q53, B-0610).
