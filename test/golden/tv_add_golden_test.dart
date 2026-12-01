@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -13,6 +12,7 @@ import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_add_harness.dart';
 import '../support/tv_harness.dart';
@@ -51,31 +51,26 @@ void _frames(
   steps, {
   PickedTextFile picked = const NothingPicked(),
   IncomingImport? incoming,
-}) {
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        // The listener has 1:42 left, as the pages draw it.
-        final receiver = FakeConfigReceiver(
-          remaining: const Duration(seconds: 102),
-        );
-        await pumpTvAdd(
-          tester,
-          variant: variant.value,
-          picked: picked,
-          receiver: receiver,
-          incoming: incoming,
-        );
-        await steps(tester, receiver);
-        await settleTv(tester);
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('goldens/tv_add_${name}_${variant.key}.png'),
-        );
-      });
-    });
-  }
-}
+}) => goldenFrames(
+  file: 'tv_add',
+  name: name,
+  label: label,
+  settleDPad: true,
+  pump: (tester, variant) async {
+    // The listener has 1:42 left, as the pages draw it.
+    final receiver = FakeConfigReceiver(
+      remaining: const Duration(seconds: 102),
+    );
+    await pumpTvAdd(
+      tester,
+      variant: variant,
+      picked: picked,
+      receiver: receiver,
+      incoming: incoming,
+    );
+    await steps(tester, receiver);
+  },
+);
 
 void main() {
   setUpAll(loadAppFonts);

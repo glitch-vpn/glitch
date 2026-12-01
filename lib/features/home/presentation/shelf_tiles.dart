@@ -7,9 +7,14 @@ import 'package:flutter/material.dart';
 import '../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/glitch_options_menu.dart';
+import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/subscription_tones.dart';
+import '../../../core/ui/tv_running_text.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart'
     show ProviderWithServers;
@@ -19,7 +24,219 @@ import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart' show allServers;
-import 'tv/tv_shelf.dart' show TvTile;
+
+/// One tile of K33's shelf, which K36's draws too: Auto across every
+/// provider, or a group.
+@immutable
+class ShelfTile {
+  const ShelfTile({
+    required this.id,
+    required this.name,
+    required this.meta,
+    required this.metaColor,
+    this.icon,
+    this.pingMilliseconds,
+    this.chosen = false,
+    this.nameFromData = true,
+    this.wrapMeta = false,
+    this.menuItems,
+  });
+
+  /// `'auto'` or a group's key.
+  final Object id;
+  final String name;
+  final String meta;
+  final Color metaColor;
+
+  /// The glyph before the name; Auto and Favourites have one.
+  final IconData? icon;
+  final int? pingMilliseconds;
+
+  /// The group the choice in force stands in: a check at the end of its name.
+  final bool chosen;
+
+  final bool nameFromData;
+  final bool wrapMeta;
+
+  /// What a long OK, or on a touch screen a long press, on the tile offers;
+  /// null for a tile with no options.
+  final List<GlitchMenuItem>? menuItems;
+}
+
+/// What a tile shows inside its box: the name with the glyph before it and the
+/// check after it, over the meta line and the best ping. The television's tile
+/// and the tablet's are the same content in boxes of their own: [touch] is the
+/// tablet's padding all round and its meta line centred on the ping, where the
+/// television's keeps its padding tighter above and below and sits the meta on
+/// the ping's baseline.
+class ShelfTileContent extends StatelessWidget {
+  const ShelfTileContent({
+    required this.tile,
+    this.touch = false,
+    this.nameRuns = false,
+    super.key,
+  });
+
+  final ShelfTile tile;
+  final bool touch;
+
+  /// Whether a name the box cuts slides to show its end, as the focused tile's
+  /// does on the television.
+  final bool nameRuns;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    return Padding(
+      padding:
+          touch
+              ? EdgeInsets.all(metrics.spacingSm)
+              : EdgeInsets.symmetric(
+                horizontal: metrics.spacingSm,
+                vertical: metrics.spacingXs,
+              ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            spacing: metrics.spacingXs,
+            children: [
+              if (tile.icon != null)
+                GlyphSlot(
+                  icon: tile.icon!,
+                  size: TvLayout.rowGlyph,
+                  color: colors.fg,
+                ),
+              Expanded(
+                child: TvRunningText(
+                  tile.name,
+                  running: nameRuns && tile.nameFromData,
+                  style: tokens.typography.rowTitle.copyWith(color: colors.fg),
+                ),
+              ),
+              if (tile.chosen)
+                GlyphSlot(
+                  icon: tokens.icons.check,
+                  size: TvLayout.rowGlyph,
+                  color: colors.accentGreenFg,
+                ),
+            ],
+          ),
+          Row(
+            crossAxisAlignment:
+                touch ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+            spacing: metrics.spacingXs,
+            children: [
+              Expanded(
+                child: Text(
+                  tile.meta,
+                  maxLines: tile.wrapMeta ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.bodyS.copyWith(
+                    color: tile.metaColor,
+                  ),
+                ),
+              ),
+              if (tile.pingMilliseconds != null)
+                PingBadge(milliseconds: tile.pingMilliseconds),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The fade where a shelf's row runs on past one side, laid over the shelf's
+/// side as a [Positioned]. [shown] false lets it go, for a row that scrolls
+/// under a finger and drops the fade once it has no more that way.
+class ShelfFade extends StatelessWidget {
+  const ShelfFade({
+    required this.color,
+    required this.left,
+    this.shown = true,
+    super.key,
+  });
+
+  final Color color;
+  final bool left;
+  final bool shown;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: 0,
+      bottom: 0,
+      left: left ? 0 : null,
+      right: left ? null : 0,
+      width: TvLayout.shelfFade * context.tokens.metrics.scale,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          duration: GlitchMotion.stateDuration,
+          curve: GlitchMotion.stateCurve,
+          opacity: shown ? 1 : 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: left ? Alignment.centerRight : Alignment.centerLeft,
+                end: left ? Alignment.centerLeft : Alignment.centerRight,
+                colors: [color.withValues(alpha: 0), color],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The thin thumb under a shelf: a `surface2` track across the column and a
+/// `divider` thumb on it for the view's place in the row. [start] and [extent]
+/// are fractions of the row's length. It takes the width it is given.
+class ShelfThumb extends StatelessWidget {
+  const ShelfThumb({required this.start, required this.extent, super.key});
+
+  final double start;
+  final double extent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final radius = BorderRadius.circular(tokens.metrics.roundPill);
+
+    return SizedBox(
+      height: TvLayout.thumbHeight * tokens.metrics.scale,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.colors.surface2,
+          borderRadius: radius,
+        ),
+        child: LayoutBuilder(
+          builder:
+              (context, constraints) => Stack(
+                children: [
+                  Positioned(
+                    left: start * constraints.maxWidth,
+                    width: extent * constraints.maxWidth,
+                    top: 0,
+                    bottom: 0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: tokens.colors.divider,
+                        borderRadius: radius,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+        ),
+      ),
+    );
+  }
+}
 
 /// The Auto tile's id on the shelf; a group's tile is its [GroupKey].
 const autoTileId = 'auto';
@@ -29,7 +246,7 @@ const autoTileId = 'auto';
 ///
 /// [menuOf] is a group's options on its tile, which the caller wires to its own
 /// way of opening details and asking before a delete.
-List<TvTile> shelfTiles(
+List<ShelfTile> shelfTiles(
   BuildContext context, {
   required List<ServerGroup> groups,
   required Map<int, SubscriptionWithProvider> subscriptions,
@@ -45,7 +262,7 @@ List<TvTile> shelfTiles(
 
   return [
     if (every.isNotEmpty)
-      TvTile(
+      ShelfTile(
         id: autoTileId,
         nameFromData: false,
         wrapMeta: true,
@@ -74,7 +291,7 @@ List<TvTile> shelfTiles(
 Object chosenTileId(
   List<ServerGroup> groups,
   HomeState home,
-  List<TvTile> tiles,
+  List<ShelfTile> tiles,
 ) {
   final every = allServers(groups);
   final firstProvider =
@@ -95,7 +312,7 @@ Object chosenTileId(
 GroupKey? _chosenGroup(List<ServerGroup> groups, HomeState home) =>
     groups.where(home.choiceIsIn).map((group) => group.key).firstOrNull;
 
-TvTile _groupTile(
+ShelfTile _groupTile(
   BuildContext context,
   ServerGroup group,
   SubscriptionWithProvider? subscription,
@@ -131,7 +348,7 @@ TvTile _groupTile(
 
   final tileName = serverGroupTitle(translations, group);
 
-  return TvTile(
+  return ShelfTile(
     id: group.key,
     icon:
         group.kind == ServerGroupKind.favourites

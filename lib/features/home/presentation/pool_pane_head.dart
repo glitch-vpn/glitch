@@ -4,13 +4,13 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/measure_line_width.dart';
-import '../../../../core/ui/tv_running_text.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/measure_line_width.dart';
+import '../../../core/ui/tv_running_text.dart';
 
 /// The heading gives the open pool's name the full column above its facts.
-class TvPaneHead extends StatelessWidget {
-  const TvPaneHead({
+class PoolPaneHead extends StatelessWidget {
+  const PoolPaneHead({
     required this.name,
     required this.facts,
     this.running = false,

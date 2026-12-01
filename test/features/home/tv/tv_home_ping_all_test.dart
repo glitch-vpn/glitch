@@ -37,7 +37,7 @@ void main() {
       'Favourites pings only its pool (shortcut: $useRemoteShortcut)',
       (tester) async {
         final vpn = FakeVpnService();
-        await pumpTvHome(
+        await pumpHomeOver(
           tester,
           vpn: vpn,
           extraOverrides: [
@@ -45,7 +45,7 @@ void main() {
               (ref) => _ServesGroups(
                 ref.watch(appDatabaseProvider),
                 ref.watch(activeConnectionProvider),
-                tvGroups(),
+                homeGroups(),
               ),
             ),
           ],

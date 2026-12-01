@@ -8,49 +8,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/badges/ping_badge.dart';
-import '../../../../core/ui/glitch_options_menu.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_running_text.dart';
+import '../shelf_tiles.dart';
 import 'tv_focus_hub.dart';
 import 'tv_long_ok_menu.dart';
-
-/// One tile of K33's shelf: Auto across every provider, or a group.
-@immutable
-class TvTile {
-  const TvTile({
-    required this.id,
-    required this.name,
-    required this.meta,
-    required this.metaColor,
-    this.icon,
-    this.pingMilliseconds,
-    this.chosen = false,
-    this.nameFromData = true,
-    this.wrapMeta = false,
-    this.menuItems,
-  });
-
-  /// `'auto'` or a group's key.
-  final Object id;
-  final String name;
-  final String meta;
-  final Color metaColor;
-
-  /// The glyph before the name; Auto and Favourites have one.
-  final IconData? icon;
-  final int? pingMilliseconds;
-
-  /// The group the choice in force stands in: a check at the end of its name.
-  final bool chosen;
-
-  final bool nameFromData;
-  final bool wrapMeta;
-
-  /// What a long OK on the tile offers; null for a tile with no options.
-  final List<GlitchMenuItem>? menuItems;
-}
 
 /// The shelf's geometry in logical pixels, worked out once for both the shelf
 /// and the code that moves the focus along it.
@@ -102,7 +64,7 @@ class TvShelf extends StatelessWidget {
     super.key,
   });
 
-  final List<TvTile> tiles;
+  final List<ShelfTile> tiles;
   final TvFocusHub hub;
 
   /// The main column's width; the row itself runs on past it.
@@ -209,40 +171,9 @@ class TvShelf extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (more.left) _Fade(color: colors.bg, left: true),
-                if (more.right) _Fade(color: colors.bg, left: false),
+                if (more.left) ShelfFade(color: colors.bg, left: true),
+                if (more.right) ShelfFade(color: colors.bg, left: false),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Fade extends StatelessWidget {
-  const _Fade({required this.color, required this.left});
-
-  final Color color;
-  final bool left;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = context.tokens.metrics.scale;
-
-    return Positioned(
-      top: 0,
-      bottom: 0,
-      left: left ? 0 : null,
-      right: left ? null : 0,
-      width: TvLayout.shelfFade * scale,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: left ? Alignment.centerRight : Alignment.centerLeft,
-              end: left ? Alignment.centerLeft : Alignment.centerRight,
-              colors: [color.withValues(alpha: 0), color],
             ),
           ),
         ),
@@ -265,7 +196,7 @@ class _Tile extends StatefulWidget {
     super.key,
   });
 
-  final TvTile tile;
+  final ShelfTile tile;
   final TvSpot spot;
   final TvFocusHub hub;
   final bool open;
@@ -299,10 +230,6 @@ class _TileState extends State<_Tile> {
       child: Container(
         width: TvLayout.tileWidth * metrics.scale,
         height: TvLayout.tileHeight * metrics.scale,
-        padding: EdgeInsets.symmetric(
-          horizontal: metrics.spacingSm,
-          vertical: metrics.spacingXs,
-        ),
         decoration: BoxDecoration(
           color:
               focused || widget.lifted
@@ -314,55 +241,7 @@ class _TileState extends State<_Tile> {
             TvLayout.rowRadius * metrics.scale,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              spacing: metrics.spacingXs,
-              children: [
-                if (tile.icon != null)
-                  GlyphSlot(
-                    icon: tile.icon!,
-                    size: TvLayout.rowGlyph,
-                    color: colors.fg,
-                  ),
-                Expanded(
-                  child: TvRunningText(
-                    tile.name,
-                    running: focused && tile.nameFromData,
-                    style: tokens.typography.rowTitle.copyWith(
-                      color: colors.fg,
-                    ),
-                  ),
-                ),
-                if (tile.chosen)
-                  GlyphSlot(
-                    icon: tokens.icons.check,
-                    size: TvLayout.rowGlyph,
-                    color: colors.accentGreenFg,
-                  ),
-              ],
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: metrics.spacingXs,
-              children: [
-                Expanded(
-                  child: Text(
-                    tile.meta,
-                    maxLines: tile.wrapMeta ? 2 : 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.bodyS.copyWith(
-                      color: tile.metaColor,
-                    ),
-                  ),
-                ),
-                if (tile.pingMilliseconds != null)
-                  PingBadge(milliseconds: tile.pingMilliseconds),
-              ],
-            ),
-          ],
-        ),
+        child: ShelfTileContent(tile: tile, nameRuns: focused),
       ),
     );
 
@@ -459,35 +338,11 @@ class TvShelfThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final total = metrics.length(tileCount);
-    final width = metrics.width;
 
     return SizedBox(
-      width: width,
-      height: TvLayout.thumbHeight * metrics.scale,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: tokens.colors.surface2,
-          borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              left: offset / total * width,
-              width: width / total * width,
-              top: 0,
-              bottom: 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.colors.divider,
-                  borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      width: metrics.width,
+      child: ShelfThumb(start: offset / total, extent: metrics.width / total),
     );
   }
 }
@@ -503,7 +358,7 @@ class TvShelfStrip extends StatelessWidget {
     super.key,
   });
 
-  final List<TvTile> tiles;
+  final List<ShelfTile> tiles;
   final Object? openId;
   final double width;
 
@@ -559,7 +414,7 @@ class TvShelfStrip extends StatelessWidget {
 class _StripTab extends StatelessWidget {
   const _StripTab({required this.tile, required this.here});
 
-  final TvTile tile;
+  final ShelfTile tile;
   final bool here;
 
   @override

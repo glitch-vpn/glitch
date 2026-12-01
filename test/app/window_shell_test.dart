@@ -11,6 +11,7 @@ import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/app/window_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_open_tile.dart';
@@ -36,8 +37,8 @@ Future<void> _pump(WidgetTester tester, Size size) => pumpHome(
   overrides: homeOverrides(
     db: inMemoryStore(),
     vpn: FakeVpnService(),
-    groups: tvGroups(),
-    subscriptions: tvSubscriptions(),
+    groups: homeGroups(),
+    subscriptions: homeSubscriptions(),
   ),
 );
 
@@ -82,6 +83,21 @@ void main() {
       );
     });
   }
+
+  // TB16: the select button fills the column of 500, where on a phone it holds
+  // to its own width.
+  testWidgets('in portrait the select button is the column wide', (
+    tester,
+  ) async {
+    await _pump(tester, const Size(800, 1280));
+    expect(tester.getSize(find.byType(SelectServerButton)).width, 500);
+
+    await _resize(tester, const Size(390, 844));
+    expect(
+      tester.getSize(find.byType(SelectServerButton)).width,
+      SelectServerButton.maxWidth,
+    );
+  });
 
   testWidgets('turning the tablet switches the shell live and keeps the open '
       'tile and the choice', (tester) async {

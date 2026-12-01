@@ -433,7 +433,7 @@ class TouchInspectorBody extends ConsumerWidget {
           Padding(
             padding: listInsets,
             child: InspectorNoRoutes(
-              height: PhoneInspectorRow.height,
+              height: TouchInspectorRow.height,
               inset: metrics.spacingSm,
               bufferIsEmpty: state.count == 0,
             ),
@@ -442,11 +442,11 @@ class TouchInspectorBody extends ConsumerWidget {
           Expanded(
             child: FollowingList<InspectorRecord>(
               items: records,
-              rowHeight: PhoneInspectorRow.height,
+              rowHeight: TouchInspectorRow.height,
               padding: listInsets,
               bottomInset: bottomInset,
               rowBuilder:
-                  (context, _, record) => PhoneInspectorRow(
+                  (context, _, record) => TouchInspectorRow(
                     record: record,
                     selected: identical(record.event, selected),
                     onTap: () => onSelect(record.event),

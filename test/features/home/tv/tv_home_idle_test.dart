@@ -28,7 +28,7 @@ void main() {
   testWidgets(
     'the wordmark asks for a frame at rest while a tile has the focus',
     (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
       await tester.pump(const Duration(seconds: 2));
 
@@ -40,7 +40,7 @@ void main() {
   testWidgets('the mascot adds a second ticker to the wordmark', (
     tester,
   ) async {
-    await pumpTvHome(tester);
+    await pumpHomeOver(tester);
     await tester.pump(const Duration(seconds: 2));
 
     expect(SchedulerBinding.instance.transientCallbackCount, 2);
@@ -49,9 +49,9 @@ void main() {
   testWidgets('a running name adds no ticker while it waits for its slide', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
-      groups: [...tvGroups().take(2), ownServersGroup(longName: _longServer)],
+      groups: [...homeGroups().take(2), ownServersGroup(longName: _longServer)],
     );
     await pressKeys(tester, [
       LogicalKeyboardKey.arrowRight,

@@ -91,11 +91,6 @@ Finder _row(String name) =>
 
 Finder _starOf(String name) => favouriteStarIn(_row(name));
 
-Future<void> _longPress(WidgetTester tester, String name) async {
-  await tester.longPress(find.text(name));
-  await pumpFrames(tester);
-}
-
 Future<_Store> _own() => storeWithGroups(names: ['Alpha', 'Beta', 'Gamma']);
 
 void main() {
@@ -201,7 +196,7 @@ void main() {
         _servers(store.groups.first.provider.id, onPicked: () => picked++),
       );
 
-      await _longPress(tester, 'Beta');
+      await longPress(tester, find.text('Beta'));
 
       for (final label in [
         _labels.serverSelection.serverMenu.addFavourite,
@@ -220,7 +215,7 @@ void main() {
       final store = await storeWithGroups(remoteNames: ['Alpha', 'Beta']);
       await _pump(tester, store, _servers(store.groups.last.provider.id));
 
-      await _longPress(tester, 'Beta');
+      await longPress(tester, find.text('Beta'));
 
       expect(
         find.text(_labels.serverSelection.serverMenu.addFavourite),
@@ -246,7 +241,7 @@ void main() {
       );
       await live.push(tester);
 
-      await _longPress(tester, 'Beta');
+      await longPress(tester, find.text('Beta'));
       await tester.tap(
         find.text(_labels.serverSelection.serverMenu.removeFavourite),
       );
@@ -260,7 +255,7 @@ void main() {
       final store = await _own();
       await _pump(tester, store, _servers(store.groups.first.provider.id));
 
-      await _longPress(tester, 'Beta');
+      await longPress(tester, find.text('Beta'));
       await tester.tap(find.text(_labels.home.rename));
       await pumpFrames(tester);
 
@@ -285,7 +280,7 @@ void main() {
         for (final s in store.groups.first.servers) s.rawLink: 5,
       };
 
-      await _longPress(tester, 'Beta');
+      await longPress(tester, find.text('Beta'));
       await tester.tap(find.text(_labels.serverSelection.serverMenu.checkPing));
       await pumpFrames(tester);
 
@@ -321,7 +316,7 @@ void main() {
       vpn.pingDelays = {store.groups.first.servers.last.rawLink: 40};
 
       if (mode == ShellMode.mobile) {
-        await _longPress(tester, 'Gamma');
+        await longPress(tester, find.text('Gamma'));
       } else {
         await rightClickOn(tester, find.text('Gamma'));
       }

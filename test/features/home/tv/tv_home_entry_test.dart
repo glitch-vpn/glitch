@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_pane_head.dart';
+import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fixtures.dart';
@@ -32,7 +32,7 @@ void main() {
     testWidgets('down 100 ms after reaching Favourites enters Favourites', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeysQuickly(tester, [_right, _left, _down]);
 
       // Favourites has its Auto, pinned under the head as a provider's is.
@@ -42,7 +42,7 @@ void main() {
     testWidgets('OK 100 ms after reaching Favourites enters it too', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeysQuickly(tester, [_right, _left, _select]);
 
       // Favourites has its Auto, pinned under the head as a provider's is.
@@ -50,7 +50,7 @@ void main() {
     });
 
     testWidgets('down 100 ms after reaching Auto enters Auto', (tester) async {
-      await pumpTvHome(tester, selection: const SelectedServer(15));
+      await pumpHomeOver(tester, selection: const SelectedServer(15));
       await pressKeysQuickly(tester, [_right, _left, _left, _down]);
 
       expect(focusedSpot(), _at(TvZone.auto));
@@ -61,7 +61,7 @@ void main() {
     testWidgets(
       'Home opens on Auto across every provider while it is in force',
       (tester) async {
-        await pumpTvHome(
+        await pumpHomeOver(
           tester,
           groups: [
             manualGroupOf([savedServer(1, 'Only one')]),
@@ -71,7 +71,7 @@ void main() {
         );
 
         expect(
-          tester.widget<TvPaneHead>(find.byType(TvPaneHead)).name,
+          tester.widget<PoolPaneHead>(find.byType(PoolPaneHead)).name,
           _labels.serverSelection.auto.title,
         );
         await pressKeys(tester, [_down]);
@@ -82,17 +82,17 @@ void main() {
     testWidgets(
       "Home opens on the provider's tile while its Auto is in force",
       (tester) async {
-        await pumpTvHome(
+        await pumpHomeOver(
           tester,
           groups: [
             manualGroupOf([savedServer(1, 'Only one')]),
           ],
           subscriptions: const {},
-          selection: SelectedBalancer.ofProvider(tvGroups().last.provider.id),
+          selection: SelectedBalancer.ofProvider(homeGroups().last.provider.id),
         );
 
         expect(
-          tester.widget<TvPaneHead>(find.byType(TvPaneHead)).name,
+          tester.widget<PoolPaneHead>(find.byType(PoolPaneHead)).name,
           isNot(_labels.serverSelection.favourites),
         );
       },

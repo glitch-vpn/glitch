@@ -16,6 +16,7 @@ import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
+import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
 
 // K33, TV73-TV75. A golden shows how the list looks, not where a ping stands
 // in either state.
@@ -33,7 +34,7 @@ Future<void> _open(
   int servers = 12,
   List<String> countries = _countries,
 }) async {
-  await pumpTvHome(
+  await pumpHomeOver(
     tester,
     groups: glitchWithServers(
       servers,
@@ -109,7 +110,7 @@ void main() {
 
   testWidgets("a row's own run shows its loader at the ping once the list "
       'loses the D-pad', (tester) async {
-    final service = await pumpTvHome(
+    final service = await pumpHomeOver(
       tester,
       groups: glitchWithServers(12, perCountry: 4, countries: _countries),
       subscriptions: const {},
@@ -224,7 +225,7 @@ void main() {
     final head = tester.getRect(
       find.ancestor(
         of: find.text('GERMANY'),
-        matching: find.byType(TvCountryHead),
+        matching: find.byType(CountryHead),
       ),
     );
     final ring = tester.getRect(find.byType(GlitchFocusRing));
@@ -241,4 +242,4 @@ void main() {
 }
 
 BuildContext _listContext(WidgetTester tester) =>
-    tester.element(find.byType(TvServerList));
+    tester.element(find.byType(CountryServerList));

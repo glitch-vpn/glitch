@@ -41,7 +41,7 @@ class GlitchButton extends StatefulWidget {
     this.dangerGlyph = false,
     this.glyphSize = iconSize,
     this.dismisses = false,
-    this.quiet = false,
+    this.mutedGlyph = false,
     this.on,
     this.lit = false,
     this.forcedState,
@@ -159,8 +159,8 @@ class GlitchButton extends StatefulWidget {
   /// is the plate for a control over content or one standing alone; [dense]
   /// fits a table row or a field, with a smaller [glyphSize] where the page
   /// draws one. [danger] draws the glyph in `danger`, for a control that removes.
-  /// [quiet] draws it in `muted-fg` in every state, for a column of buttons that
-  /// stands beside names (a touch row's ping).
+  /// [mutedGlyph] draws it in `muted-fg` in every state, for a column of buttons
+  /// that stands beside names (a touch row's ping).
   const GlitchButton.icon({
     required IconData icon,
     required String semanticLabel,
@@ -168,7 +168,7 @@ class GlitchButton extends StatefulWidget {
     bool tonal = false,
     bool dense = false,
     bool danger = false,
-    bool quiet = false,
+    bool mutedGlyph = false,
     double glyphSize = iconSize,
     bool loading = false,
     bool confirmsCopy = false,
@@ -184,7 +184,7 @@ class GlitchButton extends StatefulWidget {
          tonal: tonal,
          dense: dense,
          dangerGlyph: danger,
-         quiet: quiet,
+         mutedGlyph: mutedGlyph,
          glyphSize: glyphSize,
          loading: loading,
          confirmsCopy: confirmsCopy,
@@ -244,6 +244,7 @@ class GlitchButton extends StatefulWidget {
          dense: true,
          glyphSize: denseGlyphSize,
          dismisses: true,
+         mutedGlyph: true,
          key: key,
        );
 
@@ -306,10 +307,12 @@ class GlitchButton extends StatefulWidget {
   final bool dangerGlyph;
   final double glyphSize;
 
-  /// Dense, with its glyph muted and a regular icon-btn's slot around it.
+  /// Dense, with a regular icon-btn's slot around it; its glyph is muted too.
   final bool dismisses;
 
-  final bool quiet;
+  /// The glyph is `muted-fg` in every state, where a button's own look would
+  /// lift it under a pointer or a press.
+  final bool mutedGlyph;
 
   /// A toggle's position, null for every other button.
   final bool? on;
@@ -409,8 +412,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   dense: widget.dense,
                   glyphSize: widget.glyphSize,
                   muted:
-                      widget.dismisses ||
-                      widget.quiet ||
+                      widget.mutedGlyph ||
                       (widget.on == false &&
                           !widget.lit &&
                           !focused &&

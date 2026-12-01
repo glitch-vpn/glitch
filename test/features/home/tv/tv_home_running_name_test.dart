@@ -11,7 +11,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_hero.dart';
+import 'package:glitch_vpn/features/home/presentation/home_hero.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fixtures.dart';
@@ -31,7 +31,7 @@ const _longProviderKey = ProviderGroupKey(9);
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
 List<ProviderWithServers> _withLongProvider() => [
-  tvGroups().first,
+  homeGroups().first,
   ProviderWithServers(
     provider: subscriptionProvider(
       9,
@@ -69,9 +69,9 @@ void main() {
   testWidgets('a long row name runs under the D-pad and stops when it leaves', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
-      groups: [...tvGroups().take(2), ownServersGroup(longName: _longServer)],
+      groups: [...homeGroups().take(2), ownServersGroup(longName: _longServer)],
     );
     await pressKeys(tester, [_right, _right, _right, _down, _down, _down]);
     expect(focusedSpot(), _at(TvZone.server, 32));
@@ -89,9 +89,9 @@ void main() {
   testWidgets('the name under Connect runs while the D-pad is on the mascot', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
-      groups: [...tvGroups().take(2), ownServersGroup(longName: _longServer)],
+      groups: [...homeGroups().take(2), ownServersGroup(longName: _longServer)],
       selection: const SelectedServer(32),
     );
     expect(focusedSpot(), _at(TvZone.connect));
@@ -99,7 +99,7 @@ void main() {
 
     // The open tile's row carries the same name, so the hero's own is meant.
     final name = find.descendant(
-      of: find.byType(TvHero),
+      of: find.byType(HomeHero),
       matching: _text((text) => text == _longServer),
     );
     expect(_isRunning(tester, name), isTrue);
@@ -144,7 +144,7 @@ void main() {
   testWidgets('a long tile name runs while the D-pad is on the tile', (
     tester,
   ) async {
-    await pumpTvHome(tester, groups: _withLongProvider());
+    await pumpHomeOver(tester, groups: _withLongProvider());
     final name = _text((text) => text == _longProvider);
 
     await pressKeys(tester, [_right]);
@@ -167,11 +167,11 @@ void main() {
   testWidgets(
     'the head runs the second line of a name past two lines on its buttons',
     (tester) async {
-      await pumpTvHome(
+      await pumpHomeOver(
         tester,
         groups: _withLongProvider(),
         subscriptions: {
-          ...tvSubscriptions(),
+          ...homeSubscriptions(),
           9: subscriptionWithProvider(
             providerId: 9,
             providerName: _longProvider,

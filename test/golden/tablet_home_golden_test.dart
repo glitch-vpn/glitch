@@ -2,15 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tablet_harness.dart';
-import '../support/tv_harness.dart';
 
 // Flow B's Home as K36 draws it, 1280×800 in the two themes. The choice in
 // force is Glitch VPN's Auto; connected, the tunnel runs through Amsterdam 1.
@@ -23,19 +22,13 @@ void _frames(
   String name,
   String label,
   Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
-) {
-  for (final variant in goldenVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await pump(tester, variant.value);
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('goldens/tablet_home_${name}_${variant.key}.png'),
-        );
-      });
-    });
-  }
-}
+) => goldenFrames(
+  file: 'tablet_home',
+  name: name,
+  label: label,
+  pump: pump,
+  variants: goldenVariants,
+);
 
 void main() {
   setUpAll(() async {
@@ -69,6 +62,19 @@ void main() {
     );
     await longPress(tester, find.text('Amsterdam 2'));
     expect(find.text(_labels.serverSelection.serverMenu.checkPing), findsOne);
+  });
+
+  // The smallest landscape the layout takes: the lead at 240, the countries at
+  // 160.
+  // Design golden: TB17 goldens/tablet_home_tb17
+  _frames('tb17', 'Home at 960 by 600', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+      size: tabletCompact,
+    );
   });
 
   // Design golden: TB9 goldens/tablet_home_tb9

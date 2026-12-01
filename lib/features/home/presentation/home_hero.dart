@@ -5,23 +5,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/format/units.dart';
-import '../../../../core/l10n/connection_status_text.dart';
-import '../../../../core/l10n/provider_name.dart';
-import '../../../../core/layout/tv_layout.dart';
-import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/connection_status.dart';
-import '../../../../core/ui/country_flag.dart';
-import '../../../../core/ui/glyph_slot.dart';
-import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_running_text.dart';
-import '../../../../data/data_providers.dart';
-import '../../../../data/live_session.dart';
-import '../../../../i18n/translations.g.dart';
-import '../../application/home_notifier.dart';
-import '../../application/live_node.dart';
-import '../connect_press.dart';
-import '../home_connect.dart';
+import '../../../core/format/units.dart';
+import '../../../core/l10n/connection_status_text.dart';
+import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/connection_status.dart';
+import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/tv_focus.dart';
+import '../../../core/ui/tv_running_text.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/live_session.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
+import '../application/live_node.dart';
+import 'connect_press.dart';
+import 'home_connect.dart';
 
 /// K33's hero under the lead's head: Connect, and under it what it will connect
 /// or has connected. Connect is the mascot at D 140 with its focus in the
@@ -31,8 +31,8 @@ import '../home_connect.dart';
 /// The tablet's Home (K36) draws the same hero at its own width: it gives the
 /// [slotWidth] of Connect and the [width] of the status, and no focus, since a
 /// finger holds none.
-class TvHero extends ConsumerWidget {
-  const TvHero({
+class HomeHero extends ConsumerWidget {
+  const HomeHero({
     required this.onChooseServer,
     required this.onAddConfig,
     this.connectFocus,

@@ -93,8 +93,8 @@ Future<FakeVpnService> pumpTvInfo(
       ...homeOverrides(
         db: inMemoryStore(),
         vpn: vpn,
-        groups: tvGroups(),
-        subscriptions: tvSubscriptions(),
+        groups: homeGroups(),
+        subscriptions: homeSubscriptions(),
       ),
       connectionInfoProvider(
         ConnectionSelection.none,

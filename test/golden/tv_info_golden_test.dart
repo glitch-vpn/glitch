@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -10,6 +9,7 @@ import 'package:glitch_vpn/core/time/clock.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../support/inspector_host.dart';
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_info_harness.dart';
@@ -70,20 +70,13 @@ void _frames(
   String name,
   String label,
   Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
-) {
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await pump(tester, variant.value);
-        await settleTv(tester);
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('goldens/tv_info_${name}_${variant.key}.png'),
-        );
-      });
-    });
-  }
-}
+) => goldenFrames(
+  file: 'tv_info',
+  name: name,
+  label: label,
+  pump: pump,
+  settleDPad: true,
+);
 
 void main() {
   setUpAll(loadAppFonts);

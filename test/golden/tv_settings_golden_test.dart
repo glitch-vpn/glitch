@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -13,6 +12,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../support/diagnostics_run.dart';
 import '../support/fake_diagnostics_run.dart';
 
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_settings_harness.dart';
@@ -31,12 +31,6 @@ const _up = LogicalKeyboardKey.arrowUp;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
-
-Future<void> _expectGolden(WidgetTester tester, String name, String theme) =>
-    expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/tv_settings_${name}_$theme.png'),
-    );
 
 Future<void> _openAddresses(WidgetTester tester, ThemeVariant variant) async {
   await pumpTvDiagnostics(tester, variant: variant);
@@ -63,17 +57,13 @@ void _frames(
   String name,
   String label,
   Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
-) {
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await pump(tester, variant.value);
-        await settleTv(tester);
-        await _expectGolden(tester, name, variant.key);
-      });
-    });
-  }
-}
+) => goldenFrames(
+  file: 'tv_settings',
+  name: name,
+  label: label,
+  pump: pump,
+  settleDPad: true,
+);
 
 void main() {
   setUpAll(loadAppFonts);

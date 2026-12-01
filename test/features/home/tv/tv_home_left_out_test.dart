@@ -28,7 +28,7 @@ void main() {
   testWidgets('down from Auto reaches the line, OK expands it, up leaves it', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       extraOverrides: [
         autoLeftOutProvider.overrideWithValue(

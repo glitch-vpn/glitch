@@ -28,7 +28,7 @@ bool _onRow(String? spot) =>
 /// Opens Home over [_servers] servers of [countries] and puts the D-pad on the
 /// first server.
 Future<void> _open(WidgetTester tester, List<String> countries) async {
-  await pumpTvHome(
+  await pumpHomeOver(
     tester,
     groups: glitchWithServers(
       _servers,

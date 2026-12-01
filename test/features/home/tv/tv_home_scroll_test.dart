@@ -26,7 +26,7 @@ void main() {
   testWidgets('20 rows are all reached, and none leaves the screen', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       groups: glitchWithServers(
         20,
@@ -63,7 +63,7 @@ void main() {
     tester,
   ) async {
     final everyServerFavourite = [
-      for (final group in tvGroups())
+      for (final group in homeGroups())
         ProviderWithServers(
           provider: group.provider,
           servers: [
@@ -72,7 +72,7 @@ void main() {
           ],
         ),
     ];
-    await pumpTvHome(tester, groups: everyServerFavourite);
+    await pumpHomeOver(tester, groups: everyServerFavourite);
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
     // Down enters Favourites on its Auto, then the first favourite.
@@ -94,7 +94,7 @@ void main() {
   testWidgets('12 countries are all reached, and none leaves the screen', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       groups: glitchWithServers(
         24,

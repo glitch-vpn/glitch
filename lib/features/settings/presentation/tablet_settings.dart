@@ -29,7 +29,7 @@ class TabletSettingsSections extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.tokens.metrics.spacing2xs,
+      spacing: context.tokens.metrics.spacingXs,
       children: [
         for (final section in sections)
           _SectionTap(
@@ -66,6 +66,8 @@ class _SectionTap extends StatelessWidget {
       selected: shown,
       child: GlitchSurface(
         calm: colors.bg,
+        hovered: colors.surface2,
+        pressed: colors.surface3,
         selected: shown,
         onTap: onTap,
         decoration:

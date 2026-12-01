@@ -25,11 +25,11 @@ void main() {
   setUpAll(loadAppFonts);
 
   testWidgets('an empty Favourites is one line saying so', (tester) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       groups: [
         ProviderWithServers(
-          provider: tvGroups().first.provider,
+          provider: homeGroups().first.provider,
           servers: [
             for (final server in glitchServers())
               server.copyWith(favourite: false),
@@ -48,11 +48,11 @@ void main() {
   testWidgets(
     'an empty Favourites tile reads No favourites, not a zero count',
     (tester) async {
-      await pumpTvHome(
+      await pumpHomeOver(
         tester,
         groups: [
           ProviderWithServers(
-            provider: tvGroups().first.provider,
+            provider: homeGroups().first.provider,
             servers: [
               for (final server in glitchServers())
                 server.copyWith(favourite: false),
@@ -74,7 +74,7 @@ void main() {
     testWidgets('Auto names a pool of $count as the plural says', (
       tester,
     ) async {
-      await pumpTvHome(
+      await pumpHomeOver(
         tester,
         selection: const SelectedAllProviders(),
         extraOverrides: [

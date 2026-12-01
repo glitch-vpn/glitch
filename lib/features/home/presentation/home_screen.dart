@@ -337,19 +337,33 @@ class _SelectServer extends StatelessWidget {
     final shown = liveNode ?? server;
 
     return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: SelectServerButton.maxWidth * scale,
-        ),
-        child: SelectionServerButton(
-          mode: mode,
-          server: shown,
-          balancer: balancer,
-          providerName: providerName,
-          autoPingMilliseconds: bestPingOf(balancerGroup?.servers ?? pool),
-          emptyTitle: translations.connectionInfo.notSelected,
-          onPressed: () => showServerSelection(context, now: now),
-        ),
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) => ConstrainedBox(
+              // The phone's shell in a wide window holds its column, which the
+              // button fills (TB16).
+              constraints: BoxConstraints(
+                maxWidth:
+                    !mode.isDesktopScope &&
+                            PhoneHomeLayout.fillsColumn(
+                              constraints.maxWidth,
+                              scale,
+                            )
+                        ? double.infinity
+                        : SelectServerButton.maxWidth * scale,
+              ),
+              child: SelectionServerButton(
+                mode: mode,
+                server: shown,
+                balancer: balancer,
+                providerName: providerName,
+                autoPingMilliseconds: bestPingOf(
+                  balancerGroup?.servers ?? pool,
+                ),
+                emptyTitle: translations.connectionInfo.notSelected,
+                onPressed: () => showServerSelection(context, now: now),
+              ),
+            ),
       ),
     );
   }

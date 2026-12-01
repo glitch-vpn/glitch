@@ -12,6 +12,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_sending_listener.dart';
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_info_harness.dart';
@@ -52,21 +53,15 @@ Future<FakeSendingListener> _openReport(
 void _frames(
   String name,
   String label,
-  Future<void> Function(WidgetTester tester, ThemeVariant variant) steps,
-) {
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await steps(tester, variant.value);
-        await settleTv(tester);
-        await expectLater(
-          find.byType(WidgetsApp),
-          matchesGoldenFile('goldens/tv_send_${name}_${variant.key}.png'),
-        );
-      });
-    });
-  }
-}
+  Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
+) => goldenFrames(
+  file: 'tv_send',
+  name: name,
+  label: label,
+  pump: pump,
+  settleDPad: true,
+  subject: WidgetsApp,
+);
 
 void main() {
   setUpAll(loadAppFonts);

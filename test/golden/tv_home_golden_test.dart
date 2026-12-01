@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -16,6 +15,7 @@ import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/home_harness.dart' show CountingRefresh;
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_providers_harness.dart';
@@ -32,26 +32,11 @@ const _longName = 'Office in Frankfurt behind the second router';
 
 final _labels = AppLocale.en.translations;
 
-Future<void> _expectGolden(WidgetTester tester, String name, String theme) =>
-    expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/tv_home_${name}_$theme.png'),
-    );
-
 void _frames(
   String name,
   String label,
   Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
-) {
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await pump(tester, variant.value);
-        await _expectGolden(tester, name, variant.key);
-      });
-    });
-  }
-}
+) => goldenFrames(file: 'tv_home', name: name, label: label, pump: pump);
 
 void main() {
   setUpAll(() async {
@@ -64,14 +49,14 @@ void main() {
   // TV1: the D-pad starts on the mascot, the one main action.
   // Design golden: TV1 goldens/tv_home_tv1
   _frames('tv1', 'Home, not connected', (tester, variant) async {
-    await pumpTvHome(tester, variant: variant);
+    await pumpHomeOver(tester, variant: variant);
   });
 
   // TV4: connected, the focus where it was; Auto is the choice, Amsterdam 1
   // the live node.
   // Design golden: TV4 goldens/tv_home_tv4
   _frames('tv4', 'Home, connected', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -84,7 +69,7 @@ void main() {
     tester,
     variant,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       locale: AppLocale.ru,
@@ -98,19 +83,19 @@ void main() {
     WidgetTester tester,
     ThemeVariant variant,
   ) async {
-    final last = tvGroups(many: true).last;
+    final last = homeGroups(many: true).last;
     final northern = ProviderWithServers(
       provider: last.provider.copyWith(
         lastUsedAt: Value(DateTime(2026, 7, 20)),
       ),
       servers: last.servers,
     );
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       locale: AppLocale.ru,
-      groups: [northern, ...tvGroups()],
-      subscriptions: tvSubscriptions(many: true),
+      groups: [northern, ...homeGroups()],
+      subscriptions: homeSubscriptions(many: true),
       selection: SelectedBalancer.ofProvider(northern.provider.id),
     );
     await pressKeys(tester, [_right]);
@@ -140,7 +125,7 @@ void main() {
   // TV8: the D-pad on the Glitch VPN tile, its servers already under the shelf.
   // Design golden: TV8 goldens/tv_home_tv8
   _frames('tv8', 'the D-pad on a tile', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -154,7 +139,7 @@ void main() {
   // the countries into their flags.
   // Design golden: TV9 goldens/tv_home_tv9
   _frames('tv9', 'down in the list', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -168,7 +153,7 @@ void main() {
   // unfolded and the list followed it.
   // Design golden: TV12 goldens/tv_home_tv12
   _frames('tv12', 'on a country', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -183,7 +168,7 @@ void main() {
   // provider.
   // Design golden: TV14 goldens/tv_home_tv14
   _frames('tv14', 'Favourites, on its second server', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -202,7 +187,7 @@ void main() {
   // right edge, under Auto's.
   // Design golden: TV73 goldens/tv_home_tv73
   _frames('tv73', 'the list without the D-pad', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -217,7 +202,7 @@ void main() {
   // in view: every row has opened its ping button's slot, the pings unmoved.
   // Design golden: TV74 goldens/tv_home_tv74
   _frames('tv74', 'back in the list', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -233,7 +218,7 @@ void main() {
   // the area's foot with its ring whole.
   // Design golden: TV75 goldens/tv_home_tv75
   _frames('tv75', 'the last server', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       connected: true,
@@ -255,11 +240,11 @@ void main() {
   // slid under the focus and stopped at its end, a cut tile fades at the left.
   // Design golden: TV35 goldens/tv_home_tv35
   _frames('tv35', 'ten subscriptions, the last tile', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
-      groups: tvGroups(many: true),
-      subscriptions: tvSubscriptions(many: true),
+      groups: homeGroups(many: true),
+      subscriptions: homeSubscriptions(many: true),
       connected: true,
       liveServerId: 11,
     );
@@ -275,10 +260,10 @@ void main() {
   // walks to the run's middle instead of settling.
   // Design golden: TV59 goldens/tv_home_tv59
   _frames('tv59', 'a long name running', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
-      groups: [...tvGroups().take(2), ownServersGroup(longName: _longName)],
+      groups: [...homeGroups().take(2), ownServersGroup(longName: _longName)],
       connected: true,
       liveServerId: 11,
     );
@@ -321,7 +306,7 @@ void main() {
     await pumpFrames(tester, frames: 12);
     await pressKeys(tester, [_right, _select]);
     await pumpFrames(tester, frames: 12);
-    await providers.without(3, tvGroups().take(3).toList());
+    await providers.without(3, homeGroups().take(3).toList());
     await pumpFrames(tester, frames: 12);
   });
 
@@ -357,12 +342,12 @@ void main() {
   // on it in the four states, then elsewhere with it at rest.
   // Design golden: TV87 goldens/tv_home_tv87
   _frames('tv87', 'Orbit, not connected', (tester, variant) async {
-    await pumpTvHome(tester, variant: variant, reduceMotion: true);
+    await pumpHomeOver(tester, variant: variant, reduceMotion: true);
   });
 
   // Design golden: TV88 goldens/tv_home_tv88
   _frames('tv88', 'Orbit, connecting', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       reduceMotion: true,
@@ -372,7 +357,7 @@ void main() {
 
   // Design golden: TV89 goldens/tv_home_tv89
   _frames('tv89', 'Orbit, connected', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       reduceMotion: true,
@@ -383,7 +368,7 @@ void main() {
 
   // Design golden: TV90 goldens/tv_home_tv90
   _frames('tv90', 'Orbit, error', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       reduceMotion: true,
@@ -396,14 +381,14 @@ void main() {
     tester,
     variant,
   ) async {
-    await pumpTvHome(tester, variant: variant, reduceMotion: true);
+    await pumpHomeOver(tester, variant: variant, reduceMotion: true);
     await pressKeys(tester, [_right]);
     await settleTv(tester);
   });
 
   // Design golden: TV92 goldens/tv_home_tv92
   _frames('tv92', 'Orbit at rest, down in the list', (tester, variant) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       variant: variant,
       reduceMotion: true,

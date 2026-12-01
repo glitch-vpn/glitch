@@ -56,12 +56,15 @@ import '../server_actions.dart'
         providerMenu,
         toggleServerFavourite;
 import 'tv_focus_hub.dart';
-import 'tv_hero.dart';
-import 'tv_pane_head.dart';
+
 import 'tv_server_list.dart';
+
 import 'tv_share_server.dart';
 import 'tv_shelf.dart';
 import 'tv_subscription_details.dart';
+import '../country_server_list.dart';
+import '../home_hero.dart';
+import '../pool_pane_head.dart';
 
 /// K32 and K33: Android TV's Home, one page. At the left the lead column (the
 /// logo, the navigation, the mascot and what it connects); at the right the
@@ -104,7 +107,7 @@ class _Model {
     required this.groupLeftOut,
   });
 
-  final List<TvTile> tiles;
+  final List<ShelfTile> tiles;
   final Object chosenId;
   final Map<GroupKey, ServerGroup> groups;
 
@@ -119,7 +122,7 @@ class _Model {
   // What the listed tile holds; set by `_describe`.
   Object listId = autoTileId;
   ServerGroup? group;
-  TvListLayout? layout;
+  CountryListLayout? layout;
   List<SavedServer> rows = const [];
   bool hasAuto = false;
   bool hasColumn = false;
@@ -136,9 +139,9 @@ class _Model {
   bool get hasLeftOutUnderAuto =>
       listId is GroupKey && hasAuto && leftOut.isNotEmpty;
 
-  List<TvCountry> get countries => layout?.countries ?? const [];
+  List<CountryServers> get countries => layout?.countries ?? const [];
 
-  List<TvCountry> get namedCountries => [
+  List<CountryServers> get namedCountries => [
     for (final country in countries)
       if (country.code.isNotEmpty) country,
   ];
@@ -321,10 +324,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
         if (group == null) return;
         final servers = _inHeldOrder(id, serversByPing(group.servers));
         // A group across providers is one flat list: no country to jump to.
-        final layout = TvListLayout(
+        final layout = CountryListLayout(
           countries:
               group.kind.poolsAcrossProviders
-                  ? [TvCountry(code: '', name: '', servers: servers)]
+                  ? [CountryServers(code: '', name: '', servers: servers)]
                   : countriesOf(servers, locale),
           scale: scale,
           rowHeight: rowHeight,
@@ -1145,7 +1148,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
                 ),
                 Expanded(
                   child: Center(
-                    child: TvHero(
+                    child: HomeHero(
                       connectFocus: _hub.node(const TvSpot(TvZone.connect)),
                       connectFocused: _hub.isCurrent(
                         const TvSpot(TvZone.connect),
@@ -1320,7 +1323,7 @@ class _Pane extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TvPaneHead(
+        PoolPaneHead(
           name: name,
           facts: facts,
           running:
@@ -1506,7 +1509,7 @@ class _ListArea extends ConsumerWidget {
               (event) => state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
         ),
       ),
-      _ => TvServerList(
+      _ => CountryServerList(
         layout: model.layout!,
         controller: state._listScroll,
         rowBuilder: row,

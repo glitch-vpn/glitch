@@ -81,8 +81,8 @@ Future<TvProviders> pumpTvProviders(
   }
   final groups = StreamController<List<ProviderWithServers>>();
   addTearDown(groups.close);
-  groups.add([...tvGroups().take(withOwn ? 3 : 2)]);
-  await pumpTvHome(
+  groups.add([...homeGroups().take(withOwn ? 3 : 2)]);
+  await pumpHomeOver(
     tester,
     groupsStream: groups.stream,
     selection: null,

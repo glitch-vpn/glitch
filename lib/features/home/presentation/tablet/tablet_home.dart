@@ -44,13 +44,13 @@ import '../server_actions.dart';
 import '../share_server.dart';
 import '../shelf_tiles.dart';
 import '../subscription_details_body.dart';
-import '../tv/tv_hero.dart';
-import '../tv/tv_pane_head.dart';
-import '../tv/tv_server_list.dart';
-import '../tv/tv_shelf.dart' show TvTile;
+import '../home_hero.dart';
+import '../pool_pane_head.dart';
+
 import 'tablet_country_column.dart';
 import 'tablet_open_tile.dart';
 import 'tablet_shelf.dart';
+import '../country_server_list.dart';
 
 /// K36's Home: the television's one page at a finger's density. The hero at the
 /// left (Connect, what it connects, the traffic), at the right the shelf of
@@ -229,15 +229,15 @@ class _TabletHomeState extends ConsumerState<TabletHome>
 
   /// Where the open group's heads and rows stand, which the countries column
   /// scrolls the list by; null where the group lists no servers.
-  TvListLayout? _layoutOf(ServerGroup? group) {
+  CountryListLayout? _layoutOf(ServerGroup? group) {
     if (group == null || group.servers.isEmpty) return null;
     final servers = rankedByPing(group.key, group.servers);
     final metrics = context.tokens.metrics;
 
-    return TvListLayout(
+    return CountryListLayout(
       countries:
           group.kind.poolsAcrossProviders
-              ? [TvCountry(code: '', name: '', servers: servers)]
+              ? [CountryServers(code: '', name: '', servers: servers)]
               : countriesOf(servers, Localizations.localeOf(context)),
       scale: metrics.scale,
       rowHeight: metrics.listRowTall,
@@ -286,7 +286,7 @@ class _TabletHomeState extends ConsumerState<TabletHome>
         SizedBox(
           width: tablet.lead,
           child: Center(
-            child: TvHero(
+            child: HomeHero(
               dimmed: empty,
               animate: widget.animate,
               slotWidth: tablet.mascotWidth,
@@ -390,16 +390,16 @@ class _Model {
     required this.layout,
   });
 
-  final List<TvTile> tiles;
+  final List<ShelfTile> tiles;
   final Object openId;
   final Map<GroupKey, ServerGroup> groups;
   final Map<int, SubscriptionWithProvider> subscriptions;
   final List<SavedServer> allServers;
 
   /// The open tile's list, or null where it has no server to list.
-  final TvListLayout? layout;
+  final CountryListLayout? layout;
 
-  TvTile? get open => tiles.where((tile) => tile.id == openId).firstOrNull;
+  ShelfTile? get open => tiles.where((tile) => tile.id == openId).firstOrNull;
 }
 
 /// The shelf, and under it the open tile's head and servers.
@@ -490,7 +490,7 @@ class _Pane extends ConsumerWidget {
           spacing: tokens.metrics.spacingMd,
           children: [
             Expanded(
-              child: TvPaneHead(name: model.open?.name ?? '', facts: facts),
+              child: PoolPaneHead(name: model.open?.name ?? '', facts: facts),
             ),
             if (hasUpdate)
               GlitchButton.icon(
@@ -668,7 +668,7 @@ class _ListArea extends ConsumerWidget {
                   onNotification: handlers.onUserScroll,
                   child: _PullToRefresh(
                     onRefresh: handlers.refreshEverySubscription,
-                    child: TvServerList(
+                    child: CountryServerList(
                       layout: layout,
                       controller: handlers.listScroll,
                       rowBuilder: row,
@@ -704,7 +704,7 @@ class _PullToRefresh extends StatelessWidget {
       backgroundColor: colors.surface2,
       onRefresh: onRefresh,
       child:
-          child is TvServerList
+          child is CountryServerList
               ? child
               : LayoutBuilder(
                 builder:

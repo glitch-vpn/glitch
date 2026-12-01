@@ -30,7 +30,7 @@ import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -41,6 +41,7 @@ import 'focused_menu_item.dart';
 import 'home_harness.dart';
 import 'pump_screen.dart';
 import 'seed_servers.dart';
+import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
 
 /// The moment K33's sample is drawn at, so a deadline reads the same on every
 /// run.
@@ -86,7 +87,7 @@ ConfigProvider _provider(int id, String name, DateTime lastUsed) =>
 /// The shelf K33 draws: Glitch VPN, the one the choice is in, then SecureNet,
 /// a provider with nothing in it, and the user's own servers. [many] is the
 /// ten of TV34 and TV35.
-List<ProviderWithServers> tvGroups({bool many = false}) => [
+List<ProviderWithServers> homeGroups({bool many = false}) => [
   ProviderWithServers(
     provider: _provider(2, 'Glitch VPN', DateTime(2026, 7, 19)),
     servers: glitchServers(),
@@ -131,7 +132,7 @@ List<ProviderWithServers> tvGroups({bool many = false}) => [
   ],
 ];
 
-Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
+Map<int, SubscriptionWithProvider> homeSubscriptions({bool many = false}) => {
   2: meteredSubscription(
     2,
     'Glitch VPN',
@@ -162,7 +163,7 @@ Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
 /// for the mascot, and [phase] holds the connection in a state the fake
 /// service has no status for. The tablet's Home is the same page at touch
 /// density: it passes its own [root], [mode] and [size].
-Future<FakeVpnService> pumpTvHome(
+Future<FakeVpnService> pumpHomeOver(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
   Stream<List<ProviderWithServers>>? groupsStream,
@@ -182,7 +183,7 @@ Future<FakeVpnService> pumpTvHome(
   Size? size,
 }) async {
   final service = vpn ?? FakeVpnService();
-  final shown = groups ?? tvGroups();
+  final shown = groups ?? homeGroups();
   final live =
       liveServerId == null
           ? null
@@ -208,7 +209,7 @@ Future<FakeVpnService> pumpTvHome(
         vpn: service,
         groups: shown,
         groupsStream: groupsStream,
-        subscriptions: subscriptions ?? tvSubscriptions(),
+        subscriptions: subscriptions ?? homeSubscriptions(),
       ),
       statusBarMomentProvider.overrideWithValue(tvMoment),
       if (selection != null)
@@ -364,7 +365,7 @@ List<ProviderWithServers> glitchWithServers(
   required List<String> countries,
 }) => [
   ProviderWithServers(
-    provider: tvGroups().first.provider,
+    provider: homeGroups().first.provider,
     servers: [
       for (var id = 1; id <= count; id++)
         pingedServer(id, countries[(id - 1) ~/ perCountry]),
@@ -374,7 +375,7 @@ List<ProviderWithServers> glitchWithServers(
 
 /// The user's own provider holding only [servers].
 ProviderWithServers manualGroupOf(List<SavedServer> servers) =>
-    ProviderWithServers(provider: tvGroups().last.provider, servers: servers);
+    ProviderWithServers(provider: homeGroups().last.provider, servers: servers);
 
 /// Puts the D-pad on [destination]'s item of the navigation.
 Future<void> focusPillItem(
@@ -449,7 +450,7 @@ Future<List<ProviderWithServers>> ownServerGroups(
   final own = await store.select(store.servers).get();
 
   return [
-    if (withGlitch) tvGroups().first,
+    if (withGlitch) homeGroups().first,
     ProviderWithServers(provider: manualProvider, servers: own),
   ];
 }
@@ -489,7 +490,7 @@ Future<TvOwnServers> pumpTvOwnServers(
   final groups = StreamController<List<ProviderWithServers>>();
   addTearDown(groups.close);
   groups.add(await ownServerGroups(store, withGlitch: withGlitch));
-  await pumpTvHome(
+  await pumpHomeOver(
     tester,
     groupsStream: groups.stream,
     selection: null,
@@ -531,7 +532,7 @@ Future<void> releaseOk(WidgetTester tester) async {
 }
 
 HomeState homeStateOf(WidgetTester tester) => ProviderScope.containerOf(
-  tester.element(find.byType(TvServerList)),
+  tester.element(find.byType(CountryServerList)),
 ).read(homeControllerProvider);
 
 Future<void> chooseInMenu(WidgetTester tester, String label) async {

@@ -4,27 +4,29 @@
 
 import 'package:flutter/widgets.dart';
 
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'tv_layout.dart';
 
 /// The grid of K36: the television's two columns (K32, K33) at a finger's
 /// density. Every size is the design's dp times the interface scale, as a
 /// token's is. A number the two grids share (the band, a tile's height and gap,
-/// the fade, the thumb, the gutter and the column gap) is `TvLayout`'s, read
-/// here; the rest are the tablet's own.
+/// the gutter and the column gap) is `TvLayout`'s, read
+/// here; a gap that is a spacing token is read from the tokens; the rest are the
+/// tablet's own.
 @immutable
 class TabletLayout {
-  const TabletLayout._(this.scale, {required this.compact});
+  const TabletLayout._(this.metrics, {required this.compact});
 
   /// The window's width under which the lead narrows and the mascot shrinks to
   /// the extension's D (TB17), in dp.
   static const compactBelow = 1024.0;
 
-  static const _side = 24.0;
-  static const _edge = 16.0;
   static const _tileWidth = 152.0;
   static const _countryRow = 48.0;
-  static const _countryGap = 8.0;
+
+  /// How far under the tiles the thumb floats, in the gap the shelf leaves.
+  static const _thumbOffset = 6.0;
 
   static const _leadRegular = 320.0;
   static const _leadCompact = 240.0;
@@ -36,22 +38,21 @@ class TabletLayout {
   /// How long the thumb stays once the row stops.
   static const thumbHold = Duration(milliseconds: 600);
 
-  /// The glyph beside a tile's name and its check.
-  static const glyphSize = 16.0;
-
   /// The layout of the window [context] draws in.
   static TabletLayout of(BuildContext context) => TabletLayout._(
-    context.tokens.metrics.scale,
+    context.tokens.metrics,
     compact: MediaQuery.sizeOf(context).width < compactBelow,
   );
 
-  final double scale;
+  final GlitchMetrics metrics;
   final bool compact;
+
+  double get scale => metrics.scale;
 
   /// The page's insets inside the system's bars, at the sides and above and
   /// below.
-  double get side => _side * scale;
-  double get edge => _edge * scale;
+  double get side => metrics.spacingLg;
+  double get edge => metrics.spacingMd;
 
   /// Between the lead and the main column.
   double get gutter => TvLayout.gutter * scale;
@@ -62,10 +63,9 @@ class TabletLayout {
   double get tileWidth => _tileWidth * scale;
   double get tileHeight => TvLayout.tileHeight * scale;
   double get tileGap => TvLayout.tileGap * scale;
-  double get shelfFade => TvLayout.shelfFade * scale;
-  double get thumbHeight => TvLayout.thumbHeight * scale;
   double get countryRow => _countryRow * scale;
-  double get countryGap => _countryGap * scale;
+  double get countryGap => metrics.spacingXs;
+  double get thumbOffset => _thumbOffset * scale;
   double get columnGap => TvLayout.columnGap * scale;
 
   /// The lead column holds the hero, Settings' sections or the connection card.

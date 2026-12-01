@@ -125,8 +125,8 @@ Future<void> pumpTvSettings(
         vpn:
             FakeVpnService()
               ..emit(sessionUp ? VpnStatus.connected : VpnStatus.disconnected),
-        groups: tvGroups(),
-        subscriptions: tvSubscriptions(),
+        groups: homeGroups(),
+        subscriptions: homeSubscriptions(),
         preferences: preferencesInForce,
       ),
       standardRoutingProvider.overrideWith(

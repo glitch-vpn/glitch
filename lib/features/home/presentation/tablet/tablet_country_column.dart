@@ -9,7 +9,7 @@ import '../../../../core/layout/tablet_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glitch_surface.dart';
-import '../tv/tv_server_list.dart' show TvCountry;
+import '../country_server_list.dart';
 
 /// The countries column: a flag and a name, a tap on one scrolls the list to it. The country in view is `surface3`.
 class TabletCountryColumn extends StatelessWidget {
@@ -23,7 +23,7 @@ class TabletCountryColumn extends StatelessWidget {
     super.key,
   });
 
-  final List<TvCountry> countries;
+  final List<CountryServers> countries;
 
   /// The country the list shows, or null while none is chosen, when
   /// [firstCode] stands in.
@@ -35,6 +35,8 @@ class TabletCountryColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tablet = TabletLayout.of(context);
+
     return SizedBox(
       width: width,
       child: ListenableBuilder(
@@ -43,13 +45,14 @@ class TabletCountryColumn extends StatelessWidget {
             (context, _) => SingleChildScrollView(
               controller: controller,
               child: Column(
-                spacing: TabletLayout.of(context).countryGap,
+                spacing: tablet.countryGap,
                 children: [
                   for (final country in countries)
                     if (country.code.isNotEmpty)
                       _CountryItem(
                         key: ValueKey(country.code),
                         country: country,
+                        height: tablet.countryRow,
                         inView: (inView.value ?? firstCode) == country.code,
                         onTap: () => onTap(country.code),
                       ),
@@ -64,12 +67,14 @@ class TabletCountryColumn extends StatelessWidget {
 class _CountryItem extends StatelessWidget {
   const _CountryItem({
     required this.country,
+    required this.height,
     required this.inView,
     required this.onTap,
     super.key,
   });
 
-  final TvCountry country;
+  final CountryServers country;
+  final double height;
   final bool inView;
   final VoidCallback onTap;
 
@@ -88,10 +93,10 @@ class _CountryItem extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundControl),
+            borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: Container(
-        height: TabletLayout.of(context).countryRow,
+        height: height,
         padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
         child: Row(
           spacing: metrics.spacingXs,

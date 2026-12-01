@@ -31,7 +31,7 @@ void main() {
   for (final name in ['Glitch VPN', 'Amsterdam 2', 'Amsterdam 1']) {
     testWidgets('$name is spoken once', (tester) async {
       final handle = tester.ensureSemantics();
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
 
       final root = tester.getSemantics(find.byType(TvShell));
       expect(_mostTimesSaid(root, name), 1);

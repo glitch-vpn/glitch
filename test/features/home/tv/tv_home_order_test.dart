@@ -31,7 +31,7 @@ void main() {
   ) async {
     final updates = StreamController<List<ProviderWithServers>>.broadcast();
     addTearDown(updates.close);
-    final groups = tvGroups();
+    final groups = homeGroups();
     await pumpHome(
       tester,
       root: tvShell(),
@@ -41,7 +41,7 @@ void main() {
           db: inMemoryStore(),
           vpn: FakeVpnService(),
           groupsStream: updates.stream,
-          subscriptions: tvSubscriptions(),
+          subscriptions: homeSubscriptions(),
         ),
         homeControllerProvider.overrideWith(
           () => SelectedHomeController(SelectedBalancer.ofProvider(2)),

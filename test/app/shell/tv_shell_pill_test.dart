@@ -38,8 +38,8 @@ void main() {
         overrides: homeOverrides(
           db: inMemoryStore(),
           vpn: FakeVpnService(),
-          groups: tvGroups(),
-          subscriptions: tvSubscriptions(),
+          groups: homeGroups(),
+          subscriptions: homeSubscriptions(),
         ),
       );
       await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);

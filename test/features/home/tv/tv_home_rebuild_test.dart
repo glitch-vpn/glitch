@@ -14,6 +14,7 @@ import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
+import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
 
 // A step of the D-pad inside a long list rebuilds the rows it moves between and
 // nothing else of the list: the cost of a step does not follow the list's size.
@@ -29,11 +30,11 @@ const _perCountry = [4, 4, 3, 3, 3, 2];
 
 Future<void> _open(WidgetTester tester) async {
   var id = 0;
-  await pumpTvHome(
+  await pumpHomeOver(
     tester,
     groups: [
       ProviderWithServers(
-        provider: tvGroups().first.provider,
+        provider: homeGroups().first.provider,
         servers: [
           for (final (index, count) in _perCountry.indexed)
             for (var n = 0; n < count; n++)
@@ -83,7 +84,7 @@ void _expectBuilt(
 }) {
   expect(built[TvServerRow] ?? 0, rows, reason: '$built');
   expect(built[TvFocusFrame] ?? 0, items, reason: '$built');
-  expect(built[TvCountryHead] ?? 0, 0, reason: '$built');
+  expect(built[CountryHead] ?? 0, 0, reason: '$built');
 }
 
 void main() {

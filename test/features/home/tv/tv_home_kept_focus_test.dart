@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_pane_head.dart';
+import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
@@ -27,7 +27,7 @@ final _labels = AppLocale.en.translations;
 
 List<ProviderWithServers> _withFavourites(Set<int> ids) => [
   ProviderWithServers(
-    provider: tvGroups().first.provider,
+    provider: homeGroups().first.provider,
     servers: [
       for (final server in glitchServers())
         server.copyWith(favourite: ids.contains(server.id)),
@@ -45,7 +45,7 @@ void main() {
         StreamController<List<ProviderWithServers>>()
           ..add(_withFavourites({12}));
     addTearDown(groups.close);
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       subscriptions: const {},
       groupsStream: groups.stream,
@@ -74,15 +74,15 @@ void main() {
   ) async {
     final groups = StreamController<List<ProviderWithServers>>();
     addTearDown(groups.close);
-    await pumpTvHome(tester, selection: null, groupsStream: groups.stream);
+    await pumpHomeOver(tester, selection: null, groupsStream: groups.stream);
 
-    expect(find.byType(TvPaneHead), findsNothing);
+    expect(find.byType(PoolPaneHead), findsNothing);
     expect(find.text(_labels.serverSelection.noFavourites), findsNothing);
 
-    groups.add(tvGroups());
+    groups.add(homeGroups());
     await settleTv(tester);
 
-    expect(find.byType(TvPaneHead), findsOneWidget);
+    expect(find.byType(PoolPaneHead), findsOneWidget);
   });
 
   testWidgets(
@@ -90,7 +90,7 @@ void main() {
     (tester) async {
       final groups = StreamController<List<ProviderWithServers>>();
       addTearDown(groups.close);
-      await pumpTvHome(tester, groupsStream: groups.stream);
+      await pumpHomeOver(tester, groupsStream: groups.stream);
 
       groups.addError(StateError('the store did not open'));
       await settleTv(tester);
@@ -103,14 +103,14 @@ void main() {
   testWidgets(
     'a cold start with no choice yet opens Auto, never the first provider',
     (tester) async {
-      await pumpTvHome(tester, selection: null);
+      await pumpHomeOver(tester, selection: null);
 
       // The default settles on Auto across every provider; the first provider's
       // tile is never drawn as open meanwhile.
       final heads = <String>{};
       for (var frame = 0; frame < 20; frame++) {
-        for (final head in tester.widgetList<TvPaneHead>(
-          find.byType(TvPaneHead),
+        for (final head in tester.widgetList<PoolPaneHead>(
+          find.byType(PoolPaneHead),
         )) {
           heads.add(head.name);
         }

@@ -106,8 +106,8 @@ Future<void> _pumpShell(WidgetTester tester) async {
     overrides: homeOverrides(
       db: inMemoryStore(),
       vpn: FakeVpnService(),
-      groups: tvGroups(),
-      subscriptions: tvSubscriptions(),
+      groups: homeGroups(),
+      subscriptions: homeSubscriptions(),
     ),
   );
 }

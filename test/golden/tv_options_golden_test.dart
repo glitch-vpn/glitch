@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -11,6 +10,7 @@ import 'package:glitch_vpn/features/home/presentation/tv/tv_share_server.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fixtures.dart';
+import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 
@@ -26,26 +26,11 @@ const _servers = [
 
 final _t = AppLocale.en.translations;
 
-Future<void> _expectGolden(WidgetTester tester, String name, String theme) =>
-    expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/tv_options_${name}_$theme.png'),
-    );
-
 void _frames(
   String name,
   String label,
   Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
-) {
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await pump(tester, variant.value);
-        await _expectGolden(tester, name, variant.key);
-      });
-    });
-  }
-}
+) => goldenFrames(file: 'tv_options', name: name, label: label, pump: pump);
 
 Future<TvOwnServers> _onOffice(
   WidgetTester tester,

@@ -9,13 +9,15 @@ import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_hero.dart';
+import 'package:glitch_vpn/features/home/presentation/home_hero.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+
 import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
+import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
 
 // K33 and TV14: Favourites is a group like a provider. Its Auto is pinned under
 // its head and chosen with OK, and a server chosen from its list leaves the
@@ -32,7 +34,7 @@ final _labels = AppLocale.en.translations;
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
 HomeState _home(WidgetTester tester) => ProviderScope.containerOf(
-  tester.element(find.byType(TvServerList)),
+  tester.element(find.byType(CountryServerList)),
 ).read(homeControllerProvider);
 
 Set<Object> _checkedTiles(WidgetTester tester) {
@@ -53,7 +55,7 @@ void main() {
   testWidgets('OK on the Auto pinned under Favourites chooses it', (
     tester,
   ) async {
-    await pumpTvHome(tester);
+    await pumpHomeOver(tester);
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
     await pressKeys(tester, [_down]);
@@ -76,7 +78,7 @@ void main() {
   testWidgets('a server picked from Favourites checks Favourites alone', (
     tester,
   ) async {
-    await pumpTvHome(tester);
+    await pumpHomeOver(tester);
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
     await pressKeys(tester, [_down]);
@@ -104,7 +106,7 @@ void main() {
   testWidgets(
     'the same server picked under its provider checks that provider',
     (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right]);
       await settleTv(tester);
       await pressKeys(tester, [_down]);
@@ -126,14 +128,14 @@ void main() {
   testWidgets('the hero names Favourites under its Auto, as SM19 does', (
     tester,
   ) async {
-    await pumpTvHome(
+    await pumpHomeOver(
       tester,
       selection: const SelectedBalancer(GroupKey.favourites),
       connected: true,
       liveServerId: 12,
     );
 
-    final hero = find.byType(TvHero);
+    final hero = find.byType(HomeHero);
     expect(
       find.descendant(
         of: hero,

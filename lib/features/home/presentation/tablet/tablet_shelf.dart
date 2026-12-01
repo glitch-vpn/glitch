@@ -9,16 +9,16 @@ import 'package:flutter/material.dart';
 import '../../../../core/layout/tablet_layout.dart';
 import '../../../../core/theme/glitch_motion.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/badges/ping_badge.dart';
 import '../../../../core/ui/glitch_options_menu.dart';
 import '../../../../core/ui/glitch_surface.dart';
-import '../../../../core/ui/glyph_slot.dart';
-import '../tv/tv_shelf.dart' show TvTile;
+import '../shelf_tiles.dart';
 
 /// K36's shelf: the providers as the tiles of one row that a finger swipes. The
 /// tile that is open shows its servers below; a tap opens another and a long
 /// press on a tile with options opens them. The row runs on to the screen's edge
-/// into a fade, and the thumb under it shows only while the row moves.
+/// past the page's side padding into a fade, and the thumb under it shows only
+/// while the row moves, floating in the gap below the tiles so that its coming
+/// and going moves nothing under it.
 class TabletShelf extends StatefulWidget {
   const TabletShelf({
     required this.tiles,
@@ -27,7 +27,7 @@ class TabletShelf extends StatefulWidget {
     super.key,
   });
 
-  final List<TvTile> tiles;
+  final List<ShelfTile> tiles;
 
   /// The tile whose servers are below.
   final Object? openId;
@@ -48,6 +48,11 @@ class _TabletShelfState extends State<TabletShelf> {
     _scroll.dispose();
     super.dispose();
   }
+
+  ScrollPosition? get _position =>
+      _scroll.hasClients && _scroll.position.hasContentDimensions
+          ? _scroll.position
+          : null;
 
   bool _onScroll(ScrollNotification notification) {
     if (notification.depth != 0) return false;
@@ -72,41 +77,89 @@ class _TabletShelfState extends State<TabletShelf> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final tablet = TabletLayout.of(context);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: tokens.metrics.spacingXs,
-      children: [
-        SizedBox(
-          height: tablet.tileHeight,
-          child: Stack(
-            children: [
-              NotificationListener<ScrollNotification>(
-                onNotification: _onScroll,
-                child: ListView.separated(
-                  controller: _scroll,
-                  scrollDirection: Axis.horizontal,
-                  itemCount: widget.tiles.length,
-                  separatorBuilder: (_, _) => SizedBox(width: tablet.tileGap),
-                  itemBuilder:
-                      (context, index) => TabletTile(
-                        tile: widget.tiles[index],
-                        open: widget.tiles[index].id == widget.openId,
-                        onOpen: () => widget.onOpen(widget.tiles[index].id),
-                      ),
+    return SizedBox(
+      height: tablet.tileHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // The row bleeds to the screen's edge, over the page's padding.
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            right: -tablet.side,
+            child: Stack(
+              children: [
+                NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: ListView.separated(
+                    controller: _scroll,
+                    scrollDirection: Axis.horizontal,
+                    itemCount: widget.tiles.length,
+                    separatorBuilder: (_, _) => SizedBox(width: tablet.tileGap),
+                    itemBuilder:
+                        (context, index) => TabletTile(
+                          tile: widget.tiles[index],
+                          open: widget.tiles[index].id == widget.openId,
+                          onOpen: () => widget.onOpen(widget.tiles[index].id),
+                        ),
+                  ),
                 ),
-              ),
-              _Fade(controller: _scroll, color: colors.bg, left: true),
-              _Fade(controller: _scroll, color: colors.bg, left: false),
-            ],
+                ListenableBuilder(
+                  listenable: _scroll,
+                  builder: (context, _) {
+                    final position = _position;
+                    final moreLeft = position != null && position.pixels > 0;
+                    final moreRight =
+                        position != null &&
+                        position.pixels < position.maxScrollExtent;
+
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ShelfFade(
+                          color: colors.bg,
+                          left: true,
+                          shown: moreLeft,
+                        ),
+                        ShelfFade(
+                          color: colors.bg,
+                          left: false,
+                          shown: moreRight,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-        _Thumb(
-          controller: _scroll,
-          tileCount: widget.tiles.length,
-          visible: _moving,
-        ),
-      ],
+          Positioned(
+            left: 0,
+            right: 0,
+            top: tablet.tileHeight + tablet.thumbOffset,
+            child: AnimatedOpacity(
+              duration: GlitchMotion.stateDuration,
+              curve: GlitchMotion.stateCurve,
+              opacity: _moving ? 1 : 0,
+              child: ListenableBuilder(
+                listenable: _scroll,
+                builder: (context, _) {
+                  final position = _position;
+                  if (position == null) return const SizedBox.shrink();
+                  final total =
+                      position.maxScrollExtent + position.viewportDimension;
+
+                  return ShelfThumb(
+                    start: position.pixels / total,
+                    extent: position.viewportDimension / total,
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -121,7 +174,7 @@ class TabletTile extends StatefulWidget {
     super.key,
   });
 
-  final TvTile tile;
+  final ShelfTile tile;
   final bool open;
   final VoidCallback onOpen;
 
@@ -138,7 +191,6 @@ class _TabletTileState extends State<TabletTile> {
     final tile = widget.tile;
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final metrics = tokens.metrics;
     final tablet = TabletLayout.of(context);
     final items = tile.menuItems;
 
@@ -151,65 +203,12 @@ class _TabletTileState extends State<TabletTile> {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundCard),
+            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
-      child: Container(
+      child: SizedBox(
         width: tablet.tileWidth,
         height: tablet.tileHeight,
-        padding: EdgeInsets.symmetric(
-          horizontal: metrics.spacingSm,
-          vertical: metrics.spacingXs,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              spacing: metrics.spacingXs,
-              children: [
-                if (tile.icon != null)
-                  GlyphSlot(
-                    icon: tile.icon!,
-                    size: TabletLayout.glyphSize,
-                    color: colors.fg,
-                  ),
-                Expanded(
-                  child: Text(
-                    tile.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.rowTitle.copyWith(
-                      color: colors.fg,
-                    ),
-                  ),
-                ),
-                if (tile.chosen)
-                  GlyphSlot(
-                    icon: tokens.icons.check,
-                    size: TabletLayout.glyphSize,
-                    color: colors.accentGreenFg,
-                  ),
-              ],
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: metrics.spacingXs,
-              children: [
-                Expanded(
-                  child: Text(
-                    tile.meta,
-                    maxLines: tile.wrapMeta ? 2 : 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.bodyS.copyWith(
-                      color: tile.metaColor,
-                    ),
-                  ),
-                ),
-                if (tile.pingMilliseconds != null)
-                  PingBadge(milliseconds: tile.pingMilliseconds),
-              ],
-            ),
-          ],
-        ),
+        child: ShelfTileContent(tile: tile, touch: true),
       ),
     );
 
@@ -225,134 +224,6 @@ class _TabletTileState extends State<TabletTile> {
                 onOpenChanged: (open) => setState(() => _menuOpen = open),
                 child: card,
               ),
-    );
-  }
-}
-
-/// The fade where the row runs on at one side, shown only while there is more
-/// of the row that way.
-class _Fade extends StatelessWidget {
-  const _Fade({
-    required this.controller,
-    required this.color,
-    required this.left,
-  });
-
-  final ScrollController controller;
-  final Color color;
-  final bool left;
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      top: 0,
-      bottom: 0,
-      left: left ? 0 : null,
-      right: left ? null : 0,
-      width: TabletLayout.of(context).shelfFade,
-      child: IgnorePointer(
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final position =
-                controller.hasClients &&
-                        controller.position.hasContentDimensions
-                    ? controller.position
-                    : null;
-            final more =
-                position == null
-                    ? false
-                    : left
-                    ? position.pixels > 0
-                    : position.pixels < position.maxScrollExtent;
-            return AnimatedOpacity(
-              duration: GlitchMotion.stateDuration,
-              curve: GlitchMotion.stateCurve,
-              opacity: more ? 1 : 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: left ? Alignment.centerRight : Alignment.centerLeft,
-                    end: left ? Alignment.centerLeft : Alignment.centerRight,
-                    colors: [color.withValues(alpha: 0), color],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// The thin thumb under the shelf: the row's length and the view's place in it,
-/// there only while the row moves, as a system scrollbar is.
-class _Thumb extends StatelessWidget {
-  const _Thumb({
-    required this.controller,
-    required this.tileCount,
-    required this.visible,
-  });
-
-  final ScrollController controller;
-  final int tileCount;
-  final bool visible;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return AnimatedOpacity(
-      duration: GlitchMotion.stateDuration,
-      curve: GlitchMotion.stateCurve,
-      opacity: visible ? 1 : 0,
-      child: SizedBox(
-        height: TabletLayout.of(context).thumbHeight,
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            if (!controller.hasClients ||
-                !controller.position.hasContentDimensions) {
-              return const SizedBox.shrink();
-            }
-            final position = controller.position;
-            final total = position.maxScrollExtent + position.viewportDimension;
-            return LayoutBuilder(
-              builder:
-                  (context, constraints) => DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tokens.colors.surface2,
-                      borderRadius: BorderRadius.circular(
-                        tokens.metrics.roundPill,
-                      ),
-                    ),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: position.pixels / total * constraints.maxWidth,
-                          width:
-                              position.viewportDimension /
-                              total *
-                              constraints.maxWidth,
-                          top: 0,
-                          bottom: 0,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: tokens.colors.divider,
-                              borderRadius: BorderRadius.circular(
-                                tokens.metrics.roundPill,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-            );
-          },
-        ),
-      ),
     );
   }
 }

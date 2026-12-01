@@ -77,7 +77,7 @@ void main() {
       await pressKeys(tester, [_down, _select]);
       await startRun(tester);
 
-      final glitch = tvGroups().firstWhere(
+      final glitch = homeGroups().firstWhere(
         (group) => group.provider.name == 'Glitch VPN',
       );
       expect(ranOverProvider, isNot(glitch.provider.id));

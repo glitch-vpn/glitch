@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +33,9 @@ import 'tv_harness.dart';
 /// background, 24 each (K36), which `pumpScreen` zeroes out.
 const tabletSystemBars = EdgeInsets.symmetric(vertical: 24);
 
+/// The moment the tablet's pages count their time from.
+final tabletClockEpoch = DateTime.utc(2026, 11, 26, 12);
+
 /// The height of the system keyboard the tablet's frames draw (TB15).
 const tabletKeyboardHeight = 320.0;
 
@@ -57,7 +59,11 @@ Widget betweenTabletBars(Widget child, {bool keyboard = false}) => Builder(
 /// holds its content in a column (TB16).
 const tabletPortrait = Size(800, 1280);
 
-/// The tablet's shell on Home, held still at one seed's frame.
+/// The smallest landscape window the tablet's layout takes (TB17, TB25).
+const tabletCompact = Size(960, 600);
+
+/// The tablet's shell on [selected] over [page], or over Home with Connect's
+/// motion held still. The frame Connect holds at is `homeOverrides`'s seed.
 Widget tabletShell({
   ShellDestination selected = ShellDestination.home,
   bool unread = false,
@@ -86,12 +92,13 @@ Future<FakeVpnService> pumpTabletHome(
   bool connected = false,
   bool unread = false,
   bool reduceMotion = false,
+  bool keyboard = false,
   ConnectionPhase? phase,
   int? liveServerId,
   Size? size,
   AppDatabase? db,
   List<Override> extraOverrides = const [],
-}) => pumpTvHome(
+}) => pumpHomeOver(
   tester,
   groups: groups,
   subscriptions: subscriptions,
@@ -104,18 +111,10 @@ Future<FakeVpnService> pumpTabletHome(
   liveServerId: liveServerId,
   db: db,
   extraOverrides: extraOverrides,
-  root: betweenTabletBars(tabletShell(unread: unread)),
+  root: betweenTabletBars(tabletShell(unread: unread), keyboard: keyboard),
   mode: ShellMode.tablet,
   size: size,
 );
-
-/// A long press on [finder], released.
-Future<void> longPress(WidgetTester tester, Finder finder) async {
-  final gesture = await tester.startGesture(tester.getCenter(finder));
-  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
-  await gesture.up();
-  await pumpFrames(tester, frames: 6);
-}
 
 final tabletConnectionInfo = connectedInfo(
   name: 'Amsterdam 1',
@@ -124,7 +123,7 @@ final tabletConnectionInfo = connectedInfo(
 
 /// A page of the tablet's shell, 1280×800, with the logs and the connection the
 /// Info page draws over.
-Future<void> pumpTabletPage(
+Future<FakeVpnService> pumpTabletPage(
   WidgetTester tester,
   ThemeVariant variant,
   ShellDestination destination,
@@ -133,6 +132,9 @@ Future<void> pumpTabletPage(
   AppLocale locale = AppLocale.en,
   Size? size,
   bool keyboard = false,
+
+  /// The moment a recording of the Inspector counts its time from.
+  DateTime Function()? clock,
 }) async {
   final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
   reduceMotion(tester);
@@ -147,7 +149,7 @@ Future<void> pumpTabletPage(
     locale: locale,
     variant: variant,
     overrides: [
-      ...inspectorOverrides(vpn, clock: () => DateTime.utc(2026, 11, 26, 12)),
+      ...inspectorOverrides(vpn, clock: clock ?? () => tabletClockEpoch),
       connectionInfoProvider(
         ConnectionSelection.none,
       ).overrideWithValue(tabletConnectionInfo),
@@ -174,4 +176,5 @@ Future<void> pumpTabletPage(
   await pumpFrames(tester);
   await precacheVisibleImages(tester, settle: false);
   await pumpFrames(tester);
+  return vpn;
 }

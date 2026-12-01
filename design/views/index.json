@@ -2395,6 +2395,118 @@
         "light": "test/golden/goldens/server_favourites_list_simple_light.png"
       }
     },
+    "TB1": {
+      "status": "built test/golden/goldens/tablet_home_tb1_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb1_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb1_light.png"
+      }
+    },
+    "TB11": {
+      "status": "built test/golden/goldens/tablet_settings_tb11_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_settings_tb11_dark.png",
+        "light": "test/golden/goldens/tablet_settings_tb11_light.png"
+      }
+    },
+    "TB13": {
+      "status": "built test/golden/goldens/tablet_settings_tb13_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_settings_tb13_dark.png",
+        "light": "test/golden/goldens/tablet_settings_tb13_light.png"
+      }
+    },
+    "TB14": {
+      "status": "built test/golden/goldens/tablet_info_tb14_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_info_tb14_dark.png",
+        "light": "test/golden/goldens/tablet_info_tb14_light.png"
+      }
+    },
+    "TB15": {
+      "status": "built test/golden/goldens/tablet_add_tb15_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_add_tb15_dark.png",
+        "light": "test/golden/goldens/tablet_add_tb15_light.png"
+      }
+    },
+    "TB16": {
+      "status": "built test/golden/goldens/tablet_portrait_tb16_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_portrait_tb16_dark.png",
+        "light": "test/golden/goldens/tablet_portrait_tb16_light.png"
+      }
+    },
+    "TB17": {
+      "status": "built test/golden/goldens/tablet_home_tb17_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb17_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb17_light.png"
+      }
+    },
+    "TB2": {
+      "status": "built test/golden/goldens/tablet_home_tb2_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb2_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb2_light.png"
+      }
+    },
+    "TB20": {
+      "status": "built test/golden/goldens/tablet_home_tb20_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb20_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb20_light.png"
+      }
+    },
+    "TB21": {
+      "status": "built test/golden/goldens/tablet_home_tb21_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb21_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb21_light.png"
+      }
+    },
+    "TB22": {
+      "status": "built test/golden/goldens/tablet_home_tb22_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb22_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb22_light.png"
+      }
+    },
+    "TB23": {
+      "status": "built test/golden/goldens/tablet_home_tb23_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb23_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb23_light.png"
+      }
+    },
+    "TB24": {
+      "status": "built test/golden/goldens/tablet_info_tb24_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_info_tb24_dark.png",
+        "light": "test/golden/goldens/tablet_info_tb24_light.png"
+      }
+    },
+    "TB25": {
+      "status": "built test/golden/goldens/tablet_info_tb25_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_info_tb25_dark.png",
+        "light": "test/golden/goldens/tablet_info_tb25_light.png"
+      }
+    },
+    "TB6": {
+      "status": "built test/golden/goldens/tablet_home_tb6_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb6_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb6_light.png"
+      }
+    },
+    "TB9": {
+      "status": "built test/golden/goldens/tablet_home_tb9_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb9_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb9_light.png"
+      }
+    },
     "TV1": {
       "status": "built test/golden/goldens/tv_home_tv1_dark.png",
       "images": {

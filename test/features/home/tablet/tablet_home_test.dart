@@ -8,11 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/layout/tablet_layout.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_open_tile.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_shelf.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
+
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/home_harness.dart';
@@ -20,6 +24,7 @@ import '../../../support/pump_screen.dart';
 import '../../../support/seed_servers.dart';
 import '../../../support/tablet_harness.dart';
 import '../../../support/tv_harness.dart';
+import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
 
 // K36: what a finger does on the tablet's Home, where the television has a
 // focus. A golden shows none of it.
@@ -42,6 +47,26 @@ void main() {
   setUpAll(() async {
     await loadAppFonts();
     await preloadFlags(const ['nl', 'de', 'fi', 'gb']);
+  });
+
+  // TB1: the row bleeds to the screen's edge, and the thumb under it floats, so
+  // the head stands one page gap under the tiles whether or not it shows.
+  testWidgets('the shelf runs to the screen edge and the head stands one '
+      'gap under the tiles', (tester) async {
+    await pumpTabletHome(tester);
+
+    final row = tester.getRect(
+      find.descendant(
+        of: find.byType(TabletShelf),
+        matching: find.byType(ListView),
+      ),
+    );
+    expect(row.right, ShellMode.tablet.frame.width);
+    expect(
+      tester.getTopLeft(find.byType(PoolPaneHead)).dy,
+      row.bottom +
+          TabletLayout.of(tester.element(find.byType(TabletHome))).edge,
+    );
   });
 
   testWidgets('a tap on a tile opens its servers below the shelf', (
@@ -118,6 +143,7 @@ void main() {
 
   testWidgets('every row carries both buttons', (tester) async {
     await pumpTabletHome(tester);
+    final metrics = tester.element(find.byType(TabletHome)).tokens.metrics;
 
     for (final label in [
       _labels.accessibility.addFavourite,
@@ -131,11 +157,11 @@ void main() {
             )
             .first,
       );
-      expect(button.shortestSide, greaterThanOrEqualTo(32));
+      expect(button.shortestSide, greaterThanOrEqualTo(metrics.iconButton));
     }
     expect(
       tester.getSize(_row('Amsterdam 1')).height,
-      56,
+      metrics.listRowTall,
       reason: 'the row is K11\'s two-line row',
     );
   });
@@ -183,7 +209,7 @@ void main() {
   testWidgets('a tap on a country scrolls the list to it', (tester) async {
     await pumpTabletHome(tester);
     final list = find.descendant(
-      of: find.byType(TvServerList),
+      of: find.byType(CountryServerList),
       matching: find.byType(Scrollable),
     );
     expect(tester.state<ScrollableState>(list).position.pixels, 0);

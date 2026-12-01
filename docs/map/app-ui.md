@@ -190,16 +190,25 @@ components and the containers, and this file does not repeat them.
   screen keep the phone's shell and an unfolded foldable gets the tablet's. A desktop window and a television never change shell
   with their size.
 - **The tablet's Home** (K36, `lib/features/home/presentation/tablet/`) is the television's page at touch density, built from the
-  same parts where they have no focus in them: `TvHero` (its focus and key relay are optional, and it takes the slot and the
-  width), `TvPaneHead`, `TvServerList` (`room` 0, no ring to leave space for), `TvListLayout`, and the shelf's tiles and the
-  choice's tile from `shelf_tiles.dart`. What a finger changes is new: `TabletShelf` swipes, `TabletCountryColumn` scrolls the
+  same parts where they have no focus in them, which are named for Home and live beside it, not in `tv/`: `HomeHero` (its focus
+  and key relay are optional, and it takes the slot and the width), `PoolPaneHead`, `CountryServerList` (`room` 0, no ring to
+  leave space for, and `physics` that keep it pullable) with `CountryListLayout`, `CountryServers` and `CountryHead`, and from
+  `shelf_tiles.dart` the shelf's `ShelfTile`, its content (`ShelfTileContent`, `touch` for the tablet's padding), `ShelfFade`
+  and `ShelfThumb`, and the choice's tile. What a finger changes is new: `TabletShelf` swipes, `TabletCountryColumn` scrolls the
   list on a tap, and the row is the phone's `ServerChoiceRow` with `onPing` (the pulse button beside the star), `onPage` (a
   row on `bg`: `surface2` and `surface3` under a pointer and a press) and `connected`. The open tile is
   `tabletOpenTileProvider`, not the page's state, so a window that turns to the phone's shell and back finds it open. The
   pane's facts, its Update and Ping all running, and its empty pool are `pool_pane.dart`'s, which `TvHome` draws from too;
   the numbers the two grids share (the band, a tile's height and gap, the fade, the thumb, the gutter, the column gap) are
   `TvLayout`'s, which `TabletLayout` reads.
-  `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`.
+  `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`, and
+  seats the right drawer between the status bar and the keyboard (`ContainerRegionInset`, TB15). The shelf's row bleeds to the
+  screen's edge over the page's padding, and its thumb floats under the tiles, taking no room (`TabletShelf`).
+- **`WindowShell`** (`lib/app/window_shell.dart`) stands above `MaterialApp` and hands its builder the shell the window holds. It
+  watches the view's size only for a touch device, where `ShellMode.forWindow` can change the shell, and runs the builder again
+  only when the shell changes, so a resize that leaves it alone rebuilds nothing: a desktop's or a television's window is not
+  watched at all. A test that needs the shell to follow its window passes `windowDevice` to `pumpScreen`, which stands one above
+  its app as `GlitchApp` does.
 - **The tablet's Settings and Info** (`tablet_settings.dart`, `tablet_info.dart`) are a `TabletPage`: a lead and a main column.
   Settings lists the sections in the lead (`TabletSettingsSections`, over `SettingsSection`,
   `settingsSectionsProvider`, `requestedSettingsSectionProvider` and the `shownSettingsSectionProvider` drawn from it, with `SettingsSectionRow` for each row, so both shells list the same
@@ -209,7 +218,9 @@ components and the containers, and this file does not repeat them.
   actions (`LogsStreamActions`, `InspectorStreamActions`), the one-line `TabletLogsToolbar` or `TabletInspectorToolbar` (the Inspector's recording stands on the tab line, with its
   actions) and the phone's rows (`LogsView`, `TouchInspectorBody`); the tabs and a record's opener are `info_tabs.dart`'s, which
   the advanced desktop's Info uses too; a record's
-  details open in the drawer. The phone's shell in a window wider than the sheet holds its content in a column of
+  details open in the drawer. `RecordDetailsOpener` (`record_details.dart`, a mixin on a `ConsumerState`) opens a record's
+  details in the sheet or the drawer and holds the record drawn as selected while the container is open: the phone's Info page and
+  the tablet's Info main column mix it in. The phone's shell in a window wider than the sheet holds its content in a column of
   `GlitchSheet.maxWidth`, centred, with the header and the navigation across the screen.
 
 - **The television** (`ShellMode.television`, chosen when `isTelevisionProvider` is true and read before the
@@ -233,11 +244,11 @@ components and the containers, and this file does not repeat them.
   pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
 - Its pages are `lib/app/shell/tv_shell.dart` (the title-safe area, 48 and 27) and, on Home,
   `lib/features/home/presentation/tv/`: `TvHome` holds the order of the D-pad and Back, `TvFocusHub` one
-  `FocusNode` per `TvSpot`, `TvShelf`, `TvPaneHead`, `TvServerList` the pieces. **The D-pad moves by spot,
+  `FocusNode` per `TvSpot`, `TvShelf`, `PoolPaneHead`, `CountryServerList` the pieces. **The D-pad moves by spot,
   never by position** (`_move`; K32 and K33 write the order); an arrow with nowhere to go is still
   consumed, or Flutter's traversal wanders to the nearest widget. A node whose widget is not built cannot take
   the focus, so `_go` first unfolds the shelf (folded into its strip while the focus is in the list) or
-  scrolls the lazy list to the row (`TvListLayout` knows every offset). That is why a held arrow does not lose
+  scrolls the lazy list to the row (`CountryListLayout` knows every offset). That is why a held arrow does not lose
   the focus on Home's list, which is not a `TvLazyWalk` list: the rows are of one height, the nodes belong to the
   hub and not to the rows, and `tv_home_held_arrow_test.dart` holds it with key repeats faster than frames. A
   step among the rows and the countries rebuilds only the two rows it moves between and, across a country's border,
@@ -441,7 +452,7 @@ components and the containers, and this file does not repeat them.
 - **A subscription's tile on the television** (TV55 to TV57, TV63 to TV65): a long OK or the Menu key on the tile
   of a provider whose kind is a subscription opens F18 under the tile with its left edge on it
   (`GlitchMenuController.open(endAligned: false)`), over the head; the user's own tile, Auto and the add tile
-  carry none (`TvTile.menuItems` is null), and OK on them chooses on the release as everywhere. The items are
+  carry none (`ShelfTile.menuItems` is null), and OK on them chooses on the release as everywhere. The items are
   `providerMenu`'s Details and Delete: Rename is the user's own group's, Account and Support need the
   `subscription` the television does not pass (no browser), and an item with no callback is left out. The press is
   the page's one `TvLongPress` and `_menuChanged(spot, close)` serves rows and tiles alike, so `_openMenu`,

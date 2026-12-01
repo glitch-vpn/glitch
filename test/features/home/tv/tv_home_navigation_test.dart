@@ -48,7 +48,7 @@ void main() {
 
   group('the shelf', () {
     testWidgets('the mascot goes right to the open tile', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
 
       await pressKeys(tester, [_right]);
 
@@ -56,7 +56,7 @@ void main() {
     });
 
     testWidgets('walks along the tiles, and Add is last', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _right, _right]);
       expect(focusedSpot(), _at(TvZone.tile, const ProviderGroupKey(1)));
 
@@ -67,7 +67,7 @@ void main() {
     });
 
     testWidgets('left from the first tile goes to the mascot', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _left, _left]);
       expect(focusedSpot(), _at(TvZone.tile, 'auto'));
 
@@ -78,14 +78,14 @@ void main() {
     testWidgets('up goes to the navigation, on the active item', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _up]);
 
       expect(focusedSpot(), _at(TvZone.pill, ShellDestination.home));
     });
 
     testWidgets('the navigation goes right into the open tile', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_up, _right, _right, _right]);
 
       expect(focusedSpot(), _at(TvZone.tile, _glitch));
@@ -94,7 +94,7 @@ void main() {
     testWidgets('a tile the D-pad rests on lists its servers after 300 ms', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _right]);
       expect(find.text('Amsterdam 1'), findsOneWidget);
 
@@ -109,7 +109,7 @@ void main() {
 
   group('down into the list', () {
     testWidgets('lands on Auto while Auto is the choice', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down]);
 
       expect(focusedSpot(), _at(TvZone.auto));
@@ -118,7 +118,7 @@ void main() {
     testWidgets('lands on the server in force, from the shelf or the mascot', (
       tester,
     ) async {
-      await pumpTvHome(tester, selection: const SelectedServer(15));
+      await pumpHomeOver(tester, selection: const SelectedServer(15));
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _at(TvZone.server, 15));
 
@@ -131,7 +131,7 @@ void main() {
     testWidgets('goes from Auto to the first row of the country in view', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down]);
 
       expect(focusedSpot(), _at(TvZone.server, 11));
@@ -140,7 +140,7 @@ void main() {
     testWidgets('walks the rows across countries and stops at the end', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _down, _down, _down]);
       expect(focusedSpot(), _at(TvZone.server, 14));
 
@@ -155,7 +155,7 @@ void main() {
     testWidgets('Auto and its actions have independent stops on one line', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _up]);
       expect(focusedSpot(), _at(TvZone.auto));
       expect(find.byType(TvShelf), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
   group('a server row', () {
     testWidgets('right reaches the favourite, then the ping, and left walks '
         'back', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _right]);
       expect(focusedSpot(), _at(TvZone.favourite, 11));
 
@@ -223,14 +223,14 @@ void main() {
     testWidgets('up and down on a button move along the same button', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _right, _down]);
 
       expect(focusedSpot(), _at(TvZone.favourite, 12));
     });
 
     testWidgets('left goes to the country the row is in', (tester) async {
-      await pumpTvHome(tester, selection: const SelectedServer(16));
+      await pumpHomeOver(tester, selection: const SelectedServer(16));
       await pressKeys(tester, [_down, _left]);
 
       expect(focusedSpot(), _at(TvZone.country, 'de'));
@@ -239,7 +239,7 @@ void main() {
     testWidgets('the countries fold to flags while the D-pad is in the rows', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       double columnWidth() =>
           tester.getSize(find.byType(TvCountryColumn)).width;
       await pressKeys(tester, [_right, _down]);
@@ -262,7 +262,7 @@ void main() {
     testWidgets('down walks the countries, and right enters the first row', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left]);
       expect(focusedSpot(), _at(TvZone.country, 'nl'));
 
@@ -273,14 +273,14 @@ void main() {
     });
 
     testWidgets('up from the first country goes to Auto', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _up]);
 
       expect(focusedSpot(), _at(TvZone.auto));
     });
 
     testWidgets('left goes to the mascot', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _left]);
 
       expect(focusedSpot(), _at(TvZone.connect));
@@ -289,7 +289,7 @@ void main() {
     testWidgets('the channel keys step to the next and previous country', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left]);
 
       await pressKeys(tester, [LogicalKeyboardKey.channelUp]);
@@ -301,7 +301,7 @@ void main() {
     testWidgets('fast forward and rewind step them like CH+ and CH-', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left]);
 
       await pressKeys(tester, [LogicalKeyboardKey.mediaFastForward]);
@@ -315,7 +315,7 @@ void main() {
     testWidgets(
       'climbs from a row to the shelf, to the mascot, to the dialog',
       (tester) async {
-        await pumpTvHome(tester);
+        await pumpHomeOver(tester);
         await pressKeys(tester, [_right, _down, _down, _down]);
         expect(focusedSpot(), _at(TvZone.server, 12));
 
@@ -335,7 +335,7 @@ void main() {
       tester,
     ) async {
       var exits = 0;
-      await pumpTvHome(
+      await pumpHomeOver(
         tester,
         extraOverrides: [
           appExitProvider.overrideWithValue(() async => exits++),
@@ -356,7 +356,7 @@ void main() {
     testWidgets('from a country or a pool action, it unfolds the shelf too', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _down]);
       await _back(tester);
       expect(focusedSpot(), _at(TvZone.tile, _glitch));
@@ -368,7 +368,7 @@ void main() {
     });
 
     testWidgets('the list starts again from its first country', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _down]);
       await _back(tester);
       await pressKeys(tester, [_down, _down]);
@@ -379,7 +379,7 @@ void main() {
 
   group('the shelf folds while the D-pad is in the list', () {
     testWidgets('the strip names the tiles and takes no focus', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down]);
       await settleTv(tester);
 
@@ -397,7 +397,7 @@ void main() {
     testWidgets('Favourites lists the marked servers with their provider', (
       tester,
     ) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _left]);
       await settleTv(tester);
 
@@ -409,7 +409,7 @@ void main() {
     });
 
     testWidgets('Auto lists the one row of the pool', (tester) async {
-      await pumpTvHome(tester);
+      await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _left, _left]);
       await settleTv(tester);
 
@@ -423,13 +423,13 @@ void main() {
   testWidgets(
     'with one provider of one server and no choice, down lands on Auto',
     (tester) async {
-      await pumpTvHome(
+      await pumpHomeOver(
         tester,
         selection: null,
         groups: [
           ProviderWithServers(
-            provider: tvGroups().last.provider,
-            servers: [tvGroups().last.servers.first],
+            provider: homeGroups().last.provider,
+            servers: [homeGroups().last.servers.first],
           ),
         ],
         subscriptions: const {},
@@ -447,13 +447,13 @@ void main() {
   testWidgets('the dimmed mascot of an empty Home is not a stop', (
     tester,
   ) async {
-    await pumpTvHome(tester, groups: const <ProviderWithServers>[]);
+    await pumpHomeOver(tester, groups: const <ProviderWithServers>[]);
 
     expect(focusedSpot(), _at(TvZone.addConfig));
   });
 
   group('a store that cannot be read', () {
-    Future<void> pumpFailed(WidgetTester tester) => pumpTvHome(
+    Future<void> pumpFailed(WidgetTester tester) => pumpHomeOver(
       tester,
       groupsStream: Stream<List<ProviderWithServers>>.error(StateError('gone')),
     );

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_sheet.dart';
 
 /// The phone home of SM1, SM2, SM6 and SM7: the select column hangs from the
 /// bottom of the body, [bottomGap] above the navigation's container, and the
@@ -25,7 +26,14 @@ class PhoneHomeLayout extends StatelessWidget {
   static const bottomGap = 10.0;
 
   /// The column's width, SM1's `MOBILE_COLUMN`: the screen less 10 on each side.
+  /// In a wide window the shell's own column (`GlitchSheet.maxWidth`, TB16) is
+  /// the column, with no inset, so the select button fills it.
   static const columnInset = 10.0;
+
+  /// Whether [width] is the shell's own column of a wide window, which the
+  /// content fills.
+  static bool fillsColumn(double width, double scale) =>
+      width >= GlitchSheet.maxWidth * scale;
 
   final Widget hero;
   final Widget selectButton;
@@ -35,36 +43,45 @@ class PhoneHomeLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        columnInset * metrics.scale,
-        0,
-        columnInset * metrics.scale,
-        (GlitchBottomBar.clearance + bottomGap) * metrics.scale,
-      ),
-      child: Column(
-        children: [
-          // Centred while it fits; a short screen or a large scale scrolls it.
-          Expanded(
-            child: LayoutBuilder(
-              builder:
-                  (context, constraints) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Center(child: hero),
-                    ),
-                  ),
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inset =
+            fillsColumn(constraints.maxWidth, metrics.scale)
+                ? 0.0
+                : columnInset * metrics.scale;
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            inset,
+            0,
+            inset,
+            (GlitchBottomBar.clearance + bottomGap) * metrics.scale,
           ),
-          selectButton,
-          if (statusBar case final bar?) ...[
-            SizedBox(height: metrics.spacingXs),
-            bar,
-          ],
-        ],
-      ),
+          child: Column(
+            children: [
+              // Centred while it fits; a short screen or a large scale scrolls it.
+              Expanded(
+                child: LayoutBuilder(
+                  builder:
+                      (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Center(child: hero),
+                        ),
+                      ),
+                ),
+              ),
+              selectButton,
+              if (statusBar case final bar?) ...[
+                SizedBox(height: metrics.spacingXs),
+                bar,
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

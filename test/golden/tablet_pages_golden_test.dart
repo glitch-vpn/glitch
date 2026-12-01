@@ -2,17 +2,28 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
+import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
+import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tablet_info.dart';
 import 'package:glitch_vpn/features/settings/presentation/tablet_settings.dart';
 
+import '../support/fake_link_opener.dart';
+import '../support/inspector_host.dart';
 import '../support/pump_screen.dart';
+import '../support/scan_flow.dart';
 import '../support/tablet_harness.dart';
 import '../support/tv_harness.dart';
 
@@ -20,6 +31,15 @@ import '../support/tv_harness.dart';
 // its sections in the lead, Info with the connection card and the logs, and
 // the phone's shell in portrait with its content in a column. A golden cannot
 // see a tap, which the tablet's widget tests drive.
+
+final _labels = AppLocale.en.translations;
+
+/// Pumped by hand: the stepper's fetching step holds a loader that never
+/// settles.
+Future<void> _pumpSteps(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
 
 void main() {
   setUpAll(() async {
@@ -47,6 +67,27 @@ void main() {
       });
     });
 
+    // Design golden: TB13 goldens/tablet_settings_tb13
+    testWidgets('tb13 Language in the drawer, ${variant.key}', (tester) async {
+      await underAndroid(() async {
+        await pumpTabletPage(
+          tester,
+          variant.value,
+          ShellDestination.settings,
+          const TabletPage(
+            lead: TabletSettingsSections(),
+            main: TabletSettingsDetail(),
+          ),
+        );
+        await tester.tap(find.text(_labels.settings.language.title));
+        await pumpFrames(tester, frames: 20);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_settings_tb13_${variant.key}.png'),
+        );
+      });
+    });
+
     // Design golden: TB14 goldens/tablet_info_tb14
     testWidgets('tb14 Info, Logs, ${variant.key}', (tester) async {
       await underAndroid(() async {
@@ -66,12 +107,139 @@ void main() {
       });
     });
 
+    // Design golden: TB15 goldens/tablet_add_tb15
+    testWidgets('tb15 Add configuration with the keyboard, ${variant.key}', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpHomeOver(
+          tester,
+          variant: variant.value,
+          connected: true,
+          liveServerId: 11,
+          root: betweenTabletBars(tabletShell(), keyboard: true),
+          mode: ShellMode.tablet,
+        );
+        final flow = stubFlow(
+          openSender:
+              FakeLinkOpener.sending(const Err(LinkPeerNotReached())).opener,
+          scanHost: QrScanHost(),
+        );
+        unawaited(
+          showAddConfigPanel(
+            tester.element(find.byType(TabletHome)),
+            flow: flow,
+          ),
+        );
+        await _pumpSteps(tester);
+        await tester.enterText(
+          find.byType(TextField),
+          'https://spellbox.io/sub/8f3ac91e2b7dasdpja',
+        );
+        await _pumpSteps(tester);
+        // A frame is drawn at rest: no caret, no ring.
+        FocusManager.instance.primaryFocus?.unfocus();
+        await _pumpSteps(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_add_tb15_${variant.key}.png'),
+        );
+      });
+    });
+
+    // Design golden: TB24 goldens/tablet_info_tb24
+    testWidgets('tb24 Routing Inspector, recording, ${variant.key}', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        var now = tabletClockEpoch;
+        final vpn = await pumpTabletPage(
+          tester,
+          variant.value,
+          ShellDestination.info,
+          const TabletPage(
+            lead: TabletInfoLead(selection: ConnectionSelection.none),
+            main: TabletInfoMain(),
+          ),
+          clock: () => now,
+        );
+        await tester.tap(find.text(_labels.inspector.title));
+        await pumpFrames(tester);
+        await startInspectorRecording(tester);
+        for (final event in connectionSamples.take(8)) {
+          vpn.emitConnection(event);
+        }
+        // 4:12 of the five minutes are left.
+        now = tabletClockEpoch.add(const Duration(seconds: 48));
+        await tester.pump(const Duration(seconds: 1));
+        await pumpFrames(tester);
+        await precacheVisibleImages(tester, settle: false);
+        await pumpFrames(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_info_tb24_${variant.key}.png'),
+        );
+      });
+    });
+
+    // Design golden: TB25 goldens/tablet_info_tb25
+    // The same line under a system font 1.3 times larger, where the tabs drop
+    // their words before the record button does.
+    for (final (suffix, textScale) in const [('', 1.0), ('_font', 1.3)]) {
+      testWidgets(
+        'tb25$suffix Routing Inspector in Russian at 960 by 600, ${variant.key}',
+        (tester) async {
+          await underAndroid(() async {
+            var now = tabletClockEpoch;
+            final vpn = await pumpTabletPage(
+              tester,
+              variant.value,
+              ShellDestination.info,
+              const TabletPage(
+                lead: TabletInfoLead(selection: ConnectionSelection.none),
+                main: TabletInfoMain(),
+              ),
+              locale: AppLocale.ru,
+              size: tabletCompact,
+              clock: () => now,
+            );
+            // Loaded by the pump above.
+            final russian = AppLocale.ru.buildSync();
+            await tester.tap(find.text(russian.inspector.title));
+            await pumpFrames(tester);
+            tester.platformDispatcher.textScaleFactorTestValue = textScale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await pumpFrames(tester);
+            await startInspectorRecording(tester);
+            for (var route = 0; route < 1284; route++) {
+              vpn.emitConnection(
+                connectionSamples[route % connectionSamples.length],
+              );
+            }
+            await pumpFrames(tester);
+            await tester.tap(find.text(russian.inspector.stopRecording));
+            await pumpFrames(tester);
+            await precacheVisibleImages(tester, settle: false);
+            await pumpFrames(tester);
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/tablet_info_tb25${suffix}_${variant.key}.png',
+              ),
+            );
+          });
+        },
+      );
+    }
+
     // The phone's shell on an 800 by 1280 window: the header and the
     // navigation across it, the content in a column of the sheet's width.
     // Design golden: TB16 goldens/tablet_portrait_tb16
     testWidgets('tb16 portrait, ${variant.key}', (tester) async {
       await underAndroid(() async {
-        await pumpTvHome(
+        await pumpHomeOver(
           tester,
           variant: variant.value,
           connected: true,

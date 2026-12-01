@@ -16,6 +16,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/shelf_tiles.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_subscription_details.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -43,7 +44,7 @@ String? _buttonInFocus() =>
         ?.findAncestorWidgetOfExactType<GlitchButton>()
         ?.label;
 
-TvTile _tile(WidgetTester tester, Object id) => tester
+ShelfTile _tile(WidgetTester tester, Object id) => tester
     .widgetList<TvShelf>(find.byType(TvShelf))
     .single
     .tiles
@@ -179,7 +180,7 @@ void main() {
       final top = tester.getTopLeft(find.text('Amsterdam 1'));
       await openTileMenu(tester);
 
-      final shown = tvGroups().take(3).toList();
+      final shown = homeGroups().take(3).toList();
       providers.groups.add([
         for (final group in shown)
           if (group.provider.id != 2)
@@ -256,7 +257,7 @@ void main() {
 
       await pressKeys(tester, [_right, _select]);
       await pumpFrames(tester, frames: 12);
-      await providers.without(3, tvGroups().take(3).toList());
+      await providers.without(3, homeGroups().take(3).toList());
       await pumpFrames(tester, frames: 12);
 
       expect(await providerCount(providers), 1);
@@ -272,7 +273,7 @@ void main() {
 
       await pressKeys(tester, [_right, _select]);
       await pumpFrames(tester, frames: 12);
-      await providers.without(3, tvGroups().take(2).toList());
+      await providers.without(3, homeGroups().take(2).toList());
       await pumpFrames(tester, frames: 12);
 
       expect(focusedSpot(), glitchTileSpot);

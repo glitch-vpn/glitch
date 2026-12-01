@@ -635,7 +635,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
                 GlitchButton.icon(
                   icon: tokens.icons.measurePing,
                   semanticLabel: context.t.serverSelection.serverMenu.checkPing,
-                  quiet: true,
+                  mutedGlyph: true,
                   loading: widget.pinging,
                   onPressed: onPing,
                 ),

@@ -12,6 +12,7 @@ import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/tv_focus.dart';
 import 'package:glitch_vpn/core/ui/tv_running_text.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/shelf_tiles.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -49,7 +50,7 @@ void main() {
                 final muted = tokens.colors.mutedFg;
                 return TvShelf(
                   tiles: [
-                    TvTile(
+                    ShelfTile(
                       id: 'auto',
                       name: strings.auto.title,
                       meta: strings.auto.allProviders,
@@ -60,7 +61,7 @@ void main() {
                       nameFromData: false,
                       wrapMeta: true,
                     ),
-                    TvTile(
+                    ShelfTile(
                       id: 'favourites',
                       name: strings.favourites,
                       meta: strings.serverCount(n: 4),
@@ -69,7 +70,7 @@ void main() {
                       chosen: true,
                       nameFromData: false,
                     ),
-                    TvTile(
+                    ShelfTile(
                       id: 'manual',
                       name: strings.myOwnServers,
                       meta: strings.serverCount(n: 4),
@@ -77,7 +78,7 @@ void main() {
                       chosen: true,
                       nameFromData: false,
                     ),
-                    TvTile(
+                    ShelfTile(
                       id: 'provider',
                       name: _provider,
                       meta: strings.serverCount(n: 4),

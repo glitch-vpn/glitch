@@ -5,7 +5,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n/country_names.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
@@ -24,6 +23,7 @@ import '../../../../i18n/translations.g.dart';
 import '../server_actions.dart';
 import 'tv_focus_hub.dart';
 import 'tv_long_ok_menu.dart';
+import '../country_server_list.dart';
 
 /// What the list's rows and column do with the remote, handed in by the page
 /// that owns the order of the D-pad.
@@ -59,117 +59,6 @@ class TvListActions {
   /// The options of the row or the tile at a spot opened, with the way to
   /// close them, or closed, with none.
   final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
-}
-
-/// A provider's servers of one country, by best ping like the list is.
-@immutable
-class TvCountry {
-  const TvCountry({
-    required this.code,
-    required this.name,
-    required this.servers,
-  });
-
-  /// The ISO code the flag is drawn from, lower case; empty for the servers
-  /// that carry none.
-  final String code;
-  final String name;
-  final List<SavedServer> servers;
-}
-
-/// Splits [servers], already by ping, into countries, the one that holds the
-/// best ping first. Servers with no country stand last, under no head.
-List<TvCountry> countriesOf(List<SavedServer> servers, Locale locale) {
-  final byCode = <String, List<SavedServer>>{};
-  for (final server in servers) {
-    byCode
-        .putIfAbsent(server.countryCode?.toLowerCase() ?? '', () => [])
-        .add(server);
-  }
-  final named = [
-    for (final entry in byCode.entries)
-      if (entry.key.isNotEmpty)
-        TvCountry(
-          code: entry.key,
-          name: countryName(entry.key, locale),
-          servers: entry.value,
-        ),
-  ];
-  final others = byCode[''];
-
-  return [
-    ...named,
-    if (others != null) TvCountry(code: '', name: '', servers: others),
-  ];
-}
-
-/// Where each head and row of the list stands, so the page can bring a row
-/// into view before it takes the focus: a lazy list builds only what is on
-/// screen, and a node of a row that is not built cannot take it.
-class TvListLayout {
-  TvListLayout({
-    required this.countries,
-    required this.scale,
-    required double rowHeight,
-  }) : _rowExtent = rowHeight + TvLayout.rowGap * scale,
-       _headExtent = (TvLayout.countryHead + TvLayout.rowGap) * scale;
-
-  final List<TvCountry> countries;
-  final double scale;
-  final double _rowExtent;
-  final double _headExtent;
-
-  double get rowExtent => _rowExtent;
-
-  /// A row without the gap it carries below it.
-  double get rowHeight => _rowExtent - TvLayout.rowGap * scale;
-
-  double get headExtent => _headExtent;
-
-  /// Whether a country has a head in the list: the codeless group has none.
-  bool hasHead(TvCountry country) => country.code.isNotEmpty;
-
-  /// Every server in the order the list draws them.
-  List<SavedServer> get servers => [
-    for (final country in countries) ...country.servers,
-  ];
-
-  double offsetOfCountry(String code) {
-    var offset = 0.0;
-    for (final country in countries) {
-      if (country.code == code) return offset;
-      offset += _groupExtent(country);
-    }
-    return 0;
-  }
-
-  double offsetOfServer(int serverId) {
-    var offset = 0.0;
-    for (final country in countries) {
-      final index = country.servers.indexWhere((s) => s.id == serverId);
-      if (index >= 0) {
-        return offset + _headBlock(country) + index * _rowExtent;
-      }
-      offset += _groupExtent(country);
-    }
-    return 0;
-  }
-
-  String? countryOfServer(int serverId) {
-    for (final country in countries) {
-      if (country.servers.any((s) => s.id == serverId)) return country.code;
-    }
-    return null;
-  }
-
-  double _headBlock(TvCountry country) => hasHead(country) ? _headExtent : 0;
-
-  double _groupExtent(TvCountry country) =>
-      _headBlock(country) + country.servers.length * _rowExtent;
-
-  double get totalExtent => [
-    for (final country in countries) _groupExtent(country),
-  ].fold(0.0, (sum, extent) => sum + extent);
 }
 
 /// A server row of K33, a K11 row at the desktop's 48: the flag, the name over
@@ -616,7 +505,7 @@ class TvCountryColumn extends StatelessWidget {
     super.key,
   });
 
-  final List<TvCountry> countries;
+  final List<CountryServers> countries;
 
   /// The country the list shows, or null while none is chosen, when
   /// [firstCode] stands in.
@@ -694,7 +583,7 @@ class _CountryItem extends StatefulWidget {
     super.key,
   });
 
-  final TvCountry country;
+  final CountryServers country;
   final ValueListenable<String?> inView;
   final String? firstCode;
   final bool folded;
@@ -793,153 +682,6 @@ class _CountryItemState extends State<_CountryItem> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A country's quiet head inside the list: its name in the overline role and
-/// its count. It takes no focus; the head of the country in view holds at the
-/// top while its rows move under it.
-class TvCountryHead extends StatelessWidget {
-  const TvCountryHead({required this.country, super.key});
-
-  final TvCountry country;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final style = tokens.typography.overline.copyWith(
-      color: tokens.colors.mutedFg,
-    );
-
-    return Container(
-      color: tokens.colors.bg,
-      padding: EdgeInsets.only(
-        left: metrics.spacingSm,
-        right: metrics.spacingSm,
-        bottom: TvLayout.rowGap * metrics.scale,
-      ),
-      alignment: Alignment.bottomLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: metrics.spacingXs,
-        children: [
-          Text(country.name.toUpperCase(), maxLines: 1, style: style),
-          Text(
-            '${country.servers.length}',
-            maxLines: 1,
-            style: tokens.typography.codeS.copyWith(
-              color: tokens.colors.mutedFg,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeadDelegate extends SliverPersistentHeaderDelegate {
-  const _HeadDelegate({required this.extent, required this.country});
-
-  final double extent;
-  final TvCountry country;
-
-  @override
-  double get minExtent => extent;
-
-  @override
-  double get maxExtent => extent;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => TvCountryHead(country: country);
-
-  @override
-  bool shouldRebuild(_HeadDelegate oldDelegate) =>
-      oldDelegate.country != country || oldDelegate.extent != extent;
-}
-
-/// The servers, each country under its head. The list scrolls under a pinned
-/// head, so the country in view is always named at the top.
-class TvServerList extends StatelessWidget {
-  const TvServerList({
-    required this.layout,
-    required this.controller,
-    required this.rowBuilder,
-    this.room,
-    this.physics,
-    super.key,
-  });
-
-  final TvListLayout layout;
-  final ScrollController controller;
-
-  /// How the list answers a drag; the tablet's stays pullable while it fits, for
-  /// a pull to refresh.
-  final ScrollPhysics? physics;
-
-  /// The padding all round the list, where it is not the television's room for
-  /// a focus ring: the tablet has no ring and asks for none.
-  final double? room;
-  final Widget Function(BuildContext context, SavedServer server) rowBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final room = this.room ?? TvLayout.focusRoom * layout.scale;
-    // The list's last row carries no gap below it: it ends on the area's foot,
-    // as the pages draw it.
-    final lastIndex = layout.countries.length - 1;
-
-    return CustomScrollView(
-      controller: controller,
-      physics: physics,
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.all(room),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              for (final (groupIndex, country) in layout.countries.indexed)
-                SliverMainAxisGroup(
-                  slivers: [
-                    if (layout.hasHead(country))
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _HeadDelegate(
-                          extent: layout.headExtent,
-                          country: country,
-                        ),
-                      ),
-                    SliverFixedExtentList(
-                      itemExtent: layout.rowExtent,
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) => Padding(
-                          padding: EdgeInsets.only(
-                            bottom: TvLayout.rowGap * layout.scale,
-                          ),
-                          child: rowBuilder(context, country.servers[index]),
-                        ),
-                        childCount:
-                            country.servers.length -
-                            (groupIndex == lastIndex ? 1 : 0),
-                      ),
-                    ),
-                    if (groupIndex == lastIndex)
-                      SliverToBoxAdapter(
-                        child: SizedBox(
-                          height: layout.rowHeight,
-                          child: rowBuilder(context, country.servers.last),
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

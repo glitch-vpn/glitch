@@ -284,8 +284,8 @@ class InspectorRow extends StatelessWidget {
 /// The phone's connection: 48, padding 8 12, radius 12, two code-s lines. The
 /// host with its port in `fg` over the time, the network and the outbound; the
 /// target's name gives way first.
-class PhoneInspectorRow extends StatelessWidget {
-  const PhoneInspectorRow({
+class TouchInspectorRow extends StatelessWidget {
+  const TouchInspectorRow({
     required this.record,
     required this.selected,
     required this.onTap,

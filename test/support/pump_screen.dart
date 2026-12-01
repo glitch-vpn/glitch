@@ -166,6 +166,14 @@ Future<void> pressKeyboardDone(WidgetTester tester) async {
   await pumpFrames(tester);
 }
 
+/// A long press on [finder], released.
+Future<void> longPress(WidgetTester tester, Finder finder) async {
+  final gesture = await tester.startGesture(tester.getCenter(finder));
+  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+  await gesture.up();
+  await pumpFrames(tester, frames: 6);
+}
+
 Future<void> pumpScreen(
   WidgetTester tester,
   Widget child, {
