@@ -37,11 +37,11 @@ const tabletLabels = {
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
 const status = {
-  TB1: 'proposal B-0477', TB2: 'proposal B-0477', TB3: 'proposal B-0477', TB4: 'proposal B-0477',
-  TB5: 'proposal B-0477', TB6: 'proposal B-0477', TB7: 'proposal B-0477', TB8: 'proposal B-0477',
-  TB9: 'proposal B-0477', TB10: 'proposal B-0477', TB11: 'proposal B-0477', TB12: 'proposal B-0477',
-  TB13: 'proposal B-0477', TB14: 'proposal B-0477', TB15: 'proposal B-0477', TB16: 'proposal B-0477',
-  TB17: 'proposal B-0477',
+  TB1: 'approved 2026-12-01 B-0477', TB2: 'approved 2026-12-01 B-0477', TB3: 'approved 2026-12-01 B-0477', TB4: 'approved 2026-12-01 B-0477',
+  TB5: 'approved 2026-12-01 B-0477', TB6: 'approved 2026-12-01 B-0477', TB7: 'approved 2026-12-01 B-0477', TB8: 'approved 2026-12-01 B-0477',
+  TB9: 'approved 2026-12-01 B-0477', TB10: 'approved 2026-12-01 B-0477', TB11: 'approved 2026-12-01 B-0477', TB12: 'approved 2026-12-01 B-0477',
+  TB13: 'approved 2026-12-01 B-0477', TB14: 'approved 2026-12-01 B-0477', TB15: 'approved 2026-12-01 B-0477', TB16: 'approved 2026-12-01 B-0477',
+  TB17: 'approved 2026-12-01 B-0477',
   TB24: 'approved 2026-12-01 B-0477', TB25: 'approved 2026-12-01 B-0477',
   TB20: 'approved 2026-11-30 B-0579', TB21: 'approved 2026-11-30 B-0579', TB22: 'approved 2026-11-30 B-0579', TB23: 'approved 2026-11-30 B-0579',
 };
