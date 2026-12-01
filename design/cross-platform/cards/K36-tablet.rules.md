@@ -78,7 +78,7 @@ Status: approved 2026-12-01 B-0477
 ## Settings и Info (TB11–TB14, TB24, TB25)
 
 - Settings — список и деталь, как настройки Android на планшете: разделы телефона строками 48 в lead (Interface,
-  Announcements, Connection, Routing, About; TvSectionList с плотностью touch), раздел — в main блоками F19 телефона в
+  Connection, Routing, Announcements, About — порядок ТВ, один на обе оболочки, человек 2026-12-01; TvSectionList с плотностью touch), раздел — в main блоками F19 телефона в
   колонке 640 у начала main, как вкладка десктопа: тогглер рядом с подписью. Заголовка раздела над блоками нет — он
   выбран в lead. Routing, на телефоне отдельный экран, здесь раздел: у списка с деталью нет уровня, куда толкать экран.
 - Info — карточка соединения K22 в lead, на месте hero; в main вкладки K13 Logs и Routing Inspector и справа на их линии
