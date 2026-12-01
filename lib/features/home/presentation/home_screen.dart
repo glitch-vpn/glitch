@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/reduce_motion.dart';
-import '../../../app/shell/bottom_bar.dart';
+import '../../../app/shell/play_bar.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/l10n/provider_name.dart';
@@ -126,7 +126,7 @@ class HomeScreen extends ConsumerWidget {
         tokens.metrics.spacingMd,
         tokens.metrics.spacingMd,
         tokens.metrics.spacingMd,
-        GlitchBottomBar.clearance * tokens.metrics.scale,
+        BottomBarPlayScope.clearanceOf(context),
       ),
       children: [
         Center(child: connect),

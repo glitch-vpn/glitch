@@ -22,6 +22,7 @@ import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../features/home/application/subscription_status.dart';
+import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/subscription_status_host.dart';
@@ -45,6 +46,7 @@ import 'shell/glitch_shell.dart';
 import 'shell/hotspot_destination.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
+import 'play_home.dart';
 import 'shell/tablet_shell.dart';
 import 'shell/tv_shell.dart';
 
@@ -163,6 +165,10 @@ class HomeShell extends ConsumerWidget {
     return MoveOfferListener(
       child: GlitchShell(
         selected: destination,
+        play:
+            context.shellMode == ShellMode.mobile && ref.watch(playHomeProvider)
+                ? const HomePlayButton()
+                : null,
         statusBar: statusBar,
         hotspotShown: hotspotShown,
         statusBarHeight:

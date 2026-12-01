@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
-import '../../../app/shell/bottom_bar.dart';
+import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -142,7 +142,7 @@ class _PhoneInfoState extends ConsumerState<_PhoneInfo>
 
   @override
   Widget build(BuildContext context) {
-    final inset = GlitchBottomBar.clearance * context.tokens.metrics.scale;
+    final inset = BottomBarPlayScope.clearanceOf(context);
 
     return PopScope(
       canPop: _screen == _PhoneScreen.info,
@@ -199,7 +199,7 @@ class _InfoScreen extends ConsumerWidget {
         metrics.spacingMd,
         metrics.spacingMd,
         metrics.spacingMd,
-        GlitchBottomBar.clearance * metrics.scale,
+        BottomBarPlayScope.clearanceOf(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

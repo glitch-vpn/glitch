@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/shell/bottom_bar.dart';
+import '../../../app/shell/play_bar.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
@@ -98,7 +98,7 @@ class _PageScroll extends StatelessWidget {
           metrics.spacingMd,
           metrics.spacingMd,
           metrics.spacingMd,
-          GlitchBottomBar.clearance * metrics.scale,
+          BottomBarPlayScope.clearanceOf(context),
         ),
         child: child,
       ),

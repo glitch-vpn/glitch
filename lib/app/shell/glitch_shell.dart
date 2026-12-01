@@ -17,6 +17,7 @@ import '../../core/ui/pushed_screen_presence.dart';
 import '../../core/ui/select_server_button.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
+import 'play_bar.dart';
 import 'shell_destination.dart';
 import 'side_rail.dart';
 
@@ -26,6 +27,7 @@ class GlitchShell extends StatelessWidget {
     required this.onSelected,
     required this.body,
     required this.onToggleTheme,
+    this.play,
     this.statusBar,
     this.statusBarHeight = 0,
     this.hotspotShown = false,
@@ -43,6 +45,10 @@ class GlitchShell extends StatelessWidget {
   final ValueChanged<ShellDestination> onSelected;
   final Widget body;
   final VoidCallback onToggleTheme;
+
+  /// Home with Play's button, which stands beside the bar's pill on every tab
+  /// (K42), or null for the Home with the mascot. The phone's shell only.
+  final Widget? play;
 
   /// The simple desktop's bottom-status-bar, across the window under the rail
   /// and the body, or null where none is drawn. The drawer ends above it and a
@@ -192,51 +198,116 @@ class GlitchShell extends StatelessWidget {
                           ),
                         ),
                       )
-                      : Stack(
-                        children: [
-                          Positioned.fill(
-                            child: GlitchFocusGroup(
-                              order: GlitchShellFocusOrder.page,
-                              // A wide window in portrait keeps the phone's
-                              // content in one column the sheet's width, centred;
-                              // the header and the navigation keep the screen's.
-                              child: Center(
-                                child: ConstrainedBox(
-                                  // Tight, and clamped to the window by the
-                                  // parent, so the body is never given less.
-                                  constraints: BoxConstraints.tightFor(
-                                    width: columnWidth,
-                                    height: double.infinity,
-                                  ),
-                                  child: SafeArea(top: false, child: body),
-                                ),
-                              ),
-                            ),
-                          ),
-                          // The bar rides on the keyboard's edge, over the field
-                          // being typed into, so it gives way while one is up.
-                          if (MediaQuery.viewInsetsOf(context).bottom == 0)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              child: GlitchFocusGroup(
-                                order: GlitchShellFocusOrder.bottomBar,
-                                child: SafeArea(
-                                  child: GlitchBottomBar(
-                                    destinations: destinations,
-                                    selected: selected,
-                                    onSelected: onSelected,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
+                      : _PhonePage(
+                        // Read above the scaffold, which takes the keyboard's
+                        // inset off what its body sees.
+                        barShown: MediaQuery.viewInsetsOf(context).bottom == 0,
+                        destinations: destinations,
+                        columnWidth: columnWidth,
+                        selected: selected,
+                        onSelected: onSelected,
+                        play: play,
+                        body: body,
                       ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The phone's page and the bar floating over its foot: the pill alone, or the
+/// pill with Home with Play's button beside it or over it.
+class _PhonePage extends StatelessWidget {
+  const _PhonePage({
+    required this.barShown,
+    required this.destinations,
+    required this.columnWidth,
+    required this.selected,
+    required this.onSelected,
+    required this.body,
+    this.play,
+  });
+
+  /// False while a keyboard is up.
+  final bool barShown;
+  final List<ShellDestination> destinations;
+  final double columnWidth;
+  final ShellDestination selected;
+  final ValueChanged<ShellDestination> onSelected;
+  final Widget body;
+  final Widget? play;
+
+  @override
+  Widget build(BuildContext context) {
+    final play = this.play;
+
+    Widget stack({required bool floats}) => BottomBarPlayScope(
+      floats: floats,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GlitchFocusGroup(
+              order: GlitchShellFocusOrder.page,
+              // A wide window in portrait keeps the phone's content in one
+              // column the sheet's width, centred; the header and the
+              // navigation keep the screen's.
+              child: Center(
+                child: ConstrainedBox(
+                  // Tight, and clamped to the window by the parent, so the body
+                  // is never given less.
+                  constraints: BoxConstraints.tightFor(
+                    width: columnWidth,
+                    height: double.infinity,
+                  ),
+                  child: SafeArea(top: false, child: body),
+                ),
+              ),
+            ),
+          ),
+          // The bar rides on the keyboard's edge, over the field being typed
+          // into, so it gives way while one is up.
+          if (barShown)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GlitchFocusGroup(
+                order: GlitchShellFocusOrder.bottomBar,
+                child: SafeArea(
+                  child:
+                      play == null
+                          ? GlitchBottomBar(
+                            destinations: destinations,
+                            selected: selected,
+                            onSelected: onSelected,
+                          )
+                          : PlayBar(
+                            destinations: destinations,
+                            selected: selected,
+                            onSelected: onSelected,
+                            play: play,
+                            floats: floats,
+                          ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    if (play == null) return stack(floats: false);
+    return LayoutBuilder(
+      builder:
+          (context, constraints) => stack(
+            floats:
+                !PlayBar.fits(
+                  context,
+                  width: constraints.maxWidth,
+                  destinations: destinations,
+                ),
+          ),
     );
   }
 }

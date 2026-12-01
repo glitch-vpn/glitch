@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../app/shell/bottom_bar.dart';
+import '../../../app/shell/play_bar.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_sheet.dart';
 
@@ -55,7 +55,7 @@ class PhoneHomeLayout extends StatelessWidget {
             inset,
             0,
             inset,
-            (GlitchBottomBar.clearance + bottomGap) * metrics.scale,
+            BottomBarPlayScope.clearanceOf(context) + bottomGap * metrics.scale,
           ),
           child: Column(
             children: [

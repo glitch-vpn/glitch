@@ -31,6 +31,40 @@ class GlitchBottomBar extends StatefulWidget {
   /// above the bottom: the pill plus its `spacing-xl` margin above and below.
   static const clearance = 120.0;
 
+  /// The bar's measures for [destinations] at the current scale and language.
+  static BottomBarGeometry geometryOf(
+    BuildContext context,
+    List<ShellDestination> destinations,
+  ) {
+    final tokens = context.tokens;
+    final labels = [
+      for (final destination in destinations)
+        _labelWidth(
+          destination.label(context.t),
+          tokens.typography.labelS,
+          Directionality.of(context),
+        ),
+    ];
+    return BottomBarGeometry(labelWidths: labels, metrics: tokens.metrics);
+  }
+
+  // The bar paints its labels with the same unscaled TextPainter, so what it
+  // measures is what it draws.
+  static double _labelWidth(
+    String text,
+    TextStyle style,
+    TextDirection direction,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: direction,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
@@ -106,21 +140,8 @@ class _GlitchBottomBarState extends State<GlitchBottomBar>
     setState(() => _seconds = seconds);
   }
 
-  BottomBarGeometry _geometry(BuildContext context) {
-    final tokens = context.tokens;
-    final labels = [
-      for (final destination in widget.destinations)
-        (TextPainter(
-          text: TextSpan(
-            text: destination.label(context.t),
-            style: tokens.typography.labelS,
-          ),
-          textDirection: Directionality.of(context),
-          maxLines: 1,
-        )..layout()).width,
-    ];
-    return BottomBarGeometry(labelWidths: labels, metrics: tokens.metrics);
-  }
+  BottomBarGeometry _geometry(BuildContext context) =>
+      GlitchBottomBar.geometryOf(context, widget.destinations);
 
   BottomBarFrame _frame(BottomBarGeometry geometry, int tab) =>
       _pass?.at(_seconds) ?? BottomBarFrame.rest(geometry, tab);

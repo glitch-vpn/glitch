@@ -801,6 +801,11 @@ disagree. Its read is a `bool` (`TvList.contains`), which answers `false` where 
 that is an answer, not a missing fact, so it does not assert. Keep this to a container telling its
 rows how to draw; a value a descendant needs to *use* stays a parameter.
 
+**A read that answers `false` where the scope is missing is the same kind of answer.**
+`BottomBarPlayScope.floatsOf` says whether Home with Play's button floats over the page; a window
+with no phone shell above it has no bar, so nothing floats there, and that is an answer rather than
+a wiring bug. The read stays a `bool` and never a value the caller must have.
+
 **Density is read off the tokens, not off the scope.** A `core/ui` widget that differs between
 the touch and the desktop block of the pages reads `tokens.metrics.density` (or a metric that
 already folds it in: `control`, `iconButton`) and never `context.shellMode`, which only a
