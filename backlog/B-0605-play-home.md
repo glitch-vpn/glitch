@@ -69,3 +69,6 @@ first-run stepper (B-0611).
 
 The narrow screen stays as drawn (q58). The English and Russian copy is approved with the Settings row's
 description (q59). The tablet in portrait is to use the full width, not the phone's 500 column (q57).
+
+The tablet in portrait takes the full width with the countries as a column beside the servers (q60, LB1).
+The Settings row has a title alone: the title already says the server choice changes (q61).
