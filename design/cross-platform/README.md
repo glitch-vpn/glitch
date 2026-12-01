@@ -246,7 +246,8 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 | `screens/S-desktop-send-to-tv.jsx`, `screens/S-phone-send-to-tv.jsx` | SS17, SS18 and SM24–SM26, Send to TV from a config's options (K38) |
 | `flows/flow-S.js` | Flow S's head, labels and rows of frames |
 | `flows/flow-S-steps-choice.js`, `flows/flow-S-steps-favourites.js` | Flow S's steps: 1–15, Home and the choice; 16–23, favourites, a server's options, Send to TV |
-| `cards/K42-play-home.jsx` | K42, Home with Play (proposal B-0605): the Play button, the bottom bar with it, the status at the top of the page, the countries strip |
+| `cards/K42-play-button.jsx` | K42's Play/Stop button (proposal B-0605): its states, its two looks, hover, press, focus and disabled, what a screen reader says, and where it stands; its rules in `K42-play-button.rules.md` |
+| `cards/K42-play-home.jsx` | K42, Home with Play (proposal B-0605): the bottom bar with Play, the status at the top of the page, the countries strip |
 | `cards/K42-play-home-pages.jsx` | K42's pages: the phone's at any width, the desktop's Standard window, the tablet in portrait — the TV Home's servers part at the `phone` and `pointer` densities |
 | `screens/L-play-home.jsx`, `flows/flow-L.js` | LM1–LM11, LS1–LS3, LB1 and flow L: Home with Play in each state of Play, scrolled, a long press, a narrow screen, the Settings row, Reduce motion |
 

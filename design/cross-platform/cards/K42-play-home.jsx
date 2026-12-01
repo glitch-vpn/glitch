@@ -2,63 +2,6 @@
 // chosen server at the top of the page, the countries as a strip, the providers chosen from the head or a tree (q44, q45), the search (q49),
 // way 2's groups (q46), and the Settings row that switches this Home on. Its rules: K42-play-home.rules.md. The page built from these parts is K42-play-home-pages.jsx.
 
-// ── K42: the Play button ──
-
-// A round button 56 across, the navigation pill's height, on the pill's own plate: bg, the 1px border ring and the pill's
-// shadow, the one other element allowed it, since it is a part of the bar. The glyph says the action — play_arrow
-// connects, pause disconnects — in the colours of the person's sketch: Play green, Pause yellow, each the token's shade
-// for a lone glyph (3:1 or more on bg in every theme). The contour says the state, as K40's Orbit does: a neutral ring
-// at rest, closed and yellow while connecting, closed and green while connected, red with one break at the top right
-// after an error, where the Orbit has its own. Nothing in it moves in any state, with or without Reduce motion. `label`
-// is what a screen reader says.
-const PLAY = 56;
-const PLAY_CONTOUR = 2;
-// The error's break is wider than the Orbit's 32°: on a circle of 56 that arc is 16 px of a 2 px line, which reads as a
-// flaw rather than a break; 56° is 27 px.
-const PLAY_BREAK = 56;
-const PLAY_LOOK = {
-  disconnected: { glyph: 'play_arrow', color: 'var(--accent-green-fg)', label: 'Connect' },
-  connecting: { glyph: 'pause', color: 'var(--warning-mark)', contour: 'var(--warning-mark)', label: 'Connecting' },
-  connected: { glyph: 'pause', color: 'var(--warning-mark)', contour: 'var(--accent-green-fg)', label: 'Disconnect' },
-  error: { glyph: 'play_arrow', color: 'var(--danger-fg)', contour: 'var(--danger)', broken: true, label: 'Retry' },
-};
-
-// `disabled` is Home with no servers and before the core's first status: F1's disabled, 0.4, not pressable, the Play
-// glyph on the neutral ring. `hover` (a pointer; pressed the same) lifts the plate to surface2. `focus` is the keyboard's
-// ring, 2 clear of the round edge as on the power button (K40).
-function PlayBtn({ state = 'disconnected', disabled = false, hover = false, focus = false }) {
-  const look = disabled ? PLAY_LOOK.disconnected : PLAY_LOOK[state] || PLAY_LOOK.disconnected;
-  const breakFrom = ORBIT_BREAK.at - PLAY_BREAK / 2;
-  return (
-    <div
-      role="button"
-      aria-label={look.label}
-      aria-disabled={disabled || state === 'connecting' || undefined}
-      style={{
-        position: 'relative',
-        width: PLAY,
-        height: PLAY,
-        borderRadius: '50%',
-        flexShrink: 0,
-        background: hover ? 'var(--surface2)' : 'var(--bg)',
-        boxShadow: `${ring('var(--border)')}, 0 10px 14px 0 var(--overlay-inv)`,
-        opacity: disabled ? 0.4 : 1,
-        ...(focus ? { ...FOCUS_OUTLINE, outlineOffset: 'var(--focus-offset-round, 2px)' } : null),
-      }}
-    >
-      {look.contour && !disabled && (
-        <OrbitRing
-          width={PLAY_CONTOUR}
-          background={look.broken ? `conic-gradient(from ${breakFrom}deg, transparent 0deg ${PLAY_BREAK}deg, ${look.contour} ${PLAY_BREAK}deg 360deg)` : look.contour}
-        />
-      )}
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={look.glyph} size={24} color={look.color} />
-      </div>
-    </div>
-  );
-}
-
 // ── K42: the bar ──
 
 // The phone's bottom bar with Play: the F5 pill and the button 12 apart, the two centred together in the 120 container,
@@ -106,7 +49,10 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // Under Auto, before the core names the node, the flag's slot holds vpn_lock 16 and the line is the pool («Balancing across
 // 30 servers»). The block is the page's own, on bg, with no card: one cue — the list's selected row — already marks
 // the choice. `layout` desktop puts Play at the left of the two lines (the desktop has no bottom bar) and leaves the timer
-// to the K4 bar, as K9 does there.
+// to the K4 bar, as K9 does there. Reconnecting — the link dropped and the core is bringing it back — keeps the session's
+// timer in muted-fg, not green: the session goes on, but nothing passes until the link is back.
+const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting', reconnecting: 'Reconnecting' };
+
 function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', play, padding }) {
   const desktop = layout === 'desktop';
   const connected = state === 'connected';
@@ -114,10 +60,10 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
         <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)' }}>
-          {STATUS_WORD[state]}
+          {PLAY_STATUS_WORD[state]}
           {state === 'collecting' && <StatusDots />}
         </span>
-        {connected && !desktop && <span style={{ ...T.codeS, color: 'var(--accent-green-fg)' }}>{duration}</span>}
+        {(connected || state === 'reconnecting') && !desktop && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
         <span style={{ flex: 1 }} />
         {connected && !desktop && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 16, ...T.codeS, color: 'var(--strong-muted)' }}>
@@ -450,7 +396,6 @@ function ServerGroups({ open = ['Glitch VPN'], desktop = false, selected, hover,
 
 // ── K42: the specimens ──
 
-const PLAY_STATES = ['disconnected', 'connecting', 'connected', 'error'];
 const playCell = (node, platform, padding = 16) => (
   <Stage platform={platform} padding={padding}>
     {node}
@@ -488,17 +433,7 @@ function PhoneCell({ width = 390, children }) {
 
 XP.specs.K42 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Кнопка Play — пять состояний: знак говорит действие, контур — состояние; ничего не движется</span>
-    <SpecGrid
-      columns={['idle', 'connecting', 'connected', 'error', 'disabled']}
-      labelWidth={128}
-      gap="16px 24px"
-      rows={[
-        { label: 'телефон · 56', cells: [...PLAY_STATES.map((s) => playCell(<PlayBtn state={s} />)), playCell(<PlayBtn disabled />)] },
-        { label: 'desktop · курсор', cells: [...PLAY_STATES.map((s) => (s === 'connecting' ? null : playCell(<PlayBtn state={s} hover />, 'desktop'))), null] },
-        { label: 'desktop · фокус клавиатуры', cells: [...PLAY_STATES.map((s) => playCell(<PlayBtn state={s} focus />, 'desktop')), null] },
-      ]}
-    />
+    <PlayButtonSpecimens />
     <span style={SPEC_HEAD}>Нижняя панель — пилюля F5 и Play рядом, по центру вместе; на узком экране Play над панелью у правого края</span>
     <div style={{ display: 'flex', gap: 24, alignItems: 'flex-end', flexWrap: 'wrap' }}>
       <PlayBarSpecimen width={390} play="disconnected" caption="390 · не подключено" />
@@ -594,9 +529,6 @@ XP.specs.K42 = () => (
 );
 
 Object.assign(window, {
-  PLAY,
-  PLAY_LOOK,
-  PlayBtn,
   PlayBar,
   PlayStatusHead,
   CountryStrip,

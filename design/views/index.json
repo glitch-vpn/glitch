@@ -37,6 +37,7 @@
     "data/servers-samples.js",
     "system/servers-shared.jsx",
     "cards/K8-ping-protocol.jsx",
+    "cards/K9-mascot-status.jsx",
     "system/settings-shared.jsx",
     "cards/K13-settings-page.jsx",
     "cards/K14-interface-appearance.jsx",
@@ -229,6 +230,7 @@
         "cards/K36-tablet-stage.jsx",
         "cards/K36-tablet-pages.jsx",
         "cards/K39-auto-choice.jsx",
+        "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
         "cards/K42-play-home-pages.jsx",
         "screens/L-play-home.jsx"
@@ -264,6 +266,7 @@
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
+        "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
@@ -328,6 +331,7 @@
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
+        "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
         "data/settings-samples.js",
         "system/settings-shared.jsx",
@@ -527,6 +531,7 @@
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
+        "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K29-share-server.jsx",
@@ -781,6 +786,7 @@
         "cards/K24-inspector-recording.jsx",
         "cards/K32-tv-focus.jsx",
         "cards/K39-auto-choice.jsx",
+        "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx"
       ]
     }

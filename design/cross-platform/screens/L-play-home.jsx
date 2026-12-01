@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM22, LS1–LS9, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
+// Area: servers | LM1–LM25, LS1–LS11, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
 // list scrolled and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window and
 // its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
 
@@ -68,3 +68,12 @@ XP.screens.LM21 = () => <PlayHomePhone width={360} providers="pick" search="none
 XP.screens.LM22 = () => <PlayHomePhone width={360} providers="pick" sheet sheetSearch />;
 XP.screens.LS8 = () => <PlayHomeDesktop providers="tree" search="results" hover="London 4" />;
 XP.screens.LS9 = () => <PlayHomeDesktop providers="tree" search="none" />;
+
+// q52, the Play/Stop button worked out (K42-play-button.jsx): the two passing states the phone had not shown — disconnecting
+// (LM23) and reconnecting after the link dropped (LM24) —, Stop floating over a narrow screen (LM25), and the desktop's head
+// while connecting (LS10) and after an error with the keyboard's focus on Play (LS11).
+XP.screens.LM23 = () => <PlayHomePhone state="disconnecting" />;
+XP.screens.LM24 = () => <PlayHomePhone state="reconnecting" />;
+XP.screens.LM25 = () => <PlayHomePhone width={300} state="connected" connected="Amsterdam 1" narrow />;
+XP.screens.LS10 = () => <PlayHomeDesktop state="connecting" />;
+XP.screens.LS11 = () => <PlayHomeDesktop state="error" playFocus />;

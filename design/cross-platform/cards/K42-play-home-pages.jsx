@@ -128,10 +128,10 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // (option B), `menu` it open; 'tabs' the names as tabs that wrap over the head (option C). `tileHover` is a provider
 // under the pointer. 'groups' is way 2 (q46): the list of groups, `groups` naming the open ones, `hover` a row under the
 // pointer. `search` is the tree's search across every server holding text, the caret in it (Ctrl+F): the results in the
-// servers' place, or, `search` 'none', nothing found.
+// servers' place, or, `search` 'none', nothing found. `playFocus` puts the keyboard's focus on Play.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null, groups = ['Glitch VPN'], search = null }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null, groups = ['Glitch VPN'], search = null, playFocus = false }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   const servers = <TvServerList selected={selected} connected={connected} focus={lit} />;
   const auto = { selected: selected === 'Auto' };
@@ -203,7 +203,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="home" mode="simple" />
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: '16px var(--spacing-lg) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
-          <PlayStatusHead layout="desktop" state={state} name={connected || selected} play={{ state }} />
+          <PlayStatusHead layout="desktop" state={state} name={connected || selected} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus }} />
           <TvDensity.Provider value={{ name: 'pointer', main: STANDARD_COLUMN, lead: 0, mascot: 0 }}>
             <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>{body}</div>
           </TvDensity.Provider>
