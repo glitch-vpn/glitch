@@ -67,6 +67,7 @@
     "state": {
       "connected": "Подключено",
       "connecting": "Подключение",
+      "reconnecting": "Переподключение",
       "disconnecting": "Отключение",
       "disconnected": "Отключено",
       "error": "Ошибка"
@@ -276,6 +277,7 @@
   "serverSelection": {
     "favourites": "Избранное",
     "noFavourites": "Нет избранного",
+    "noResults": "Серверы не найдены",
     "serverMenu": {
       "addFavourite": "Добавить в избранное",
       "removeFavourite": "Убрать из избранного",
@@ -286,6 +288,7 @@
     "chooseProvider": "Выбор провайдера",
     "search": {
       "all": "Поиск по имени, протоколу или стране",
+      "allServers": "Поиск по всем серверам",
       "inProvider": "Поиск: $provider"
     },
     "auto": {
@@ -401,6 +404,9 @@
     "reduceMotion": {
       "title": "Меньше анимации",
       "description": "Неподвижный логотип, кнопка вместо маскота"
+    },
+    "playHome": {
+      "title": "Список серверов на главной"
     },
     "language": {
       "title": "Язык",
@@ -869,7 +875,8 @@
     "connect": "Подключиться",
     "disconnect": "Отключиться",
     "retry": "Повторить",
-    "connecting": "Подключение"
+    "connecting": "Подключение",
+    "disconnecting": "Отключение"
   },
   "notification": {
     "title": "Glitch VPN",

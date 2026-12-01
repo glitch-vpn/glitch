@@ -64,6 +64,7 @@
     "state": {
       "connected": "Verbunden",
       "connecting": "Verbinde",
+      "reconnecting": "Verbinde erneut",
       "disconnecting": "Trenne",
       "disconnected": "Getrennt",
       "error": "Fehler"
@@ -267,6 +268,7 @@
   "serverSelection": {
     "favourites": "Favoriten",
     "noFavourites": "Keine Favoriten",
+    "noResults": "Keine Server gefunden",
     "serverMenu": {
       "addFavourite": "Zu Favoriten hinzufügen",
       "removeFavourite": "Aus Favoriten entfernen",
@@ -277,6 +279,7 @@
     "chooseProvider": "Anbieter wählen",
     "search": {
       "all": "Nach Name, Protokoll oder Land suchen",
+      "allServers": "Alle Server durchsuchen",
       "inProvider": "In $provider suchen"
     },
     "auto": {
@@ -383,6 +386,9 @@
     "reduceMotion": {
       "title": "Bewegung reduzieren",
       "description": "Statisches Logo, Ein-Aus-Taste statt Maskottchen"
+    },
+    "playHome": {
+      "title": "Serverliste auf der Startseite"
     },
     "language": {
       "title": "Sprache",
@@ -824,7 +830,8 @@
     "connect": "Verbinden",
     "disconnect": "Trennen",
     "retry": "Erneut versuchen",
-    "connecting": "Verbinde"
+    "connecting": "Verbinde",
+    "disconnecting": "Trenne"
   },
   "notification": {
     "title": "Glitch VPN",

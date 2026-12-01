@@ -393,6 +393,7 @@ class _Translations$serverSelection$de extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => 'Favoriten';
 	@override String get noFavourites => 'Keine Favoriten';
+	@override String get noResults => 'Keine Server gefunden';
 	@override late final _Translations$serverSelection$serverMenu$de serverMenu = _Translations$serverSelection$serverMenu$de._(_root);
 	@override String get update => 'Aktualisieren';
 	@override String get myOwnServers => 'Meine Server';
@@ -526,6 +527,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get connectionSection => 'Verbindung';
 	@override String get announcementsSection => 'Ankündigungen';
 	@override late final _Translations$settings$reduceMotion$de reduceMotion = _Translations$settings$reduceMotion$de._(_root);
+	@override late final _Translations$settings$playHome$de playHome = _Translations$settings$playHome$de._(_root);
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
 	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
@@ -642,6 +644,7 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get disconnect => 'Trennen';
 	@override String get retry => 'Erneut versuchen';
 	@override String get connecting => 'Verbinde';
+	@override String get disconnecting => 'Trenne';
 }
 
 // Path: notification
@@ -846,6 +849,7 @@ class _Translations$connectionInfo$state$de extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => 'Verbunden';
 	@override String get connecting => 'Verbinde';
+	@override String get reconnecting => 'Verbinde erneut';
 	@override String get disconnecting => 'Trenne';
 	@override String get disconnected => 'Getrennt';
 	@override String get error => 'Fehler';
@@ -1023,6 +1027,7 @@ class _Translations$serverSelection$search$de extends Translations$serverSelecti
 
 	// Translations
 	@override String get all => 'Nach Name, Protokoll oder Land suchen';
+	@override String get allServers => 'Alle Server durchsuchen';
 	@override String inProvider({required Object provider}) => 'In ${provider} suchen';
 }
 
@@ -1113,6 +1118,16 @@ class _Translations$settings$reduceMotion$de extends Translations$settings$reduc
 	// Translations
 	@override String get title => 'Bewegung reduzieren';
 	@override String get description => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen';
+}
+
+// Path: settings.playHome
+class _Translations$settings$playHome$de extends Translations$settings$playHome$en {
+	_Translations$settings$playHome$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Serverliste auf der Startseite';
 }
 
 // Path: settings.language
@@ -2093,6 +2108,7 @@ extension on TranslationsDe {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Verteilt auf ${n} Server', other: 'Verteilt auf ${n} Server', ), 
 			'connectionInfo.state.connected' => 'Verbunden',
 			'connectionInfo.state.connecting' => 'Verbinde',
+			'connectionInfo.state.reconnecting' => 'Verbinde erneut',
 			'connectionInfo.state.disconnecting' => 'Trenne',
 			'connectionInfo.state.disconnected' => 'Getrennt',
 			'connectionInfo.state.error' => 'Fehler',
@@ -2241,6 +2257,7 @@ extension on TranslationsDe {
 			'subscription.updatedAt' => ({required Object date}) => 'Aktualisiert am ${date}',
 			'serverSelection.favourites' => 'Favoriten',
 			'serverSelection.noFavourites' => 'Keine Favoriten',
+			'serverSelection.noResults' => 'Keine Server gefunden',
 			'serverSelection.serverMenu.addFavourite' => 'Zu Favoriten hinzufügen',
 			'serverSelection.serverMenu.removeFavourite' => 'Aus Favoriten entfernen',
 			'serverSelection.serverMenu.checkPing' => 'Ping messen',
@@ -2248,6 +2265,7 @@ extension on TranslationsDe {
 			'serverSelection.myOwnServers' => 'Meine Server',
 			'serverSelection.chooseProvider' => 'Anbieter wählen',
 			'serverSelection.search.all' => 'Nach Name, Protokoll oder Land suchen',
+			'serverSelection.search.allServers' => 'Alle Server durchsuchen',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'In ${provider} suchen',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatisch',
@@ -2315,6 +2333,7 @@ extension on TranslationsDe {
 			'settings.announcementsSection' => 'Ankündigungen',
 			'settings.reduceMotion.title' => 'Bewegung reduzieren',
 			'settings.reduceMotion.description' => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen',
+			'settings.playHome.title' => 'Serverliste auf der Startseite',
 			'settings.language.title' => 'Sprache',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2553,12 +2572,12 @@ extension on TranslationsDe {
 			'settings.killSwitch.description' => 'In den Android-VPN-Einstellungen festgelegt',
 			'settings.killSwitch.on' => 'An',
 			'settings.killSwitch.off' => 'Aus',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.title' => 'Routingprofil importieren',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Regeln',
 			'routingImport.dnsThroughVpn' => 'DNS über das VPN',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS am VPN vorbei',
 			'routingImport.nameTaken' => 'Eine Gruppe mit diesem Namen existiert bereits',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
@@ -2615,6 +2634,7 @@ extension on TranslationsDe {
 			'accessibility.disconnect' => 'Trennen',
 			'accessibility.retry' => 'Erneut versuchen',
 			'accessibility.connecting' => 'Verbinde',
+			'accessibility.disconnecting' => 'Trenne',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',

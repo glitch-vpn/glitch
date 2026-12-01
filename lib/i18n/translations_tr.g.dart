@@ -391,6 +391,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => 'Favoriler';
 	@override String get noFavourites => 'Favori yok';
+	@override String get noResults => 'Sunucu bulunamadı';
 	@override late final _Translations$serverSelection$serverMenu$tr serverMenu = _Translations$serverSelection$serverMenu$tr._(_root);
 	@override String get update => 'Güncelle';
 	@override String get myOwnServers => 'Kendi sunucularım';
@@ -522,6 +523,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get connectionSection => 'Bağlantı';
 	@override String get announcementsSection => 'Duyurular';
 	@override late final _Translations$settings$reduceMotion$tr reduceMotion = _Translations$settings$reduceMotion$tr._(_root);
+	@override late final _Translations$settings$playHome$tr playHome = _Translations$settings$playHome$tr._(_root);
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -634,6 +636,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get disconnect => 'Kes';
 	@override String get retry => 'Yeniden dene';
 	@override String get connecting => 'Bağlanıyor';
+	@override String get disconnecting => 'Kesiliyor';
 }
 
 // Path: notification
@@ -835,6 +838,7 @@ class _Translations$connectionInfo$state$tr extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => 'Bağlandı';
 	@override String get connecting => 'Bağlanıyor';
+	@override String get reconnecting => 'Yeniden bağlanıyor';
 	@override String get disconnecting => 'Kesiliyor';
 	@override String get disconnected => 'Bağlı değil';
 	@override String get error => 'Hata';
@@ -1012,6 +1016,7 @@ class _Translations$serverSelection$search$tr extends Translations$serverSelecti
 
 	// Translations
 	@override String get all => 'Ad, protokol veya ülkeye göre ara';
+	@override String get allServers => 'Tüm sunucularda ara';
 	@override String inProvider({required Object provider}) => '${provider} içinde ara';
 }
 
@@ -1101,6 +1106,16 @@ class _Translations$settings$reduceMotion$tr extends Translations$settings$reduc
 	// Translations
 	@override String get title => 'Hareketi azalt';
 	@override String get description => 'Sabit logo, maskot yerine güç düğmesi';
+}
+
+// Path: settings.playHome
+class _Translations$settings$playHome$tr extends Translations$settings$playHome$en {
+	_Translations$settings$playHome$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ana ekranda sunucu listesi';
 }
 
 // Path: settings.language
@@ -2076,6 +2091,7 @@ extension on TranslationsTr {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu arasında dengeleniyor', ), 
 			'connectionInfo.state.connected' => 'Bağlandı',
 			'connectionInfo.state.connecting' => 'Bağlanıyor',
+			'connectionInfo.state.reconnecting' => 'Yeniden bağlanıyor',
 			'connectionInfo.state.disconnecting' => 'Kesiliyor',
 			'connectionInfo.state.disconnected' => 'Bağlı değil',
 			'connectionInfo.state.error' => 'Hata',
@@ -2224,6 +2240,7 @@ extension on TranslationsTr {
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'serverSelection.favourites' => 'Favoriler',
 			'serverSelection.noFavourites' => 'Favori yok',
+			'serverSelection.noResults' => 'Sunucu bulunamadı',
 			'serverSelection.serverMenu.addFavourite' => 'Favorilere ekle',
 			'serverSelection.serverMenu.removeFavourite' => 'Favorilerden kaldır',
 			'serverSelection.serverMenu.checkPing' => 'Ping\'i ölç',
@@ -2231,6 +2248,7 @@ extension on TranslationsTr {
 			'serverSelection.myOwnServers' => 'Kendi sunucularım',
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
 			'serverSelection.search.all' => 'Ad, protokol veya ülkeye göre ara',
+			'serverSelection.search.allServers' => 'Tüm sunucularda ara',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
 			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',
@@ -2298,6 +2316,7 @@ extension on TranslationsTr {
 			'settings.announcementsSection' => 'Duyurular',
 			'settings.reduceMotion.title' => 'Hareketi azalt',
 			'settings.reduceMotion.description' => 'Sabit logo, maskot yerine güç düğmesi',
+			'settings.playHome.title' => 'Ana ekranda sunucu listesi',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2536,12 +2555,12 @@ extension on TranslationsTr {
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.title' => 'Yönlendirme profilini içe aktar',
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',
 			'routingImport.dnsThroughVpn' => 'VPN üzerinden DNS',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'VPN\'i atlayan DNS',
 			'routingImport.nameTaken' => 'Bu adda bir grup zaten var',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
@@ -2598,6 +2617,7 @@ extension on TranslationsTr {
 			'accessibility.disconnect' => 'Kes',
 			'accessibility.retry' => 'Yeniden dene',
 			'accessibility.connecting' => 'Bağlanıyor',
+			'accessibility.disconnecting' => 'Kesiliyor',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

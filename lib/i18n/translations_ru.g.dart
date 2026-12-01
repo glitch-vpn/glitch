@@ -399,6 +399,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => 'Избранное';
 	@override String get noFavourites => 'Нет избранного';
+	@override String get noResults => 'Серверы не найдены';
 	@override late final _Translations$serverSelection$serverMenu$ru serverMenu = _Translations$serverSelection$serverMenu$ru._(_root);
 	@override String get update => 'Обновить';
 	@override String get myOwnServers => 'Мои серверы';
@@ -538,6 +539,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get connectionSection => 'Подключение';
 	@override String get announcementsSection => 'Объявления';
 	@override late final _Translations$settings$reduceMotion$ru reduceMotion = _Translations$settings$reduceMotion$ru._(_root);
+	@override late final _Translations$settings$playHome$ru playHome = _Translations$settings$playHome$ru._(_root);
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -666,6 +668,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get disconnect => 'Отключиться';
 	@override String get retry => 'Повторить';
 	@override String get connecting => 'Подключение';
+	@override String get disconnecting => 'Отключение';
 }
 
 // Path: notification
@@ -879,6 +882,7 @@ class _Translations$connectionInfo$state$ru extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => 'Подключено';
 	@override String get connecting => 'Подключение';
+	@override String get reconnecting => 'Переподключение';
 	@override String get disconnecting => 'Отключение';
 	@override String get disconnected => 'Отключено';
 	@override String get error => 'Ошибка';
@@ -1056,6 +1060,7 @@ class _Translations$serverSelection$search$ru extends Translations$serverSelecti
 
 	// Translations
 	@override String get all => 'Поиск по имени, протоколу или стране';
+	@override String get allServers => 'Поиск по всем серверам';
 	@override String inProvider({required Object provider}) => 'Поиск: ${provider}';
 }
 
@@ -1149,6 +1154,16 @@ class _Translations$settings$reduceMotion$ru extends Translations$settings$reduc
 	// Translations
 	@override String get title => 'Меньше анимации';
 	@override String get description => 'Неподвижный логотип, кнопка вместо маскота';
+}
+
+// Path: settings.playHome
+class _Translations$settings$playHome$ru extends Translations$settings$playHome$en {
+	_Translations$settings$playHome$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Список серверов на главной';
 }
 
 // Path: settings.language
@@ -2147,6 +2162,7 @@ extension on TranslationsRu {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Балансировка по ${n} серверам', one: 'Балансировка по ${n} серверу', few: 'Балансировка по ${n} серверам', many: 'Балансировка по ${n} серверам', other: 'Балансировка по ${n} серверам', ), 
 			'connectionInfo.state.connected' => 'Подключено',
 			'connectionInfo.state.connecting' => 'Подключение',
+			'connectionInfo.state.reconnecting' => 'Переподключение',
 			'connectionInfo.state.disconnecting' => 'Отключение',
 			'connectionInfo.state.disconnected' => 'Отключено',
 			'connectionInfo.state.error' => 'Ошибка',
@@ -2295,6 +2311,7 @@ extension on TranslationsRu {
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'serverSelection.favourites' => 'Избранное',
 			'serverSelection.noFavourites' => 'Нет избранного',
+			'serverSelection.noResults' => 'Серверы не найдены',
 			'serverSelection.serverMenu.addFavourite' => 'Добавить в избранное',
 			'serverSelection.serverMenu.removeFavourite' => 'Убрать из избранного',
 			'serverSelection.serverMenu.checkPing' => 'Замерить пинг',
@@ -2302,6 +2319,7 @@ extension on TranslationsRu {
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
 			'serverSelection.search.all' => 'Поиск по имени, протоколу или стране',
+			'serverSelection.search.allServers' => 'Поиск по всем серверам',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск: ${provider}',
 			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',
@@ -2369,6 +2387,7 @@ extension on TranslationsRu {
 			'settings.announcementsSection' => 'Объявления',
 			'settings.reduceMotion.title' => 'Меньше анимации',
 			'settings.reduceMotion.description' => 'Неподвижный логотип, кнопка вместо маскота',
+			'settings.playHome.title' => 'Список серверов на главной',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2607,12 +2626,12 @@ extension on TranslationsRu {
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.title' => 'Импорт профиля маршрутизации',
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',
 			'routingImport.dnsThroughVpn' => 'DNS через VPN',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS в обход VPN',
 			'routingImport.nameTaken' => 'Группа с таким названием уже есть',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
@@ -2669,6 +2688,7 @@ extension on TranslationsRu {
 			'accessibility.disconnect' => 'Отключиться',
 			'accessibility.retry' => 'Повторить',
 			'accessibility.connecting' => 'Подключение',
+			'accessibility.disconnecting' => 'Отключение',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

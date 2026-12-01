@@ -63,6 +63,7 @@
     "state": {
       "connected": "已连接",
       "connecting": "连接中",
+      "reconnecting": "重新连接中",
       "disconnecting": "断开中",
       "disconnected": "未连接",
       "error": "错误"
@@ -264,6 +265,7 @@
   "serverSelection": {
     "favourites": "收藏",
     "noFavourites": "没有收藏",
+    "noResults": "未找到服务器",
     "serverMenu": {
       "addFavourite": "添加到收藏",
       "removeFavourite": "从收藏中移除",
@@ -274,6 +276,7 @@
     "chooseProvider": "选择提供商",
     "search": {
       "all": "按名称、协议或国家搜索",
+      "allServers": "搜索所有服务器",
       "inProvider": "在 $provider 中搜索"
     },
     "auto": {
@@ -377,6 +380,9 @@
     "reduceMotion": {
       "title": "减弱动态效果",
       "description": "静态徽标，用电源按钮代替吉祥物"
+    },
+    "playHome": {
+      "title": "主页显示服务器列表"
     },
     "language": {
       "title": "语言",
@@ -809,7 +815,8 @@
     "connect": "连接",
     "disconnect": "断开",
     "retry": "重试",
-    "connecting": "正在连接"
+    "connecting": "正在连接",
+    "disconnecting": "正在断开"
   },
   "notification": {
     "title": "Glitch VPN",

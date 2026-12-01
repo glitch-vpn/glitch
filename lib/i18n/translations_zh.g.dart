@@ -391,6 +391,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => '收藏';
 	@override String get noFavourites => '没有收藏';
+	@override String get noResults => '未找到服务器';
 	@override late final _Translations$serverSelection$serverMenu$zh serverMenu = _Translations$serverSelection$serverMenu$zh._(_root);
 	@override String get update => '更新';
 	@override String get myOwnServers => '我的服务器';
@@ -522,6 +523,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get connectionSection => '连接';
 	@override String get announcementsSection => '公告';
 	@override late final _Translations$settings$reduceMotion$zh reduceMotion = _Translations$settings$reduceMotion$zh._(_root);
+	@override late final _Translations$settings$playHome$zh playHome = _Translations$settings$playHome$zh._(_root);
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -634,6 +636,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get disconnect => '断开';
 	@override String get retry => '重试';
 	@override String get connecting => '正在连接';
+	@override String get disconnecting => '正在断开';
 }
 
 // Path: notification
@@ -835,6 +838,7 @@ class _Translations$connectionInfo$state$zh extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => '已连接';
 	@override String get connecting => '连接中';
+	@override String get reconnecting => '重新连接中';
 	@override String get disconnecting => '断开中';
 	@override String get disconnected => '未连接';
 	@override String get error => '错误';
@@ -1012,6 +1016,7 @@ class _Translations$serverSelection$search$zh extends Translations$serverSelecti
 
 	// Translations
 	@override String get all => '按名称、协议或国家搜索';
+	@override String get allServers => '搜索所有服务器';
 	@override String inProvider({required Object provider}) => '在 ${provider} 中搜索';
 }
 
@@ -1101,6 +1106,16 @@ class _Translations$settings$reduceMotion$zh extends Translations$settings$reduc
 	// Translations
 	@override String get title => '减弱动态效果';
 	@override String get description => '静态徽标，用电源按钮代替吉祥物';
+}
+
+// Path: settings.playHome
+class _Translations$settings$playHome$zh extends Translations$settings$playHome$en {
+	_Translations$settings$playHome$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '主页显示服务器列表';
 }
 
 // Path: settings.language
@@ -2075,6 +2090,7 @@ extension on TranslationsZh {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '正在 ${n} 个服务器之间均衡', ), 
 			'connectionInfo.state.connected' => '已连接',
 			'connectionInfo.state.connecting' => '连接中',
+			'connectionInfo.state.reconnecting' => '重新连接中',
 			'connectionInfo.state.disconnecting' => '断开中',
 			'connectionInfo.state.disconnected' => '未连接',
 			'connectionInfo.state.error' => '错误',
@@ -2223,6 +2239,7 @@ extension on TranslationsZh {
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
 			'serverSelection.favourites' => '收藏',
 			'serverSelection.noFavourites' => '没有收藏',
+			'serverSelection.noResults' => '未找到服务器',
 			'serverSelection.serverMenu.addFavourite' => '添加到收藏',
 			'serverSelection.serverMenu.removeFavourite' => '从收藏中移除',
 			'serverSelection.serverMenu.checkPing' => '测试延迟',
@@ -2230,6 +2247,7 @@ extension on TranslationsZh {
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
 			'serverSelection.search.all' => '按名称、协议或国家搜索',
+			'serverSelection.search.allServers' => '搜索所有服务器',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
 			'serverSelection.auto.title' => '自动',
 			'serverSelection.auto.chip' => '自动',
@@ -2297,6 +2315,7 @@ extension on TranslationsZh {
 			'settings.announcementsSection' => '公告',
 			'settings.reduceMotion.title' => '减弱动态效果',
 			'settings.reduceMotion.description' => '静态徽标，用电源按钮代替吉祥物',
+			'settings.playHome.title' => '主页显示服务器列表',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2535,12 +2554,12 @@ extension on TranslationsZh {
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.title' => '导入路由配置',
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',
 			'routingImport.dnsThroughVpn' => '通过 VPN 的 DNS',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => '绕过 VPN 的 DNS',
 			'routingImport.nameTaken' => '已存在同名分组',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
@@ -2597,6 +2616,7 @@ extension on TranslationsZh {
 			'accessibility.disconnect' => '断开',
 			'accessibility.retry' => '重试',
 			'accessibility.connecting' => '正在连接',
+			'accessibility.disconnecting' => '正在断开',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

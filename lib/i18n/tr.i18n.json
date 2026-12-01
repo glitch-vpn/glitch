@@ -63,6 +63,7 @@
     "state": {
       "connected": "Bağlandı",
       "connecting": "Bağlanıyor",
+      "reconnecting": "Yeniden bağlanıyor",
       "disconnecting": "Kesiliyor",
       "disconnected": "Bağlı değil",
       "error": "Hata"
@@ -264,6 +265,7 @@
   "serverSelection": {
     "favourites": "Favoriler",
     "noFavourites": "Favori yok",
+    "noResults": "Sunucu bulunamadı",
     "serverMenu": {
       "addFavourite": "Favorilere ekle",
       "removeFavourite": "Favorilerden kaldır",
@@ -274,6 +276,7 @@
     "chooseProvider": "Sağlayıcı seç",
     "search": {
       "all": "Ad, protokol veya ülkeye göre ara",
+      "allServers": "Tüm sunucularda ara",
       "inProvider": "$provider içinde ara"
     },
     "auto": {
@@ -377,6 +380,9 @@
     "reduceMotion": {
       "title": "Hareketi azalt",
       "description": "Sabit logo, maskot yerine güç düğmesi"
+    },
+    "playHome": {
+      "title": "Ana ekranda sunucu listesi"
     },
     "language": {
       "title": "Dil",
@@ -810,7 +816,8 @@
     "connect": "Bağlan",
     "disconnect": "Kes",
     "retry": "Yeniden dene",
-    "connecting": "Bağlanıyor"
+    "connecting": "Bağlanıyor",
+    "disconnecting": "Kesiliyor"
   },
   "notification": {
     "title": "Glitch VPN",

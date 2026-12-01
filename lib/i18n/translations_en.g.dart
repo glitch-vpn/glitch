@@ -688,6 +688,9 @@ class Translations$serverSelection$en {
 	/// en: 'No favourites'
 	String get noFavourites => 'No favourites';
 
+	/// en: 'No servers found'
+	String get noResults => 'No servers found';
+
 	late final Translations$serverSelection$serverMenu$en serverMenu = Translations$serverSelection$serverMenu$en.internal(_root);
 
 	/// en: 'Update'
@@ -919,6 +922,7 @@ class Translations$settings$en {
 	String get announcementsSection => 'Announcements';
 
 	late final Translations$settings$reduceMotion$en reduceMotion = Translations$settings$reduceMotion$en.internal(_root);
+	late final Translations$settings$playHome$en playHome = Translations$settings$playHome$en.internal(_root);
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
 	late final Translations$settings$scale$en scale = Translations$settings$scale$en.internal(_root);
@@ -1135,6 +1139,9 @@ class Translations$accessibility$en {
 
 	/// en: 'Connecting'
 	String get connecting => 'Connecting';
+
+	/// en: 'Disconnecting'
+	String get disconnecting => 'Disconnecting';
 }
 
 // Path: notification
@@ -1517,6 +1524,9 @@ class Translations$connectionInfo$state$en {
 	/// en: 'Connecting'
 	String get connecting => 'Connecting';
 
+	/// en: 'Reconnecting'
+	String get reconnecting => 'Reconnecting';
+
 	/// en: 'Disconnecting'
 	String get disconnecting => 'Disconnecting';
 
@@ -1796,6 +1806,9 @@ class Translations$serverSelection$search$en {
 	/// en: 'Search by name, protocol or country'
 	String get all => 'Search by name, protocol or country';
 
+	/// en: 'Search all servers'
+	String get allServers => 'Search all servers';
+
 	/// en: 'Search in $provider'
 	String inProvider({required Object provider}) => 'Search in ${provider}';
 }
@@ -1933,6 +1946,18 @@ class Translations$settings$reduceMotion$en {
 
 	/// en: 'Still logo, power button instead of the mascot'
 	String get description => 'Still logo, power button instead of the mascot';
+}
+
+// Path: settings.playHome
+class Translations$settings$playHome$en {
+	Translations$settings$playHome$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server list on Home'
+	String get title => 'Server list on Home';
 }
 
 // Path: settings.language
@@ -3515,6 +3540,7 @@ extension on Translations {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Balancing across ${n} server', other: 'Balancing across ${n} servers', ), 
 			'connectionInfo.state.connected' => 'Connected',
 			'connectionInfo.state.connecting' => 'Connecting',
+			'connectionInfo.state.reconnecting' => 'Reconnecting',
 			'connectionInfo.state.disconnecting' => 'Disconnecting',
 			'connectionInfo.state.disconnected' => 'Disconnected',
 			'connectionInfo.state.error' => 'Error',
@@ -3663,6 +3689,7 @@ extension on Translations {
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
 			'serverSelection.favourites' => 'Favourites',
 			'serverSelection.noFavourites' => 'No favourites',
+			'serverSelection.noResults' => 'No servers found',
 			'serverSelection.serverMenu.addFavourite' => 'Add to favourites',
 			'serverSelection.serverMenu.removeFavourite' => 'Remove from favourites',
 			'serverSelection.serverMenu.checkPing' => 'Check ping',
@@ -3670,6 +3697,7 @@ extension on Translations {
 			'serverSelection.myOwnServers' => 'My own servers',
 			'serverSelection.chooseProvider' => 'Choose a provider',
 			'serverSelection.search.all' => 'Search by name, protocol or country',
+			'serverSelection.search.allServers' => 'Search all servers',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Search in ${provider}',
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',
@@ -3737,6 +3765,7 @@ extension on Translations {
 			'settings.announcementsSection' => 'Announcements',
 			'settings.reduceMotion.title' => 'Reduce motion',
 			'settings.reduceMotion.description' => 'Still logo, power button instead of the mascot',
+			'settings.playHome.title' => 'Server list on Home',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -3975,12 +4004,12 @@ extension on Translations {
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',
+			_ => null,
+		} ?? switch (path) {
 			'routingImport.title' => 'Import routing profile',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',
 			'routingImport.dnsThroughVpn' => 'DNS through VPN',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.dnsBypassVpn' => 'DNS bypassing VPN',
 			'routingImport.nameTaken' => 'A group with this name exists',
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
@@ -4037,6 +4066,7 @@ extension on Translations {
 			'accessibility.disconnect' => 'Disconnect',
 			'accessibility.retry' => 'Retry',
 			'accessibility.connecting' => 'Connecting',
+			'accessibility.disconnecting' => 'Disconnecting',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
