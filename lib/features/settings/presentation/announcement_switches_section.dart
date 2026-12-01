@@ -28,25 +28,27 @@ Future<void> toggleAnnouncement(
 }
 
 /// K30's Notifications section as children of a column: none while no provider
-/// has a subscription, so the column's spacing counts nothing. [titled] false
-/// leaves out the section's overline, where a list names the section already.
-List<Widget> announcementSwitchesSection(WidgetRef ref, {bool titled = true}) =>
+/// has a subscription, so the column's spacing counts nothing.
+List<Widget> announcementSwitchesSection(BuildContext context, WidgetRef ref) =>
     ref.watch(announcementSwitchesProvider).isEmpty
         ? const []
-        : [_AnnouncementSwitches(titled: titled)];
+        : [
+          GlitchSection(
+            title: context.t.settings.announcementsSection,
+            children: const [AnnouncementSwitches()],
+          ),
+        ];
 
 /// One F19 block with a row per provider with a subscription (48 on the phone,
 /// 40 on the desktop); a tap anywhere on a row toggles it.
-class _AnnouncementSwitches extends ConsumerWidget {
-  const _AnnouncementSwitches({required this.titled});
-
-  final bool titled;
+class AnnouncementSwitches extends ConsumerWidget {
+  const AnnouncementSwitches({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final providers = ref.watch(announcementSwitchesProvider);
 
-    final block = GlitchSettingsGroup(
+    return GlitchSettingsGroup(
       children: [
         for (final provider in providers)
           GlitchSettingsRow(
@@ -57,12 +59,5 @@ class _AnnouncementSwitches extends ConsumerWidget {
           ),
       ],
     );
-
-    return titled
-        ? GlitchSection(
-          title: context.t.settings.announcementsSection,
-          children: [block],
-        )
-        : block;
   }
 }

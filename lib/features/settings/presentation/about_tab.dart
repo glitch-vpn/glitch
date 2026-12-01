@@ -17,11 +17,54 @@ import '../../../i18n/translations.g.dart';
 import '../../licences/presentation/licences_panel.dart';
 import 'rule_labels.dart';
 
-/// K20's About tab: the app's version and each engine's in one list, copyable,
-/// and under it the Support row and the open-source licences' row, in the
-/// page's column.
+/// K20's About tab, which the tablet's About section draws too: the versions
+/// block over [AboutGroups], in the page's column.
 class AboutTab extends ConsumerWidget {
   const AboutTab({this.onCollectDiagnostics, this.onReceiveFromTv, super.key});
+
+  final VoidCallback? onCollectDiagnostics;
+  final VoidCallback? onReceiveFromTv;
+
+  static const appName = 'Glitch VPN';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.tokens.metrics.spacingLg,
+      children: [
+        const AboutVersionsBlock(),
+        AboutGroups(
+          onCollectDiagnostics: onCollectDiagnostics,
+          onReceiveFromTv: onReceiveFromTv,
+        ),
+      ],
+    );
+  }
+}
+
+/// The app's and each engine's version as one F19 block, read from the core.
+class AboutVersionsBlock extends ConsumerWidget {
+  const AboutVersionsBlock({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AboutVersions(
+    versions: aboutVersionEntries(
+      appVersion: ref.watch(appVersionProvider),
+      coreName: context.t.settings.about.core,
+      versions: ref.watch(coreVersionsProvider).value,
+    ),
+  );
+}
+
+/// What stands under the versions: the Support row, Receive from TV where the
+/// shell gives it, and the licences' row.
+class AboutGroups extends ConsumerWidget {
+  const AboutGroups({
+    this.onCollectDiagnostics,
+    this.onReceiveFromTv,
+    super.key,
+  });
 
   /// Opens the diagnostics wizard. The Support row is not drawn without it, and
   /// its button is disabled while no provider has servers to check.
@@ -30,24 +73,12 @@ class AboutTab extends ConsumerWidget {
   /// Opens Receive from TV. Without it the row is not drawn.
   final VoidCallback? onReceiveFromTv;
 
-  static const appName = 'Glitch VPN';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final metrics = context.tokens.metrics;
-    final versions = ref.watch(coreVersionsProvider).value;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: metrics.spacingLg,
+      spacing: context.tokens.metrics.spacingLg,
       children: [
-        AboutVersions(
-          versions: aboutVersionEntries(
-            appVersion: ref.watch(appVersionProvider),
-            coreName: context.t.settings.about.core,
-            versions: versions,
-          ),
-        ),
         if (onCollectDiagnostics case final collect?)
           SupportGroup(
             onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,

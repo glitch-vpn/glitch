@@ -11,6 +11,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../application/settings_section.dart';
+import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'preferences_scope.dart';
 import 'routing_settings_body.dart';
@@ -126,8 +127,9 @@ class TabletSettingsDetail extends ConsumerWidget {
                           selectLauncherIdentity: selectLauncherIdentity,
                         ),
                       ],
-                      SettingsSection.announcements =>
-                        announcementSwitchesSection(ref, titled: false),
+                      SettingsSection.announcements => [
+                        const AnnouncementSwitches(),
+                      ],
                       SettingsSection.connection => [
                         ConnectionBlock(preferences: preferences),
                       ],
@@ -142,8 +144,7 @@ class TabletSettingsDetail extends ConsumerWidget {
                         ),
                       ],
                       SettingsSection.about => [
-                        AboutBlocks(
-                          titled: false,
+                        AboutTab(
                           onCollectDiagnostics: onCollectDiagnostics,
                           onReceiveFromTv: onReceiveFromTv,
                         ),

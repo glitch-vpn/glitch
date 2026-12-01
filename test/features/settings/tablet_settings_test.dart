@@ -17,6 +17,7 @@ import 'package:glitch_vpn/features/settings/presentation/settings_blocks.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
@@ -60,7 +61,7 @@ void main() {
     await tester.tap(find.text(_labels.settings.aboutSection));
     await pumpFrames(tester);
 
-    expect(find.byType(AboutBlocks), findsOneWidget);
+    expect(find.byType(AboutTab), findsOneWidget);
   });
 
   testWidgets('the section chosen stays when Settings leaves and returns', (

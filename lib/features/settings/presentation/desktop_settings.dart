@@ -227,7 +227,7 @@ class _GeneralTab extends ConsumerWidget {
             const ReduceMotionRow(),
           ],
         ),
-        ...announcementSwitchesSection(ref),
+        ...announcementSwitchesSection(context, ref),
       ],
     );
   }

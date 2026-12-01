@@ -18,6 +18,7 @@ import '../application/settings_section.dart';
 import 'announcement_switches_section.dart';
 import 'routing_settings_body.dart';
 import 'settings_blocks.dart';
+import 'about_tab.dart';
 
 /// K13's phone half: the settings home, one scrolling page whose sections are
 /// each one F19 block, and Routing as a screen of its own with a ← header. The
@@ -149,7 +150,7 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
-          ...announcementSwitchesSection(ref),
+          ...announcementSwitchesSection(context, ref),
           GlitchSection(
             title: labels.connectionSection,
             children: [ConnectionBlock(preferences: preferences)],
@@ -164,7 +165,11 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
-          AboutBlocks(
+          GlitchSection(
+            title: labels.aboutSection,
+            children: const [AboutVersionsBlock()],
+          ),
+          AboutGroups(
             onCollectDiagnostics: onCollectDiagnostics,
             onReceiveFromTv: onReceiveFromTv,
           ),

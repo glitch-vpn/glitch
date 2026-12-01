@@ -8,13 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
-import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
-import 'about_tab.dart';
 import 'balancer_strategy_panel.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
@@ -208,55 +205,6 @@ class ConnectionBlock extends ConsumerWidget {
             trail: GlitchRowTrail.link,
             onTap: () => showUpdatesPanel(context),
           ),
-      ],
-    );
-  }
-}
-
-/// About's blocks: the versions under their title, Support, Receive from TV
-/// where the shell gives them, and the licences. The tablet shows them under
-/// its section and leaves the title out ([titled]).
-class AboutBlocks extends ConsumerWidget {
-  const AboutBlocks({
-    this.titled = true,
-    this.onCollectDiagnostics,
-    this.onReceiveFromTv,
-    super.key,
-  });
-
-  final bool titled;
-
-  /// Opens the diagnostics wizard; without it the Support row is not drawn.
-  final VoidCallback? onCollectDiagnostics;
-  final VoidCallback? onReceiveFromTv;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final labels = context.t.settings;
-    final versions = ref.watch(coreVersionsProvider).value;
-    final entries = AboutVersions(
-      versions: aboutVersionEntries(
-        appVersion: ref.watch(appVersionProvider),
-        coreName: labels.about.core,
-        versions: versions,
-      ),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.tokens.metrics.spacingLg,
-      children: [
-        if (titled)
-          GlitchSection(title: labels.aboutSection, children: [entries])
-        else
-          entries,
-        if (onCollectDiagnostics case final collect?)
-          SupportGroup(
-            onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
-          ),
-        if (onReceiveFromTv case final receive?)
-          ReceiveFromTvGroup(onOpen: receive),
-        const LicencesGroup(),
       ],
     );
   }

@@ -204,7 +204,7 @@ components and the containers, and this file does not repeat them.
   Settings lists the sections in the lead (`TabletSettingsSections`, over `SettingsSection`,
   `settingsSectionsProvider`, `requestedSettingsSectionProvider` and the `shownSettingsSectionProvider` drawn from it, with `SettingsSectionRow` for each row, so both shells list the same
   sections in the same order) and draws the shown one's blocks as the phone does, from `settings_blocks.dart`
-  (`InterfaceBlock`, `ConnectionBlock`, `AboutBlocks`, which `PhoneSettings` draws too); Routing is a section, with no screen
+  (`InterfaceBlock`, `ConnectionBlock`, and `AboutTab`, which the phone's page draws as `AboutVersionsBlock` under its own section and `AboutGroups`); Routing is a section, with no screen
   pushed. Info keeps K22's card in the lead and, in the main column, the Logs and Routing Inspector tabs with the stream's
   actions (`LogsStreamActions`, `InspectorStreamActions`), the one-line `TabletLogsToolbar` or `TabletInspectorToolbar` (the Inspector's recording stands on the tab line, with its
   actions) and the phone's rows (`LogsView`, `TouchInspectorBody`); the tabs and a record's opener are `info_tabs.dart`'s, which
