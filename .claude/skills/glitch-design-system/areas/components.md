@@ -396,9 +396,14 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   longer text ends its sixth line in «…» (`TOAST_LINES`). The message budget is 200 characters:
   Tektur 500 14 in a 297 line is 7.08 px a Latin character and 6.68 a Cyrillic one, so 200 Latin (220
   Cyrillic) characters word-wrapped take 6 lines; Chinese is about 14 px a character, 126 characters
-  in 6 lines. **Desktop** (no `width`): one line 40 (`--control` + 8), padding 0 8 0 12, gap 8: the
-  title, at the right the action, then the ×; the toast hugs its content, from 328. Without an action it
-  hides after 3s, with an action after 5s; the timer bar runs over that time. A copy shows no toast — F1
+  in 6 lines. **Desktop** (no `width`): the title, at the right the action, then the ×, gap 8; the
+  toast hugs its text from 328 up to 512 (`TOAST_MAX_WIDTH`), and past that the title wraps by words up
+  to 6 lines, as the phone's, never cut on one line. One line is 40 (`--control` + 8), padding 0 8 0 12 with
+  the title 8 clear of the ring above and below, each further line +20 (58, 78); the action and the × stay
+  on the text block's centre line and add nothing to the height (B-0608, approved
+  2026-12-01; flow U step 5, US3–US7). Without an action it hides after 3s, with an action after 5s; on
+  the desktop and the TV 2s more for every line after the first, while the phone keeps 3s and 5s
+  whatever its lines. The timer bar runs over that time. A copy shows no toast — F1
   «copied». On the phone it stands above every sheet and dialog, 16 under the status bar, 16 from each
   edge: 358 wide (`MOBILE_TOAST_BOX`, `MOBILE_TOAST_WIDTH`; DM5).
 - **Phone toast stack:** up to three. The newest stands in front at its own height; the two older ones
@@ -406,7 +411,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   bottom edge at scale .95 and .9. The stack hangs from the front toast's bottom edge, whatever its
   height; when the front one leaves, the next takes its own height over 200ms (`ToastStack({ toasts,
   width })`, the newest first).
-- **TV toast (`remote`, K35):** the desktop's line. A toast with an action takes the D-pad on the action at once (the F1 ring) and stays until OK presses the action or Back dismisses it: no ×, since its place is the remote's Back, and no timer bar, since the toast does not leave by itself. Padding 0 12, so the ring (flush, 2 wide on the TV) keeps air inside the toast's edge. The arrows do not take focus out of the toast. Replica: `Toast({ …, remote })`; the card draws it as a third specimen of the app toast: action in focus, no × and no timer.
+- **TV toast (`remote`, K35):** the desktop's toast up to 420, the main column, at the foot of the safe area on that column's left edge (`TvToastLayer`), with no ×: nothing on a remote reaches it. A toast with an action takes the D-pad on the action at once (the F1 ring) and stays until OK presses the action or Back dismisses it, with no timer bar, since it does not leave by itself. A toast with no action runs the desktop's timer and leaves by itself (TV109–TV113). Padding 0 12, so the ring (flush, 2 wide on the TV) keeps air inside the toast's edge. The arrows do not take focus out of the toast. Replica: `Toast({ …, remote })`; the card draws it as a third specimen of the app toast: action in focus, no × and no timer.
 - **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning — «Applies
   on next connection» with Reconnect, «Subscription not updated»; error — «Could not connect» with
   Retry, «Network error».
