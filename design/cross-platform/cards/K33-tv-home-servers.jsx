@@ -11,7 +11,8 @@
 // live node stay two marks; its protocol is in Info.
 // `focus`: row | star | ping; `pinging` the one-server ping running: its button shows the loader.
 // At touch density (K36) the row is the phone's 56 and every row shows both buttons, 16 apart so their 48 hit
-// areas meet: a finger has no focus to reveal them. At rest the outline star and the pulse are muted-fg and a
+// areas meet: a finger has no focus to reveal them; at the phone's density (K42) the ★ alone, the ping on the long
+// press's menu. At rest the outline star and the pulse are muted-fg and a
 // favourite's filled star fg, so the column of buttons stays quiet beside the names. `state`: hover surface2, pressed surface3; a selected row
 // keeps its surface3 under the finger. `menu` stands the long press's F18 menu over the row.
 const BUTTON_SLOT = { width: 'var(--icon-btn)', height: 'var(--icon-btn)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
@@ -64,7 +65,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
       {live ? (
         <>
           <IconBtnToggle on={favourite} state={focus === 'star' ? 'focus' : 'calm'} lit={!d.touch} />
-          <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
+          {(!d.touch || d.pulse) && <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />}
         </>
       ) : (
         <>
@@ -99,7 +100,7 @@ function TvAutoRow({ ping = 87, focused = false, selected = false, density }) {
       </span>
       <span style={{ ...ROW_TEXT, flex: 1, minWidth: 0 }}>Auto</span>
       <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />
-      {d.touch && <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />}
+      {d.touch && <span style={{ width: d.pulse ? `calc(2 * var(--icon-btn) + ${d.buttonGap}px)` : 'var(--icon-btn)', flexShrink: 0 }} />}
     </div>
   );
 }

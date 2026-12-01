@@ -1042,15 +1042,15 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K33-tv-home-servers.jsx`
 
-- `TvServerRow` :38 — On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Share, Delete): `focus` 'menu' keeps the row lit, sur… — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 54 more (3 cards, 63 frames)
-- `TvAutoRow` :92 — TvListArea pins the pool's Auto across the country and server columns. — used by K33, K39, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90 and 56 more (2 cards, 66 frames)
-- `TvAutoBar` :107 — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 44 more (1 cards, 55 frames)
-- `TvCountryHead` :126 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 41 more (1 cards, 52 frames)
-- `TvCountryColumn` :154 — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90 and 45 more (2 cards, 55 frames)
-- `TvServerList` :194 — The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over the area (TvListArea). — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 41 more (1 cards, 52 frames)
-- `MoreBelow` :232 — The list's end: a fade into the page where the list goes on. — used by K33, TV40, TB19, TB18, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 71 more (1 cards, 82 frames)
-- `TvListArea` :251 — The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the servers; or the servers alone (`columns` fal… — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 44 more (1 cards, 55 frames)
-- `TvPoolPane` :269 — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 27 more (1 cards, 38 frames)
+- `TvServerRow` :39 — On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Share, Delete): `focus` 'menu' keeps the row lit, sur… — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 54 more (3 cards, 63 frames)
+- `TvAutoRow` :93 — TvListArea pins the pool's Auto across the country and server columns. — used by K33, K39, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90 and 56 more (2 cards, 66 frames)
+- `TvAutoBar` :108 — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 44 more (1 cards, 55 frames)
+- `TvCountryHead` :127 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 41 more (1 cards, 52 frames)
+- `TvCountryColumn` :155 — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90 and 45 more (2 cards, 55 frames)
+- `TvServerList` :195 — The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over the area (TvListArea). — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 41 more (1 cards, 52 frames)
+- `MoreBelow` :233 — The list's end: a fade into the page where the list goes on. — used by K33, TV40, TB19, TB18, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 71 more (1 cards, 82 frames)
+- `TvListArea` :252 — The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the servers; or the servers alone (`columns` fal… — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 44 more (1 cards, 55 frames)
+- `TvPoolPane` :270 — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89, TV90, TV91 and 27 more (1 cards, 38 frames)
 
 ### `design/cross-platform/cards/K33-tv-home-shelf.jsx`
 
@@ -1623,7 +1623,7 @@ and run `apply.py`, never the card's file.
 - `useTvFocusVars` :29 — used by K32, K33, K34, K35, K40, TV42, TV43, TV40, TV41, TV109, TV110, TV111 and 94 more (5 cards, 101 frames)
 - `TvZoom` :55 — used by K32, K33, K34, K35, K40
 - `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by TV42, TV43, TV40, TV41, TV109, TV110, TV111, TV112, TV113, TV1, TV2, TV3 and 89 more (0 cards, 101 frames)
-- `useDensity` :117 — used by K32, K33, K35, K36, K39, K42, TV42, TB19, TB18, TV109, TV110, TV1 and 86 more (6 cards, 92 frames)
+- `useDensity` :123 — used by K32, K33, K35, K36, K39, K42, TV42, TB19, TB18, TV109, TV110, TV1 and 86 more (6 cards, 92 frames)
 
 ## Flow texts
 

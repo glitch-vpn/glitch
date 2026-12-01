@@ -120,7 +120,7 @@ function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', conne
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', overflow: 'hidden' }}>
         <div style={{ width: PORTRAIT_COLUMN, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <PlayStatusHead state={state} name={connected || selected} padding="16px 0 12px" />
-          <TvDensity.Provider value={{ name: 'phone', main: PORTRAIT_COLUMN, lead: 0, mascot: 0 }}>
+          <TvDensity.Provider value={{ name: 'portrait', main: PORTRAIT_COLUMN, lead: 0, mascot: 0 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 4 }}>
               <TvShelf open="Glitch VPN" selected="Glitch VPN" add={false} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
