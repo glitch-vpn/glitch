@@ -66,3 +66,6 @@ attempt, and Connect does the same on every look (q53, B-0610).
 Way 1 is built (q54, 2026-12-01): the provider chosen in the head on the phone (C), the providers' tree on
 the desktop (A), the search as approved. Way 2 is rejected. Where the Home is first offered moves to the
 first-run stepper (B-0611).
+
+The narrow screen stays as drawn (q58). The English and Russian copy is approved with the Settings row's
+description (q59). The tablet in portrait is to use the full width, not the phone's 500 column (q57).
