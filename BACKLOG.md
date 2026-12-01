@@ -48,7 +48,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
   - [B-0037](backlog/B-0037-shortcut-with-a-home-path.md) `platform` `repo` A tracked Windows shortcut names a developer's home directory
-  - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — waiting on the person's choice
   - [B-0039](backlog/B-0039-untracked-clutter.md) `repo` Untracked folders in the checkout that nothing ignores
   - B-0197 private
   - [B-0160](backlog/B-0160-cut-v1-0-0.md) `release` Cut v1.0.0
@@ -158,6 +157,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — removed
 - [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour — cbe4799b
 - [B-0598](backlog/B-0598-connected-with-no-network.md) `vpn` The TV stick reads «Подключено» with no network under it — expected
 - [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware — 843a0de6

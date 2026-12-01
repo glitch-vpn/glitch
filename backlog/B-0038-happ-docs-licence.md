@@ -16,3 +16,15 @@ parsers for reference. Their licence is unknown, and the repository goes public.
 
 Their licence is checked. If it allows redistribution, it is noted beside them; if not, they go, and
 the parsers' tests keep what they need as made-up fixtures.
+
+## Done
+
+The person decided on 2026-12-01 to remove the pages rather than check the licence. `docs/happ/` is
+deleted, with its area entry and its line in `docs/map/data.md`. The routing delivery test's
+`happ://routing/onadd/` case now carries a made-up legacy-shape payload (`example-legacy`), so it still
+proves the link's peel and the legacy keys' parse.
+
+## Cost
+
+One commit, no code change outside a test fixture. The legacy shape is now documented only by the
+parser and its tests, not by a copy of Happ's page.

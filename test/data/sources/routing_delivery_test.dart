@@ -11,15 +11,24 @@ import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';
 
-/// The `happ://routing/onadd/` payload of `docs/happ/routing.md`, verbatim.
-/// Decodes to a legacy profile named `test`.
-const _happBase64 =
-    'ewogICAgIk5hbWUiOiAidGVzdCIsCiAgICAiR2xvYmFsUHJveHkiOiAidHJ1ZSIsCiAgICAi'
-    'UmVtb3RlRG5zIjogIiIsCiAgICAiRG9tZXN0aWNEbnMiOiAiIiwKICAgICJHZW9pcHVybCI6'
-    'ICIiLAogICAgIkdlb3NpdGV1cmwiOiAiIiwKICAgICJEbnNIb3N0cyI6IHt9LAogICAgIkRp'
-    'cmVjdFNpdGVzIjogW10sCiAgICAiRGlyZWN0SXAiOiBbXSwKICAgICJQcm94eVNpdGVzIjog'
-    'W10sCiAgICAiUHJveHlJcCI6IFtdLAogICAgIkJsb2NrU2l0ZXMiOiBbXSwKICAgICJCbG9j'
-    'a0lwIjogW10sCiAgICAiRG9tYWluU3RyYXRlZ3kiOiAiQXNJcyIKfQ==';
+final _legacyBase64 = routingProfile("""
+{
+  "Name": "example-legacy",
+  "GlobalProxy": "true",
+  "RemoteDns": "",
+  "DomesticDns": "",
+  "Geoipurl": "",
+  "Geositeurl": "",
+  "DnsHosts": {},
+  "DirectSites": [],
+  "DirectIp": [],
+  "ProxySites": [],
+  "ProxyIp": [],
+  "BlockSites": [],
+  "BlockIp": [],
+  "DomainStrategy": "AsIs"
+}
+""");
 
 String? _json(String raw) => switch (routingDeliveryFrom(raw)) {
   RoutingProfileDelivered(:final json) => json,
@@ -45,8 +54,11 @@ void main() {
     });
 
     test('peels a happ routing/onadd link', () {
-      final json = _json('happ://routing/onadd/$_happBase64');
-      expect((jsonDecode(json!) as Map<String, Object?>)['Name'], 'test');
+      final json = _json('happ://routing/onadd/$_legacyBase64');
+      expect(
+        (jsonDecode(json!) as Map<String, Object?>)['Name'],
+        'example-legacy',
+      );
       final content = valueOf(parseRoutingProfile(json));
       expect(content.rules, isEmpty);
       expect(content.domainStrategy, 'asis');

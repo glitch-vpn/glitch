@@ -234,11 +234,3 @@ areas:
       - flutter test test/data
     checks: []
     checklists: []
-
-  - id: data/happ-reference
-    what: Happ's own documentation, kept beside the parsers for reference
-    paths:
-      - docs/happ/**
-    tests: []
-    checks: []
-    checklists: []

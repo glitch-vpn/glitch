@@ -838,7 +838,6 @@ Areas: `docs/map/areas/data.yaml`.
   reconnect starts no new session.
 - `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
   arrived over the wire.
-- `docs/happ/` — Happ's own documentation, kept for reference.
 
 ### Talks to
 
