@@ -46,3 +46,13 @@ Way 1 holds: the TV's servers part on the narrow page, its countries a strip of 
 things to redraw (q42): a provider's name is cut hard on the shelf's tiles, and on the desktop's Standard
 window a shelf that scrolls sideways is poor under a mouse and a keyboard. A server row on the phone shows
 the ★ only, and ping stays on the long press, as on the phone's Home (q43).
+
+## The person's answers on the redrawn K42, 2026-12-01
+
+In way 1 the phone chooses the provider in its head through a sheet (q44, C) and the desktop's Standard
+window lists the providers as a tree with the open one's countries under it (q45, A). Connected shows Stop,
+not Pause, and the button's every state and its look are to be worked out (q47). Which way is built is
+open: q46 reads way 2, while in the conversation the person leaned to way 1. Search goes into Home: on the
+phone inside the chosen provider, never across the others from under its head; on the desktop at the top
+of the providers' column, across every server. Where the Home is first offered goes to a first-run
+stepper, to be discussed (q48).
