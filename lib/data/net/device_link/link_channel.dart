@@ -72,8 +72,15 @@ const linkConnectionDeadline = Duration(seconds: 10);
 /// listener's answer to what it sent.
 const linkTransferDeadline = Duration(minutes: 2);
 
+/// Connections whose handshake a listener runs at once. A connection that
+/// stalls holds one of these for its deadline and nothing else, so a few
+/// hosts, or one host with many addresses, cannot hold the right peer out for
+/// the sum of their deadlines. Only the decision on a proof, and the transfer
+/// after it, are taken one connection at a time.
+const linkMaximumHandshaking = 4;
+
 /// How long a client waits for the listener to take its connection: the
-/// listener serves one at a time.
+/// listener runs a few handshakes at once, and the rest wait for a place.
 const linkQueueDeadline = Duration(seconds: 30);
 
 /// The status byte a listener answers a proof with: zero for a proven peer,

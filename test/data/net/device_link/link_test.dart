@@ -677,7 +677,7 @@ void main() {
       await listener.close();
     });
 
-    test('a second connection waits while one is held', () async {
+    test('a connection that is held does not delay the next one', () async {
       final listener = await _receiver(
         shareDeadline: const Duration(milliseconds: 600),
       );
@@ -685,9 +685,27 @@ void main() {
       final clock = Stopwatch()..start();
       final result = await _send(listener, _bytes('after'));
       expect(result, isA<Ok<void, LinkFailure>>());
-      expect(clock.elapsedMilliseconds, greaterThanOrEqualTo(500));
+      expect(clock.elapsedMilliseconds, lessThan(500));
       expect(_text(valueOf(await listener.outcome).payload), 'after');
       held.destroy();
+    });
+
+    test('a connection waits for a place while every one is held', () async {
+      final listener = await _receiver(
+        shareDeadline: const Duration(milliseconds: 600),
+      );
+      final held = [
+        for (var i = 0; i < linkMaximumHandshaking; i++)
+          await Socket.connect(listener.address, listener.port),
+      ];
+      final clock = Stopwatch()..start();
+      final result = await _send(listener, _bytes('after'));
+      expect(result, isA<Ok<void, LinkFailure>>());
+      expect(clock.elapsedMilliseconds, greaterThanOrEqualTo(500));
+      expect(_text(valueOf(await listener.outcome).payload), 'after');
+      for (final socket in held) {
+        socket.destroy();
+      }
     });
 
     test('silent connections ahead do not make the right code fail', () async {
@@ -943,12 +961,17 @@ void main() {
         final listener = await _receiver(
           shareDeadline: const Duration(seconds: 20),
         );
-        final held = await Socket.connect(listener.address, listener.port);
+        final held = [
+          for (var i = 0; i < linkMaximumHandshaking; i++)
+            await Socket.connect(listener.address, listener.port),
+        ];
         final waiting = _send(listener, _bytes('x'));
         await Future<void>.delayed(const Duration(milliseconds: 200));
         await listener.close();
         expect(failureOf(await waiting), isA<LinkPeerNotReached>());
-        held.destroy();
+        for (final socket in held) {
+          socket.destroy();
+        }
       },
     );
   });
@@ -964,6 +987,29 @@ void main() {
       return closed.future.timeout(limit, onTimeout: () => false);
     }
 
+    // A connection from [address] that sends a share and then goes silent,
+    // or null when a full queue refuses it.
+    Future<Socket?> stallFrom(
+      ListeningLink<Object> listener,
+      int address,
+    ) async {
+      try {
+        final socket = await Socket.connect(
+          listener.address,
+          listener.port,
+          sourceAddress: InternetAddress(
+            '127.0.${address ~/ 250}.${address % 250 + 2}',
+          ),
+          timeout: const Duration(seconds: 1),
+        );
+        socket.add(Uint8List(shareBytes)..[0] = 9);
+        socket.listen((_) {}, onError: (Object _) {});
+        return socket;
+      } on SocketException {
+        return null;
+      }
+    }
+
     test(
       'an address has two connections waiting, the oldest dropped',
       () async {
@@ -971,25 +1017,142 @@ void main() {
           shareDeadline: const Duration(seconds: 20),
         );
         final sockets = [
-          for (var i = 0; i < 4; i++)
+          for (var i = 0; i < linkMaximumHandshaking + 3; i++)
             await Socket.connect(listener.address, listener.port),
         ];
-        // The first is being served; the second is the oldest of three waiting.
+        // The first are in their handshakes; the next is the oldest of three
+        // waiting.
+        const oldestWaiting = linkMaximumHandshaking;
         expect(
-          await closedWithin(sockets[1], const Duration(seconds: 1)),
+          await closedWithin(
+            sockets[oldestWaiting],
+            const Duration(seconds: 1),
+          ),
           isTrue,
         );
-        expect(
-          await closedWithin(sockets[2], const Duration(milliseconds: 300)),
-          isFalse,
-        );
-        expect(
-          await closedWithin(sockets[3], const Duration(milliseconds: 300)),
-          isFalse,
-        );
+        for (final held in [
+          ...sockets.take(oldestWaiting),
+          ...sockets.skip(oldestWaiting + 1),
+        ]) {
+          expect(
+            await closedWithin(held, const Duration(milliseconds: 300)),
+            isFalse,
+          );
+        }
         await listener.close();
       },
     );
+
+    // A host with several addresses is several remote addresses to the
+    // per-address limit, so what keeps the right peer in is that a stall costs
+    // its deadline beside the others, not after them.
+    test('a host with many addresses cannot hold the right peer past '
+        'the client\'s wait', () async {
+      final listener = await _receiver(
+        tagDeadline: const Duration(milliseconds: 300),
+        connectionDeadline: const Duration(seconds: 20),
+      );
+      final stalled = [
+        for (var address = 0; address < 8; address++)
+          for (var connection = 0; connection < 2; connection++)
+            (await stallFrom(listener, address))!,
+      ];
+      final clock = Stopwatch()..start();
+      final result = await _openToSend(
+        listener,
+        queueDeadline: const Duration(seconds: 3),
+      );
+      expect(result, isA<Ok<LinkSendConnection, LinkFailure>>());
+      expect(clock.elapsedMilliseconds, lessThan(3000));
+      await valueOf(result).close();
+      for (final socket in stalled) {
+        socket.destroy();
+      }
+      await listener.close();
+    });
+
+    // The backlog is derived from the production deadlines, so these keep
+    // their ratio: a tenth of the real ones.
+    for (final (addresses, perAddress) in [(8, 6), (40, 2)]) {
+      test('$addresses addresses of $perAddress stalled connections each '
+          'cannot hold the right peer out', () async {
+        final listener = await _receiver(
+          shareDeadline: const Duration(milliseconds: 200),
+          tagDeadline: const Duration(milliseconds: 300),
+          connectionDeadline: const Duration(seconds: 1),
+        );
+        final stalled = <Socket>[];
+        for (var connection = 0; connection < perAddress; connection++) {
+          for (var address = 0; address < addresses; address++) {
+            unawaited(
+              stallFrom(listener, address).then((socket) {
+                if (socket != null) stalled.add(socket);
+              }),
+            );
+          }
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        final result = await _openToSend(
+          listener,
+          queueDeadline: const Duration(seconds: 3),
+          connectionDeadline: const Duration(seconds: 1),
+        );
+        expect(result, isA<Ok<LinkSendConnection, LinkFailure>>());
+        await valueOf(result).close();
+        for (final socket in stalled) {
+          socket.destroy();
+        }
+        await listener.close();
+      });
+    }
+
+    test(
+      'a guess that times out waiting for its turn wipes its session',
+      () async {
+        final baseline = LinkSession.openSessions;
+        final listener = await _receiver(
+          connectionDeadline: const Duration(milliseconds: 500),
+        );
+        // A proven peer holds the turn while it chooses.
+        final phone = valueOf(await _openToSend(listener));
+        final phoneSessions = LinkSession.openSessions - baseline;
+        final peer = await _sharedPeer(listener, code: 'AAAAAA');
+        peer.wire.write(await peer.session!.tag(LinkKeyPurpose.initiator));
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        peer.session!.wipe();
+        peer.wire.destroy();
+        expect(LinkSession.openSessions - baseline, phoneSessions);
+        await phone.close();
+        await listener.close();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(LinkSession.openSessions, baseline);
+      },
+    );
+
+    test('guesses made at once count against one limit', () async {
+      final listener = await _receiver();
+      var answered = 0;
+      final wires = <LinkWire>[];
+      await Future.wait([
+        for (var i = 0; i < linkAttemptLimit + 1; i++)
+          () async {
+            final peer = await _sharedPeer(listener, code: 'AAAAAA');
+            wires.add(peer.wire);
+            peer.wire.write(await peer.session!.tag(LinkKeyPurpose.initiator));
+            try {
+              await peer.wire.read(1);
+              answered++;
+            } on LinkClosed {
+              // Cut with the listener, never answered.
+            }
+          }(),
+      ]);
+      expect(failureOf(await listener.outcome), isA<LinkAttemptsExhausted>());
+      expect(answered, linkAttemptLimit);
+      for (final wire in wires) {
+        wire.destroy();
+      }
+    });
 
     test(
       'squatters from one address cannot hold the right code back',

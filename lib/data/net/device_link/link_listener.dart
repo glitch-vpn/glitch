@@ -32,6 +32,17 @@ const _maximumWaiting = 16;
 /// drops that address's oldest, so one host cannot fill the queue.
 const _maximumWaitingPerAddress = 2;
 
+/// Connections the operating system queues for the listener once the app's
+/// own are full. Sized so that everything handshaking, waiting in the app or
+/// queued here ahead of a newcomer clears within [linkQueueDeadline] at one
+/// stalled tag deadline per round of [linkMaximumHandshaking] places, with
+/// one round left for the newcomer's own handshake.
+final _acceptBacklog =
+    (linkQueueDeadline.inMilliseconds ~/ linkTagDeadline.inMilliseconds - 1) *
+        linkMaximumHandshaking -
+    linkMaximumHandshaking -
+    _maximumWaiting;
+
 /// What a listener that received ends with: the payload and who sent it.
 final class LinkReceived {
   const LinkReceived({required this.peerName, required this.payload});
@@ -77,8 +88,9 @@ typedef SendingListenerOpener =
     );
 
 /// The end of the link that waits: the TV. It listens on one address and a
-/// random port, takes connections one after another, and ends with one
-/// transfer, one failure of its own, or a close.
+/// random port, runs a few handshakes at once, decides on their proofs and
+/// serves their transfers one after another, and ends with one transfer, one
+/// failure of its own, or a close.
 ///
 /// A peer that proves the code and names itself is announced on [peerNames],
 /// and from then on the listener's lifetime stops counting: the peer has
@@ -243,7 +255,12 @@ final class LinkListener<Outcome extends Object>
       return const Err(LinkCannotListen());
     }
     try {
-      server = await ServerSocket.bind(address, 0, shared: false);
+      server = await ServerSocket.bind(
+        address,
+        0,
+        backlog: _acceptBacklog,
+        shared: false,
+      );
     } on SocketException {
       generator.fillRange(0, generator.length, 0);
       return const Err(LinkCannotListen());
@@ -311,7 +328,12 @@ final class LinkListener<Outcome extends Object>
   late final StreamSubscription<Socket> _connections;
   final _waiting = Queue<_Waiting>();
   var _acceptingPaused = false;
-  var _serving = false;
+  var _handshaking = 0;
+  final _wires = <LinkWire>{};
+  final _turnQueue = Queue<_TurnRequest>();
+
+  /// The connection whose proof is decided and whose transfer runs: one at a
+  /// time, so the count of refusals and the single outcome have one writer.
   LinkWire? _active;
   LinkWire? _provenWire;
 
@@ -337,8 +359,8 @@ final class LinkListener<Outcome extends Object>
     _expiry = Timer(_lifetimeLeft, () => _finish(const Err(LinkCodeExpired())));
   }
 
-  // One connection at a time: the next waits here until this one is over, so a
-  // peer that stalls holds the listener only for its deadline. They wait in
+  // A few handshakes at once: the next waits here until one of them is over,
+  // so a peer that stalls holds a place only for its deadline. They wait in
   // this queue while there is room, so that a listener that ends can cut them
   // whatever the platform does with a closed backlog, and in the operating
   // system's once it is full.
@@ -367,24 +389,27 @@ final class LinkListener<Outcome extends Object>
   }
 
   void _serveNext() {
-    if (_serving || _outcome.isCompleted || _waiting.isEmpty) return;
-    _serving = true;
-    final next = _waiting.removeFirst();
-    if (_acceptingPaused && _waiting.length < _maximumWaiting) {
-      _acceptingPaused = false;
-      _connections.resume();
+    while (!_outcome.isCompleted &&
+        _handshaking < linkMaximumHandshaking &&
+        _waiting.isNotEmpty) {
+      _handshaking++;
+      final next = _waiting.removeFirst();
+      if (_acceptingPaused && _waiting.length < _maximumWaiting) {
+        _acceptingPaused = false;
+        _connections.resume();
+      }
+      unawaited(
+        _serve(next.socket).whenComplete(() {
+          _handshaking--;
+          _serveNext();
+        }),
+      );
     }
-    unawaited(
-      _serve(next.socket).whenComplete(() {
-        _serving = false;
-        _serveNext();
-      }),
-    );
   }
 
   Future<void> _serve(Socket socket) async {
     final wire = LinkWire(socket);
-    _active = wire;
+    _wires.add(wire);
     LinkSession? session;
     try {
       final peer = await _handshake(wire).within(_connectionDeadline);
@@ -407,9 +432,48 @@ final class LinkListener<Outcome extends Object>
     } finally {
       wire.destroy();
       session?.wipe();
-      if (identical(_active, wire)) _active = null;
+      _wires.remove(wire);
+      _failTurnRequests(of: wire);
       if (identical(_provenWire, wire)) _peerGone();
+      if (identical(_active, wire)) _passTurn();
     }
+  }
+
+  /// Resolves when [wire]'s proof may be decided and its transfer run. A wire
+  /// whose deadline has passed is no longer in [_wires] and never gets the
+  /// turn, since nothing would give it back.
+  Future<void> _takeTurn(LinkWire wire) {
+    if (!_wires.contains(wire) || _outcome.isCompleted) {
+      throw const LinkClosed();
+    }
+    if (_active == null) {
+      _active = wire;
+      return Future.value();
+    }
+    final request = (wire: wire, granted: Completer<void>());
+    _turnQueue.add(request);
+    return request.granted.future;
+  }
+
+  // A request that leaves the queue fails, so the handshake suspended on it
+  // unwinds and wipes its session.
+  void _failTurnRequests({LinkWire? of}) {
+    final failing =
+        _turnQueue
+            .where((request) => of == null || identical(request.wire, of))
+            .toList();
+    for (final request in failing) {
+      _turnQueue.remove(request);
+      request.granted.completeError(const LinkClosed());
+    }
+  }
+
+  void _passTurn() {
+    _active = null;
+    if (_outcome.isCompleted || _turnQueue.isEmpty) return;
+    final next = _turnQueue.removeFirst();
+    _active = next.wire;
+    next.granted.complete();
   }
 
   /// The key exchange, the proof of the code and the exchange of names.
@@ -439,13 +503,13 @@ final class LinkListener<Outcome extends Object>
       scalar.fillRange(0, scalar.length, 0);
     }
     try {
-      // A deadline can land while a worker runs. A connection that is no
-      // longer the one served has no say in the lifetime or the count.
-      _requireActive(wire);
       final initiatorTag = await wire.read(tagBytes).within(_tagDeadline);
       final proven =
           session != null &&
           await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
+      // A deadline can land while a worker runs: a connection that does not
+      // hold the turn has no say in the lifetime or the count.
+      await _takeTurn(wire);
       _requireActive(wire);
       // From here the peer has made a guess at the code, and a wrong one is
       // counted. The count and the decision to close are taken with no await
@@ -604,12 +668,14 @@ final class LinkListener<Outcome extends Object>
     if (_outcome.isCompleted) return;
     _outcome.complete(result);
     _expiry?.cancel();
-    final active = _active;
-    if (active != null && !identical(active, keeping)) active.destroy();
+    for (final wire in _wires) {
+      if (!identical(wire, keeping)) wire.destroy();
+    }
     for (final waiting in _waiting) {
       waiting.socket.destroy();
     }
     _waiting.clear();
+    _failTurnRequests();
     _pauseCap?.cancel();
     unawaited(_connections.cancel());
     unawaited(_server.close());
@@ -639,3 +705,5 @@ typedef _Transfer<Outcome extends Object> =
     );
 
 typedef _Waiting = ({Socket socket, String remoteAddress});
+
+typedef _TurnRequest = ({LinkWire wire, Completer<void> granted});

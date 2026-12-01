@@ -759,11 +759,21 @@ The link opens as soon as the code is read, names both ends, and only then moves
   its turn for `linkQueueDeadline`. The deadlines both ends read are in `link_channel.dart`.
 - The seams that could loosen a security property (`code`, `attemptLimit`, `addressRule`, `random`,
   `maximumPausedTime`, the handshake deadlines) are `@visibleForTesting`: `docs/code-style.md` §5.7.
-- Connections are accepted into a short queue and served one after another, and a close or the expiry cuts the
-  one in progress and every one waiting; the outcome is settled before a peer is told its payload was taken.
+- Connections are accepted into a short queue, and up to `linkMaximumHandshaking` run their handshake at once: a stalled
+  connection holds one place for its deadline beside the others, so a host with many addresses costs the
+  right peer its deadline beside the others, not after them. Only what follows a verified tag is taken one connection at a time, by a turn (`_takeTurn`): the
+  count of refusals, the decision to close, the names and the transfer, so three wrong proofs close the
+  listener however many were made at once, and the rest are cut unanswered. A turn waits within the
+  connection's own deadline, and a close or the expiry cuts every connection running, waiting for a turn or
+  queued; the outcome is settled before a peer is told its payload was taken.
   An address has two connections waiting and a third drops its oldest, so one host cannot fill the queue and
   make a client read a refusal; a full queue stops accepting, so a newcomer waits in the operating system's
-  queue instead of being dropped. Each end overwrites a connection's scalar, generator and key after use, and
+  queue instead of being dropped. The operating system's queue is bounded as well (`_acceptBacklog`, derived in
+  `link_listener.dart` from `linkQueueDeadline`, `linkTagDeadline` and the handshake count), so what waits
+  ahead of a newcomer, the app's queue included, fits in a client's wait. A host that stalls connections
+  from more addresses than that can still keep the queue full: a connection the full queue refuses or
+  delays costs the right peer a retry, never a try of the code, and the code's lifetime ends the listener.
+  A host that holds the phone's own address can delay it by the tag deadline too. Each end overwrites a connection's scalar, generator and key after use, and
   the frame a payload was sealed into; the listener overwrites its own generator when it ends and keeps no
   copy of what it sends. The payload is one frame whose length prefix is checked against
   `maximumPayloadBytes` before the body is read, and a payload over it is `LinkPayloadTooLarge` on either end;

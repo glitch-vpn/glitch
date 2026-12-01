@@ -200,9 +200,8 @@ final class LinkReceiveConnection extends LinkConnection
 ///
 /// [address] comes from a scanned code or from typing: only `isLinkAddress`
 /// addresses that are not this device's own are connected to, and any other is
-/// [LinkPeerNotReached] with no connection made. The listener serves one
-/// connection at a time, so [queueDeadline] is how long this waits for its
-/// turn.
+/// [LinkPeerNotReached] with no connection made. The listener runs a few
+/// handshakes at once, so [queueDeadline] is how long this waits for a place.
 Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
   required InternetAddress address,
   required int port,
@@ -430,8 +429,8 @@ Future<({LinkSession session, String name})> _handshake(
   final LinkSession? session;
   try {
     wire.write(prepared.initiatorShare);
-    // A listener serves one connection at a time, so a share that does not
-    // come is a listener held by another peer, and one that ends the
+    // A listener runs a few handshakes at once, so a share that does not
+    // come is a listener whose places are held by others, and one that ends the
     // connection before it answers is one that cannot be reached.
     final Uint8List responderShare;
     try {
