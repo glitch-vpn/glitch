@@ -201,7 +201,8 @@ class TvDnsServerScreen extends ConsumerWidget {
     }
 
     // An address that reads is stored and chosen together; one that does not
-    // keeps the overlay open, and an empty one acts as Cancel.
+    // keeps the overlay open, and an empty one clears the stored address, as
+    // the phone's field does, leaving the choice as it was.
     Future<void> typeCustom() async {
       if (routing == null) return;
       final settings = ref.read(settingsRepositoryProvider);
@@ -216,13 +217,12 @@ class TvDnsServerScreen extends ConsumerWidget {
         message: context.t.settings.dns.serverFormats,
         multiline: customServers.contains('\n'),
         commit: (text) async {
-          if (text.trim().isEmpty) return const RemoteTypingLeftAlone();
           if (!dnsServersRead(text)) return RemoteTypingRefused(failure);
           final stored = await editor.setCustomDnsServers(
             routing.defaultGroupId,
             text,
           );
-          if (stored is Ok) {
+          if (stored is Ok && text.trim().isNotEmpty) {
             applied = true;
             final chosen = await settings.setStandardDns(StandardDns.custom);
             if (context.mounted) reportRoutingWrite(context, ref, chosen);

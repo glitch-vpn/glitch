@@ -2,12 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/reduce_motion.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
+    show StandardProjection, dnsServersStored;
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -73,6 +77,18 @@ Future<AppPreferences> _stored(WidgetTester tester) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     return container.read(settingsRepositoryProvider).read();
   }))!;
+}
+
+/// The custom address the default group stores, once the writes have landed.
+Future<String?> _storedDnsServers(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(Navigator).first),
+  );
+  return tester.runAsync<String?>(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final groups = await container.read(ruleRepositoryProvider).loadGroups();
+    return groups.first.group.dnsServers;
+  });
 }
 
 /// The fills the element holding the D-pad paints this frame, as drawn: a fade
@@ -615,16 +631,48 @@ void main() {
         },
       );
 
-      testWidgets('an empty field acts as Cancel and stays on Custom', (
-        tester,
-      ) async {
+      testWidgets('an emptied address saved clears the stored one and its '
+          'second line, and keeps the choice', (tester) async {
         await underAndroid(() async {
-          await openCustom(tester);
-
+          // The projection is a stand-in for the store, so the test moves it
+          // with each write it checks in the store.
+          final projection = StreamController<StandardProjection>();
+          addTearDown(projection.close);
+          projection.add(tvRoutingProjectionWith());
+          await pumpTvSettings(
+            tester,
+            routingProjection: () => projection.stream,
+          );
+          await _toSection(tester, 'routing');
+          await pressKeys(tester, [_right, _down, _down, _down, _select]);
+          await downTo(tester, _t.routing.dnsServer.custom);
+          await pressKeys(tester, [_select]);
+          await typeOnKeyboard(tester, '1.1.1.1');
           await pressKeyboardDone(tester);
+          await pumpFrames(tester, frames: 5);
+          expect(dnsResolvers(await _storedDnsServers(tester)), ['1.1.1.1']);
+          projection.add(
+            tvRoutingProjectionWith(
+              customDnsServers: dnsServersStored('1.1.1.1'),
+            ),
+          );
 
+          await pressKeys(tester, [_select]);
+          await downTo(tester, _t.routing.dnsServer.custom);
+          await pumpFrames(tester, frames: 5);
+          expect(find.text('1.1.1.1'), findsNWidgets(2));
+          await pressKeys(tester, [_select]);
+          await typeOnKeyboard(tester, '');
+          await pressKeyboardDone(tester);
+          await pumpFrames(tester, frames: 5);
+          projection.add(tvRoutingProjectionWith());
+          await pumpFrames(tester, frames: 5);
+
+          expect(dnsResolvers(await _storedDnsServers(tester)), isEmpty);
+          // Only the Cloudflare preset's hint is left; Custom has no line.
+          expect(find.text('1.1.1.1'), findsOneWidget);
+          expect((await _stored(tester)).standardDns, StandardDns.custom);
           expect(focusedSpot(), _t.routing.dnsServer.custom);
-          expect(find.text(_t.dns.serverFormats), findsNothing);
         });
       });
 
@@ -638,6 +686,7 @@ void main() {
           await pressBack(tester);
 
           expect(focusedSpot(), _t.routing.dnsServer.custom);
+          expect(await _storedDnsServers(tester), isNull);
         });
       });
     });

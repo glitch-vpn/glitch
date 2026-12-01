@@ -281,7 +281,7 @@ components and the containers, and this file does not repeat them.
   duplicate) passes the focus to the next row, or to the add button after the last, and one added and not kept goes
   again. Routing's DNS server screen (TV39) lists Custom last, with the address saved as its second line; OK on it
   types in the overlay with the formats line, a reading address is stored and chosen together and returns to the
-  row. The order inside main is by position (`traversalDescendants`), never
+  row, and an emptied field saved clears the stored address, as the phone's field does, and leaves the choice. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order for the fixed stops; a lazy
