@@ -36,8 +36,7 @@ void main() {
     );
   }
 
-  Type containerOf(ShellMode mode) =>
-      mode.isDesktop ? GlitchDrawer : GlitchSheet;
+  Type containerOf(ShellMode mode) => mode.isWide ? GlitchDrawer : GlitchSheet;
 
   Finder inPanel(ShellMode mode, Finder finder) =>
       find.descendant(of: find.byType(containerOf(mode)), matching: finder);
@@ -45,7 +44,7 @@ void main() {
   /// A tap on the scrim: the page's far corner the container does not cover.
   Future<void> closeOnScrim(WidgetTester tester, ShellMode mode) async {
     await tester.tapAt(
-      mode.isDesktop ? const Offset(200, 300) : const Offset(195, 20),
+      mode.isWide ? const Offset(200, 300) : const Offset(195, 20),
     );
     await pumpFrames(tester, frames: 20);
   }

@@ -162,9 +162,9 @@ Future<void> _pumpEmptyHome(
     selected: ShellDestination.home,
     onSelected: (_) {},
     onToggleTheme: () {},
-    onDragWindow: mode.isDesktop ? () {} : null,
-    onMinimize: mode.isDesktop ? () {} : null,
-    onClose: mode.isDesktop ? () {} : null,
+    onDragWindow: mode.isDesktopScope ? () {} : null,
+    onMinimize: mode.isDesktopScope ? () {} : null,
+    onClose: mode.isDesktopScope ? () {} : null,
     body: _EmptyHome(mode: mode),
   ),
   mode: mode,
@@ -350,7 +350,7 @@ void main() {
           await _drive(
             tester,
             _Frame.step1,
-            formatsOpen: shell.value.isDesktop,
+            formatsOpen: shell.value.isDesktopScope,
           );
           await _expect(tester, '${prefix}1_${variant.key}');
         });
@@ -511,7 +511,8 @@ void main() {
         ShellMode.mobile => 'am2',
         ShellMode.desktopSimple => 'as2',
         ShellMode.desktopAdvanced => 'ap2',
-        ShellMode.television => throw UnsupportedError('no TV frame'),
+        ShellMode.tablet ||
+        ShellMode.television => throw UnsupportedError('no TV or tablet frame'),
       };
       // Design golden: AS2 goldens/add_stepper_as2
       // Design golden: AM2 goldens/add_stepper_am2

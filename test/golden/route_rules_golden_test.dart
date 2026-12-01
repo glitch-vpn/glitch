@@ -60,7 +60,7 @@ void main() {
     if (chain) {
       final tokens = tester.element(find.byType(RoutingSettingsBody)).tokens;
       await tester.tap(
-        mode.isDesktop
+        mode.isDesktopScope
             ? find.byIcon(tokens.icons.rename).at(2)
             : find.text('work.example.com'),
       );

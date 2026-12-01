@@ -61,7 +61,7 @@ class ConnectionStatus extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final session = mode.isDesktop ? null : this.session;
+    final session = mode.isDesktopScope ? null : this.session;
 
     return Material(
       type: MaterialType.transparency,
@@ -119,7 +119,7 @@ class ConnectionStatus extends StatelessWidget {
                       ),
             ),
           ),
-          if (!mode.isDesktop)
+          if (!mode.isDesktopScope)
             SizedBox(
               height: ConnectionStatus.trafficHeight * metrics.scale,
               child:

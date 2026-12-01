@@ -79,7 +79,7 @@ class _FakeScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = scene == FakeScene.connected;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
 
     return GlitchShell(
       selected: ShellDestination.home,
@@ -213,7 +213,7 @@ class _Body extends StatelessWidget {
       ],
     );
 
-    if (mode.isDesktop) {
+    if (mode.isDesktopScope) {
       return SingleChildScrollView(
         padding: EdgeInsets.all(metrics.spacingMd),
         child: column,

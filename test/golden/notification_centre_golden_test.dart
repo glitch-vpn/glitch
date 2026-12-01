@@ -110,8 +110,8 @@ Future<void> _openCentre(
           onNotifications:
               () => unawaited(showNotificationCentre(context, ref)),
           unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
-          onMinimize: mode.isDesktop ? () {} : null,
-          onClose: mode.isDesktop ? () {} : null,
+          onMinimize: mode.isDesktopScope ? () {} : null,
+          onClose: mode.isDesktopScope ? () {} : null,
           body: const SizedBox.expand(key: _bodyKey),
         );
       },

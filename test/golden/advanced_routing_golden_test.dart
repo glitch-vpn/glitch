@@ -189,7 +189,7 @@ void main() {
         await tapText(tester, labels.preview.action);
         await tapText(
           tester,
-          shell.value.isDesktop
+          shell.value.isDesktopScope
               ? AppLocale.en.translations.serverSelection.change
               : 'Amsterdam',
         );

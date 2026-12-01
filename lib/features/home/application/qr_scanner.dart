@@ -49,9 +49,9 @@ abstract interface class QrScanner {
   Future<void> openSettings();
 }
 
-/// Where a QR camera exists: the phone, and no desktop or television shell.
+/// Where a QR camera exists: a touch shell, the phone's and the tablet's.
 extension CameraShell on ShellMode {
-  bool get hasCamera => !isDesktop;
+  bool get hasCamera => !isDesktopScope;
 }
 
 @Riverpod(keepAlive: true)

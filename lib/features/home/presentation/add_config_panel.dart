@@ -177,7 +177,7 @@ Future<void> showAddConfigPanel(
         flow,
         onSubmit: actions.submit,
         onDeleteUnfetched: actions.deleteUnfetched,
-        fillSheet: !mode.isDesktop,
+        fillSheet: !mode.isWide,
       );
       // The footer outlives the body's crossfade between steps, so the flow
       // is held there.

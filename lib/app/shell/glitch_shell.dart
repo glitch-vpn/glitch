@@ -68,7 +68,7 @@ class GlitchShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mode = context.shellMode;
-    final desktop = mode.isDesktop;
+    final desktop = mode.isDesktopScope;
     // `padding` changes on every frame of the keyboard's climb and would
     // rebuild the page under a sheet each time; `viewPadding` does not.
     final topInset =
@@ -101,7 +101,7 @@ class GlitchShell extends StatelessWidget {
     required List<ShellDestination> destinations,
     required bool hideTopBar,
   }) {
-    final desktop = mode.isDesktop;
+    final desktop = mode.isDesktopScope;
 
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,

@@ -115,7 +115,7 @@ void main() {
   }
 
   Future<void> openPanel(WidgetTester tester, ShellMode mode) async {
-    if (mode.isDesktop) {
+    if (mode.isDesktopScope) {
       await tester.tap(find.text(_labels.settings.tab.connection));
       await pumpFrames(tester);
     } else {
@@ -137,7 +137,7 @@ void main() {
     String shownTitle,
   ) async {
     await tester.tap(
-      mode.isDesktop
+      mode.isDesktopScope
           ? find.text(_labels.serverSelection.change)
           : find.text(shownTitle),
     );

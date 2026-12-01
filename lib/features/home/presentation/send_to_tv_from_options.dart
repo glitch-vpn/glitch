@@ -88,7 +88,7 @@ GlitchPanelContent sendToTvFromOptionsContent(
 
   // The drawer's body is the window's height, so the sent state stands in the
   // middle of it; a sheet is as tall as the state.
-  if (flow.phase == SendToTvPhase.sent && context.shellMode.isDesktop) {
+  if (flow.phase == SendToTvPhase.sent && context.shellMode.isWide) {
     return GlitchPanelContent.slivers(
       title: title,
       icon: icon,

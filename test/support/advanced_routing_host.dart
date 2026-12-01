@@ -602,7 +602,7 @@ Widget advancedRoutingPage() => Builder(
         alignment: Alignment.topLeft,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: context.shellMode.isDesktop ? 0 : 16,
+            horizontal: context.shellMode.isDesktopScope ? 0 : 16,
           ),
           child: RoutingSettingsBody(onOpenMode: () {}),
         ),

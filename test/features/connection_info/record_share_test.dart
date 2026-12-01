@@ -76,7 +76,7 @@ void main() {
     );
     await pumpPage(tester, mode);
     await pumpFrames(tester);
-    if (!mode.isDesktop) {
+    if (!mode.isDesktopScope) {
       await tester.tap(find.text('Logs'));
       await pumpFrames(tester);
     }
@@ -167,7 +167,7 @@ void main() {
     ) async {
       await pumpPage(tester, mode);
       await pumpFrames(tester);
-      if (!mode.isDesktop) {
+      if (!mode.isDesktopScope) {
         await tester.tap(find.text('Logs'));
         await pumpFrames(tester);
       }

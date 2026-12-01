@@ -217,8 +217,8 @@ class _StrategyRow extends ConsumerWidget {
         children: [
           GlitchSegmented<_Strategy>(
             code: true,
-            plate: !context.shellMode.isDesktop,
-            fill: !context.shellMode.isDesktop,
+            plate: !context.shellMode.isDesktopScope,
+            fill: !context.shellMode.isDesktopScope,
             height: GlitchField.regularHeight,
             enabled: !xrayOnly,
             selected: current,
@@ -371,7 +371,7 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
 
     Widget removeButton(_Record record) =>
         desktop

@@ -192,7 +192,7 @@ void main() {
       final icons = tester.element(find.byType(HomeShell)).tokens.icons;
       expect(
         find.byIcon(icons.minimize),
-        entry.value.isDesktop ? findsOneWidget : findsNothing,
+        entry.value.isDesktopScope ? findsOneWidget : findsNothing,
       );
     });
   }

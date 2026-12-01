@@ -109,7 +109,7 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-    } else if (!mode.isDesktop) {
+    } else if (!mode.isDesktopScope) {
       await tester.tap(find.text('Logs'));
       await pumpFrames(tester);
     }

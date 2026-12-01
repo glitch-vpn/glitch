@@ -157,7 +157,7 @@ Future<T?> showGlitchPanel<T>(
   VoidCallback? onClosed,
   VoidCallback? onGone,
 }) =>
-    mode.isDesktop
+    mode.isWide
         ? showGlitchDrawer<T>(
           context,
           builder: builder,
@@ -235,10 +235,10 @@ Future<bool> showGlitchDialog(
         body: body,
         scope: scope,
         tone: tone,
-        desktop: mode.isDesktop,
+        desktop: mode.isDesktopScope,
         cancelHoldsFocus: mode.isTelevision,
       ),
-      desktop: mode.isDesktop,
+      desktop: mode.isDesktopScope,
       regions: ContainerRegions.maybeOf(context),
       reducedMotion: MediaQuery.disableAnimationsOf(context),
     ),

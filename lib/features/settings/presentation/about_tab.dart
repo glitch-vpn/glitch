@@ -157,7 +157,7 @@ class SupportGroup extends StatelessWidget {
           control: GlitchButton.secondary(
             label: about.collectDiagnostics,
             size:
-                context.shellMode.isDesktop
+                context.shellMode.isDesktopScope
                     ? GlitchButtonSize.regular
                     : GlitchButtonSize.compact,
             onPressed: onCollectDiagnostics,

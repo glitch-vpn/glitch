@@ -6,12 +6,15 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/glitch_metrics.dart';
 
-/// Which of the four designed shells is on screen. Desktop draws two of them
-/// and the user picks between them; **the window's width chooses nothing**, so
+/// Which of the five designed shells is on screen. Desktop draws two of them
+/// and the user picks between them; **its window's width chooses nothing**, so
 /// a resize never swaps the shell out from under whoever is using it. The
-/// television is the device's, never a setting.
+/// television is the device's, never a setting. A touch device's window does
+/// choose, between the phone's shell and the tablet's ([forWindow]), and
+/// follows the window as it turns, splits or unfolds.
 enum ShellMode {
   mobile(Size(390, 844)),
+  tablet(Size(1280, 800)),
   desktopSimple(Size(744, 730)),
   desktopAdvanced(Size(1180, 730)),
   television(Size(960, 540));
@@ -26,9 +29,28 @@ enum ShellMode {
   /// minimum size on desktop.
   final Size frame;
 
-  /// The desktop's scope of the tokens: a pointer or a remote, rows of 48. The
-  /// television draws it too, at [televisionScale].
-  bool get isDesktop => this != ShellMode.mobile;
+  /// The smallest window the tablet's layout takes (K36).
+  static const tabletMinimum = Size(840, 480);
+
+  /// The shell a window of [window] holds where [chosen] is the device's own:
+  /// a touch device's window takes the tablet's layout from [tabletMinimum].
+  /// A desktop or a television keeps [chosen] at any size.
+  static ShellMode forWindow(ShellMode chosen, Size window) =>
+      chosen == ShellMode.mobile &&
+              window.width >= tabletMinimum.width &&
+              window.height >= tabletMinimum.height
+          ? ShellMode.tablet
+          : chosen;
+
+  /// The layout is wide enough to put a column beside the page: a container
+  /// is a drawer at the window's edge rather than a sheet, and a page may
+  /// keep its detail beside its list.
+  bool get isWide => this != ShellMode.mobile;
+
+  /// The tokens are the desktop's scope: a pointer's or a remote's, with small
+  /// controls, hover and rows of 40. The television draws it too, at
+  /// [televisionScale].
+  bool get isDesktopScope => density != GlitchDensity.touch;
 
   bool get isTelevision => this == ShellMode.television;
 
@@ -37,7 +59,7 @@ enum ShellMode {
   static const televisionScale = 1.25;
 
   GlitchDensity get density => switch (this) {
-    ShellMode.mobile => GlitchDensity.touch,
+    ShellMode.mobile || ShellMode.tablet => GlitchDensity.touch,
     ShellMode.desktopSimple ||
     ShellMode.desktopAdvanced => GlitchDensity.desktop,
     ShellMode.television => GlitchDensity.television,

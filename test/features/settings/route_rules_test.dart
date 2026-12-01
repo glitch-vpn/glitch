@@ -154,7 +154,7 @@ void main() {
             // The desktop's button is its «Change»; the phone's card is the
             // target.
             await tester.tap(
-              mode.isDesktop
+              mode.isDesktopScope
                   ? find.widgetWithText(GlitchButton, 'Change').at(slot)
                   : find.text(labels.route.chooseServer).first,
             );

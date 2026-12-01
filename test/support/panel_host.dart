@@ -42,8 +42,8 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
           selected: ShellDestination.home,
           onSelected: (_) {},
           onToggleTheme: () {},
-          onMinimize: mode.isDesktop ? () {} : null,
-          onClose: mode.isDesktop ? () {} : null,
+          onMinimize: mode.isDesktopScope ? () {} : null,
+          onClose: mode.isDesktopScope ? () {} : null,
           body: const SizedBox.expand(key: _hostBodyKey),
         );
       },

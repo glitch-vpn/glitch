@@ -36,7 +36,10 @@ void main() {
   };
 
   // The television has no Tab: its D-pad moves by spot (tv_shell_test.dart).
-  for (final mode in ShellMode.values.where((mode) => !mode.isTelevision)) {
+  // The tablet has no shell of its own yet.
+  for (final mode in ShellMode.values.where(
+    (mode) => !mode.isTelevision && mode != ShellMode.tablet,
+  )) {
     testWidgets('the ${mode.name} home takes its regions one after another', (
       tester,
     ) async {

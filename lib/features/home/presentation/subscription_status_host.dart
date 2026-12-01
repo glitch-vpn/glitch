@@ -31,7 +31,7 @@ SubscriptionStatus? watchSubscriptionStatus(
     subscription,
     context.t.subscription,
     ref.watch(statusBarMomentProvider),
-    mode.isDesktop ? DeadlineSlot.bar : DeadlineSlot.note,
+    mode.isDesktopScope ? DeadlineSlot.bar : DeadlineSlot.note,
   );
 }
 
@@ -64,7 +64,7 @@ class _SubscriptionStatusHostState
     final status = watchSubscriptionStatus(ref, context, widget.mode);
     if (status == null) return const SizedBox.shrink();
 
-    final desktop = widget.mode.isDesktop;
+    final desktop = widget.mode.isDesktopScope;
     if (!desktop) {
       return SubscriptionStatusBar(mode: widget.mode, status: status);
     }

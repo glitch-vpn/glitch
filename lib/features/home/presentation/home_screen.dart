@@ -71,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
       _ => const SizedBox.shrink(),
     };
 
-    if (context.shellMode.isDesktop) {
+    if (context.shellMode.isDesktopScope) {
       // The simple shell's `_DrawerStrip` reads this padding as the room the
       // content keeps from the body's edge when it slides.
       final padding = EdgeInsets.all(tokens.metrics.spacingMd);

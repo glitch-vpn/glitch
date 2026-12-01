@@ -100,7 +100,9 @@ void main() {
             await tester.pump(const Duration(milliseconds: 400));
             await tester.pump(const Duration(milliseconds: 400));
           // Design golden: AP10 goldens/subscription_details_advanced
-          case ShellMode.desktopAdvanced || ShellMode.television:
+          case ShellMode.desktopAdvanced ||
+              ShellMode.tablet ||
+              ShellMode.television:
             break;
         }
         FocusManager.instance.primaryFocus?.unfocus();

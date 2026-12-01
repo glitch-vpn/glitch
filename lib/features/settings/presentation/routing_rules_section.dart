@@ -84,7 +84,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     } else {
       final ids = {for (final view in _group.rules) view.rule.id};
       _selected.removeWhere((id) => !ids.contains(id));
-      if (_selected.isEmpty && context.shellMode.isDesktop == false) {
+      if (_selected.isEmpty && context.shellMode.isDesktopScope == false) {
         _selecting = false;
       }
     }
@@ -143,7 +143,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.settings.routing;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
     final mode = ref.watch(ruleViewModeControllerProvider(_group.id));
     final report = ref.watch(ruleSupportProvider);
     final support = report.states;
@@ -494,7 +494,7 @@ class _RuleRows extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing:
-          context.shellMode.isDesktop
+          context.shellMode.isDesktopScope
               ? tokens.metrics.spacing2xs
               : tokens.metrics.listGap,
       children: [
@@ -580,7 +580,7 @@ class RuleRow extends ConsumerWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final t = context.t;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
     final rule = view.rule;
     final scale = tokens.metrics.scale;
     final targetGone =

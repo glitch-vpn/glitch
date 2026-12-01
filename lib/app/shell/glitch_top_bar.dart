@@ -58,14 +58,14 @@ class GlitchTopBar extends StatelessWidget {
 
   /// The bar's height, already scaled: `--win-header` on the desktop.
   static double heightFor(ShellMode mode, GlitchMetrics metrics) =>
-      mode.isDesktop ? metrics.windowHeader : mobileHeight * metrics.scale;
+      mode.isDesktopScope ? metrics.windowHeader : mobileHeight * metrics.scale;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final desktop = mode.isDesktop;
+    final desktop = mode.isDesktopScope;
 
     final actions = [
       GlitchButton.icon(

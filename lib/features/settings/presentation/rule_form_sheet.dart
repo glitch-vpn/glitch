@@ -210,7 +210,7 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
                 message: reason,
                 onChanged: (text) => _update((c) => c.copyWith(value: text)),
                 onSubmitted:
-                    context.shellMode.isDesktop
+                    context.shellMode.isDesktopScope
                         ? (_) {
                           if (widget.draft.value.canCommit) {
                             widget.writer.save(context, ref);

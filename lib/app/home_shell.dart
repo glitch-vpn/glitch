@@ -54,7 +54,7 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shell = ref.watch(shellControllerProvider);
     final controller = ref.read(shellControllerProvider.notifier);
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
     const disguise = LauncherDisguise();
 
     ref.listen(vpnInitializationProvider, (_, next) {

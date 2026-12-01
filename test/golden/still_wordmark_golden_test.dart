@@ -29,7 +29,7 @@ void main() {
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
       testWidgets('still wordmark ${shell.key} ${variant.key}', (tester) async {
-        final desktop = shell.value.isDesktop;
+        final desktop = shell.value.isDesktopScope;
         await pumpScreen(
           tester,
           GlitchShell(

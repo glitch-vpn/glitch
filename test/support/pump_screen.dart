@@ -252,7 +252,7 @@ Future<void> pumpScreen(
                           density: mode.density,
                         ).copyWith(
                           platform:
-                              mode.isDesktop && !mode.isTelevision
+                              mode.isDesktopScope && !mode.isTelevision
                                   ? TargetPlatform.windows
                                   : TargetPlatform.android,
                         ),

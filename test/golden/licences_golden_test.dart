@@ -54,7 +54,7 @@ void main() {
     ShellMode mode,
     ThemeVariant variant,
   ) async {
-    final windows = mode.isDesktop;
+    final windows = mode.isDesktopScope;
     await pumpScreen(
       tester,
       framed(const SettingsScreen()),
@@ -68,7 +68,7 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
-    if (mode.isDesktop) {
+    if (mode.isDesktopScope) {
       await tester.tap(find.text(_labels.settings.tab.about));
     } else {
       await tester.drag(

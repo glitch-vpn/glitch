@@ -107,7 +107,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     final colors = tokens.colors;
     final t = context.t;
     final labels = t.settings.routing;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
     final group = _group;
     final title = group.isDefault ? labels.userRules : (group.label ?? '');
 
@@ -259,7 +259,7 @@ class _SettingRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.shellMode.isDesktop) {
+    if (!context.shellMode.isDesktopScope) {
       return GlitchSettingsGroup(children: children);
     }
     return Column(
@@ -290,7 +290,7 @@ class _SettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    if (!context.shellMode.isDesktop) {
+    if (!context.shellMode.isDesktopScope) {
       return GlitchSettingsRow(
         icon: icon,
         label: label,

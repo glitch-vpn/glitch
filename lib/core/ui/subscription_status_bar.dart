@@ -76,7 +76,7 @@ class SubscriptionStatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      mode.isDesktop
+      mode.isDesktopScope
           ? _DesktopBar(
             status: status,
             sessionDuration: sessionDuration,

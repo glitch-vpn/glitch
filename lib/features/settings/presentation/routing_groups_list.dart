@@ -168,7 +168,7 @@ class OrderedGroupsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final phone = !context.shellMode.isDesktop;
+    final touch = !context.shellMode.isDesktopScope;
 
     return ReorderableListView.builder(
       shrinkWrap: true,
@@ -190,7 +190,7 @@ class OrderedGroupsList extends ConsumerWidget {
               number: index + 1,
               index: index,
               selected: group.id == selectedId,
-              dragsOnLongPress: phone,
+              dragsOnLongPress: touch,
             ),
           ),
         );

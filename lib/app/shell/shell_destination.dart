@@ -29,7 +29,9 @@ enum ShellDestination {
       if (hotspotShown) hotspot,
       settings,
     ],
-    ShellMode.mobile || ShellMode.television => const [home, info, settings],
+    ShellMode.mobile ||
+    ShellMode.tablet ||
+    ShellMode.television => const [home, info, settings],
   };
 
   IconData icon(AppIcons icons) => switch (this) {

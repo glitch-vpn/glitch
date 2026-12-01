@@ -71,7 +71,7 @@ class _Standard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final t = context.t.settings.routing;
-    final phone = !context.shellMode.isDesktop;
+    final touch = !context.shellMode.isDesktopScope;
     final listTitle = switch (projection.mode) {
       CatchAll.proxyAll => t.list.bypass,
       CatchAll.directAll => t.list.through,
@@ -81,7 +81,7 @@ class _Standard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        _Toolbar(projection: projection, phone: phone),
+        _Toolbar(projection: projection, touch: touch),
         StandardSection(
           title: listTitle,
           children: [
@@ -147,10 +147,10 @@ class _Standard extends ConsumerWidget {
 /// and the mode at the column's right edge, raised to the button's height.
 /// Phone: the button across the column and the mode under it.
 class _Toolbar extends ConsumerWidget {
-  const _Toolbar({required this.projection, required this.phone});
+  const _Toolbar({required this.projection, required this.touch});
 
   final StandardProjection projection;
-  final bool phone;
+  final bool touch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,7 +160,7 @@ class _Toolbar extends ConsumerWidget {
     final add = GlitchButton.secondary(
       label: t.addRule,
       icon: tokens.icons.add,
-      block: phone,
+      block: touch,
       onPressed: () => showAddRuleWizard(context, ref, projection: projection),
     );
 
@@ -181,7 +181,7 @@ class _Toolbar extends ConsumerWidget {
       height: fill ? null : tokens.metrics.control / tokens.metrics.scale,
     );
 
-    if (phone) {
+    if (touch) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.metrics.spacingXs,

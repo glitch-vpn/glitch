@@ -36,7 +36,7 @@ SubscriptionStatus _refillStatus(ShellMode mode) => SubscriptionStatus(
   providerName: 'Glitch VPN',
   usage: const SubscriptionUsage(used: 21474836480, total: 21474836480),
   deadline: DeadlineOnDate(
-    dateLabel: mode.isDesktop ? '12.08.2026 22:30' : '12.08',
+    dateLabel: mode.isDesktopScope ? '12.08.2026 22:30' : '12.08',
     kind: DeadlineKind.refill,
     tone: DeadlineTone.warning,
   ),
@@ -52,7 +52,7 @@ Widget _home(
   bool connected = false,
   bool subscription = true,
 }) {
-  final desktop = mode.isDesktop;
+  final desktop = mode.isDesktopScope;
   final button = SelectServerButton(
     mode: mode,
     title: connected ? 'Amsterdam 1' : 'Amsterdam 1',

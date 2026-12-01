@@ -143,7 +143,7 @@ class DiagnosticsResultActions extends ConsumerWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final t = context.t;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
 
     final saveButton = (desktop
         ? GlitchButton.primary

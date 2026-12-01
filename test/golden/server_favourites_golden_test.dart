@@ -133,7 +133,7 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final shell in goldenShells.entries) {
-      final phone = !shell.value.isDesktop;
+      final touch = !shell.value.isDesktopScope;
 
       Future<void> frame(
         WidgetTester tester,
@@ -287,7 +287,7 @@ void main() {
           favourites: false,
           body: (_) => _own(),
           act: () async {
-            if (phone) {
+            if (touch) {
               await tester.longPress(find.text('Office'));
             } else {
               await tester.tap(
@@ -343,7 +343,7 @@ void main() {
       }
 
       // The desktop's star and ⋮ show under the pointer; the phone has none.
-      if (!phone) {
+      if (!touch) {
         testWidgets(label('a row under the pointer'), (tester) async {
           await frame(
             tester,
@@ -398,7 +398,7 @@ void main() {
             await pumpFrames(tester);
             await live.push(tester);
             // The pointer that pressed the star is still over the row.
-            if (!phone) await hoverOver(tester, find.text('Beta'));
+            if (!touch) await hoverOver(tester, find.text('Beta'));
           },
         );
       });

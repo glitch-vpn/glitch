@@ -62,7 +62,8 @@ void main() {
     (entry) => _frames.containsKey(entry.key),
   )) {
     // The phone's frames are drawn in every theme, as the design does.
-    final variants = shell.value.isDesktop ? goldenVariants : allThemeVariants;
+    final variants =
+        shell.value.isDesktopScope ? goldenVariants : allThemeVariants;
     for (final variant in variants.entries) {
       for (final frame in _frames[shell.key]!) {
         testWidgets('${frame.name} ${variant.key}', (tester) async {

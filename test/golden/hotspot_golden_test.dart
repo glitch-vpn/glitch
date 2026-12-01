@@ -19,7 +19,7 @@ final _labels = AppLocale.en.buildSync();
 
 /// The hotspot is Windows only, so the phone's frame is left out.
 final _desktopShells = Map.fromEntries(
-  goldenShells.entries.where((shell) => shell.value.isDesktop),
+  goldenShells.entries.where((shell) => shell.value.isDesktopScope),
 );
 
 /// K37 and flow H on the desktop (Windows only): the hotspot's screen in each

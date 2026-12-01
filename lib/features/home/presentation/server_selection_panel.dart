@@ -193,7 +193,9 @@ Widget providerChoiceActions(BuildContext context) {
   final metrics = context.tokens.metrics;
   return EveryProviderActions(
     spacing:
-        context.shellMode.isDesktop ? metrics.spacingXs : metrics.spacingMd,
+        context.shellMode.isDesktopScope
+            ? metrics.spacingXs
+            : metrics.spacingMd,
   );
 }
 
@@ -581,7 +583,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
               _AutoRow(
                 pingMilliseconds: bestPingOf(group.servers),
                 trailingWidth:
-                    context.shellMode.isDesktop
+                    context.shellMode.isDesktopScope
                         ? ServerRowActions.width(tokens.metrics, dense: false)
                         : null,
                 selected: autoSelected,
@@ -691,7 +693,7 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
       ),
       favourite: (on: server.favourite, onToggle: toggleFavourite),
       heldUnstarred: widget.heldUnstarred,
-      desktop: context.shellMode.isDesktop,
+      desktop: context.shellMode.isDesktopScope,
       menuItems: serverMenu(
         context,
         favourite: server.favourite,

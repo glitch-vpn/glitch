@@ -79,8 +79,8 @@ Future<void> _pumpShell(
     selected: ShellDestination.home,
     onSelected: (_) {},
     onToggleTheme: () {},
-    onMinimize: mode.isDesktop ? () {} : null,
-    onClose: mode.isDesktop ? () {} : null,
+    onMinimize: mode.isDesktopScope ? () {} : null,
+    onClose: mode.isDesktopScope ? () {} : null,
     body: const _Placeholder(),
   ),
   mode: mode,
@@ -209,7 +209,7 @@ void main() {
       });
 
       for (final shell in goldenShells.entries.where(
-        (entry) => entry.value.isDesktop,
+        (entry) => entry.value.isWide,
       )) {
         testWidgets('drawer ${shell.key}', (tester) async {
           await _pumpShell(tester, mode: shell.value, variant: variant.value);

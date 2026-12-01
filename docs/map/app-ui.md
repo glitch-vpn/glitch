@@ -177,6 +177,18 @@ components and the containers, and this file does not repeat them.
 | Desktop, simple | 744×730 | the 56 left rail | a drawer |
 | Desktop, advanced | 1180×730 | the 56 left rail | the same drawer, beside inline tables and detail panels |
 | Television | 960×540 | the compact F5 pill in the lead column | Home itself: the shelf of providers and the open tile's servers |
+| Tablet | 1280×800 | the F5 pill in the band over the main column | Home itself, as on the television; a drawer for every container |
+
+- **Two questions, never «desktop»** (`ShellMode`). `isWide`: the layout has room for a column beside the page, so a container
+  is a drawer (`showGlitchPanel`, the stepper's `fillSheet`, the panels' slivers) and Settings keeps its detail beside its list.
+  True for the desktop shells, the television and the tablet. `isDesktopScope`: the tokens are the pointer's or the remote's
+  (`density != touch`): rows of 40, small controls, hover, the desktop's forms and dialogs. True for the desktop shells and the
+  television, false for the phone and the tablet, which draw the phone's forms at touch size. A new check asks one of the two,
+  never «not the phone».
+- **The tablet's window chooses it** (`ShellMode.forWindow`, K36): a touch device's window of at least
+  `ShellMode.tabletMinimum` (840×480) is `tablet`, otherwise `mobile`, so a phone on its side, a tablet in portrait and a split
+  screen keep the phone's shell and an unfolded foldable gets the tablet's. A desktop window and a television never change shell
+  with their size.
 
 - **The television** (`ShellMode.television`, chosen when `isTelevisionProvider` is true and read before the
   first frame in `main()`) is the desktop's scope of the tokens at a fixed `ShellMode.televisionScale` 1.25,
@@ -194,7 +206,7 @@ components and the containers, and this file does not repeat them.
   that fits has none); a server row on Home ends in its ping, with the ★ and ping-button slots before it, and the
   ping-button slot opens and shuts with the list's hold of the D-pad on the countries column's fold (`TvServerRow.listHeld`),
   so the pings never move, and stays open while a row's options or a dialog from it are up; a server row draws its ring
-  with `GlitchFocusRing.above`, over a country's pinned head. `isDesktop` is true for it, so a container (a drawer, a
+  with `GlitchFocusRing.above`, over a country's pinned head. `isWide` and `isDesktopScope` are both true for it, so a container (a drawer, a
   dialog) takes the desktop's form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
   pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
 - Its pages are `lib/app/shell/tv_shell.dart` (the title-safe area, 48 and 27) and, on Home,

@@ -94,7 +94,7 @@ void main() {
         await run.open(tester);
 
         expect(
-          find.byType(mode.isDesktop ? GlitchDrawer : GlitchSheet),
+          find.byType(mode.isWide ? GlitchDrawer : GlitchSheet),
           findsOneWidget,
         );
         expect(find.text(_labels.title), findsWidgets);

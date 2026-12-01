@@ -68,7 +68,7 @@ class _Loaded extends ConsumerWidget {
         groups.where((group) => group.id == selectedId).firstOrNull ??
         state.defaultGroup ??
         groups.firstOrNull;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = context.shellMode.isDesktopScope;
 
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

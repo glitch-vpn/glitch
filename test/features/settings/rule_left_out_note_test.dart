@@ -45,7 +45,7 @@ void main() {
       support: support,
       engine: engine,
       checked: false,
-      showCheckbox: mode.isDesktop,
+      showCheckbox: mode.isDesktopScope,
       onToggle: () {},
       onLongPress: () {},
       onTap: () {},

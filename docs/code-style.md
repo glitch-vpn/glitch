@@ -1036,6 +1036,14 @@ while busy is the look's own call. One provider chooses the look, and a new look
 look takes no parameter only a test would use: a test reaches another picture through the provider or through a
 test-only look.
 
+### 3.23 A layout check asks `isWide` or `isDesktopScope`, and the local is named for the one it asked
+
+`ShellMode` has no «is it desktop». `isWide` asks whether the layout has room for a column beside the page (a
+container is a drawer, a detail stands beside its list); `isDesktopScope` asks whether the tokens are a pointer's
+or a remote's (rows of 40, hover, the desktop's forms and dialogs). A check never means «not the phone»: the
+tablet is wide and touch. The local that holds the answer carries the question's word (`wide`, `touch`,
+`desktopScope`), never `phone` or `desktop` where the other shell shares the value.
+
 ---
 
 ## 4. Results, state and policy across layers

@@ -138,7 +138,7 @@ GlitchPanelContent _content(
         container: container,
         child: DiagnosticsStopFooter(onStop: () => controller.stop()),
       );
-      return mode.isDesktop
+      return mode.isWide
           ? GlitchPanelContent.slivers(
             title: t.diagnostics.title,
             bodyKey: 'run',
@@ -257,7 +257,7 @@ GlitchPanelContent diagnosticsResultContent(
   final title =
       receivedFrom == null ? t.diagnostics.title : t.diagnostics.reportTitle;
   final icon = receivedFrom == null ? null : tokens.icons.supportAgent;
-  return mode.isDesktop
+  return mode.isWide
       ? GlitchPanelContent.slivers(
         title: title,
         icon: icon,

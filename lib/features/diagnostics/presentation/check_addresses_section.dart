@@ -57,7 +57,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
     final metrics = tokens.metrics;
     final stored = ref.watch(preferencesProvider).value?.checkAddresses;
     final remoteDriven = widget.remote != null;
-    final phone = !context.shellMode.isDesktop && !remoteDriven;
+    final touch = !context.shellMode.isDesktopScope && !remoteDriven;
 
     Widget head() => SizedBox(
       height: _headExtent * metrics.scale,
@@ -79,7 +79,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
               ),
             ),
           ),
-          if (phone && _expanded && stored != null)
+          if (touch && _expanded && stored != null)
             ListEditButton(
               editing: _editing,
               editLabel: context.t.common.edit,
@@ -320,7 +320,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final removeBesideField =
-        context.shellMode.isDesktop || widget.removeBesideField;
+        context.shellMode.isDesktopScope || widget.removeBesideField;
     final labels = context.t;
 
     Widget? remover(_Address row) {

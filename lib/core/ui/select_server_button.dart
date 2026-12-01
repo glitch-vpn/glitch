@@ -71,7 +71,7 @@ class SelectServerButton extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final desktop = mode.isDesktop;
+    final desktop = mode.isDesktopScope;
 
     BoxDecoration decoration(Color fill, GlitchSurfaceState _) => BoxDecoration(
       color: fill,
