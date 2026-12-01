@@ -249,7 +249,7 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 | `cards/K42-play-button.jsx` | K42's Play/Stop button (approved 2026-12-01 B-0605): its states in its look «Lens», hover, press, focus and disabled, what a screen reader says, and where it stands; its rules in `K42-play-button.rules.md` |
 | `cards/K42-play-home.jsx` | K42, Home with Play (approved 2026-12-01 B-0605): the bottom bar with Play, the status at the top of the page, the countries strip, the provider chosen in the phone's head through a sheet, the desktop's providers' tree, the search |
 | `cards/K42-play-home-pages.jsx` | K42's pages: the phone's at any width, the desktop's Standard window, the tablet in portrait — the TV Home's servers part at the `phone`, `pointer` and `portrait` densities |
-| `screens/L-play-home.jsx`, `flows/flow-L.js` | LM1–LM11, LM14, LM15, LM20–LM25, LS1–LS4, LS8–LS11, LB1 and flow L: Home with Play in each state of Play, the providers' sheet and tree, the search, scrolled, a long press, a narrow screen, the Settings row, Reduce motion |
+| `screens/L-play-home.jsx`, `flows/flow-L.js` | LM1–LM11, LM14, LM15, LM20–LM25, LS1–LS4, LS8–LS11, LB1, LB2 and flow L: Home with Play in each state of Play, the providers' sheet and tree, the search, scrolled, a long press, a narrow screen, the Settings row, Reduce motion |
 
 Each card's rules are in `.rules.md` beside it. Home with Play stands the TV's Home parts (K33) and the tablet's portrait
 shell (K36) in its frames, so the view `#servers` runs those files too. The Send to TV frames draw K38's form, so the view `#servers` also runs
