@@ -143,9 +143,9 @@ class DiagnosticsResultActions extends ConsumerWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final t = context.t;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
 
-    final saveButton = (desktop
+    final saveButton = (desktopScope
         ? GlitchButton.primary
         : GlitchButton.secondary)(
       label: t.common.save,
@@ -153,7 +153,7 @@ class DiagnosticsResultActions extends ConsumerWidget {
       block: true,
       onPressed: () => _save(context, ref),
     );
-    final shareButton = (desktop
+    final shareButton = (desktopScope
         ? GlitchButton.secondary
         : GlitchButton.primary)(
       label: t.serverSelection.share,
@@ -179,13 +179,13 @@ class DiagnosticsResultActions extends ConsumerWidget {
         Row(
           spacing: metrics.spacingSm,
           children: [
-            Expanded(child: desktop ? shareButton : saveButton),
+            Expanded(child: desktopScope ? shareButton : saveButton),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
                   right: GlitchEffects.buttonPrimaryReach * metrics.scale,
                 ),
-                child: desktop ? saveButton : shareButton,
+                child: desktopScope ? saveButton : shareButton,
               ),
             ),
           ],

@@ -65,7 +65,7 @@ class GlitchTopBar extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final desktop = mode.isDesktopScope;
+    final desktopScope = mode.isDesktopScope;
 
     final actions = [
       GlitchButton.icon(
@@ -74,7 +74,7 @@ class GlitchTopBar extends StatelessWidget {
         onPressed: onAdd,
       ),
       // The scanner exists on the phone alone.
-      if (!desktop)
+      if (!desktopScope)
         GlitchButton.icon(
           icon: tokens.icons.scanQr,
           semanticLabel: context.t.accessibility.scanQr,
@@ -95,7 +95,7 @@ class GlitchTopBar extends StatelessWidget {
       ),
       child: Container(
         height: heightFor(mode, metrics),
-        padding: EdgeInsets.only(bottom: desktop ? 0 : scale),
+        padding: EdgeInsets.only(bottom: desktopScope ? 0 : scale),
         child: Row(
           children: [
             Expanded(
@@ -113,11 +113,11 @@ class GlitchTopBar extends StatelessWidget {
             for (final (index, action) in actions.indexed) ...[
               if (index > 0)
                 SizedBox(
-                  width: desktop ? metrics.spacingXs : metrics.spacingMd,
+                  width: desktopScope ? metrics.spacingXs : metrics.spacingMd,
                 ),
               action,
             ],
-            if (desktop) ...[
+            if (desktopScope) ...[
               _DragArea(
                 onDrag: onDragWindow,
                 child: SizedBox(

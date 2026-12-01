@@ -69,13 +69,14 @@ class GlitchShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mode = context.shellMode;
-    final desktop = mode.isDesktopScope;
+    final desktopScope = mode.isDesktopScope;
+    final metrics = context.tokens.metrics;
     // `padding` changes on every frame of the keyboard's climb and would
     // rebuild the page under a sheet each time; `viewPadding` does not.
     final topInset =
         MediaQuery.viewPaddingOf(context).top +
-        GlitchTopBar.heightFor(mode, context.tokens.metrics);
-    final railEdge = context.tokens.metrics.rail;
+        GlitchTopBar.heightFor(mode, metrics);
+    final railEdge = metrics.rail;
     final destinations = ShellDestination.of(mode, hotspotShown: hotspotShown);
 
     return _PushedScreenHost(
@@ -85,11 +86,12 @@ class GlitchShell extends StatelessWidget {
             mode: mode,
             topInset: topInset,
             railEdge: railEdge,
+            columnWidth: GlitchSheet.maxWidth * metrics.scale,
             destinations: destinations,
             // A pushed screen draws its own header: on the phone it takes the
             // top bar's place, and the desktop's bar carries the window's
             // controls.
-            hideTopBar: pushed && !desktop,
+            hideTopBar: pushed && !desktopScope,
           ),
     );
   }
@@ -99,10 +101,11 @@ class GlitchShell extends StatelessWidget {
     required ShellMode mode,
     required double topInset,
     required double railEdge,
+    required double columnWidth,
     required List<ShellDestination> destinations,
     required bool hideTopBar,
   }) {
-    final desktop = mode.isDesktopScope;
+    final desktopScope = mode.isDesktopScope;
 
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
@@ -135,7 +138,7 @@ class GlitchShell extends StatelessWidget {
               ),
             Expanded(
               child:
-                  desktop
+                  desktopScope
                       // A dialog dims everything under the top bar; a drawer only
                       // what is right of the rail's drawn edge, so the rail stays
                       // live beside it.
@@ -197,23 +200,16 @@ class GlitchShell extends StatelessWidget {
                               // A wide window in portrait keeps the phone's
                               // content in one column the sheet's width, centred;
                               // the header and the navigation keep the screen's.
-                              child: LayoutBuilder(
-                                builder:
-                                    (context, constraints) => Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: math.max(
-                                          0,
-                                          (constraints.maxWidth -
-                                                  GlitchSheet.maxWidth *
-                                                      context
-                                                          .tokens
-                                                          .metrics
-                                                          .scale) /
-                                              2,
-                                        ),
-                                      ),
-                                      child: SafeArea(top: false, child: body),
-                                    ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  // Tight, and clamped to the window by the
+                                  // parent, so the body is never given less.
+                                  constraints: BoxConstraints.tightFor(
+                                    width: columnWidth,
+                                    height: double.infinity,
+                                  ),
+                                  child: SafeArea(top: false, child: body),
+                                ),
                               ),
                             ),
                           ),

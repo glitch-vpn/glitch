@@ -29,15 +29,15 @@ void main() {
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
       testWidgets('still wordmark ${shell.key} ${variant.key}', (tester) async {
-        final desktop = shell.value.isDesktopScope;
+        final desktopScope = shell.value.isDesktopScope;
         await pumpScreen(
           tester,
           GlitchShell(
             selected: ShellDestination.home,
             onSelected: (_) {},
             onToggleTheme: () {},
-            onMinimize: desktop ? () {} : null,
-            onClose: desktop ? () {} : null,
+            onMinimize: desktopScope ? () {} : null,
+            onClose: desktopScope ? () {} : null,
             body: const SizedBox.shrink(),
           ),
           mode: shell.value,

@@ -58,7 +58,7 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shell = ref.watch(shellControllerProvider);
     final controller = ref.read(shellControllerProvider.notifier);
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
     const disguise = LauncherDisguise();
 
     ref.listen(vpnInitializationProvider, (_, next) {
@@ -176,9 +176,9 @@ class HomeShell extends ConsumerWidget {
         onScanQr: () => showQrScanner(context, ref),
         onNotifications: () => showNotificationCentre(context, ref),
         unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
-        onDragWindow: desktop ? startWindowDrag : null,
-        onMinimize: desktop ? minimizeWindow : null,
-        onClose: desktop ? closeWindow : null,
+        onDragWindow: desktopScope ? startWindowDrag : null,
+        onMinimize: desktopScope ? minimizeWindow : null,
+        onClose: desktopScope ? closeWindow : null,
         body: _body(context, ref, destination, disguise),
       ),
     );

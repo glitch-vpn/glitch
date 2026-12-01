@@ -107,7 +107,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     final colors = tokens.colors;
     final t = context.t;
     final labels = t.settings.routing;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
     final group = _group;
     final title = group.isDefault ? labels.userRules : (group.label ?? '');
 
@@ -138,7 +138,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
                 onSelected: () => setState(() => _renaming = true),
               ),
             GlitchMenuItem(
-              icon: desktop ? tokens.icons.download : tokens.icons.share,
+              icon: desktopScope ? tokens.icons.download : tokens.icons.share,
               label: labels.group.export,
               onSelected: _export,
             ),

@@ -371,10 +371,10 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
 
     Widget removeButton(_Record record) =>
-        desktop
+        desktopScope
             ? GlitchButton.icon(
               icon: tokens.icons.delete,
               semanticLabel: labels.dns.hosts.removed,
@@ -422,7 +422,7 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
                       ),
                     ),
                   ),
-                  if (desktop || _editing)
+                  if (desktopScope || _editing)
                     SizedBox(
                       height: GlitchField.regularHeight * tokens.metrics.scale,
                       child: Center(child: removeButton(record)),
@@ -469,7 +469,7 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!desktop && _records.isNotEmpty)
+            if (!desktopScope && _records.isNotEmpty)
               Align(
                 alignment: Alignment.centerRight,
                 child: GlitchButton.secondary(

@@ -102,7 +102,7 @@ class ConnectionBlock extends ConsumerWidget {
     return GlitchSettingsGroup(
       children: [
         const KillSwitchRow(),
-        // Advanced's settings keep their values in Standard (B-0368).
+        // Advanced's settings keep their values in Standard.
         if (preferences.desktopAdvanced) ...[
           SettingToggleRow(
             icon: icons.shareHwid,

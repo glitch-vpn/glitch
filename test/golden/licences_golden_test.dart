@@ -54,7 +54,7 @@ void main() {
     ShellMode mode,
     ThemeVariant variant,
   ) async {
-    final windows = mode.isDesktopScope;
+    final desktopScope = mode.isDesktopScope;
     await pumpScreen(
       tester,
       framed(const SettingsScreen()),
@@ -62,13 +62,13 @@ void main() {
       variant: variant,
       overrides: [
         ..._overrides(variant),
-        ...await licenceCatalogueOverrides(tester, windows: windows),
+        ...await licenceCatalogueOverrides(tester, windows: desktopScope),
       ],
       settle: false,
       tickersEnabled: true,
     );
     await pumpFrames(tester);
-    if (mode.isDesktopScope) {
+    if (desktopScope) {
       await tester.tap(find.text(_labels.settings.tab.about));
     } else {
       await tester.drag(

@@ -113,7 +113,7 @@ class GlitchToast extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final desktop = metrics.isDesktopScope || remote;
+    final desktopScope = metrics.isDesktopScope || remote;
 
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreenFg,
@@ -123,8 +123,8 @@ class GlitchToast extends StatelessWidget {
 
     final text = Text(
       message ?? title!,
-      maxLines: desktop ? 1 : maxLines,
-      softWrap: !desktop,
+      maxLines: desktopScope ? 1 : maxLines,
+      softWrap: !desktopScope,
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.label.copyWith(color: colors.fg),
     );
@@ -159,7 +159,7 @@ class GlitchToast extends StatelessWidget {
     );
 
     final Widget content;
-    if (desktop) {
+    if (desktopScope) {
       // One line: the text takes what is left and pushes the action and the ×
       // to the right edge. The toast is as wide as its text but never under
       // [minWidth], which `IntrinsicWidth` allows for a row whose text is
@@ -237,7 +237,7 @@ class GlitchToast extends StatelessWidget {
 
     return _ToastFrame(
       accent: accent,
-      minWidth: desktop ? (minWidth - accentWidth - 1) * scale : 0,
+      minWidth: desktopScope ? (minWidth - accentWidth - 1) * scale : 0,
       child: content,
     );
   }
@@ -508,7 +508,7 @@ class _ToastLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final desktop = tokens.metrics.isDesktopScope;
+    final desktopScope = tokens.metrics.isDesktopScope;
 
     return ValueListenableBuilder<List<_ToastMessage>>(
       valueListenable: host.messages,
@@ -543,7 +543,7 @@ class _ToastLayer extends StatelessWidget {
                         // The phone's toast is the column; the desktop's hugs
                         // its text up to a cap.
                         constraints:
-                            desktop
+                            desktopScope
                                 ? BoxConstraints(
                                   maxWidth: GlitchToast.maxWidth * scale,
                                 )
@@ -559,7 +559,7 @@ class _ToastLayer extends StatelessWidget {
                                 message: visible[index],
                                 depth: visible.length - 1 - index,
                                 scale: scale,
-                                desktop: desktop,
+                                desktop: desktopScope,
                               ),
                           ],
                         ),

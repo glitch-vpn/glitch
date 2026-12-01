@@ -143,7 +143,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.settings.routing;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
     final mode = ref.watch(ruleViewModeControllerProvider(_group.id));
     final report = ref.watch(ruleSupportProvider);
     final support = report.states;
@@ -174,7 +174,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     );
 
     final header =
-        desktop
+        desktopScope
             ? Row(
               spacing: tokens.metrics.spacingSm,
               children: [
@@ -206,12 +206,12 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     if (mode == RuleViewMode.text) {
       children.add(_RulesText(group: _group));
     } else {
-      final selecting = desktop ? _selected.isNotEmpty : _selecting;
+      final selecting = desktopScope ? _selected.isNotEmpty : _selecting;
       if (selecting) {
         children.add(
           _SelectionBar(
             count: _selected.length,
-            onCancel: desktop ? null : _cancelSelection,
+            onCancel: desktopScope ? null : _cancelSelection,
             onOutcome: _setOutcome,
             onDelete: _deleteSelected,
           ),
@@ -241,7 +241,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
           support: support,
           engines: report.engines,
           selected: _selected,
-          showCheckboxes: desktop || _selecting,
+          showCheckboxes: desktopScope || _selecting,
           onToggle: _toggleSelected,
           onLongPress: _startSelecting,
           onDelete: _deleteOne,
@@ -580,7 +580,7 @@ class RuleRow extends ConsumerWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final t = context.t;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
     final rule = view.rule;
     final scale = tokens.metrics.scale;
     final targetGone =
@@ -624,7 +624,7 @@ class RuleRow extends ConsumerWidget {
     final tag = SizedBox(
       width: kindColumn * scale,
       child:
-          desktop
+          desktopScope
               ? _KindChip(label: ruleKindLabel(t, rule.kind), selected: checked)
               : Text(
                 ruleKindLabel(t, rule.kind),
@@ -632,7 +632,7 @@ class RuleRow extends ConsumerWidget {
               ),
     );
     // The desktop's 24 chip and 16 text share a centre line on the first line.
-    final lineOffset = desktop ? 4 * scale : 0.0;
+    final lineOffset = desktopScope ? 4 * scale : 0.0;
     final valueText = Text(
       displayValue,
       style: tokens.typography.codeS.copyWith(color: colors.fg),
@@ -667,7 +667,7 @@ class RuleRow extends ConsumerWidget {
           routed != null
               ? ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: (desktop ? 200 : 128) * scale,
+                  maxWidth: (desktopScope ? 200 : 128) * scale,
                 ),
                 child: RouteTargetLine(target: routed),
               )
@@ -691,7 +691,7 @@ class RuleRow extends ConsumerWidget {
         tag,
         value,
         outcome,
-        if (desktop)
+        if (desktopScope)
           GlitchButton.icon(
             icon: tokens.icons.rename,
             semanticLabel: t.common.edit,
@@ -699,7 +699,7 @@ class RuleRow extends ConsumerWidget {
             glyphSize: 12,
             onPressed: onEdit,
           ),
-        if (desktop)
+        if (desktopScope)
           GlitchButton.icon(
             icon: tokens.icons.close,
             semanticLabel: t.common.delete,
@@ -712,7 +712,7 @@ class RuleRow extends ConsumerWidget {
 
     final body = Padding(
       padding:
-          desktop
+          desktopScope
               ? EdgeInsets.symmetric(
                 horizontal: tokens.metrics.spacingXs,
                 vertical: tokens.metrics.spacing2xs,
@@ -725,7 +725,9 @@ class RuleRow extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: (desktop ? 24 : 32) * scale),
+            constraints: BoxConstraints(
+              minHeight: (desktopScope ? 24 : 32) * scale,
+            ),
             child: Align(alignment: Alignment.centerLeft, child: line),
           ),
           if (reason case final text?)
@@ -749,9 +751,9 @@ class RuleRow extends ConsumerWidget {
     );
 
     final surface = GlitchSurface(
-      calm: desktop ? colors.bg : colors.surface2,
-      hovered: desktop ? colors.surface2 : colors.surface3,
-      pressed: desktop ? colors.surface3 : colors.border,
+      calm: desktopScope ? colors.bg : colors.surface2,
+      hovered: desktopScope ? colors.surface2 : colors.surface3,
+      pressed: desktopScope ? colors.surface3 : colors.border,
       selected: checked,
       ring: view.isInvalid || targetGone ? colors.danger : null,
       onTap: onTap,
@@ -759,7 +761,9 @@ class RuleRow extends ConsumerWidget {
           (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(
-              desktop ? tokens.metrics.roundControl : tokens.metrics.roundCard,
+              desktopScope
+                  ? tokens.metrics.roundControl
+                  : tokens.metrics.roundCard,
             ),
           ),
       child: body,
@@ -767,7 +771,7 @@ class RuleRow extends ConsumerWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onLongPress: desktop ? null : onLongPress,
+      onLongPress: desktopScope ? null : onLongPress,
       child: Opacity(opacity: dimmed ? 0.4 : 1, child: surface),
     );
   }

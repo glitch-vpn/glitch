@@ -68,7 +68,7 @@ class _Loaded extends ConsumerWidget {
         groups.where((group) => group.id == selectedId).firstOrNull ??
         state.defaultGroup ??
         groups.firstOrNull;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
 
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,7 +86,7 @@ class _Loaded extends ConsumerWidget {
             ? const SizedBox.shrink()
             : RoutingGroupContent(group: selected);
 
-    if (!desktop) {
+    if (!desktopScope) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.metrics.spacingLg,

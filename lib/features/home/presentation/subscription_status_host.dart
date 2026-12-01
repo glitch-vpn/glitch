@@ -64,8 +64,8 @@ class _SubscriptionStatusHostState
     final status = watchSubscriptionStatus(ref, context, widget.mode);
     if (status == null) return const SizedBox.shrink();
 
-    final desktop = widget.mode.isDesktopScope;
-    if (!desktop) {
+    final desktopScope = widget.mode.isDesktopScope;
+    if (!desktopScope) {
       return SubscriptionStatusBar(mode: widget.mode, status: status);
     }
 

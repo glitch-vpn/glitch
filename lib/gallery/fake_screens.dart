@@ -79,7 +79,7 @@ class _FakeScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = scene == FakeScene.connected;
-    final desktop = context.shellMode.isDesktopScope;
+    final desktopScope = context.shellMode.isDesktopScope;
 
     return GlitchShell(
       selected: ShellDestination.home,
@@ -87,9 +87,9 @@ class _FakeScreenBody extends StatelessWidget {
       onToggleTheme: () {},
       onAdd: () {},
       onScanQr: () {},
-      onDragWindow: desktop ? () {} : null,
-      onMinimize: desktop ? () {} : null,
-      onClose: desktop ? () {} : null,
+      onDragWindow: desktopScope ? () {} : null,
+      onMinimize: desktopScope ? () {} : null,
+      onClose: desktopScope ? () {} : null,
       body: _Body(connected: connected),
     );
   }

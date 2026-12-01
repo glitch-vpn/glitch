@@ -52,7 +52,7 @@ Widget _home(
   bool connected = false,
   bool subscription = true,
 }) {
-  final desktop = mode.isDesktopScope;
+  final desktopScope = mode.isDesktopScope;
   final button = SelectServerButton(
     mode: mode,
     title: connected ? 'Amsterdam 1' : 'Amsterdam 1',
@@ -67,9 +67,9 @@ Widget _home(
     selected: ShellDestination.home,
     onSelected: (_) {},
     onToggleTheme: () {},
-    onMinimize: desktop ? () {} : null,
-    onClose: desktop ? () {} : null,
-    statusBar: desktop ? bar : null,
+    onMinimize: desktopScope ? () {} : null,
+    onClose: desktopScope ? () {} : null,
+    statusBar: desktopScope ? bar : null,
     statusBarHeight: SubscriptionStatusBar.height,
     body: Builder(
       builder: (context) {
@@ -106,7 +106,7 @@ Widget _home(
           ],
         );
 
-        if (!desktop) {
+        if (!desktopScope) {
           return PhoneHomeLayout(
             hero: hero,
             selectButton: button,

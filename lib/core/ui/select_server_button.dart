@@ -71,7 +71,7 @@ class SelectServerButton extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final desktop = mode.isDesktopScope;
+    final desktopScope = mode.isDesktopScope;
 
     BoxDecoration decoration(Color fill, GlitchSurfaceState _) => BoxDecoration(
       color: fill,
@@ -133,7 +133,7 @@ class SelectServerButton extends StatelessWidget {
               ),
             ),
             if (showsPing) PingBadge(milliseconds: pingMilliseconds),
-            if (desktop)
+            if (desktopScope)
               GlitchButton.secondary(
                 label: context.t.serverSelection.change,
                 onPressed: onPressed,
@@ -150,7 +150,7 @@ class SelectServerButton extends StatelessWidget {
       ),
     );
 
-    if (desktop) {
+    if (desktopScope) {
       return Material(
         type: MaterialType.transparency,
         child: DecoratedBox(
