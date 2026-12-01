@@ -62,3 +62,7 @@ stepper, to be discussed (q48).
 Search in way 1 as drawn (q49): LM14, LM15, LM20–LM22, LS4, LS8, LS9. The Play/Stop button's look B
 «Lens», the state's tint under the contour and the glyph (q52). A tap on Stop while connecting stops the
 attempt, and Connect does the same on every look (q53, B-0610).
+
+Way 1 is built (q54, 2026-12-01): the provider chosen in the head on the phone (C), the providers' tree on
+the desktop (A), the search as approved. Way 2 is rejected. Where the Home is first offered moves to the
+first-run stepper (B-0611).
