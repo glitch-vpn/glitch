@@ -47,6 +47,9 @@ class AppIcons {
 
   IconData get disconnect => GlitchIcons.pause;
 
+  /// Home with Play's button while a session runs or connects (K42).
+  IconData get stopSession => GlitchIcons.stop;
+
   /// Holds and resumes a stream (K23, K24).
   IconData get pauseStream => GlitchIcons.pause;
   IconData get resumeStream => GlitchIcons.playArrow;
@@ -192,6 +195,7 @@ class AppIcons {
     hotspot,
     connect,
     disconnect,
+    stopSession,
     themeLight,
     themeDark,
     expand,
