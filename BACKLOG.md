@@ -12,10 +12,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
     - B-0555 private
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
-  - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
-  - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
   - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's
-  - [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's
 
 ## Next
 
@@ -153,6 +150,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout — 84462ded
+- [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's — 678fe3a3
+- [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet — fc4430d1
 - [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired» — 36bfe19a
 - [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow — fbb1eafc
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error — 39ef98f5

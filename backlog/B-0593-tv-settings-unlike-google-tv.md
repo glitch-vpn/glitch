@@ -32,3 +32,15 @@ Option 2 of the designer's proposal (q40): the Settings section stays full scree
 on the left, the right column becomes a plain list, and a choice opens in place in that column. The
 person: «option 2 is closer to Google TV after all; the drawer looks very outdated» — the right-side
 panel (option 1) is rejected.
+
+## Done
+
+678fe3a3, with its loose ends settled in the tablet merge (619e9351). The TV's Settings are a full-screen
+section whose main column is a plain list; a choice opens in place, → acts as OK on a › row inside a
+Settings list only, and ← and Back return to the opening row. Connection mode and Proxy (TV42, TV43,
+TV108) are built with B-0030, which brings the setting. Walked on the stick. The whole suite passed at
+the merge (7224 tests).
+
+## Cost
+
+Two design runs, three builder runs and one review.

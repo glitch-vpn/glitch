@@ -34,3 +34,19 @@ open tile and the choice. The coordinator's call: the TV Home's parts take no de
 `TvServerList`, the pane head, the list layout, the shelf tiles) and builds the touch ones. A fix
 round removes the copies it made of the TV pane, the Info page and the golden fixtures, and follows K36
 where it deviated; sharing the Settings section waits for B-0593's rebuilt TV Settings.
+
+## Done
+
+18d4a8a7..84462ded (twelve commits). The shell chooses the tablet from 840×480 on a touch device and
+switches live without losing the open tile, the choice or the Settings section; Home is the TV's page
+at touch density, Settings and Info are a list and its detail, and every container is the F12 drawer
+under the status bar and over the keyboard. `isDesktop` is split into `isWide` and `isDesktopScope`
+(§3.23). The Settings section, the pool pane, the shelf's tile, fade and thumb and the Info toolbar are
+shared with the TV and the phone, and the parts Home shares are named for Home. Goldens cover TB1, TB2,
+TB6, TB9, TB11, TB13–TB17, TB20–TB25. Walked on `Medium_Tablet_API_34` before the last fix round. The
+whole suite passed at the merge (7317 tests).
+
+## Cost
+
+Five builder rounds (the first ran to 640k tokens of context; later rounds fresh), two design runs
+(TB24, TB25 and the section order) and two reviews.

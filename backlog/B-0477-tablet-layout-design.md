@@ -43,3 +43,12 @@ rules. K30's drawer takes touch size in code (B-0478). Waiting on the person's r
 ## The person, 2026-12-01
 
 Approved as drawn (q41): flow B, TB1–TB17 and K36, with TB20–TB23 for Reduce motion. B-0478 builds it.
+
+## Done
+
+Approved 2026-12-01 and built by B-0478; TB24 and TB25 (the Inspector tab) added 2df9bb42, the section
+order made the TV's in da1f9a5e.
+
+## Cost
+
+Three design runs.
