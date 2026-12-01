@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'tablet_open_tile.dart';
+part of 'open_provider_tile.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -8,41 +8,44 @@ part of 'tablet_open_tile.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The shelf tile whose servers the tablet's Home lists: a provider's group key
-/// or Auto's id, null while the page follows the choice in force. It lives
+/// The provider whose servers a Home with a list on its page shows (the
+/// tablet's, Home with Play's): a provider's group key or Auto's id, null while
+/// the page follows the choice in force. It lives
 /// beside the page rather than in it, so a window that turns to the phone's
 /// shell and back finds the tile still open.
 
-@ProviderFor(TabletOpenTile)
-final tabletOpenTileProvider = TabletOpenTileProvider._();
+@ProviderFor(OpenProviderTile)
+final openProviderTileProvider = OpenProviderTileProvider._();
 
-/// The shelf tile whose servers the tablet's Home lists: a provider's group key
-/// or Auto's id, null while the page follows the choice in force. It lives
+/// The provider whose servers a Home with a list on its page shows (the
+/// tablet's, Home with Play's): a provider's group key or Auto's id, null while
+/// the page follows the choice in force. It lives
 /// beside the page rather than in it, so a window that turns to the phone's
 /// shell and back finds the tile still open.
-final class TabletOpenTileProvider
-    extends $NotifierProvider<TabletOpenTile, Object?> {
-  /// The shelf tile whose servers the tablet's Home lists: a provider's group key
-  /// or Auto's id, null while the page follows the choice in force. It lives
+final class OpenProviderTileProvider
+    extends $NotifierProvider<OpenProviderTile, Object?> {
+  /// The provider whose servers a Home with a list on its page shows (the
+  /// tablet's, Home with Play's): a provider's group key or Auto's id, null while
+  /// the page follows the choice in force. It lives
   /// beside the page rather than in it, so a window that turns to the phone's
   /// shell and back finds the tile still open.
-  TabletOpenTileProvider._()
+  OpenProviderTileProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'tabletOpenTileProvider',
+        name: r'openProviderTileProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$tabletOpenTileHash();
+  String debugGetCreateSourceHash() => _$openProviderTileHash();
 
   @$internal
   @override
-  TabletOpenTile create() => TabletOpenTile();
+  OpenProviderTile create() => OpenProviderTile();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Object? value) {
@@ -53,14 +56,15 @@ final class TabletOpenTileProvider
   }
 }
 
-String _$tabletOpenTileHash() => r'85d7c4fc025828c92bea7e2954424b76b438f231';
+String _$openProviderTileHash() => r'd6490ec3de6d0af8f9ae073f0128be67dc62abcf';
 
-/// The shelf tile whose servers the tablet's Home lists: a provider's group key
-/// or Auto's id, null while the page follows the choice in force. It lives
+/// The provider whose servers a Home with a list on its page shows (the
+/// tablet's, Home with Play's): a provider's group key or Auto's id, null while
+/// the page follows the choice in force. It lives
 /// beside the page rather than in it, so a window that turns to the phone's
 /// shell and back finds the tile still open.
 
-abstract class _$TabletOpenTile extends $Notifier<Object?> {
+abstract class _$OpenProviderTile extends $Notifier<Object?> {
   Object? build();
   @$mustCallSuper
   @override

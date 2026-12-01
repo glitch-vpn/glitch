@@ -1,0 +1,586 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_options_menu.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
+import '../../../data/live_session.dart';
+import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/server_group.dart';
+import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/server_choice.dart';
+import '../../../data/server_display_name.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
+import '../application/live_node.dart';
+import '../application/subscription_status.dart';
+import 'country_server_list.dart';
+import 'held_server_order.dart';
+import 'open_provider_tile.dart';
+import 'pool_pane.dart';
+import 'pool_pane_head.dart';
+import 'send_to_tv_from_options.dart';
+import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
+import 'server_actions.dart';
+import 'share_server.dart';
+import 'shelf_tiles.dart';
+import 'subscription_details_body.dart';
+
+/// What a Home that lists a provider's servers on its page does with them, and
+/// the state it draws over: the tablet's Home and Home with Play are two
+/// layouts over this one, and a Home feature added here reaches both. The page
+/// holds [model] from the build and draws its parts ([ProviderPaneHead],
+/// [ProviderAutoRow], [ProviderServerRows]) from it.
+///
+/// A tap does what the focus does on the television: a tile opens its servers,
+/// a row chooses its server, a country scrolls the list.
+mixin ProviderServersState<T extends ConsumerStatefulWidget>
+    on ConsumerState<T>, HeldServerOrder<T> {
+  final listScroll = ScrollController();
+  final countryScroll = ScrollController();
+
+  /// The country the list shows, which the countries column or strip marks.
+  final countryInView = ValueNotifier<String?>(null);
+
+  /// The country a tap chose. The list holds it while the tap's scroll runs
+  /// and where that scroll stops short (the last countries cannot reach the
+  /// top), until a finger moves the list.
+  String? _tappedCountry;
+
+  /// The server whose name is being typed in its row.
+  int? renamingServerId;
+
+  /// The tile whose last Update failed; the warning stays under its head.
+  Object? failedUpdateId;
+
+  /// What stands in the scroll before the list's first head: nothing where the
+  /// list is the whole scroll, the page's top block where the list is its
+  /// foot.
+  double get listLeadingExtent => 0;
+
+  /// The scroll that lands a head a pixel short still names its country.
+  static const _subpixel = 1.0;
+
+  ProviderServersModel? model;
+
+  @override
+  void initState() {
+    super.initState();
+    listScroll.addListener(_followList);
+  }
+
+  @override
+  void dispose() {
+    listScroll.dispose();
+    countryScroll.dispose();
+    countryInView.dispose();
+    super.dispose();
+  }
+
+  HomeController get _controller => ref.read(homeControllerProvider.notifier);
+
+  void rename(int? serverId) => setState(() => renamingServerId = serverId);
+
+  /// The country whose head is at the top of the list names the country in view.
+  void _followList() {
+    final layout = model?.layout;
+    if (_tappedCountry != null || layout == null || !listScroll.hasClients) {
+      return;
+    }
+    String? inView;
+    for (final country in layout.countries) {
+      if (country.code.isEmpty) continue;
+      if (listLeadingExtent + layout.offsetOfCountry(country.code) <=
+          listScroll.offset + _subpixel) {
+        inView = country.code;
+      }
+    }
+    countryInView.value = inView;
+  }
+
+  void scrollToCountry(String code) {
+    final layout = model?.layout;
+    if (layout == null || !listScroll.hasClients) return;
+    final position = listScroll.position;
+    _tappedCountry = code;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    unawaited(
+      listScroll.animateTo(
+        (listLeadingExtent + layout.offsetOfCountry(code)).clamp(
+          0.0,
+          position.maxScrollExtent,
+        ),
+        duration: reduced ? Duration.zero : TvLayout.focusScroll,
+        curve: TvLayout.focusScrollCurve,
+      ),
+    );
+    countryInView.value = code;
+  }
+
+  /// A finger moving the list hands the mark back to what the list shows.
+  bool onUserScroll(UserScrollNotification notification) {
+    if (notification.direction == ScrollDirection.idle) return false;
+    _tappedCountry = null;
+    _followList();
+    return false;
+  }
+
+  Future<void> pickServer(SavedServer server, Object listed) async {
+    final report = connectFailureReporter(context);
+    report(
+      await _controller.selectServer(
+        server.id,
+        pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
+      ),
+    );
+  }
+
+  Future<void> pickAuto(Object listed) async {
+    final report = connectFailureReporter(context);
+    report(switch (listed) {
+      final GroupKey key => await _controller.selectGroupAuto(key),
+      _ => await _controller.selectAllProviders(),
+    });
+  }
+
+  Future<void> selectEveryProvider() async {
+    final report = connectFailureReporter(context);
+    report(await _controller.selectAllProviders());
+  }
+
+  Future<void> update(Object listed) async {
+    final built = model!;
+    final provider = built.groups[listed]?.provider;
+    if (listed == autoTileId) {
+      await refreshEverySubscription(context, _controller);
+      return;
+    }
+    if (provider == null) return;
+    final failed = await refreshProvider(context, ref, provider.id);
+    if (mounted) setState(() => failedUpdateId = failed ? listed : null);
+  }
+
+  Future<void> pingAll(Object listed) => switch (listed) {
+    final GroupKey key => measureGroupPings(context, ref, key),
+    _ => measureEveryProviderPings(context, _controller),
+  };
+
+  /// What the page's parts do, handed down so that a part reads nothing of the
+  /// page's own state.
+  ProviderServersHandlers get handlers => ProviderServersHandlers(
+    update: update,
+    pingAll: pingAll,
+    pickAuto: pickAuto,
+    pickServer: pickServer,
+    refreshEverySubscription:
+        () => refreshEverySubscription(context, _controller),
+    rename: rename,
+    renamingServerId: renamingServerId,
+    failedUpdateId: failedUpdateId,
+    scrollToCountry: scrollToCountry,
+    onUserScroll: onUserScroll,
+    listScroll: listScroll,
+    countryScroll: countryScroll,
+    countryInView: countryInView,
+  );
+
+  /// Works the page's model out from [ordered] groups by last use, and keeps it
+  /// as [model].
+  ProviderServersModel buildModel(
+    BuildContext context,
+    List<ServerGroup> ordered,
+  ) {
+    final subscriptions =
+        ref.watch(subscriptionsProvider).value ??
+        const <int, SubscriptionWithProvider>{};
+    final home = ref.watch(homeControllerProvider);
+    final tiles = shelfTiles(
+      context,
+      groups: ordered,
+      subscriptions: subscriptions,
+      home: home,
+      now: ref.watch(statusBarMomentProvider),
+      menuOf: (group, name) => _providerMenu(group, name, subscriptions),
+    );
+    final stored = ref.watch(openProviderTileProvider);
+    final chosen = chosenTileId(ordered, home, tiles);
+    final openId = tiles.any((tile) => tile.id == stored) ? stored! : chosen;
+    final openGroup =
+        openId is GroupKey
+            ? ordered.firstWhere((group) => group.key == openId)
+            : null;
+
+    return model = ProviderServersModel(
+      tiles: tiles,
+      openId: openId,
+      groups: {for (final group in ordered) group.key: group},
+      subscriptions: subscriptions,
+      allServers: allServers(ordered),
+      layout: _layoutOf(context, openGroup),
+    );
+  }
+
+  /// Where the open group's heads and rows stand, which the countries column
+  /// scrolls the list by; null where the group lists no servers.
+  CountryListLayout? _layoutOf(BuildContext context, ServerGroup? group) {
+    if (group == null || group.servers.isEmpty) return null;
+    final servers = rankedByPing(group.key, group.servers);
+    final metrics = context.tokens.metrics;
+
+    return CountryListLayout(
+      countries:
+          group.kind.poolsAcrossProviders
+              ? [CountryServers(code: '', name: '', servers: servers)]
+              : countriesOf(servers, Localizations.localeOf(context)),
+      scale: metrics.scale,
+      rowHeight: metrics.listRowTall,
+    );
+  }
+
+  List<GlitchMenuItem> _providerMenu(
+    ServerGroup group,
+    String name,
+    Map<int, SubscriptionWithProvider> subscriptions,
+  ) {
+    final provider = group.provider!;
+    return providerMenu(
+      context,
+      provider: provider,
+      subscription: subscriptions[provider.id],
+      onDetails: () => unawaited(showSubscriptionDetails(context, provider.id)),
+      onSendToTv:
+          () => unawaited(
+            showSendToTv(
+              context,
+              subscriptionSendChoice(
+                ref.read(subscriptionRepositoryProvider),
+                provider.id,
+                name,
+              ),
+            ),
+          ),
+      onDelete: () => unawaited(deleteProvider(context, ref, provider, name)),
+    );
+  }
+}
+
+/// What the page's parts do, and the state they draw over.
+class ProviderServersHandlers {
+  const ProviderServersHandlers({
+    required this.update,
+    required this.pingAll,
+    required this.pickAuto,
+    required this.pickServer,
+    required this.refreshEverySubscription,
+    required this.rename,
+    required this.renamingServerId,
+    required this.failedUpdateId,
+    required this.scrollToCountry,
+    required this.onUserScroll,
+    required this.listScroll,
+    required this.countryScroll,
+    required this.countryInView,
+  });
+
+  final Future<void> Function(Object listed) update;
+  final Future<void> Function(Object listed) pingAll;
+  final Future<void> Function(Object listed) pickAuto;
+  final Future<void> Function(SavedServer server, Object listed) pickServer;
+  final Future<void> Function() refreshEverySubscription;
+
+  /// Opens the rename of a server's row, or closes it with null.
+  final void Function(int? serverId) rename;
+  final int? renamingServerId;
+
+  /// The tile whose last Update failed.
+  final Object? failedUpdateId;
+  final ValueChanged<String> scrollToCountry;
+  final bool Function(UserScrollNotification notification) onUserScroll;
+  final ScrollController listScroll;
+  final ScrollController countryScroll;
+  final ValueListenable<String?> countryInView;
+}
+
+/// What the page draws, worked out once per build.
+class ProviderServersModel {
+  const ProviderServersModel({
+    required this.tiles,
+    required this.openId,
+    required this.groups,
+    required this.subscriptions,
+    required this.allServers,
+    required this.layout,
+  });
+
+  final List<ShelfTile> tiles;
+  final Object openId;
+  final Map<GroupKey, ServerGroup> groups;
+  final Map<int, SubscriptionWithProvider> subscriptions;
+  final List<SavedServer> allServers;
+
+  /// The open tile's list, or null where it has no server to list.
+  final CountryListLayout? layout;
+
+  ShelfTile? get open => tiles.where((tile) => tile.id == openId).firstOrNull;
+
+  ServerGroup? get openGroup =>
+      openId is GroupKey ? groups[openId as GroupKey] : null;
+
+  /// The servers the open tile holds: Auto's are every server.
+  List<SavedServer> get openServers => openGroup?.servers ?? allServers;
+}
+
+/// The open tile's head: its name over its facts, Update, Ping all and, where
+/// the tile has options, ⋮. A [onPick] makes the name a button with an arrow,
+/// the phone's way to another provider.
+class ProviderPaneHead extends ConsumerWidget {
+  const ProviderPaneHead({
+    required this.model,
+    required this.handlers,
+    this.onPick,
+    this.pickOpen = false,
+    super.key,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+
+  /// What a tap on the name does; null leaves the name plain.
+  final VoidCallback? onPick;
+
+  /// The sheet [onPick] opened is up: the arrow turns up.
+  final bool pickOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final home = ref.watch(homeControllerProvider);
+    final now = ref.watch(statusBarMomentProvider);
+    final id = model.openId;
+    final group = model.openGroup;
+    final provider = group?.provider;
+    final subscription =
+        provider == null ? null : model.subscriptions[provider.id];
+    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
+    final hasUpdate =
+        id == autoTileId
+            ? model.subscriptions.isNotEmpty
+            : provider != null && subscription != null;
+    final hasServers = model.openServers.isNotEmpty;
+    final facts = poolFacts(
+      context,
+      id: id,
+      group: group,
+      subscription: subscription,
+      everyServerCount: model.allServers.length,
+      now: now,
+      updating: updating,
+    );
+    final menu = model.open?.menuItems;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.metrics.spacingMd,
+      children: [
+        Expanded(
+          child: PoolPaneHead(
+            name: model.open?.name ?? '',
+            facts: facts,
+            onPick: onPick,
+            pickOpen: pickOpen,
+          ),
+        ),
+        if (hasUpdate)
+          GlitchButton.icon(
+            icon: tokens.icons.refresh,
+            semanticLabel:
+                id == autoTileId
+                    ? translations.serverSelection.updateAll
+                    : translations.serverSelection.update,
+            loading: updating,
+            onPressed: () => unawaited(handlers.update(id)),
+          ),
+        if (hasServers)
+          GlitchButton.icon(
+            icon: tokens.icons.measurePing,
+            semanticLabel: translations.serverSelection.pingAll,
+            loading: pinging,
+            onPressed: () => unawaited(handlers.pingAll(id)),
+          ),
+        if (menu != null && menu.isNotEmpty)
+          GlitchOptionsMenu(items: menu, endAligned: true),
+      ],
+    );
+  }
+}
+
+/// Whether the open tile offers Auto: Auto's own tile with servers, a provider
+/// with more than one.
+bool providerOffersAuto(ProviderServersModel model) =>
+    model.openId == autoTileId
+        ? model.openServers.isNotEmpty
+        : model.openServers.length > 1;
+
+/// The open tile's Auto row, the choice of its pool.
+class ProviderAutoRow extends ConsumerWidget {
+  const ProviderAutoRow({
+    required this.model,
+    required this.handlers,
+    this.trailingWidth,
+    super.key,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+
+  /// What the servers under the row give their actions, so the pings stand at
+  /// one right edge.
+  final double? trailingWidth;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = model.openId;
+    final home = ref.watch(homeControllerProvider);
+
+    return AutoChoiceRow(
+      title: context.t.serverSelection.auto.title,
+      pingMilliseconds: bestPingOf(model.openServers),
+      selected:
+          id == autoTileId
+              ? home.selectedAllProviders
+              : id is GroupKey && home.selectedGroupAuto == id,
+      onPage: true,
+      trailingWidth: trailingWidth,
+      onTap: () => unawaited(handlers.pickAuto(id)),
+    );
+  }
+}
+
+/// Draws the rows of the open provider's list: [row] answers a server's row
+/// for a [CountryServerList] or a flat result list. [pingsShown] false is the
+/// phone's row of Home with Play, whose ping stays behind the long press.
+///
+/// Made in a widget's build, which is where the state it reads is watched.
+class ProviderServerRows {
+  const ProviderServerRows._({
+    required this.model,
+    required this.handlers,
+    required this.group,
+    required this.home,
+    required this.liveServerId,
+    required this.pinging,
+    required this.pingsShown,
+    required this.touchActions,
+  });
+
+  factory ProviderServerRows.watch(
+    WidgetRef ref, {
+    required ProviderServersModel model,
+    required ProviderServersHandlers handlers,
+    required ServerGroup group,
+    required bool pinging,
+    bool pingsShown = true,
+    bool touchActions = true,
+  }) {
+    final live = ref.watch(liveConnectionProvider);
+    final phase = ref.watch(connectionPhaseProvider);
+    return ProviderServerRows._(
+      model: model,
+      handlers: handlers,
+      group: group,
+      home: ref.watch(homeControllerProvider),
+      liveServerId:
+          phase == ConnectionPhase.connected && live is LiveSavedServer
+              ? live.server.id
+              : null,
+      pinging: pinging,
+      pingsShown: pingsShown,
+      touchActions: touchActions,
+    );
+  }
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+  final ServerGroup group;
+  final HomeState home;
+  final int? liveServerId;
+
+  /// A run over the whole provider is open.
+  final bool pinging;
+  final bool pingsShown;
+
+  /// The row ends in the star and the ping button, as the tablet's does.
+  final bool touchActions;
+
+  Widget row(BuildContext context, WidgetRef ref, SavedServer server) {
+    final translations = context.t;
+    final ownerOf = {
+      for (final member in group.members) member.server.id: member.owner,
+    };
+    final own = ownerOf[server.id]?.kind == ProviderKind.manual;
+    void toggleFavourite() => toggleServerFavourite(context, ref, server);
+
+    return ServerChoiceRow(
+      key: ValueKey(server.id),
+      name: serverDisplayName(server),
+      protocol: server.protocol,
+      rawLink: server.rawLink,
+      transport: server.transport,
+      countryCode: server.countryCode,
+      provider:
+          group.kind.namesOwnerOnRows
+              ? providerDisplayName(translations, ownerOf[server.id]!)
+              : null,
+      pingMilliseconds: server.lastPingMs,
+      showPing: pingsShown,
+      pinging: home.pingingServers.contains(server.id),
+      pendingPing:
+          pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
+      connected: liveServerId == server.id,
+      selected: home.choosesServerIn(group.key, server.id),
+      onPage: true,
+      favourite: (on: server.favourite, onToggle: toggleFavourite),
+      onPing:
+          touchActions ? () => measureServerPing(context, ref, server) : null,
+      menuItems: serverMenu(
+        context,
+        favourite: server.favourite,
+        onToggleFavourite: toggleFavourite,
+        onCheckPing: () => measureServerPing(context, ref, server),
+        onRename: own ? () => handlers.rename(server.id) : null,
+        onShare: own ? () => showShareServer(context, server) : null,
+        onSendToTv:
+            own ? () => showSendToTv(context, serverSendChoice(server)) : null,
+        onDelete: own ? () => deleteServer(context, ref, server) : null,
+      ),
+      renaming: handlers.renamingServerId == server.id,
+      onRenamed: (name) {
+        handlers.rename(null);
+        renameServer(context, ref, server.id, name);
+      },
+      onRenameCancelled: () => handlers.rename(null),
+      onTap: () => unawaited(handlers.pickServer(server, model.openId)),
+    );
+  }
+}
+
+/// The width a touch row gives the star and the ping button, which Auto's row
+/// above it leaves empty so the pings stand together.
+double touchActionsWidth(BuildContext context) =>
+    ServerChoiceRow.touchActionsWidth(context.tokens.metrics);

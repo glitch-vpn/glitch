@@ -1070,6 +1070,15 @@ tablet is wide and touch. The local that holds the answer carries the question's
 
 ---
 
+### 3.24 Logic several layouts of one page share is a mixin on the page's state
+
+Where two pages are layouts over one list, the state and the actions that are the same in both (the open
+provider, the scroll, the search text, what a tap on a row does) live once, in a mixin on the page's
+`ConsumerState`, and the parts both draw are widgets handed a model and handlers the mixin builds. A
+layout adds its own placement and keeps no copy of the shared state; a layout that needs the mixin's
+state in a part of its own passes it down as a parameter. Where it lives: `ProviderServersState` in
+`provider_servers.dart`, under the tablet's Home and Home with Play.
+
 ---
 
 ## 4. Results, state and policy across layers

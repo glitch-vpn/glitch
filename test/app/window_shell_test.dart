@@ -14,7 +14,7 @@ import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/tablet/tablet_open_tile.dart';
+import 'package:glitch_vpn/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -110,7 +110,7 @@ void main() {
       tester.element(find.byType(HomeShell)),
     );
     final choice = container.read(homeControllerProvider).selection;
-    final open = container.read(tabletOpenTileProvider);
+    final open = container.read(openProviderTileProvider);
     expect(_listed('Home router'), findsOneWidget);
     expect(open, isA<GroupKey>());
 
@@ -122,7 +122,7 @@ void main() {
     await _resize(tester, const Size(1280, 800));
     expect(_held(tester), ShellMode.tablet);
     expect(_listed('Home router'), findsOneWidget);
-    expect(container.read(tabletOpenTileProvider), open);
+    expect(container.read(openProviderTileProvider), open);
     expect(container.read(homeControllerProvider).selection, choice);
   });
 

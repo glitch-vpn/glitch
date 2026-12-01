@@ -505,6 +505,7 @@ class ServerChoiceRow extends StatefulWidget {
     this.menuItems = const [],
     this.pinging = false,
     this.pendingPing = false,
+    this.showPing = true,
     this.connected = false,
     this.onPing,
     this.onPage = false,
@@ -543,6 +544,11 @@ class ServerChoiceRow extends StatefulWidget {
   /// A run over the server's provider is open and this server has no number
   /// yet: the loader holds the ping's slot.
   final bool pendingPing;
+
+  /// The row writes the server's ping. False is Home with Play's phone row,
+  /// whose ping stays behind the long press's menu; a run then shows its loader
+  /// alone.
+  final bool showPing;
 
   /// The tunnel runs through this server: a green dot and «Connected» take the
   /// protocol line's place.
@@ -614,7 +620,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
               bars: 3,
               height: PingBadge.loaderHeight * tokens.metrics.scale,
             )
-          else
+          else if (widget.showPing)
             PingBadge(milliseconds: widget.pingMilliseconds),
           if (favourite != null && desktop)
             ServerRowActions(

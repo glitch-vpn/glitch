@@ -5,8 +5,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_tap_target.dart';
+import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/tv_running_text.dart';
+
+/// A fact that shows whole or not at all: the head leaves it out where its
+/// [widthOf] does not fit the column.
+abstract interface class WholeFact implements Widget {
+  double widthOf(BuildContext context);
+}
 
 /// The heading gives the open pool's name the full column above its facts.
 class PoolPaneHead extends StatelessWidget {
@@ -14,6 +23,8 @@ class PoolPaneHead extends StatelessWidget {
     required this.name,
     required this.facts,
     this.running = false,
+    this.onPick,
+    this.pickOpen = false,
     super.key,
   });
 
@@ -22,6 +33,13 @@ class PoolPaneHead extends StatelessWidget {
 
   /// A long provider name can run while either of the pool actions has focus.
   final bool running;
+
+  /// The name is a button that picks another provider, with an arrow after it
+  /// (Home with Play's phone, K42); null leaves it plain.
+  final VoidCallback? onPick;
+
+  /// The picking sheet is up: the arrow turns up.
+  final bool pickOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -41,23 +59,42 @@ class PoolPaneHead extends StatelessWidget {
             padding: EdgeInsets.only(
               top: (metrics.control - lineHeightOf(context, titleStyle)) / 2,
             ),
-            child: _HeadName(
-              name,
-              running: running,
-              style: titleStyle.copyWith(color: tokens.colors.fg),
-            ),
+            child:
+                onPick == null
+                    ? _HeadName(
+                      name,
+                      running: running,
+                      style: titleStyle.copyWith(color: tokens.colors.fg),
+                    )
+                    : _PickName(
+                      name,
+                      open: pickOpen,
+                      onTap: onPick!,
+                      style: titleStyle.copyWith(color: tokens.colors.fg),
+                    ),
           ),
         ),
         // A fact that does not fit wraps to a line the clip hides, so what is
-        // left out is the end of the line, as K4's bar shortens.
+        // left out is the end of the line, as K4's bar shortens. A whole fact
+        // too wide for the column is dropped before it takes a slot: a slot
+        // left empty would still take the spacing, and the next fact, the
+        // first one shown, would start `spacing-lg` in.
         ClipRect(
           child: SizedBox(
             height: factLine,
-            child: Wrap(
-              spacing: metrics.spacingLg,
-              runSpacing: factLine,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: facts,
+            child: LayoutBuilder(
+              builder:
+                  (context, constraints) => Wrap(
+                    spacing: metrics.spacingLg,
+                    runSpacing: factLine,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      for (final fact in facts)
+                        if (fact is! WholeFact ||
+                            fact.widthOf(context) <= constraints.maxWidth)
+                          fact,
+                    ],
+                  ),
             ),
           ),
         ),
@@ -129,6 +166,63 @@ class _HeadName extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The head's name as one button with its arrow: up to two lines, the arrow
+/// after the last word.
+class _PickName extends StatelessWidget {
+  const _PickName(
+    this.name, {
+    required this.open,
+    required this.onTap,
+    required this.style,
+  });
+
+  final String name;
+  final bool open;
+  final VoidCallback onTap;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return Semantics(
+      button: true,
+      label: name,
+      child: ExcludeSemantics(
+        child: GlitchTapTarget(
+          onTap: onTap,
+          radius: metrics.roundControl,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: name),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: metrics.spacingXs),
+                    child: GlyphSlot(
+                      icon:
+                          open
+                              ? tokens.icons.chevronUp
+                              : tokens.icons.chevronDown,
+                      size: GlitchButton.iconSize,
+                      color: tokens.colors.fg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ),
     );
   }
 }

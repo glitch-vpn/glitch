@@ -13,7 +13,7 @@ import 'package:glitch_vpn/core/layout/tablet_layout.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_country_column.dart';
-import 'package:glitch_vpn/features/home/presentation/tablet/tablet_open_tile.dart';
+import 'package:glitch_vpn/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_shelf.dart';
 import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
 
@@ -87,7 +87,7 @@ void main() {
     expect(find.text('Home router'), findsOneWidget);
     expect(find.text('Amsterdam 1'), findsNothing);
     expect(
-      _container(tester).read(tabletOpenTileProvider),
+      _container(tester).read(openProviderTileProvider),
       isA<GroupKey>().having((key) => key.isBuiltIn, 'built in', isFalse),
     );
   });
