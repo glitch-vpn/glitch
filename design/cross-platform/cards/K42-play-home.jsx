@@ -1,5 +1,5 @@
 // Area: servers | K42 · Home with Play: the round Play button beside the bottom navigation, the connection's status and the
-// chosen server at the top of the page, the countries as a strip, the providers chosen from the head or a tree (q44, q45),
+// chosen server at the top of the page, the countries as a strip, the providers chosen from the head or a tree (q44, q45), the search (q49),
 // way 2's groups (q46), and the Settings row that switches this Home on. Its rules: K42-play-home.rules.md. The page built from these parts is K42-play-home-pages.jsx.
 
 // ── K42: the Play button ──
@@ -218,15 +218,100 @@ function ProviderPickName({ name = 'Glitch VPN', open = false }) {
 // servers open on the page — and whose ⋮ repeats the head's.
 const PROVIDER_CHOICES = TV_TILES.map((t) => ({ name: t.name, count: t.count, used: t.used, limit: t.limit, ended: t.ended, expiresIn: t.expiresIn }));
 
-function ProviderChoiceSheet({ open = 'Glitch VPN' }) {
+// K10's search across every server stands over the providers, 12 above them, as K10 has it. While it holds text the
+// providers give way to the results (SearchResults); a tap on a result picks that server, shows its provider on the
+// page and closes the sheet.
+function ProviderChoiceSheet({ open = 'Glitch VPN', query = null }) {
   return (
     <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        {PROVIDER_CHOICES.map((p) => (
-          <ProviderRow key={p.name} choice {...p} selected={p.name === open} />
-        ))}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+        <Field type="search" state={query ? 'filled' : 'default'} value={query || undefined} />
+        {query ? (
+          <TvDensity.Provider value={{ name: 'phone', main: 358, lead: 0, mascot: 0 }}>
+            <SearchResults countries={ALL_RESULTS} />
+          </TvDensity.Provider>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
+            {PROVIDER_CHOICES.map((p) => (
+              <ProviderRow key={p.name} choice {...p} selected={p.name === open} />
+            ))}
+          </div>
+        )}
       </div>
     </Sheet>
+  );
+}
+
+// ── K42: search (way 1) ──
+
+// Two scopes, each where its scope reads. On the phone the field under the open provider's head searches that provider
+// alone, as K11's «Search in Glitch VPN» does: a field under one provider's head that found another's servers would
+// say the wrong thing (the person). While it holds text, Auto and the countries strip give way to the results as K11
+// lists them: one flat list by ping, each row K11's (the flag, the name over its protocol, the ★); Auto is no match for a
+// query, and the countries strip has nothing to cross in a short list. The search across every server is K10's, at
+// the top of the providers' sheet. On the desktop it is the field at the top of the providers' column (the tree), across
+// every server: Ctrl+F puts the caret in it, Esc clears it; while it holds text the results take the servers' place on
+// the right and the open provider's branch folds, since the results are not one provider's. A result row is K33's as in
+// Favourites: the provider's name in the second line's place, and the country in the head over its rows (overline and
+// count), as the list already crosses countries — so every row names its country and its provider.
+// `query` is the text; with no match the place shows K3's empty state with its title alone, as the TV's empty provider
+// does. The words are drafts until the copywriter.
+const PROVIDER_RESULTS = {
+  query: 'Amst',
+  rows: [
+    { flag: 'nl', name: 'Amsterdam 1', ping: 87, protocol: { transport: 'vless', network: 'xhttp' } },
+    { flag: 'nl', name: 'Amsterdam 2', ping: 94, protocol: { transport: 'vless', network: 'xhttp' }, favourite: true },
+    { flag: 'nl', name: 'Amsterdam 3', ping: 112, protocol: { transport: 'vless', network: 'xhttp' } },
+    { flag: 'nl', name: 'Amsterdam 4', ping: 118, protocol: { transport: 'hysteria2' } },
+    { flag: 'nl', name: 'Amsterdam 5', ping: 126, protocol: { transport: 'hysteria2' } },
+    { flag: 'nl', name: 'Amsterdam 6', ping: 139, protocol: { transport: 'trojan', network: 'ws' } },
+    { flag: 'nl', name: 'Amsterdam 7', ping: 157, protocol: { transport: 'trojan', network: 'ws' } },
+  ],
+};
+
+// «United» across every server: two countries by name, each provider's servers in it by ping.
+const ALL_RESULTS_QUERY = 'United';
+const ALL_RESULTS = [
+  { code: 'gb', name: 'United Kingdom', count: 4, rows: [
+    { name: 'London 1', ping: 64, provider: 'Glitch VPN' },
+    { name: 'London 4', ping: 71, provider: 'SecureNet VPN', favourite: true },
+    { name: 'London 2', ping: 83, provider: 'Glitch VPN' },
+    { name: 'Manchester 1', ping: 102, provider: 'SecureNet VPN' },
+  ] },
+  { code: 'us', name: 'United States', count: 3, rows: [
+    { name: 'New York 1', ping: 142, provider: 'Glitch VPN' },
+    { name: 'New York 3', ping: 156, provider: 'SecureNet VPN' },
+    { name: 'Dallas 1', ping: 188, provider: 'Glitch VPN' },
+  ] },
+];
+
+const NO_RESULTS_QUERY = 'Tokyo';
+
+// The search inside the open provider, the phone's field under the head (F2 search, 40).
+function ProviderSearch({ provider = 'Glitch VPN', query = null }) {
+  return <Field type="search" state={query ? 'filled' : 'default'} value={query || undefined} placeholder={`Search in ${provider}`} />;
+}
+
+// The results: `rows` a flat list by ping (inside one provider), or `countries` under their heads (across every server).
+function SearchResults({ rows = null, countries = null, selected = null, hover = null }) {
+  if (rows) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {rows.map((r) => (
+          <TvServerRow key={r.name} {...r} selected={selected === r.name} />
+        ))}
+      </div>
+    );
+  }
+  return <TvServerList countries={countries} selected={selected} focus={hover ? { row: hover, part: 'menu' } : null} />;
+}
+
+// No match: K3's empty state, its title alone, in the middle of the place the results would take.
+function NoServersFound() {
+  return (
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <EmptyState layout="advanced" title="No servers found" body={null} actions={false} />
+    </div>
   );
 }
 
@@ -520,4 +605,11 @@ Object.assign(window, {
   ProviderMenu,
   ProviderTree,
   ServerGroups,
+  ProviderSearch,
+  SearchResults,
+  NoServersFound,
+  PROVIDER_RESULTS,
+  ALL_RESULTS,
+  ALL_RESULTS_QUERY,
+  NO_RESULTS_QUERY,
 });

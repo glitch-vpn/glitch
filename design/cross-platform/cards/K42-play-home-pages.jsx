@@ -18,12 +18,14 @@ function PhoneFacts({ width }) {
 
 // The list under the shelf: the open tile's head, its Auto, the countries strip and the servers by country. `rows`
 // overrides a row's props by name (a long press's state and menu). `pick` makes the head's name the providers' choice
-// (option C of q44): the name with its arrow, `pick` 'open' while the sheet is up.
+// (option C of q44): the name with its arrow, `pick` 'open' while the sheet is up, and under the head the search inside
+// this provider.
 function PlayList({ width, selected, connected, rows = {}, busy = null, pick = null }) {
   const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, ...rows[r.name] })) }));
   return (
     <>
       <TvPaneHead name={pick ? <ProviderPickName open={pick === 'open'} /> : 'Glitch VPN'} options busy={busy} facts={<PhoneFacts width={width} />} />
+      {pick && <ProviderSearch />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <TvAutoRow selected={selected === 'Auto'} />
         <CountryStrip />
@@ -60,8 +62,9 @@ const OPEN_TILE = TV_TILES.findIndex((t) => t.id === 'Glitch VPN');
 // `providers` is how the page offers the providers (q44): 'shelf' the TV's shelf as drawn first; 'whole' a shelf of whole
 // tiles (option A); 'tabs' the names as tabs that wrap (option B); 'pick' none on the page, the head's name opening
 // them in a sheet (option C), `sheet` the sheet up. `groups` draws way 2 instead (q46): the list of groups, `groups`
-// naming the open ones.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, providers = 'shelf', sheet = false, groups = null }) {
+// naming the open ones. `search` is option C's search inside the open provider holding text: the head, the field and the
+// results (or, `search` 'none', nothing found); `sheetSearch` the sheet's search across every server holding text.
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, providers = 'shelf', sheet = false, sheetSearch = false, groups = null, search = null }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   const shelf = {
@@ -79,6 +82,12 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
           {groups ? (
             <div style={{ padding: '4px var(--spacing-md) 0' }}>
               <ServerGroups open={groups} selected={selected} countries={GROUP_SAMPLES} />
+            </div>
+          ) : search ? (
+            <div style={{ height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12, padding: `4px var(--spacing-md) ${search === 'none' ? MOBILE_NAV_AREA : 0}px` }}>
+              <TvPaneHead name={<ProviderPickName />} options facts={<PhoneFacts width={width} />} />
+              <ProviderSearch query={search === 'none' ? NO_RESULTS_QUERY : PROVIDER_RESULTS.query} />
+              {search === 'none' ? <NoServersFound /> : <SearchResults rows={PROVIDER_RESULTS.rows} selected={selected} />}
             </div>
           ) : empty ? (
             <div style={{ position: 'absolute', inset: `0 var(--spacing-md) ${MOBILE_NAV_AREA}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -104,7 +113,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
         {scrolled && <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 4 + 32 + 12 + 32 + 4, height: 16, background: 'linear-gradient(to top, transparent, var(--bg))', pointerEvents: 'none' }} />}
       </div>
       <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} />
-      {sheet && <ProviderChoiceSheet />}
+      {sheet && <ProviderChoiceSheet query={sheetSearch ? ALL_RESULTS_QUERY : null} />}
     </div>
   );
 }
@@ -118,10 +127,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // in the left column with the open one's countries under it (option A); 'menu' the head's name opening an F18 menu
 // (option B), `menu` it open; 'tabs' the names as tabs that wrap over the head (option C). `tileHover` is a provider
 // under the pointer. 'groups' is way 2 (q46): the list of groups, `groups` naming the open ones, `hover` a row under the
-// pointer.
+// pointer. `search` is the tree's search across every server holding text, the caret in it (Ctrl+F): the results in the
+// servers' place, or, `search` 'none', nothing found.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null, groups = ['Glitch VPN'] }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null, groups = ['Glitch VPN'], search = null }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   const servers = <TvServerList selected={selected} connected={connected} focus={lit} />;
   const auto = { selected: selected === 'Auto' };
@@ -142,12 +152,25 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
     ),
     tree: (
       <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
-        <ProviderTree hover={tileHover} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+          <Field type="search" state={search ? 'focused' : 'default'} value={search ? (search === 'none' ? NO_RESULTS_QUERY : ALL_RESULTS_QUERY) : undefined} placeholder="Search all servers" style={{ width: 176 }} />
+          <ProviderTree hover={tileHover} open={search ? null : 'Glitch VPN'} />
+        </div>
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-          {head('Glitch VPN')}
-          <TvListArea columns={false} auto={auto} actions={actions}>
-            {servers}
-          </TvListArea>
+          {search === 'none' ? (
+            <NoServersFound />
+          ) : search ? (
+            <TvListArea columns={false} auto={false} end>
+              <SearchResults countries={ALL_RESULTS} selected={selected} hover={hover} />
+            </TvListArea>
+          ) : (
+            <>
+              {head('Glitch VPN')}
+              <TvListArea columns={false} auto={auto} actions={actions}>
+                {servers}
+              </TvListArea>
+            </>
+          )}
         </div>
       </div>
     ),

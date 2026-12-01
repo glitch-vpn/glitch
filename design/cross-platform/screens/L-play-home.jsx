@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM19, LS1–LS7, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
+// Area: servers | LM1–LM22, LS1–LS9, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
 // list scrolled and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window and
 // its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
 
@@ -58,3 +58,13 @@ XP.screens.LM19 = () => <PlayHomePhone width={300} narrow groups={['Glitch VPN']
 XP.screens.LS7 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="groups" hover="Amsterdam 3" />;
 
 XP.screens.LS6 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="tabs" tileHover="SecureNet VPN" />;
+
+// Search in way 1, at q44's 360 and q45's window: option C's search inside the open provider holding «Amst» (LM20) and
+// «Tokyo», nothing found (LM21); the providers' sheet with K10's search across every server holding «United» (LM22);
+// option A's search at the top of the providers' column, across every server, the caret in it — «United» (LS8) and
+// «Tokyo», nothing found (LS9).
+XP.screens.LM20 = () => <PlayHomePhone width={360} providers="pick" search="results" />;
+XP.screens.LM21 = () => <PlayHomePhone width={360} providers="pick" search="none" />;
+XP.screens.LM22 = () => <PlayHomePhone width={360} providers="pick" sheet sheetSearch />;
+XP.screens.LS8 = () => <PlayHomeDesktop providers="tree" search="results" hover="London 4" />;
+XP.screens.LS9 = () => <PlayHomeDesktop providers="tree" search="none" />;

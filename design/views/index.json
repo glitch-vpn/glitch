@@ -30,15 +30,24 @@
   "menu": [
     "system/F1-buttons.jsx",
     "system/F2-fields.jsx",
+    "system/F5-cards.jsx",
     "system/F18-menu.jsx",
     "system/F19-settings-group.jsx",
     "cards/K5-advanced-table.jsx",
+    "data/servers-samples.js",
     "system/servers-shared.jsx",
+    "cards/K8-ping-protocol.jsx",
     "system/settings-shared.jsx",
     "cards/K13-settings-page.jsx",
     "cards/K14-interface-appearance.jsx",
     "cards/K14-interface.jsx",
-    "cards/K21-phone-routing.jsx"
+    "cards/K21-phone-routing.jsx",
+    "screens/S-desktop-servers.jsx",
+    "system/tv-stage.jsx",
+    "data/tv-samples.js",
+    "cards/K32-tv-shell.jsx",
+    "cards/K33-tv-home-servers.jsx",
+    "cards/K42-play-home.jsx"
   ],
   "areas": {
     "shell": {
@@ -55,6 +64,7 @@
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
         "system/F2-config-editor.jsx",
+        "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
         "system/shell-layout.jsx",
@@ -65,6 +75,7 @@
         "cards/K5-advanced-table.jsx",
         "data/servers-samples.js",
         "system/servers-shared.jsx",
+        "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
         "system/settings-shared.jsx",
@@ -75,8 +86,11 @@
         "cards/K21-phone-routing.jsx",
         "screens/S-desktop-servers.jsx",
         "system/tv-stage.jsx",
+        "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
-        "cards/K33-tv-home.jsx"
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K33-tv-home.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "add": {
@@ -135,7 +149,12 @@
         "data/diagnostics-samples.js",
         "data/link-samples.js",
         "cards/K38-device-link.jsx",
-        "screens/A-phone-send-to-tv.jsx"
+        "screens/A-phone-send-to-tv.jsx",
+        "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "servers": {
@@ -277,7 +296,12 @@
         "screens/N-desktop-settings.jsx",
         "screens/N-phone-settings.jsx",
         "system/info-shared.jsx",
-        "data/diagnostics-samples.js"
+        "data/diagnostics-samples.js",
+        "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "info": {
@@ -301,6 +325,7 @@
         "cards/K1-window-header.jsx",
         "cards/K2-rail.jsx",
         "cards/K5-advanced-table.jsx",
+        "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
         "cards/K40-reduce-motion.jsx",
@@ -313,6 +338,7 @@
         "cards/K16-routing-outcomes.jsx",
         "cards/K21-phone-routing.jsx",
         "system/servers-homes.jsx",
+        "screens/S-desktop-servers.jsx",
         "data/info-samples.js",
         "system/info-shared.jsx",
         "cards/K22-connection-info.jsx",
@@ -322,10 +348,15 @@
         "cards/K31-record-share.jsx",
         "screens/I-desktop-info.jsx",
         "screens/I-phone-info.jsx",
+        "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
         "data/inspector-samples.js",
         "cards/K24-inspector-recording.jsx",
         "screens/I-desktop-inspector.jsx",
-        "screens/I-phone-inspector.jsx"
+        "screens/I-phone-inspector.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "link": {
@@ -394,7 +425,12 @@
         "screens/A-desktop-send-to-tv.jsx",
         "screens/A-phone-send-to-tv.jsx",
         "screens/D-desktop-receive-from-tv.jsx",
-        "screens/D-phone-receive-from-tv.jsx"
+        "screens/D-phone-receive-from-tv.jsx",
+        "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "notify": {
@@ -454,10 +490,13 @@
         "screens/U-desktop-notifications.jsx",
         "screens/U-phone-notifications.jsx",
         "system/tv-stage.jsx",
+        "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
         "cards/K35-tv-settings.jsx",
         "screens/U-tv-notifications.jsx",
-        "screens/H-desktop-hotspot.jsx"
+        "screens/H-desktop-hotspot.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "tv": {
@@ -538,7 +577,8 @@
         "cards/K24-inspector-recording.jsx",
         "screens/T-tv-inspector.jsx",
         "cards/K32-tv-focus.jsx",
-        "screens/T-tv-focus.jsx"
+        "screens/T-tv-focus.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "tablet": {
@@ -606,7 +646,8 @@
         "screens/B-tablet-layout.jsx",
         "screens/N-tablet-settings.jsx",
         "data/inspector-samples.js",
-        "cards/K24-inspector-recording.jsx"
+        "cards/K24-inspector-recording.jsx",
+        "cards/K42-play-home.jsx"
       ]
     },
     "cards": {
