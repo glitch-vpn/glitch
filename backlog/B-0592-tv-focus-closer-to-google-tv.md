@@ -33,3 +33,7 @@ shelf's tile grows, to 1.04; rows, buttons and the power button don't scale, and
 its 2 gap. The person: the edge crops on the proposal (×1.06 and ×1.1, shown as rejected) must not
 happen in the app — goldens with the focus on the first and the last tile at the column's edges show
 the ring whole, and the stick is walked.
+
+The design is final in d053875a: B is the stage's default, so every TV frame draws it, and TV104 and
+TV105 show the first and the last shelf tile focused at the column's edges, ring whole. The mascot's
+visor ring is 2 as well, so the TV has one focus width (the person confirmed, 2026-12-01).
