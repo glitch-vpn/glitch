@@ -72,6 +72,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card
 - [B-0596](backlog/B-0596-held-wordmark-save-layers.md) `app-ui` The held wordmark draws about four layers every time the page repaints
 - [B-0590](backlog/B-0590-windows-shell-walk-expects-old-rail.md) `repo` `app-ui` The Windows shell walkthrough expects an older rail and Info in simple mode
 - [B-0585](backlog/B-0585-inspector-list-ip-share-hostname.md) `app-ui` `vpn` The phone's Inspector listed bare IP addresses where its Share text named hosts
