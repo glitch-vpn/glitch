@@ -75,7 +75,7 @@ window.DESIGN_AREAS = [
     id: 'tv',
     name: 'Android TV',
     line: 'Приложение для пульта: оболочка и язык фокуса, Home с плитками провайдеров и их серверами, связь с телефоном и компьютером, Settings, диагностика и Info.',
-    rows: [{ flow: 'T' }, { flow: 'N', with: 'Android TV', title: 'Экраны под Settings, из флоу N' }],
+    rows: [{ flow: 'T' }, { flow: 'N', with: 'Android TV', title: 'Экраны под Settings, из флоу N' }, { flow: 'U', with: 'Android TV', title: 'Тосты, из флоу U' }],
     view: {
       cardsLine: 'Компоненты TV с образцами и правилами под каждым: холст и фокус, Home, связь с устройством, Settings и Info.',
       stepsLine: 'Что происходит на каждом шаге флоу T и какие карточки и кадры его показывают.',

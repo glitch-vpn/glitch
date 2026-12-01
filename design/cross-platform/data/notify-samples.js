@@ -1,6 +1,7 @@
 // Area: notify | U · The notifications' samples: the providers' announcements — one with a live link and one with a link as text,
 // one at the 300-character budget in Russian and in English, the advanced table's providers' — the centres the
-// frames open, and the providers whose switches Settings shows. Made up.
+// frames open, and the providers whose switches Settings shows — made up; and the app's own toasts in three locales,
+// quoted from lib/i18n.
 
 // The providers' own text, so the at-budget Russian one stands beside English ones. A link is live only
 // where it points at the subscription's host, its support-url or its profile-web-page-url.
@@ -59,7 +60,43 @@ const CENTRE = [ANNOUNCEMENTS.maintenance, ANNOUNCEMENTS.newServers];
 const CENTRE_AT_BUDGET = [ANNOUNCEMENTS.budgetRu, { ...ANNOUNCEMENTS.budgetEn, unread: false }];
 const TABLE_CENTRE = [ANNOUNCEMENTS.tableMaintenance, ANNOUNCEMENTS.tableServers];
 
+// The app's own toasts in English, Russian and German, quoted from lib/i18n (B-0608): per locale, the five kinds the
+// app raises — a success with Undo (settings.routing.removed, common.undo), a success alone (addConfig.added), a warning
+// with Reconnect (settings.routing.appliesOnNextConnection, reconnect), the longest warning alone (geo.prepFailed),
+// the longest toast of all, an error alone (storeFailure.keyUnavailable) — and the routing write's error the person
+// saw cut on the TV (storeFailure.notSaved). The app raises no error with an action.
+const TOAST_SAMPLES = {
+  en: {
+    undo: { tone: 'success', title: '12 rules removed', action: 'Undo' },
+    added: { tone: 'success', title: '24 added' },
+    reconnect: { tone: 'warning', title: 'Applies on next connection', action: 'Reconnect' },
+    geo: { tone: 'warning', title: "Couldn't prepare the geo databases. Check your settings" },
+    keychain: { tone: 'error', title: 'The system keychain did not answer, so the encrypted database stayed locked.' },
+    notSaved: { tone: 'error', title: 'The local database could not be written, so this change was not saved.' },
+  },
+  ru: {
+    undo: { tone: 'success', title: 'Удалено 12 правил', action: 'Отменить' },
+    added: { tone: 'success', title: 'Добавлено: 24' },
+    reconnect: { tone: 'warning', title: 'Применится при следующем подключении', action: 'Переподключить' },
+    geo: { tone: 'warning', title: 'Не удалось подготовить гео-базы. Проверьте настройки' },
+    keychain: { tone: 'error', title: 'Системное хранилище ключей не ответило, поэтому зашифрованная база данных осталась заблокированной.' },
+    notSaved: { tone: 'error', title: 'Не удалось записать локальную базу данных, поэтому изменение не сохранено.' },
+  },
+  de: {
+    undo: { tone: 'success', title: '12 Regeln entfernt', action: 'Rückgängig' },
+    added: { tone: 'success', title: '24 hinzugefügt' },
+    reconnect: { tone: 'warning', title: 'Gilt ab der nächsten Verbindung', action: 'Neu verbinden' },
+    geo: { tone: 'warning', title: 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen' },
+    keychain: { tone: 'error', title: 'Der Schlüsselbund des Systems hat nicht geantwortet, daher blieb die verschlüsselte Datenbank gesperrt.' },
+    notSaved: { tone: 'error', title: 'Die lokale Datenbank konnte nicht beschrieben werden, daher wurde diese Änderung nicht gespeichert.' },
+  },
+};
+// The order a board of one locale shows them in: the short ones first, the longest last.
+const TOAST_BOARD = ['undo', 'added', 'reconnect', 'geo', 'keychain'];
+
 Object.assign(window, {
+  TOAST_SAMPLES,
+  TOAST_BOARD,
   ANNOUNCEMENTS,
   ANNOUNCEMENT_SWITCHES,
   CENTRE,

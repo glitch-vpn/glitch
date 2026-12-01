@@ -419,6 +419,7 @@
         "cards/K37-hotspot-page.jsx",
         "cards/K37-hotspot.jsx",
         "cards/K16-routing-outcomes.jsx",
+        "cards/K16-routing-standard.jsx",
         "cards/K16-routing-groups.jsx",
         "cards/K16-routing-rules.jsx",
         "cards/K20-about.jsx",
@@ -432,6 +433,10 @@
         "data/diagnostics-samples.js",
         "screens/U-desktop-notifications.jsx",
         "screens/U-phone-notifications.jsx",
+        "system/tv-stage.jsx",
+        "cards/K32-tv-shell.jsx",
+        "cards/K35-tv-settings.jsx",
+        "screens/U-tv-notifications.jsx",
         "screens/H-desktop-hotspot.jsx"
       ]
     },
@@ -508,6 +513,7 @@
         "screens/T-tv-link.jsx",
         "screens/T-tv-settings.jsx",
         "screens/N-tv-settings.jsx",
+        "screens/U-tv-notifications.jsx",
         "data/inspector-samples.js",
         "cards/K24-inspector-recording.jsx",
         "screens/T-tv-inspector.jsx",

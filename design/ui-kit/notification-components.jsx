@@ -313,6 +313,14 @@ UIKIT.cards.F8 = () => (
         <Toast title="Applies on next connection" action="Reconnect" remote />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>успех accent-green · внимание accent-yellow · ошибка danger · с действием 5s, без — 3s · TV (третий): действие в фокусе, без × и таймера</span>
+      <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>предложение B-0608 · desktop и TV: текст целиком, перенос до 6 строк</span>
+      <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+        <Toast title="Применится при следующем подключении" action="Переподключить" wrap />
+        <Toast title="Системное хранилище ключей не ответило, поэтому зашифрованная база данных осталась заблокированной." tone="error" progress={40} wrap />
+        <Toast title="Применится при следующем подключении" action="Переподключить" remote wrap />
+        <Toast title="Не удалось записать локальную базу данных, поэтому изменение не сохранено." tone="error" progress={40} remote wrap />
+      </div>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>по содержимому от 328 до 512 на desktop и 420 на TV, дальше перенос · строка 40, каждая следующая +20 · действие и × справа по центру текста · TV без действия: без ×, с таймером · время 3s / 5s и +2s на строку · кадры US3–US7, TV109–TV113</span>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-карточка приложения · во всю колонку центра: телефон 358, дровер 504 (K30)</span>
@@ -338,6 +346,7 @@ UIKIT.cards.F8 = () => (
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Стопка на телефоне — до трёх: новый спереди своей высоты, два старших за ним — высотой переднего, без содержимого, выглядывают на 8 и 16 под его нижним краем, scale .95 и .9. Стопка висит от нижнего края переднего, какой бы он ни был высоты; ушёл передний — следующий принимает свою высоту за 200ms.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Desktop — одна строка 40: заголовок, справа действие, за ним ×; padding 0 8 0 12, gap 8; тост по содержимому, от 328.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>TV (пульт, K35) — строка desktop. Тост с действием сразу забирает фокус D-pad на действие (кольцо F1) и стоит, пока OK не нажмёт действие или Back не закроет его: × нет — его место у Back пульта, полоски таймера нет — тост не уходит сам. Padding 0 12: кольцо (на TV 2 зазора и 3 толщины) не упирается в край тоста. Стрелки фокус из тоста не уводят.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Предложение B-0608 (флоу U, шаг 5): на desktop и TV текст не обрезается «…» в одну строку, а переносится до 6 строк, как на телефоне. Тост по содержимому от 328 до 512 на desktop и 420 на TV (основная колонка), padding 8 сверху и снизу; действие и × справа, на центральной линии текста. Тост TV без действия — без × и с таймером, у низа безопасной зоны, как тост с действием. Время показа — 3s без действия и 5s с действием, плюс 2s на каждую строку после первой.</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Карточка в панели</span>

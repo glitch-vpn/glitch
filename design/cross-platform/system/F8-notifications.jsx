@@ -15,9 +15,18 @@
 // `remote` is the toast on a TV (K35): the desktop's line, its action holding the D-pad (the F1 ring), and no ×
 // and no timer — it stays until OK presses the action or Back dismisses it, and the remote's Back is its ×. Its
 // padding is 0 12, so the ring (flush and 2 wide on the TV) keeps air inside the toast's edge.
+// `wrap` is the desktop's and the TV's toast as B-0608 proposes it: it hugs its text from 328 up to TOAST_MAX_WIDTH
+// (512 on the desktop, 420 on the TV), and past that the text wraps, up to TOAST_LINES lines like the phone's, instead
+// of ending in «…» on one line. One
+// line stays 40; padding 8 above and below, so each further line adds 20. The action and the × stay at the right, on
+// the text block's centre line. A `remote` toast with no action keeps its timer and has no ×: nothing on a remote
+// reaches the ×, and it leaves by itself.
 const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
+// The desktop's cap keeps a line near 60 characters and K16's toast on one line in Russian; the TV's toast stands in
+// its main column, 423 wide.
+const TOAST_MAX_WIDTH = { desktop: 512, tv: 420 };
 // Six lines of label 14/20: 146 with no action, 186 with one — under a quarter of the phone's height.
 const TOAST_LINES = 6;
 
@@ -29,7 +38,7 @@ function ToastTimer({ progress }) {
   );
 }
 
-function Toast({ title, action, tone = 'warning', progress = 60, width, remote = false, style }) {
+function Toast({ title, action, tone = 'warning', progress = 60, width, remote = false, wrap = false, style }) {
   const box = { position: 'relative', boxSizing: 'border-box', background: 'var(--surface)', border: `1px solid ${TOAST_TONE[tone]}`, borderLeftWidth: 8, borderRadius: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' };
   if (width) {
     return (
@@ -40,6 +49,16 @@ function Toast({ title, action, tone = 'warning', progress = 60, width, remote =
         </div>
         {action && <BtnSecondary label={action} size="compact" style={{ alignSelf: 'flex-start', flexShrink: 0 }} />}
         <ToastTimer progress={progress} />
+      </div>
+    );
+  }
+  if (wrap) {
+    return (
+      <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: `min(100%, ${remote ? TOAST_MAX_WIDTH.tv : TOAST_MAX_WIDTH.desktop}px)`, minHeight: TOAST_HEIGHT, padding: remote ? '8px 12px' : '8px 8px 8px 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
+        <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
+        {action && <BtnSecondary label={action} size="compact" state={remote ? 'focus' : 'calm'} style={{ flexShrink: 0 }} />}
+        {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', flexShrink: 0 }} />}
+        {!(remote && action) && <ToastTimer progress={progress} />}
       </div>
     );
   }
@@ -161,5 +180,6 @@ Object.assign(window, {
   Toast,
   ToastStack,
   TOAST_LINES,
+  TOAST_MAX_WIDTH,
   InboxCard,
 });
