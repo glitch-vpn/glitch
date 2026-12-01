@@ -184,7 +184,7 @@ XP.specs.K32 = () => (
           tvCell('длинное имя · плитка, бег', <TvTile tile={TV_MANY_TILES[9]} look="focused" run="mid" mark />),
           tvCell('кнопка · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
           tvCell('полоса экрана · назад, покой', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),
-          tvCell('полоса экрана · назад, focus', <TvScreenBand back="Settings" backFocus title="Language" />, TV_BOX.width + 16),
+          tvCell('полоса экрана · назад, focus', <TvScreenBand back="Settings" backFocus title="Split tunneling" />, TV_BOX.width + 16),
           tvCell('длинный заголовок · TV36 ru: 289 из 342', <TvBandSpecimen back="Инфо" title="Инспектор маршрутов" actions={<BtnSecondary label="Отправить" icon="send" />} />, TV_BOX.width + 16),
           tvCell('длинный заголовок · TV36 de: 227 из 375', <TvBandSpecimen back="Info" title="Routing-Inspektor" actions={<BtnSecondary label="Senden" icon="send" />} />, TV_BOX.width + 16),
           tvCell('самый длинный · как TV33, отправка из Inspector, ru: 422 из 529', <TvBandSpecimen back="Инспектор маршрутов" title="Отправить на другое устройство" />, TV_BOX.width + 16),

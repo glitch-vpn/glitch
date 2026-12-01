@@ -1,8 +1,9 @@
-// Area: tv | TV40–TV43 · Android TV, flow N's TV row: Settings › Connection in Proxy with the Proxy row, the proxy's panel as a
+// Area: tv | TV40–TV43 · Android TV, flow N's TV row: Settings › Connection in Proxy, a plain list with the Proxy row, the proxy's panel as a
 // screen under Settings, and the open-source licences and a licence's text under About (K35, K15, K20). Every screen's
 // band names the page Back returns to (K32).
 
-// TV42 Connection (K15, B-0030): the connection mode, in Proxy, and the Proxy row; the D-pad on the Proxy row.
+// TV42 Connection (K15, B-0030), a plain list: the connection mode, in Proxy, the Proxy row and TLS fingerprint; the D-pad
+// on the Proxy row.
 XP.screens.TV42 = () => (
   <TvSettingsPage active="connection">
     <TvConnectionBody focus="proxy" />

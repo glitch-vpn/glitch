@@ -243,6 +243,7 @@ function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_
 Object.assign(window, {
   ROUTING_MODES,
   LIST_TITLE,
+  ADS_PRESET,
   ENTRY_KIND,
   ROW_TINT,
   ListRow,

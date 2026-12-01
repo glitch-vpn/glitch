@@ -1,9 +1,11 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 · Android TV, Settings, the diagnostics and
-// Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are pages with
-// the navigation; what opens from them is a screen whose band names the page Back returns to (K32). Flow N's TV
-// row, TV40–TV43, is in N-tv-settings.jsx.
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 · Android TV, Settings,
+// the diagnostics and Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are
+// pages with the navigation; a section is a plain list, and a choice opens in place in its column; what opens from them
+// as more than a choice is a screen whose band names the page Back returns to (K32). Flow N's TV row, TV40–TV43, is in
+// N-tv-settings.jsx.
 
-// TV23 Interface, the D-pad on Language.
+// TV23 Interface, a plain list: Language and App theme with their values and ›, Reduce motion's switch; the D-pad on
+// Language.
 XP.screens.TV23 = () => (
   <TvSettingsPage active="interface">
     <TvInterfaceBody focus="language" />
@@ -20,57 +22,42 @@ XP.screens.TV93 = () => (
   </ReduceMotionOn>
 );
 
-// TV24 the language choice, a screen of its own under Settings; the current language is marked and holds the D-pad.
-XP.screens.TV24 = () => (
-  <TvScreen back="Settings" title="Language" main>
-    <TvLanguageChoices focus="English" />
-  </TvScreen>
-);
+// TV24 OK on Language: the six languages open in place in the main column, under «Interface» and the title; the lead
+// keeps the sections; the current language is marked and holds the D-pad.
+XP.screens.TV24 = () => <TvSettingsChoice section="interface" title="Language" options={TV_LANGUAGE_CHOICES} selected="English" />;
 
-// TV39 the DNS server, from Routing: K19's choices, Custom last. Custom is typed in the typing overlay (K34): its
-// row shows the address saved there as its second line, in code-s, wrapping at its tokens; with none saved, the
-// label alone. The D-pad on Cloudflare, Automatic in force, an address of one's own kept from an earlier visit.
-const TV_DNS_CUSTOM = 'https://dns.nextdns.io/3f9a1c';
+// TV106 OK on App theme: the four themes in place, each with its swatch; Dark in force, the D-pad passed down to Light
+// Rose — passing changes nothing, OK applies.
+XP.screens.TV106 = () => <TvSettingsChoice section="interface" title="App theme" options={TV_THEME_CHOICES} selected="dark" focus="light-rose" />;
 
-const tvDnsChoices = (custom) => [
-  { id: 'auto', label: 'Automatic' },
-  { id: 'provider', label: 'Provider' },
-  ...DNS_PRESETS.map((p) => ({ id: p.id, label: p.label, hint: p.server })),
-  { id: 'custom', label: 'Custom', description: custom ? <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP }}>{breakAtTokens(custom)}</span> : undefined },
-];
-
-XP.screens.TV39 = () => (
-  <TvScreen back="Settings" title="DNS server" main>
-    <TvChoiceGroup options={tvDnsChoices(TV_DNS_CUSTOM)} selected="auto" focus="cloudflare" />
-  </TvScreen>
-);
+// TV39 OK on DNS server, from Routing: K19's choices in place, Custom last with the address kept from an earlier visit;
+// Automatic in force, the D-pad on Cloudflare.
+XP.screens.TV39 = () => <TvSettingsChoice section="routing" title="DNS server" options={tvDnsChoices(TV_DNS_CUSTOM)} selected="auto" focus="cloudflare" />;
 
 // TV46 OK on Custom with nothing typed yet: the typing overlay over TV39, the field empty with its placeholder and
 // K19's formats line; the list under the scrim keeps no ring.
 XP.screens.TV46 = () => (
-  <TvScreen back="Settings" title="DNS server" main overlay={<TvTypingOverlay label={TV_DNS_LABEL} value="" placeholder="1.1.1.1" message={DNS_FORMATS} />}>
-    <TvChoiceGroup options={tvDnsChoices(null)} selected="auto" />
-  </TvScreen>
+  <TvSettingsChoice section="routing" title="DNS server" options={tvDnsChoices(null)} selected="auto" focus={null} overlay={<TvTypingOverlay label={TV_DNS_LABEL} value="" placeholder="1.1.1.1" message={DNS_FORMATS} />} />
 );
 
 // TV47 Done met an address that does not read: the overlay stays, the danger ring and the field's message; Custom
 // is not chosen until an address reads.
 XP.screens.TV47 = () => (
-  <TvScreen back="Settings" title="DNS server" main overlay={<TvTypingOverlay label={TV_DNS_LABEL} state="error" value={DNS_SERVER_ERROR.value} message={DNS_SERVER_ERROR.message} />}>
-    <TvChoiceGroup options={tvDnsChoices(null)} selected="auto" />
-  </TvScreen>
+  <TvSettingsChoice section="routing" title="DNS server" options={tvDnsChoices(null)} selected="auto" focus={null} overlay={<TvTypingOverlay label={TV_DNS_LABEL} state="error" value={DNS_SERVER_ERROR.value} message={DNS_SERVER_ERROR.message} />} />
 );
 
-// TV66 the TLS fingerprint's choice, a screen of its own under Settings from Connection's row, as Language's (TV24):
-// «From the server» and K15's names under Engine Auto; the current one is marked and holds the D-pad, the list runs
-// under the column's foot.
-XP.screens.TV66 = () => (
-  <TvScreen back="Settings" title="TLS fingerprint" main>
-    <TvFingerprintChoices />
-  </TvScreen>
-);
+// TV66 OK on TLS fingerprint, from Connection: «From the server» and K15's names under Engine Auto, in place, as the
+// language's (TV24); the current one is marked and holds the D-pad, the list runs under the column's foot.
+XP.screens.TV66 = () => <TvSettingsChoice section="connection" title="TLS fingerprint" options={TV_FINGERPRINT_CHOICES} selected={FROM_SERVER} />;
 
-// TV25 Routing (Standard), the D-pad on the ads preset.
+// TV107 OK on Routing mode: its two modes in place, All through VPN in force, the D-pad passed down to Selected only.
+// A pick with the tunnel up returns to the row with K16's toast, as TV44.
+XP.screens.TV107 = () => <TvSettingsChoice section="routing" title="Routing mode" options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />;
+
+// TV108 OK on Connection mode: VPN and Proxy in place, Proxy in force and under the D-pad.
+XP.screens.TV108 = () => <TvSettingsChoice section="connection" title="Connection mode" options={TV_CONNECTION_MODE_CHOICES} selected="proxy" />;
+
+// TV25 Routing (Standard), a plain list, the D-pad on Ads and trackers.
 XP.screens.TV25 = () => (
   <TvSettingsPage active="routing">
     <TvRoutingBody focus="ads" />
@@ -155,14 +142,15 @@ XP.screens.TV44 = () => (
   </TvPage>
 );
 
-// TV26 Notifications: a toggler per provider; the D-pad on the second row.
+// TV26 Announcements: a toggler per provider, a plain list; the D-pad on the second row.
 XP.screens.TV26 = () => (
   <TvSettingsPage active="notifications">
     <TvNotificationsBody focus="SecureNet VPN" />
   </TvSettingsPage>
 );
 
-// TV27 About: the versions with no copy buttons, and Support; the D-pad on Collect diagnostics.
+// TV27 About: the versions to read, with no copy buttons, then Collect diagnostics and the licences as rows; the D-pad
+// on Collect diagnostics.
 XP.screens.TV27 = () => (
   <TvSettingsPage active="about">
     <TvAboutBody focus="diagnostics" />
@@ -288,3 +276,4 @@ XP.screens.TV36 = () => (
     <TvInspectorBody recording="stopped" count={SAMPLE_CONNECTIONS.length} rows={SAMPLE_CONNECTIONS} tabFocus={0} />
   </TvScreen>
 );
+

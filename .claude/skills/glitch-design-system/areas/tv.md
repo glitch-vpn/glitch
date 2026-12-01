@@ -26,7 +26,7 @@ named in the rules of K32–K35.
 | a subscription's details | TV63–TV65 | K33 |
 | the focus at the main column's edges | TV104 (the first tile), TV105 (the last, Add) | K32 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
+| Settings, diagnostics and Info | TV23–TV28, TV106–TV108 (App theme, Routing mode and Connection mode in place), TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -89,8 +89,8 @@ named in the rules of K32–K35.
   a rail that expands into labels, Leanback's side menu (an extra panel and a scrim for three items); three
   buttons without labels (a glyph without a word does not read from three metres).
 - **K32 leaving a screen:** the back button in the screen's band. The pages (Home, Info, Settings) are the
-  navigation's tabs; everything that opens from them (the ways to add, the link, Logs, Inspector, the
-  language and DNS choice, the diagnostics steps) is a screen, and its band keeps the page's places: where
+  navigation's tabs; everything that opens from them (the ways to add, the link, Logs, Inspector, split
+  tunnelling and the proxy, the diagnostics steps) is a screen — but a setting's choice, which opens in place in its section (K35) — and its band keeps the page's places: where
   the page has the logo — the back button, an F1 secondary with `arrow_back` and the name of the page Back
   leads to («Info», «Settings», «Home»), at the lead's left edge; at the start of main — the screen's
   title in display; at the right — the screen's actions (Send, Stop). Going down a level the band changes
@@ -301,7 +301,7 @@ named in the rules of K32–K35.
 - **K33 details, address and fingerprint:** the subscription's address is under the mask, with no show and no copy:
   a TV is a screen across a room and the address is the key to the subscription; there is nowhere to copy to.
   CONNECTION (the provider's TLS fingerprint) does not carry over: on the TV TLS fingerprint is the general setting
-  alone, a row in Settings › Connection (K35, TV42, the choice screen TV66), with no choice per provider (the
+  alone, a row in Settings › Connection (K35, TV42, its choice in place TV66), with no choice per provider (the
   person, 2026-11-23); the one chosen for a provider on the phone does not move to the TV.
   Rejected: one column in main in the phone's order (Subscription, Updates, …) — the screen would open with the focus
   mid-page and an empty lead would stand under the back button; everything on one screen with no scroll — five
@@ -473,28 +473,43 @@ named in the rules of K32–K35.
   TLS fingerprint), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
-  copying, and Support, then the licences' row). Connection holds the connection mode and TLS fingerprint (below): VPN
-  and Proxy (K15), and in Proxy the Proxy row, which opens the proxy's panel as a screen under Settings (TV42, TV43);
+  copying, then Collect diagnostics and the licences' row). Connection holds the connection mode and TLS fingerprint (below): VPN
+  and Proxy (K15), a row with its value whose choice opens in place (TV108), and in Proxy the Proxy row, which opens the proxy's panel as a
+  screen under Settings (TV42, TV43);
   the Kill switch cannot
   be opened on a TV (a stick has no `ACTION_VPN_SETTINGS`), the rest of it is Advanced. Rejected on the TV: Mode Advanced and all of it (rules,
   Geo files, Ping address, Download updates: all of it is typed), the scale (the TV is fixed, K32), Mimic
   (the phone app's).
-- **K35 two columns, as on Home:** the sections in the lead column under the logo and the navigation; the
-  section in main from the top, as F19 blocks of 40 rows (×1.25). ↑↓ along the sections change main at once,
-  → goes into it; on a toggler OK toggles; a row with › opens a choice screen (K32: «Settings» in the logo's
-  place, the title at the start of main, the list in main) with focus on the current — Language (TV24), TLS fingerprint (TV66), DNS
-  server (TV39: the ready ones and Custom; an own address is typed in K34's overlay, TV46, TV47); a choice applies and returns to
-  the row. Back: choice → row → section → navigation. The row's ring is outside the F19 block, over its
-  edge: the block does not cut it; the row under focus has the hover fill.
+- **K35 a plain list, a choice in place (the person's choice, 2026-12-01, B-0593):** Settings stay a full-screen page: the
+  sections in the lead under the logo and the navigation, as on Home; the section in main from the top of the safe area as
+  a **plain list** of F19 rows (desktop density, 40 or 48 ×1.25), 4 apart (`TV_LIST_GAP`, `TvList`, `TvListRow`), with no
+  F19 block and no overline, as Google TV lists its settings; only the row under the D-pad has a fill (hover `surface2`
+  and K32's flush ring). ↑↓ along the sections change main at once, → goes into it. A row does one thing: a switch
+  toggles in place; a row with its value and › opens what it sets, → as OK — so nothing in a row is walked with ←→: the
+  segments of Routing mode and Connection mode and App theme's swatches became rows with values. **A choice opens in
+  place** (`TvSettingsChoice`): main shows the section's name in body-s `muted-fg` (where Back and ← return) over the
+  setting's title in display, then K16's choice rows (`TvChoices`), the radio marking the one in force, the level opening on
+  it; the lead keeps the sections with this one shown (`surface3`), no focus there. OK applies and returns to the row (with
+  the tunnel up, the toast below); Back and ← return to the row unchanged; ↑ from the first choice goes nowhere. App
+  theme's choices lead with the theme's swatch (K14's colour, 24, radius 4). A level taller than the column runs under its
+  foot into a fade and scrolls (TV66). Choices in place: Language (TV24), App theme (TV106), TLS fingerprint (TV66), DNS
+  server (TV39; Custom typed in K34's overlay, TV46, TV47), Routing mode (TV107), Connection mode (TV108). What is more
+  than a choice opens as a screen under Settings (K32's band): split tunnelling (TV60), the proxy (TV43), the licences
+  (TV40, TV41), the diagnostics. Back: choice → row → section → navigation. Rejected: Settings as a panel at the right
+  over the current screen, a level at a time, on an F12 drawer variant (option 1) — the person: «the drawer looks very
+  outdated», option 2 is closer to Google TV; choice screens with a band and a back button (as it was) — a level more and a
+  second layout for the same list; ← from a choice straight to the lead — the open choice would vanish from under the
+  D-pad with its row; F18 items with `check` for the language and TLS fingerprint — two looks for one kind of choice; F19
+  blocks and the «Block» overline in main — a block on black reads as a frame round the rows, which Google TV does not
+  draw.
 - **K35 TLS fingerprint (the person, 2026-11-23):** a general setting with no choice per provider: a subscription's
-  details on the TV do not have it (TV63). It is a block of its own under the mode block, since it holds in either
-  mode: the phone's K15 row (`shield_lock`, «TLS fingerprint», the value as the second line, ›), as Language is. OK
-  opens a choice screen under Settings (TV66), as for the language (TV24): «From the server» and K15's names under
-  Engine Auto (`tlsFingerprintsFor('auto')`: the TV has no Engine row), F18 items, the current one marked with
-  `check` and in focus on entry; a list longer than the column runs under its foot into a fade, and the D-pad
-  scrolls it. A pick applies and returns to the row; Back returns to the row with no change. Rejected: K14's select
-  in the row, as on the desktop — an opened panel of eleven items on a remote is the same sheet with no place of its
-  own; segments — eleven names do not stand in a row.
+  details on the TV do not have it (TV63). The phone's K15 row (`shield_lock`, «TLS fingerprint», the value as the second
+  line, ›) after the mode, since it holds in either mode. OK opens its choice in place (TV66), as the language's (TV24):
+  «From the server» and K15's names under Engine Auto (`tlsFingerprintsFor('auto')`: the TV has no Engine row), K16's
+  choice rows, the one in force marked by its radio and in focus on entry; the list runs under the column's foot into a
+  fade, and the D-pad scrolls it. A pick applies and returns to the row; Back returns to the row with no change.
+  Rejected: K14's select in the row, as on the desktop — an opened panel of eleven items on a remote is the same sheet
+  with no place of its own; segments — eleven names do not stand in a row.
 - **K35 diagnostics, Logs, Inspector:** About › Support › Collect diagnostics runs the K26–K28 wizard as
   three TV screens under «Settings», with the step indicator: step 1 (TV37) — the providers as K10 choice
   rows and Check addresses in main, Run under them, where the D-pad ends; OK on a provider sets the radio
@@ -511,7 +526,7 @@ named in the rules of K32–K35.
   stays on it through a start, a stop and a recording that runs out, and it opens there before the first recording,
   when the tabs and Send are off. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
-- **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode, Ads and trackers, DNS server, Split tunneling (on leaving its screen, TV62) — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
+- **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode and DNS server (as their choice in place returns to the row), Ads and trackers, Split tunneling (on leaving its screen, TV62) — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
 - **K35 split tunnelling (B-0469, 2026-11-23; TV60–TV62, TV67, TV68):** OK on the Split tunneling row in Routing
   (TV25) opens a screen under Settings (TV60), not the phone's sheet: a TV has no touch, the D-pad goes a row a press,
   and typing is only through K34's overlay.
@@ -530,7 +545,7 @@ named in the rules of K32–K35.
   time, the type in force). The screen opens on the list the routing mode makes the useful one — in All through VPN
   Bypass VPN, in Selected only Through VPN — and does not remember a pick. Rejected: K14's or K16's segments — the
   arrows along segments change the choice, and → towards the list would pass through the second segment and switch it
-  on the way; a row with a value and ›, opening a choice screen as TLS fingerprint does — an extra screen for two
+  on the way; a row with a value and ›, opening a choice as TLS fingerprint does — an extra step for two
   values that are better seen beside the list they set; always Bypass VPN on opening, as on the phone — in Selected
   only the useful list is Through VPN, and it would have to be chosen every time.
 - **K35 split tunnelling, the list:** main has K18's rows (icon 32, name, package, checkbox) in one F19 block under the
@@ -572,10 +587,12 @@ named in the rules of K32–K35.
   With no network on the TV a card of the dead code with its own glyph and words stands in the QR's place, «New code»
   in focus (TV69, TV70); while a phone or a computer that proved the code is served, a card «Receiving from <name>» or
   «Sending to <name>» with a loader stands there instead of the countdown (TV71, TV72).
-  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68 (K35): sections
-  in the lead, a section in main (Interface, Connection with the mode and TLS fingerprint, Routing in Standard,
-  Announcements, About with Support). A row with › opens a choice screen (the language; TLS fingerprint, a general
-  setting with no choice per provider, TV66; DNS server, and Custom with an own address). A text field is typed in K34's overlay:
+  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 (K35): a
+  full-screen page, the sections in the lead, a section in main as a plain list (Interface, Connection with the mode and TLS
+  fingerprint, Routing in Standard, Announcements, About with Collect diagnostics). A row with its value and › opens its
+  choice in place, in main under the section's name and the title, the lead keeping the sections (the language, the theme,
+  the connection mode, Routing mode; TLS fingerprint, a general setting with no choice per provider, TV66; DNS server, and
+  Custom with an own address). A text field is typed in K34's overlay:
   the screen goes dim, the panel with the field and its label stands on the system keyboard and grows upward; Done
   writes; the first Back hides the keyboard — under the field Cancel and Save, the focus on Save; the second Back or
   Cancel close without a write; the focus is on the field's row (TV45 a check address, TV48 the keyboard hidden,

@@ -1,12 +1,14 @@
-// Area: tv | K35 · Android TV, Settings and Info for a remote: the sections, the bodies of each section, the choice screens,
-// split tunnelling, the toast, About and the licences, and the card's specimens. Its rules: K35-tv-settings.rules.md.
+// Area: tv | K35 · Android TV, Settings and Info for a remote: the sections, each section's plain list, a choice opened in
+// place, split tunnelling, the toast, About and the licences, and the card's specimens. Its rules: K35-tv-settings.rules.md.
 
 // ── K35: Settings and Info for a remote ──
 
-// Settings stand on the TV's grid: the sections in the lead column, the one under the D-pad in the main column as
-// the F19 blocks every other shell draws. ↑↓ walk the sections and the main column follows at once; → goes into it,
-// ← and Back come back. A row that opens a choice opens it as a screen (TvScreen, «Settings» as its way up) with the
-// list in the main column; a pick applies and returns to the row.
+// Settings stand on the TV's grid, full screen: the sections in the lead column, the one under the D-pad in the main
+// column as a plain list of rows, with no blocks and no overlines, as Google TV lists its settings. ↑↓ walk the
+// sections and the main column follows at once; → goes into it, ← and Back come back. A row does one thing on OK: a
+// switch toggles in place; a row with its value and › opens what it sets — a choice opens in place, in the main column,
+// under the section's name and the setting's title, while the lead keeps the sections; a pick applies and returns to
+// the row. What is more than a choice (split tunnelling, the proxy, the licences, the diagnostics) opens as a screen.
 const TV_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
   { id: 'connection', icon: 'globe', label: 'Connection' },
@@ -93,45 +95,110 @@ function TvSegmentFocus({ index, width, height = 32, children }) {
   );
 }
 
-// `reduceMotion`: the Reduce motion row's toggle (K40) after App theme, off unless the frame shows it on.
-function TvInterfaceBody({ focus = null, reduceMotion = false }) {
+// A section's list: the rows straight on the page, TV_LIST_GAP apart, each its own fill only under the D-pad — the
+// hover fill and K32's flush ring, rounded as a list row. The main column is the list, as Google TV's, so no F19 block
+// holds the rows and no overline divides them.
+const TV_LIST_GAP = 4;
+
+function TvList({ children }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: TV_LIST_GAP, minWidth: 0 }}>{children}</div>;
+}
+
+function TvListRow({ on = false, children }) {
   return (
-    <TvGroup>
-      <TvFocusRow on={focus === 'language'}>
-        <LanguageRow density="desktop" value="English" />
-      </TvFocusRow>
-      <TvFocusRow on={focus === 'theme'}>
-        <SettingsGroupRow density="desktop" icon="dark_mode" label="App theme" control={<ThemePicker selected="dark" />} />
-      </TvFocusRow>
-      <TvFocusRow on={focus === 'reduceMotion'}>
-        <ReduceMotionRow density="desktop" on={reduceMotion} />
-      </TvFocusRow>
-    </TvGroup>
+    <div style={{ borderRadius: 'var(--round-card)', overflow: 'hidden', flexShrink: 0, ...(on ? { ...TV_FOCUS, position: 'relative', zIndex: 2 } : null) }}>
+      {React.cloneElement(children, { state: on ? 'hover' : 'calm' })}
+    </div>
   );
 }
 
-function TvRoutingBody({ focus = null, ads = true, apps = '3 apps' }) {
+const tvRow = (props) => <SettingsGroupRow density="desktop" {...props} />;
+
+// A choice opened in place: the main column shows, over the choices, the section's name in body-s muted-fg — where
+// Back and ← return, to the row — and the setting's title in display; the lead keeps the sections with this one
+// shown. The choices are K16's choice rows, the radio alone marking the one in force; the level opens with the D-pad
+// on it. A level taller than the column runs under its foot into a fade and scrolls with the D-pad.
+function TvSettingsChoice({ section, title, options, selected, focus = selected, overlay }) {
+  const sectionLabel = TV_SECTIONS.find((s) => s.id === section).label;
   return (
-    <>
-      <TvGroup>
-        <TvFocusRow on={focus === 'mode'}>
-          <SettingsGroupRow density="desktop" icon="route" label="Routing mode" control={<Segmented options={ROUTING_MODES} selected="proxy" itemWidth={112} />} />
-        </TvFocusRow>
-      </TvGroup>
-      <Section title="Block">
-        <div style={focus === 'ads' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}>
-          <SettingsGroup><PresetRow on={ads} /></SettingsGroup>
+    <TvPage active="settings" lead={<TvSectionList active={section} />} overlay={overlay}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+        <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{sectionLabel}</span>
+        <span style={{ ...T.display, color: 'var(--fg)' }}>{title}</span>
+      </div>
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+        <TvChoices options={options} selected={selected} focus={focus} />
+        <MoreBelowIfTall />
+      </div>
+    </TvPage>
+  );
+}
+
+function TvChoices({ options, selected, focus = selected }) {
+  return (
+    <TvList>
+      {options.map((o) => (
+        <div key={o.id} style={{ borderRadius: 'var(--round-card)', flexShrink: 0, ...(o.id === focus ? { ...TV_FOCUS, background: 'var(--surface2)', position: 'relative', zIndex: 2 } : null) }}>
+          <ChoiceRow label={o.label} description={o.description} lead={o.lead} hint={o.hint} selected={o.id === selected} />
         </div>
-      </Section>
-      <TvGroup>
-        <TvFocusRow on={focus === 'split'}>
-          <SettingsGroupRow density="desktop" icon="category_search" label="Split tunneling" value={apps} trail="link" />
-        </TvFocusRow>
-        <TvFocusRow on={focus === 'dns'}>
-          <SettingsGroupRow density="desktop" icon="dns" label="DNS server" value="Automatic" trail="link" />
-        </TvFocusRow>
-      </TvGroup>
-    </>
+      ))}
+    </TvList>
+  );
+}
+
+// The fade under a level taller than the column, measured: a short level shows none.
+function MoreBelowIfTall() {
+  const mark = React.useRef(null);
+  const [tall, setTall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const box = mark.current && mark.current.parentElement;
+    if (box) setTall(box.scrollHeight > box.clientHeight + 1);
+  });
+  return <span ref={mark} style={{ display: 'contents' }}>{tall && <MoreBelow />}</span>;
+}
+
+// The choices each setting opens. App theme's lead is the theme's swatch (K14's colour, 24, radius 4, no ring, as K14's),
+// so the four themes still read as colours; the language, the modes and TLS fingerprint are words alone.
+const TV_LANGUAGE_CHOICES = LANGUAGES.map((label) => ({ id: label, label }));
+const TV_THEME_CHOICES = THEMES.map((t) => ({ id: t.id, label: t.name, lead: <span style={{ width: 24, height: 24, borderRadius: 4, background: t.swatch }} /> }));
+const TV_CONNECTION_MODE_CHOICES = connectionModes('android').map((m) => ({ id: m.id, label: m.label }));
+const TV_ROUTING_MODE_CHOICES = ROUTING_MODES.map((m) => ({ id: m.id, label: m.label }));
+const TV_FINGERPRINT_CHOICES = [FROM_SERVER, ...tlsFingerprintsFor('auto')].map((label) => ({ id: label, label }));
+
+// The DNS server: K19's choices, Custom last. Custom is typed in the typing overlay (K34): its row shows the address
+// saved there as its second line, in code-s, wrapping at its tokens; with none saved, the label alone.
+const TV_DNS_CUSTOM = 'https://dns.nextdns.io/3f9a1c';
+
+const tvDnsChoices = (custom) => [
+  { id: 'auto', label: 'Automatic' },
+  { id: 'provider', label: 'Provider' },
+  ...DNS_PRESETS.map((p) => ({ id: p.id, label: p.label, hint: p.server })),
+  { id: 'custom', label: 'Custom', description: custom ? <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP }}>{breakAtTokens(custom)}</span> : undefined },
+];
+
+// `reduceMotion`: the Reduce motion row's toggle (K40) after App theme, off unless the frame shows it on.
+function TvInterfaceBody({ focus = null, reduceMotion = false, theme = 'Dark' }) {
+  return (
+    <TvList>
+      <TvListRow on={focus === 'language'}>
+        <LanguageRow density="desktop" value="English" />
+      </TvListRow>
+      <TvListRow on={focus === 'theme'}>{tvRow({ icon: 'dark_mode', label: 'App theme', value: theme, trail: 'link' })}</TvListRow>
+      <TvListRow on={focus === 'reduceMotion'}>
+        <ReduceMotionRow density="desktop" on={reduceMotion} />
+      </TvListRow>
+    </TvList>
+  );
+}
+
+function TvRoutingBody({ focus = null, mode = 'proxy', ads = true, apps = '3 apps', dns = 'Automatic' }) {
+  return (
+    <TvList>
+      <TvListRow on={focus === 'mode'}>{tvRow({ icon: 'route', label: 'Routing mode', value: ROUTING_MODES.find((m) => m.id === mode).label, trail: 'link' })}</TvListRow>
+      <TvListRow on={focus === 'ads'}>{tvRow({ icon: 'block', label: ADS_PRESET, control: <Toggle on={ads} /> })}</TvListRow>
+      <TvListRow on={focus === 'split'}>{tvRow({ icon: 'category_search', label: 'Split tunneling', value: apps, trail: 'link' })}</TvListRow>
+      <TvListRow on={focus === 'dns'}>{tvRow({ icon: 'dns', label: 'DNS server', value: dns, trail: 'link' })}</TvListRow>
+    </TvList>
   );
 }
 
@@ -201,31 +268,25 @@ function TvToastLayer({ children }) {
   return <div style={TV_TOAST_BOX}>{children}</div>;
 }
 
-// Connection on a TV holds the connection mode (K15): VPN and Proxy, Android's two, and in Proxy the Proxy row with
-// what is in force and ›; OK on it opens the proxy's panel as a screen of its own, «Settings» its way up (K32). Under
-// that block, TLS fingerprint in a block of its own, since it holds in either mode: its value as the second
-// line and ›, a row that opens the names as a screen, as Language does (TvFingerprintChoices).
+// Connection on a TV holds the connection mode (K15): VPN and Proxy, Android's two, a row with the mode in force and ›
+// whose choice opens in place; in Proxy the Proxy row under it, with what is in force and ›, which opens the proxy's
+// panel as a screen of its own, «Settings» its way up (K32). Then TLS fingerprint, which holds in either mode: its value
+// as the second line and ›, a choice opened in place, as Language's.
 const TV_NEW_PASSWORD = 'New password';
 
 function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = null }) {
   return (
-    <>
-      <TvGroup>
-        <TvFocusRow on={focus === 'mode'}>
-          <SettingsGroupRow density="desktop" icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={connectionModes('android')} selected={mode} plate />} />
-        </TvFocusRow>
-        {mode !== 'vpn' && (
-          <TvFocusRow on={focus === 'proxy'}>
-            <ProxyRow density="desktop" />
-          </TvFocusRow>
-        )}
-      </TvGroup>
-      <TvGroup>
-        <TvFocusRow on={focus === 'fingerprint'}>
-          <FingerprintRow density="desktop" value={fingerprint} />
-        </TvFocusRow>
-      </TvGroup>
-    </>
+    <TvList>
+      <TvListRow on={focus === 'mode'}>{tvRow({ icon: CONNECTION_MODE.icon, label: CONNECTION_MODE.label, value: connectionModeWord(mode), trail: 'link' })}</TvListRow>
+      {mode !== 'vpn' && (
+        <TvListRow on={focus === 'proxy'}>
+          <ProxyRow density="desktop" />
+        </TvListRow>
+      )}
+      <TvListRow on={focus === 'fingerprint'}>
+        <FingerprintRow density="desktop" value={fingerprint} />
+      </TvListRow>
+    </TvList>
   );
 }
 
@@ -266,59 +327,28 @@ function TvProxyBody({ listen = 'localhost', focus = null }) {
 
 function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }) {
   return (
-    <TvGroup>
+    <TvList>
       {providers.map((p) => (
-        <TvFocusRow key={p.name} on={focus === p.name}>
-          <SettingsGroupRow density="desktop" label={p.name} control={<Toggle on={p.on} />} />
-        </TvFocusRow>
+        <TvListRow key={p.name} on={focus === p.name}>
+          {tvRow({ label: p.name, control: <Toggle on={p.on} /> })}
+        </TvListRow>
       ))}
-    </TvGroup>
+    </TvList>
   );
 }
 
-// A setting's choice on a screen of its own (Language, TLS fingerprint): the values as F18 items, the current one
-// marked, the one under the D-pad ringed; the screen opens with the D-pad on the current one, and a pick applies and
-// returns to the row. A list taller than the column runs under its foot into a fade and scrolls with the D-pad.
-function TvMenuChoices({ items, current, focus = current }) {
-  return (
-    <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
-      <div style={{ background: 'var(--surface)', borderRadius: 'var(--round-card)', padding: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {items.map((label) => (
-          <div key={label} style={focus === label ? { ...TV_FOCUS, borderRadius: 8 } : undefined}>
-            <MenuItem label={label} checked={label === current} state={focus === label ? 'hover' : 'calm'} />
-          </div>
-        ))}
-      </div>
-      <MoreBelow />
-    </div>
-  );
-}
-
-function TvLanguageChoices({ focus = 'English' }) {
-  return <TvMenuChoices items={LANGUAGES} current="English" focus={focus} />;
-}
-
-// TLS fingerprint on the TV is the general setting alone (the person, 2026-11-23): no provider sets its own here.
-// The TV has no Engine row, so the names are K15's under Engine Auto, after «From the server».
-function TvFingerprintChoices({ current = FROM_SERVER, focus = current }) {
-  return <TvMenuChoices items={[FROM_SERVER, ...tlsFingerprintsFor('auto')]} current={current} focus={focus} />;
-}
-
-// About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then
-// the licences' row (K20), which opens their screen under Settings (TvLicencesList).
+// About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then Collect diagnostics,
+// which opens the wizard's screens, and the licences' row (K20), which opens their screen under Settings
+// (TvLicencesList).
 function TvAboutBody({ focus = null }) {
   return (
-    <>
-      <VersionsList copyable={false} />
-      <SettingsGroup>
-        <SettingsGroupRow density="desktop" icon="support_agent" label="Support" control={<BtnSecondary label="Collect diagnostics" state={focus === 'diagnostics' ? 'focus' : 'calm'} />} />
-      </SettingsGroup>
-      <TvGroup>
-        <TvFocusRow on={focus === 'licences'}>
-          <SettingsGroupRow density="desktop" icon="description" label="Open-source licences" trail="link" />
-        </TvFocusRow>
-      </TvGroup>
-    </>
+    <TvList>
+      {VERSIONS.map((v) => (
+        <VersionRow key={v.name} {...v} copyable={false} />
+      ))}
+      <TvListRow on={focus === 'diagnostics'}>{tvRow({ icon: 'support_agent', label: 'Collect diagnostics', trail: 'link' })}</TvListRow>
+      <TvListRow on={focus === 'licences'}>{tvRow({ icon: 'description', label: 'Open-source licences', trail: 'link' })}</TvListRow>
+    </TvList>
   );
 }
 
@@ -369,23 +399,36 @@ XP.specs.K35 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['разделы и строки · TV']}
+        columns={['разделы и списки · TV']}
         labelWidth={150}
         align="start"
         rows={[
           tvSettingsCell('sections', <TvSectionList active="routing" focus="interface" />, 216),
           tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
           tvSettingsCell('connection · Proxy, focus proxy', <TvConnectionBody focus="proxy" />),
-          tvSettingsCell('connection · focus TLS fingerprint', <TvConnectionBody mode="vpn" focus="fingerprint" />),
-          tvSettingsCell('split tunneling · lead, focus Through VPN', <TvSplitTunnelingLead ruleType="direct" focus="proxy" />, 260),
-          tvSettingsCell('proxy screen · focus Wi-Fi', <TvProxyBody focus="wifi" />, 720),
+          tvSettingsCell('connection · VPN, focus TLS fingerprint', <TvConnectionBody mode="vpn" focus="fingerprint" />),
+          tvSettingsCell('routing · focus DNS server', <TvRoutingBody focus="dns" />),
+          tvSettingsCell('announcements · focus SecureNet VPN', <TvNotificationsBody focus="SecureNet VPN" />),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),
           tvSettingsCell('тост K16 · focus Reconnect', <ReconnectToast remote />),
         ]}
       />
+      <SpecGrid
+        columns={['выбор на месте · TV']}
+        labelWidth={150}
+        align="start"
+        rows={[
+          tvSettingsCell('App theme · образец в начале строки', <TvChoices options={TV_THEME_CHOICES} selected="dark" focus="light-rose" />),
+          tvSettingsCell('Connection mode', <TvChoices options={TV_CONNECTION_MODE_CHOICES} selected="proxy" />),
+          tvSettingsCell('Routing mode', <TvChoices options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />),
+          tvSettingsCell('Language', <TvChoices options={TV_LANGUAGE_CHOICES} selected="English" />),
+          tvSettingsCell('split tunneling · lead, focus Through VPN', <TvSplitTunnelingLead ruleType="direct" focus="proxy" />, 260),
+          tvSettingsCell('proxy screen · focus Wi-Fi', <TvProxyBody focus="wifi" />, 720),
+        ]}
+      />
     </div>
-    <SpecRules columns={3} rules={rulesFrom('cards/K35-tv-settings.rules.md')} />
+    <SpecRules columns={4} rules={rulesFrom('cards/K35-tv-settings.rules.md')} />
   </Spec>
 );
 
@@ -396,6 +439,17 @@ Object.assign(window, {
   TvFocusRow,
   TvChoiceGroup,
   TvSegmentFocus,
+  TvList,
+  TvListRow,
+  TvSettingsChoice,
+  TvChoices,
+  TV_LANGUAGE_CHOICES,
+  TV_THEME_CHOICES,
+  TV_CONNECTION_MODE_CHOICES,
+  TV_ROUTING_MODE_CHOICES,
+  TV_FINGERPRINT_CHOICES,
+  TV_DNS_CUSTOM,
+  tvDnsChoices,
   TvInterfaceBody,
   TvRoutingBody,
   tvRuleTypeFor,
@@ -406,9 +460,6 @@ Object.assign(window, {
   TvConnectionBody,
   TvProxyBody,
   TvNotificationsBody,
-  TvMenuChoices,
-  TvLanguageChoices,
-  TvFingerprintChoices,
   TvAboutBody,
   TvLicencesList,
   TvLicenceText,
