@@ -34,13 +34,21 @@ import 'tv_harness.dart';
 /// background, 24 each (K36), which `pumpScreen` zeroes out.
 const tabletSystemBars = EdgeInsets.symmetric(vertical: 24);
 
-/// [child] between the system's bars.
-Widget betweenTabletBars(Widget child) => Builder(
+/// The height of the system keyboard the tablet's frames draw (TB15).
+const tabletKeyboardHeight = 320.0;
+
+/// [child] between the system's bars, with the keyboard up where [keyboard] is.
+Widget betweenTabletBars(Widget child, {bool keyboard = false}) => Builder(
   builder:
       (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(padding: tabletSystemBars, viewPadding: tabletSystemBars),
+        data: MediaQuery.of(context).copyWith(
+          padding: tabletSystemBars,
+          viewPadding: tabletSystemBars,
+          viewInsets:
+              keyboard
+                  ? const EdgeInsets.only(bottom: tabletKeyboardHeight)
+                  : EdgeInsets.zero,
+        ),
         child: child,
       ),
 );
@@ -48,9 +56,6 @@ Widget betweenTabletBars(Widget child) => Builder(
 /// The window of an 800 by 1280 tablet in portrait, where the phone's shell
 /// holds its content in a column (TB16).
 const tabletPortrait = Size(800, 1280);
-
-/// The tablet's shell at the landscape size its frames are drawn at.
-const goldenTablet = <String, ShellMode>{'tablet': ShellMode.tablet};
 
 /// The tablet's shell on Home, held still at one seed's frame.
 Widget tabletShell({
@@ -100,7 +105,7 @@ Future<FakeVpnService> pumpTabletHome(
   db: db,
   extraOverrides: extraOverrides,
   root: betweenTabletBars(tabletShell(unread: unread)),
-  mode: goldenTablet.values.single,
+  mode: ShellMode.tablet,
   size: size,
 );
 
@@ -125,15 +130,21 @@ Future<void> pumpTabletPage(
   ShellDestination destination,
   Widget page, {
   List<Override> extraOverrides = const [],
+  AppLocale locale = AppLocale.en,
   Size? size,
+  bool keyboard = false,
 }) async {
   final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
   reduceMotion(tester);
   await pumpScreen(
     tester,
-    betweenTabletBars(tabletShell(selected: destination, page: page)),
-    mode: goldenTablet.values.single,
+    betweenTabletBars(
+      tabletShell(selected: destination, page: page),
+      keyboard: keyboard,
+    ),
+    mode: ShellMode.tablet,
     size: size,
+    locale: locale,
     variant: variant,
     overrides: [
       ...inspectorOverrides(vpn, clock: () => DateTime.utc(2026, 11, 26, 12)),

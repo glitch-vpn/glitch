@@ -566,13 +566,14 @@ areas:
       - lib/features/settings/presentation/tablet_settings.dart
       - lib/features/connection_info/presentation/tablet_info.dart
       - test/app/window_shell_test.dart
+      - test/core/ui/tablet_panel_test.dart
       - test/features/home/tablet/**
       - test/features/settings/tablet_settings_test.dart
       - test/support/tablet_harness.dart
       - test/golden/tablet_*
       - test/golden/goldens/tablet_*
     tests:
-      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/features/home/tablet test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
+      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/core/ui/tablet_panel_test.dart test/features/home/tablet test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
       - flutter test test/golden/tablet_home_golden_test.dart test/golden/tablet_pages_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02]

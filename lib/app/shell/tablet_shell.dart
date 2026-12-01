@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../core/layout/container_regions.dart';
 import '../../core/layout/tablet_layout.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_button.dart';
@@ -49,76 +50,101 @@ class TabletShell extends StatelessWidget {
     final bars = MediaQuery.viewPaddingOf(context);
     final tablet = TabletLayout.of(context);
 
-    return Scaffold(
-      backgroundColor: tokens.colors.bg,
-      body: FocusTraversalGroup(
-        policy: OrderedTraversalPolicy(),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            tablet.side,
-            bars.top + tablet.edge,
-            tablet.side,
-            bars.bottom + tablet.edge,
-          ),
-          child: Column(
-            spacing: tablet.edge,
-            children: [
-              GlitchFocusGroup(
-                order: GlitchShellFocusOrder.topBar,
-                child: SizedBox(
-                  height: tablet.band,
-                  child: Row(
-                    spacing: tablet.gutter,
-                    children: [
-                      SizedBox(
-                        width: tablet.lead,
-                        child: const Center(child: GlitchWordmark()),
-                      ),
-                      Expanded(
-                        child: Row(
-                          spacing: tokens.metrics.spacingMd,
-                          children: [
-                            GlitchBottomBar(
-                              destinations: destinations,
-                              selected: selected,
-                              onSelected: onSelected,
-                              inline: true,
-                            ),
-                            const Spacer(),
-                            GlitchButton.icon(
-                              icon: tokens.icons.add,
-                              semanticLabel: context.t.accessibility.add,
-                              onPressed: onAdd,
-                            ),
-                            GlitchButton.icon(
-                              icon: tokens.icons.scanQr,
-                              semanticLabel: context.t.accessibility.scanQr,
-                              onPressed: onScanQr,
-                            ),
-                            HeaderBell(
-                              unread: unreadNotifications,
-                              onPressed: onNotifications,
-                              ground: tokens.colors.bg,
-                            ),
-                          ],
+    return _DrawerRegion(
+      child: Scaffold(
+        // The keyboard belongs to a drawer's field, which the region above lifts
+        // clear of it; the page keeps its size under the scrim (TB15).
+        resizeToAvoidBottomInset: false,
+        backgroundColor: tokens.colors.bg,
+        body: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              tablet.side,
+              bars.top + tablet.edge,
+              tablet.side,
+              bars.bottom + tablet.edge,
+            ),
+            child: Column(
+              spacing: tablet.edge,
+              children: [
+                GlitchFocusGroup(
+                  order: GlitchShellFocusOrder.topBar,
+                  child: SizedBox(
+                    height: tablet.band,
+                    child: Row(
+                      spacing: tablet.gutter,
+                      children: [
+                        SizedBox(
+                          width: tablet.lead,
+                          child: const Center(child: GlitchWordmark()),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: Row(
+                            spacing: tokens.metrics.spacingMd,
+                            children: [
+                              GlitchBottomBar(
+                                destinations: destinations,
+                                selected: selected,
+                                onSelected: onSelected,
+                                inline: true,
+                              ),
+                              const Spacer(),
+                              GlitchButton.icon(
+                                icon: tokens.icons.add,
+                                semanticLabel: context.t.accessibility.add,
+                                onPressed: onAdd,
+                              ),
+                              GlitchButton.icon(
+                                icon: tokens.icons.scanQr,
+                                semanticLabel: context.t.accessibility.scanQr,
+                                onPressed: onScanQr,
+                              ),
+                              HeaderBell(
+                                unread: unreadNotifications,
+                                onPressed: onNotifications,
+                                ground: tokens.colors.bg,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: GlitchFocusGroup(
-                  order: GlitchShellFocusOrder.page,
-                  child: page,
+                Expanded(
+                  child: GlitchFocusGroup(
+                    order: GlitchShellFocusOrder.page,
+                    child: page,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Seats the right drawer between the status bar and the keyboard (TB15), so
+/// its title, its field and its footer stay in view. It reads the keyboard
+/// above the shell's `Scaffold`, which consumes it, and holds nothing but the
+/// inset, so a frame of the keyboard's climb does not rebuild the page.
+class _DrawerRegion extends StatelessWidget {
+  const _DrawerRegion({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ContainerRegionInset(
+    region: ContainerRegion.drawer,
+    insets: EdgeInsets.only(
+      top: MediaQuery.viewPaddingOf(context).top,
+      bottom: MediaQuery.viewInsetsOf(context).bottom,
+    ),
+    child: child,
+  );
 }
 
 /// A page under the band: the lead column and the main column beside it, each
