@@ -4,15 +4,23 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/format/deadline.dart';
+import '../../../core/format/subscription_usage.dart';
+import '../../../core/format/units.dart';
+import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
+import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/subscription_tones.dart';
+import '../../../core/ui/traffic_bar.dart';
+import '../../../core/utils/timestamp_format.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import 'shelf_tiles.dart' show autoTileId;
-import 'tv/tv_pane_head.dart';
 
 /// Whether the open tile's Update and its Ping all run, which the television's
 /// pane and the tablet's both show on their buttons. The Auto tile stands for
@@ -51,24 +59,96 @@ List<Widget> poolFacts(
 
   return switch (id) {
     autoTileId => [
-      plainFact(
+      _plainFact(
         context,
         translations.serverSelection.serverCount(n: everyServerCount),
       ),
     ],
-    _ when subscription != null => subscriptionFacts(
+    _ when subscription != null => _subscriptionFacts(
       context,
       subscription,
       now: now,
       updating: updating,
     ),
     _ => [
-      plainFact(
+      _plainFact(
         context,
         translations.serverSelection.serverCount(n: group?.members.length ?? 0),
       ),
     ],
   };
+}
+
+/// The facts of a subscription, one line of slots with no separators: K4's bar
+/// with its figures, the expiry and the last update. What does not fit goes
+/// from the end.
+List<Widget> _subscriptionFacts(
+  BuildContext context,
+  SubscriptionWithProvider subscription, {
+  required DateTime now,
+  required bool updating,
+}) {
+  final tokens = context.tokens;
+  final colors = tokens.colors;
+  final translations = context.t;
+  final labels = translations.subscription;
+  final units = translations.notification.units;
+  final usage = usageOf(subscription);
+  final expiry = summaryExpiry(expiresAt: subscription.expiresAt, now: now);
+  final updatedAt = subscription.lastSuccessAt?.toLocal();
+  final muted = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
+
+  return [
+    if (usage.metered)
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: tokens.metrics.spacingXs,
+        children: [
+          SizedBox(
+            width: TvLayout.usageBarWidth * tokens.metrics.scale,
+            child: TrafficBar(
+              fraction: usage.fraction,
+              color: usageToneColor(colors, usageToneOf(usage)),
+            ),
+          ),
+          Text(
+            '${formatBytes(usage.used, units)} / '
+            '${formatBytes(usage.total!, units)}',
+            maxLines: 1,
+            style: tokens.typography.codeS.copyWith(
+              color: usage.exhausted ? colors.dangerFg : colors.strongMuted,
+            ),
+          ),
+        ],
+      ),
+    if (expiry != null)
+      Text(
+        expiry.localized(labels, DeadlineSlot.summary),
+        maxLines: 1,
+        style: muted.copyWith(color: deadlineToneColor(colors, expiry.tone)),
+      ),
+    if (updating)
+      Text(labels.updating, maxLines: 1, style: muted)
+    else if (updatedAt != null)
+      Text(
+        labels.updatedAt(
+          date: '${formatTime(updatedAt)} ${formatDayAndMonth(updatedAt)}',
+        ),
+        maxLines: 1,
+        style: muted,
+      ),
+  ];
+}
+
+/// A fact that is only words: a server count.
+Widget _plainFact(BuildContext context, String text) {
+  final tokens = context.tokens;
+
+  return Text(
+    text,
+    maxLines: 1,
+    style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
+  );
 }
 
 /// What stands in the list's place where the open [group] holds no server:

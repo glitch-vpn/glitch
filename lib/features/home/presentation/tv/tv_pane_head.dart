@@ -4,20 +4,9 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/format/deadline.dart';
-import '../../../../core/format/subscription_usage.dart';
-import '../../../../core/format/units.dart';
-import '../../../../core/l10n/subscription_text.dart';
-import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/measure_line_width.dart';
-import '../../../../core/ui/subscription_tones.dart';
-import '../../../../core/ui/traffic_bar.dart';
 import '../../../../core/ui/tv_running_text.dart';
-import '../../../../core/utils/timestamp_format.dart';
-import '../../../../data/repositories/subscription_repository.dart';
-import '../../../../data/server_choice.dart';
-import '../../../../i18n/translations.g.dart';
 
 /// The heading gives the open pool's name the full column above its facts.
 class TvPaneHead extends StatelessWidget {
@@ -75,78 +64,6 @@ class TvPaneHead extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The facts of a subscription, one line of slots with no separators: K4's bar
-/// with its figures, the expiry and the last update. What does not fit goes
-/// from the end.
-List<Widget> subscriptionFacts(
-  BuildContext context,
-  SubscriptionWithProvider subscription, {
-  required DateTime now,
-  required bool updating,
-}) {
-  final tokens = context.tokens;
-  final colors = tokens.colors;
-  final translations = context.t;
-  final labels = translations.subscription;
-  final units = translations.notification.units;
-  final usage = usageOf(subscription);
-  final expiry = summaryExpiry(expiresAt: subscription.expiresAt, now: now);
-  final updatedAt = subscription.lastSuccessAt?.toLocal();
-  final muted = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
-
-  return [
-    if (usage.metered)
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: tokens.metrics.spacingXs,
-        children: [
-          SizedBox(
-            width: TvLayout.usageBarWidth * tokens.metrics.scale,
-            child: TrafficBar(
-              fraction: usage.fraction,
-              color: usageToneColor(colors, usageToneOf(usage)),
-            ),
-          ),
-          Text(
-            '${formatBytes(usage.used, units)} / '
-            '${formatBytes(usage.total!, units)}',
-            maxLines: 1,
-            style: tokens.typography.codeS.copyWith(
-              color: usage.exhausted ? colors.dangerFg : colors.strongMuted,
-            ),
-          ),
-        ],
-      ),
-    if (expiry != null)
-      Text(
-        expiry.localized(labels, DeadlineSlot.summary),
-        maxLines: 1,
-        style: muted.copyWith(color: deadlineToneColor(colors, expiry.tone)),
-      ),
-    if (updating)
-      Text(labels.updating, maxLines: 1, style: muted)
-    else if (updatedAt != null)
-      Text(
-        labels.updatedAt(
-          date: '${formatTime(updatedAt)} ${formatDayAndMonth(updatedAt)}',
-        ),
-        maxLines: 1,
-        style: muted,
-      ),
-  ];
-}
-
-/// A fact that is only words: a server count, what a pool balances.
-Widget plainFact(BuildContext context, String text) {
-  final tokens = context.tokens;
-
-  return Text(
-    text,
-    maxLines: 1,
-    style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
-  );
 }
 
 /// The head's name: two lines, and past them the second line is a running text
