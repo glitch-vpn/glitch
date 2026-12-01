@@ -2,7 +2,7 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
-K39 defines the single-line Auto control used by K10–K12, K33 and K36.
+K39 defines the single-line Auto control used by K10–K12, K33 and K36. Home with Play (K42, flow L) is the last section of this file: another Home, off by default, whose server list is K33's servers part.
 
 **Flow S — Server selection.** The home with a selected server, and the choice in two steps: the
 provider, then its server. In simple both steps run in one F12 drawer (536) on the right — the servers
@@ -417,3 +417,141 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   the one the server was added from, with the name the user gave it. It holds the server's key: it leaves
   the device only by copy, share or someone else's camera on the screen. No «Done»: the drawer closes by
   ×, Esc and the scrim, the sheet by swipe, back and the scrim; ← goes back to the list.
+
+## Home with Play (K42; flow L)
+
+**Flow L — Home with Play** («Главная с Play»), card K42, approved 2026-12-01 (B-0605, q54), except the tablet's portrait page LB1, which
+`flows/flow-L.js` still marks `proposal B-0605`. Files in `design/cross-platform/cards/`: `K42-play-button.jsx` (the button; rules `K42-play-button.rules.md`),
+`K42-play-home.jsx` (the bar, the status head, the countries strip, the provider sheet and tree, the search; rules `K42-play-home.rules.md`) and
+`K42-play-home-pages.jsx` (the pages: phone, desktop Standard, tablet portrait); frames in `screens/L-play-home.jsx`, the steps and labels in
+`flows/flow-L.js`. It is an app-only card, not a variant of F5: the extension has no bottom bar. If the person decides otherwise, the button moves to F5 and its replica.
+
+### What it is, when
+
+- Another Home for people coming from Happ and INCY: Play in the bottom bar, the state and the chosen server at the top of the page, the server
+  list on the page itself. There is no mascot (or K40's power button) and no server-choice button. It is switched on by a row in Settings ›
+  Interface (K14); off by default — the Home with the mascot stays the app's Home. Where to offer it first: the start stepper (B-0611).
+- Approved: way 1 — on the phone the provider is chosen in the head through a sheet (q44, C), on the desktop the providers are a tree (q45, A), the search as
+  drawn (q49), the button in its «Lens» look in every state (q52), the phone's server row with ★ only (q43), the Settings row and the state at the top as drawn.
+- Shells: phone (LM1–LM11, LM14, LM15, LM20–LM25), desktop Standard (LS1–LS4, LS8–LS11), tablet in portrait (LB1). The landscape tablet already shows the list on
+  Home (K36); Advanced on the desktop shows the table (K12): neither has the row.
+
+| row | size | frames |
+|---|---|---|
+| phone | 390 × 844 | LM1–LM4, LM23, LM24 (the states of Play), LM5, LM6, LM7, LM8, LM10, LM11 |
+| phone 360, provider and search | 360 × 780 | LM14, LM15, LM20, LM21, LM22 |
+| narrow phone | 300 × 640 | LM9, LM25 |
+| desktop Standard | 744 × 730 | LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS3 |
+| tablet, portrait | 800 × 1280 | LB1 |
+
+| step | name | frames |
+|---|---|---|
+| 1 | Play in the bottom bar | LM1–LM5, LM23, LM24, LS10, LS11 |
+| 2 | Narrow screen | LM9, LM25 |
+| 3 | State at the top of the page | LM1–LM5 |
+| 4 | Servers on the page — phone | LM1–LM8, LM14, LM15 |
+| 5 | Desktop Standard and tablet in portrait | LS1, LS2, LS4, LB1 |
+| 6 | The switch in Settings | LM10, LS3 |
+| 7 | Search (q49) | LM14, LM15, LM20–LM22, LS4, LS8, LS9 |
+
+What each frame shows: LM1 not connected (a tap on Play connects to Amsterdam 1, selected `surface3`; a tap on the provider's name in the head opens the sheet; a tap on a row selects the server;
+a tap on a country scrolls the list); LM2 connecting; LM3 connected (status, time and traffic at the top; «Connected» in place of the protocol on Amsterdam 1); LM4 error;
+LM5 start before the core's first status («Collecting information»; Play 0.4, not pressable); LM6 no servers (no status block, K3's empty state with «Add configuration» in the
+centre; Play 0.4); LM7 scrolled to Germany (the head, search and Auto gone, the countries strip stands under the status); LM8 a long press on Amsterdam 2 (row pressed, F18 menu
+«Remove from favourites», «Check ping»); LM9 narrow, 300 (a 360 phone at the largest screen size): Play over the bar at the right edge, rows keep ★; LM10 Settings › Interface with the row on,
+Play in the bar on the Settings tab too; LM11 Reduce motion, connecting (the header's logo still, Play the same as without the mode); LM14 the head's name with its arrow, the search
+under it; LM15 the sheet «Choose a provider»; LM20 search inside the provider («Amst»); LM21 nothing found («Tokyo»); LM22 the sheet's search over all servers («United»); LM23 disconnecting;
+LM24 reconnecting after a drop; LM25 narrow, connected; LS1 desktop not connected; LS2 connected, the cursor over a row; LS3 Settings › General with the row on; LS4 connected, the cursor over a provider in the tree;
+LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothing found; LS10 connecting; LS11 error with keyboard focus on Play; LB1 the portrait tablet.
+
+### The Play/Stop button (K42-play-button.rules.md)
+
+- The only control of the Home. The glyph says what a tap does: `play_arrow` connects (and retries after an error), `stop` ends the session. The contour says the state, as K40's «Orbit» does.
+  The glyph is always the contour's colour — they never disagree.
+- **States.** Rest: the neutral 1 `border` ring (the pill's), `play_arrow` in `accent-blue-fg`. Connecting: a closed contour and `stop` in `warning-mark`; a tap cancels the attempt
+  (q53; the mascot's and the Orbit's Connect do the same — the behaviour is B-0610). Connected: a closed contour and `stop` in `accent-green-fg`; a tap disconnects. Disconnecting: a
+  closed contour and `play_arrow` in `warning-mark` (the glyph already says what comes next); a tap is not accepted. Error: a `danger` contour with one 56° break at the top right (the `border` ring
+  shows in the break), `play_arrow` in `danger-fg`; a tap retries to the same server. The break is the only form that tells an error without colour. Reconnecting after a drop: as connecting —
+  yellow contour and `stop`; a tap stops the attempts and disconnects; the status line tells it apart («Reconnecting», the session time in `muted-fg`: the session runs, there is no traffic).
+  No servers, and before the core's first status: the rest look at 0.4 (F1 disabled), not pressable.
+- **Look and sizes.** A circle 56 — the F5 pill's height — with the pill's shadow (the button is part of the bar and stands over the page, as the pill does). A contour 2 at the circle's edge over the `border` ring; none at
+  rest. Glyphs: `play_arrow` 24, shifted 2 to the right (a triangle's centre of mass lies a third of its width from the base; unshifted it reads left of centre); `stop` 16 (a 24 square
+  would weigh twice the triangle; 16 holds the same area, so the glyph does not swell when play turns to stop).
+- **«Lens» look (q52).** The contour and the glyph stand on the state's `accent-bg` fill, the tone of the mascot's visor lens (F4: rest `accent-bg-blue`, connecting `accent-bg-yellow`, connected `accent-bg-green`, error
+  `accent-bg-pink`). Green, pink and blue read at once, in peripheral vision too. The yellow lens is nearly white in the light themes (`accent-bg-yellow`): there the contour and the glyph carry connecting.
+  It does not break K40's flat rules: the fill is even and one tone, with no radial glow. The «Orbit» look A (`bg` inside the contour) was rejected.
+- **Colours.** The shades of K40's ring and lone glyph: `warning-mark`, `accent-green-fg`, `danger` and `danger-fg`, `accent-blue-fg`; 3:1 and above on `bg` and on their own `accent-bg` in the four themes. No gradients, no glow, no comet.
+- **Nothing moves** in any state or any mode; a frame is drawn only when the state changes, at once, without a transition. Under Reduce motion the button is the same.
+- **Pointer and focus.** Cursor (desktop): the contour 1 wider inward, at rest the ring is `divider` 2. Press (touch and cursor): the contour 2 wider, the ring `divider` 3. The ground does not change (K40's grammar).
+  Keyboard focus: the F1 ring (`focus`, 2) 2 outside the round edge, the same in every state: focus outside, state inside.
+- **Screen reader.** The label is the action, as the mascot's words: Connect, Disconnect, Retry; while disconnecting Disconnecting, unavailable. With no servers and before the status: Connect, unavailable.
+  The desktop's cursor hint is the same word. The state is told by the status line at the top of the page, a polite live region: Not connected, Connecting, Connected, Disconnecting, Error, Reconnecting.
+  The button does not repeat it in its label (every change would sound twice). «Reconnecting» and the labels are drafts for the copywriter; Connect, Disconnect, Retry, Connecting, Disconnecting are in `lib/i18n`.
+- **The new `stop` glyph** (Material Symbols Rounded, fill 1, cropped to 24 × 24) is in the design's font; the app gets it through `icons-sync` with the button.
+- Rejected: a yellow pause while connected (the glyph fought the green contour, and a pause promises a continuation a VPN does not have); a green play at rest (green means connected); the press blocked while connecting,
+  as the mascot's (F4) — the `stop` glyph would promise an action the button does not do, and connecting to a dead server would hold the person to the timeout (q53); a separate reconnecting look (a break or dashes: the break is the error's, a dash is the same
+  border drawn thinner; the cause is in the status line); a full state fill, a green circle with a `bg` glyph as Spotify's Play (`accent-yellow` is 1.8:1 against `bg` in the light themes and a yellow circle vanishes on white; the `bg` glyph on green needs a new derived variable);
+  F1's loader or a rotation while connecting (under Reduce motion it would have to stand, and the button would have two looks; K40 rejected the comet); a word on the button (the state is at the top, the action in the glyph); `stop` 24 (a square across the glyph's whole box weighs twice the 24 triangle).
+
+### The bar and the page
+
+- **Reduce motion and what moves.** Nothing moves in the button, in any state or mode. Under Reduce motion (K40) Play is the same (LM11); only the logo in the header changes — still. On the page only these move: scrolling under a finger, the pill's move between tabs (F17) and
+  F1's loaders in Update, Ping all and a row's ping — they stay smooth in the mode, as K40 decided. The dots of «Collecting information» stand in the mode (K9).
+- **Bottom bar.** The F5 pill and Play 12 apart, centred together, in the phone's 120 container. Play stands on every tab: the row does not rearrange between Home, Info and Settings (only the active item's width changes, as without Play), and the person can connect from Settings after changing a setting (LM10).
+  Rejected: Play on Home only (the pill would jump by half a button between tabs, or a hole would gape where the button was).
+- **Narrow screen.** It begins where the pill, the 12 and the button do not fit between the 16 sides. The app measures the pill: the language and the font scale set its width. In English at 100 % the row needs 310, in Turkish («Ana sayfa») 336, in Russian 328: on a 360 phone the button floats only at a large font scale; at 320 in the longer languages; at the largest screen size of a 360 phone (≈ 300) always (LM9, LM25).
+  On a narrow screen the pill stands alone in the centre and Play floats over the page at the right edge: 16 from the screen's edge and 16 over the pill's top (the person's sketch). It lies over the right end of the row under it, where its ★ is (LM9), so the list ends with a padding of 120 + 72: the last row can be brought out from under the bar and the button.
+  Rejected: a fixed breakpoint at 360 (in a large font the row would not fit above it, and in a short language the button would float for nothing); a 48 button beside the pill (lower than the pill's height: two heights in one row).
+- **Desktop Standard has no bottom bar** — navigation is the rail. Play stands at the start of the status block, left of its two lines (LS1): the page's main element at the top, as a playlist header's Play. Rejected: Play in the rail (items 40, square, without words, and a 56 circle does not fit the 56 rail); a floating Play at the bottom right (it would cover the ★ and ping of the last rows, exactly where the cursor goes).
+- **State at the top of the page.** Under the header, 12 above and below, sides 16: K9's status line (body-s; Error in `danger-fg`; connected: the session time `code-s` in green, traffic ↓ ↑ `code-s` `strong-muted` at the right) and under it the chosen server — the flag 24 × 16 and the name in headline, one line with an ellipsis (F7).
+  Under 340 the traffic leaves the status line (it would hit the side); it is in Info (LM25). Unlike K9 the name stands in every state, rest too: there is no server-choice button, and Play must say what it will connect to. Under Auto, before the core names a node, `vpn_lock` 16 stands in the flag's place and the pool «Balancing across 30 servers».
+  The block is part of the page on `bg`, not a card: the choice is already marked by the selected row (`surface3`). It stands while the list scrolls. Desktop: Play at the left, the session time in K4's strip at the bottom, as K9 on the desktop; the traffic is not written (it is in Info). Without servers there is no block: K3's empty state stands in the centre (LM6).
+
+### The phone's list
+
+- K33's servers part in a narrow column, no shelf (the `phone` density: K33's touch density, the countries strip running the page's 16 to the screen's edge). It holds from 300 to 412.
+- **Provider in the head (q44, C; LM1, LM14, LM15).** The open provider's name with a `keyboard_arrow_down` — one button; a tap opens an F6 sheet «Choose a provider» with K10's choice rows (radio, the meta under the name: traffic, expiry, expired); a tap on a row shows
+  the provider on the page and closes the sheet. The name in the head is up to two lines, in the sheet the full width: never cut at any width or length. The order in the sheet is the TV's: Auto, Favourites, the providers by last use. The price is two touches instead of one; providers are changed seldom (the person).
+  Rejected: K10's rows with a chevron (the chevron says «the servers open here», and here they open on the page) and with ⋮ (it repeats the head's ⋮).
+- **Head.** The name (up to two lines), Update, Ping all and ⋮ as 32 icon-buttons 16 apart, like the phone header's actions (K33's `TvPaneHead` draws them so at the phone density): two labelled buttons and ⋮ would leave the name under 60 at 358. Facts: the traffic and the expiry; «Updated at» would be cut at 358 — the loader in
+  the button says an update runs; under 340 the expiry goes too. Under the head, 12 below, the search inside the provider.
+- **Auto** of the provider is under the search, as on the TV and the tablet; one line, no strategy caption (K39).
+- **Countries strip.** The countries column (200 on the tablet) would leave the servers 142 at 358 — a server's name would get about 10 characters. So the column is turned into a tab strip above the servers (`CountryStrip`): the flag and the country in body, 32, 8 apart; the current country `surface3` and `fg`, the others `surface` and
+  `strong-muted` — the language of the TV's name strip. A tap scrolls the list to the country, scrolling moves the mark. The only departure from K33's parts.
+- **Server rows** are K36's row without the pulse: 56, the flag, the name over the protocol and ★ — ghost 32 in a 48 area; the ping of one server is in the long press's F18 menu, as in K11's sheet (LM8; the person, q43: «only ★»). The name keeps 214 at 390, 184 at 360, 124 at 300 (long names with an ellipsis).
+- Deep in the list the head, the search and Auto scroll away; under the status only the countries strip stands, with a 16 fade under it (LM7): the choice is named in the status block, the strip says where in the list the person is. Rejected: pinning the head with the provider's name too (another 40 over the list, and the provider is named in the selected row and in the sheet).
+
+### Desktop Standard and the tablet in portrait
+
+- Desktop Standard 744 × 730: the window's header and the rail as they are, the page 24 from the rail and the edge; K4's strip at the bottom as in Standard.
+- **Providers as a tree (q45, A; LS1, LS4).** A 176 column holds the search over all servers and under it the providers; under the open one, its countries, one level in, like a mail client's folders. A provider's row is the desktop list row 40: in the 16 slot the expander (`keyboard_arrow_down` on the open one,
+  `arrow_forward_ios` 12 on closed ones) or the sign of Auto and Favourites, which have no countries; the name in row-title, `fg` on the open one, `strong-muted` on the others; the selection ✓ at the end. The countries are K33's column rows (32, 4 apart), the flag on the line of the provider names, the current country `surface3`.
+  ↑↓ walk the whole column, → goes into the servers; the cursor is `surface2`. All the providers are in view and one click away, and nothing grows across the page.
+- At the right, K33's parts at the remote's density under a mouse (`pointer`): the head with ⋮, Auto with Update and Ping all beside it, the servers; they have 448. The cursor lights a row as focus does on the TV: `surface2`, ★ and ping visible (LS2); at rest only a favourite's filled ★.
+- **Tablet in portrait, 800 × 1280 (LB1; proposal).** It follows the phone: a 500 column in the centre (F6's width), for a finger, holding the phone's page with the provider in the head, the search and the countries strip; the band and the bar with Play across the full width, as K36 does with the phone's Home. The row keeps the tablet's ★ and ping (the `portrait` density). The desktop's tree would leave the servers 308 beside the 176 column — less than the phone gets.
+
+### The switch in Settings
+
+- An F3 toggle row in Interface after Reduce motion, on the phone, the tablet and in Standard on the desktop (LM10, LS3); no row in Advanced — the list is in its table already. Icon `rows_view`. Label «Server list on Home», description «Connect from the bottom bar» — placeholders for the copywriter, not in `lib/i18n`. The row is `PlayHomeRow` in `K14-interface-appearance.jsx`, passed as `playHome` to `InterfaceGroup`, `GeneralRows`, `GeneralTab` and `MobileSettings` (`nav` stands the bottom bar with Play in the navigation's place).
+- Rejected: segments «Mascot / List» (under Reduce motion Home shows not the mascot but the Orbit, so the word would be wrong); the choice in a sheet (two values: a toggle names them).
+
+### Search (q49)
+
+- The person asked for server search; the TV Home that the list is built from has none. The phone's sheets already search: K10 over all servers, K11 inside a provider. The search is taken from there, F2 search and its sizes; no new component.
+- **Phone** (LM14, LM20, LM21): under the provider's head, 12 below, an F2 search 40 «Search in Glitch VPN», inside the open provider only, as in K11. Searching other providers from under one provider's head is wrong (the person): a field under a provider's name says it searches in it.
+  While there is text in the field Auto and the countries strip give way to the results, as in K11: a flat list of K11 rows (flag, name over protocol, ★) by ping. Auto is not a match for a query, and in a short list the strip has nothing to cross. Rejected: leaving the strip over the results (country tabs of which one or two show are noise over three rows); country headings in the results (K11 has none; the row's flag names the country).
+- **All servers on the phone** is K10's search at the top of the provider sheet (LM15, LM22), 12 above the rows, as in K10. While it has text the providers give way to results: country headings (overline and a count, K33) and rows where the protocol's place holds the provider's name, as in Favourites. A tap on a result selects the server, shows its provider on the page and closes the sheet.
+- **Desktop** (LS4, LS8, LS9): an F2 search 32 at the top of the providers column, 12 above the tree, over all servers. Ctrl+F puts the caret in it, Esc clears it and returns the open provider's servers. While there is text, the results take the place of the head and servers at the right — the same country headings and provider-bearing rows as the phone sheet; the open provider's country branch in the tree
+  collapses: the results are not its own. A click on a provider in the tree clears the search and opens the provider. The cursor over a result shows ★ and ping, as in the list. The desktop's placeholder is «Search all servers», not K10's «Search by name, protocol or country»: in a 176 column that would be cut at «protocol», and «all servers» says what cannot be seen from the place — that the field does not search the open provider.
+  Rejected: a wider column (the servers would lose width) and a field over both columns (it would separate the tree from the status and speak of the page, not of the providers).
+- **Nothing found** (LM21, LS9): K3's heading «No servers found», no text, no button, in the middle of the results' place, as an empty provider on the TV. Rejected on the phone: a «search all providers» button in the empty state — a second way to the sheet's search.
+- The keyboard is omitted on the phone frames (after Done): the pages do not draw the phone keyboard. «Search all servers» and «No servers found» are drafts for the copywriter; «Search in $provider» and «Search by name, protocol or country» are in `lib/i18n`.
+
+### Rejected when it was approved (q44–q54)
+
+- Way 2, groups «as Happ and INCY» (q46): a ribbon of collapsible provider cards with no countries strip — in a long subscription there is no jumping to a country, open groups push the lower ones down, and the form of Home departs from the TV's and the tablet's.
+- The TV's shelf on the phone as first drawn: the screen's edge and the fade cut the tiles' names («SecureN…», «avourites»; the person, q42). A shelf of whole tiles (q44, A; was LM12): a long name is still ellipsised and the shelf holds the page's densest layer.
+  Provider names as wrapping tabs on the phone (q44, B; was LM13): one more row with each subscription, and two strips of one kind on the page, providers and countries.
+- The name in the head opening an F18 menu on the desktop (q45, B; was LS5): providers behind a click, while a list in view suits a mouse better. Names as wrapping tabs on the desktop (q45, C; was LS6): the rows over the head grow with each subscription. The TV's shelf on the desktop as first drawn: scrolling sideways is bad under a mouse and a keyboard (the person, q42).
+- The button's look A «Orbit» (q52): `bg` inside the contour — on 56 a line of 2 px is thin, and rest, connected and error differ only by it and the glyph; «Lens» reads by its fill at once.
+- A third column of providers left of the countries column on the desktop: the servers would have about 300 and a server's name about 180; a shelf paged with arrows at the edges: the same sideways scroll, with buttons.

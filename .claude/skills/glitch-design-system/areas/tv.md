@@ -5,10 +5,10 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 The K33 pool pane owns the order of the heading, Auto and its actions. Frames supply the pool,
 its available actions and their state. TV81–TV83 and K39 show the control layout.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx` with `K32-tv-focus.jsx` (the focus choice's record), `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV105` in
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx` with `K32-tv-focus.jsx` (the focus choice's record), `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV93` and `TV104`–`TV113` in
 `screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx`, `T-tv-inspector.jsx` and `T-tv-focus.jsx`, flow N's
 `TV40`–`TV43` in `screens/N-tv-settings.jsx`; the step
-rules and every frame's label are `design/cross-platform/flows/flow-T.js`. TV is a v1 target (B-0469). Everything is
+rules and every frame's label are `design/cross-platform/flows/flow-T.js`. TV is a v1 target (B-0469). K33's servers part is also reused by Home with Play (K42, `areas/servers.md`) at three more densities in `DENSITY` (`system/tv-stage.jsx`): `phone` (touch in a phone's column: the ★ alone in a row, ping in the long press's menu; `TvPaneHead`'s actions as 32 icon-buttons 16 apart), `portrait` (the phone's page in the tablet's portrait column, ★ and ping kept) and `pointer` (the TV's density at 1:1 under a mouse). Everything is
 drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
 safe area of 48 dp at the sides and 27 dp above and below, from the app's own components: the stage is the
 desktop's scope of the tokens at ×1.25, with no pointer and no touch. On every screen there is one focus,
@@ -442,7 +442,7 @@ named in the rules of K32–K35.
   the toast TV44). Done or Save on a link that reads leads to K7 step 2.2 (TV21). Empty and wrong are the same under
   Done and Save. Empty: the field's placeholder in `muted-fg` (the link has none: the title already names the
   field), the caret, the message line. Done or Save on an empty check address removes the row, as saving in the list
-  does (the focus on the next row or «Add address»); on an empty Custom and an empty link it is as Cancel. Wrong:
+  does (the focus on the next row or «Add address»); on an empty Custom it removes the saved own address, as an empty field does on the phone, and the choice stays as it was (the person, 2026-12-01, B-0525); on an empty link it is as Cancel. Wrong:
   the overlay does not close — the `danger` ring and the field's message in its line («Only http and https
   addresses are supported», «Not a DNS server address», «This link could not be read»); after Save the keyboard
   returns by itself and the panel is as after Done (TV47): the next thing needed is to correct it. Typing clears the

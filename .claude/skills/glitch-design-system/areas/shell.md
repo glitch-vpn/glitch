@@ -2,6 +2,8 @@
 
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
+An optional other Home, Home with Play (K42, flow L, off by default; Settings › Interface), replaces the mascot, K9 and the select column with Play in the bottom bar beside the F5 pill, the status and the chosen server at the top and the server list on the page: `areas/servers.md`, *Home with Play*. The rest of this file describes the Home with the mascot.
+
 **Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/system/servers-homes.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
 120 container, and is `MOBILE_COLUMN` 370 wide (390 less 10 on each side): the F5 select-server-btn,

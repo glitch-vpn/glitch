@@ -3,19 +3,20 @@
 Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages win over this digest.
 
 **Flow B — the tablet.** Card K36 in `design/cross-platform/cards/K36-tablet.jsx`, its stage and pages in
-`K36-tablet-stage.jsx` and `K36-tablet-pages.jsx`; frames `TB1`–`TB17` and `TB20`–`TB23` in `screens/B-tablet-layout.jsx`, flow N's
+`K36-tablet-stage.jsx` and `K36-tablet-pages.jsx`; frames `TB1`–`TB17` and `TB20`–`TB25` in `screens/B-tablet-layout.jsx`, flow N's
 `TB18`, `TB19` in `screens/N-tablet-settings.jsx`; the step rules and frame labels are `design/cross-platform/flows/flow-B.js`. The tablet
 (B-0477, the code B-0478): landscape — from 840 wide and 480 high — takes the TV Home's grid (K32, K33) at a
 finger's density: the phone's tokens, targets 48, no focus rings, a tap instead of focus, a swipe along the
 shelf. Portrait is the phone's shell. Every frame's label says what a finger does on it. The choices and the
-rejected options are in K36's rules.
+rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB25 are approved (2026-12-01, B-0477); TB20–TB23 are approved
+2026-11-30 (B-0579).
 
 | row | size | frames |
 |---|---|---|
 | Home, landscape | 1280 × 800 | TB1–TB10 |
-| Settings, Info and containers | 1280 × 800 | TB11–TB15 |
+| Settings, Info and containers | 1280 × 800 | TB11–TB15, TB24 |
 | portrait | 800 × 1280 | TB16 |
-| small landscape | 960 × 600 | TB17 |
+| small landscape | 960 × 600 | TB17, TB25 |
 | Home in Reduce motion | 1280 × 800 | TB20–TB23 |
 
 - **K36 when the layout applies:** the window from 840 wide and 480 high (the window classes «expanded» and
@@ -91,9 +92,9 @@ rejected options are in K36's rules.
   items 40 with a 48 area): glyphs without words (no hover hint on touch), a fourth column at the left before
   the hero and 80 less width for the list, and its own active-item language (`surface2` and a green glyph)
   beside the blue pill of the TV and the phone.
-- **K36 Settings and Info (TB11–TB14):** Settings is a list and its detail, like Android's tablet
-  settings: the phone's sections as rows of 48 in the lead (Interface, Announcements, Connection, Routing,
-  About; `TvSectionList` at touch density), the section in main as the phone's F19 blocks in a 640 column
+- **K36 Settings and Info (TB11–TB14, TB24, TB25):** Settings is a list and its detail, like Android's tablet
+  settings: the phone's sections as rows of 48 in the lead (Interface, Connection, Routing, Announcements,
+  About — the TV's order, one for both shells, the person 2026-12-01; `TvSectionList` at touch density), the section in main as the phone's F19 blocks in a 640 column
   at the start of main, as a desktop tab: the toggler stands near its label. There is no section title over
   the blocks — it is chosen in the lead. Routing, a screen of its own on the phone, is a section here: a list
   with its detail has no level to push. Info: K22's connection card in the lead, in the hero's place; in
@@ -102,6 +103,22 @@ rejected options are in K36's rules.
   level and the search; for Inspector the outcome tabs and the search), under it the phone's two-line rows
   (K23, K24) across the width. A record opens K25's details in the drawer. A choice in settings (Language,
   Mode, Engine, DNS…) opens in a drawer, not a sheet (TB13).
+- **K36 Routing Inspector (TB24, TB25):** the recording — K24's status («4:12 left» while it runs, «1,284 routes» after it, empty
+  before the first), 12, then Start recording or Stop as an F1 secondary compact 32 — stands on the tabs' line where Logs' pause stands, before
+  Clear and Share (icon-btns 32, 16 apart). Under the line the toolbar is one line, as Logs': the outcome tabs, 4 × 72, in the
+  level's place, then the search. That is the desktop's and the phone's rule — the recording takes the pause's place, Clear and Share stand where they
+  do in Logs — and both tabs stay one shape: the tabs' line ends in the stream's actions, the toolbar is filter and search. Before the
+  first recording the outcome tabs, the search, Clear and Share are disabled (0.4), as in K24.
+  Checked at the narrowest width: main is 648 (960 × 600, TB17); in Russian, in the longest pair — «1 284 маршрута» and
+  «Начать запись» after «Логи | Инспектор маршрутов» — about 16 is left between the tabs and the status beyond the gaps; in German
+  («Aufzeichnung starten») about 30; while recording («Осталось 4:12», «Остановить») the line is shorter (TB25).
+  If the line still does not fit (a large system font) the tabs Logs and Routing Inspector lose their words and stay 32 icons with
+  the name in aria-label (K13's rule); the recording keeps its words. Rejected: the recording in the toolbar after the search, as on the desktop
+  — in 648 the outcome tabs 288 and the recording about 240 leave the search about 90 against F2's minimum 248, and the toolbar would have to wrap;
+  a line of its own for the recording, as on the phone — 44 of height from the list (smaller at 600) for two elements on a wide screen; the status in the lead under K22's card — the
+  status and the button that changes it would stand in different columns.
+- **K36 Home with Play in portrait (LB1, flow L, K42):** a proposal, not approved — see `areas/servers.md`, *Home with Play*. The portrait screen then
+  draws the phone's page in the 500 column, with the phone's band (`TabletPortraitBand`: logo, then Add, QR and the bell) and K42's bottom bar across the width.
 - **K36 containers:** chosen: in landscape every F6 sheet is an F12 drawer at the right, 536, from the
   status bar to the bottom of the screen, in the mobile scope of the tokens (`RightDrawer` `touch`):
   controls 40, ← and × 32 with a 48 area, rows 48. That is adding a config (K7, TB15), a choice in

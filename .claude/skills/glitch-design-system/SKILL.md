@@ -347,7 +347,7 @@ Rules:
 
 ## Icons
 
-- **GlitchIcons**, the app's own font built from the icon vectors, 121 glyphs. The pages load their
+- **GlitchIcons**, the app's own font built from the icon vectors, 122 glyphs. The pages load their
   copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
   `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
   icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
@@ -361,15 +361,17 @@ Rules:
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (121 names, which the UI-kit page's `iconSet`, the S2
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (122 names, which the UI-kit page's `iconSet`, the S2
   grid, lists too); check a name in
   `GLYPHS` before using it. `star_outline` is the outline star for a server that is not a
   favourite, beside the filled `star` (K33, K36). `wifi_tethering` is the Wi-Fi hotspot's glyph: the rail's item, the
   switch row in Settings › Connection and the hotspot's block (K37). `wifi_off` is the glyph of a TV
   with no address to listen on, in the no-network card of the device link (K34: TV69, TV70).
-  `power_settings_new` is the newest: the bare power sign of the Reduce motion power button (K40), 72 on the large button and 48 on the
-  medium; it took the font from 120 to 121 glyphs at 0xe056 and shifted the codepoints of the names after it by one (`public` 0xe057,
-  `wifi_tethering` 0xe076, `workspace_premium` 0xe077, `zoom_out` 0xe078).
+  `power_settings_new` is the bare power sign of the Reduce motion power button (K40), 72 on the large button and 48 on the
+  medium; it took the font from 120 to 121 glyphs at 0xe056 and shifted the codepoints of the names after it by one.
+  `stop` is the newest: the stop square of Home with Play's Play/Stop button (K42; Material Symbols Rounded, fill 1, cropped to 24 × 24, drawn
+  at 16). It took the font from 121 to 122 glyphs at 0xe06c and shifted the names after it by one again (`support_agent` 0xe06d,
+  `wifi_tethering` 0xe077, `workspace_premium` 0xe078, `zoom_out` 0xe079). The app takes it through `icons-sync` with the button.
 - **Missing from the set:** nothing today. Every icon name the UI-kit, Extension New and
   Cross-platform use is in the set, and S2 no longer has a missing-icon list.
 
@@ -386,14 +388,14 @@ This file is the core. Each area below is its own file in `areas/`; read the cor
 | `areas/add-config.md` | The add-config stepper, the empty home, scanning, links and subscription moves |
 | `areas/device-link.md` | Sending a config to a TV or receiving a report, logs or connections from one |
 | `areas/shell.md` | The rail, the home's status line, the phone's home layout, Reduce motion (the still wordmark and the power button, K40) |
-| `areas/servers.md` | Choosing a server or a provider, the servers table, favourites, ping, Share your own server |
+| `areas/servers.md` | Choosing a server or a provider, the servers table, favourites, ping, Share your own server; Home with Play (K42, flow L: the Play/Stop button, the bottom bar, the server list on the page) |
 | `areas/info-inspector.md` | Connection info, Logs, the Routing Inspector, sharing logs and connections |
 | `areas/diagnostics.md` | Diagnostics, the support report, Settings › About › Support |
 | `areas/settings.md` | Any Settings screen, a routing group, a rule, DNS, split tunnelling, the engine, About |
 | `areas/notifications.md` | A provider's announcement, the bell, the notification centre |
 | `areas/hotspot.md` | The Wi-Fi hotspot screen |
 | `areas/tv.md` | Anything on the TV: focus, D-pad, the shelf, the typing overlay, the TV link, TV settings |
-| `areas/tablet.md` | Anything on the tablet or an expanded window class |
+| `areas/tablet.md` | Anything on the tablet or an expanded window class (K36; the Routing Inspector's recording line, TB24, TB25) |
 
 ## Review rules
 

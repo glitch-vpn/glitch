@@ -87,7 +87,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   `LanguageRow`, `BalancerStrategyRow`, `ScaleRow`): General is one F19 block of 40 rows; the Engine segments
   and the theme swatches are the row's control, 12 from the block's edge; the scale's slider fills the row
   (`SETTINGS_COLUMN − 24`). The Reduce motion row (`ReduceMotionRow`) is the last row of General, after Interface scale, a
-  F3 toggle in the row's control.
+  F3 toggle in the row's control; in Standard (not Advanced) the switch of Home with Play (`PlayHomeRow`, `rows_view`, «Server list on Home»,
+  «Connect from the bottom bar» — placeholders, not in `lib/i18n`; K42, LS3) follows it (`areas/servers.md`, *Home with Play*).
 - **K14 controls:** the UI-kit has no segments or select — K14 defines them. **Segmented:** a row 32 on
   the phone and 28 on the desktop in a 1px `surface3` ring, radius 8; with `tabs` it is the desktop's tab
   strip (K13, the Info page's too): the same row with each segment sized as a tab — 32 (`--tab`), padding
@@ -135,7 +136,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   32 over the name in label-s; no fill or ring, only the selected tile has the `accent-green` ring, as
   the swatch. On the phone the themes, the scale and Mimic are tall rows of the INTERFACE group (F19):
   padding 12, a 24 label line, the control 12 under it across the row (334); the Reduce motion row, a one-line F3 toggle row, stands
-  between the scale and Mimic. **Switching the disguise asks
+  between the scale and Mimic, and Home with Play's switch (K42, LM10, `PlayHomeRow`) after Reduce motion, before Mimic. **Switching the disguise asks
   first** (B-0378, `MimicDialog`; NM35): a tap on a tile other than the active one opens a neutral F13
   dialog over the settings, since Android closes the app's window when the launcher identity changes —
   the tunnel's service lives on in the same process. The icon `visibility_off`, `fg` on `surface2`; the
