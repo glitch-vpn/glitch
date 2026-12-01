@@ -97,6 +97,35 @@ final _dismiss = find.byWidgetPredicate(
   (widget) => widget is GlitchButton && widget.dismisses,
 );
 
+const _longRussian =
+    'Правило маршрутизации сохранено, подключение нужно перезапустить, чтобы '
+    'оно вступило в силу';
+
+const _longGerman =
+    'Die Routing-Regel wurde gespeichert, die Verbindung muss neu aufgebaut '
+    'werden, damit sie wirksam wird';
+
+/// The lines a text was laid out in, as the toast counts them.
+int _lines(WidgetTester tester, String text) => GlitchToast.laidOutLines(
+  tester.renderObject<RenderParagraph>(
+    find.textContaining(text.substring(0, 12)),
+  ),
+);
+
+/// One line of the toast's text: its label role's size and leading.
+double _lineHeight(WidgetTester tester, String text) {
+  final style =
+      tester.widget<Text>(find.textContaining(text.substring(0, 12))).style!;
+  return style.fontSize! * style.height!;
+}
+
+/// What a wrapped toast adds to its text's height: the padding above and below
+/// and the 2 px frame.
+double _verticalChrome(WidgetTester tester) {
+  final metrics = tester.element(find.byType(GlitchToast)).tokens.metrics;
+  return 2 * metrics.spacingXs + 2 * metrics.scale;
+}
+
 final _longMessage =
     'A long message that has to be read in full, because it says which '
         'engine carries which protocols and why the group cannot be built, and it '
@@ -154,19 +183,162 @@ void main() {
     });
   }
 
-  testWidgets('a long message on the desktop stays one line of 40', (
+  testWidgets('a short English title on the desktop keeps one line of 40', (
     tester,
   ) async {
     await pumpScreen(
       tester,
-      _trigger(message: _longMessage, actionLabel: 'Undo', onAction: () {}),
+      _trigger(message: 'Rule removed', actionLabel: 'Undo', onAction: () {}),
       mode: ShellMode.desktopSimple,
     );
     await _tapTrigger(tester);
 
-    final size = tester.getSize(find.byType(GlitchToast));
-    expect(size.height, 40);
-    expect(size.width, GlitchToast.maxWidth);
+    expect(tester.getSize(find.byType(GlitchToast)).height, 40);
+    expect(_lines(tester, 'Rule removed 0'), 1);
+  });
+
+  for (final (language, title) in [
+    ('Russian', _longRussian),
+    ('German', _longGerman),
+  ]) {
+    for (final (mode, cap) in [
+      (ShellMode.desktopSimple, GlitchToast.desktopMaxWidth),
+      (ShellMode.television, GlitchToast.televisionMaxWidth),
+    ]) {
+      testWidgets('a long $language title wraps and is not cut on '
+          '${mode.name}', (tester) async {
+        await pumpScreen(
+          tester,
+          _trigger(message: null, title: title),
+          mode: mode,
+        );
+        await _tapTrigger(tester);
+
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.textContaining(title.substring(0, 12)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        final scale = mode.scaleFor(1);
+        final lines = _lines(tester, title);
+        expect(lines, inInclusiveRange(2, GlitchToast.maxLines));
+
+        final size = tester.getSize(find.byType(GlitchToast));
+        expect(size.width, cap * scale);
+        expect(
+          size.height,
+          closeTo(
+            _lineHeight(tester, title) * lines + _verticalChrome(tester),
+            0.01,
+          ),
+        );
+      });
+    }
+  }
+
+  testWidgets('a title past six lines ends in an ellipsis on the desktop', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _trigger(message: null, title: _longMessage * 3),
+      mode: ShellMode.desktopSimple,
+    );
+    await _tapTrigger(tester);
+
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.textContaining('A long message'),
+    );
+    expect(paragraph.didExceedMaxLines, isTrue);
+    expect(
+      tester.getSize(find.byType(GlitchToast)).height,
+      closeTo(
+        _lineHeight(tester, 'A long message') * 6 + _verticalChrome(tester),
+        0.01,
+      ),
+    );
+  });
+
+  testWidgets('the action and the × stand on the centre of a wrapped text', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _trigger(
+        message: null,
+        title: _longRussian,
+        actionLabel: 'Отменить',
+        onAction: () {},
+      ),
+      mode: ShellMode.desktopSimple,
+    );
+    await _tapTrigger(tester);
+
+    final toast = tester.getRect(find.byType(GlitchToast));
+    expect(tester.getCenter(_action).dy, closeTo(toast.center.dy, 1));
+    expect(tester.getCenter(_dismiss).dy, closeTo(toast.center.dy, 1));
+  });
+
+  for (final (mode, wraps) in [
+    (ShellMode.desktopSimple, true),
+    (ShellMode.television, true),
+    (ShellMode.mobile, false),
+  ]) {
+    testWidgets(
+      'a wrapped toast stays ${wraps ? '2 s longer a line' : 'as long'} on '
+      '${mode.name}',
+      (tester) async {
+        await pumpScreen(
+          tester,
+          _trigger(message: null, title: _longRussian),
+          mode: mode,
+          tickersEnabled: true,
+        );
+        await _tapTrigger(tester);
+        // The countdown restarts after the first frame, which starts its clock.
+        await tester.pump(const Duration(milliseconds: 16));
+        final lines = _lines(tester, _longRussian);
+        expect(lines, greaterThan(1));
+
+        final shown =
+            wraps
+                ? GlitchToast.duration + GlitchToast.lineDuration * (lines - 1)
+                : GlitchToast.duration;
+        await tester.pump(shown - const Duration(milliseconds: 500));
+        expect(find.byType(GlitchToast), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        expect(find.byType(GlitchToast), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('a wrapped toast with an action adds the lines to its 5 s', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _trigger(
+        message: null,
+        title: _longRussian,
+        actionLabel: 'Отменить',
+        onAction: () {},
+      ),
+      mode: ShellMode.desktopSimple,
+      tickersEnabled: true,
+    );
+    await _tapTrigger(tester);
+    await tester.pump(const Duration(milliseconds: 16));
+    final lines = _lines(tester, _longRussian);
+
+    final shown =
+        GlitchToast.actionDuration + GlitchToast.lineDuration * (lines - 1);
+    await tester.pump(shown - const Duration(milliseconds: 500));
+    expect(find.byType(GlitchToast), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.byType(GlitchToast), findsNothing);
   });
 
   testWidgets('on the phone an action puts the toast at 86 under a short '

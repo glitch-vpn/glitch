@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 
 import '../../i18n/translations.g.dart';
 import '../layout/tv_layout.dart';
@@ -24,17 +25,20 @@ enum GlitchToastType { success, warning, error }
 /// to [maxLines], then ends in «…», with the dense × on its first line and the
 /// optional F1 secondary compact action under it. It is at least 48 tall
 /// (`--control` + 8), so a short message with no action stays 48 and one with an
-/// action is 86. On the desktop it is one line of 40 that hugs its text from
-/// [minWidth], the action and the × at the right.
+/// action is 86. On the desktop it hugs its text from [minWidth] to
+/// [desktopMaxWidth] and past that wraps by words up to [maxLines]: 40 for one
+/// line and 20 more for each further one, the action and the × at the right on
+/// the text block's centre line.
 ///
 /// The text is the [message] where there is one, since it says more than a
 /// title does, and the [title] otherwise: two lines of text have no place in
 /// one toast.
 ///
-/// [GlitchToast.remote] is F8's toast on a television: the desktop's line with its action
-/// holding the D-pad, no × and no timer bar, since it leaves only when OK
-/// presses the action or Back dismisses it. [actionFocusNode] is the node the
-/// ring follows.
+/// [GlitchToast.remote] is F8's toast on a television: the desktop's toast up to
+/// [televisionMaxWidth] with no ×. One with an action holds the D-pad and has
+/// no timer bar, since it leaves only when OK presses the action or Back
+/// dismisses it; one without runs the timer. [actionFocusNode] is the node the
+/// ring follows. [textKey] marks the text, so its laid-out lines can be counted.
 class GlitchToast extends StatelessWidget {
   const GlitchToast({
     required this.type,
@@ -44,6 +48,7 @@ class GlitchToast extends StatelessWidget {
     this.onAction,
     this.progress = 1,
     this.onDismiss,
+    this.textKey,
     super.key,
   }) : remote = false,
        actionFocusNode = null,
@@ -58,26 +63,63 @@ class GlitchToast extends StatelessWidget {
 
   const GlitchToast.remote({
     required this.type,
-    required String this.actionLabel,
-    required VoidCallback this.onAction,
-    required this.actionFocusNode,
+    this.actionLabel,
+    this.onAction,
+    this.actionFocusNode,
     this.title,
     this.message,
+    this.progress = 1,
+    this.textKey,
     super.key,
-  }) : progress = 1,
-       onDismiss = null,
+  }) : onDismiss = null,
        remote = true,
        assert(
          title != null || message != null,
          'a toast with neither a title nor a message has nothing to say',
+       ),
+       assert(
+         onAction == null || actionLabel != null,
+         'an action with no label is unreachable',
+       ),
+       assert(
+         onAction == null || actionFocusNode != null,
+         'a remote toast that takes an action needs its focus node',
        );
 
-  static const maxWidth = 380.0;
+  /// The lines a laid-out text takes, as the toast counts them for its timeout.
+  @visibleForTesting
+  static int laidOutLines(RenderParagraph paragraph) {
+    final painter = TextPainter(
+      text: paragraph.text,
+      textDirection: paragraph.textDirection,
+      textScaler: paragraph.textScaler,
+      locale: paragraph.locale,
+      strutStyle: paragraph.strutStyle,
+    )..layout(maxWidth: paragraph.size.width);
+    final lines = painter.computeLineMetrics().length;
+    painter.dispose();
+    return lines.clamp(1, maxLines);
+  }
+
   static const minWidth = 328.0;
+
+  /// The widest a toast hugs its text before it wraps, on the desktop (F8,
+  /// `TOAST_MAX_WIDTH.desktop`).
+  static const desktopMaxWidth = 512.0;
+
+  /// The same cap on the television (F8, `TOAST_MAX_WIDTH.tv`).
+  static const televisionMaxWidth = 420.0;
   static const accentWidth = 8.0;
   static const progressHeight = 2.0;
   static const duration = Duration(seconds: 3);
   static const actionDuration = Duration(seconds: 5);
+
+  /// What each line after the first adds to a toast's time on the desktop and
+  /// the television; the phone keeps [duration] and [actionDuration].
+  static const lineDuration = Duration(seconds: 2);
+
+  static Duration timeout({required bool hasAction, required int lines}) =>
+      (hasAction ? actionDuration : duration) + lineDuration * (lines - 1);
 
   /// Fraction of the card's own width past which a swipe throws the toast out
   /// instead of springing it back, and the speed that does the same regardless
@@ -106,6 +148,7 @@ class GlitchToast extends StatelessWidget {
   final VoidCallback? onDismiss;
   final bool remote;
   final FocusNode? actionFocusNode;
+  final GlobalKey? textKey;
 
   @override
   Widget build(BuildContext context) {
@@ -122,9 +165,9 @@ class GlitchToast extends StatelessWidget {
     };
 
     final text = Text(
+      key: textKey,
       message ?? title!,
-      maxLines: desktopScope ? 1 : maxLines,
-      softWrap: !desktopScope,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.label.copyWith(color: colors.fg),
     );
@@ -160,44 +203,48 @@ class GlitchToast extends StatelessWidget {
 
     final Widget content;
     if (desktopScope) {
-      // One line: the text takes what is left and pushes the action and the ×
-      // to the right edge. The toast is as wide as its text but never under
-      // [minWidth], which `IntrinsicWidth` allows for a row whose text is
-      // flexible.
+      // The text takes what is left of the row and wraps past the cap, which
+      // `IntrinsicWidth` allows for a row whose text is flexible. The action
+      // and the × stand on the text block's centre line and add no height.
       final row = Row(
         spacing: metrics.spacingXs,
         children: [
-          Expanded(child: text),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+              child: text,
+            ),
+          ),
           if (action != null) action,
           if (!remote) dismiss,
         ],
       );
-      content = SizedBox(
-        height: metrics.toast - 2 * scale,
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: insetStart,
-                end: insetEnd,
-              ),
-              child: Align(
-                widthFactor: 1,
-                alignment: AlignmentDirectional.centerStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth:
-                        (minWidth - accentWidth - 1) * scale -
-                        insetStart -
-                        insetEnd,
-                  ),
-                  child: IntrinsicWidth(child: row),
+      final frameWidth = (accentWidth + 1) * scale;
+      final maxOuter = remote ? televisionMaxWidth : desktopMaxWidth;
+      content = Stack(
+        children: [
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(insetStart, 0, insetEnd, 0),
+            child: Align(
+              widthFactor: 1,
+              heightFactor: 1,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: metrics.toast - 2 * scale,
+                  minWidth:
+                      minWidth * scale - frameWidth - insetStart - insetEnd,
+                  maxWidth:
+                      maxOuter * scale - frameWidth - insetStart - insetEnd,
                 ),
+                child: IntrinsicWidth(child: row),
               ),
             ),
-            if (!remote) timer,
-          ],
-        ),
+          ),
+          // A toast on the television that holds the D-pad leaves by OK or
+          // Back, so it has no bar.
+          if (!remote || onAction == null) timer,
+        ],
       );
     } else {
       // The text wraps in full up to [maxLines], the action stands under it, and
@@ -325,8 +372,8 @@ class GlitchToastMessenger {
 
   final _ToastHost _host;
 
-  /// On a television a toast with an action is F8's `remote`: it takes the
-  /// D-pad and stays until OK or Back.
+  /// On a television every toast is F8's `remote`, at the foot of the safe
+  /// area; one with an action takes the D-pad and stays until OK or Back.
   final bool onTelevision;
 
   static GlitchToastMessenger? maybeOf(BuildContext context) {
@@ -340,7 +387,10 @@ class GlitchToastMessenger {
 
   /// [onAction] runs only when the user presses [actionLabel]: a toast that
   /// timed out or was swiped away leaves without it. On a television a toast
-  /// with an action has no timeout and replaces the one before it.
+  /// replaces the one before it, except that a toast with no action waits
+  /// behind one that holds the D-pad; one with an action has no timeout. A null
+  /// [duration] is [GlitchToast.timeout] of the toast's laid-out lines on the
+  /// desktop and the television, and the phone's 3 s or 5 s.
   void show({
     required GlitchToastType type,
     String? title,
@@ -356,12 +406,8 @@ class GlitchToastMessenger {
         message: message,
         actionLabel: actionLabel,
         onAction: onAction,
-        remote: onTelevision && onAction != null,
-        duration:
-            duration ??
-            (onAction == null
-                ? GlitchToast.duration
-                : GlitchToast.actionDuration),
+        remote: onTelevision,
+        duration: duration,
       ),
     );
   }
@@ -384,21 +430,41 @@ class _ToastMessage {
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool remote;
-  final Duration duration;
+  final Duration? duration;
+
+  /// An action toast on the television holds the D-pad until it is answered.
+  bool get holdsDPad => onAction != null;
 }
 
 class _ToastHost {
   final ValueNotifier<List<_ToastMessage>> messages = ValueNotifier(const []);
   bool _disposed = false;
 
+  /// The television's one toast that arrived while an action toast held the
+  /// D-pad; the newest such toast replaces an older one.
+  _ToastMessage? _waiting;
+
+  void add(_ToastMessage message) {
+    if (_disposed) return;
+    final holding = remote;
+    if (message.remote &&
+        !message.holdsDPad &&
+        holding != null &&
+        holding.holdsDPad) {
+      _waiting = message;
+      return;
+    }
+    if (message.remote) _waiting = null;
+    _show(message);
+  }
+
   /// Trimmed here rather than where the layer draws it: a message the layer
   /// never builds has no card, so nothing counts it down and nothing dismisses
   /// it, and it would surface later with a full fresh countdown.
-  void add(_ToastMessage message) {
-    if (_disposed) return;
+  void _show(_ToastMessage message) {
     final queued = [
       for (final entry in messages.value)
-        // One remote toast holds the D-pad at a time: the next replaces it.
+        // One remote toast stands at a time: the next replaces it.
         if (!(message.remote && entry.remote)) entry,
       message,
     ];
@@ -419,6 +485,11 @@ class _ToastHost {
       for (final entry in messages.value)
         if (entry != message) entry,
     ];
+    final waiting = _waiting;
+    if (waiting != null && message.remote) {
+      _waiting = null;
+      _show(waiting);
+    }
   }
 
   void dispose() {
@@ -438,8 +509,9 @@ class _ToastScope extends InheritedWidget {
 
 /// Owns the toasts and answers the remote's Back for them. It stands above
 /// `MaterialApp`, so it is asked before the app's navigator when Back is
-/// pressed: a TV toast that holds the D-pad closes before the route under it
-/// can pop.
+/// pressed: a TV toast that holds the D-pad, one with an action, closes before
+/// the route under it can pop. A toast with no action leaves by itself and Back
+/// pops the route.
 class GlitchToastHost extends StatefulWidget {
   const GlitchToastHost({required this.child, super.key});
 
@@ -469,7 +541,7 @@ class _GlitchToastHostState extends State<GlitchToastHost>
   @override
   Future<bool> didPopRoute() async {
     final holding = _host.remote;
-    if (holding == null) return false;
+    if (holding == null || !holding.holdsDPad) return false;
     _host.dismiss(holding);
     return true;
   }
@@ -545,7 +617,7 @@ class _ToastLayer extends StatelessWidget {
                         constraints:
                             desktopScope
                                 ? BoxConstraints(
-                                  maxWidth: GlitchToast.maxWidth * scale,
+                                  maxWidth: GlitchToast.desktopMaxWidth * scale,
                                 )
                                 : const BoxConstraints(),
                         // The stack hangs from the newest toast, whatever its
@@ -576,11 +648,18 @@ class _ToastLayer extends StatelessWidget {
                   bottom: TvLayout.safeVertical,
                   child: Align(
                     alignment: AlignmentDirectional.bottomStart,
-                    child: _RemoteToastCard(
-                      key: ObjectKey(remote),
-                      message: remote,
-                      onDismiss: () => host.dismiss(remote),
-                    ),
+                    child: switch (remote.holdsDPad) {
+                      true => _RemoteToastCard(
+                        key: ObjectKey(remote),
+                        message: remote,
+                        onDismiss: () => host.dismiss(remote),
+                      ),
+                      false => _ToastCard(
+                        key: ObjectKey(remote),
+                        message: remote,
+                        onDismiss: () => host.dismiss(remote),
+                      ),
+                    },
                   ),
                 ),
             ],
@@ -709,7 +788,7 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
 /// itself, and here the host owns that lifetime — so the throw is driven from
 /// this state and removal stays with the host, once.
 class _ToastCard extends StatefulWidget {
-  const _ToastCard({required this.message, required this.onDismiss});
+  const _ToastCard({required this.message, required this.onDismiss, super.key});
 
   /// Only the card in front is a card: those behind it are drawn as bare
   /// shapes, so one cannot expire back there and retire an undo the user was
@@ -723,6 +802,7 @@ class _ToastCard extends StatefulWidget {
 }
 
 class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
+  final _textKey = GlobalKey();
   late final AnimationController _countdown;
   late final AnimationController _release;
   Animation<double> _settling = const AlwaysStoppedAnimation(0);
@@ -733,9 +813,12 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    final message = widget.message;
     _countdown = AnimationController(
       vsync: this,
-      duration: widget.message.duration,
+      duration:
+          message.duration ??
+          GlitchToast.timeout(hasAction: message.onAction != null, lines: 1),
     )..addStatusListener((status) {
       if (status == AnimationStatus.completed) _dismiss();
     });
@@ -751,6 +834,40 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
             }
           });
     _countdown.forward();
+    if (message.duration == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _stretchToLines());
+    }
+  }
+
+  /// On the desktop and the television the time grows with the lines the text
+  /// laid out in, which only the first frame knows: the countdown restarts from
+  /// the full bar with the longer time, and the phone keeps its own.
+  void _stretchToLines() {
+    if (!mounted || _dismissed) return;
+    if (!(context.tokens.metrics.isDesktopScope || widget.message.remote)) {
+      return;
+    }
+    final lines = _laidOutLines();
+    if (lines == null) return;
+    _countdown
+      ..duration = GlitchToast.timeout(
+        hasAction: widget.message.onAction != null,
+        lines: lines,
+      )
+      ..forward(from: 0);
+  }
+
+  int? _laidOutLines() {
+    RenderParagraph? find(RenderObject? node) {
+      if (node is RenderParagraph) return node;
+      RenderParagraph? found;
+      node?.visitChildren((child) => found ??= find(child));
+      return found;
+    }
+
+    final paragraph = find(_textKey.currentContext?.findRenderObject());
+    if (paragraph == null || !paragraph.hasSize) return null;
+    return GlitchToast.laidOutLines(paragraph);
   }
 
   @override
@@ -816,16 +933,28 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
           onHorizontalDragEnd: _onDragEnd,
           child: AnimatedBuilder(
             animation: _countdown,
-            builder:
-                (context, _) => GlitchToast(
+            builder: (context, _) {
+              final progress = 1 - _countdown.value;
+              if (message.remote) {
+                return GlitchToast.remote(
                   type: message.type,
                   title: message.title,
                   message: message.message,
-                  actionLabel: message.actionLabel,
-                  onAction: message.onAction == null ? null : _runAction,
-                  progress: 1 - _countdown.value,
-                  onDismiss: _dismiss,
-                ),
+                  progress: progress,
+                  textKey: _textKey,
+                );
+              }
+              return GlitchToast(
+                type: message.type,
+                title: message.title,
+                message: message.message,
+                actionLabel: message.actionLabel,
+                onAction: message.onAction == null ? null : _runAction,
+                progress: progress,
+                onDismiss: _dismiss,
+                textKey: _textKey,
+              );
+            },
           ),
         ),
       ),

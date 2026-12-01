@@ -109,11 +109,7 @@ void main() {
 
       final box = tester.getRect(_toast);
       const scale = ShellMode.televisionScale;
-      expect(
-        box.left,
-        TvLayout.safeHorizontal +
-            (TvLayout.leadWidth + TvLayout.gutter) * scale,
-      );
+      expect(box.left, TvLayout.safeHorizontal + TvLayout.mainStart * scale);
       expect(
         box.bottom,
         ShellMode.television.frame.height - TvLayout.safeVertical,
@@ -219,19 +215,125 @@ void main() {
     });
   });
 
-  testWidgets('a toast with no action on the television is the timed one', (
-    tester,
-  ) async {
+  testWidgets('a toast with no action has no ×, stands at the foot and times '
+      'out', (tester) async {
     await underAndroid(() async {
       await _pumpRow(tester, [], actionLabel: null);
       await pressKeys(tester, [_select]);
 
       expect(_toast, findsOneWidget);
-      expect(_dismiss, findsOneWidget);
+      expect(_dismiss, findsNothing);
       expect(focusedSpot(), 'row');
+      final box = tester.getRect(_toast);
+      expect(
+        box.left,
+        TvLayout.safeHorizontal +
+            TvLayout.mainStart * ShellMode.televisionScale,
+      );
+      expect(
+        box.bottom,
+        ShellMode.television.frame.height - TvLayout.safeVertical,
+      );
 
       await tester.pump(GlitchToast.duration + const Duration(seconds: 1));
       expect(_toast, findsNothing);
+    });
+  });
+
+  testWidgets('Back pops the route under a toast with no action', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _pumpRow(tester, [], actionLabel: null);
+      final navigator = Navigator.of(tester.element(find.byType(_RaisingRow)));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const _RaisingRow(actions: [], actionLabel: null),
+          ),
+        ),
+      );
+      await pumpFrames(tester, frames: 20);
+      expect(navigator.canPop(), isTrue);
+      await pressKeys(tester, [_select]);
+      expect(_toast, findsOneWidget);
+
+      await pressBack(tester);
+      await pumpFrames(tester, frames: 20);
+
+      expect(navigator.canPop(), isFalse);
+    });
+  });
+
+  group('a toast with no action and one that holds the D-pad', () {
+    void raise(
+      WidgetTester tester,
+      String message, {
+      bool withAction = false,
+    }) => GlitchToastMessenger.maybeOf(
+      tester.element(find.byType(_RaisingRow)),
+    )!.show(
+      type: GlitchToastType.warning,
+      message: message,
+      actionLabel: withAction ? 'Reconnect' : null,
+      onAction: withAction ? () {} : null,
+    );
+
+    testWidgets('the one with no action waits and shows when it closes', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await _pumpRow(tester, []);
+        raise(tester, 'holding', withAction: true);
+        await pumpFrames(tester, frames: 3);
+
+        raise(tester, 'waiting');
+        await pumpFrames(tester, frames: 3);
+        expect(find.text('holding'), findsOneWidget);
+        expect(find.text('waiting'), findsNothing);
+        expect(focusedSpot(), 'toast action');
+
+        await pressBack(tester);
+        expect(find.text('holding'), findsNothing);
+        expect(find.text('waiting'), findsOneWidget);
+        expect(focusedSpot(), 'row');
+
+        await tester.pump(GlitchToast.duration + const Duration(seconds: 1));
+        expect(_toast, findsNothing);
+      });
+    });
+
+    testWidgets('the newest of those that wait replaces an older one', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await _pumpRow(tester, []);
+        raise(tester, 'holding', withAction: true);
+        await pumpFrames(tester, frames: 3);
+
+        raise(tester, 'waiting 1');
+        raise(tester, 'waiting 2');
+        await pressBack(tester);
+
+        expect(find.text('waiting 1'), findsNothing);
+        expect(find.text('waiting 2'), findsOneWidget);
+      });
+    });
+
+    testWidgets('one with an action replaces one with none', (tester) async {
+      await underAndroid(() async {
+        await _pumpRow(tester, []);
+        raise(tester, 'plain');
+        await pumpFrames(tester, frames: 3);
+        expect(find.text('plain'), findsOneWidget);
+
+        raise(tester, 'holding', withAction: true);
+        await pumpFrames(tester, frames: 3);
+
+        expect(find.text('plain'), findsNothing);
+        expect(find.text('holding'), findsOneWidget);
+        expect(focusedSpot(), 'toast action');
+      });
     });
   });
 }
