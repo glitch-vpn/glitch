@@ -59,6 +59,7 @@ import 'schema/schema_v35.dart';
 import 'schema/schema_v36.dart';
 import 'schema/schema_v37.dart';
 import 'schema/schema_v38.dart';
+import 'schema/schema_v39.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -2472,6 +2473,41 @@ void main() {
         (await db.select(db.appSettings).getSingle()).reduceMotion,
         isNull,
       );
+    });
+  });
+
+  group('v40 stores the choice of Home with Play', () {
+    test('leaves it off and keeps what was there', () async {
+      final schema = await verifier.schemaAt(39);
+      final old = DatabaseAtV39(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO app_settings (id, engine_mode) VALUES (0, 'xray')",
+      );
+      await old.close();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.playHome, isFalse);
+      expect(row.engineMode, EngineMode.xray);
+    });
+
+    test('finishes after a run killed once the column was added', () async {
+      final schema = await verifier.schemaAt(39);
+      final old = DatabaseAtV39(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN play_home INTEGER NOT NULL '
+        'DEFAULT 0 CHECK ("play_home" IN (0, 1))',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      expect((await db.select(db.appSettings).getSingle()).playHome, isFalse);
     });
   });
 }

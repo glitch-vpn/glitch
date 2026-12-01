@@ -223,6 +223,19 @@ void main() {
     },
   );
 
+  test(
+    'Home with Play is off until chosen, then keeps either answer',
+    () async {
+      expect((await repository.watch().first).playHome, isFalse);
+
+      await repository.setPlayHome(true);
+      expect((await repository.watch().first).playHome, isTrue);
+
+      await repository.setPlayHome(false);
+      expect((await repository.watch().first).playHome, isFalse);
+    },
+  );
+
   test('changes reach an open watcher', () async {
     final seen = <ThemeVariant>[];
     final subscription = repository.watch().listen(

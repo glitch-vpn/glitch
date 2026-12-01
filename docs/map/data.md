@@ -613,6 +613,9 @@ refresh added afterwards is not in the tunnel.
   mark, and one that deletes the row takes it along. Favourites form the group server selection lists after Auto,
   in the store's order (pinned groups, then `sort_index`, then id; servers by `sort_index`), not the phone's last-used
   order.
+- Schema 40 adds `app_settings.play_home`, the choice of Home with Play (not null, off; `AppPreferences.playHome`,
+  `SettingsRepository.setPlayHome`, read through `playHomeProvider`). The column is the stored value only: the shell
+  decides where it applies (the phone, the tablet, the desktop's Standard mode).
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

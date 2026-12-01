@@ -155,6 +155,9 @@ class AppSettings extends Table {
   /// Null until the person touches the toggle; the device's verdict stands then.
   BoolColumn get reduceMotion => boolean().nullable()();
   TextColumn get localeCode => text().nullable()();
+
+  /// Home as the server list with a Play button in place of the mascot.
+  BoolColumn get playHome => boolean().withDefault(const Constant(false))();
   TextColumn get engineMode =>
       textEnum<EngineMode>().withDefault(const Constant('auto'))();
   IntColumn get selectedServerId =>

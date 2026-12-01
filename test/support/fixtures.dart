@@ -270,11 +270,13 @@ AppPreferences preferences({
   List<String> checkAddresses = defaultCheckAddresses,
   String? probeAddress,
   bool? reduceMotion,
+  bool playHome = false,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
   interfaceScale: 1,
   reduceMotion: reduceMotion,
+  playHome: playHome,
   engineMode: engineMode,
   catchAll: catchAll,
   shareHwid: shareHwid,

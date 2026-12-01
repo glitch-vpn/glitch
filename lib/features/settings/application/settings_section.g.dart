@@ -36,7 +36,7 @@ final class SettingsSectionsProvider
         argument: null,
         retry: null,
         name: r'settingsSectionsProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -158,7 +158,7 @@ final class ShownSettingsSectionProvider
         argument: null,
         retry: null,
         name: r'shownSettingsSectionProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
