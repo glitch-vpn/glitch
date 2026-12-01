@@ -42,3 +42,19 @@ the TV. A code that expired during the phone's handshake read «Connection lost.
 
 Serving a few handshakes at once keeps the limit (the count is decided synchronously); or keep the
 queue no longer than the client waits (16 × 3 s is 48 s against 30 s) and leave the rest in the backlog.
+
+## Done
+
+496aa705, 36bfe19a. The TV's listener runs up to four handshakes at once and bounds the operating
+system's accept queue so that what waits ahead of a newcomer fits in the phone's 30 s; what follows a
+verified tag still takes a turn, so the three-try limit holds, and a connection that times out waiting
+for its turn has its key wiped. A host stalling from more addresses than the bound can still keep the
+queue full: it costs the right phone a retry, never a try of the code (`docs/map/data.md`). «Code
+expired» now reads only for a refused code and a clean end while idle; a socket error, a MAC failure or
+a deadline reads «Connection lost», a refused connect «TV not reached», including a TV whose listener
+has already closed. Two security reviews; the reviewer's probes pass on Windows loopback (Android's
+dropped-SYN retry not exercised). The whole suite passed at the merge (7214 tests).
+
+## Cost
+
+One builder in two rounds, about 230k tokens; one security review with probes.

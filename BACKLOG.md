@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired»
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
@@ -152,6 +151,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired» — 36bfe19a
 - [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow — fbb1eafc
 - [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error — 39ef98f5
 - [B-0601](backlog/B-0601-theme-swatches-spread.md) `design` `app-ui` On the phone the app theme's swatches are spread across the row — e90cc5d7
