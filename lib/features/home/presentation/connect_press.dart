@@ -12,9 +12,9 @@ import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'server_selection_panel.dart';
 
-/// What a press on Connect does: disconnects a live tunnel, connects the
-/// selection, asks to choose a server where there is none, and offers the add
-/// flow where there is nothing to choose from.
+/// What a press on Connect does: disconnects a live tunnel or ends a connect
+/// in progress, connects the selection, asks to choose a server where there is
+/// none, and offers the add flow where there is nothing to choose from.
 Future<void> pressConnect(
   BuildContext context,
   WidgetRef ref, {
@@ -24,17 +24,14 @@ Future<void> pressConnect(
   /// The television chooses on the page itself, so its Home passes its own.
   VoidCallback? onChooseServer,
 }) async {
-  final phase = ref.read(connectionPhaseProvider);
+  if (await endLiveSession(ref) || !context.mounted) return;
+
   final home = ref.read(homeControllerProvider);
   final controller = ref.read(homeControllerProvider.notifier);
   final hasServers = anyServers(
     ref.read(serverGroupsProvider()).value ?? const [],
   );
 
-  if (phase == ConnectionPhase.connected) {
-    await controller.disconnect();
-    return;
-  }
   if (home.selection == null) {
     if (hasServers) {
       if (onChooseServer != null) {
@@ -49,4 +46,16 @@ Future<void> pressConnect(
   }
   final report = connectFailureReporter(context);
   report(await controller.connect());
+}
+
+/// Ends a connected tunnel or a connect in progress; false where there is
+/// neither and a press has something else to do.
+Future<bool> endLiveSession(WidgetRef ref) async {
+  final phase = ref.read(connectionPhaseProvider);
+  if (phase != ConnectionPhase.connected &&
+      phase != ConnectionPhase.connecting) {
+    return false;
+  }
+  await ref.read(homeControllerProvider.notifier).disconnect();
+  return true;
 }
