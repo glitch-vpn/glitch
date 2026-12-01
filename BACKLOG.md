@@ -6,13 +6,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0607](backlog/B-0607-tv-reduce-motion-write-fails.md) `data` `app-ui` Reduce motion cannot be turned off on the stick: the write fails
 - [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
-  - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's
+  - [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop
 
 ## Next
 
@@ -67,6 +68,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0279 private
   - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
   - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
+- [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
 
@@ -150,6 +152,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's — c9c21eb4
 - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout — 84462ded
 - [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's — 678fe3a3
 - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet — fc4430d1

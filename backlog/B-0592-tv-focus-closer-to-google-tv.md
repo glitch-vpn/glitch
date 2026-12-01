@@ -37,3 +37,18 @@ the ring whole, and the stick is walked.
 The design is final in d053875a: B is the stage's default, so every TV frame draws it, and TV104 and
 TV105 show the first and the last shelf tile focused at the column's edges, ring whole. The mascot's
 visor ring is 2 as well, so the TV has one focus width (the person confirmed, 2026-12-01).
+
+## Done
+
+c08ab7b5, c9c21eb4. On the TV the focus ring lies flush on the element, 2 wide (2.5 dp), and the shelf's
+tiles, Add with them, grow to 1.04 over the state's duration on the shared curve, not under Reduce motion;
+the power button and the visor keep their 2 gap. TV104 and TV105 are goldens with the ring whole at both
+ends of the shelf; 352 TV goldens were redrawn. Walked on the stick: every ring flush and whole on the
+shelf's ends, the countries, the server list, the pill, Settings, Info and the visor, the neighbours
+still. The growth was seen on a build with the weak-device default off, since the stick's switch could
+not be turned off (B-0607). Not judged: whether the growth runs smoothly on the stick, and how it reads
+on a large set. The whole suite passed at the merge (7329 tests).
+
+## Cost
+
+One builder run, one fix run, two style reviews, one domain review and one walk.
