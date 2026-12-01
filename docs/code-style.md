@@ -970,6 +970,10 @@ final width = measureLineWidth(context, label, style);
 Where it lives: `measure_line_width.dart`, used by `glitch_segmented.dart`, `glitch_tab_strip.dart`,
 `standard_routing_rows.dart` (`StandardValueLine`) and `connection_strip.dart`.
 
+A widget that needs its own line count, to size a timeout or a height, reads
+`computeLineMetrics().length` from a `TextPainter` laid out over its laid-out paragraph's text and width
+after the first frame (`_ToastCardState._laidOutLines`), not the paragraph's height over a guessed line height.
+
 ### 3.17 A menu opened from code is the same panel under a controller
 
 A row that opens its F18 menu by a right click or a long press does not build a second menu. The

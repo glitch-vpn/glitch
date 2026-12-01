@@ -912,21 +912,29 @@ components and the containers, and this file does not repeat them.
 - **Toasts are one layer above the app's `Navigator`**, not an overlay entry: `GlitchToastLayer` wraps what
   `MaterialApp.builder` hands over, so a sheet, drawer or dialog pushed after a toast never covers it
   (F9). A toast is one of three kinds — success, warning, error — and a copy is no toast: the button
-  that copied says so (`confirmsCopy`, F1). On the desktop a toast is one line of 40 that hugs its text,
-  with the F1 secondary compact action and `GlitchButton.dismiss` after it. On the phone it fills the
+  that copied says so (`confirmsCopy`, F1). On the desktop a toast hugs its text from `GlitchToast.minWidth`
+  (328) to `desktopMaxWidth` (512) and past that wraps by words up to `maxLines` (6), never cut on one line:
+  40 for one line, 20 more for each further one (58, 78), with the F1 secondary compact action and
+  `GlitchButton.dismiss` after it on the text block's centre line, adding no height. On the desktop and the
+  television a toast stays `GlitchToast.lineDuration` (2 s) longer for every laid-out line after the first
+  (`GlitchToast.timeout`; `_ToastCard` counts the lines of the first frame's paragraph and restarts the
+  countdown), and the phone keeps 3 s and 5 s. On the phone it fills the
   column, its text wraps up to `GlitchToast.maxLines` (6) and ends in «…», the × on the first line and the
   action under the text: 48 tall for a short message, 86 with an action. A `message` takes the text before
   a `title`. The toasts behind the newest are `GlitchToastBehind` shapes cut to its height. `GlitchToastMessenger.maybeOf` is null
   where a harness builds its own `MaterialApp` without the layer.
-  **On the television** a toast with an action is F8's `remote` (`GlitchToast.remote`): the desktop's line with
-  padding 0 12, no × and no timer, drawn at the foot of the title-safe area on the main column's start edge
-  (`TvLayout`). Its action takes the D-pad one frame after it is drawn (`_RemoteToastCard`: an explicit
+  **On the television** every toast is F8's `remote` (`GlitchToast.remote`): the desktop's toast up to
+  `televisionMaxWidth` (420) with padding 0 12 and no ×, drawn at the foot of the title-safe area on the main
+  column's start edge (`TvLayout`), one at a time. A toast with an action replaces whatever stands; one without an action that arrives while an
+  action toast holds the D-pad waits behind it (`_ToastHost._waiting`, one slot, the newest waiting toast replacing
+  an older one) and shows when that one closes, so a Reconnect the remote cannot press again is never lost; otherwise
+  the newest replaces the one before. One without an action runs the timer; one with an action has no timer. Its action takes the D-pad one frame after it is drawn (`_RemoteToastCard`: an explicit
   `requestFocus`, since `autofocus` yields to a scope that already holds focus), the arrows are consumed inside
   it, and OK runs the action and removes it. Back is answered by `GlitchToastHost`, which stands above
   `MaterialApp` as a `WidgetsBindingObserver` so it is asked before the app's navigator: a route's `PopScope`
-  never sees that Back. The toast's node goes with it, and the focus falls back through the scope's history to the
-  row that raised it, also when a pushed screen closed in between (the DNS server). A second remote toast
-  replaces the first. `GlitchToastLayer` needs a `GlitchToastHost` above it, in `glitch_app.dart`, the gallery
+  never sees that Back. Only a toast with an action takes Back; one without leaves by itself and Back pops the
+  route. The toast's node goes with it, and the focus falls back through the scope's history to the
+  row that raised it, also when a pushed screen closed in between (the DNS server). `GlitchToastLayer` needs a `GlitchToastHost` above it, in `glitch_app.dart`, the gallery
   and `pumpScreen`.
 - **A selected row is `surface3` with no ring** (`GlitchSurface.selected`), unchanged under the pointer;
   green stays on controls. A card or a settings group is a fill or a ring, never both, and a row, a

@@ -26,7 +26,8 @@ const DESKTOP_DIALOG_BOX = { position: 'absolute', left: 0, right: 0, top: 'var(
 const MOBILE_OVERLAY_BOX = { position: 'absolute', left: 0, right: 0, top: 44, bottom: 0, display: 'flex', flexDirection: 'column' };
 
 // The phone's F8 toast stands above every sheet and dialog, 16 under the iOS status bar, 16 from each
-// edge: 358 wide (the app's toast layer, `GlitchToast.maxWidth` 380, takes the column it is given).
+// edge: 358 wide (the app's toast layer gives the phone's toast its column; the desktop's and the TV's hug their
+// text up to `GlitchToast.desktopMaxWidth` 512 and `GlitchToast.televisionMaxWidth` 420).
 const MOBILE_TOAST_BOX = { position: 'absolute', left: 16, right: 16, top: 44 + 16, zIndex: 30, display: 'flex', flexDirection: 'column' };
 const MOBILE_TOAST_WIDTH = 358;
 
