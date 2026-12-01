@@ -325,8 +325,8 @@ flow of its own: every flow's frames show the shell.
 |---|---|
 | `data/notify-samples.js` | The providers' announcements — with a live link and a link as text, at the 300-character budget in Russian and English, the advanced table's providers' —, the centres the frames open, the providers whose switches Settings shows; the app's own toasts in English, Russian and German, quoted from `lib/i18n` (B-0608) |
 | `cards/K30-notifications.jsx` | K30, the notification centre: the announcement as an F8 inbox card, the centre and its drawer, the empty centre, the providers' switches in Settings |
-| `screens/U-desktop-notifications.jsx`, `screens/U-phone-notifications.jsx` | US1, US2, UP1 and UM1–UM4: the centre over the home, the switches in Settings; US3–US7, the app's toasts read whole over the home and a board per locale (proposal B-0608) |
-| `screens/U-tv-notifications.jsx` | TV109–TV113, flow U's TV row: the toasts read whole over Settings › Routing and a board per locale on the stage (proposal B-0608) |
+| `screens/U-desktop-notifications.jsx`, `screens/U-phone-notifications.jsx` | US1, US2, UP1 and UM1–UM4: the centre over the home, the switches in Settings; US3–US7, the app's toasts read whole over the home and a board per locale (approved 2026-12-01 B-0608) |
+| `screens/U-tv-notifications.jsx` | TV109–TV113, flow U's TV row: the toasts read whole over Settings › Routing and a board per locale on the stage (approved 2026-12-01 B-0608) |
 | `data/hotspot-samples.js` | The hotspot's network as first started, a long name and an edited one, the devices on it |
 | `cards/K37-hotspot-page.jsx` | K37, what the hotspot's screen is built from: its words, its states and errors, the bands, the Share Wi-Fi code's text, the state's row, the network's row and panel, the block switch, Share Wi-Fi, the devices, the page |
 | `cards/K37-hotspot.jsx` | K37, the card's specimens |

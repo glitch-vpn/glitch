@@ -6,25 +6,26 @@
 // UI-kit F8 — the app toast: surface, a 1 px ring with an 8 left edge in the kind's colour, radius 8, a
 // 2 px timer in divider along the bottom; the title in label, the × a dense ghost icon-btn 24 with a 12
 // glyph in muted-fg — the action is what the toast offers, the × only dismisses it, so it stays the
-// smaller. It hides after 3s, or 5s when it has an action. tone: success | warning | error, and no other
-// kind. `width` is the phone's column (358) and draws the phone's toast: padding 12 8 12 12, the title
-// wrapping in full up to TOAST_LINES lines, the last of them ending in «…» past that, the × on the first
+// smaller. tone: success | warning | error, and no other kind. On every platform the title wraps in full,
+// up to TOAST_LINES lines, the last of them ending in «…» past that; it is never cut on one line.
+// `width` is the phone's column (358) and draws the phone's toast: padding 12 8 12 12, the × on the first
 // line, and the action under the text, 8 below it, an F1 secondary compact at the left; at least 48
-// (--control + 8), so a one-line toast with no action stays 48. Left out, it is the desktop's toast, one
-// line 40 tall that hugs its content from 328: padding 0 8 0 12, the title, then the action and the ×.
-// `remote` is the toast on a TV (K35): the desktop's line, its action holding the D-pad (the F1 ring), and no ×
-// and no timer — it stays until OK presses the action or Back dismisses it, and the remote's Back is its ×. Its
-// padding is 0 12, so the ring (flush and 2 wide on the TV) keeps air inside the toast's edge.
-// `wrap` is the desktop's and the TV's toast as B-0608 proposes it: it hugs its text from 328 up to TOAST_MAX_WIDTH
-// (512 on the desktop, 420 on the TV), and past that the text wraps, up to TOAST_LINES lines like the phone's, instead
-// of ending in «…» on one line. One
-// line stays 40; padding 8 above and below, so each further line adds 20. The action and the × stay at the right, on
-// the text block's centre line. A `remote` toast with no action keeps its timer and has no ×: nothing on a remote
-// reaches the ×, and it leaves by itself.
+// (--control + 8), so a one-line toast with no action stays 48. It hides after 3s, or 5s when it has an
+// action, whatever its lines.
+// Left out, it is the desktop's toast: it hugs its text from 328 up to TOAST_MAX_WIDTH.desktop (512), and
+// past that the text wraps. One line is 40; padding 0 8 0 12, the title 8 clear of the ring above and below,
+// so each further line adds 20 (58, 78); the action and the × stay at the right, on the text block's centre
+// line, and do not add to the height. It hides after 3s with no action or 5s with
+// one, plus 2s for every line after the first.
+// `remote` is the toast on a TV (K35): the desktop's toast up to TOAST_MAX_WIDTH.tv (420, the main column),
+// with no ×, since nothing on a remote reaches it, and padding 0 12, so the ring (flush and 2 wide on the TV)
+// keeps air inside the toast's edge. One with an action holds the D-pad on it (the F1 ring) and has no timer:
+// it stays until OK presses the action or Back dismisses it. One with no action runs the desktop's timer,
+// 3s plus 2s a further line, and leaves by itself.
 const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
-// The desktop's cap keeps a line near 60 characters and K16's toast on one line in Russian; the TV's toast stands in
+// The desktop's cap keeps a line near 64 characters and K16's toast on one line in Russian; the TV's toast stands in
 // its main column, 423 wide.
 const TOAST_MAX_WIDTH = { desktop: 512, tv: 420 };
 // Six lines of label 14/20: 146 with no action, 186 with one — under a quarter of the phone's height.
@@ -38,7 +39,7 @@ function ToastTimer({ progress }) {
   );
 }
 
-function Toast({ title, action, tone = 'warning', progress = 60, width, remote = false, wrap = false, style }) {
+function Toast({ title, action, tone = 'warning', progress = 60, width, remote = false, style }) {
   const box = { position: 'relative', boxSizing: 'border-box', background: 'var(--surface)', border: `1px solid ${TOAST_TONE[tone]}`, borderLeftWidth: 8, borderRadius: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' };
   if (width) {
     return (
@@ -52,22 +53,14 @@ function Toast({ title, action, tone = 'warning', progress = 60, width, remote =
       </div>
     );
   }
-  if (wrap) {
-    return (
-      <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: `min(100%, ${remote ? TOAST_MAX_WIDTH.tv : TOAST_MAX_WIDTH.desktop}px)`, minHeight: TOAST_HEIGHT, padding: remote ? '8px 12px' : '8px 8px 8px 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
-        <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
-        {action && <BtnSecondary label={action} size="compact" state={remote ? 'focus' : 'calm'} style={{ flexShrink: 0 }} />}
-        {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', flexShrink: 0 }} />}
-        {!(remote && action) && <ToastTimer progress={progress} />}
-      </div>
-    );
-  }
   return (
-    <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: '100%', height: TOAST_HEIGHT, padding: remote ? '0 12px' : '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
-      <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+    <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: `min(100%, ${remote ? TOAST_MAX_WIDTH.tv : TOAST_MAX_WIDTH.desktop}px)`, minHeight: TOAST_HEIGHT, padding: remote ? '0 12px' : '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
+      <div style={{ flex: 1, minWidth: 0, padding: '8px 0' }}>
+        <span style={{ ...T.label, color: 'var(--fg)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
+      </div>
       {action && <BtnSecondary label={action} size="compact" state={remote ? 'focus' : 'calm'} style={{ flexShrink: 0 }} />}
-      {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />}
-      {!remote && <ToastTimer progress={progress} />}
+      {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', flexShrink: 0 }} />}
+      {!(remote && action) && <ToastTimer progress={progress} />}
     </div>
   );
 }

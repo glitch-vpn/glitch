@@ -1,5 +1,5 @@
-// Area: tv | TV109–TV113 · Android TV, flow U's TV row: the app's own toasts read whole on the TV, as B-0608 proposes (F8
-// `wrap`): over Settings › Routing, where a routing write raises them, and a board per locale on the stage.
+// Area: tv | TV109–TV113 · Android TV, flow U's TV row: the app's own toasts read whole on the TV (F8, B-0608): over
+// Settings › Routing, where a routing write raises them, and a board per locale on the stage.
 
 // TV109 a routing write failed: the error alone, in Russian, at the foot of the main column where K35's toast stands
 // (TvToastLayer); no ×, since nothing on a remote reaches it, and the timer runs. TV110 the K16 toast in German, the
@@ -10,7 +10,7 @@ XP.screens.TV109 = () => (
     lead={<TvSectionList active="routing" />}
     overlay={
       <TvToastLayer>
-        <Toast {...TOAST_SAMPLES.ru.notSaved} remote wrap />
+        <Toast {...TOAST_SAMPLES.ru.notSaved} remote />
       </TvToastLayer>
     }
   >
@@ -24,7 +24,7 @@ XP.screens.TV110 = () => (
     lead={<TvSectionList active="routing" />}
     overlay={
       <TvToastLayer>
-        <Toast {...TOAST_SAMPLES.de.reconnect} remote wrap />
+        <Toast {...TOAST_SAMPLES.de.reconnect} remote />
       </TvToastLayer>
     }
   >
@@ -39,7 +39,7 @@ function TvToastBoard({ locale }) {
     <TvStage>
       <div style={{ marginLeft: TV_LEAD + TV_GUTTER, width: TV_MAIN, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 16 }}>
         {TOAST_BOARD.map((kind) => (
-          <Toast key={kind} {...TOAST_SAMPLES[locale][kind]} remote wrap />
+          <Toast key={kind} {...TOAST_SAMPLES[locale][kind]} remote />
         ))}
       </div>
     </TvStage>

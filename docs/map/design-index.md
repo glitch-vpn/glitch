@@ -339,21 +339,21 @@ and run `apply.py`, never the card's file.
 - **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:25` — N Настройки · Планшет · Settings › About, Open-source licences — список в drawer справа, строки 56; тап по строке открывает текст в том же drawer с ←; unmarked
 - **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Уведомления · Desktop · simple · Объявление провайдера; built test/golden/goldens/notification_centre_announcements_simple_dark.png
 - **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Уведомления · Desktop · simple · Самое длинное объявление; built test/golden/goldens/notification_centre_at_limit_simple_dark.png
-- **US3** `design/cross-platform/screens/U-desktop-notifications.jsx:41` — U Уведомления · Desktop · simple · Тост на русском, самый длинный: ошибка без действия над главной; proposal B-0608
-- **US4** `design/cross-platform/screens/U-desktop-notifications.jsx:42` — U Уведомления · Desktop · simple · Тост на немецком, самый длинный: ошибка без действия над главной; proposal B-0608
+- **US3** `design/cross-platform/screens/U-desktop-notifications.jsx:41` — U Уведомления · Desktop · simple · Тост на русском, самый длинный: ошибка без действия над главной; approved 2026-12-01 B-0608
+- **US4** `design/cross-platform/screens/U-desktop-notifications.jsx:42` — U Уведомления · Desktop · simple · Тост на немецком, самый длинный: ошибка без действия над главной; approved 2026-12-01 B-0608
 - **UP1** `design/cross-platform/screens/U-desktop-notifications.jsx:9` — U Уведомления · Desktop · advanced · Объявление провайдера; built test/golden/goldens/notification_centre_announcements_advanced_dark.png
 - **UM1** `design/cross-platform/screens/U-phone-notifications.jsx:6` — U Уведомления · Mobile · Объявление провайдера; built test/golden/goldens/notification_centre_announcements_mobile_dark.png
 - **UM2** `design/cross-platform/screens/U-phone-notifications.jsx:7` — U Уведомления · Mobile · Самое длинное объявление; built test/golden/goldens/notification_centre_at_limit_mobile_dark.png
 - **UM4** `design/cross-platform/screens/U-phone-notifications.jsx:9` — U Уведомления · Mobile · Пусто; built test/golden/goldens/notification_centre_empty_mobile_dark.png
 - **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Уведомления · Mobile · Настройки, переключатели провайдеров; built test/golden/goldens/announcement_switches_mobile_dark.png
-- **US5** `design/cross-platform/screens/U-desktop-notifications.jsx:43` — U Уведомления · Desktop · тосты по языкам · Тосты на английском; proposal B-0608
-- **US6** `design/cross-platform/screens/U-desktop-notifications.jsx:44` — U Уведомления · Desktop · тосты по языкам · Тосты на русском; proposal B-0608
-- **US7** `design/cross-platform/screens/U-desktop-notifications.jsx:45` — U Уведомления · Desktop · тосты по языкам · Тосты на немецком; proposal B-0608
-- **TV109** `design/cross-platform/screens/U-tv-notifications.jsx:7` — U Уведомления · Android TV · Тост на русском: запись маршрутизации не удалась, без действия; proposal B-0608
-- **TV110** `design/cross-platform/screens/U-tv-notifications.jsx:21` — U Уведомления · Android TV · Тост K16 на немецком, «Neu verbinden» в фокусе; proposal B-0608
-- **TV111** `design/cross-platform/screens/U-tv-notifications.jsx:49` — U Уведомления · Android TV · Тосты на английском; proposal B-0608
-- **TV112** `design/cross-platform/screens/U-tv-notifications.jsx:50` — U Уведомления · Android TV · Тосты на русском; proposal B-0608
-- **TV113** `design/cross-platform/screens/U-tv-notifications.jsx:51` — U Уведомления · Android TV · Тосты на немецком; proposal B-0608
+- **US5** `design/cross-platform/screens/U-desktop-notifications.jsx:43` — U Уведомления · Desktop · тосты по языкам · Тосты на английском; approved 2026-12-01 B-0608
+- **US6** `design/cross-platform/screens/U-desktop-notifications.jsx:44` — U Уведомления · Desktop · тосты по языкам · Тосты на русском; approved 2026-12-01 B-0608
+- **US7** `design/cross-platform/screens/U-desktop-notifications.jsx:45` — U Уведомления · Desktop · тосты по языкам · Тосты на немецком; approved 2026-12-01 B-0608
+- **TV109** `design/cross-platform/screens/U-tv-notifications.jsx:7` — U Уведомления · Android TV · Тост на русском: запись маршрутизации не удалась, без действия; approved 2026-12-01 B-0608
+- **TV110** `design/cross-platform/screens/U-tv-notifications.jsx:21` — U Уведомления · Android TV · Тост K16 на немецком, «Neu verbinden» в фокусе; approved 2026-12-01 B-0608
+- **TV111** `design/cross-platform/screens/U-tv-notifications.jsx:49` — U Уведомления · Android TV · Тосты на английском; approved 2026-12-01 B-0608
+- **TV112** `design/cross-platform/screens/U-tv-notifications.jsx:50` — U Уведомления · Android TV · Тосты на русском; approved 2026-12-01 B-0608
+- **TV113** `design/cross-platform/screens/U-tv-notifications.jsx:51` — U Уведомления · Android TV · Тосты на немецком; approved 2026-12-01 B-0608
 - **IP1** `design/cross-platform/screens/I-desktop-info.jsx:32` — I Сведения о подключении · Desktop · advanced · Логи; built test/golden/goldens/info_logs_advanced_dark.png
 - **IP2** `design/cross-platform/screens/I-desktop-info.jsx:42` — I Сведения о подключении · Desktop · advanced · Логи, запись открыта; built test/golden/goldens/info_log_open_advanced_dark.png
 - **IP3** `design/cross-platform/screens/I-desktop-info.jsx:47` — I Сведения о подключении · Desktop · advanced · Routing Inspector, маршрут открыт; built test/golden/goldens/info_inspector_open_advanced_dark.png
@@ -1466,11 +1466,11 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F8-notifications.jsx`
 
-- `ToastTimer` :33 — used by K15, K16, K19, K26, K35, NM21, NM22, US3, US4, US5, US6, US7 and 8 more (5 cards, 15 frames)
-- `Toast` :41 — used by K15, K16, K19, K26, K35, NM21, NM22, US3, US4, US5, US6, US7 and 8 more (5 cards, 15 frames)
-- `ToastStack` :82 — used by no card or frame
-- `InboxText` :128 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :142 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `ToastTimer` :34 — used by K15, K16, K19, K26, K35, NM21, NM22, US3, US4, US5, US6, US7 and 8 more (5 cards, 15 frames)
+- `Toast` :42 — used by K15, K16, K19, K26, K35, NM21, NM22, US3, US4, US5, US6, US7 and 8 more (5 cards, 15 frames)
+- `ToastStack` :75 — used by no card or frame
+- `InboxText` :121 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :135 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
 
 ### `design/cross-platform/system/add-shared.jsx`
 
