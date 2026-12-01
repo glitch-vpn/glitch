@@ -1,6 +1,6 @@
 // Area: servers | K42 · Home with Play: the round Play button beside the bottom navigation, the connection's status and the
-// chosen server at the top of the page, the countries as a strip, and the Settings row that switches this Home on. Its
-// rules: K42-play-home.rules.md. The page built from these parts is K42-play-home-pages.jsx.
+// chosen server at the top of the page, the countries as a strip, the providers chosen from the head or a tree (q44, q45),
+// way 2's groups (q46), and the Settings row that switches this Home on. Its rules: K42-play-home.rules.md. The page built from these parts is K42-play-home-pages.jsx.
 
 // ── K42: the Play button ──
 
@@ -288,6 +288,81 @@ function ProviderTree({ tiles = TV_TILES, open = 'Glitch VPN', selected = 'Glitc
   );
 }
 
+// ── K42: way 2, the groups (q46) ──
+
+// Way 2, «as Happ and INCY do», drawn beside way 1 for the person to compare (q46): Home is one list of groups, with no
+// shelf and no countries strip. Every group is a card — surface, --round-card, padding 4 — holding one object: its bar
+// and, while open, its servers. The bar is K10's provider row put together from the same parts: the 32 lead (⋮ of the
+// provider's options, or Auto's and Favourites' glyph), the name in full over K10's one fact in its K4 colour, the best
+// ping, and F19's disclosure in the 32 trailing slot (keyboard_arrow_down 12 closed, keyboard_arrow_up 12 open, as the
+// left-out line has it). An open provider's card holds the provider's Auto with K11's two summary actions beside it,
+// Update and Ping all, ghost icon-btns 16 apart on the phone and 8 on the desktop, as way 1's Auto line on the desktop
+// (K33's Auto bar), then its countries' heads where it has several (K33's head: the overline and the count) and K11's rows: on the phone the ★ alone, a long
+// press for the options and one server's ping; on the desktop the ★ and ⋮, filled under the pointer. A tap on the bar
+// opens or closes the group; several may be open at once. Auto across all providers is a card of one row, first.
+const GROUP_GAP = 8;
+
+function GroupBar({ tile, open = false, desktop = false, state }) {
+  const lead = tile.icon ? <Icon name={tile.icon} size={16} /> : <Menu items={tile.appNamed ? MENUS.myConfig : MENUS.provider} open={false} />;
+  const facts = { count: tile.count, used: tile.used, limit: tile.limit, ended: tile.ended, expiresIn: tile.expiresIn };
+  return (
+    <ChoiceListRow state={state}>
+      <span style={{ width: 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>{lead}</span>
+      <TwoLines title={tile.name} sub={<MetaLine {...facts} />} />
+      <Ping ms={tile.ping} />
+      <TrailingSlot>
+        <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={12} />
+      </TrailingSlot>
+    </ChoiceListRow>
+  );
+}
+
+const groupCard = { boxSizing: 'border-box', padding: 4, borderRadius: 'var(--round-card)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 0, flexShrink: 0 };
+
+// One group: its bar and, `open`, its servers by country. `selected` is the choice in force (a server's name or
+// 'Auto'), `hover` a row under the pointer, `pressed` a row the finger holds, with its options under it.
+function ServerGroup({ tile, open = false, countries = TV_COUNTRIES, desktop = false, selected = null, hover = null, pressed = null }) {
+  return (
+    <div style={groupCard}>
+      <GroupBar tile={tile} open={open} desktop={desktop} />
+      {open && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: desktop ? 0 : LIST_GAP, paddingBottom: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <AutoRow lead={16} trailing={false} selected={selected === 'Auto'} />
+            </div>
+            <ListHeadActions gap={desktop ? ROW_ACTION_GAP : SUMMARY_ACTION_GAP} />
+            <span style={{ width: 'var(--spacing-sm)', flexShrink: 0 }} />
+          </div>
+          {countries.map((c) => (
+            <React.Fragment key={c.code}>
+              {countries.length > 1 && <TvCountryHead name={c.name} count={c.count} />}
+              {c.rows.map((r) => (
+                <ServerRow key={r.name} flag={c.code} {...r} home touch={!desktop} desktop={desktop} selected={selected === r.name} state={hover === r.name ? 'hover' : undefined} longPress={pressed === r.name} />
+              ))}
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The list of groups: Auto across all providers, Favourites, then the providers by last use, as the shelf orders its
+// tiles. `open` names the open groups.
+function ServerGroups({ open = ['Glitch VPN'], desktop = false, selected, hover, pressed, countries = {} }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_GAP }}>
+      <div style={groupCard}>
+        <AutoRow selected={selected === 'All providers'} />
+      </div>
+      {TV_TILES.filter((t) => t.id !== 'auto').map((t) => (
+        <ServerGroup key={t.id} tile={t} open={open.includes(t.id)} countries={countries[t.id] || TV_COUNTRIES} desktop={desktop} selected={selected} hover={hover} pressed={pressed} />
+      ))}
+    </div>
+  );
+}
+
 // ── K42: the specimens ──
 
 const PLAY_STATES = ['disconnected', 'connecting', 'connected', 'error'];
@@ -444,4 +519,5 @@ Object.assign(window, {
   ProviderChoiceSheet,
   ProviderMenu,
   ProviderTree,
+  ServerGroups,
 });

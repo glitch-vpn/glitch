@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM15, LS1–LS6, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
+// Area: servers | LM1–LM19, LS1–LS7, LB1 · Home with Play (flow L, proposal B-0605): the phone in each state of Play, the
 // list scrolled and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window and
 // its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
 
@@ -48,4 +48,13 @@ XP.screens.LM15 = () => <PlayHomePhone width={360} providers="pick" sheet />;
 // the left column, B the head's name opening an F18 menu, C the names as tabs that wrap.
 XP.screens.LS4 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="tree" tileHover="SecureNet VPN" />;
 XP.screens.LS5 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="menu" menu tileHover="SecureNet VPN" />;
+// q46, way 2 beside way 1: Home as one list of groups, «as Happ and INCY do». Not connected with Glitch VPN open
+// (LM16), connected (LM17), Glitch VPN closed and SecureNet VPN open (LM18), the narrow screen with Play floating (LM19);
+// the desktop's Standard window, connected, the pointer on Amsterdam 3 (LS7).
+XP.screens.LM16 = () => <PlayHomePhone groups={['Glitch VPN']} />;
+XP.screens.LM17 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" groups={['Glitch VPN']} />;
+XP.screens.LM18 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" groups={['SecureNet VPN']} />;
+XP.screens.LM19 = () => <PlayHomePhone width={300} narrow groups={['Glitch VPN']} />;
+XP.screens.LS7 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="groups" hover="Amsterdam 3" />;
+
 XP.screens.LS6 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" providers="tabs" tileHover="SecureNet VPN" />;

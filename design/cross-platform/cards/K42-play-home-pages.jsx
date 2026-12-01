@@ -33,6 +33,20 @@ function PlayList({ width, selected, connected, rows = {}, busy = null, pick = n
   );
 }
 
+// Way 2's second provider, open in LM18: two countries of its own.
+const GROUP_SAMPLES = {
+  'SecureNet VPN': [
+    { code: 'de', name: 'Germany', count: 12, rows: [
+      { name: 'Frankfurt 4', ping: 118, protocol: { transport: 'trojan', network: 'ws' } },
+      { name: 'Berlin 2', ping: 164, protocol: { transport: 'trojan', network: 'ws' } },
+    ] },
+    { code: 'pl', name: 'Poland', count: 6, rows: [
+      { name: 'Warsaw 1', ping: 141, protocol: { transport: 'hysteria2' } },
+      { name: 'Warsaw 2', ping: 152, protocol: { transport: 'hysteria2' } },
+    ] },
+  ],
+};
+
 // The open tile's place on the shelf: Glitch VPN, after Auto and Favourites. At rest the shelf stands where the open tile is
 // whole, at the TV's keyline (shelfOffset): in a phone's column it is the third, past the edge, so the row has moved
 // left and Auto is cut into the fade.
@@ -45,8 +59,9 @@ const OPEN_TILE = TV_TILES.findIndex((t) => t.id === 'Glitch VPN');
 // no status, K3 in the page's centre, Play disabled. `collecting` is the start before the core's first status.
 // `providers` is how the page offers the providers (q44): 'shelf' the TV's shelf as drawn first; 'whole' a shelf of whole
 // tiles (option A); 'tabs' the names as tabs that wrap (option B); 'pick' none on the page, the head's name opening
-// them in a sheet (option C), `sheet` the sheet up.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, providers = 'shelf', sheet = false }) {
+// them in a sheet (option C), `sheet` the sheet up. `groups` draws way 2 instead (q46): the list of groups, `groups`
+// naming the open ones.
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, providers = 'shelf', sheet = false, groups = null }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   const shelf = {
@@ -61,7 +76,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
       {!empty && <PlayStatusHead state={state} name={connected || selected} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <TvDensity.Provider value={density}>
-          {empty ? (
+          {groups ? (
+            <div style={{ padding: '4px var(--spacing-md) 0' }}>
+              <ServerGroups open={groups} selected={selected} countries={GROUP_SAMPLES} />
+            </div>
+          ) : empty ? (
             <div style={{ position: 'absolute', inset: `0 var(--spacing-md) ${MOBILE_NAV_AREA}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <EmptyState layout="mobile" />
             </div>
@@ -98,10 +117,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // `providers` is how the window offers the providers (q45): 'shelf' the TV's shelf as drawn first; 'tree' the providers
 // in the left column with the open one's countries under it (option A); 'menu' the head's name opening an F18 menu
 // (option B), `menu` it open; 'tabs' the names as tabs that wrap over the head (option C). `tileHover` is a provider
-// under the pointer.
+// under the pointer. 'groups' is way 2 (q46): the list of groups, `groups` naming the open ones, `hover` a row under the
+// pointer.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, providers = 'shelf', menu = false, tileHover = null, groups = ['Glitch VPN'] }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   const servers = <TvServerList selected={selected} connected={connected} focus={lit} />;
   const auto = { selected: selected === 'Auto' };
@@ -139,6 +159,12 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
         </div>
         {list}
       </>
+    ),
+    groups: (
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <ServerGroups open={groups} desktop selected={selected} hover={hover} />
+        <MoreBelow />
+      </div>
     ),
     tabs: (
       <>
