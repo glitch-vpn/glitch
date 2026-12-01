@@ -13,6 +13,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop
+  - [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot
 
 ## Next
 
