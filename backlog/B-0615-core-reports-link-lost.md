@@ -27,3 +27,13 @@ delivers.
 ## Notes
 
 Release it with B-0487 in one core release (task skill, §8a). The app's side lands with B-0605.
+
+## Found, 2026-12-01
+
+The core already reports the link's level: its 1 Hz stats event (300) carries `linkUp` and `probeMs`, and
+the plugin exposes `VpnStats.linkUp`; the app reads it nowhere. «Reconnecting» is a connected session
+whose link was up and reads down, so the app derives it from the stats it already holds, and the core
+needs no new event. Edge events (link lost, link restored) were built on a branch and dropped: a level
+the app already receives every second says the same, and it holds over a reattach where an edge would
+need a replay. The core detects a lost link after two failed probes, about 10–20 s after a cut. The
+app's side lands with B-0605.
