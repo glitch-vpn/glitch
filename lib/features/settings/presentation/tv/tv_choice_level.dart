@@ -1,0 +1,230 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../i18n/translations.g.dart';
+import '../../application/tv_settings_section.dart';
+import 'tv_choice_row.dart';
+import 'tv_settings_sections.dart';
+
+/// The settings whose choice opens in place in the main column (K35).
+enum TvSettingsChoice {
+  language(TvSettingsSection.interface),
+  theme(TvSettingsSection.interface),
+  tlsFingerprint(TvSettingsSection.connection),
+  routingMode(TvSettingsSection.routing),
+  dnsServer(TvSettingsSection.routing);
+
+  const TvSettingsChoice(this.section);
+
+  /// The section whose row opens it, and whose name the level shows above its
+  /// title.
+  final TvSettingsSection section;
+}
+
+/// What the main column gives the rows and the levels it opens.
+class TvChoiceController {
+  TvChoiceController({
+    required this.context,
+    required this.ref,
+    required this.open,
+    required this.close,
+    required this.rowNode,
+  });
+
+  /// The main column's own context and reference, which outlive a level: what a
+  /// choice does once it has closed its level, such as raising a toast, uses
+  /// them.
+  final BuildContext context;
+  final WidgetRef ref;
+
+  final void Function(TvSettingsChoice choice) open;
+
+  /// Closes the level and puts the D-pad back on the row that opened it. The
+  /// future completes once the row holds the focus.
+  final Future<void> Function() close;
+
+  /// The node of the row that opens [choice], which the level returns to,
+  /// named for the row.
+  final FocusNode Function(TvSettingsChoice choice, String label) rowNode;
+}
+
+class TvChoiceHost extends InheritedWidget {
+  const TvChoiceHost({
+    required this.controller,
+    required super.child,
+    super.key,
+  });
+
+  final TvChoiceController controller;
+
+  static TvChoiceController of(BuildContext context) {
+    final host = context.dependOnInheritedWidgetOfExactType<TvChoiceHost>();
+    assert(host != null, 'a TvChoiceHost is above every TV settings level');
+    return host!.controller;
+  }
+
+  @override
+  bool updateShouldNotify(TvChoiceHost oldWidget) => false;
+}
+
+/// One value a level offers: K16's choice row.
+class TvChoiceOption {
+  const TvChoiceOption({
+    required this.label,
+    required this.selected,
+    required this.onSelect,
+    this.lead,
+    this.hint,
+    this.description,
+    this.enabled = true,
+    this.focused,
+  });
+
+  final String label;
+  final bool selected;
+  final FutureOr<void> Function() onSelect;
+  final Widget? lead;
+  final String? hint;
+  final String? description;
+  final bool enabled;
+
+  /// The option the level opens on; the one in force when none says so.
+  final bool? focused;
+}
+
+/// A choice opened in place (K35): the section's name in `body-s` over the
+/// setting's title, then the options as K16's rows in a plain list, the radio
+/// alone marking the one in force. The level opens with the D-pad on the option
+/// in force. A list longer than the column runs under its foot into a fade and
+/// scrolls with the D-pad.
+class TvChoiceLevel extends StatefulWidget {
+  const TvChoiceLevel({
+    required this.choice,
+    required this.title,
+    required this.options,
+    super.key,
+  });
+
+  final TvSettingsChoice choice;
+  final String title;
+  final List<TvChoiceOption> options;
+
+  @override
+  State<TvChoiceLevel> createState() => _TvChoiceLevelState();
+}
+
+class _TvChoiceLevelState extends State<TvChoiceLevel> {
+  final _scroll = ScrollController();
+  final _nodes = <FocusNode>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _syncNodes();
+    // Not `autofocus`: a scope that already holds focus, as the row that opened
+    // this level did, would keep it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final options = widget.options;
+      final opening = options.indexWhere((option) => option.focused ?? false);
+      final inForce = options.indexWhere((option) => option.selected);
+      _nodes[opening >= 0 ? opening : (inForce >= 0 ? inForce : 0)]
+          .requestFocus();
+    });
+  }
+
+  @override
+  void didUpdateWidget(TvChoiceLevel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncNodes();
+  }
+
+  void _syncNodes() {
+    while (_nodes.length < widget.options.length) {
+      _nodes.add(FocusNode());
+    }
+    while (_nodes.length > widget.options.length) {
+      _nodes.removeLast().dispose();
+    }
+    for (final (index, option) in widget.options.indexed) {
+      _nodes[index].debugLabel = option.label;
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final node in _nodes) {
+      node.dispose();
+    }
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final room = TvLayout.focusRoom * metrics.scale;
+    final fade = TvLayout.moreBelowFade * metrics.scale;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: TvLayout.bandGap * metrics.scale,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: metrics.spacing2xs,
+          children: [
+            Text(
+              tvSettingsSectionLabel(context.t, widget.choice.section),
+              style: tokens.typography.bodyS.copyWith(
+                color: tokens.colors.mutedFg,
+              ),
+            ),
+            Text(
+              widget.title,
+              style: tokens.typography.display.copyWith(
+                color: tokens.colors.fg,
+              ),
+            ),
+          ],
+        ),
+        Expanded(
+          child: TvFocusRoom.fading(
+            scroll: _scroll,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: EdgeInsets.all(room).copyWith(bottom: room + fade),
+              child: TvList(
+                children: [
+                  for (final (index, option) in widget.options.indexed)
+                    TvChoiceRow(
+                      label: option.label,
+                      selected: option.selected,
+                      lead: option.lead,
+                      hint: option.hint,
+                      description: option.description,
+                      enabled: option.enabled,
+                      clearBelow: fade + room,
+                      focusNode: _nodes[index],
+                      onSelect: () => unawaited(Future.sync(option.onSelect)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

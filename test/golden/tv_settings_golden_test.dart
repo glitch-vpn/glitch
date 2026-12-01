@@ -19,9 +19,10 @@ import '../support/tv_settings_harness.dart';
 import '../support/tv_split_tunneling_host.dart';
 
 // Flow T's Settings as K35 draws it, at 960×540 in the four themes: the
-// sections in the lead, a section's rows in main, and the screens under
-// Settings (Language, the TLS fingerprint, the DNS server, the licences and a
-// licence's text).
+// sections in the lead, a section's plain list in main, a choice opened in
+// place in main (Language, App theme, the TLS fingerprint, Routing mode, the
+// DNS server), and the screens under Settings (split tunnelling, the licences
+// and a licence's text, the diagnostics).
 
 final _labels = AppLocale.en.buildSync();
 
@@ -91,8 +92,7 @@ void main() {
     await pressKeys(tester, [_right, _down, _down]);
   });
 
-  // TV24: the language choice, a screen of its own; the current language holds
-  // the D-pad.
+  // TV24: the language choice in place; the current language holds the D-pad.
   // Design golden: TV24 goldens/tv_settings_tv24
   _frames('tv24', 'the language choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
@@ -105,12 +105,37 @@ void main() {
     await pressKeys(tester, [_down, _right]);
   });
 
-  // TV66: the TLS fingerprint choice, a screen of its own; From the server is
-  // in force and holds the D-pad, and the list runs under the column's foot.
+  // TV66: the TLS fingerprint choice in place; From the server is in force and
+  // holds the D-pad, and the list runs under the column's foot.
   // Design golden: TV66 goldens/tv_settings_tv66
   _frames('tv66', 'the TLS fingerprint choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _right, _select]);
+  });
+
+  // TV106: the App theme choice in place, the theme of the frame in force and the
+  // D-pad passed to Light Rose: up to the first, then two down.
+  // Design golden: TV106 goldens/tv_settings_tv106
+  _frames('tv106', 'the App theme choice', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [
+      _right,
+      _down,
+      _select,
+      _up,
+      _up,
+      _up,
+      _down,
+      _down,
+    ]);
+  });
+
+  // TV107: the Routing mode choice in place, All through VPN in force and the
+  // D-pad passed down to Selected only.
+  // Design golden: TV107 goldens/tv_settings_tv107
+  _frames('tv107', 'the Routing mode choice', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _down, _right, _select, _down]);
   });
 
   // TV25: Routing, the D-pad on the ads preset.
@@ -120,8 +145,6 @@ void main() {
     await pressKeys(tester, [_down, _down, _right, _down]);
   });
 
-  // TV25 with the D-pad on Split tunneling, the first row of a block whose next
-  // row stands under the ring.
   _frames('tv25_split', 'Routing, Split tunneling', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _down, _right]);
@@ -190,7 +213,7 @@ void main() {
     await pressKeys(tester, [_down, _down, _down, _down, _right]);
   });
 
-  // TV39: the DNS server, the D-pad on Cloudflare, Automatic in force and an
+  // TV39: the DNS server in place, the D-pad on Cloudflare, Automatic in force and an
   // address of one's own kept from an earlier visit.
   // Design golden: TV39 goldens/tv_settings_tv39
   _frames('tv39', 'the DNS server', (tester, variant) async {

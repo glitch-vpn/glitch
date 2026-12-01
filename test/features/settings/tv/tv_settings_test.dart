@@ -34,8 +34,9 @@ import '../../../support/tv_harness.dart';
 import '../../../support/tv_settings_harness.dart';
 import '../../../support/tv_split_tunneling_host.dart' show FakeInstalledApps;
 
-// K35: the sections in the lead, a section's rows in main, the choices and the
-// licences on screens under Settings, and Back one level at a time.
+// K35: the sections in the lead, a section's plain list in main, a choice opened
+// in place, split tunnelling and the licences on screens under Settings, and
+// Back one level at a time.
 
 const _up = LogicalKeyboardKey.arrowUp;
 const _down = LogicalKeyboardKey.arrowDown;
@@ -291,19 +292,15 @@ void main() {
   });
 
   group('Interface', () {
-    testWidgets('Language opens its screen and Back returns to its row', (
-      tester,
-    ) async {
+    testWidgets('Language opens in place under the section name and Back '
+        'returns to its row', (tester) async {
       await pumpTvSettings(tester);
       await pressKeys(tester, [_right, _select]);
 
-      // The screen's band says where Back leads and names the choice, and the
-      // current language holds the D-pad on arrival.
+      // The choice is the title and the section's name over the options, the
+      // lead keeps the sections, and the current language holds the D-pad.
       expect(find.text(_t.language.title), findsOneWidget);
-      expect(
-        find.text(AppLocale.en.translations.navigation.settings),
-        findsWidgets,
-      );
+      expect(find.text(_t.interfaceSection), findsNWidgets(2));
       expect(find.text(_t.language.en), findsOneWidget);
       expect(focusedSpot(), _t.language.en);
 
@@ -311,6 +308,21 @@ void main() {
       expect(focusedSpot(), isNot(_t.language.en));
 
       await pressBack(tester);
+      expect(focusedSpot(), _t.language.title);
+      expect(find.text(_t.theme.title), findsOneWidget);
+    });
+
+    testWidgets('right on a row with a chevron acts as OK', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _right]);
+
+      expect(focusedSpot(), _t.language.en);
+    });
+
+    testWidgets('left returns to the row, not to the lead', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select, _down, _left]);
+
       expect(focusedSpot(), _t.language.title);
     });
 
@@ -325,20 +337,42 @@ void main() {
       expect(find.text(_t.language.de), findsNothing);
     });
 
-    testWidgets('up from the first language goes to the way back', (
+    testWidgets('up from the first language goes nowhere', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select]);
+      // English is the second name of the list: up reaches Russian, and there
+      // the D-pad stays.
+      await pressKeys(tester, [_up, _up, _up]);
+
+      expect(focusedSpot(), _t.language.ru);
+      expect(find.text(_t.language.en), findsOneWidget);
+    });
+
+    testWidgets('App theme opens in place and a pick applies and returns', (
       tester,
     ) async {
       await pumpTvSettings(tester);
-      await pressKeys(tester, [_right, _select]);
-      // English is the second name of the list: up reaches Russian, then the
-      // band.
-      await pressKeys(tester, [_up, _up]);
+      await pressKeys(tester, [_right, _down, _select]);
 
-      expect(focusedSpot(), tvScreenBackLabel);
+      expect(focusedSpot(), _t.theme.dark);
+      expect(find.text(_t.theme.lightNeutral), findsOneWidget);
 
-      await pressKeys(tester, [_select]);
+      await pressKeys(tester, [_down, _select]);
       await pumpFrames(tester, frames: 3);
-      expect(focusedSpot(), _t.language.title);
+
+      expect(focusedSpot(), _t.theme.title);
+      final stored = await _stored(tester);
+      expect(stored.themeMode, AppThemeMode.light);
+      expect(stored.lightPalette, LightPalette.neutral);
+    });
+
+    testWidgets('Back from App theme leaves without writing', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _down, _select, _down]);
+      await pressBack(tester);
+
+      expect(focusedSpot(), _t.theme.title);
+      expect((await _stored(tester)).themeMode, AppThemeMode.dark);
     });
   });
 
@@ -359,7 +393,7 @@ void main() {
       await pumpTvSettings(tester);
       await pressKeys(tester, [_right, _select, _down]);
 
-      expect(_focusedFills(tester), contains(_colors(tester).surface3));
+      expect(_focusedFills(tester), contains(_colors(tester).surface2));
     });
 
     testWidgets('a resolver takes the fill at once, with no fade', (
@@ -452,62 +486,34 @@ void main() {
     });
   });
 
-  group('Interface theme', () {
-    testWidgets('right on the App theme row applies the next theme', (
-      tester,
-    ) async {
-      await pumpTvSettings(tester);
-      await pressKeys(tester, [_right, _down, _right]);
-      expect(focusedSpot(), _t.theme.title);
-
-      final stored = await _stored(tester);
-      expect(stored.themeMode, AppThemeMode.light);
-      expect(stored.lightPalette, LightPalette.neutral);
-    });
-
-    testWidgets('left at the first theme leaves the row for the section', (
-      tester,
-    ) async {
-      await pumpTvSettings(tester);
-      await pressKeys(tester, [_right, _down, _left]);
-
-      expect(focusedSpot(), _section('interface'));
-      expect((await _stored(tester)).themeMode, AppThemeMode.dark);
-    });
-
-    testWidgets('quick steps end on the theme of the last key', (tester) async {
-      await pumpTvSettings(tester);
-      await pressKeys(tester, [_right, _down]);
-
-      // Three steps on and one back, with no write landing between them.
-      for (final key in [_right, _right, _right, _left]) {
-        await tester.sendKeyEvent(key);
-      }
-
-      final stored = await _stored(tester);
-      expect(stored.themeMode, AppThemeMode.light);
-      expect(stored.lightPalette, LightPalette.rose);
-    });
-  });
-
   group('Routing', () {
-    testWidgets('right on the mode row applies Direct', (tester) async {
+    testWidgets('the mode row opens in place and a pick applies and returns', (
+      tester,
+    ) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'routing');
-      await pressKeys(tester, [_right, _right]);
+      await pressKeys(tester, [_right, _select]);
+
+      expect(focusedSpot(), _t.routing.mode.proxy);
+      expect(find.text(_t.routing.mode.direct), findsOneWidget);
+      expect(find.text(_t.routing.title), findsNWidgets(2));
+
+      await pressKeys(tester, [_down, _select]);
+      await pumpFrames(tester, frames: 3);
 
       expect(focusedSpot(), _t.routing.mode.title);
+      expect(find.text(_t.routing.mode.direct), findsNothing);
       expect((await _stored(tester)).catchAll, CatchAll.directAll);
     });
 
-    testWidgets('left on the first mode leaves the row for the section', (
+    testWidgets('left on the mode choice returns to the row unchanged', (
       tester,
     ) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'routing');
-      await pressKeys(tester, [_right, _left]);
+      await pressKeys(tester, [_right, _right, _down, _left]);
 
-      expect(focusedSpot(), _section('routing'));
+      expect(focusedSpot(), _t.routing.mode.title);
       expect((await _stored(tester)).catchAll, CatchAll.proxyAll);
     });
 
@@ -554,7 +560,7 @@ void main() {
       expect(focusedSpot(), _t.routing.splitTunneling);
     });
 
-    testWidgets('the DNS server opens its screen on the choice in force', (
+    testWidgets('the DNS server opens in place on the choice in force', (
       tester,
     ) async {
       await pumpTvSettings(tester);
@@ -774,7 +780,7 @@ void main() {
     testWidgets('Back closes it with no reconnect, and the mode row has the '
         'D-pad again', (tester) async {
       final reconnects = await pumpWithSession(tester);
-      await pressKeys(tester, [_right]);
+      await pressKeys(tester, [_right, _down, _select]);
       await pumpFrames(tester, frames: 3);
       expect(focusedSpot(), toastAction);
 
@@ -786,7 +792,7 @@ void main() {
       expect(find.text(_t.routing.mode.title), findsOneWidget);
     });
 
-    testWidgets('a resolver raises it over the page the screen returned to', (
+    testWidgets('a resolver raises it over the list the level returned to', (
       tester,
     ) async {
       final reconnects = await pumpWithSession(tester);
@@ -804,7 +810,7 @@ void main() {
 
     testWidgets('a second change replaces the toast', (tester) async {
       await pumpWithSession(tester);
-      await pressKeys(tester, [_right]);
+      await pressKeys(tester, [_right, _down, _select]);
       await pressBack(tester);
       await pressKeys(tester, [_down, _select]);
       await pumpFrames(tester, frames: 3);

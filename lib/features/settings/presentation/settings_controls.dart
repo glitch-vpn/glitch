@@ -411,14 +411,14 @@ class ThemePicker extends ConsumerWidget {
 
   static const _glyphSize = 16.0;
 
-  static Color _swatch(ThemeVariant variant) => switch (variant) {
+  static Color swatch(ThemeVariant variant) => switch (variant) {
     ThemeVariant.dark => GlitchColors.themeSwatchDark,
     ThemeVariant.lightNeutral => GlitchColors.themeSwatchLight,
     ThemeVariant.lightRose => GlitchColors.themeSwatchRose,
     ThemeVariant.lightCyan => GlitchColors.themeSwatchCyan,
   };
 
-  static String _name(Translations translations, ThemeVariant variant) =>
+  static String name(Translations translations, ThemeVariant variant) =>
       switch (variant) {
         ThemeVariant.dark => translations.settings.theme.dark,
         ThemeVariant.lightNeutral => translations.settings.theme.lightNeutral,
@@ -438,8 +438,8 @@ class ThemePicker extends ConsumerWidget {
       children: [
         for (final variant in variants)
           _ThemeSwatch(
-            name: _name(translations, variant),
-            fill: _swatch(variant),
+            name: name(translations, variant),
+            fill: swatch(variant),
             glyph:
                 variant.isDark
                     ? tokens.icons.themeDark

@@ -77,36 +77,27 @@ List<({String name, String? version})> aboutVersionEntries({
 /// The versions as one F19 block of value rows. A version that is null reads
 /// «—» and has nothing to copy.
 class AboutVersions extends StatelessWidget {
-  const AboutVersions({
-    required this.versions,
-    this.copyable = true,
-    super.key,
-  });
+  const AboutVersions({required this.versions, super.key});
 
   final List<({String name, String? version})> versions;
-
-  /// False on the television, where a remote has nothing to paste a version
-  /// into (K35).
-  final bool copyable;
 
   @override
   Widget build(BuildContext context) => GlitchSettingsGroup(
     children: [
       for (final entry in versions)
-        _VersionRow(
-          name: entry.name,
-          version: entry.version,
-          copyable: copyable,
-        ),
+        AboutVersionRow(name: entry.name, version: entry.version),
     ],
   );
 }
 
-class _VersionRow extends StatelessWidget {
-  const _VersionRow({
+/// One version as F19's value row. A television's list has no copy button: a
+/// remote has nothing to paste a version into.
+class AboutVersionRow extends StatelessWidget {
+  const AboutVersionRow({
     required this.name,
     required this.version,
-    required this.copyable,
+    this.copyable = true,
+    super.key,
   });
 
   final String name;

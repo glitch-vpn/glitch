@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show KeyDownEvent;
 
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
@@ -226,8 +227,39 @@ class _TvFocusBoxState extends State<TvFocusBox> {
   }
 }
 
+/// A section's list (K35): the rows straight on the page, `spacing-2xs` apart,
+/// with no block round them and no caption between them. A [TvSettingsRow] in it
+/// has a fill only while the D-pad stands on it.
+class TvList extends StatelessWidget {
+  const TvList({required this.children, super.key});
+
+  final List<Widget> children;
+
+  /// Whether [context] stands in a [TvList]: its rows are the Settings list's,
+  /// plain and answering → as OK (K35).
+  static bool contains(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_TvListScope>() != null;
+
+  @override
+  Widget build(BuildContext context) => _TvListScope(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.tokens.metrics.spacing2xs,
+      children: children,
+    ),
+  );
+}
+
+class _TvListScope extends InheritedWidget {
+  const _TvListScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_TvListScope oldWidget) => false;
+}
+
 /// A row of [GlitchSettingsGroup] the D-pad can stand on: the hover fill, rounded to
-/// the block's radius, and the ring outside it over the block's edge.
+/// the block's radius, and the ring outside it over the block's edge. A row in a
+/// [TvList] has no block under it, so it has no fill at rest.
 class TvSettingsRow extends StatelessWidget {
   const TvSettingsRow({
     required this.label,
@@ -299,6 +331,8 @@ class TvSettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final radius = tokens.metrics.roundCard;
+    final inList = TvList.contains(context);
+    final idleFill = inList ? Colors.transparent : tokens.colors.surface;
     Widget content(BuildContext context, bool focused) => ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: GlitchSettingsRow(
@@ -312,7 +346,7 @@ class TvSettingsRow extends StatelessWidget {
         control: control,
         trail: trail,
         enabled: enabled,
-        fill: focused ? tokens.colors.surface2 : tokens.colors.surface,
+        fill: focused ? tokens.colors.surface2 : idleFill,
       ),
     );
 
@@ -334,8 +368,25 @@ class TvSettingsRow extends StatelessWidget {
       autofocus: autofocus,
       focusNode: focusNode,
       onSelect: onSelect,
-      onKeyEvent: onKeyEvent,
+      onKeyEvent: (event) {
+        final handled = onKeyEvent?.call(event) ?? KeyEventResult.ignored;
+        if (handled == KeyEventResult.handled) return handled;
+        return inList ? _rightOpens(event) : KeyEventResult.ignored;
+      },
       builder: content,
     );
+  }
+
+  /// → on a row of the Settings list with › acts as OK, as it does in Google
+  /// TV's settings (K35).
+  KeyEventResult _rightOpens(KeyEvent event) {
+    final open = onSelect;
+    if (trail != GlitchRowTrail.link ||
+        open == null ||
+        tvDirectionOf(event) != TvDirection.right) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) open();
+    return KeyEventResult.handled;
   }
 }

@@ -68,6 +68,7 @@ class TvPageScope extends InheritedWidget {
     required this.leadEntry,
     required this.focusBody,
     required this.focusNavigation,
+    required this.bodyBack,
     required super.child,
     super.key,
   });
@@ -85,6 +86,11 @@ class TvPageScope extends InheritedWidget {
   /// Puts the focus on the navigation's active item.
   final VoidCallback focusNavigation;
 
+  /// What Back does while the body holds a level of its own, such as a choice
+  /// opened in place, in place of climbing to the lead. The body sets it while
+  /// the level is open and clears it when it closes.
+  final ValueNotifier<VoidCallback?> bodyBack;
+
   static TvPageScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<TvPageScope>();
     assert(scope != null, 'a TV page scope is above every page but Home');
@@ -98,7 +104,8 @@ class TvPageScope extends InheritedWidget {
 /// A page with the navigation in its lead and its body beside it. ← and →
 /// move along the items; OK and ↓ enter the page, on the lead's entry or else
 /// the body's first control. Back climbs from the body to the lead, from the
-/// lead to the navigation, and from the navigation Home.
+/// lead to the navigation, and from the navigation Home; a body with a level
+/// open takes it first.
 class _TvPage extends StatefulWidget {
   const _TvPage({
     required this.destinations,
@@ -124,6 +131,7 @@ class _TvPageState extends State<_TvPage> {
       destination: FocusNode(debugLabel: 'pill $destination'),
   };
   final _leadEntry = ValueNotifier<FocusNode?>(null);
+  final _bodyBack = ValueNotifier<VoidCallback?>(null);
   final _leadRegion = FocusNode(
     canRequestFocus: false,
     skipTraversal: true,
@@ -156,6 +164,7 @@ class _TvPageState extends State<_TvPage> {
     _leadRegion.dispose();
     _bodyRegion.dispose();
     _leadEntry.dispose();
+    _bodyBack.dispose();
     super.dispose();
   }
 
@@ -195,6 +204,10 @@ class _TvPageState extends State<_TvPage> {
   }
 
   void _back() {
+    if (_bodyBack.value case final back?) {
+      back();
+      return;
+    }
     final inNavigation = _nodes.values.any((node) => node.hasFocus);
     final entry = _leadEntry.value;
     if (inNavigation || entry == null) {
@@ -238,6 +251,7 @@ class _TvPageState extends State<_TvPage> {
         leadEntry: _leadEntry,
         focusBody: _focusBody,
         focusNavigation: _focusNavigation,
+        bodyBack: _bodyBack,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

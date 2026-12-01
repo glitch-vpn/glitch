@@ -14,6 +14,19 @@ import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/tv_settings_section.dart';
 
+/// The name of a settings section, as the lead shows it and a level opened from
+/// it shows it above its title.
+String tvSettingsSectionLabel(Translations t, TvSettingsSection section) {
+  final labels = t.settings;
+  return switch (section) {
+    TvSettingsSection.interface => labels.interfaceSection,
+    TvSettingsSection.connection => labels.tab.connection,
+    TvSettingsSection.routing => labels.routing.title,
+    TvSettingsSection.announcements => labels.announcementsSection,
+    TvSettingsSection.about => labels.aboutSection,
+  };
+}
+
 /// K35's sections in the lead column under the navigation: rows with an icon
 /// and the label, in no block. The section shown is
 /// `surface3`; the one the D-pad stands on is `surface2` and ringed, and the
@@ -134,24 +147,15 @@ class _SectionRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final labels = context.t.settings;
     final radius = TvLayout.rowRadius * metrics.scale;
 
-    final (icon, label) = switch (section) {
-      TvSettingsSection.interface => (
-        tokens.icons.interfaceSection,
-        labels.interfaceSection,
-      ),
-      TvSettingsSection.connection => (
-        tokens.icons.globe,
-        labels.tab.connection,
-      ),
-      TvSettingsSection.routing => (tokens.icons.routing, labels.routing.title),
-      TvSettingsSection.announcements => (
-        tokens.icons.notifications,
-        labels.announcementsSection,
-      ),
-      TvSettingsSection.about => (tokens.icons.details, labels.aboutSection),
+    final label = tvSettingsSectionLabel(context.t, section);
+    final icon = switch (section) {
+      TvSettingsSection.interface => tokens.icons.interfaceSection,
+      TvSettingsSection.connection => tokens.icons.globe,
+      TvSettingsSection.routing => tokens.icons.routing,
+      TvSettingsSection.announcements => tokens.icons.notifications,
+      TvSettingsSection.about => tokens.icons.details,
     };
 
     return TvFocusBox(

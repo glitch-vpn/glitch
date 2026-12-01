@@ -1,0 +1,118 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/theme/theme_variant.dart';
+import '../../../../core/ui/failure_reporter.dart';
+import '../../../../data/data_providers.dart';
+import '../../../../data/vpn/engine_support.dart';
+import '../../../../i18n/translations.g.dart';
+import '../settings_controls.dart';
+import 'tv_choice_level.dart';
+
+/// The six languages by their own names; the language in force is the one the
+/// app is drawn in.
+class TvLanguageLevel extends ConsumerWidget {
+  const TvLanguageLevel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final host = TvChoiceHost.of(context);
+    final report = repositoryFailureReporter(context);
+    final repository = ref.read(settingsRepositoryProvider);
+    final current = TranslationProvider.of(context).locale;
+
+    return TvChoiceLevel(
+      choice: TvSettingsChoice.language,
+      title: context.t.settings.language.title,
+      options: [
+        for (final locale in localeOrder)
+          TvChoiceOption(
+            label: endonym(context.t, locale),
+            selected: locale == current,
+            onSelect: () async {
+              if (locale != current) {
+                report(await repository.setLocaleCode(locale.languageCode));
+              }
+              await host.close();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// The four themes, each led by its swatch; a pick applies at once.
+class TvThemeLevel extends ConsumerWidget {
+  const TvThemeLevel({required this.current, super.key});
+
+  final ThemeVariant current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final host = TvChoiceHost.of(context);
+    final tokens = context.tokens;
+
+    return TvChoiceLevel(
+      choice: TvSettingsChoice.theme,
+      title: context.t.settings.theme.title,
+      options: [
+        for (final variant in ThemePicker.variants)
+          TvChoiceOption(
+            label: ThemePicker.name(context.t, variant),
+            selected: variant == current,
+            lead: DecoratedBox(
+              decoration: BoxDecoration(
+                color: ThemePicker.swatch(variant),
+                borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+              ),
+              child: const SizedBox.expand(),
+            ),
+            onSelect: () async {
+              if (variant != current) {
+                await selectThemeVariant(context, ref, variant);
+              }
+              await host.close();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// TV66: «From the server», then the names the engine setting offers.
+class TvTlsFingerprintLevel extends ConsumerWidget {
+  const TvTlsFingerprintLevel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final host = TvChoiceHost.of(context);
+    final preferences = ref.watch(preferencesProvider).value;
+    final report = repositoryFailureReporter(context);
+    final repository = ref.read(settingsRepositoryProvider);
+    final mode = preferences?.engineMode ?? EngineMode.auto;
+    final current = tlsFingerprintInForce(mode, preferences?.tlsFingerprint);
+
+    return TvChoiceLevel(
+      choice: TvSettingsChoice.tlsFingerprint,
+      title: context.t.settings.tlsFingerprint.title,
+      options: [
+        for (final option in tlsFingerprintOptions(mode, context.t))
+          TvChoiceOption(
+            label: option.label,
+            selected: option.value == current,
+            onSelect: () async {
+              if (option.value != current) {
+                report(await repository.setTlsFingerprint(option.value));
+              }
+              await host.close();
+            },
+          ),
+      ],
+    );
+  }
+}

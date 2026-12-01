@@ -94,6 +94,18 @@ void main() {
     });
   });
 
+  testWidgets('right on a way of TV18 leaves the D-pad where it was', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+
+      expect(_focused(), _t.addConfig.tvReceiveFromPhone);
+      expect(_text(_t.addConfig.title), findsOneWidget);
+    });
+  });
+
   testWidgets('Back from TV18 returns to the page that opened it', (
     tester,
   ) async {

@@ -245,15 +245,23 @@ components and the containers, and this file does not repeat them.
   past the one that moved the focus never activates what it landed on.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
   (`TvSettingsSections`: Interface, Connection, Routing, Announcements while a provider has a subscription, About), and
-  `body`, the section's rows (`TvSettingsMain`, inside `TvSettingsScreen`, which `HomeShell` chooses on the television). The shown
+  `body`, the section's plain list (`TvList` of `TvSettingsRow`s with no block, `TvSettingsMain`, inside `TvSettingsScreen`,
+  which `HomeShell` chooses on the television). The shown
   section is `shownTvSettingsSectionProvider`, set by a section's focus arriving, so ↑↓ in the lead turn the
   rows at once. A page and its shell talk through `TvPageScope`: the lead registers `leadEntry`, the node ↓ and OK
   in the navigation enter and Back from the body returns to, and the body's first control is read when → is
   pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home
-  (`_TvPageState._back`). A setting with a list of values (Language, TLS fingerprint) opens `TvChoiceListScreen`, which
-  fades a list longer than the column and keeps a reached row above the fade. The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
-  focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup.unclipped` does not clip), the controls inside
-  drawn for the eye and excluded from focus. A text field in a list is a stop the D-pad passes without raising the
+  (`_TvPageState._back`). A row with a value and › opens its choice in place of the list (`TvChoiceLevel`: the section's
+  name, the title, K16's radio rows; Language, App theme, TLS fingerprint, Routing mode, DNS server are the
+  `TvSettingsChoice`s), and → on a row of that list acts as OK (`TvSettingsRow`, for the rows inside a `TvList` only: TV18's
+  rows open on OK alone). `TvSettingsMain` holds the open choice and
+  the node of the row that opened it (`TvChoiceHost`); while one is open it sets `TvPageScope.bodyBack`, which
+  `_back` runs in place of climbing, and ← and Back return to that row; ↑ from the first option goes nowhere. A pick
+  closes the level, waits for the row to hold the focus, and only then raises K16's toast, so the toast's
+  fall-back lands on the row. A list longer than the column fades and keeps a reached row above the fade. Split
+  tunnelling, the licences and the diagnostics stay screens. The rows are `TvSettingsRow`/`TvFocusBox` in
+  `lib/core/ui/tv_settings_rows.dart`: one focus node a row, a row inside a `TvList` filled only under the D-pad, the ring outside
+  and flush, the controls inside drawn for the eye and excluded from focus. A text field in a list is a stop the D-pad passes without raising the
   keyboard, and a field a remote types is never typed in its row: OK opens K34's overlay
   (`showTvTypingOverlay`, `lib/core/ui/tv_typing_overlay.dart`), a route over the screen with the scrim, a panel
   holding the field's label and the field, and the system keyboard under it. The caller keeps its own value and rules

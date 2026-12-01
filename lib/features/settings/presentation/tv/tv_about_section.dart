@@ -5,19 +5,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/glitch_button.dart';
-import '../../../../core/ui/glitch_settings_group.dart';
+import '../../../../core/ui/glitch_settings_group.dart' show GlitchRowTrail;
 import '../../../../data/data_providers.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../../licences/presentation/tv/tv_licences_screen.dart';
 import '../about_tab.dart';
 
-/// K35's About: the versions with no copy buttons, since a remote has nothing
-/// to paste them into and the versions are not stops; Support, whose one button
-/// holds the D-pad; and the open-source licences, which open their own screen.
+/// K35's About, a plain list: the versions with no copy buttons, since a remote
+/// has nothing to paste them into and the versions are not stops; Collect
+/// diagnostics, which opens the wizard's screens; and the open-source licences,
+/// which open their own screen.
 class TvAboutSection extends ConsumerWidget {
   const TvAboutSection({this.onCollectDiagnostics, super.key});
 
@@ -31,48 +30,31 @@ class TvAboutSection extends ConsumerWidget {
     final versions = ref.watch(coreVersionsProvider).value;
     final collect = onCollectDiagnostics;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: TvLayout.bandGap * tokens.metrics.scale,
+    return TvList(
       children: [
-        AboutVersions(
-          copyable: false,
-          versions: aboutVersionEntries(
-            appVersion: ref.watch(appVersionProvider),
-            coreName: about.core,
-            versions: versions,
+        for (final entry in aboutVersionEntries(
+          appVersion: ref.watch(appVersionProvider),
+          coreName: about.core,
+          versions: versions,
+        ))
+          AboutVersionRow(
+            name: entry.name,
+            version: entry.version,
+            copyable: false,
           ),
-        ),
         if (collect != null)
-          GlitchSettingsGroup.unclipped(
-            children: [
-              GlitchSettingsRow(
-                icon: tokens.icons.supportAgent,
-                label: about.support,
-                fill: Colors.transparent,
-                control: TvFocusBox(
-                  label: about.collectDiagnostics,
-                  radius: tokens.metrics.roundControl,
-                  enabled: hasServersToCheck(ref),
-                  onSelect: collect,
-                  builder:
-                      (context, focused) => GlitchButton.secondary(
-                        label: about.collectDiagnostics,
-                        onPressed: hasServersToCheck(ref) ? collect : null,
-                      ),
-                ),
-              ),
-            ],
+          TvSettingsRow(
+            icon: tokens.icons.supportAgent,
+            label: about.collectDiagnostics,
+            trail: GlitchRowTrail.link,
+            enabled: hasServersToCheck(ref),
+            onSelect: collect,
           ),
-        GlitchSettingsGroup.unclipped(
-          children: [
-            TvSettingsRow(
-              icon: tokens.icons.description,
-              label: about.licences.title,
-              trail: GlitchRowTrail.link,
-              onSelect: () => pushTvLicences(context),
-            ),
-          ],
+        TvSettingsRow(
+          icon: tokens.icons.description,
+          label: about.licences.title,
+          trail: GlitchRowTrail.link,
+          onSelect: () => pushTvLicences(context),
         ),
       ],
     );
