@@ -7,27 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/launcher_identity.dart';
-import '../../../core/l10n/balancer_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
-import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
-import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
-import 'about_tab.dart';
 import 'announcement_switches_section.dart';
-import 'kill_switch_row.dart';
-import 'ping_address_panel.dart';
-import 'reduce_motion_row.dart';
 import 'routing_settings_body.dart';
-import 'setting_toggle_row.dart';
-import 'balancer_strategy_panel.dart';
-import 'settings_controls.dart';
-import 'settings_mimic.dart';
-import 'updates_panel.dart';
+import 'settings_blocks.dart';
 
 /// K13's phone half: the settings home, one scrolling page whose sections are
 /// each one F19 block, and Routing as a screen of its own with a ← header. The
@@ -130,8 +119,6 @@ class _Home extends ConsumerWidget {
     final translations = context.t;
     final labels = translations.settings;
     final icons = tokens.icons;
-    final locale = TranslationProvider.of(context).locale;
-    final versions = ref.watch(coreVersionsProvider).value;
 
     return _PageScroll(
       child: Column(
@@ -145,176 +132,17 @@ class _Home extends ConsumerWidget {
           GlitchSection(
             title: labels.interfaceSection,
             children: [
-              GlitchSettingsGroup(
-                children: [
-                  GlitchSettingsRow(
-                    icon: icons.mode,
-                    label: labels.mode.title,
-                    value: modeName(translations, preferences.desktopAdvanced),
-                    trail: GlitchRowTrail.link,
-                    onTap:
-                        () => showModePanel(
-                          context,
-                          ref,
-                          advanced: preferences.desktopAdvanced,
-                        ),
-                  ),
-                  GlitchSettingsRow(
-                    icon: icons.language,
-                    label: labels.language.title,
-                    value: endonym(translations, locale),
-                    trail: GlitchRowTrail.link,
-                    onTap: () => showLanguagePanel(context, ref),
-                  ),
-                  GlitchSettingsRow(
-                    icon: icons.themeDark,
-                    label: labels.theme.title,
-                    child: ThemePicker(selected: preferences.themeVariant),
-                  ),
-                  GlitchSettingsRow(
-                    icon: icons.interfaceScale,
-                    label: labels.scale.title,
-                    child: ScaleSlider(scale: preferences.interfaceScale),
-                  ),
-                  const ReduceMotionRow(),
-                  if (readLauncherIdentity != null &&
-                      selectLauncherIdentity != null)
-                    SettingsMimic(
-                      readIdentity: readLauncherIdentity!,
-                      selectIdentity: selectLauncherIdentity!,
-                    ),
-                ],
+              InterfaceBlock(
+                preferences: preferences,
+                readLauncherIdentity: readLauncherIdentity,
+                selectLauncherIdentity: selectLauncherIdentity,
               ),
             ],
           ),
           ...announcementSwitchesSection(ref),
           GlitchSection(
             title: labels.connectionSection,
-            children: [
-              GlitchSettingsGroup(
-                children: [
-                  const KillSwitchRow(),
-                  // Advanced's settings keep their values in Standard (B-0368).
-                  if (preferences.desktopAdvanced) ...[
-                    SettingToggleRow(
-                      icon: icons.shareHwid,
-                      label: labels.hwid.title,
-                      description: labels.hwid.description,
-                      value: preferences.shareHwid,
-                      write:
-                          (repository) =>
-                              repository.setShareHwid(!preferences.shareHwid),
-                    ),
-                    SettingToggleRow(
-                      icon: icons.disableIpv6,
-                      label: labels.disableIpv6.title,
-                      description: labels.disableIpv6.description,
-                      value: preferences.disableIpv6,
-                      write:
-                          (repository) => repository.setDisableIpv6(
-                            !preferences.disableIpv6,
-                          ),
-                    ),
-                    SettingToggleRow(
-                      icon: icons.disableUdp,
-                      label: labels.disableUdp.title,
-                      description: labels.disableUdp.warning,
-                      descriptionColor: tokens.colors.dangerFg,
-                      value: preferences.disableUdp,
-                      write:
-                          (repository) =>
-                              repository.setDisableUdp(!preferences.disableUdp),
-                    ),
-                    GlitchSettingsRow(
-                      icon: icons.engine,
-                      label: labels.engine.title,
-                      value: engineModeName(
-                        translations,
-                        preferences.engineMode,
-                      ),
-                      trail: GlitchRowTrail.link,
-                      onTap:
-                          () => showEnginePanel(
-                            context,
-                            ref,
-                            current: preferences.engineMode,
-                          ),
-                    ),
-                    for (final engine in strategyEnginesShown(
-                      preferences.engineMode,
-                    ))
-                      GlitchSettingsRow(
-                        icon: icons.vpnLock,
-                        label: balancerTitle(engine, translations),
-                        value: balancerStrategyText(
-                          currentBalancerStrategy(engine, preferences),
-                          translations,
-                        ),
-                        trail: GlitchRowTrail.link,
-                        onTap:
-                            () => showBalancerStrategyPanel(
-                              context,
-                              ref,
-                              engine: engine,
-                              current: currentBalancerStrategy(
-                                engine,
-                                preferences,
-                              ),
-                            ),
-                      ),
-                    GlitchSettingsRow(
-                      icon: icons.shieldLock,
-                      label: labels.tlsFingerprint.title,
-                      value:
-                          tlsFingerprintInForce(
-                            preferences.engineMode,
-                            preferences.tlsFingerprint,
-                          ) ??
-                          labels.tlsFingerprint.fromServer,
-                      trail: GlitchRowTrail.link,
-                      onTap:
-                          () => showTlsFingerprintPanel(
-                            context,
-                            ref,
-                            preferences,
-                          ),
-                    ),
-                    GlitchSettingsRow(
-                      icon: icons.measurePing,
-                      label: labels.pingAddress.title,
-                      value: preferences.effectiveProbeAddress,
-                      address: true,
-                      description: labels.pingAddress.description,
-                      trail: GlitchRowTrail.link,
-                      onTap:
-                          () => showPingAddressPanel(
-                            context,
-                            ref,
-                            stored: preferences.probeAddress,
-                          ),
-                    ),
-                  ],
-                  SettingToggleRow(
-                    // K15 draws this row with the glyph of Info (`mobiledata_arrows`).
-                    icon: icons.info,
-                    label: labels.backgroundWifiOnly,
-                    value: preferences.backgroundWifiOnly,
-                    write:
-                        (repository) => repository.setBackgroundWifiOnly(
-                          !preferences.backgroundWifiOnly,
-                        ),
-                  ),
-                  if (preferences.desktopAdvanced)
-                    GlitchSettingsRow(
-                      icon: icons.download,
-                      label: labels.updates.title,
-                      value: updateRouteLabel(translations, preferences),
-                      trail: GlitchRowTrail.link,
-                      onTap: () => showUpdatesPanel(context),
-                    ),
-                ],
-              ),
-            ],
+            children: [ConnectionBlock(preferences: preferences)],
           ),
           GlitchSettingsGroup(
             children: [
@@ -326,25 +154,10 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
-          GlitchSection(
-            title: labels.aboutSection,
-            children: [
-              AboutVersions(
-                versions: aboutVersionEntries(
-                  appVersion: ref.watch(appVersionProvider),
-                  coreName: labels.about.core,
-                  versions: versions,
-                ),
-              ),
-            ],
+          AboutBlocks(
+            onCollectDiagnostics: onCollectDiagnostics,
+            onReceiveFromTv: onReceiveFromTv,
           ),
-          if (onCollectDiagnostics case final collect?)
-            SupportGroup(
-              onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
-            ),
-          if (onReceiveFromTv case final receive?)
-            ReceiveFromTvGroup(onOpen: receive),
-          const LicencesGroup(),
         ],
       ),
     );

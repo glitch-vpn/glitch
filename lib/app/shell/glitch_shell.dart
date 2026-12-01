@@ -11,6 +11,7 @@ import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_drawer.dart';
 import '../../core/ui/glitch_focus_group.dart';
+import '../../core/ui/glitch_sheet.dart';
 import '../../core/ui/glitch_status_bar.dart';
 import '../../core/ui/pushed_screen_presence.dart';
 import '../../core/ui/select_server_button.dart';
@@ -193,7 +194,27 @@ class GlitchShell extends StatelessWidget {
                           Positioned.fill(
                             child: GlitchFocusGroup(
                               order: GlitchShellFocusOrder.page,
-                              child: SafeArea(top: false, child: body),
+                              // A wide window in portrait keeps the phone's
+                              // content in one column the sheet's width, centred;
+                              // the header and the navigation keep the screen's.
+                              child: LayoutBuilder(
+                                builder:
+                                    (context, constraints) => Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: math.max(
+                                          0,
+                                          (constraints.maxWidth -
+                                                  GlitchSheet.maxWidth *
+                                                      context
+                                                          .tokens
+                                                          .metrics
+                                                          .scale) /
+                                              2,
+                                        ),
+                                      ),
+                                      child: SafeArea(top: false, child: body),
+                                    ),
+                              ),
                             ),
                           ),
                           // The bar rides on the keyboard's edge, over the field

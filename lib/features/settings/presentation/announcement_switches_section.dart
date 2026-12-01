@@ -28,36 +28,41 @@ Future<void> toggleAnnouncement(
 }
 
 /// K30's Notifications section as children of a column: none while no provider
-/// has a subscription, so the column's spacing counts nothing.
-List<Widget> announcementSwitchesSection(WidgetRef ref) =>
+/// has a subscription, so the column's spacing counts nothing. [titled] false
+/// leaves out the section's overline, where a list names the section already.
+List<Widget> announcementSwitchesSection(WidgetRef ref, {bool titled = true}) =>
     ref.watch(announcementSwitchesProvider).isEmpty
         ? const []
-        : const [_AnnouncementSwitches()];
+        : [_AnnouncementSwitches(titled: titled)];
 
 /// One F19 block with a row per provider with a subscription (48 on the phone,
 /// 40 on the desktop); a tap anywhere on a row toggles it.
 class _AnnouncementSwitches extends ConsumerWidget {
-  const _AnnouncementSwitches();
+  const _AnnouncementSwitches({required this.titled});
+
+  final bool titled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final providers = ref.watch(announcementSwitchesProvider);
 
-    return GlitchSection(
-      title: context.t.settings.announcementsSection,
+    final block = GlitchSettingsGroup(
       children: [
-        GlitchSettingsGroup(
-          children: [
-            for (final provider in providers)
-              GlitchSettingsRow(
-                key: ValueKey(provider.providerId),
-                label: provider.providerName,
-                control: GlitchRowToggle(value: provider.enabled),
-                onTap: () => toggleAnnouncement(context, ref, provider),
-              ),
-          ],
-        ),
+        for (final provider in providers)
+          GlitchSettingsRow(
+            key: ValueKey(provider.providerId),
+            label: provider.providerName,
+            control: GlitchRowToggle(value: provider.enabled),
+            onTap: () => toggleAnnouncement(context, ref, provider),
+          ),
       ],
     );
+
+    return titled
+        ? GlitchSection(
+          title: context.t.settings.announcementsSection,
+          children: [block],
+        )
+        : block;
   }
 }

@@ -25,6 +25,10 @@ class GlitchTab<T> {
 /// padding, the tabs show their icons alone, each label its tooltip and
 /// semantic label, and the labels return as soon as there is room.
 ///
+/// [inline] drops the strip's own height and side padding, for a row of the
+/// page's that sets them: the strip then takes the width its parent gives it,
+/// which is what it drops its labels against, so the parent bounds it.
+///
 /// [standsClear] puts the page's own 12 between the window header and the tabs,
 /// for the settings pages; a strip that sits under another strip has none.
 class GlitchTabStrip<T> extends StatelessWidget {
@@ -33,6 +37,7 @@ class GlitchTabStrip<T> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.standsClear = false,
+    this.inline = false,
     super.key,
   });
 
@@ -40,6 +45,7 @@ class GlitchTabStrip<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onSelected;
   final bool standsClear;
+  final bool inline;
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +57,16 @@ class GlitchTabStrip<T> extends StatelessWidget {
     ];
 
     return Container(
-      height: metrics.tabStrip + clearance,
-      padding: EdgeInsets.fromLTRB(
-        metrics.spacingLg,
-        metrics.spacing2xs + clearance,
-        metrics.spacingLg,
-        metrics.spacing2xs,
-      ),
+      height: inline ? null : metrics.tabStrip + clearance,
+      padding:
+          inline
+              ? EdgeInsets.zero
+              : EdgeInsets.fromLTRB(
+                metrics.spacingLg,
+                metrics.spacing2xs + clearance,
+                metrics.spacingLg,
+                metrics.spacing2xs,
+              ),
       child: LayoutBuilder(
         builder:
             (context, constraints) => Align(

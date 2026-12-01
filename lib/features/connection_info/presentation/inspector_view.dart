@@ -42,9 +42,10 @@ class InspectorShareButton extends ConsumerWidget {
   }
 }
 
-/// Clear and Share as the phone's icon buttons in the screen header.
-class _PhoneStreamActions extends ConsumerWidget {
-  const _PhoneStreamActions();
+/// Clear and Share as icon buttons: in the pushed screen's header, and at the
+/// end of the tablet's tab line.
+class InspectorStreamActions extends ConsumerWidget {
+  const InspectorStreamActions({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -322,6 +323,102 @@ class PhoneInspectorScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    return GlitchPushedScreen(
+      title: context.t.inspector.title,
+      onBack: onBack,
+      actions: const [InspectorStreamActions()],
+      body: TouchInspectorBody(
+        selected: selected,
+        onSelect: onSelect,
+        bottomInset: bottomInset,
+      ),
+    );
+  }
+}
+
+/// The phone's three toolbar lines (12 / 16 padding): the recording, the outcome
+/// tabs and the search.
+class _PhoneInspectorToolbar extends StatelessWidget {
+  const _PhoneInspectorToolbar();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: tokens.colors.border, width: metrics.scale),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.spacingMd,
+          vertical: metrics.spacingSm,
+        ),
+        child: Column(
+          spacing: metrics.spacingSm,
+          children: [
+            const _PhoneRecordingLine(),
+            const InspectorOutcomeTabs(fill: true),
+            SizedBox(
+              height: InfoToolbar.controlHeight * metrics.scale,
+              child: const InspectorSearch(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The tablet's Inspector toolbar on one line: the outcome tabs, then the search
+/// across the rest of it. The recording stands on the tab line with the stream's
+/// actions.
+class TabletInspectorToolbar extends StatelessWidget {
+  const TabletInspectorToolbar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+
+    return SizedBox(
+      height: InfoToolbar.controlHeight * metrics.scale,
+      child: Row(
+        spacing: metrics.spacingSm,
+        children: const [
+          InspectorOutcomeTabs(fill: false),
+          Expanded(child: InspectorSearch()),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Routing Inspector on a touch screen: a toolbar over the list of two-line
+/// rows. The phone's pushed screen draws the toolbar in three lines, the
+/// tablet's Info passes its one.
+class TouchInspectorBody extends ConsumerWidget {
+  const TouchInspectorBody({
+    required this.onSelect,
+    this.toolbar,
+    this.selected,
+    this.bottomInset = 0,
+    super.key,
+  });
+
+  final ValueChanged<VpnConnEvent> onSelect;
+
+  /// What stands over the list in place of the phone's three toolbar lines.
+  final Widget? toolbar;
+  final VpnConnEvent? selected;
+
+  /// Room under the list for the floating navigation.
+  final double bottomInset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final state = ref.watch(inspectorControllerProvider);
@@ -334,66 +431,35 @@ class PhoneInspectorScreen extends ConsumerWidget {
       0,
     );
 
-    return GlitchPushedScreen(
-      title: context.t.inspector.title,
-      onBack: onBack,
-      actions: const [_PhoneStreamActions()],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: tokens.colors.border,
-                  width: metrics.scale,
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        toolbar ?? const _PhoneInspectorToolbar(),
+        if (records.isEmpty)
+          Padding(
+            padding: listInsets,
+            child: InspectorNoRoutes(
+              height: PhoneInspectorRow.height,
+              inset: metrics.spacingSm,
+              bufferIsEmpty: state.count == 0,
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: metrics.spacingMd,
-                vertical: metrics.spacingSm,
-              ),
-              child: Column(
-                spacing: metrics.spacingSm,
-                children: [
-                  const _PhoneRecordingLine(),
-                  const InspectorOutcomeTabs(fill: true),
-                  SizedBox(
-                    height: InfoToolbar.controlHeight * metrics.scale,
-                    child: const InspectorSearch(),
+          )
+        else
+          Expanded(
+            child: FollowingList<InspectorRecord>(
+              items: records,
+              rowHeight: PhoneInspectorRow.height,
+              padding: listInsets,
+              bottomInset: bottomInset,
+              rowBuilder:
+                  (context, _, record) => PhoneInspectorRow(
+                    record: record,
+                    selected: identical(record.event, selected),
+                    onTap: () => onSelect(record.event),
                   ),
-                ],
-              ),
             ),
           ),
-          if (records.isEmpty)
-            Padding(
-              padding: listInsets,
-              child: InspectorNoRoutes(
-                height: PhoneInspectorRow.height,
-                inset: metrics.spacingSm,
-                bufferIsEmpty: state.count == 0,
-              ),
-            )
-          else
-            Expanded(
-              child: FollowingList<InspectorRecord>(
-                items: records,
-                rowHeight: PhoneInspectorRow.height,
-                padding: listInsets,
-                bottomInset: bottomInset,
-                rowBuilder:
-                    (context, _, record) => PhoneInspectorRow(
-                      record: record,
-                      selected: identical(record.event, selected),
-                      onTap: () => onSelect(record.event),
-                    ),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

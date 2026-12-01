@@ -17,6 +17,7 @@ import '../application/connection_info.dart';
 import '../application/inspector_recording.dart';
 import 'connection_strip.dart';
 import 'connection_summary_card.dart';
+import 'info_tabs.dart';
 import 'info_toolbar.dart';
 import 'inspector_toolbar.dart';
 import 'inspector_view.dart';
@@ -38,12 +39,10 @@ class ConnectionInfoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      context.shellMode == ShellMode.mobile
-          ? _PhoneInfo(selection: selection)
-          : _AdvancedInfo(selection: selection);
+      context.shellMode.isDesktopScope
+          ? _AdvancedInfo(selection: selection)
+          : _PhoneInfo(selection: selection);
 }
-
-enum _InfoTab { logs, inspector }
 
 /// IP1–IP3. Each tab's view is in the tree only while its tab is open, so the
 /// core's inspector runs only then; changing the tab drops the open record.
@@ -57,11 +56,11 @@ class _AdvancedInfo extends StatefulWidget {
 }
 
 class _AdvancedInfoState extends State<_AdvancedInfo> {
-  _InfoTab _tab = _InfoTab.logs;
+  InfoTab _tab = InfoTab.logs;
   VpnLog? _log;
   VpnConnEvent? _connection;
 
-  void _selectTab(_InfoTab tab) => setState(() {
+  void _selectTab(InfoTab tab) => setState(() {
     _tab = tab;
     _log = null;
     _connection = null;
@@ -69,32 +68,18 @@ class _AdvancedInfoState extends State<_AdvancedInfo> {
 
   @override
   Widget build(BuildContext context) {
-    final icons = context.tokens.icons;
-    final translations = context.t;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ConnectionStrip(selection: widget.selection),
-        GlitchTabStrip<_InfoTab>(
-          tabs: [
-            GlitchTab(
-              id: _InfoTab.logs,
-              icon: icons.logs,
-              label: translations.logs.title,
-            ),
-            GlitchTab(
-              id: _InfoTab.inspector,
-              icon: icons.inspector,
-              label: translations.inspector.title,
-            ),
-          ],
+        GlitchTabStrip<InfoTab>(
+          tabs: infoTabs(context),
           selected: _tab,
           onSelected: _selectTab,
         ),
         Expanded(
           child: switch (_tab) {
-            _InfoTab.logs => InfoTabBody(
+            InfoTab.logs => InfoTabBody(
               toolbar: const LogsToolbar(),
               table: LogsView(
                 selected: _log,
@@ -108,7 +93,7 @@ class _AdvancedInfoState extends State<_AdvancedInfo> {
                 null => null,
               },
             ),
-            _InfoTab.inspector => InfoTabBody(
+            InfoTab.inspector => InfoTabBody(
               toolbar: const InspectorToolbar(),
               table: InspectorView(
                 selected: _connection,
@@ -143,30 +128,17 @@ class _PhoneInfo extends ConsumerStatefulWidget {
   ConsumerState<_PhoneInfo> createState() => _PhoneInfoState();
 }
 
-class _PhoneInfoState extends ConsumerState<_PhoneInfo> {
+class _PhoneInfoState extends ConsumerState<_PhoneInfo>
+    with RecordDetailsOpener<_PhoneInfo> {
   _PhoneScreen _screen = _PhoneScreen.info;
-  VpnLog? _log;
-  VpnConnEvent? _connection;
 
   void _open(_PhoneScreen screen) => setState(() => _screen = screen);
 
   void _back() => setState(() {
     _screen = _PhoneScreen.info;
-    _log = null;
-    _connection = null;
+    shownLog = null;
+    shownConnection = null;
   });
-
-  Future<void> _showLog(VpnLog line) async {
-    setState(() => _log = line);
-    await showLogDetails(context, ref, line);
-    if (mounted) setState(() => _log = null);
-  }
-
-  Future<void> _showConnection(VpnConnEvent event) async {
-    setState(() => _connection = event);
-    await showConnectionDetails(context, ref, event);
-    if (mounted) setState(() => _connection = null);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,14 +157,14 @@ class _PhoneInfoState extends ConsumerState<_PhoneInfo> {
         ),
         _PhoneScreen.logs => LogsScreen(
           onBack: _back,
-          selected: _log,
-          onSelected: _showLog,
+          selected: shownLog,
+          onSelected: showLog,
           bottomInset: inset,
         ),
         _PhoneScreen.inspector => PhoneInspectorScreen(
           onBack: _back,
-          selected: _connection,
-          onSelect: _showConnection,
+          selected: shownConnection,
+          onSelect: showConnection,
           bottomInset: inset,
         ),
       },

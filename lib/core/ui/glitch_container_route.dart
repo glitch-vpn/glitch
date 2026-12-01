@@ -446,7 +446,6 @@ class _SheetPage extends StatefulWidget {
   });
 
   static const maxHeightShare = 0.8;
-  static const maxWidth = 500.0;
 
   final Animation<double> animation;
   final bool reducedMotion;
@@ -606,7 +605,7 @@ class _SheetPageState extends State<_SheetPage>
             ),
           ),
           _InsetAvoider(
-            maxWidth: _SheetPage.maxWidth * scale,
+            maxWidth: GlitchSheet.maxWidth * scale,
             maxHeightShare: _SheetPage.maxHeightShare,
             child: panel,
           ),

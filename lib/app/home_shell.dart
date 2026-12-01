@@ -14,6 +14,7 @@ import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
+import '../features/connection_info/presentation/tablet_info.dart';
 import '../features/connection_info/presentation/tv/tv_info_links.dart';
 import '../features/connection_info/presentation/tv/tv_info_main.dart';
 import '../features/diagnostics/presentation/diagnostics_panel.dart';
@@ -31,6 +32,7 @@ import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/announcements.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/tablet_settings.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
@@ -138,10 +140,21 @@ class HomeShell extends ConsumerWidget {
               animate: animate,
               onAddConfig: () => showAddConfig(context, ref),
             ),
-            _ => TabletPage(
-              lead: const SizedBox.shrink(),
-              main: _body(context, ref, destination, disguise),
+            ShellDestination.settings => TabletPage(
+              lead: const TabletSettingsSections(),
+              main: TabletSettingsDetail(
+                readLauncherIdentity: disguise.supported ? disguise.read : null,
+                selectLauncherIdentity:
+                    disguise.supported ? disguise.select : null,
+                onCollectDiagnostics: () => showDiagnosticsPanel(context),
+                onReceiveFromTv: () => showReceiveFromTv(context),
+              ),
             ),
+            ShellDestination.info => TabletPage(
+              lead: TabletInfoLead(selection: _connectionSelection(ref)),
+              main: const TabletInfoMain(),
+            ),
+            ShellDestination.hotspot => const SizedBox.shrink(),
           },
         ),
       );

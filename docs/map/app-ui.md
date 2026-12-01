@@ -200,6 +200,16 @@ components and the containers, and this file does not repeat them.
   the numbers the two grids share (the band, a tile's height and gap, the fade, the thumb, the gutter, the column gap) are
   `TvLayout`'s, which `TabletLayout` reads.
   `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`.
+- **The tablet's Settings and Info** (`tablet_settings.dart`, `tablet_info.dart`) are a `TabletPage`: a lead and a main column.
+  Settings lists the sections in the lead (`TabletSettingsSections`, over the television's `TvSettingsSection` and its
+  shown-section provider, in the tablet's order) and draws the shown one's blocks as the phone does, from `settings_blocks.dart`
+  (`InterfaceBlock`, `ConnectionBlock`, `AboutBlocks`, which `PhoneSettings` draws too); Routing is a section, with no screen
+  pushed. Info keeps K22's card in the lead and, in the main column, the Logs and Routing Inspector tabs with the stream's
+  actions (`LogsStreamActions`, `InspectorStreamActions`), the one-line `TabletLogsToolbar` or `TabletInspectorToolbar` (the Inspector's recording stands on the tab line, with its
+  actions) and the phone's rows (`LogsView`, `TouchInspectorBody`); the tabs and a record's opener are `info_tabs.dart`'s, which
+  the advanced desktop's Info uses too; a record's
+  details open in the drawer. The phone's shell in a window wider than the sheet holds its content in a column of
+  `GlitchSheet.maxWidth`, centred, with the header and the navigation across the screen.
 
 - **The television** (`ShellMode.television`, chosen when `isTelevisionProvider` is true and read before the
   first frame in `main()`) is the desktop's scope of the tokens at a fixed `ShellMode.televisionScale` 1.25,

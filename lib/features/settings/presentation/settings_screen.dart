@@ -37,7 +37,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => PreferencesScope(
     builder:
         (preferences) =>
-            context.shellMode == ShellMode.mobile
+            !context.shellMode.isDesktopScope
                 ? PhoneSettings(
                   preferences: preferences,
                   readLauncherIdentity: readLauncherIdentity,

@@ -68,6 +68,9 @@ class GlitchSheet extends StatelessWidget {
          'A sheet takes a body or slivers, not both',
        );
 
+  /// The widest a sheet stands, which a wide touch window's column keeps to,
+  /// so a sheet rising over the content lines up with it (K36).
+  static const maxWidth = 500.0;
   static const handleWidth = 48.0;
   static const handleHeight = 4.0;
   static const handleOpacity = 0.8;

@@ -397,6 +397,7 @@ areas:
       - test/golden/goldens/connection_card_*
       - test/features/connection_info/**
       - test/support/inspector_host.dart
+      - test/support/connection_info_fixtures.dart
       - test/support/inspector_tab.dart
       - test/golden/logs_golden_test.dart
       - test/golden/inspector_golden_test.dart
@@ -555,21 +556,24 @@ areas:
     risk: high
 
   - id: app-ui/tablet
-    what: The tablet's layout — the window that chooses it, its shell and band, Home with its shelf, head, countries and server rows, and the pages and drawers that stand under the band
+    what: The tablet's layout — the window that chooses it, its shell and band, Home with its shelf, head, countries and server rows, Settings and Info as a list and its detail, and the drawer every container becomes
     paths:
       - lib/app/shell/tablet_*.dart
       - lib/app/window_shell.dart
       - lib/core/layout/tablet_layout.dart
       - lib/features/home/presentation/tablet/**
       - lib/features/home/presentation/shelf_tiles.dart
+      - lib/features/settings/presentation/tablet_settings.dart
+      - lib/features/connection_info/presentation/tablet_info.dart
       - test/app/window_shell_test.dart
       - test/features/home/tablet/**
+      - test/features/settings/tablet_settings_test.dart
       - test/support/tablet_harness.dart
       - test/golden/tablet_*
       - test/golden/goldens/tablet_*
     tests:
-      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/features/home/tablet
-      - flutter test test/golden/tablet_home_golden_test.dart
+      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/features/home/tablet test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
+      - flutter test test/golden/tablet_home_golden_test.dart test/golden/tablet_pages_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02]
 

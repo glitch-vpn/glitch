@@ -10,8 +10,10 @@ import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/live_session.dart' show ConnectionPhase;
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart'
     show ProviderGroupKey;
@@ -20,7 +22,11 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import 'connection_info_fixtures.dart';
+import 'fake_system_kill_switch.dart';
 import 'fake_vpn_service.dart';
+import 'fixtures.dart';
+import 'inspector_host.dart';
 import 'pump_screen.dart';
 import 'tv_harness.dart';
 
@@ -38,6 +44,10 @@ Widget betweenTabletBars(Widget child) => Builder(
         child: child,
       ),
 );
+
+/// The window of an 800 by 1280 tablet in portrait, where the phone's shell
+/// holds its content in a column (TB16).
+const tabletPortrait = Size(800, 1280);
 
 /// The tablet's shell at the landscape size its frames are drawn at.
 const goldenTablet = <String, ShellMode>{'tablet': ShellMode.tablet};
@@ -100,4 +110,57 @@ Future<void> longPress(WidgetTester tester, Finder finder) async {
   await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
   await gesture.up();
   await pumpFrames(tester, frames: 6);
+}
+
+final tabletConnectionInfo = connectedInfo(
+  name: 'Amsterdam 1',
+  host: 'ams1.example.com',
+);
+
+/// A page of the tablet's shell, 1280×800, with the logs and the connection the
+/// Info page draws over.
+Future<void> pumpTabletPage(
+  WidgetTester tester,
+  ThemeVariant variant,
+  ShellDestination destination,
+  Widget page, {
+  List<Override> extraOverrides = const [],
+  Size? size,
+}) async {
+  final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
+  reduceMotion(tester);
+  await pumpScreen(
+    tester,
+    betweenTabletBars(tabletShell(selected: destination, page: page)),
+    mode: goldenTablet.values.single,
+    size: size,
+    variant: variant,
+    overrides: [
+      ...inspectorOverrides(vpn, clock: () => DateTime.utc(2026, 11, 26, 12)),
+      connectionInfoProvider(
+        ConnectionSelection.none,
+      ).overrideWithValue(tabletConnectionInfo),
+      systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
+      ...extraOverrides,
+      subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+      preferencesProvider.overrideWith(
+        (ref) => Stream.value(
+          preferences(
+            themeMode: variant.mode,
+            lightPalette: LightPalette.neutral,
+          ),
+        ),
+      ),
+    ],
+    // The system setting `reduceMotion(tester)` set above stands, so the
+    // provider is left alone.
+    reduceMotion: null,
+    // The recording's dot repeats, so the page never settles.
+    settle: false,
+    // The tabs and sections are widget state, which a tap drives.
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester);
+  await precacheVisibleImages(tester, settle: false);
+  await pumpFrames(tester);
 }

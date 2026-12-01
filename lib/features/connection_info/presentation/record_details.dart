@@ -352,3 +352,23 @@ Future<void> showConnectionDetails(
         sheetContext,
       ),
 );
+
+/// A record's details in the F6 sheet or the tablet's drawer, with the record
+/// drawn as selected while the container is open and cleared when it closes.
+mixin RecordDetailsOpener<T extends ConsumerStatefulWidget>
+    on ConsumerState<T> {
+  VpnLog? shownLog;
+  VpnConnEvent? shownConnection;
+
+  Future<void> showLog(VpnLog line) async {
+    setState(() => shownLog = line);
+    await showLogDetails(context, ref, line);
+    if (mounted) setState(() => shownLog = null);
+  }
+
+  Future<void> showConnection(VpnConnEvent event) async {
+    setState(() => shownConnection = event);
+    await showConnectionDetails(context, ref, event);
+    if (mounted) setState(() => shownConnection = null);
+  }
+}

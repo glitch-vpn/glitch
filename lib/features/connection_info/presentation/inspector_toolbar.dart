@@ -82,7 +82,7 @@ class InspectorToolbar extends ConsumerWidget {
       children: {
         _Slot.tabs: const InspectorOutcomeTabs(fill: false),
         _Slot.search: const InspectorSearch(),
-        _Slot.record: const _RecordingPair(),
+        _Slot.record: const InspectorRecordingPair(),
         // The layout hands Clear a box of exactly [box] when the word gives way.
         _Slot.clear: LayoutBuilder(
           builder:
@@ -146,8 +146,8 @@ Widget _pair(
 
 /// The recording's status and button. It follows the phase, the end and, once
 /// stopped, the count, so a route arriving while it runs rebuilds nothing.
-class _RecordingPair extends ConsumerWidget {
-  const _RecordingPair();
+class InspectorRecordingPair extends ConsumerWidget {
+  const InspectorRecordingPair({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

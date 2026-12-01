@@ -13,30 +13,33 @@ import 'package:glitch_vpn/features/connection_info/presentation/info_toolbar.da
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
+import '../support/connection_info_fixtures.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/pump_screen.dart';
 
-VpnLog _line(int second, VpnLogLevel level, String component, String message) =>
-    VpnLog(
-      at: DateTime(2026, 11, 11, 12, 47, 4 + second, 349),
-      level: level,
-      component: component,
-      message: message,
-    );
-
 final _debugLines = [
-  _line(0, VpnLogLevel.info, 'proxy', 'XtlsPadding 59 1254 2'),
-  _line(1, VpnLogLevel.debug, 'dns', 'cache hit for example.com A'),
-  _line(2, VpnLogLevel.warn, 'Xray/Inbound', 'connection reset by peer'),
-  _line(3, VpnLogLevel.error, 'mihomo', 'dial tcp 192.0.2.10:443: i/o timeout'),
-  _line(
+  sampleLogLine(0, VpnLogLevel.info, 'proxy', 'XtlsPadding 59 1254 2'),
+  sampleLogLine(1, VpnLogLevel.debug, 'dns', 'cache hit for example.com A'),
+  sampleLogLine(
+    2,
+    VpnLogLevel.warn,
+    'Xray/Inbound',
+    'connection reset by peer',
+  ),
+  sampleLogLine(
+    3,
+    VpnLogLevel.error,
+    'mihomo',
+    'dial tcp 192.0.2.10:443: i/o timeout',
+  ),
+  sampleLogLine(
     4,
     VpnLogLevel.info,
     'proxy',
     'Xtls Unpadding new block, content 2848 padding 53 command 0, then a '
         'message long enough to be cut with an ellipsis on every shell',
   ),
-  _line(5, VpnLogLevel.fatal, 'AWG', 'device closed'),
+  sampleLogLine(5, VpnLogLevel.fatal, 'AWG', 'device closed'),
 ];
 
 /// What the core would send at [level]: it filters, the screen does not.

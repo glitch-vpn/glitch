@@ -13,6 +13,7 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/tv_settings_section.dart';
+import '../settings_section_labels.dart';
 
 /// The name of a settings section, as the lead shows it and a level opened from
 /// it shows it above its title.
@@ -149,14 +150,7 @@ class _SectionRow extends StatelessWidget {
     final metrics = tokens.metrics;
     final radius = TvLayout.rowRadius * metrics.scale;
 
-    final label = tvSettingsSectionLabel(context.t, section);
-    final icon = switch (section) {
-      TvSettingsSection.interface => tokens.icons.interfaceSection,
-      TvSettingsSection.connection => tokens.icons.globe,
-      TvSettingsSection.routing => tokens.icons.routing,
-      TvSettingsSection.announcements => tokens.icons.notifications,
-      TvSettingsSection.about => tokens.icons.details,
-    };
+    final (icon, label) = section.glyphAndLabel(context);
 
     return TvFocusBox(
       label: label,

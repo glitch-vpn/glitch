@@ -50,7 +50,7 @@ String updateRouteLabel(Translations translations, AppPreferences preferences) {
 Future<void> showUpdatesPanel(BuildContext context) {
   final step = ValueNotifier<_Step>(const _Choices());
   final picked = ValueNotifier<UpdateRouteChoice?>(null);
-  final describes = context.shellMode == ShellMode.mobile;
+  final describes = !context.shellMode.isDesktopScope;
   var panelOpen = true;
 
   return showGlitchPanel<void>(
