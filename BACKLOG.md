@@ -14,8 +14,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
     - B-0555 private
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
-  - [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop
   - [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot
+  - [B-0612](backlog/B-0612-toast-timer-cut-when-animations-off.md) `app-ui` A toast leaves at once when the system turns animations off
+  - [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing
+  - [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group
 
 ## Next
 
@@ -154,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop — 19b86ef7
 - [B-0607](backlog/B-0607-tv-reduce-motion-write-fails.md) `data` `app-ui` Reduce motion cannot be turned off on the stick: the write fails — no code change
 - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's — c9c21eb4
 - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout — 84462ded

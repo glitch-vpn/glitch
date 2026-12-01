@@ -35,3 +35,19 @@ six lines instead of ending in «…», the toast hugging its text from 328 to 5
 a TV toast with no action has no × and stands at the foot of the safe area, where a toast with an action stands; and
 on the desktop and the TV a toast stays 2 s longer for every line after the first, while the phone keeps 3 s and 5 s.
 Flow U step 5, US3–US7, TV109–TV113 and F8.
+
+## Done
+
+cfb32873, 64ad19ed, 19b86ef7. On the desktop and the TV a toast wraps from 328 up to 512 (420 on the TV)
+and up to six lines, one line 40 and 20 for each further one; on the TV every toast stands at the foot of
+the safe area, one at a time, a toast with no action has no × and waits behind one with an action, and
+Back closes only a toast with an action; the desktop's and the TV's timeout grows by 2 s a line. Goldens
+US6, TV109 and TV112. Walked on the stick in Russian: K16's toast on two whole lines at the foot, focused,
+no × and no timer, Back closes it; a no-action toast leaves by itself and Back goes to the screen. On
+Windows the toasts stand whole with their × and action centred. Not seen live: a toast of three lines or
+more (none is that long) and the waiting toast (the stick cannot raise one behind an action toast). The
+whole suite passed at the merge.
+
+## Cost
+
+Two design runs, one builder run, two fix runs, two style reviews, one domain review and one walk.
