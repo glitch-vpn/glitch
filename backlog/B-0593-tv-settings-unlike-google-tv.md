@@ -25,3 +25,10 @@ Settings on the stick against Google TV's own settings.
 
 Design first: K35 and the TV's Settings frames (TV23–TV28, TV37–TV48, TV60–TV68) against Google TV's
 side panel and its levels; what moves, what stays, the typing overlay (K34) and the Reconnect toast.
+
+## The person's choice, 2026-12-01
+
+Option 2 of the designer's proposal (q40): the Settings section stays full screen with its navigation
+on the left, the right column becomes a plain list, and a choice opens in place in that column. The
+person: «option 2 is closer to Google TV after all; the drawer looks very outdated» — the right-side
+panel (option 1) is rejected.
