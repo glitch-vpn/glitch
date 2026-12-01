@@ -88,7 +88,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   and the theme swatches are the row's control, 12 from the block's edge; the scale's slider fills the row
   (`SETTINGS_COLUMN − 24`). The Reduce motion row (`ReduceMotionRow`) is the last row of General, after Interface scale, a
   F3 toggle in the row's control; in Standard (not Advanced) the switch of Home with Play (`PlayHomeRow`, `rows_view`, «Server list on Home»,
-  «Connect from the bottom bar» — placeholders, not in `lib/i18n`; K42, LS3) follows it (`areas/servers.md`, *Home with Play*).
+  no description — a placeholder, not in `lib/i18n`; K42, LS3) follows it (`areas/servers.md`, *Home with Play*).
 - **K14 controls:** the UI-kit has no segments or select — K14 defines them. **Segmented:** a row 32 on
   the phone and 28 on the desktop in a 1px `surface3` ring, radius 8; with `tabs` it is the desktop's tab
   strip (K13, the Info page's too): the same row with each segment sized as a tab — 32 (`--tab`), padding

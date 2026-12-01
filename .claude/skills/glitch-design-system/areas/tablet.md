@@ -117,8 +117,8 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   — in 648 the outcome tabs 288 and the recording about 240 leave the search about 90 against F2's minimum 248, and the toolbar would have to wrap;
   a line of its own for the recording, as on the phone — 44 of height from the list (smaller at 600) for two elements on a wide screen; the status in the lead under K22's card — the
   status and the button that changes it would stand in different columns.
-- **K36 Home with Play in portrait (LB1, flow L, K42):** a proposal, not approved — see `areas/servers.md`, *Home with Play*. The portrait screen then
-  draws the phone's page in the 500 column, with the phone's band (`TabletPortraitBand`: logo, then Add, QR and the bell) and K42's bottom bar across the width.
+- **K36 Home with Play in portrait (LB1, flow L, K42):** approved 2026-12-01 — see `areas/servers.md`, *Home with Play*. The portrait screen draws the page
+  across its width in the 24 insets, the countries as a 200 column beside the servers, with the phone's band (`TabletPortraitBand`: logo, then Add, QR and the bell) and K42's bottom bar across the width.
 - **K36 containers:** chosen: in landscape every F6 sheet is an F12 drawer at the right, 536, from the
   status bar to the bottom of the screen, in the mobile scope of the tokens (`RightDrawer` `touch`):
   controls 40, ← and × 32 with a 48 area, rows 48. That is adding a config (K7, TB15), a choice in

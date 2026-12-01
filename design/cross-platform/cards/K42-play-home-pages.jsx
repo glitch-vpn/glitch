@@ -19,12 +19,12 @@ function PhoneFacts({ width }) {
 
 // The phone's list: the open provider's head, its name with the arrow that opens the providers' sheet (`sheetOpen` while
 // it is up), the search inside this provider, its Auto, the countries strip and the servers by country. `rows` overrides
-// a row's props by name (a long press's state and menu); `facts` the head's facts line (the tablet's has room for all).
-function PlayList({ width, selected, connected, rows = {}, busy = null, sheetOpen = false, facts = <PhoneFacts width={width} /> }) {
+// a row's props by name (a long press's state and menu).
+function PlayList({ width, selected, connected, rows = {}, busy = null, sheetOpen = false }) {
   const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, ...rows[r.name] })) }));
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <TvPaneHead name={<ProviderPickName open={sheetOpen} />} options busy={busy} facts={facts} />
+      <TvPaneHead name={<ProviderPickName open={sheetOpen} />} options busy={busy} facts={<PhoneFacts width={width} />} />
       <ProviderSearch />
       <TvAutoRow selected={selected === 'Auto'} />
       <CountryStrip />
@@ -134,30 +134,23 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
 // density: the status, then the open provider's head with the provider chosen in it through the sheet, all its facts and
 // Update and Ping all in words, the search inside the provider, Auto pinned across the width, and the countries as the
 // tablet's column (200) beside the servers (536), as landscape and the TV draw them (LB1). The head, the search and Auto
-// stand; the column and the list scroll each on its own, as in landscape. `strip` draws the phone's strip over servers
-// across the whole 752 instead (LB2, for comparison). The bar with Play is centred across the screen.
+// stand; the column and the list scroll each on its own, as in landscape. The bar with Play is centred across the screen.
 const PORTRAIT_PAGE = 800 - 2 * TABLET_SIDE;
 
-function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', connected = 'Amsterdam 1', strip = false }) {
+function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', connected = 'Amsterdam 1' }) {
   return (
     <TabletPortraitStage>
       <TabletPortraitBand />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <PlayStatusHead state={state} name={connected || selected} padding={`16px ${TABLET_SIDE}px 12px`} />
         <TvDensity.Provider value={{ name: 'touch', main: PORTRAIT_PAGE, lead: 0, mascot: 0 }}>
-          {strip ? (
-            <div style={{ padding: `4px ${TABLET_SIDE}px 0` }}>
-              <PlayList width={PORTRAIT_PAGE} selected={selected} connected={connected} facts={<SubscriptionFacts />} />
-            </div>
-          ) : (
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: `4px ${TABLET_SIDE}px 0` }}>
-              <TvPaneHead name={<ProviderPickName />} options facts={<SubscriptionFacts />} />
-              <ProviderSearch />
-              <TvListArea auto={{ selected: selected === 'Auto' }}>
-                <TvServerList selected={selected} connected={connected} />
-              </TvListArea>
-            </div>
-          )}
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: `4px ${TABLET_SIDE}px 0` }}>
+            <TvPaneHead name={<ProviderPickName />} options facts={<SubscriptionFacts />} />
+            <ProviderSearch />
+            <TvListArea auto={{ selected: selected === 'Auto' }}>
+              <TvServerList selected={selected} connected={connected} />
+            </TvListArea>
+          </div>
         </TvDensity.Provider>
         <PlayBar floating play={state} />
       </div>

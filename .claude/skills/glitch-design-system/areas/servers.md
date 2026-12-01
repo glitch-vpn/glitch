@@ -420,8 +420,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 
 ## Home with Play (K42; flow L)
 
-**Flow L — Home with Play** («Главная с Play»), card K42, approved 2026-12-01 (B-0605, q54), except the tablet's portrait page LB1, which
-`flows/flow-L.js` still marks `proposal B-0605`. Files in `design/cross-platform/cards/`: `K42-play-button.jsx` (the button; rules `K42-play-button.rules.md`),
+**Flow L — Home with Play** («Главная с Play»), card K42, approved 2026-12-01 (B-0605, q54; the tablet's portrait page LB1 with the countries as a column, q60). Files in `design/cross-platform/cards/`: `K42-play-button.jsx` (the button; rules `K42-play-button.rules.md`),
 `K42-play-home.jsx` (the bar, the status head, the countries strip, the provider sheet and tree, the search; rules `K42-play-home.rules.md`) and
 `K42-play-home-pages.jsx` (the pages: phone, desktop Standard, tablet portrait); frames in `screens/L-play-home.jsx`, the steps and labels in
 `flows/flow-L.js`. It is an app-only card, not a variant of F5: the extension has no bottom bar. If the person decides otherwise, the button moves to F5 and its replica.
@@ -528,11 +527,11 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
   `arrow_forward_ios` 12 on closed ones) or the sign of Auto and Favourites, which have no countries; the name in row-title, `fg` on the open one, `strong-muted` on the others; the selection ✓ at the end. The countries are K33's column rows (32, 4 apart), the flag on the line of the provider names, the current country `surface3`.
   ↑↓ walk the whole column, → goes into the servers; the cursor is `surface2`. All the providers are in view and one click away, and nothing grows across the page.
 - At the right, K33's parts at the remote's density under a mouse (`pointer`): the head with ⋮, Auto with Update and Ping all beside it, the servers; they have 448. The cursor lights a row as focus does on the TV: `surface2`, ★ and ping visible (LS2); at rest only a favourite's filled ★.
-- **Tablet in portrait, 800 × 1280 (LB1; proposal).** It follows the phone: a 500 column in the centre (F6's width), for a finger, holding the phone's page with the provider in the head, the search and the countries strip; the band and the bar with Play across the full width, as K36 does with the phone's Home. The row keeps the tablet's ★ and ping (the `portrait` density). The desktop's tree would leave the servers 308 beside the 176 column — less than the phone gets.
+- **Tablet in portrait, 800 × 1280 (LB1; approved, q60).** Across the screen's width inside the tablet's side insets, 24 (q57 rejected the phone's 500 column), at K36's touch density: K42's status; the provider's head with the provider picked through the sheet, all its facts, Update and Ping all in words, ⋮; the search inside the provider; Auto across the width; under it the countries as a 200 column beside the servers (536), as in landscape and on the TV. The head, the search and Auto stand; the column and the list scroll each on its own; the bar with Play centred. Rejected: the phone's countries strip over the 752 (≈ 480 of empty row between name and ping); the desktop's tree (the servers about 340).
 
 ### The switch in Settings
 
-- An F3 toggle row in Interface after Reduce motion, on the phone, the tablet and in Standard on the desktop (LM10, LS3); no row in Advanced — the list is in its table already. Icon `rows_view`. Label «Server list on Home», description «Connect from the bottom bar» — placeholders for the copywriter, not in `lib/i18n`. The row is `PlayHomeRow` in `K14-interface-appearance.jsx`, passed as `playHome` to `InterfaceGroup`, `GeneralRows`, `GeneralTab` and `MobileSettings` (`nav` stands the bottom bar with Play in the navigation's place).
+- An F3 toggle row in Interface after Reduce motion, on the phone, the tablet and in Standard on the desktop (LM10, LS3); no row in Advanced — the list is in its table already. Icon `rows_view`. Label «Server list on Home» — a placeholder for the copywriter, not in `lib/i18n`; no description: the title says what changes (q61). The row is `PlayHomeRow` in `K14-interface-appearance.jsx`, passed as `playHome` to `InterfaceGroup`, `GeneralRows`, `GeneralTab` and `MobileSettings` (`nav` stands the bottom bar with Play in the navigation's place).
 - Rejected: segments «Mascot / List» (under Reduce motion Home shows not the mascot but the Orbit, so the word would be wrong); the choice in a sheet (two values: a toggle names them).
 
 ### Search (q49)

@@ -110,7 +110,7 @@ const DENSITY = {
 // Home with Play (K42) stands the same parts on two more: `phone` is the touch density in a phone's column, the
 // countries strip running the page's 16 to the screen's edge; a server row there holds the ★ alone, its ping on the long
 // press, as the phone's own server list does (K11; the person, q43). `pointer` is the remote's density at 1:1 in the
-// desktop's scope, where a mouse's hover lights a row as the D-pad's focus does. The tablet in portrait (LB1, LB2) is
+// desktop's scope, where a mouse's hover lights a row as the D-pad's focus does. The tablet in portrait (LB1) is
 // `touch` across the screen's width, as landscape is.
 DENSITY.touch.pulse = true;
 DENSITY.phone = { ...DENSITY.touch, bleed: 16, pulse: false };
