@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 // Channels more than one file of the app talks to; each name is also a constant
 // in `MainActivity.kt`.
 
-/// `DOCUMENTS_CHANNEL`: saving a file through the system's picker, and whether
-/// any app opens a document.
+/// `DOCUMENTS_CHANNEL`: saving a file through the system's picker, reading a
+/// picked file up to a limit, and whether any app opens a document.
 const documentsChannel = MethodChannel('io.github.glitchvpn/documents');
 
 /// `TELEVISION_CHANNEL`: whether the device is a television, and the keyboard

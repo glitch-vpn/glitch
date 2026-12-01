@@ -12,6 +12,7 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.ViewGroup
@@ -21,6 +22,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import kotlin.concurrent.thread
 
 /**
@@ -29,7 +31,8 @@ import kotlin.concurrent.thread
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
- * through the system's document picker, from bytes Dart hands over. Says whether the device is a television,
+ * through the system's document picker, from bytes Dart hands over, and reads one it picks up to a limit
+ * Dart names, refusing a larger one before it is read. Says whether the device is a television,
  * and the name its user gave it, which the device link shows the other end. Reports whether
  * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. On a television,
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
@@ -40,6 +43,8 @@ class MainActivity : FlutterActivity() {
     private var initialLink: String? = null
     private var pendingDocument: MethodChannel.Result? = null
     private var pendingDocumentBytes: ByteArray? = null
+    private var pendingOpen: MethodChannel.Result? = null
+    private var pendingOpenLimit = 0L
     private var keyboardForcedShown = false
     private var television: MethodChannel? = null
     private var watchingKeyboard = false
@@ -210,6 +215,10 @@ class MainActivity : FlutterActivity() {
             result.success(canOpenDocument())
             return
         }
+        if (call.method == "openDocument") {
+            openDocument(call, result)
+            return
+        }
         if (call.method != "createDocument") {
             result.notImplemented()
             return
@@ -234,8 +243,76 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * Raises the system's document picker and answers with the picked file's bytes, or `tooLarge` when
+     * the file is over `maximumBytes`, or null when nothing was picked. The picker plugin reads a whole
+     * file into memory before Dart sees it, which a large file can turn into an out-of-memory end.
+     */
+    private fun openDocument(call: MethodCall, result: MethodChannel.Result) {
+        if (pendingOpen != null) {
+            result.error("BUSY", null, null)
+            return
+        }
+        pendingOpen = result
+        pendingOpenLimit = (call.argument<Number>("maximumBytes") ?: 0).toLong()
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        try {
+            startActivityForResult(intent, OPEN_DOCUMENT_REQUEST)
+        } catch (error: Exception) {
+            pendingOpen = null
+            result.error("NO_PICKER", null, null)
+        }
+    }
+
+    private fun readDocument(uri: Uri, limit: Long): Map<String, Any> {
+        val reported = contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
+            if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null
+        }
+        if (reported != null && reported > limit) return mapOf("tooLarge" to true)
+        // A provider may report no size or a wrong one, so the read stops one byte past the limit.
+        val stream = contentResolver.openInputStream(uri) ?: throw java.io.IOException("No stream for $uri")
+        val bytes = stream.use {
+            val buffer = ByteArrayOutputStream()
+            val chunk = ByteArray(8192)
+            var total = 0L
+            while (total <= limit) {
+                val wanted = minOf(chunk.size.toLong(), limit + 1 - total).toInt()
+                val read = it.read(chunk, 0, wanted)
+                if (read < 0) break
+                buffer.write(chunk, 0, read)
+                total += read
+            }
+            if (total > limit) null else buffer.toByteArray()
+        }
+        return if (bytes == null) mapOf("tooLarge" to true) else mapOf("bytes" to bytes)
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == OPEN_DOCUMENT_REQUEST) {
+            val result = pendingOpen ?: return
+            val limit = pendingOpenLimit
+            pendingOpen = null
+            val uri = data?.data
+            if (resultCode != Activity.RESULT_OK || uri == null) {
+                result.success(null)
+                return
+            }
+            thread {
+                val answer = try {
+                    readDocument(uri, limit)
+                } catch (error: Exception) {
+                    null
+                }
+                runOnUiThread {
+                    if (answer != null) result.success(answer) else result.error("READ_FAILED", null, null)
+                }
+            }
+            return
+        }
         if (requestCode != CREATE_DOCUMENT_REQUEST) {
             super.onActivityResult(requestCode, resultCode, data)
             return
@@ -322,5 +399,6 @@ class MainActivity : FlutterActivity() {
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
+        const val OPEN_DOCUMENT_REQUEST = 7411
     }
 }

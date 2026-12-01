@@ -197,15 +197,15 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - A `process:` rule carries the exe's basename alone, because the dialer matches names, not paths.
   `listInstalledApps()` reads what the registry knows and misses portable binaries, which is why the
   process picker offers a browse for the file.
-- A text file read through the system dialog goes through `pickTextFile` (`core/utils/picked_text_file.dart`):
-  Windows offers text extensions; Android offers every file, since its dialog filters by MIME type and
-  the plugin gives a WireGuard or AmneziaWG `.conf` none. A file over the caller's cap or not UTF-8 is
-  unreadable, and an exception from the picker, a device with no document picker included, picks
-  nothing. The television and Routing's New group say an unreadable file so like a paste. The file's
-  size is checked after the picker's copy (B-0518). Android's picker copies the
-  file to `getCacheDir()/<uuid>/<name>` and never removes it, so the helper deletes that folder after the
-  read, whatever the read came to and only when its parent is `getTemporaryDirectory()`: a config's keys
-  do not stay outside the encrypted store.
+- A text file read through the system dialog goes through `pickTextFile` (`core/utils/picked_text_file.dart`),
+  which refuses a file over the caller's cap before it is read. Windows offers text extensions and checks the
+  picked path's length first. Android does not use the plugin's picker, which reads a whole file into memory
+  before Dart sees it: `openDocument` on the `documents` channel raises `ACTION_OPEN_DOCUMENT` for every file
+  (a MIME filter hides a WireGuard or AmneziaWG `.conf` the system gives no type), refuses a file whose
+  `OpenableColumns.SIZE` is over the cap, and reads at most the cap plus one byte where the provider reports no
+  size or a wrong one. It answers `bytes`, `tooLarge`, or null for a closed dialog; `NO_PICKER` and `BUSY` pick
+  nothing, and `READ_FAILED` is an unreadable file. A file over the cap or not UTF-8 is unreadable, and the
+  television and Routing's New group say so like a paste. No copy of the file is left in the cache.
 
 ### Ported from history
 

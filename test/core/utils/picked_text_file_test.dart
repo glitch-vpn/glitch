@@ -8,186 +8,168 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
-
-// The picked file's read: what it returns for a text file, one too large, one
-// that is not UTF-8 and a device with no picker, and that the copy the
-// Android picker leaves in its cache is gone on every one of those paths.
+import 'package:glitch_vpn/core/utils/platform_channels.dart';
 
 void main() {
-  late Directory cache;
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
-    cache = Directory.systemTemp.createTempSync('picked_text_file_test');
-    addTearDown(() => cache.deleteSync(recursive: true));
-  });
+  group('on Android', () {
+    Object? Function(MethodCall call)? answer;
+    final calls = <MethodCall>[];
 
-  /// A file in a `<uuid>` folder of [cache], as the Android picker names its
-  /// copy.
-  File copyOf(List<int> bytes, {String name = 'config.txt'}) {
-    final folder = Directory('${cache.path}/3f2c9a')..createSync();
-    return File('${folder.path}/$name')..writeAsBytesSync(bytes);
-  }
-
-  Future<PickedTextFile> pickCopy(File file, {int maximumBytes = 1024}) =>
-      pickTextFile(
-        maximumBytes: maximumBytes,
-        open: ({acceptedTypeGroups = const []}) async => XFile(file.path),
-        android: true,
-        cacheDirectory: () async => cache,
+    setUp(() {
+      calls.clear();
+      answer = null;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(documentsChannel, (call) async {
+            calls.add(call);
+            return answer!(call);
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(documentsChannel, null),
       );
+    });
 
-  test('a text file is read, and its copy is deleted', () async {
-    final file = copyOf('vless://a'.codeUnits);
+    Future<PickedTextFile> pick({int maximumBytes = 1024}) =>
+        pickTextFile(maximumBytes: maximumBytes, android: true);
 
-    final picked = await pickCopy(file);
+    test(
+      'a text file is read, with the limit handed to the platform',
+      () async {
+        answer = (_) => {'bytes': Uint8List.fromList('vless://a'.codeUnits)};
 
-    expect(
-      picked,
-      isA<PickedText>().having((p) => p.text, 'text', 'vless://a'),
-    );
-    expect(file.parent.existsSync(), isFalse);
-  });
+        final picked = await pick();
 
-  test(
-    'a file over the limit is unreadable, and its copy is deleted',
-    () async {
-      final file = copyOf(List.filled(2048, 0x61));
-
-      final picked = await pickCopy(file);
-
-      expect(picked, isA<PickedUnreadable>());
-      expect(file.parent.existsSync(), isFalse);
-    },
-  );
-
-  test(
-    'a file that is not UTF-8 is unreadable, and its copy is deleted',
-    () async {
-      final file = copyOf(const [0xff, 0xfe, 0x00, 0x80]);
-
-      final picked = await pickCopy(file);
-
-      expect(picked, isA<PickedUnreadable>());
-      expect(file.parent.existsSync(), isFalse);
-    },
-  );
-
-  test(
-    'a file that cannot be opened is unreadable, and its folder is deleted',
-    () async {
-      final file = copyOf('x'.codeUnits)..deleteSync();
-
-      final picked = await pickCopy(file);
-
-      expect(picked, isA<PickedUnreadable>());
-      expect(file.parent.existsSync(), isFalse);
-    },
-  );
-
-  test('a file that is not a copy is left where it is', () async {
-    final file = copyOf('vless://a'.codeUnits);
-
-    final picked = await pickTextFile(
-      maximumBytes: 1024,
-      open: ({acceptedTypeGroups = const []}) async => XFile(file.path),
-      android: false,
-      cacheDirectory: () async => cache,
-    );
-
-    expect(picked, isA<PickedText>());
-    expect(file.existsSync(), isTrue);
-  });
-
-  test('a closed dialog picks nothing', () async {
-    final picked = await pickTextFile(
-      maximumBytes: 1024,
-      open: ({acceptedTypeGroups = const []}) async => null,
-      android: true,
-      cacheDirectory: () async => cache,
-    );
-
-    expect(picked, isA<NothingPicked>());
-  });
-
-  test('a device with no picker picks nothing', () async {
-    final picked = await pickTextFile(
-      maximumBytes: 1024,
-      open:
-          ({acceptedTypeGroups = const []}) =>
-              throw PlatformException(code: 'no_activity'),
-      android: true,
-      cacheDirectory: () async => cache,
-    );
-
-    expect(picked, isA<NothingPicked>());
-  });
-
-  test('Windows offers text types only', () async {
-    List<XTypeGroup>? offered;
-    await pickTextFile(
-      maximumBytes: 1024,
-      open: ({acceptedTypeGroups = const []}) async {
-        offered = acceptedTypeGroups;
-        return null;
+        expect(
+          picked,
+          isA<PickedText>().having((p) => p.text, 'text', 'vless://a'),
+        );
+        expect(calls.single.method, 'openDocument');
+        expect(calls.single.arguments, {'maximumBytes': 1024});
       },
-      android: false,
-      cacheDirectory: () async => cache,
     );
 
-    expect(offered, hasLength(1));
-    expect(offered!.single.extensions, containsAll(['txt', 'conf', 'json']));
-  });
+    test('a file the platform reports over the limit is unreadable', () async {
+      answer = (_) => {'tooLarge': true};
 
-  test('Android offers every file, as a MIME filter hides .conf', () async {
-    List<XTypeGroup>? offered;
-    await pickTextFile(
-      maximumBytes: 1024,
-      open: ({acceptedTypeGroups = const []}) async {
-        offered = acceptedTypeGroups;
-        return null;
+      expect(await pick(), isA<PickedUnreadable>());
+    });
+
+    test(
+      'bytes over the limit are unreadable, and bytes at it are read',
+      () async {
+        answer = (_) => {'bytes': Uint8List(1025)};
+        expect(await pick(), isA<PickedUnreadable>());
+
+        answer = (_) => {'bytes': Uint8List.fromList(List.filled(1024, 0x61))};
+        expect(await pick(), isA<PickedText>());
       },
-      android: true,
-      cacheDirectory: () async => cache,
     );
 
-    expect(offered, isEmpty);
+    test('a file that is not UTF-8 is unreadable', () async {
+      answer =
+          (_) => {
+            'bytes': Uint8List.fromList(const [0xff, 0xfe, 0x00, 0x80]),
+          };
+
+      expect(await pick(), isA<PickedUnreadable>());
+    });
+
+    test('a document that fails to open is unreadable', () async {
+      answer = (_) => throw PlatformException(code: 'READ_FAILED');
+
+      expect(await pick(), isA<PickedUnreadable>());
+    });
+
+    test('a closed dialog picks nothing', () async {
+      answer = (_) => null;
+
+      expect(await pick(), isA<NothingPicked>());
+    });
+
+    test('a device with no picker picks nothing', () async {
+      answer = (_) => throw PlatformException(code: 'NO_PICKER');
+
+      expect(await pick(), isA<NothingPicked>());
+    });
   });
 
-  test(
-    'a file the picker did not copy into the cache is never deleted',
-    () async {
-      final elsewhere = Directory.systemTemp.createTempSync('picked_elsewhere');
-      addTearDown(() => elsewhere.deleteSync(recursive: true));
-      final folder = Directory('${elsewhere.path}/documents')..createSync();
-      final file = File('${folder.path}/config.txt')
-        ..writeAsStringSync('vless://a');
+  group('on Windows', () {
+    late Directory folder;
 
-      final picked = await pickCopy(file);
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('picked_text_file_test');
+      addTearDown(() => folder.deleteSync(recursive: true));
+    });
+
+    Future<PickedTextFile> pick(
+      List<int> bytes, {
+      List<XTypeGroup>? offered,
+      bool create = true,
+    }) {
+      final file = File('${folder.path}/config.txt');
+      if (create) file.writeAsBytesSync(bytes);
+      return pickTextFile(
+        maximumBytes: 1024,
+        android: false,
+        open: ({acceptedTypeGroups = const []}) async {
+          offered?.addAll(acceptedTypeGroups);
+          return XFile(file.path);
+        },
+      );
+    }
+
+    test('a text file is read, and left where it is', () async {
+      final picked = await pick('vless://a'.codeUnits);
 
       expect(picked, isA<PickedText>());
-      expect(file.existsSync(), isTrue);
-    },
-  );
+      expect(File('${folder.path}/config.txt').existsSync(), isTrue);
+    });
 
-  test('a file directly in the cache is not deleted with the cache', () async {
-    final file = File('${cache.path}/config.txt')
-      ..writeAsStringSync('vless://a');
+    test('a file over the limit is unreadable', () async {
+      expect(await pick(List.filled(1025, 0x61)), isA<PickedUnreadable>());
+    });
 
-    await pickCopy(file);
+    test('a file that is not UTF-8 is unreadable', () async {
+      expect(
+        await pick(const [0xff, 0xfe, 0x00, 0x80]),
+        isA<PickedUnreadable>(),
+      );
+    });
 
-    expect(file.existsSync(), isTrue);
-  });
+    test('a file that cannot be opened is unreadable', () async {
+      expect(await pick(const [], create: false), isA<PickedUnreadable>());
+    });
 
-  test('any exception from the picker picks nothing', () async {
-    final picked = await pickTextFile(
-      maximumBytes: 1024,
-      open:
-          ({acceptedTypeGroups = const []}) =>
-              throw const FormatException('native'),
-      android: true,
-      cacheDirectory: () async => cache,
-    );
+    test('text types only are offered', () async {
+      final offered = <XTypeGroup>[];
+      await pick('x'.codeUnits, offered: offered);
 
-    expect(picked, isA<NothingPicked>());
+      expect(offered, hasLength(1));
+      expect(offered.single.extensions, containsAll(['txt', 'conf', 'json']));
+    });
+
+    test('a closed dialog picks nothing', () async {
+      final picked = await pickTextFile(
+        maximumBytes: 1024,
+        android: false,
+        open: ({acceptedTypeGroups = const []}) async => null,
+      );
+
+      expect(picked, isA<NothingPicked>());
+    });
+
+    test('any exception from the picker picks nothing', () async {
+      final picked = await pickTextFile(
+        maximumBytes: 1024,
+        android: false,
+        open:
+            ({acceptedTypeGroups = const []}) =>
+                throw const FormatException('native'),
+      );
+
+      expect(picked, isA<NothingPicked>());
+    });
   });
 }

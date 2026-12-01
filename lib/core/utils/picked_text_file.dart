@@ -6,8 +6,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter/services.dart';
+
+import 'platform_channels.dart';
 
 sealed class PickedTextFile {
   const PickedTextFile();
@@ -42,56 +43,65 @@ const textTypeGroup = XTypeGroup(
   ],
 );
 
-/// Android's picker copies the file into the app's cache, in a folder of its
-/// own, and never removes it, so a config with keys would stay there in plain
-/// text. On [android] that folder is deleted once the file is read, whatever
-/// the read came to, when it is a folder of the cache and nothing else.
+/// Reads a text file the user picks, refusing one over [maximumBytes] before it
+/// is read into memory.
 ///
-/// Android's dialog filters by MIME type, which hides a WireGuard or AmneziaWG
-/// `.conf` the system gives no type, so it offers every file; Windows filters
-/// by extension.
+/// Android reads through `MainActivity` and Windows checks the picked path's
+/// length first (`docs/map/platform.md`, *Pickers and plugins*).
 Future<PickedTextFile> pickTextFile({
   required int maximumBytes,
   Future<XFile?> Function({List<XTypeGroup> acceptedTypeGroups}) open =
       openFile,
   bool? android,
-  Future<Directory> Function() cacheDirectory = getTemporaryDirectory,
 }) async {
-  final isAndroid = android ?? Platform.isAndroid;
+  if (android ?? Platform.isAndroid) {
+    return _pickOnAndroid(maximumBytes);
+  }
   final XFile? file;
   try {
-    file = await open(
-      acceptedTypeGroups: isAndroid ? const [] : const [textTypeGroup],
-    );
+    file = await open(acceptedTypeGroups: const [textTypeGroup]);
   } on Exception {
-    // A device with no document picker, or one the plugin refuses to raise.
+    // A machine with no file dialog, or one the plugin refuses to raise.
     return const NothingPicked();
   }
   if (file == null) return const NothingPicked();
 
   try {
     if (await file.length() > maximumBytes) return const PickedUnreadable();
-    return PickedText(utf8.decode(await file.readAsBytes()));
-  } on FormatException {
-    return const PickedUnreadable();
+    return _decode(await file.readAsBytes());
   } on FileSystemException {
     return const PickedUnreadable();
-  } finally {
-    if (isAndroid) await _deleteCopy(file.path, cacheDirectory);
   }
 }
 
-Future<void> _deleteCopy(
-  String path,
-  Future<Directory> Function() cacheDirectory,
-) async {
+Future<PickedTextFile> _pickOnAndroid(int maximumBytes) async {
+  final Map<Object?, Object?>? answer;
   try {
-    final folder = File(path).parent;
-    final cache = await cacheDirectory();
-    if (p.equals(folder.parent.path, cache.path)) {
-      await folder.delete(recursive: true);
-    }
-  } on Exception {
-    // Nothing is left to delete, or the system keeps it from the app.
+    answer = await documentsChannel.invokeMapMethod<Object?, Object?>(
+      'openDocument',
+      {'maximumBytes': maximumBytes},
+    );
+  } on PlatformException catch (error) {
+    // No document picker, or one the system refuses to raise, picks nothing;
+    // a document that could not be read is unreadable.
+    return error.code == 'READ_FAILED'
+        ? const PickedUnreadable()
+        : const NothingPicked();
+  } on MissingPluginException {
+    return const NothingPicked();
+  }
+  if (answer == null) return const NothingPicked();
+  final bytes = answer['bytes'];
+  if (bytes is! Uint8List || bytes.length > maximumBytes) {
+    return const PickedUnreadable();
+  }
+  return _decode(bytes);
+}
+
+PickedTextFile _decode(Uint8List bytes) {
+  try {
+    return PickedText(utf8.decode(bytes));
+  } on FormatException {
+    return const PickedUnreadable();
   }
 }
