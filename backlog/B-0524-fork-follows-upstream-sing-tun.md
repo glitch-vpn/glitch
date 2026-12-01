@@ -37,3 +37,13 @@ upstream's `v0.4.29` tag pushed to the fork so CI resolves it (as `v0.4.28` was)
 the fork as it stands. CI green on every job; tagged `v0.4.29-glitch.1` (e509713). The core's tests ran
 against the merge with a local `replace` and pass; the core takes the tag (and `metacubex/sing` v0.5.9)
 in its next release, with the core fixes now under review.
+
+## Done
+
+The core took the fork's `v0.4.29-glitch.1` in libglitchcore v0.2.34 (`replace github.com/metacubex/sing-tun`),
+which the plugin v0.2.37 pins and the app runs since its pin moved to v0.2.37. Every later fork release
+starts with upstream's newest tag, as the task skill's release chain says.
+
+## Cost
+
+One merge in the fork, one core release.

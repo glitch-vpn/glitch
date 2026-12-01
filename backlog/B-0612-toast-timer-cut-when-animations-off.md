@@ -26,3 +26,14 @@ A toast stays for its full time whatever the system's animation setting; only it
 
 The countdown is a timer, not motion: `AnimationBehavior.preserve`, as `glitch_toggle.dart` already
 uses for its own controller. Check the other controllers that time something rather than move it.
+
+## Done
+
+A toast's countdown preserves its duration when the system turns animations off; the motion
+controllers still shorten. A test holds it on the phone and the desktop, and `docs/code-style.md` §1.5
+names the rule. The whole suite passed at the merge (7360 tests). Not walked on the stick with the
+animation scale at 0.
+
+## Cost
+
+One fix run.
