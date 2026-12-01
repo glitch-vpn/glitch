@@ -39,3 +39,10 @@ The person's sketches of the bar: `bottom-bar-disconnected.png`, `bottom-bar-con
 
 Design first, with the person shown both server-list ways if the first does not hold; then the copy for
 the Settings choice (copywriter, approved by the person), the stored choice (data), and app-ui.
+
+## The person's review of K42, 2026-12-01
+
+Way 1 holds: the TV's servers part on the narrow page, its countries a strip of tabs over the servers. Two
+things to redraw (q42): a provider's name is cut hard on the shelf's tiles, and on the desktop's Standard
+window a shelf that scrolls sideways is poor under a mouse and a keyboard. A server row on the phone shows
+the ★ only, and ping stays on the long press, as on the phone's Home (q43).
