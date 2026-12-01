@@ -24,3 +24,12 @@ The phone, Settings › Interface; the design's NM1.
 ## The person on the design, 2026-11-30
 
 Approved (q38) as drawn in d99bc110: the swatches 12 apart from the row's start under the label.
+
+## Done
+
+e90cc5d7. On the phone the four swatches stand 12 apart from the row's start under App theme; the
+desktop and the TV are unchanged. The whole suite passed at the merge (7197 tests).
+
+## Cost
+
+Part of the B-0599 batch: one designer item and one builder commit.

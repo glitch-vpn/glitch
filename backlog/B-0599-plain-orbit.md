@@ -39,3 +39,13 @@ Base: oss at the tip.
 Approved (q36) as drawn in 1bbffbc5: contour 4 on the large button and 3 on the medium; idle the dim
 track and blue glyph, connecting and disconnecting `warning-mark`, connected `accent-green-fg`, error
 `danger` with its break; only `bg` inside, nothing moving.
+
+## Done
+
+fbb1eafc. The Orbit is a flat contour and glyph in the state's colour, 4 on the large button and 3 on
+the medium, with only `bg` inside and nothing moving; the comet, the spectrum and the glow are gone with
+their code, tests and doc examples. The whole suite passed at the merge (7197 tests).
+
+## Cost
+
+A designer run and three builder rounds with two reviews, the last round folded with B-0595 and B-0601.

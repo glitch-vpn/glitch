@@ -6,13 +6,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0601](backlog/B-0601-theme-swatches-spread.md) `design` `app-ui` On the phone the app theme's swatches are spread across the row
-- [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow
-- [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked
   - [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired»
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
@@ -156,6 +152,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow — fbb1eafc
+- [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error — 39ef98f5
+- [B-0601](backlog/B-0601-theme-swatches-spread.md) `design` `app-ui` On the phone the app theme's swatches are spread across the row — e90cc5d7
+- [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked — 9cfd9118
 - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV — 31de51c2
 - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — removed
 - [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour — cbe4799b

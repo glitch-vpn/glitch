@@ -31,3 +31,17 @@ The reviewer read the plugin's source at the locked version; not run on the devi
 
 Options: a picker path that hands a content URI and lets the app read with a bound (a small platform
 method, or another package whose licence is checked first), or a change to the plugin upstream.
+
+## Done
+
+8e15f3ee, 9cfd9118. On Android the app picks through its own `openDocument` on the documents channel:
+only a `content` URI from another app, refused over the limit by its reported size, otherwise read to
+the limit plus one with a 15 s silence timeout and a 60 s deadline; on Windows the file is opened once
+and read to the limit plus one. Walked on the phone: a 315 MB file refused with no crash, a small profile
+accepted. A security review found the Windows read raceable and four smaller gaps; all are closed. The
+whole suite passed at the merge (7197 tests). The last Kotlin tidy (two refusals merged into one
+condition) was built but not re-walked.
+
+## Cost
+
+Three builder runs, two security reviews and three phone walks.
