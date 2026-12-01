@@ -121,19 +121,22 @@ class AboutVersions extends StatelessWidget {
   );
 }
 
-/// One version as F19's value row. A television's list has no copy button: a
-/// remote has nothing to paste a version into.
+/// One version as F19's value row, with a button to copy it once it is known.
 class AboutVersionRow extends StatelessWidget {
-  const AboutVersionRow({
+  const AboutVersionRow({required this.name, required this.version, super.key})
+    : _copyable = true;
+
+  /// The row of a television's list, which has no copy button: a remote has
+  /// nothing to paste a version into.
+  const AboutVersionRow.readOnly({
     required this.name,
     required this.version,
-    this.copyable = true,
     super.key,
-  });
+  }) : _copyable = false;
 
   final String name;
   final String? version;
-  final bool copyable;
+  final bool _copyable;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +149,7 @@ class AboutVersionRow extends StatelessWidget {
     return GlitchSettingsValueRow(
       label: name,
       actions: [
-        if (known != null && copyable)
+        if (known != null && _copyable)
           GlitchButton.icon(
             icon: tokens.icons.copy,
             semanticLabel: context.t.accessibility.copy,

@@ -37,11 +37,7 @@ class TvAboutSection extends ConsumerWidget {
           coreName: about.core,
           versions: versions,
         ))
-          AboutVersionRow(
-            name: entry.name,
-            version: entry.version,
-            copyable: false,
-          ),
+          AboutVersionRow.readOnly(name: entry.name, version: entry.version),
         if (collect != null)
           TvSettingsRow(
             icon: tokens.icons.supportAgent,

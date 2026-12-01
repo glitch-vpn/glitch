@@ -25,6 +25,7 @@ import 'package:glitch_vpn/data/vpn/engine_support.dart'
     show EngineMode, tlsFingerprintChoices;
 import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
+import 'package:glitch_vpn/features/settings/presentation/tv/tv_choice_level.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/licence_registry.dart';
@@ -805,6 +806,51 @@ void main() {
       await pressBack(tester);
 
       expect(reconnects, isEmpty);
+      expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+
+    testWidgets('a typed address raises it over the list, after the overlay '
+        'and the level have gone', (tester) async {
+      await underAndroid(() async {
+        final reconnects = await pumpWithSession(tester);
+        await pressKeys(tester, [_down, _down, _down, _select]);
+        await downTo(tester, _t.routing.dnsServer.custom);
+        await pressKeys(tester, [_select]);
+        await typeOnKeyboard(tester, '1.1.1.1');
+
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        for (var frame = 0; frame < 30; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(
+            find.text(_t.routing.reconnect).evaluate().isNotEmpty &&
+                tester.testTextInput.hasAnyClients,
+            isFalse,
+            reason: 'the toast stood over the typing overlay',
+          );
+        }
+
+        expect(find.text(_t.routing.reconnect), findsOneWidget);
+        expect(find.byType(TvChoiceLevel), findsNothing);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(focusedSpot(), toastAction);
+
+        await pressBack(tester);
+
+        expect(reconnects, isEmpty);
+        expect(focusedSpot(), _t.routing.dnsServer.title);
+      });
+    });
+
+    testWidgets('the DNS server already in force writes nothing and raises '
+        'nothing', (tester) async {
+      await pumpWithSession(tester);
+      await pressKeys(tester, [_down, _down, _down, _select]);
+      expect(focusedSpot(), _t.routing.dnsServer.automatic);
+
+      await pressKeys(tester, [_select]);
+      await pumpFrames(tester, frames: 8);
+
+      expect(find.text(_t.routing.reconnect), findsNothing);
       expect(focusedSpot(), _t.routing.dnsServer.title);
     });
 

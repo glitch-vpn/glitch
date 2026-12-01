@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/reduce_motion.dart';
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart' show GlitchRowTrail;
@@ -17,6 +18,7 @@ import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
+import '../../../../data/repositories/repository_failure.dart';
 import '../../../../data/repositories/settings_repository.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
@@ -24,6 +26,7 @@ import '../../application/announcement_switches.dart';
 import '../../application/settings_section.dart';
 import '../announcement_switches_section.dart';
 import '../reduce_motion_row.dart';
+import '../routing_changes.dart';
 import '../settings_controls.dart';
 import 'tv_about_section.dart';
 import 'tv_choice_level.dart';
@@ -86,9 +89,11 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
     _bodyBack.value = () => unawaited(_closeChoice());
   }
 
-  Future<void> _closeChoice() {
+  Future<void> _closeChoice({
+    Result<Object?, RepositoryFailure>? routingWrite,
+  }) async {
     final choice = _open;
-    if (choice == null) return Future.value();
+    if (choice == null) return;
     setState(() => _open = null);
     _bodyBack.value = null;
     final focused = Completer<void>();
@@ -96,7 +101,10 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
       if (mounted) _rowNodes[choice]!.requestFocus();
       focused.complete();
     });
-    return focused.future;
+    await focused.future;
+    if (routingWrite != null && mounted) {
+      reportRoutingWrite(context, ref, routingWrite);
+    }
   }
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
@@ -143,11 +151,9 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
 
     return TvChoiceHost(
       controller: TvChoiceController(
-        context: context,
-        ref: ref,
         open: _openChoice,
         close: _closeChoice,
-        rowNode: (choice, label) => _rowNodes[choice]!..debugLabel = label,
+        rowNode: (choice) => _rowNodes[choice]!,
       ),
       child: Focus(
         focusNode: _region,
@@ -201,10 +207,7 @@ class _InterfaceSection extends ConsumerWidget {
           label: labels.language.title,
           value: endonym(context.t, locale),
           trail: GlitchRowTrail.link,
-          focusNode: host.rowNode(
-            TvSettingsChoice.language,
-            labels.language.title,
-          ),
+          focusNode: host.rowNode(TvSettingsChoice.language),
           onSelect: () => host.open(TvSettingsChoice.language),
         ),
         TvSettingsRow(
@@ -212,7 +215,7 @@ class _InterfaceSection extends ConsumerWidget {
           label: labels.theme.title,
           value: ThemePicker.name(context.t, preferences.themeVariant),
           trail: GlitchRowTrail.link,
-          focusNode: host.rowNode(TvSettingsChoice.theme, labels.theme.title),
+          focusNode: host.rowNode(TvSettingsChoice.theme),
           onSelect: () => host.open(TvSettingsChoice.theme),
         ),
         TvSettingsRow(
@@ -257,10 +260,7 @@ class _ConnectionSection extends StatelessWidget {
           label: t.settings.tlsFingerprint.title,
           value: value ?? t.settings.tlsFingerprint.fromServer,
           trail: GlitchRowTrail.link,
-          focusNode: host.rowNode(
-            TvSettingsChoice.tlsFingerprint,
-            t.settings.tlsFingerprint.title,
-          ),
+          focusNode: host.rowNode(TvSettingsChoice.tlsFingerprint),
           onSelect: () => host.open(TvSettingsChoice.tlsFingerprint),
         ),
       ],

@@ -16,6 +16,7 @@ import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/ui/tv_typing_overlay.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/tables.dart';
+import '../../../../data/repositories/repository_failure.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/standard_routing.dart';
 import '../routing_changes.dart';
@@ -41,8 +42,8 @@ class TvRoutingSection extends ConsumerWidget {
   }
 }
 
-String _routingModeName(BuildContext context, CatchAll mode) {
-  final labels = context.t.settings.routing.mode;
+String _routingModeName(Translations t, CatchAll mode) {
+  final labels = t.settings.routing.mode;
   return mode == CatchAll.directAll ? labels.direct : labels.proxy;
 }
 
@@ -78,9 +79,9 @@ class _Routing extends ConsumerWidget {
         TvSettingsRow(
           icon: tokens.icons.routing,
           label: t.mode.title,
-          value: _routingModeName(context, projection.mode),
+          value: _routingModeName(context.t, projection.mode),
           trail: GlitchRowTrail.link,
-          focusNode: host.rowNode(TvSettingsChoice.routingMode, t.mode.title),
+          focusNode: host.rowNode(TvSettingsChoice.routingMode),
           onSelect: () => host.open(TvSettingsChoice.routingMode),
         ),
         TvSettingsRow(
@@ -104,10 +105,7 @@ class _Routing extends ConsumerWidget {
             preferences?.standardDns ?? StandardDns.automatic,
           ),
           trail: GlitchRowTrail.link,
-          focusNode: host.rowNode(
-            TvSettingsChoice.dnsServer,
-            t.dnsServer.title,
-          ),
+          focusNode: host.rowNode(TvSettingsChoice.dnsServer),
           onSelect: () => host.open(TvSettingsChoice.dnsServer),
         ),
       ],
@@ -134,15 +132,12 @@ class TvRoutingModeLevel extends ConsumerWidget {
       options: [
         for (final mode in _modes)
           TvChoiceOption(
-            label: _routingModeName(context, mode),
+            label: _routingModeName(context.t, mode),
             selected: mode == current,
             onSelect: () async {
-              final result =
-                  mode == current ? null : await repository.setCatchAll(mode);
-              await host.close();
-              if (result != null && host.context.mounted) {
-                reportRoutingWrite(host.context, host.ref, result);
-              }
+              Result<Object?, RepositoryFailure>? written;
+              if (mode != current) written = await repository.setCatchAll(mode);
+              await host.close(routingWrite: written);
             },
           ),
       ],
@@ -170,21 +165,22 @@ class TvDnsServerLevel extends ConsumerWidget {
     final settings = ref.read(settingsRepositoryProvider);
 
     Future<void> choose(StandardDns choice) async {
-      final result = await settings.setStandardDns(choice);
-      await host.close();
-      if (host.context.mounted) {
-        reportRoutingWrite(host.context, host.ref, result);
-      }
+      Result<Object?, RepositoryFailure>? written;
+      if (choice != selected) written = await settings.setStandardDns(choice);
+      await host.close(routingWrite: written);
     }
 
     // An address that reads is stored and chosen together; one that does not
     // keeps the overlay open, and an empty one clears the stored address, as
-    // the phone's field does, leaving the choice as it was.
+    // the phone's field does, leaving the choice as it was. What the write
+    // answers is reported once the overlay is gone, and for a pick once the
+    // level has closed on its row, so the toast never stands over either.
     Future<void> typeCustom() async {
       if (routing == null) return;
       final editor = ref.read(standardRoutingEditorProvider);
       final failure = t.invalid.dnsServer;
       var applied = false;
+      Result<Object?, RepositoryFailure>? written;
       await showTvTypingOverlay(
         context,
         label: t.dnsServer.title,
@@ -194,21 +190,22 @@ class TvDnsServerLevel extends ConsumerWidget {
         multiline: customServers.contains('\n'),
         commit: (text) async {
           if (!dnsServersRead(text)) return RemoteTypingRefused(failure);
-          final stored = await editor.setCustomDnsServers(
+          written = await editor.setCustomDnsServers(
             routing.defaultGroupId,
             text,
           );
-          if (stored is Ok && text.trim().isNotEmpty) {
+          if (written is Ok && text.trim().isNotEmpty) {
             applied = true;
-            final chosen = await settings.setStandardDns(StandardDns.custom);
-            if (context.mounted) reportRoutingWrite(context, ref, chosen);
-          } else if (context.mounted) {
-            reportRoutingWrite(context, ref, stored);
+            written = await settings.setStandardDns(StandardDns.custom);
           }
           return const RemoteTypingWritten();
         },
       );
-      if (applied) await host.close();
+      if (applied) {
+        await host.close(routingWrite: written);
+      } else if (written != null && context.mounted) {
+        reportRoutingWrite(context, ref, written!);
+      }
     }
 
     // The level opens on the choice in force; on a provider's DNS it does not

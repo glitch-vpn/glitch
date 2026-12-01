@@ -5,12 +5,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../data/repositories/repository_failure.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/settings_section.dart';
 import '../settings_section_row.dart';
@@ -34,28 +35,26 @@ enum TvSettingsChoice {
 /// What the main column gives the rows and the levels it opens.
 class TvChoiceController {
   TvChoiceController({
-    required this.context,
-    required this.ref,
     required this.open,
     required this.close,
     required this.rowNode,
   });
 
-  /// The main column's own context and reference, which outlive a level: what a
-  /// choice does once it has closed its level, such as raising a toast, uses
-  /// them.
-  final BuildContext context;
-  final WidgetRef ref;
-
   final void Function(TvSettingsChoice choice) open;
 
   /// Closes the level and puts the D-pad back on the row that opened it. The
   /// future completes once the row holds the focus.
-  final Future<void> Function() close;
+  ///
+  /// [routingWrite] is the result of a routing setting the pick wrote. It is
+  /// reported from the main column, which outlives the level, once the row
+  /// holds the focus, so the toast's fall-back lands on the row.
+  final Future<void> Function({
+    Result<Object?, RepositoryFailure>? routingWrite,
+  })
+  close;
 
-  /// The node of the row that opens [choice], which the level returns to,
-  /// named for the row.
-  final FocusNode Function(TvSettingsChoice choice, String label) rowNode;
+  /// The node of the row that opens [choice], which the level returns to.
+  final FocusNode Function(TvSettingsChoice choice) rowNode;
 }
 
 class TvChoiceHost extends InheritedWidget {
@@ -87,7 +86,7 @@ class TvChoiceOption {
     this.hint,
     this.description,
     this.enabled = true,
-    this.focused,
+    this.focused = false,
   });
 
   final String label;
@@ -99,7 +98,7 @@ class TvChoiceOption {
   final bool enabled;
 
   /// The option the level opens on; the one in force when none says so.
-  final bool? focused;
+  final bool focused;
 }
 
 /// A choice opened in place (K35): the section's name in `body-s` over the
@@ -136,7 +135,7 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final options = widget.options;
-      final opening = options.indexWhere((option) => option.focused ?? false);
+      final opening = options.indexWhere((option) => option.focused);
       final inForce = options.indexWhere((option) => option.selected);
       _nodes[opening >= 0 ? opening : (inForce >= 0 ? inForce : 0)]
           .requestFocus();

@@ -783,8 +783,16 @@ mounted in `glitch_app.dart`, `test/support/pump_screen.dart`, `gallery_main.dar
 `gallery/fake_screens.dart`; `showAddConfig` in `add_config_panel.dart` reads it and passes `showGlitchPanel` its
 `mode:`. A private scope with no extension asserts and bangs the same way:
 `GlitchSurfaceTarget` reading `_SurfaceScope` in `glitch_surface.dart`. The one scope that
-answers `null` is `GlitchToastMessenger.maybeOf`, over the private scope `GlitchToastLayer` mounts through
+answers `null` for a missing fact is `GlitchToastMessenger.maybeOf`, over the private scope `GlitchToastLayer` mounts through
 `MaterialApp.builder`: a failure report must never throw on its way to the user, and callers write `toasts?.show`.
+
+**A scope may also tell a descendant which container it stands in.** `TvList` mounts a private
+scope so that a `TvSettingsRow` or `TvChoiceRow` in it draws plain (no fill at rest, → answering as OK)
+and the same row in an F19 block does not. The question is the list's own, not a fact the root
+resolved, and the rows stand at any depth under it, so a flag on each row would let a row and its list
+disagree. Its read is a `bool` (`TvList.contains`), which answers `false` where there is no list:
+that is an answer, not a missing fact, so it does not assert. Keep this to a container telling its
+rows how to draw; a value a descendant needs to *use* stays a parameter.
 
 **Density is read off the tokens, not off the scope.** A `core/ui` widget that differs between
 the touch and the desktop block of the pages reads `tokens.metrics.density` (or a metric that

@@ -158,6 +158,8 @@ class _TvFocusBoxState extends State<TvFocusBox> {
   @override
   void initState() {
     super.initState();
+    // A node the caller made is named for the element that wears it.
+    _node.debugLabel ??= widget.label;
     _node
       ..addListener(_onFocusChange)
       ..canRequestFocus = widget.enabled;

@@ -291,7 +291,7 @@ components and the containers, and this file does not repeat them.
   rows open on OK alone). `TvSettingsMain` holds the open choice and
   the node of the row that opened it (`TvChoiceHost`); while one is open it sets `TvPageScope.bodyBack`, which
   `_back` runs in place of climbing, and ← and Back return to that row; ↑ from the first option goes nowhere. A pick
-  closes the level, waits for the row to hold the focus, and only then raises K16's toast, so the toast's
+  closes the level, waits for the row to hold the focus, and only then raises K16's toast (the routing levels hand their write to `TvChoiceController.close(routingWrite:)`, and the main column, which outlives the level, reports it), so the toast's
   fall-back lands on the row. A list longer than the column fades and keeps a reached row above the fade. Split
   tunnelling, the licences and the diagnostics stay screens. The rows are `TvSettingsRow`/`TvFocusBox` in
   `lib/core/ui/tv_settings_rows.dart`: one focus node a row, a row inside a `TvList` filled only under the D-pad, the ring outside
