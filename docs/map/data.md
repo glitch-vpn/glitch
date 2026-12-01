@@ -641,6 +641,11 @@ refresh added afterwards is not in the tunnel.
   already has it. A drop goes through `_dropColumnOnce` for the same reason. A step that touches a
   column the live table no longer declares names that version's table
   (`SchemaN`), never a hand-written `ALTER TABLE`. The steps to v7 are left as they shipped.
+- A schema version names one shape, the committed one. A build whose schema change is not committed is
+  not installed over data that is kept: it stamps the version on its own shape, the committed step of
+  that version never runs there, and a write to a column the shape lacks fails at prepare. The stick
+  stood at v39 with a `simple_mode` column, renamed before the commit, and refused every write of
+  `reduce_motion` (2026-12-01). Such a build runs under a scratch application id or where the data can go.
 - A step that reads a table through its Dart class reads it as the latest schema has it, columns a
   later step adds included, and fails on a database that has not got them yet. Such a read runs after
   the last step (`record-geo-tag-checks`), never inside the step of the version it belongs to.

@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0607](backlog/B-0607-tv-reduce-motion-write-fails.md) `data` `app-ui` Reduce motion cannot be turned off on the stick: the write fails
 - [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
@@ -152,6 +151,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0607](backlog/B-0607-tv-reduce-motion-write-fails.md) `data` `app-ui` Reduce motion cannot be turned off on the stick: the write fails — no code change
 - [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's — c9c21eb4
 - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout — 84462ded
 - [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's — 678fe3a3

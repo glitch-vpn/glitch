@@ -27,3 +27,17 @@ The stick, Settings › Interface › Reduce motion, OK.
 Not proven: the database may stand at schema 39 without the `reduce_motion` column, left by a build that
 was never committed. Only one commit set schema 39 (8ff09809), and its step adds that column. The log
 carries the code alone, not sqlite's message, so "no such column" cannot be read from it.
+
+## Done
+
+No code defect. The stick's database stood at schema 39 with a `simple_mode` column and no
+`reduce_motion`: a build that was never committed, from before the setting was renamed, had stamped 39 on
+its own shape, so `upgrade-to-39` never ran there, and sqlite answered `no such column: reduce_motion`
+(read through a throwaway probe). The migration and its test are right. The database was repaired in
+place through the same probe, the configs kept, and the switch now turns off and on; its stored value is
+on. The switch did report the failure, through the error toast every settings write uses, cut on one line
+(B-0608). The trap is in `docs/map/data.md`, *The encrypted database*, and the android-device skill.
+
+## Cost
+
+One investigation run with a probe build, and one repair.

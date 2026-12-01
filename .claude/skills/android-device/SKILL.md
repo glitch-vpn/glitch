@@ -28,6 +28,8 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - `flutter test -d` uninstalls the package first, and so does a failed reinstall: the configs go, and
   with them the database key the AndroidKeyStore held, which nothing restores — backup is off on
   purpose (`docs/map/platform.md`, *Android*). Never `pm clear` a device whose configs matter.
+- A build with a schema change not yet committed goes under a scratch application id, never over a
+  device's kept data (`docs/map/data.md`, *The encrypted database*).
 - The app's own screens are driven through Marionette, not coordinates (`marionette`); adb and a
   screenshot are for what it cannot see: the consent dialog, the installer, the shade, another app.
 - A screenshot: `adb exec-out screencap -p > shot.png`, into your scratch folder. A screenshot of a
