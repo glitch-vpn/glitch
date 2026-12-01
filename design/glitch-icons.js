@@ -27,13 +27,14 @@
     mark_all_as_read: 0xe048, mobiledata_arrows: 0xe049, more_vert: 0xe04a, notifications: 0xe04b,
     notifications_unread: 0xe04c, palette: 0xe04d, pause: 0xe04e, pencil: 0xe04f, person_alert: 0xe050,
     phone_cancel: 0xe051, playlist_add_check: 0xe052, playlist_remove: 0xe053, play_arrow: 0xe054,
-    power_settings_circle: 0xe055, power_settings_new: 0xe056, public: 0xe057, pulse: 0xe058, qr_code: 0xe059, qr_scan: 0xe05a,
-    queue_play_next: 0xe05b, receipt_long: 0xe05c, redeem: 0xe05d, remove: 0xe05e, reset: 0xe05f,
-    reviews: 0xe060, route: 0xe061, rows_view: 0xe062, search: 0xe063, send: 0xe064, settings: 0xe065,
-    share: 0xe066, shield_lock: 0xe067, smartphone: 0xe068, speed: 0xe069, star: 0xe06a, star_outline: 0xe06b,
-    support_agent: 0xe06c, telegram: 0xe06d, timer_off: 0xe06e, tune: 0xe06f, upload: 0xe070,
-    visibility: 0xe071, visibility_off: 0xe072, vpn_lock: 0xe073, warning: 0xe074, wifi_off: 0xe075, wifi_tethering: 0xe076,
-    workspace_premium: 0xe077, zoom_out: 0xe078,
+    power_settings_circle: 0xe055, power_settings_new: 0xe056, public: 0xe057, pulse: 0xe058,
+    qr_code: 0xe059, qr_scan: 0xe05a, queue_play_next: 0xe05b, receipt_long: 0xe05c, redeem: 0xe05d,
+    remove: 0xe05e, reset: 0xe05f, reviews: 0xe060, route: 0xe061, rows_view: 0xe062, search: 0xe063,
+    send: 0xe064, settings: 0xe065, share: 0xe066, shield_lock: 0xe067, smartphone: 0xe068,
+    speed: 0xe069, star: 0xe06a, star_outline: 0xe06b, stop: 0xe06c, support_agent: 0xe06d,
+    telegram: 0xe06e, timer_off: 0xe06f, tune: 0xe070, upload: 0xe071, visibility: 0xe072,
+    visibility_off: 0xe073, vpn_lock: 0xe074, warning: 0xe075, wifi_off: 0xe076, wifi_tethering: 0xe077,
+    workspace_premium: 0xe078, zoom_out: 0xe079,
   };
 
   const face = document.createElement('style');
