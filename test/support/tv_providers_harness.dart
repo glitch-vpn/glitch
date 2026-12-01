@@ -125,7 +125,7 @@ Future<TvProviders> pumpTvProviders(
 
 /// The D-pad on the tile at [spot], walked to along the shelf.
 Future<void> focusTile(WidgetTester tester, String spot) async {
-  for (var step = 0; step < 8 && focusedSpot() != spot; step++) {
+  for (var step = 0; step < 20 && focusedSpot() != spot; step++) {
     await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
   }
   expect(focusedSpot(), spot);

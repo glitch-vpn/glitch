@@ -368,7 +368,8 @@ class _ViewportClipper extends CustomClipper<Rect> {
       oldClipper.overlayContext != overlayContext;
 }
 
-/// F1's focus ring: `--focus-width` of `focus` standing [offset] off a control.
+/// F1's focus ring: `--focus-width` of `focus` standing `--focus-offset` off a
+/// control, which is none on the television.
 ///
 /// A control the ring may overflow wraps itself in [around]. One whose
 /// neighbours would paint over the overflow wraps itself in [above], which
@@ -377,14 +378,14 @@ class _ViewportClipper extends CustomClipper<Rect> {
 /// its own edge instead (F19's offset of −2). `GlitchMenuPanel` keeps a ring
 /// layer of its own because its rows' ring stays inside the panel.
 class GlitchFocusRing extends StatelessWidget {
-  const GlitchFocusRing({required this.radius, super.key});
+  const GlitchFocusRing({required this.radius, this.round = false, super.key});
 
-  static const offset = 2.0;
-
-  /// How far the ring's outer edge stands from the control: [offset] clear,
-  /// then the stage's `--focus-width`, which the television widens.
-  static double reach(GlitchMetrics metrics) =>
-      offset * metrics.scale + metrics.focusWidth;
+  /// How far the ring's outer edge stands from the control: the stage's
+  /// `--focus-offset` clear, or `--focus-offset-round` where a [round] element
+  /// keeps its own, then `--focus-width`.
+  static double reach(GlitchMetrics metrics, {bool round = false}) =>
+      (round ? metrics.focusOffsetRound : metrics.focusOffset) +
+      metrics.focusWidth;
 
   /// [slivers] of a scrolling panel body made room for a control's ring: a
   /// [reach] spacer above and below and [reach] inset on each side. The scroll
@@ -408,15 +409,16 @@ class GlitchFocusRing extends StatelessWidget {
     ];
   }
 
-  /// Draws [child] with the ring around it while [visible]. The ring is as
-  /// thick as the stage's `--focus-width`, which the television widens.
+  /// Draws [child] with the ring around it while [visible], at a [round]
+  /// element's gap where the stage's `--focus-offset` is not wanted.
   static Widget around({
     required Widget child,
     required bool visible,
     required double radius,
+    bool round = false,
   }) => Builder(
     builder: (context) {
-      final overflow = reach(context.tokens.metrics);
+      final overflow = reach(context.tokens.metrics, round: round);
 
       return Stack(
         fit: StackFit.passthrough,
@@ -429,7 +431,9 @@ class GlitchFocusRing extends StatelessWidget {
               top: -overflow,
               right: -overflow,
               bottom: -overflow,
-              child: IgnorePointer(child: GlitchFocusRing(radius: radius)),
+              child: IgnorePointer(
+                child: GlitchFocusRing(radius: radius, round: round),
+              ),
             ),
         ],
       );
@@ -477,11 +481,15 @@ class GlitchFocusRing extends StatelessWidget {
   /// The control's own corner radius; a square control has none.
   final double radius;
 
+  /// Whether the control is round and keeps `--focus-offset-round` rather than
+  /// the stage's `--focus-offset`.
+  final bool round;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final reach = offset * metrics.scale + metrics.focusWidth;
+    final reach = GlitchFocusRing.reach(metrics, round: round);
 
     return DecoratedBox(
       decoration: BoxDecoration(

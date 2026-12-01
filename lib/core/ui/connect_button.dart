@@ -174,6 +174,7 @@ class _ConnectBody extends StatelessWidget {
       art = GlitchFocusRing.around(
         visible: state.focused,
         radius: radius,
+        round: true,
         child: art,
       );
     }

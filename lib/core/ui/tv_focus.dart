@@ -221,8 +221,8 @@ class TvFocusFrame extends StatelessWidget {
 /// Room for the ring of what stands at the edge of a scrolling block: the child
 /// is laid out in a box [room] larger on every side and shifted back by it, so
 /// a scroll view that pads its content by the same [room] keeps the content
-/// where the design puts it while a ring 2 clear and 3 thick is never cut by
-/// the viewport (K32's `FOCUS_ROOM`).
+/// where the design puts it while the ring of a tile grown to
+/// [TvLayout.tileFocusScale] is never cut by the viewport (K32's `FOCUS_ROOM`).
 ///
 /// [TvFocusRoom.fading] also ends that box in K33's `MoreBelow`, which is where
 /// a list in a focus room has its fade: the pages put it at the bottom of this

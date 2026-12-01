@@ -28,8 +28,8 @@ abstract final class TvLayout {
   /// Where the main column starts, from the grid's left edge.
   static const mainStart = leadWidth + gutter;
 
-  /// Every scrolling block is inset by this, so a ring 2 clear and 3 thick is
-  /// never cut.
+  /// Every scrolling block is inset by this, so the ring of a tile grown to
+  /// [tileFocusScale] is never cut (TV104, TV105).
   static const focusRoom = 6.0;
 
   /// A section's overline and its gap to the block, which a lead's row clears
@@ -132,6 +132,11 @@ abstract final class TvLayout {
   static const shelfSlide = Duration(milliseconds: 200);
   static const focusScroll = Duration(milliseconds: 150);
   static const focusScrollCurve = Curves.easeOut;
+
+  /// A focused shelf tile, the Add tile included, grows to this and back
+  /// (K32's `--tv-tile-focus-scale`); no other element grows, and Reduce
+  /// motion keeps it still.
+  static const tileFocusScale = 1.04;
 
   /// K34's typing panel: its width, and the gap between its bottom and the top
   /// of the system keyboard.

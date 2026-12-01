@@ -25,15 +25,17 @@ void main() {
     expect(ShellMode.mobile.density, GlitchDensity.touch);
   });
 
-  test('the television rings a focus 3 thick, the others 2', () {
-    expect(const GlitchMetrics(density: GlitchDensity.desktop).focusWidth, 2);
-    expect(
-      const GlitchMetrics(
-        density: GlitchDensity.television,
-        scale: 1.25,
-      ).focusWidth,
-      3.75,
+  test('the television rings a focus flush and as thick as the others', () {
+    const desktop = GlitchMetrics(density: GlitchDensity.desktop);
+    const television = GlitchMetrics(
+      density: GlitchDensity.television,
+      scale: 1.25,
     );
+    expect(desktop.focusWidth, 2);
+    expect(desktop.focusOffset, 2);
+    expect(television.focusWidth, 2.5);
+    expect(television.focusOffset, 0);
+    expect(television.focusOffsetRound, 2.5);
   });
 
   test('the rail and the window controls belong to the desktop shells', () {

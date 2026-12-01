@@ -15,7 +15,6 @@ import '../connect_look.dart';
 import '../glitch/glitch_animator.dart';
 import '../glitch/glitch_effect_state.dart';
 import '../glitch_loader.dart';
-import '../keyboard_focus.dart';
 import '../visor_focus_ring.dart';
 
 /// The word on the mascot's visor.
@@ -209,7 +208,8 @@ class _HeadsetRing extends StatelessWidget {
         color: tokens.colors.focus,
         haloColor: tokens.colors.bg,
         hairline: MascotLook.outlineWidth * scale,
-        clear: MascotLook.outlineWidth * scale + GlitchFocusRing.offset * scale,
+        clear:
+            MascotLook.outlineWidth * scale + tokens.metrics.focusOffsetRound,
         thickness: tokens.metrics.focusWidth,
         halo: VisorFocusRing.defaultHalo * scale,
       ),

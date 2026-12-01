@@ -55,7 +55,7 @@ void main() {
   });
 
   // The ring is a border, which a golden of a screen would also show, but the
-  // number is what K32 fixes: 3 thick, 1.25 scaled, 2 clear.
+  // number is what K32 fixes: 2 thick, 1.25 scaled, flush.
   testWidgets('the ring is as thick as the stage\'s focus width', (
     tester,
   ) async {
@@ -82,7 +82,7 @@ void main() {
             .map((decoration) => decoration.border)
             .whereType<Border>()
             .first;
-    expect(border.top.width, 3.75);
+    expect(border.top.width, 2.5);
 
     final ring = tester.getRect(
       find.byWidgetPredicate(
@@ -92,8 +92,8 @@ void main() {
             (widget.decoration as BoxDecoration).border != null,
       ),
     );
-    // 100 wide inside, 2.5 clear and 3.75 of ring on each side.
-    expect(ring.width, 100 + 2 * (2.5 + 3.75));
+    // 100 wide inside, no gap and 2.5 of ring on each side.
+    expect(ring.width, 100 + 2 * 2.5);
   });
 
   testWidgets('an element that is not ringed draws none', (tester) async {

@@ -255,6 +255,34 @@ void main() {
     await settleTv(tester);
   });
 
+  // TV104: ten subscriptions, the D-pad on the first tile at the column's left
+  // edge: the tile grown to 1.04 with its ring whole in the shelf's room.
+  // Design golden: TV104 goldens/tv_home_tv104
+  _frames('tv104', 'the first tile at the left edge', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      groups: homeGroups(many: true),
+      subscriptions: homeSubscriptions(many: true),
+    );
+    await pressKeys(tester, [_right, _left, _left]);
+    await settleTv(tester);
+  });
+
+  // TV105: the same shelf at its end, the D-pad on Add at the column's right
+  // edge, the ring whole against the row's clip.
+  // Design golden: TV105 goldens/tv_home_tv105
+  _frames('tv105', 'the last tile at the right edge', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      groups: homeGroups(many: true),
+      subscriptions: homeSubscriptions(many: true),
+    );
+    await pressKeys(tester, [for (var press = 0; press < 20; press++) _right]);
+    await settleTv(tester);
+  });
+
   // TV59: connected, the D-pad on a long own server's row, its name halfway
   // through its run, the hidden sides faded. A run never settles, so the pump
   // walks to the run's middle instead of settling.

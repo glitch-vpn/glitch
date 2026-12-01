@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_motion.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_content_warning.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
@@ -64,6 +65,10 @@ void main() {
         'Details in focus, and the release chooses nothing', (tester) async {
       await pumpTvProviders(tester);
       await focusTile(tester, glitchTileSpot);
+      await holdOk(tester);
+      // The tile is grown while it holds the focus and settles back once the
+      // menu takes it.
+      await tester.pump(GlitchMotion.stateDuration);
       final tile = tester.getRect(
         find.byWidgetPredicate(
           (widget) =>
@@ -71,8 +76,6 @@ void main() {
               widget.node.debugLabel == glitchTileSpot,
         ),
       );
-
-      await holdOk(tester);
 
       expect(find.byType(GlitchMenuPanel), findsOneWidget);
       expect(find.text(_t.serverSelection.details), findsOneWidget);

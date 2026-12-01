@@ -8,7 +8,8 @@ import 'dart:ui';
 /// declares, or the `[data-platform="desktop"]` overrides. The shell chooses
 /// it, never the window's width.
 ///
-/// The television is the desktop's block with a thicker focus ring (K32).
+/// The television is the desktop's block with its focus ring flush on the
+/// element (K32).
 enum GlitchDensity { touch, desktop, television }
 
 /// Figma values are logical pixels as drawn; [scale] is the user's explicit
@@ -22,10 +23,16 @@ class GlitchMetrics {
 
   bool get isDesktopScope => density != GlitchDensity.touch;
 
-  /// `--focus-width`: F1's ring is 2 thick, and the television's stage widens
-  /// it to 3 (K32).
-  double get focusWidth =>
-      (density == GlitchDensity.television ? 3 : 2) * scale;
+  /// `--focus-width`: F1's ring is 2 thick (K32).
+  double get focusWidth => 2 * scale;
+
+  /// `--focus-offset`: how far F1's ring stands off a control, 2 on every
+  /// shell but the television, where it lies flush on the element (K32).
+  double get focusOffset => density == GlitchDensity.television ? 0 : 2 * scale;
+
+  /// `--focus-offset-round`: the ring's offset round a round element, the power
+  /// button and the visor, 2 on every shell (K32).
+  double get focusOffsetRound => 2 * scale;
 
   /// The per-platform block of the pages: control heights and paddings, the
   /// icon buttons, the segmented control, the search field and the chrome

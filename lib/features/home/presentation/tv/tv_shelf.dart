@@ -5,8 +5,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/reduce_motion.dart';
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/theme/glitch_motion.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -222,26 +225,29 @@ class _TileState extends State<_Tile> {
     Widget buildCard(
       BuildContext context,
       KeyEventResult Function(KeyEvent event) onKeyEvent,
-    ) => TvFocusFrame(
-      node: widget.hub.node(widget.spot),
-      ringed: focused,
-      radius: TvLayout.rowRadius * metrics.scale,
-      onKeyEvent: onKeyEvent,
-      child: Container(
-        width: TvLayout.tileWidth * metrics.scale,
-        height: TvLayout.tileHeight * metrics.scale,
-        decoration: BoxDecoration(
-          color:
-              focused || widget.lifted
-                  ? colors.surface2
-                  : widget.open
-                  ? colors.surface3
-                  : colors.surface,
-          borderRadius: BorderRadius.circular(
-            TvLayout.rowRadius * metrics.scale,
+    ) => _FocusGrow(
+      focused: focused,
+      child: TvFocusFrame(
+        node: widget.hub.node(widget.spot),
+        ringed: focused,
+        radius: TvLayout.rowRadius * metrics.scale,
+        onKeyEvent: onKeyEvent,
+        child: Container(
+          width: TvLayout.tileWidth * metrics.scale,
+          height: TvLayout.tileHeight * metrics.scale,
+          decoration: BoxDecoration(
+            color:
+                focused || widget.lifted
+                    ? colors.surface2
+                    : widget.open
+                    ? colors.surface3
+                    : colors.surface,
+            borderRadius: BorderRadius.circular(
+              TvLayout.rowRadius * metrics.scale,
+            ),
           ),
+          child: ShelfTileContent(tile: tile, nameRuns: focused),
         ),
-        child: ShelfTileContent(tile: tile, nameRuns: focused),
       ),
     );
 
@@ -261,6 +267,26 @@ class _TileState extends State<_Tile> {
       ),
     );
   }
+}
+
+/// Grows its shelf tile to `TvLayout.tileFocusScale` while [focused], and keeps
+/// it still under Reduce motion.
+class _FocusGrow extends ConsumerWidget {
+  const _FocusGrow({required this.focused, required this.child});
+
+  final bool focused;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AnimatedScale(
+    scale:
+        focused && !ref.watch(reduceMotionProvider)
+            ? TvLayout.tileFocusScale
+            : 1,
+    duration: GlitchMotion.stateDuration,
+    curve: GlitchMotion.sharedCurve,
+    child: child,
+  );
 }
 
 /// The last tile, square: the one way to add a config, drawn as a plus.
@@ -289,31 +315,34 @@ class _AddTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: TvFocusFrame(
-        node: hub.node(_spot),
-        ringed: focused,
-        radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: (event) {
-          if (isTvSelect(event)) {
-            onSelect(_spot);
-            return KeyEventResult.handled;
-          }
-          return onKeyEvent(_spot, event);
-        },
-        child: Container(
-          width: TvLayout.tileHeight * metrics.scale,
-          height: TvLayout.tileHeight * metrics.scale,
-          decoration: BoxDecoration(
-            color: focused ? colors.surface2 : colors.surface,
-            borderRadius: BorderRadius.circular(
-              TvLayout.rowRadius * metrics.scale,
+      child: _FocusGrow(
+        focused: focused,
+        child: TvFocusFrame(
+          node: hub.node(_spot),
+          ringed: focused,
+          radius: TvLayout.rowRadius * metrics.scale,
+          onKeyEvent: (event) {
+            if (isTvSelect(event)) {
+              onSelect(_spot);
+              return KeyEventResult.handled;
+            }
+            return onKeyEvent(_spot, event);
+          },
+          child: Container(
+            width: TvLayout.tileHeight * metrics.scale,
+            height: TvLayout.tileHeight * metrics.scale,
+            decoration: BoxDecoration(
+              color: focused ? colors.surface2 : colors.surface,
+              borderRadius: BorderRadius.circular(
+                TvLayout.rowRadius * metrics.scale,
+              ),
             ),
-          ),
-          child: Center(
-            child: GlyphSlot(
-              icon: tokens.icons.add,
-              size: TvLayout.addGlyph,
-              color: colors.fg,
+            child: Center(
+              child: GlyphSlot(
+                icon: tokens.icons.add,
+                size: TvLayout.addGlyph,
+                color: colors.fg,
+              ),
             ),
           ),
         ),
