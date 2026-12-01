@@ -5,8 +5,8 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 The K33 pool pane owns the order of the heading, Auto and its actions. Frames supply the pool,
 its available actions and their state. TV81–TV83 and K39 show the control layout.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx`, `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV86` in
-`screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx` and `T-tv-inspector.jsx`, flow N's
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx` with `K32-tv-focus.jsx` (the focus choice's record), `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV105` in
+`screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx`, `T-tv-inspector.jsx` and `T-tv-focus.jsx`, flow N's
 `TV40`–`TV43` in `screens/N-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flows/flow-T.js`. TV is a v1 target (B-0469). Everything is
 drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
@@ -24,6 +24,7 @@ named in the rules of K32–K35.
 | provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad), TV73–TV75 (unfocused list and end), TV81–TV83 (localized shelf and pool actions beside Auto) | K33, K32 |
 | options and delete | TV50–TV58 | K33 |
 | a subscription's details | TV63–TV65 | K33 |
+| the focus at the main column's edges | TV104 (the first tile), TV105 (the last, Add) | K32 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
 | Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
 
@@ -38,25 +39,38 @@ named in the rules of K32–K35.
   safe area: the shelf, the section's rows, the connection card. The navigation stands in one place on every
   page; ← from main always lands in the lead. Not drawn, for the build: Flutter on a TV takes the system's
   `devicePixelRatio` (2.0 at 1080p, 1.33 on a stick), `TV_SCALE` is a logical enlargement over it.
-- **K32 focus:** one on screen, never lost: after any action it is on a live element of the same screen
-  (a closed screen — on the element that opened it). The ring is the F1 ring (the `focus` token, `strong-muted` in every theme, 2 clear of
-  the element) `--focus-width` = 3 thick, 3.75 dp, always outside: between the ring and the text lie the 2
-  gap and the row's or tile's own padding, 12. A row or tile in focus also lifts its fill one step
-  (`surface2`), so focus reads twice. The ring is `strong-muted`, neutral, not `accent-blue-fg` (decided with the person after a
-  review on the stick, 2026-11-16): with the VPN off the blue ring lay round the visor's blue frame (`brand-blue`) and the
-  focus did not read — the first thing seen on opening the TV app. The neutral ring stands off all four visor frames,
-  the blue fill of the active navigation item, a filled segment and primary, in dark and light. `strong-muted`, not `fg` — the person, 2026-11-17: the ring is a tone lighter than the text of a row or tile and does not argue with it, and on the focused row's `surface2` and an open tile's `surface3` it is at least 8:1 in every theme; at the visor the `bg` band holds it (below). Rejected: a blue ring with a `bg` gap (visible, but blue on blue stays one patch from
-  three metres); a ring in the colour of the current state's frame (each state its own focus, and green and pink
-  already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus) and stands in F4's `bg` band, 2 inside and 2 outside (2.5 dp), so it reads on the dark theme's connected dog, whose live art is `fg` (TV4) and stays `fg`: it is the sign of «connected» on every screen, not only under focus; the visor
-  is the button. A remote has no hover, so the mascot's focus on the TV takes F4's hover with the ring: the
-  frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on it, and the label gives a glitch
-  shadow, 0.3s, as the focus arrives. The cycle is the only motion of the focus on Home at rest, so the eye finds the focus at
-  once, even when the ring is small for the room. Rejected: the label's glitch on a loop (a twitching word on a screen
-  watched for long); a ring thicker than 3 (the visor's ring is already 3.75 dp, thicker it argues with the
-  frame). On the tablet (K36) there is no focus; with a keyboard, the ring alone. The navigation: the ring round the item, and the item in focus names itself (F5 focus).
-  A button and an icon-btn: the F1 ring as it is. Lists keep 8 between rows and every scrolling block is
-  inset by 6 (`FOCUS_ROOM`), so the ring (2 + 3) is never cut. Rejected: a ring on the row's edge from
-  inside (it presses on the text); a 1.05 scale on focus as in Leanback (rows of different widths «breathe»).
+- **K32 focus (the person's choice, 2026-12-01, B-0592):** one on screen, never lost: after any action it is on a live
+  element of the same screen (a closed screen — on the element that opened it). The ring is the F1 ring (the `focus`
+  token, `strong-muted` in every theme) `--focus-width` = 2 thick, 2.5 dp, **flush** on the element's edge and outside it
+  (offset 0, `TV_FOCUS_LOOK` in `system/tv-stage.jsx`): between the ring and the text lies the row's or tile's own
+  padding, 12. A row or tile in focus also lifts its fill one step (`surface2`), so focus reads twice. **Only the shelf's
+  tile grows**, to 1.04 (172 × 72 → 179 × 75) over the gap, the neighbours staying put; the scale comes and goes over 200
+  ms on the shared curve with the ring, and not at all under Reduce motion (K40) or with the system animations off.
+  Rows, buttons, segments, the navigation and the power button do not scale. Every scroller is inset by 6
+  (`FOCUS_ROOM`), which holds the ring (2) and the tile's growth (3.4 at the side, 1.4 above and below): the ring is
+  never cut — TV104 (the first tile at the main column's left edge) and TV105 (the last, Add, at its right edge, where the
+  row's clip runs on to the screen's edge) show it whole. The Reduce motion power button's ring keeps 2 clear of its
+  round contour (`--focus-offset-round`): flush, it would read as a thicker contour. The mascot's ring is 2 too, in its
+  `bg` band (below). The record under K32's specimens (`cards/K32-tv-focus.jsx`) keeps the looks compared: rejected A
+  (the old 3 ring 2 clear: the gap over the `surface2` fill read as a second contour, and 3.75 dp is heavier than Google
+  TV's 3 dp border), C (flush, 3, everything at 1.04: a full-width row overflows the column's clip at both ends, a
+  button overlaps its neighbour, constant motion along the D-pad), D (flush, 2, no scale: the card's growth the person
+  noticed on Google TV is missing), the scales 1.06 and 1.1 (the edge crops: 7.2 and 10.6 against the clip's 6), a fill in
+  place of the ring as Google TV's settings rows (ping, protocol and flag colours lose contrast on a light plate), a
+  1.05 scale on everything as Leanback (rows of different widths breathe).
+  The ring is `strong-muted`, neutral, not `accent-blue-fg` (decided with the person after a review on the stick,
+  2026-11-16): with the VPN off the blue ring lay round the visor's blue frame (`brand-blue`) and the focus did not read.
+  `strong-muted`, not `fg` — the person, 2026-11-17: the ring is a tone lighter than the text of a row or tile and does
+  not argue with it, and on the focused row's `surface2` and an open tile's `surface3` it is at least 8:1 in every theme.
+  Rejected: a blue ring with a `bg` gap; a ring in the colour of the current state's frame. The mascot: the ring follows
+  the visor's shape (F4 focus) and stands in F4's `bg` band, 2 inside and 2 outside (2.5 dp), so it reads on the dark
+  theme's connected dog, whose live art is `fg` (TV4) and stays `fg`; the visor is the button. A remote has no hover, so
+  the mascot's focus on the TV takes F4's hover with the ring: the frame cycles `brand-blue` → gold → pink → green over 3s
+  while the focus stands on it, and the label gives a glitch shadow, 0.3s, as the focus arrives. The cycle is the only
+  motion of the focus on Home at rest. Rejected: the label's glitch on a loop; the visor's ring thicker than the rest (two
+  widths for one focus). On the tablet (K36) there is no focus; with a keyboard, the ring alone. The navigation: the ring
+  round the item, and the item in focus names itself (F5 focus). A button and an icon-btn: the F1 ring, flush. Lists keep
+  8 between rows. Rejected: a ring on the row's edge from inside (it presses on the text).
 - **K32 navigation:** the F5 pill in the lead column, centred under the logo and over the mascot, so the
   logo, the navigation and the mascot stand on one axis. Main gives nothing to the navigation: the shelf
   starts at the top, and on Home at rest (TV1, TV4, TV8) Auto and two servers show whole under the head. In
@@ -128,7 +142,7 @@ named in the rules of K32–K35.
   connected), the server's name in headline with its flag, the provider (`vpn_lock` 12 before it if the
   server chose Auto, as select-server-btn writes it), the traffic. In Reduce motion (K40, TV87–TV92, `HomeConnect`) the same place holds the
   medium power button (112, 140 dp, its sign 60 dp) in place of the mascot, with K9 4 under its box; the D-pad starts on it and the ring is
-  F1's, 3, round, with nothing moving under focus (`areas/shell.md`). Only the mascot is pressable in the hero;
+  F1's, 2, round and 2 clear of the contour, with nothing moving under focus (`areas/shell.md`). Only the mascot is pressable in the hero;
   there is no «Change» button: the choice is on the right, on the same page. At the right from the top of
   the safe area the shelf of tiles and under it the open tile: its head and its servers — at rest Auto and
   two servers, whole; no empty half, the list is always on the right. Focus at opening is on the mascot; ↓
@@ -144,7 +158,7 @@ named in the rules of K32–K35.
   runs off the screen's edge into a fade: the cut tile shows there is more; under the
   shelf a thumb (see below). The tile the D-pad stands on opens its servers below at once, with no OK: the
   shelf is the list's tabs. ←→ along the shelf, ↓ into the list (to the row in force, else the first), OK =
-  ↓. Tile states: rest `surface`; focus `surface2` and the ring; open (focus went into its list) `surface3`;
+  ↓. Tile states: rest `surface`; focus `surface2`, the flush ring and 1.04 (K32); open (focus went into its list) `surface3`;
   the provider of the choice in force — a `check` 16 at the end of its name. Auto across all providers
   opens one row Auto and under it the row «N servers left out» (K10, OK expands it). Favourites is a flat
   list of the favourites of all providers, the provider as the second line, with no countries column. Its Auto

@@ -126,8 +126,8 @@ mascot. If the person decides otherwise, the button moves into F4 and its replic
   cheap); F1's loader stepped in the mode, `steps(4)`, about 9 frames a second (q31, replaced 2026-11-30 for the same reason); an
   orbit that always turns (a turn of 8 s): smooth is a frame per vsync at rest, exactly what the mode removes; in 32 steps a turn,
   4 frames a second at rest, on the stick about 13 % of the time on rasters and up to 33 ms of waiting for a press.
-- **Focus on the TV and with a keyboard.** F1's ring, the `focus` token, thickness `--focus-width` (3 on the TV, 3.75 dp; 2 with
-  a keyboard on the desktop), 2 from the contour's edge, round as the contour. The same in every state: the focus ring outside, the
+- **Focus on the TV and with a keyboard.** F1's ring, the `focus` token, thickness `--focus-width` (2: 2.5 dp on the TV, K32; and with
+  a keyboard on the desktop), 2 from the contour's edge, not flush as elsewhere on the TV — flush, the ring would read as a thicker contour, round as the contour. The same in every state: the focus ring outside, the
   state inside. Nothing moves under focus: no border cycle, no label glitch as on the mascot (K32) — that is the very work the
   mode removes. Rejected: a fill raised a step as on a tile (the button has no fill, and the focus would read as another state); a 1.05 scale (K32 rejected it). The
   D-pad starts on the button as on the mascot; ↓ — the server in force, → — the shelf, ↑ — the navigation. Without focus the

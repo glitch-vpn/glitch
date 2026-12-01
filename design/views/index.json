@@ -22,6 +22,7 @@
     "flows/flow-T-link.js",
     "flows/flow-T-settings.js",
     "flows/flow-T-inspector.js",
+    "flows/flow-T-focus.js",
     "flows/flow-B.js",
     "flows/flow-H.js"
   ],
@@ -509,7 +510,9 @@
         "screens/N-tv-settings.jsx",
         "data/inspector-samples.js",
         "cards/K24-inspector-recording.jsx",
-        "screens/T-tv-inspector.jsx"
+        "screens/T-tv-inspector.jsx",
+        "cards/K32-tv-focus.jsx",
+        "screens/T-tv-focus.jsx"
       ]
     },
     "tablet": {
@@ -705,6 +708,7 @@
         "cards/K36-tablet-pages.jsx",
         "cards/K36-tablet.jsx",
         "cards/K24-inspector-recording.jsx",
+        "cards/K32-tv-focus.jsx",
         "cards/K39-auto-choice.jsx"
       ]
     }

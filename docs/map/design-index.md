@@ -70,7 +70,7 @@ and run `apply.py`, never the card's file.
 - **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»; rules `design/cross-platform/cards/K29-share-server.rules.md`; unmarked
 - **K30** `design/cross-platform/cards/K30-notifications.jsx:66` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках; rules `design/cross-platform/cards/K30-notifications.rules.md`; unmarked
 - **K31** `design/cross-platform/cards/K31-record-share.jsx:145` — Поделиться логами и маршрутами — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка; rules `design/cross-platform/cards/K31-record-share.rules.md`; unmarked
-- **K32** `design/cross-platform/cards/K32-tv-shell.jsx:164` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back; rules `design/cross-platform/cards/K32-tv-shell.rules.md`; unmarked
+- **K32** `design/cross-platform/cards/K32-tv-shell.jsx:165` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, кольцо вплотную и по визору, растёт только плитка, Back; запись выбора фокуса; rules `design/cross-platform/cards/K32-tv-shell.rules.md`; approved 2026-12-01 B-0592
 - **K33** `design/cross-platform/cards/K33-tv-home.jsx:100` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран; rules `design/cross-platform/cards/K33-tv-home.rules.md`; rules `design/cross-platform/cards/K33-tv-home-provider.rules.md`; unmarked
 - **K34** `design/cross-platform/cards/K34-tv-link.jsx:243` — Android TV: связь с другим устройством — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста; rules `design/cross-platform/cards/K34-tv-link.rules.md`; rules `design/cross-platform/cards/K34-tv-link-typing.rules.md`; unmarked
 - **K35** `design/cross-platform/cards/K35-tv-settings.jsx:368` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой; rules `design/cross-platform/cards/K35-tv-settings.rules.md`; unmarked
@@ -482,6 +482,8 @@ and run `apply.py`, never the card's file.
 - **TV78** `design/cross-platform/screens/T-tv-inspector.jsx:55` — T Android TV · Android TV · Routing Inspector, запись · Запись остановлена — «1,284 routes» и Start recording у конца строки вкладок; новая запись пишет в тот же буфер. D-pad: кончилась при открытом экране — фокус на Start recording (на месте Stop); ↑ — Send (связь с «Hide app names», как TV33); Back — Info; built test/golden/goldens/tv_info_tv78_dark.png
 - **TV79** `design/cross-platform/screens/T-tv-inspector.jsx:56` — T Android TV · Android TV · Routing Inspector, запись · Вернулись из другого приложения во время записи — список полон трафиком видео и мессенджера, вид у конца, «2:31 left». D-pad: фокус там, где был, — на Stop; Back — Info; built test/golden/goldens/tv_info_tv79_dark.png
 - **TV80** `design/cross-platform/screens/T-tv-inspector.jsx:57` — T Android TV · Android TV · Routing Inspector, запись · Info во время записи — у строки Routing Inspector вторая строка: точка и «2:31 left»; вне приложения на TV знака нет. D-pad: фокус на Routing Inspector, OK открывает экран записи (TV79); ↑ с Logs — навигация; built test/golden/goldens/tv_info_tv80_dark.png
+- **TV104** `design/cross-platform/screens/T-tv-focus.jsx:7` — T Android TV · Android TV · фокус у краёв колонки · Фокус у левого края main — десять подписок, D-pad на Auto, первой плитке: кольцо 2 вплотную, плитка выросла до 1.04 и вышла в зазор к lead на 5.4 из 6 запаса ряда — кольцо целое. Под полкой пул Auto, как в TV13. D-pad: ← маскот; → Favourites; ↓ строка Auto; approved 2026-12-01 B-0592
+- **TV105** `design/cross-platform/screens/T-tv-focus.jsx:12` — T Android TV · Android TV · фокус у краёв колонки · Фокус у правого края main — та же полка у конца, D-pad на Add, последней плитке: ряд остановился, правый край Add — на краю main, клип ряда уходит дальше к краю экрана, кольцо целое. Под полкой — серверы плитки, открытой последней, как в TV35. D-pad: ← Northern Lights Secure Network; OK — способы добавить (TV18); ↑ навигация; approved 2026-12-01 B-0592
 - **TB1** `design/cross-platform/screens/B-tablet-layout.jsx:19` — B Планшет · Планшет · Home, альбомный · Home, не подключено — тап по маскоту подключает; тап по плитке открывает её серверы; тап по строке выбирает сервер; свайп по полке листает её; proposal B-0477
 - **TB2** `design/cross-platform/screens/B-tablet-layout.jsx:26` — B Планшет · Планшет · Home, альбомный · Home, подключено — Auto выбран (surface3), Amsterdam 1 — узел туннеля («Connected»); у колокольчика точка непрочитанного; proposal B-0477
 - **TB3** `design/cross-platform/screens/B-tablet-layout.jsx:33` — B Планшет · Планшет · Home, альбомный · Тап по Germany в столбце стран — список уехал к Germany, столбец стоит; страна в виде — surface3; proposal B-0477
@@ -974,18 +976,28 @@ and run `apply.py`, never the card's file.
 - `ShareActions` :102 — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
 - `RecordShare` :119 — What Share opens in Logs (K23) and the Routing Inspector (K24): the F12 drawer on the desktop, the F6 sheet without × on the phone, titled «Share». — used by K31, IP4, IP5, IM6, IM7, DS6, DS7, DS8, DP4, DM6, DM7, DM11 and 2 more (1 cards, 13 frames)
 
+### `design/cross-platform/cards/K32-tv-focus.jsx`
+
+- `TvFocusScaled` :20 — used by K32
+- `focusRow` :25 — used by K32
+- `TvFocusCells` :27 — used by K32
+- `TvFocusEdge` :81 — A strip of the shelf at the main column's left edge: the lead's last 40 at the left, the gutter, the main column's clip (FOCUS_ROOM outside its edge, as the… — used by K32
+- `TvFocusRowEdge` :110 — A list row across the main column at C's 1.04: the row grows past the column's clip at both ends. — used by K32
+- `TvFocusEdgeEnd` :137 — The shelf's end at the main column's right edge: the row stopped, Add (the last tile) focused on the column's edge, and the row's clip running on past it by… — used by K32
+- `TvFocusRecord` :161 — The record under K32's grid: the four looks side by side, then the edges. — used by K32
+
 ### `design/cross-platform/cards/K32-tv-shell.jsx`
 
-- `TvLeadHead` :12 — The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. — used by K33, TV42, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89 and 55 more (1 cards, 66 frames)
-- `TvPage` :23 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV42, TV23, TV93, TV25, TV62, TV44, TV26, TV27, TV31, TV80
-- `TvBack` :42 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 32 more (1 cards, 43 frames)
-- `TvScreen` :52 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19, TV71 and 31 more (0 cards, 43 frames)
-- `TvScreenBand` :73 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 32 more (1 cards, 43 frames)
-- `TvBandSpecimen` :87 — The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed line is an annotation, not product. — used by K32
-- `MarqueeMark` :104 — used by K32, K33, K36, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
-- `TvMarquee` :112 — used by K32, K33, K36, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
-- `tvCell` :139 — used by K32
-- `TvCanvasDiagram` :141 — used by K32
+- `TvLeadHead` :13 — The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. — used by K33, TV42, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89 and 55 more (1 cards, 66 frames)
+- `TvPage` :24 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV42, TV23, TV93, TV25, TV62, TV44, TV26, TV27, TV31, TV80
+- `TvBack` :43 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 32 more (1 cards, 43 frames)
+- `TvScreen` :53 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19, TV71 and 31 more (0 cards, 43 frames)
+- `TvScreenBand` :74 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV58, TV63, TV64, TV65, TV18, TV20, TV49, TV19 and 32 more (1 cards, 43 frames)
+- `TvBandSpecimen` :88 — The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed line is an annotation, not product. — used by K32
+- `MarqueeMark` :105 — used by K32, K33, K36, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
+- `TvMarquee` :113 — used by K32, K33, K36, K40, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 48 more (4 cards, 56 frames)
+- `tvCell` :140 — used by K32
+- `TvCanvasDiagram` :142 — used by K32
 
 ### `design/cross-platform/cards/K33-tv-home-provider.jsx`
 
@@ -1011,7 +1023,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/cards/K33-tv-home-shelf.jsx`
 
 - `TvTile` :28 — `look` 'menu' is the tile whose options a long OK has opened: lit, with no ring, the ring gone into the menu. — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88 and 47 more (3 cards, 56 frames)
-- `TvAddTile` :63 — Add: the last tile, square, the add glyph alone — the one action every launcher draws as a plus. — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89, TV90 and 45 more (1 cards, 56 frames)
+- `TvAddTile` :63 — Add: the last tile, square, the add glyph alone — the one action every launcher draws as a plus. — used by K32, K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89 and 46 more (2 cards, 56 frames)
 - `shelfLength` :82 — `add` is the Add tile at the end: the TV's only way to add; a tablet adds from the band (K36) and has none. — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89, TV90 and 45 more (1 cards, 56 frames)
 - `shelfOffset` :86 — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89, TV90 and 45 more (1 cards, 56 frames)
 - `TvShelf` :103 — The shelf: `focus` the tile the D-pad is on ('add' for Add), `open` the tile whose servers are below, `selected` the provider of the choice in force; `start`… — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89, TV90 and 45 more (1 cards, 56 frames)
@@ -1151,8 +1163,8 @@ and run `apply.py`, never the card's file.
 - `useReduceMotion` :7 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 341 more (2 cards, 351 frames)
 - `ReduceMotionOn` :9 — used by SS19, SS20, SS21, SS22, SP14, SP15, SP16, SP17, SM27, SM28, SM29, SM30 and 13 more (0 cards, 25 frames)
 - `LogoStill` :32 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 342 more (3 cards, 351 frames)
-- `OrbitRing` :64 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
-- `PowerBtn` :73 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of the contour, round as the contour is. — used by K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 156 more (2 cards, 166 frames)
+- `OrbitRing` :64 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 157 more (3 cards, 166 frames)
+- `PowerBtn` :73 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 157 more (3 cards, 166 frames)
 - `HomeConnect` :97 — Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell — large where the mascot is 200 or more, med… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 155 more (1 cards, 166 frames)
 - `LogoStillSpecimen` :108 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
 - `powerCell` :123 — used by K40
@@ -1338,14 +1350,14 @@ and run `apply.py`, never the card's file.
 - `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 450 more (33 cards, 429 frames)
 - `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 445 more (34 cards, 423 frames)
 - `aberration` :37 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
-- `ButtonBox` :78 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 392 more (23 cards, 381 frames)
-- `BtnPrimary` :112 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
-- `BtnSecondary` :119 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 385 more (22 cards, 375 frames)
-- `BtnSecondaryIcon` :126 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
-- `BtnDanger` :142 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 24 more (4 cards, 32 frames)
-- `IconBtn` :176 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 409 more (30 cards, 391 frames)
-- `IconBtnToggle` :208 — used by K8, K11, K12, K16, K21, K32, K33, K36, AP9, AP10, AP13, AP14 and 91 more (8 cards, 95 frames)
-- `BtnLink` :225 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, K38 and 219 more (13 cards, 218 frames)
+- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 392 more (23 cards, 381 frames)
+- `BtnPrimary` :113 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 119 more (9 cards, 122 frames)
+- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 385 more (22 cards, 375 frames)
+- `BtnSecondaryIcon` :127 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
+- `BtnDanger` :143 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 24 more (4 cards, 32 frames)
+- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 409 more (30 cards, 391 frames)
+- `IconBtnToggle` :209 — used by K8, K11, K12, K16, K21, K32, K33, K36, AP9, AP10, AP13, AP14 and 91 more (8 cards, 95 frames)
+- `BtnLink` :226 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, K38 and 219 more (13 cards, 218 frames)
 
 ### `design/cross-platform/system/F18-menu.jsx`
 
@@ -1543,9 +1555,10 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/tv-stage.jsx`
 
-- `TvZoom` :37 — used by K32, K33, K34, K35, K40
-- `TvStage` :46 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by TV42, TV43, TV40, TV41, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 81 more (0 cards, 93 frames)
-- `useDensity` :92 — used by K32, K33, K35, K36, K39, TV42, TB19, TB18, TV1, TV2, TV3, TV4 and 62 more (5 cards, 69 frames)
+- `useTvFocusVars` :29 — used by K32, K33, K34, K35, K40, TV42, TV43, TV40, TV41, TV1, TV2, TV3 and 86 more (5 cards, 93 frames)
+- `TvZoom` :55 — used by K32, K33, K34, K35, K40
+- `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by TV42, TV43, TV40, TV41, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87 and 81 more (0 cards, 93 frames)
+- `useDensity` :111 — used by K32, K33, K35, K36, K39, TV42, TB19, TB18, TV1, TV2, TV3, TV4 and 62 more (5 cards, 69 frames)
 
 ## Flow texts
 

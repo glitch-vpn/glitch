@@ -14,7 +14,7 @@
 // line 40 tall that hugs its content from 328: padding 0 8 0 12, the title, then the action and the ×.
 // `remote` is the toast on a TV (K35): the desktop's line, its action holding the D-pad (the F1 ring), and no ×
 // and no timer — it stays until OK presses the action or Back dismisses it, and the remote's Back is its ×. Its
-// padding is 0 12, so the ring (2 clear and 3 wide on the TV) keeps air inside the toast's edge.
+// padding is 0 12, so the ring (flush and 2 wide on the TV) keeps air inside the toast's edge.
 const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;

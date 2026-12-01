@@ -8,7 +8,7 @@
 // Favourites' star before it), the K10 meta under it in its K4 colour (Auto's scope caption wraps to two lines),
 // and the best ping at the right. Only data-derived names run under the D-pad. The tile the D-pad is on opens its
 // servers under the shelf at once, with no OK: the shelf is the list's tabs.
-// States: rest surface; focused surface2 and the ring; open (its servers are below and the D-pad has gone down
+// States: rest surface; focused surface2 and the ring, grown to the stage's tile scale (1.04, K32); open (its servers are below and the D-pad has gone down
 // into them) surface3; the provider of the choice in force carries the check 16 at the name's end. At touch
 // density (K36) a tile is 152 wide, with the kit's hover surface2 and pressed surface3 and no ring; open is the tile
 // tapped last, and the pointer leaves it as it is, as a selected row.
@@ -16,7 +16,7 @@ const TILE = { width: 172, height: 72, gap: 12 };
 
 const TILE_LOOK = {
   rest: { background: 'var(--surface)' },
-  focused: { background: 'var(--surface2)', ...TV_FOCUS },
+  focused: { background: 'var(--surface2)', ...TV_FOCUS, transform: 'scale(var(--tv-tile-focus-scale, 1))' },
   open: { background: SELECTED_ROW },
   hover: { background: 'var(--surface2)' },
   pressed: { background: 'var(--surface3)' },
@@ -195,6 +195,7 @@ function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, densit
 
 Object.assign(window, {
   TvTile,
+  TvAddTile,
   TvShelf,
   TvShelfStrip,
 });

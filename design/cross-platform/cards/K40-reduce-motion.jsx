@@ -66,8 +66,8 @@ function OrbitRing({ inset = 0, width, background }) {
   return <div style={{ position: 'absolute', inset, borderRadius: '50%', WebkitMaskImage: mask, maskImage: mask, background }} />;
 }
 
-// `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2, the TV's 3), 2 clear of
-// the contour, round as the contour is. `hover` (a pointer, pressed the same) lifts the track to `divider` and thickens
+// `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of
+// the contour (--focus-offset-round, which a TV stage's focus look sets), round as the contour is. `hover` (a pointer, pressed the same) lifts the track to `divider` and thickens
 // it by 1, and widens the contour by 2 inward. `dimmed` is Home before the core's first status and with no servers:
 // 60 %, not pressable.
 function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover = false, dimmed = false }) {
@@ -78,7 +78,7 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
   const breakFrom = ORBIT_BREAK.at - ORBIT_BREAK.width / 2;
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: `${m.pad}px 0`, opacity: dimmed ? 0.6 : 1, flexShrink: 0 }}>
-      <div role="button" aria-label={look.label} style={{ position: 'relative', width: m.disc, height: m.disc, borderRadius: '50%', ...(focus ? FOCUS_OUTLINE : null) }}>
+      <div role="button" aria-label={look.label} style={{ position: 'relative', width: m.disc, height: m.disc, borderRadius: '50%', ...(focus ? { ...FOCUS_OUTLINE, outlineOffset: 'var(--focus-offset-round, 2px)' } : null) }}>
         <OrbitRing inset={(m.ring - track) / 2} width={track} background={hover ? 'var(--divider)' : 'var(--border)'} />
         {look.ring === 'closed' && <OrbitRing width={ring} background={look.contour} />}
         {look.ring === 'broken' && (

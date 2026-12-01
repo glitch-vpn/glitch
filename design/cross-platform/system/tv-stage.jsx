@@ -14,9 +14,27 @@ const TV_SAFE = { x: 48, y: 27 };
 const TV_AREA = { width: TV_CANVAS.width - 2 * TV_SAFE.x, height: TV_CANVAS.height - 2 * TV_SAFE.y };
 const TV_BOX = { width: TV_AREA.width / TV_SCALE, height: TV_AREA.height / TV_SCALE };
 
-// The ring's width on the TV: the F1 focus ring (`FOCUS_OUTLINE`) at 3, so it reads 3.75 dp.
-const TV_FOCUS_WIDTH = '3px';
-const TV_FOCUS_PX = 3;
+// The ring's width on the TV: the F1 focus ring (`FOCUS_OUTLINE`) at 2, so it reads 2.5 dp, no heavier than Google
+// TV's border (K32, B-0592).
+const TV_FOCUS_PX = 2;
+
+// The focus look a stage draws: the ring's width and its offset from the element, a focused tile's scale, and the
+// offset of the ring round a round element (the Reduce motion power button, K40). K32's look: the ring flush on the
+// element, the shelf's tile alone grown to 1.04, and the round button's ring still 2 clear of its coloured contour.
+// The stage carries it down as the CSS variables FOCUS_OUTLINE, the tile and the power button read; K32's record of
+// the rejected looks puts another round its specimens.
+const TV_FOCUS_LOOK = { width: TV_FOCUS_PX, offset: 0, roundOffset: 2, tileScale: 1.04 };
+const TvFocusLook = React.createContext(TV_FOCUS_LOOK);
+
+function useTvFocusVars() {
+  const look = React.useContext(TvFocusLook);
+  return {
+    '--focus-width': `${look.width}px`,
+    '--focus-offset': `${look.offset}px`,
+    '--focus-offset-round': `${look.roundOffset}px`,
+    '--tv-tile-focus-scale': look.tileScale,
+  };
+}
 
 // Every TV page stands on one grid: a lead column at the left and the main column at the right. A page's lead holds
 // the logo and under it the navigation, both centred on the column's axis, then the page's own lead (the mascot on
@@ -35,8 +53,9 @@ const TV_LEAD_LOGO_GAP = 8;
 const TV_LEAD_HEAD_GAP = 16;
 
 function TvZoom({ children, width, style }) {
+  const focusVars = useTvFocusVars();
   return (
-    <div data-platform="desktop" style={{ zoom: TV_SCALE, width, '--focus-width': TV_FOCUS_WIDTH, color: 'var(--fg)', ...style }}>
+    <div data-platform="desktop" style={{ zoom: TV_SCALE, width, ...focusVars, color: 'var(--fg)', ...style }}>
       {children}
     </div>
   );
@@ -44,8 +63,9 @@ function TvZoom({ children, width, style }) {
 
 // A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas.
 function TvStage({ children, overlay }) {
+  const focusVars = useTvFocusVars();
   return (
-    <div data-platform="desktop" style={{ position: 'absolute', inset: 0, background: 'var(--bg)', '--focus-width': TV_FOCUS_WIDTH, fontFamily: FONT.tektur, color: 'var(--fg)', overflow: 'hidden' }}>
+    <div data-platform="desktop" style={{ position: 'absolute', inset: 0, background: 'var(--bg)', ...focusVars, fontFamily: FONT.tektur, color: 'var(--fg)', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: TV_SAFE.x, top: TV_SAFE.y, width: TV_AREA.width, height: TV_AREA.height }}>
         <div style={{ position: 'relative', width: TV_BOX.width, height: TV_BOX.height, zoom: TV_SCALE }}>{children}</div>
       </div>
@@ -60,11 +80,10 @@ function TvStage({ children, overlay }) {
 
 // ── K32: focus ──
 
-// The ring is F1's — `FOCUS_OUTLINE`, the focus token (strong-muted), 2 clear of the element — at the TV's width, and it always
-// stands outside what it rings, so a row's or a tile's own padding (12) lies between the ring and the content:
-// ring, 2 clear, the element's edge, 12, the text. A focused row or tile also lifts its fill one step
-// (surface2), so the focus reads twice from the couch. Lists keep 8 between rows, and every scroller is inset by
-// FOCUS_ROOM, so the ring is never cut.
+// The ring is F1's — `FOCUS_OUTLINE`, the focus token (strong-muted) — at the TV's width, flush on the element's edge and
+// outside it, so a row's or a tile's own padding (12) lies between the ring and the content. A focused row or tile
+// also lifts its fill one step (surface2), so the focus reads twice from the couch. Lists keep 8 between rows, and
+// every scroller is inset by FOCUS_ROOM, which holds the ring (2) and a focused tile's growth (3.4 at the side) whole.
 const TV_FOCUS = FOCUS_OUTLINE;
 const FOCUS_ROOM = 6;
 
@@ -101,6 +120,8 @@ Object.assign(window, {
   TV_SAFE,
   TV_BOX,
   TV_FOCUS_PX,
+  TV_FOCUS_LOOK,
+  TvFocusLook,
   TV_LEAD,
   TV_GUTTER,
   TV_MAIN,

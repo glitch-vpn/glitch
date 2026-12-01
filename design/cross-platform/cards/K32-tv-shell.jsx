@@ -1,5 +1,6 @@
 // Area: tv | K32 · Android TV, the shell and the focus language: the lead column's head, a page and a screen with their band
-// and the way up, the long name's marquee, and the card's specimens. Its rules: K32-tv-shell.rules.md.
+// and the way up, the long name's marquee, and the card's specimens, with the focus choice's record from
+// K32-tv-focus.jsx under them. Its rules: K32-tv-shell.rules.md.
 
 // ── K32: the shell ──
 
@@ -193,6 +194,7 @@ XP.specs.K32 = () => (
         ]}
       />
     </div>
+    <TvFocusRecord />
     <SpecRules columns={4} rules={rulesFrom('cards/K32-tv-shell.rules.md')} />
   </Spec>
 );
