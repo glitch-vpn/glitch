@@ -1601,6 +1601,11 @@ static Future<Result<LinkListener<LinkReceived>, LinkFailure>> receive({
 Where it lives: `lib/data/net/device_link/link_listener.dart`, `link_client.dart`. It sits under §5 because
 a seam exists for a test; the shape of the signature it changes is §4's.
 
+**A value only a test pins is a provider that defaults to the app's behaviour.** Where the thing a test must fix lives
+below a widget, so no parameter reaches it (the seed of Connect's random look), it is an `@riverpod` provider whose default
+is what the app does: the app overrides nothing, a test calls `overrideWithValue`, and there is no second path.
+`connectSeedProvider` in `home_connect.dart`, overridden by `homeOverrides`.
+
 ---
 
 ## 6. Comments

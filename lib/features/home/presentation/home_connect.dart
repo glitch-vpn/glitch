@@ -4,15 +4,19 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/connect_look_provider.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connect_looks/mascot_look.dart';
 import '../../../data/live_session.dart';
 
-/// Pins the randomness of Connect's look, so a picture of Home repeats. A test
-/// overrides it; the app leaves it unset.
-final connectSeedProvider = Provider<int?>((ref) => null);
+part 'home_connect.g.dart';
+
+/// Pins the randomness of Connect's look, so a picture of Home repeats. Only a
+/// test pins it (`docs/code-style.md` §5.7); the app is unseeded.
+@riverpod
+int? connectSeed(Ref ref) => null;
 
 /// Connect on Home on every shell (K40): the one control, wearing the look
 /// `connectLookProvider` names.
