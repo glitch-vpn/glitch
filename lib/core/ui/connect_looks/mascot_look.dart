@@ -68,6 +68,19 @@ class MascotLook extends ConnectLook {
   static const frameCycleStart = 0.2;
   static const labelGlitch = Duration(milliseconds: 300);
 
+  /// The frame the connected dog holds when still (F4's `MASCOT_STILL`, seed 3,
+  /// step 595): the three channels a halo apart, no slice, no split. A second
+  /// copy of that constant, whose numbers these are: offsets in logical px at
+  /// every width, which the painter grows with the interface scale.
+  static final stillFrame =
+      GlitchEffectState(config: GlitchEffectConfig.mascot, seed: 3)
+        ..aberrationX = -1.37
+        ..aberrationY = -0.5
+        ..danceX = 1.05
+        ..danceY = -1.67
+        ..glitchOffsetX = 0.39
+        ..glitchOffsetY = 0.14;
+
   /// The hairline the visor's focus ring clears.
   static const outlineWidth = 1.0;
 
@@ -99,7 +112,10 @@ class _Mascot extends StatefulWidget {
 }
 
 class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
+  static const _heldLabelGlitch = AlwaysStoppedAnimation(0.0);
+
   bool _playingHover = false;
+  bool _stillHover = false;
 
   late final AnimationController _frameCycle;
   late final AnimationController _labelGlitch;
@@ -110,10 +126,12 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
     _frameCycle = AnimationController(
       vsync: this,
       duration: MascotLook.frameCycle,
+      animationBehavior: AnimationBehavior.preserve,
     );
     _labelGlitch = AnimationController(
       vsync: this,
       duration: MascotLook.labelGlitch,
+      animationBehavior: AnimationBehavior.preserve,
     );
   }
 
@@ -131,7 +149,9 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
   }
 
   // F4's hover plays under a pointer, and on the television under the remote's
-  // focus, which has no pointer; the loader leaves it nothing to play on.
+  // focus, which has no pointer; the loader leaves it nothing to play on. Still,
+  // it plays nothing: the frame keeps its state's colour and the label holds
+  // the glitch's first frame.
   void _syncHover() {
     final state = widget.state;
     final remoteFocused =
@@ -139,9 +159,10 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
         !state.phase.busy &&
         context.tokens.metrics.density == GlitchDensity.television;
     final playing = state.hovered || remoteFocused;
-    if (playing == _playingHover) return;
+    if (playing == _playingHover && state.still == _stillHover) return;
     _playingHover = playing;
-    if (playing) {
+    _stillHover = state.still;
+    if (playing && !state.still) {
       _frameCycle.value = MascotLook.frameCycleStart;
       _frameCycle.repeat();
       _labelGlitch.forward(from: 0);
@@ -178,8 +199,14 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
                   mascot.width /
                   (MascotLook.defaultWidth * tokens.metrics.scale),
               busy: state.phase.busy,
-              frameCycle: _playingHover ? _frameCycle : null,
-              labelGlitch: _playingHover ? _labelGlitch : null,
+              still: state.still,
+              frameCycle: _playingHover && !state.still ? _frameCycle : null,
+              labelGlitch:
+                  !_playingHover
+                      ? null
+                      : state.still
+                      ? _heldLabelGlitch
+                      : _labelGlitch,
               hovered: state.hovered,
               pressed: state.pressed,
             ),
@@ -299,6 +326,7 @@ class _LiveMascot extends StatelessWidget {
       config: GlitchEffectConfig.mascot,
       seed: state.seed,
       animate: state.animate,
+      heldFrame: state.still ? MascotLook.stillFrame : null,
       onDarkSurface: context.tokens.variant.isDark,
       baseColor: palette.mascot,
     );
@@ -377,6 +405,7 @@ class _Headset extends StatelessWidget {
     required this.label,
     required this.labelScale,
     required this.busy,
+    required this.still,
     required this.frameCycle,
     required this.labelGlitch,
     required this.hovered,
@@ -389,6 +418,9 @@ class _Headset extends StatelessWidget {
   /// The visor label is F4's 24 at the default width and scales with the dog.
   final double labelScale;
   final bool busy;
+
+  /// The loader's bars stand at full height.
+  final bool still;
 
   /// F4's hover, played under a pointer and under a remote's focus: the frame's
   /// colour cycle and the label's glitch shadow, null while the mascot is not
@@ -433,7 +465,7 @@ class _Headset extends StatelessWidget {
         Center(
           child:
               busy
-                  ? const GlitchLoader()
+                  ? GlitchLoader(still: still)
                   : FittedBox(
                     child: Padding(
                       padding: EdgeInsets.symmetric(

@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/ui/connect_looks/mascot_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
+import 'package:glitch_vpn/core/ui/glitch_loader.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -285,6 +286,112 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(frameLayers(tester), 1);
+    });
+  });
+  group('still (K40): nothing moves in any state and no ticker runs', () {
+    Future<FocusNode> pumpStill(
+      WidgetTester tester, {
+      ShellMode mode = ShellMode.television,
+      ConnectionPhase phase = ConnectionPhase.disconnected,
+    }) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpScreen(
+        tester,
+        Center(
+          child: ConnectButton(
+            phase: phase,
+            look: const MascotLook(),
+            slotWidth: MascotLook.defaultWidth,
+            still: true,
+            remoteFocus: node,
+            onPressed: () {},
+          ),
+        ),
+        mode: mode,
+        settle: false,
+        tickersEnabled: true,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      return node;
+    }
+
+    int frameLayers(WidgetTester tester) =>
+        tester
+            .widgetList<BakedSvg>(find.byType(BakedSvg))
+            .where((svg) => svg.assetPath == MascotLook.headsetOutlineAsset)
+            .length;
+
+    List<Shadow>? labelShadows(WidgetTester tester, String label) =>
+        tester.widget<Text>(find.text(label)).style?.shadows;
+
+    testWidgets('the connected dog holds one frame of its glitch', (
+      tester,
+    ) async {
+      await pumpStill(tester, phase: ConnectionPhase.connected);
+
+      expect(
+        tester.widget<GlitchAnimator>(find.byType(GlitchAnimator)).heldFrame,
+        same(MascotLook.stillFrame),
+      );
+      expect(MascotLook.stillFrame.activeSlices, isEmpty);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('the connecting loader stands at full height', (tester) async {
+      await pumpStill(tester, phase: ConnectionPhase.connecting);
+      final scale =
+          tester.element(find.byType(ConnectButton)).tokens.metrics.scale;
+
+      expect(
+        tester.widget<GlitchLoader>(find.byType(GlitchLoader)).still,
+        true,
+      );
+      final heights = tester
+          .renderObjectList<RenderBox>(
+            find.descendant(
+              of: find.byType(GlitchLoader),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((bar) => bar.size.height);
+      expect(heights, everyElement(GlitchLoader.designHeight * scale));
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('a remote on the television holds the label glitch', (
+      tester,
+    ) async {
+      final node = await pumpStill(tester);
+      expect(labelShadows(tester, 'CONNECT'), isNull);
+
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(labelShadows(tester, 'CONNECT'), hasLength(3));
+      expect(frameLayers(tester), 1);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('a pointer on a desktop holds it too, and leaving clears it', (
+      tester,
+    ) async {
+      await pumpStill(tester, mode: ShellMode.desktopAdvanced);
+
+      final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await pointer.addPointer(location: Offset.zero);
+      addTearDown(pointer.removePointer);
+      await pointer.moveTo(tester.getCenter(find.byType(ConnectButton)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(labelShadows(tester, 'CONNECT'), hasLength(3));
+      expect(frameLayers(tester), 1);
+      expect(tester.binding.transientCallbackCount, 0);
+
+      await pointer.moveTo(const Offset(1, 1));
+      await tester.pump();
+      expect(labelShadows(tester, 'CONNECT'), isNull);
     });
   });
 }

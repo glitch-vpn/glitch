@@ -110,4 +110,20 @@ void main() {
       tester.getRect(find.byType(GlitchLoader)).center.dy,
     );
   });
+
+  testWidgets('still stands every bar at full height and runs no ticker', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const Center(child: GlitchLoader(still: true)),
+      size: const Size(200, 200),
+      settle: false,
+      tickersEnabled: true,
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(_heights(tester), everyElement(GlitchLoader.designHeight));
+    expect(tester.binding.transientCallbackCount, 0);
+  });
 }

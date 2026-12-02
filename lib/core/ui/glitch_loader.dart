@@ -20,6 +20,7 @@ class GlitchLoader extends StatefulWidget {
     this.anchor = GlitchLoaderAnchor.bottom,
     this.duration = defaultDuration,
     this.bars = barCount,
+    this.still = false,
     super.key,
   }) : assert(bars > 0 && bars <= barCount, 'the design draws four bars');
 
@@ -54,6 +55,10 @@ class GlitchLoader extends StatefulWidget {
   /// the bars kept are the leading ones, so the colour order never changes.
   final int bars;
 
+  /// Every bar standing at [designHeight], the frame the animation starts
+  /// from, with no controller running (K40, F4's still).
+  final bool still;
+
   @override
   State<GlitchLoader> createState() => _GlitchLoaderState();
 }
@@ -63,15 +68,23 @@ class _GlitchLoaderState extends State<GlitchLoader>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: widget.duration,
-  )..repeat();
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) _controller.repeat();
+  }
 
   @override
   void didUpdateWidget(covariant GlitchLoader oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.duration != widget.duration) {
-      _controller
-        ..duration = widget.duration
-        ..repeat();
+    _controller.duration = widget.duration;
+    if (widget.still) {
+      _controller.stop();
+    } else if (oldWidget.duration != widget.duration ||
+        oldWidget.still != widget.still) {
+      _controller.repeat();
     }
   }
 
@@ -82,6 +95,7 @@ class _GlitchLoaderState extends State<GlitchLoader>
   }
 
   double _barHeight(int index, {required bool animating}) {
+    if (widget.still) return GlitchLoader.designHeight;
     if (!animating) return GlitchLoader.barHeights[index];
 
     final phase = (_controller.value + index / widget.bars) % 1;
