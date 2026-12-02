@@ -187,7 +187,16 @@ void main() {
     testWidgets('Tab finishes each block of the ${shell.name} home in turn', (
       tester,
     ) async {
-      await pump(tester, shell, size: _frameHoldingThePage(shell));
+      // The desktop's General now stands its tiles inline and outgrows its
+      // 730 frame, which a scrolling page reads at two offsets.
+      await pump(
+        tester,
+        shell,
+        size: Size(
+          shell.frame.width,
+          _frameHoldingThePage(shell)?.height ?? 1200,
+        ),
+      );
 
       final stops = await tabRound(tester);
 
