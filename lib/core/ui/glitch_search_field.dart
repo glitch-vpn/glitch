@@ -7,11 +7,13 @@ import 'package:flutter/material.dart';
 import 'glitch_field.dart';
 
 /// Clears one [GlitchSearchField] without replacing it, so the field keeps
-/// its focus. One controller drives one field.
+/// its focus, and puts the caret in it. One controller drives one field.
 class GlitchSearchController {
   _GlitchSearchFieldState? _field;
 
-  void clear() => _field?._clear();
+  void clear({bool refocus = true}) => _field?._clear(refocus: refocus);
+
+  void focus() => _field?._focusNode.requestFocus();
 }
 
 /// F2's search over a list. The field owns the text; the caller hears each
@@ -69,10 +71,10 @@ class _GlitchSearchFieldState extends State<GlitchSearchField> {
     super.dispose();
   }
 
-  void _clear() {
+  void _clear({required bool refocus}) {
     clearSearchText(_controller, widget.onChanged);
     // The tap that clears lands outside the field, which drops the caret.
-    _focusNode.requestFocus();
+    if (refocus) _focusNode.requestFocus();
   }
 
   @override

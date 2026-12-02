@@ -20,10 +20,15 @@ class TabletCountryColumn extends StatelessWidget {
     required this.onTap,
     required this.width,
     required this.controller,
+    this.bottomRoom = 0,
     super.key,
   });
 
   final List<CountryServers> countries;
+
+  /// What the column keeps clear under its last country, where a bar floats
+  /// over the page's foot.
+  final double bottomRoom;
 
   /// The country the list shows, or null while none is chosen, when
   /// [firstCode] stands in.
@@ -49,13 +54,14 @@ class TabletCountryColumn extends StatelessWidget {
                 children: [
                   for (final country in countries)
                     if (country.code.isNotEmpty)
-                      _CountryItem(
+                      CountryColumnItem(
                         key: ValueKey(country.code),
                         country: country,
                         height: tablet.countryRow,
                         inView: (inView.value ?? firstCode) == country.code,
                         onTap: () => onTap(country.code),
                       ),
+                  SizedBox(height: bottomRoom),
                 ],
               ),
             ),
@@ -64,8 +70,11 @@ class TabletCountryColumn extends StatelessWidget {
   }
 }
 
-class _CountryItem extends StatelessWidget {
-  const _CountryItem({
+/// One country of a column: its flag and name, `surface3` while it is the one
+/// in view. The tablet's column and the desktop's tree draw it at their own
+/// heights.
+class CountryColumnItem extends StatelessWidget {
+  const CountryColumnItem({
     required this.country,
     required this.height,
     required this.inView,

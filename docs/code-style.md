@@ -1081,6 +1081,9 @@ state in a part of its own passes it down as a parameter. `CountryServerList` ta
 list's one scroll, instead of nesting a second scroll view or measuring the list from outside. Where it
 lives: `ProviderServersState` in `provider_servers.dart`, under the tablet's Home and Home with Play.
 
+Where the layouts differ in where a shared head draws its actions, the head takes an enum that says it
+(`PaneActions`: beside the name as icons, in words, or left to the page), not a bool per layout.
+
 ---
 
 ## 4. Results, state and policy across layers

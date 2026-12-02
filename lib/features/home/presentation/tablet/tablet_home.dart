@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,22 +11,17 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/choice_rows.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
-import '../../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/auto_left_out.dart';
 import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
-import '../country_server_list.dart';
 import '../held_server_order.dart';
 import '../home_hero.dart';
-import '../left_out_line.dart';
 import '../open_provider_tile.dart';
 import '../pool_pane.dart';
+import '../provider_list_area.dart';
 import '../provider_servers.dart';
-import '../shelf_tiles.dart';
-import 'tablet_country_column.dart';
 import 'tablet_shelf.dart';
 
 /// K36's Home: the television's one page at a finger's density. The hero at the
@@ -183,7 +176,7 @@ class _Pane extends ConsumerWidget {
           SizedBox(height: tokens.metrics.listGap),
         ],
         Expanded(
-          child: _ListArea(
+          child: ProviderListArea(
             model: model,
             handlers: handlers,
             pinging: pinging,
@@ -191,130 +184,6 @@ class _Pane extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The countries and the servers, which scroll each on its own under the head.
-class _ListArea extends ConsumerWidget {
-  const _ListArea({
-    required this.model,
-    required this.handlers,
-    required this.pinging,
-    required this.countryWidth,
-  });
-
-  final ProviderServersModel model;
-  final ProviderServersHandlers handlers;
-  final bool pinging;
-  final double countryWidth;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final id = model.openId;
-    final group = model.openGroup;
-
-    if (id == autoTileId) {
-      return _PullToRefresh(
-        onRefresh: handlers.refreshEverySubscription,
-        child: LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
-      );
-    }
-    if (group == null) return const SizedBox.shrink();
-    final layout = model.layout;
-    if (layout == null) {
-      return _PullToRefresh(
-        onRefresh: handlers.refreshEverySubscription,
-        child: EmptyPoolBody(group: group),
-      );
-    }
-
-    final named = [
-      for (final country in layout.countries)
-        if (country.code.isNotEmpty) country,
-    ];
-    final rows = ProviderServerRows.watch(
-      ref,
-      model: model,
-      handlers: handlers,
-      group: group,
-      pinging: pinging,
-    );
-    final leftOut = ref.watch(groupAutoLeftOutProvider(group.key)).servers;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.listGap,
-      children: [
-        if (leftOut.isNotEmpty) LeftOutLine(servers: leftOut),
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: TabletLayout.of(context).columnGap,
-            children: [
-              if (named.length > 1)
-                TabletCountryColumn(
-                  countries: named,
-                  inView: handlers.countryInView,
-                  firstCode: named.first.code,
-                  onTap: handlers.scrollToCountry,
-                  width: countryWidth,
-                  controller: handlers.countryScroll,
-                ),
-              Expanded(
-                child: NotificationListener<UserScrollNotification>(
-                  onNotification: handlers.onUserScroll,
-                  child: _PullToRefresh(
-                    onRefresh: handlers.refreshEverySubscription,
-                    child: CountryServerList(
-                      layout: layout,
-                      controller: handlers.listScroll,
-                      rowBuilder:
-                          (context, server) => rows.row(context, ref, server),
-                      room: 0,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Pulling the list down updates every subscription, whatever the list holds.
-/// A [child] that is a list scrolls itself and must stay pullable when it fits;
-/// any other is laid in a scroll view that is.
-class _PullToRefresh extends StatelessWidget {
-  const _PullToRefresh({required this.onRefresh, required this.child});
-
-  final Future<void> Function() onRefresh;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return GlitchRefreshIndicator(
-      onRefresh: onRefresh,
-      child:
-          child is CountryServerList
-              ? child
-              : LayoutBuilder(
-                builder:
-                    (context, constraints) => SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: constraints.maxWidth,
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: child,
-                      ),
-                    ),
-              ),
     );
   }
 }

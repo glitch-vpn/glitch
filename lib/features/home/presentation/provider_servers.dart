@@ -359,6 +359,70 @@ class ProviderServersModel {
   List<SavedServer> get openServers => openGroup?.servers ?? allServers;
 }
 
+/// How the head carries Update and Ping all: as icon buttons beside the name
+/// (the tablet's landscape, the phone), as labelled buttons (the tablet held
+/// upright), or not at all, where the page puts them beside Auto (the desktop).
+enum PaneActions { icons, labelled, aside }
+
+/// The open tile's Update and Ping all, each present only where it applies:
+/// Update where the tile has a subscription to refresh, Ping all where it holds
+/// servers. [PaneActions.labelled] in [actions] draws them in words; [updating] and
+/// [pinging] are the runs the buttons show.
+List<Widget> providerActions(
+  BuildContext context,
+  ProviderServersModel model,
+  ProviderServersHandlers handlers, {
+  required PaneActions actions,
+  required bool updating,
+  required bool pinging,
+}) {
+  final tokens = context.tokens;
+  final translations = context.t.serverSelection;
+  final labelled = actions == PaneActions.labelled;
+  final id = model.openId;
+  final group = model.openGroup;
+  final provider = group?.provider;
+  final subscription =
+      provider == null ? null : model.subscriptions[provider.id];
+  final hasUpdate =
+      id == autoTileId
+          ? model.subscriptions.isNotEmpty
+          : provider != null && subscription != null;
+  final updateLabel =
+      id == autoTileId ? translations.updateAll : translations.update;
+
+  return [
+    if (hasUpdate)
+      labelled
+          ? GlitchButton.secondary(
+            label: updateLabel,
+            icon: tokens.icons.refresh,
+            loading: updating,
+            onPressed: () => unawaited(handlers.update(id)),
+          )
+          : GlitchButton.icon(
+            icon: tokens.icons.refresh,
+            semanticLabel: updateLabel,
+            loading: updating,
+            onPressed: () => unawaited(handlers.update(id)),
+          ),
+    if (model.openServers.isNotEmpty)
+      labelled
+          ? GlitchButton.secondary(
+            label: translations.pingAll,
+            icon: tokens.icons.measurePing,
+            loading: pinging,
+            onPressed: () => unawaited(handlers.pingAll(id)),
+          )
+          : GlitchButton.icon(
+            icon: tokens.icons.measurePing,
+            semanticLabel: translations.pingAll,
+            loading: pinging,
+            onPressed: () => unawaited(handlers.pingAll(id)),
+          ),
+  ];
+}
+
 /// The open tile's head: its name over its facts, Update, Ping all and, where
 /// the tile has options, ⋮. A [onPick] makes the name a button with an arrow,
 /// the phone's way to another provider.
@@ -368,6 +432,7 @@ class ProviderPaneHead extends ConsumerWidget {
     required this.handlers,
     this.onPick,
     this.pickOpen = false,
+    this.actions = PaneActions.icons,
     super.key,
   });
 
@@ -379,11 +444,11 @@ class ProviderPaneHead extends ConsumerWidget {
 
   /// The sheet [onPick] opened is up: the arrow turns up.
   final bool pickOpen;
+  final PaneActions actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final translations = context.t;
     final home = ref.watch(homeControllerProvider);
     final now = ref.watch(statusBarMomentProvider);
     final id = model.openId;
@@ -392,11 +457,6 @@ class ProviderPaneHead extends ConsumerWidget {
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
     final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
-    final hasUpdate =
-        id == autoTileId
-            ? model.subscriptions.isNotEmpty
-            : provider != null && subscription != null;
-    final hasServers = model.openServers.isNotEmpty;
     final facts = poolFacts(
       context,
       id: id,
@@ -407,10 +467,11 @@ class ProviderPaneHead extends ConsumerWidget {
       updating: updating,
     );
     final menu = model.open?.menuItems;
+    final labelled = actions == PaneActions.labelled;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: tokens.metrics.spacingMd,
+      spacing: labelled ? tokens.metrics.spacingSm : tokens.metrics.spacingMd,
       children: [
         Expanded(
           child: PoolPaneHead(
@@ -420,22 +481,14 @@ class ProviderPaneHead extends ConsumerWidget {
             pickOpen: pickOpen,
           ),
         ),
-        if (hasUpdate)
-          GlitchButton.icon(
-            icon: tokens.icons.refresh,
-            semanticLabel:
-                id == autoTileId
-                    ? translations.serverSelection.updateAll
-                    : translations.serverSelection.update,
-            loading: updating,
-            onPressed: () => unawaited(handlers.update(id)),
-          ),
-        if (hasServers)
-          GlitchButton.icon(
-            icon: tokens.icons.measurePing,
-            semanticLabel: translations.serverSelection.pingAll,
-            loading: pinging,
-            onPressed: () => unawaited(handlers.pingAll(id)),
+        if (actions != PaneActions.aside)
+          ...providerActions(
+            context,
+            model,
+            handlers,
+            actions: actions,
+            updating: updating,
+            pinging: pinging,
           ),
         if (menu != null && menu.isNotEmpty)
           GlitchOptionsMenu(items: menu, endAligned: true),
@@ -501,6 +554,7 @@ class ProviderServerRows {
     required this.liveServerId,
     required this.pinging,
     required this.showPing,
+    required this.namesProvider,
   });
 
   factory ProviderServerRows.watch(
@@ -510,6 +564,7 @@ class ProviderServerRows {
     required ServerGroup group,
     required bool pinging,
     bool showPing = true,
+    bool namesProvider = false,
   }) {
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
@@ -524,6 +579,7 @@ class ProviderServerRows {
               : null,
       pinging: pinging,
       showPing: showPing,
+      namesProvider: namesProvider,
     );
   }
 
@@ -539,6 +595,10 @@ class ProviderServerRows {
   /// The row writes the ping and ends in the star and the ping button, as the
   /// tablet's does.
   final bool showPing;
+
+  /// The row names the server's provider where its protocol stands, as the
+  /// results of a search across providers do.
+  final bool namesProvider;
 
   Widget row(BuildContext context, WidgetRef ref, SavedServer server) {
     final translations = context.t;
@@ -556,7 +616,7 @@ class ProviderServerRows {
       transport: server.transport,
       countryCode: server.countryCode,
       provider:
-          group.kind.namesOwnerOnRows
+          namesProvider || group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)
               : null,
       pingMilliseconds: server.lastPingMs,
@@ -586,7 +646,7 @@ class ProviderServerRows {
         renameServer(context, ref, server.id, name);
       },
       onRenameCancelled: () => handlers.rename(null),
-      onTap: () => unawaited(handlers.pickServer(server, model.openId)),
+      onTap: () => unawaited(handlers.pickServer(server, group.key)),
     );
   }
 }
