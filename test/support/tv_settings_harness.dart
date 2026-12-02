@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -123,6 +124,8 @@ Future<void> pumpTvSettings(
     // The look follows the stored choice the preferences carry.
     reduceMotion: null,
     overrides: [
+      // The Connect button's default is the television's own.
+      shellModeProvider.overrideWithValue(ShellMode.television),
       ...homeOverrides(
         db: inMemoryStore(),
         vpn:

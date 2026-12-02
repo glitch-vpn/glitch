@@ -5,12 +5,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/connect_look_provider.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/theme/theme_variant.dart';
 import '../../../../core/ui/failure_reporter.dart';
+import '../../../../core/ui/thumbnails/connect_look_thumbnail.dart';
 import '../../../../data/data_providers.dart';
+import '../../../../data/db/tables.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
+import '../home_style_rows.dart' show connectLookName;
 import '../settings_controls.dart';
 import 'tv_choice_level.dart';
 
@@ -75,6 +79,39 @@ class TvThemeLevel extends ConsumerWidget {
             onSelect: () async {
               if (variant != current) {
                 await selectThemeVariant(context, ref, variant);
+              }
+              await host.close();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// TV120: the Connect looks in place, each led by its thumbnail; a pick
+/// applies and returns to the row.
+class TvConnectLookLevel extends ConsumerWidget {
+  const TvConnectLookLevel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final host = TvChoiceHost.of(context);
+    final report = repositoryFailureReporter(context);
+    final repository = ref.read(settingsRepositoryProvider);
+    final current = ref.watch(connectLookChoiceProvider);
+
+    return TvChoiceLevel(
+      choice: TvSettingsChoice.connectLook,
+      title: context.t.settings.connectButton.title,
+      options: [
+        for (final look in ConnectLookChoice.values)
+          TvChoiceOption(
+            label: connectLookName(context.t, look),
+            selected: look == current,
+            lead: ConnectLookThumbnail(look: look),
+            onSelect: () async {
+              if (look != current) {
+                report(await repository.setConnectLook(look));
               }
               await host.close();
             },

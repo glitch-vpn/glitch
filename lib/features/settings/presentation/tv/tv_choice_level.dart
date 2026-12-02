@@ -21,6 +21,7 @@ import 'tv_choice_row.dart';
 enum TvSettingsChoice {
   language(SettingsSection.interface),
   theme(SettingsSection.interface),
+  connectLook(SettingsSection.interface),
   tlsFingerprint(SettingsSection.connection),
   routingMode(SettingsSection.routing),
   dnsServer(SettingsSection.routing);

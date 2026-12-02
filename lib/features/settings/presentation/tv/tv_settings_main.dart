@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/connect_look_provider.dart';
 import '../../../../app/reduce_motion.dart';
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/layout/tv_layout.dart';
@@ -25,6 +26,7 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../../application/settings_section.dart';
 import '../announcement_switches_section.dart';
+import '../home_style_rows.dart' show connectLookName;
 import '../reduce_motion_row.dart';
 import '../routing_changes.dart';
 import '../settings_controls.dart';
@@ -137,6 +139,7 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
     TvSettingsChoice.theme => TvThemeLevel(
       current: widget.preferences.themeVariant,
     ),
+    TvSettingsChoice.connectLook => const TvConnectLookLevel(),
     TvSettingsChoice.tlsFingerprint => const TvTlsFingerprintLevel(),
     TvSettingsChoice.routingMode => const TvRoutingModeLevel(),
     TvSettingsChoice.dnsServer => const TvDnsServerLevel(),
@@ -217,6 +220,17 @@ class _InterfaceSection extends ConsumerWidget {
           trail: GlitchRowTrail.link,
           focusNode: host.rowNode(TvSettingsChoice.theme),
           onSelect: () => host.open(TvSettingsChoice.theme),
+        ),
+        TvSettingsRow(
+          icon: tokens.icons.power,
+          label: labels.connectButton.title,
+          value: connectLookName(
+            context.t,
+            ref.watch(connectLookChoiceProvider),
+          ),
+          trail: GlitchRowTrail.link,
+          focusNode: host.rowNode(TvSettingsChoice.connectLook),
+          onSelect: () => host.open(TvSettingsChoice.connectLook),
         ),
         TvSettingsRow(
           icon: tokens.icons.reduceMotion,

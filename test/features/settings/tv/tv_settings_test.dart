@@ -174,7 +174,7 @@ void main() {
     expect(
       {for (final entry in rows.entries) entry.key: entry.value.length},
       {
-        'interface': 3,
+        'interface': 4,
         'connection': 1,
         'routing': 4,
         'announcements': 2,
@@ -193,7 +193,7 @@ void main() {
           isWeakDeviceProvider.overrideWith((ref) async => true),
         ],
       );
-      await pressKeys(tester, [_right, _down, _down]);
+      await pressKeys(tester, [_right, _down, _down, _down]);
       expect(focusedSpot(), _t.reduceMotion.title);
 
       await pressKeys(tester, [_select]);
@@ -213,6 +213,8 @@ void main() {
 
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.theme.title);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.connectButton.title);
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.reduceMotion.title);
       await pressKeys(tester, [_down]);
@@ -365,6 +367,38 @@ void main() {
       final stored = await _stored(tester);
       expect(stored.themeMode, AppThemeMode.light);
       expect(stored.lightPalette, LightPalette.neutral);
+    });
+
+    testWidgets(
+      'Connect button names Power Comet and opens the looks in place',
+      (tester) async {
+        await pumpTvSettings(tester);
+        await pressKeys(tester, [_right, _down, _down]);
+
+        expect(focusedSpot(), _t.connectButton.title);
+        expect(find.text(_t.connectButton.powerComet), findsOneWidget);
+
+        await pressKeys(tester, [_select]);
+
+        expect(focusedSpot(), _t.connectButton.powerComet);
+        expect(find.text(_t.connectButton.glitchDog), findsOneWidget);
+      },
+    );
+
+    testWidgets('a look passed with the D-pad changes nothing until OK', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _down, _down, _select, _up]);
+
+      expect(focusedSpot(), _t.connectButton.glitchDog);
+      expect((await _stored(tester)).connectLook, isNull);
+
+      await pressKeys(tester, [_select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(focusedSpot(), _t.connectButton.title);
+      expect((await _stored(tester)).connectLook, ConnectLookChoice.glitchDog);
     });
 
     testWidgets('Back from App theme leaves without writing', (tester) async {
