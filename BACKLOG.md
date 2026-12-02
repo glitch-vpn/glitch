@@ -7,22 +7,19 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0632, B-0619, B-0620, B-0610, B-0611; the golden pass. No device.
-- **core** — B-0616, B-0488, and the core's release chain. The phone.
+- **home** — B-0619, B-0610, B-0611, B-0635; the golden pass. No device.
+- **core** — B-0488's app part, and the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0621, B-0623. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost
-  - [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
-- [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — beside the milestones (the person)
 
 ## Next
 
@@ -162,6 +159,9 @@ Streams:
 
 ## Done
 
+- [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost — v0.2.37, 60698a85
+- [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window — d2f18d9a
+- [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — dcccfa31
 - [B-0634](backlog/B-0634-one-table-widget.md) `app-ui` `data` One table widget for every table of the app — f0c3ac71
 - [B-0630](backlog/B-0630-reconnecting-only-on-play-home.md) `design` `app-ui` «Reconnecting» shows only on Home with Play — d7129573
 - [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch — 4ccd5a70

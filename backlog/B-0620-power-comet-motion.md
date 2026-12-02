@@ -60,3 +60,14 @@ code-style §1.5 (`AnimationBehavior.preserve` where they time); goldens of the 
 names, looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden`
 pass; `dart run tool/merge_task.dart <branch> --dry-run` passes; the frame cost measured on the phone.
 Base: oss at the commit this card lands on
+
+## Done
+b2e47f779, dcccfa316 — `PowerCometLook` runs the comet while connecting and reconnecting, arrives with
+Импульс, and while connected orbits slowly with the brand glitch over the button every 6–9 s; nothing
+runs under Reduce motion; the numbers are `GlitchMotion` tokens; the orbit ticks on a 33 ms timer, below
+vsync. The glitch is painted in the look from the design's steps, not through `GlitchAnimator`, which
+rasterises SVG art. Not measured on a device yet.
+
+## Cost
+- designer, Opus: four rounds (motion, arrivals, idles, the chosen idle and the live pages).
+- domain-dev, Sonnet: 223k tokens, 74 tool calls, 20 min; the coordinator put a test into an area.

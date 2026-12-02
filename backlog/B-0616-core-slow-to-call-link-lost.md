@@ -48,3 +48,20 @@ server); after the fix the core calls the link down within about 10–15 s of th
 quickly when it returns, with no false «down» on a slow but working link; the core's gate passes; a local
 Android build is walked on the phone (`LIBGLITCHCORE_LOCAL`), and the release chain is the coordinator's.
 Base: libglitchcore main at fa02395 (v0.2.36)
+
+## Done
+libglitchcore v0.2.37 (5fc9b01 … 91a3fbd, with B-0488's 91479e9 … 4502894): the liveness probe decides by
+the tunnel's own traffic — bytes the main exit answers with prove the link, a flow that sent and heard
+nothing for the silence window is probed at once, an idle tunnel on the idle interval, two failures call
+it down; the probe's own bytes and traffic routed direct, blocked or to another server count for nothing
+(a counting dispatcher on xray, `carriedByExit` on mihomo); probes keep a 5 s floor and back off, two in
+flight at most; every timing is an `EngineStart` option (timeout 8, quick 2, idle 30, silence 3, stall 3);
+`lookupRetransmitting` pauses between failures. glitch_vpn_core_plugin v0.2.40 carries the options; the
+app pins it (60698a858). Walked on the phone with the release: Home reads «Переподключение» 5.3–8.9 s after
+a cut under traffic (about 15 s idle), «Подключено» 4.7–7.3 s after Wi-Fi returns; it began at 49 s.
+
+## Cost
+- domain-dev, Sonnet, four rounds (the first by one agent, then three fresh ones as each ran out of
+  context): about 235k, 324k, 357k and 324k tokens, 2–3.5 h of walks and tests in all.
+- security-reviewer, Opus, four rounds: 113k, 236k, 203k, 152k tokens; 1, 3, 1 and 0 blocking findings.
+- qa, Opus, medium: the release walk, 138k tokens, 15 min, five checks passed.

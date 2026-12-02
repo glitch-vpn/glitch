@@ -54,3 +54,14 @@ resize and their widths come back after a relaunch; goldens for IS1 and IS2 and 
 moved, looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
 `dart run tool/merge_task.dart <branch> --dry-run` passes.
 Base: oss at f0c3ac717
+
+## Done
+a1b765836, d2f18d9ad (with two before them) — the Routing Inspector draws through the shared table
+(`ResizableTable`, `StoredTable.inspector`); in the simple window it keeps Time, Net, Host, Outbound and
+Rule and opens a connection in the F12 drawer; the strip runs in two lines below 1000 design px; columns
+give way in K24's order (`TableColumn.giveWayRank`). Goldens IS1, IS2 and the moved IP frames drawn; twelve
+older advanced-inspector images wait for the batch pass. Logs in the simple window are B-0635.
+
+## Cost
+- designer, Opus: two rounds, 233k and 275k tokens.
+- domain-dev, Sonnet: 293k tokens, 155 tool calls, about 50 min with the give-way round.
