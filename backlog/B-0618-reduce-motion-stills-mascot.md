@@ -33,7 +33,9 @@ The person, the same day, after a discussion: the styles are named Button, List 
 style row and the connect button defaults to Power Comet; nothing is released, so nothing migrates. A
 look's contract — the connection states, the still mode and the focus state — is laid down for the
 seasonal looks to come. Table's right column carries the big connect too (`AdvancedHome`), so the
-connect button row shows under Button and Table and hides under List (proposed, awaiting the person).
+connect button row shows under Button and Table and hides under List (the person confirmed). The desktop
+shows the Info tab in both usage modes, as every other shell does; the window's default size and the empty
+Home follow the style, not the mode.
 
 ## Notes
 
