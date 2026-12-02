@@ -11,14 +11,17 @@ belongs to (`--fixup` and an autosquash rebase), and check each commit of a spli
 its own. Git before 2.44 acts on `--autosquash` only with `-i` (`git --version` says which this is):
 `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` runs it with no editor.
 
-Run the bring-in of one agent's worktree as one script that stops at the first failure (`set -eu`):
-check the worktree is clean, `git -C <worktree> rebase oss`, `git merge --ff-only <branch>`, and only
-then remove the worktree and delete the branch. Never pipe the merge into another command or chain the
-removal after it with `&&` alone: a pipe's status is its last command's, so a failed merge reads as a
-success and the branch is deleted unmerged. Its commits are still in the object store — `git branch
-recover <sha>` from the agent's report brings them back.
+Bring a task's branch in with `dart run tool/merge_task.dart <branch> [--card B-NNNN] [--goldens]
+[--keep] [--dry-run] [--worktrees <dir>]` from the main checkout on `oss`. It rebases the branch in a
+check worktree, runs `flutter analyze` and the areas check on every commit and the generators and the
+tests at the tip, and fast-forwards `oss` only when every step exited 0; then it removes the worktrees
+and the branch, and with `--card` moves the card's line to Done. It prints at most ten lines and names
+a log with the rest. A failed step leaves the check worktree and merges nothing; a held
+`.git/merge-task.lock` means another merge is running. Never merge by a hand script that does not read
+each exit code: a pipe's status is its last command's, so a failed step reads as a success and the
+branch is deleted unmerged (its commits are still in the object store: `git branch recover <sha>`).
 
-After any merge or rebase, regenerate before trusting the analyzer:
+By hand, after any merge or rebase, regenerate before trusting the analyzer:
 `dart run build_runner build --delete-conflicting-outputs` and `dart run slang`; a merged schema change
 also needs its `drift_dev` steps (CLAUDE.md, *A build does not run what it did not generate*). Then the
 analyzer and the tests. `flutter pub get` in a fresh worktree can rewrite the plugin registrants under

@@ -32,6 +32,16 @@ areas:
     checks: []
     checklists: []
 
+  - id: repo/merge-task
+    what: The command that checks a task's branch and merges it into oss, with its tests
+    paths:
+      - tool/merge_task.dart
+      - test/tool/merge_task_test.dart
+    tests:
+      - flutter test test/tool/merge_task_test.dart
+    checks: []
+    checklists: []
+
   - id: repo/qa-entrypoint
     what: The debug entrypoint that lets a QA agent drive the app through Marionette, and the record of the package skills installed for it
     paths:
