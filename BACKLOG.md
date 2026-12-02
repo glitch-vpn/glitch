@@ -11,14 +11,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
     - B-0555 private
   - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
-  - [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing
-  - [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group
+  - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — beside the milestones (the person)
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — beside the milestones (the person)
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
 - [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — beside the milestones (the person)
+- [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic
 
 ## Next
 
@@ -156,7 +156,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
-- [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot
+- [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing — cc7dd370, 599f6936
+- [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group — cc7dd370, 599f6936
+- [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot — bd037bf8
 - [B-0615](backlog/B-0615-core-reports-link-lost.md) `vpn` The core does not say when the link drops and comes back — in B-0605, no core change
 - [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person) — 69bfd697
 - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start — core v0.2.35

@@ -37,6 +37,10 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - Animations off, as Flutter reads it (`MediaQuery.disableAnimations`): `settings put global
   transition_animation_scale 0`, and back to 1.0 after. Flutter's Android side reads that setting, not
   `animator_duration_scale`, which leaves a Flutter animation running (the stick, 2026-11-23).
+- A link typed with `adb shell input text` does not arrive as sent: on the stick a `#` came through as a
+  space and an escaped `\&` kept its backslash (2026-12-02). Hand a link to the app with `am start -a
+  android.intent.action.VIEW -d '<link>'` where the flow allows, and read a typed one back off a
+  screenshot before trusting what was stored.
 - A remote key held down, with Android's own repeats: `input keyevent --longpress` holds too briefly
   to reach them. Android's `hid` tool registers a virtual remote from a JSON command file pushed to
   `/data/local/tmp` and run with `adb shell hid <file>`, one command per line:

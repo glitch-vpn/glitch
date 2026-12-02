@@ -1,0 +1,31 @@
+# B-0622: On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic
+
+Domain: app-ui
+Kind: defect
+Weight: cosmetic
+Found: 2026-12-01, the coordinator, walking B-0605 at 300 dp
+Related: B-0605
+
+## What happens
+
+On Home with Play at 300 dp wide, where the provider's head cannot hold the traffic and the expiry
+together, it keeps the expiry.
+
+## What should happen
+
+It keeps the traffic, as LM9 and LM25 draw it (the person, q65, 2026-12-02).
+
+## Card
+Goal: At 300 dp, the provider's head on Home with Play shows the traffic where the traffic and the expiry
+do not both fit.
+Out of scope: any other width; the desktop and the tablet.
+Domains: app-ui — the provider head of Home with Play (`lib/features/home/presentation/provider_servers.dart`,
+`ProviderTopBlock` / `ProviderPaneHead`, and whatever decides which figure gives way).
+Contract: none.
+Design: LM9, LM25 (`design/cross-platform/screens/L-play-home.jsx`); the pages win.
+Copy: none.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: a test at 300 dp shows the traffic and not the expiry when both do not fit, and both when they
+do; `flutter analyze` clean; areas `--check` and the area tests pass; the narrow-phone goldens that moved
+are redrawn and looked at.
+Base: oss at 599f69361
