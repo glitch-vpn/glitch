@@ -7,8 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0618 and its children, B-0619, B-0620, B-0630, B-0610, B-0611, B-0631; the golden pass.
-  No device.
+- **home** — B-0630, B-0632, B-0619, B-0620, B-0610, B-0611; the golden pass. No device.
 - **core** — B-0616, B-0488, and the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0621, B-0623. The stick.
 
@@ -21,7 +20,6 @@ Streams:
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
-- [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
@@ -164,6 +162,7 @@ Streams:
 
 ## Done
 
+- [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch — 4ccd5a70
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — e34d9e4d
 - [B-0626](backlog/B-0626-home-style-picks-the-layout.md) `app-ui` Home's style, not the usage mode, picks Home's layout — 9527168e
 - [B-0628](backlog/B-0628-phone-settings-choices-in-sheets.md) `design` `app-ui` On the phone, App theme, Interface scale and Mimic to app open in a sheet — 70708787

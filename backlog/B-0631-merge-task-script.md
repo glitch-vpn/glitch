@@ -51,3 +51,13 @@ exits non-zero fails the run whatever it printed; a rebase conflict stops; a hel
 moves the board line. `flutter analyze` clean; `dart run tool/areas.dart --check` passes; the skill names
 the command.
 Base: oss at c7401a2b1
+
+## Done
+9be46fc05, 4ccd5a70e — `dart run tool/merge_task.dart <branch>` rebases, checks each commit (analyze,
+areas), the generators and the design index (exit codes and real diffs), runs every test outside
+`test/golden` (`--goldens` adds them), fast-forwards `oss` and cleans up. Its first real runs refused two
+series whose middle commits failed alone, then merged B-0628, B-0626, B-0630's design and the golden
+pass. Fixed on the way: it read git's line-ending warnings as changed files.
+
+## Cost
+- fullstack, Sonnet: 113k tokens, 18 tool calls, 8 min. The coordinator fixed the stderr reading.
