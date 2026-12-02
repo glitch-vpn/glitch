@@ -470,6 +470,7 @@ areas:
       - test/core/ui/select_server_button_test.dart
       - test/core/ui/inline_name_field_test.dart
       - test/core/ui/country_flag_test.dart
+      - test/core/ui/server_choice_row_test.dart
       - test/core/ui/list_edit_button_test.dart
       - test/core/ui/keyboard_settle_guard_test.dart
       - test/core/ui/keyboard_focus_test.dart

@@ -496,8 +496,8 @@ enum ServerRowEnd {
   actions,
 
   /// The row of a list under a pointer (K42's Home): `ServerRowPointerEnd`, the
-  /// star, the ping button and the ping, with no ⋮ and no long press. It takes
-  /// `favourite` and `onPing`.
+  /// star, the ping button and the ping, with no ⋮ and no long press; the
+  /// options open by a right click. It takes `favourite` and `onPing`.
   pointer,
 }
 
@@ -681,7 +681,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
       ],
     );
 
-    if (!hasMenu || desktop) return row;
+    if (!hasMenu || widget.end == ServerRowEnd.actions) return row;
     return GlitchRowMenu(
       items: widget.menuItems,
       controller: _menu,
