@@ -31,16 +31,22 @@ SP22–25, TV121–124, TB30–33. The person added that this needed no question
 decision carried over.
 
 ## Card
-Goal: The design says how every Home reads a lost link while the core calls it down: K9's status line,
-the mascot's and Power Comet's states, the TV's lead, the tablet.
-Out of scope: Home with Play (already drawn, K42); the core's timing (B-0616).
-Domains: design — a «Reconnecting» state for the connect looks and K9 (and the TV's and tablet's
-Homes), in the look contract's terms (B-0627: every look draws every state, and a still one under Reduce
-motion); then app-ui on a card of its own.
-Contract: none — `linkLostProvider` is the signal.
-Design: K9, F4, K40, K33, K36, K42's reconnecting frames for reference. The pages win.
-Copy: K9's word for it, the one Home with Play already uses.
-Flows: none yet.
-Done when: frames for each look and shell exist with ids, the rules say what is true, the design index
-is regenerated.
-Base: oss at a269b8ec4
+Goal: Every Home reads a lost link as the approved design draws it (q72): while `linkLostProvider`
+holds, K9's status line says «Reconnecting» with the server's name and the timer held in muted-fg and
+no traffic; Glitch Dog and Power Comet wear their connecting look, still under Reduce motion; a tap (OK
+on the TV) disconnects; K4's bar and K5's details hold their values muted; the TV's lead and the tablet
+do the same.
+Out of scope: Home with Play (built in B-0605); the core's timing (B-0616); what a tap does while
+connecting (B-0610).
+Domains: app-ui — K9's status (`home_status` / the hero), `HomeConnect` and the looks' phase mapping
+(connected + link lost → the connecting look), K4, K5, the TV hero, the tablet lead.
+Contract: `linkLostProvider` (`lib/features/home/application/link_lost.dart`), the reconnecting word
+already in `lib/i18n` (`reconnecting`).
+Design: K9 (its rules' column «Связь потеряна — Reconnecting»), K4, K5, K33, K40; frames SM35–38,
+SS27–30, SP22–25, TV121–124, TB30–33. The pages win.
+Copy: none new.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: widget tests for each Home under a lost link, the look's state and a tap that disconnects;
+goldens for the frames above only, looked at; `flutter analyze` clean; areas `--check` and the named
+tests outside `test/golden` pass; walked on the phone with Wi-Fi cut under a connected tunnel.
+Base: oss at the golden pass's merge
