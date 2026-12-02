@@ -120,7 +120,7 @@ void main() {
     await pumpSettings(tester, ShellMode.desktopSimple, advanced: false);
 
     expect(find.text(_labels.settings.engine.title), findsNothing);
-    expect(find.text(_labels.settings.mode.title), findsOneWidget);
+    expect(find.text(_labels.settings.advancedSettings.title), findsOneWidget);
   });
 
   testWidgets('the engine control pins an engine', (tester) async {
@@ -161,13 +161,7 @@ void main() {
       engineMode: EngineMode.mihomo,
     );
 
-    await tester.tap(find.text(_labels.settings.mode.title));
-    await pumpFrames(tester);
-    expect(
-      find.text(_labels.settings.mode.description.advanced),
-      findsOneWidget,
-    );
-    await tester.tap(find.text(_labels.settings.mode.standard));
+    await tester.tap(find.text(_labels.settings.advancedSettings.title));
     await pumpFrames(tester);
 
     final row = await stored();
@@ -184,9 +178,7 @@ void main() {
       engineMode: EngineMode.xray,
     );
 
-    await tester.tap(find.text(_labels.settings.mode.title));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.settings.mode.advanced));
+    await tester.tap(find.text(_labels.settings.advancedSettings.title));
     await pumpFrames(tester);
 
     final row = await stored();
@@ -194,46 +186,24 @@ void main() {
     expect(row.engineMode, EngineMode.xray);
   });
 
-  testWidgets('the phone has Mode and no engine control', (tester) async {
-    await pumpSettings(tester, ShellMode.mobile, advanced: false);
-
-    expect(find.text(_labels.settings.mode.title), findsOneWidget);
-    expect(find.text(_labels.settings.engine.title), findsNothing);
-  });
-
-  testWidgets('the phone opens Mode as a sheet and a pick writes it', (
+  testWidgets('the phone has the Advanced settings switch and no engine', (
     tester,
   ) async {
     await pumpSettings(tester, ShellMode.mobile, advanced: false);
 
-    await tester.tap(find.text(_labels.settings.mode.title));
-    await pumpFrames(tester);
-    expect(
-      find.text(_labels.settings.mode.description.standard),
-      findsOneWidget,
-    );
-    expect(
-      find.text(_labels.settings.mode.description.advanced),
-      findsOneWidget,
-    );
+    expect(find.text(_labels.settings.advancedSettings.title), findsOneWidget);
+    expect(find.text(_labels.settings.engine.title), findsNothing);
+  });
 
-    await tester.tap(find.text(_labels.settings.mode.advanced));
+  testWidgets('the phone Advanced settings switch writes the mode', (
+    tester,
+  ) async {
+    await pumpSettings(tester, ShellMode.mobile, advanced: false);
+
+    await tester.tap(find.text(_labels.settings.advancedSettings.title));
     await pumpFrames(tester);
 
     expect((await stored()).desktopAdvanced, isTrue);
-    expect(find.text(_labels.settings.mode.description.advanced), findsNothing);
-  });
-
-  testWidgets('picking the current mode only closes the sheet', (tester) async {
-    await pumpSettings(tester, ShellMode.mobile, advanced: false);
-
-    await tester.tap(find.text(_labels.settings.mode.title));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.settings.mode.standard).last);
-    await pumpFrames(tester);
-
-    expect((await stored()).desktopAdvanced, isFalse);
-    expect(find.text(_labels.settings.mode.description.standard), findsNothing);
   });
 
   testWidgets('the phone opens Routing as a screen with a back button', (

@@ -676,10 +676,13 @@ components and the containers, and this file does not repeat them.
 
 - The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection (advanced only),
   Routing, About, which shows its icons alone (the label a tooltip and semantic label) when the labels do not fit whole, as with a drawer open on the simple desktop; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
-  screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). Mode is a row
-  with the active mode as its value, as Language is; a tap opens `showModePanel` (NM34, NS9, NP24): the F6 sheet on the phone
-  and the F12 drawer on the desktop, two `StandardChoiceRow`s each with a description (one text for both platforms, from
-  `settings.mode.description.*`), and a pick writes
+  screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). The usage mode is
+  the Advanced settings switch (`AdvancedSettingsRow`, K43): the phone's and the tablet's General block (`GeneralBlock`)
+  ahead of Interface, the desktop General tab's first block with the rows it reveals. Home style and Connect button are
+  value rows (`home_style_rows.dart`) over `homeStyleProvider` and `connectLookChoiceProvider`; a tap opens their
+  thumbnails (`core/ui/thumbnails/`) in the F6 sheet without × on the phone or the F12 drawer where the window is wide
+  (NM54, NM55, NS19, NS20), and a pick applies and closes, the current one only closes. Table is offered on the desktop
+  shells alone (`homeStylesFor`), and Connect button's row is hidden under List, where Play is the Connect. A switch writes
   `desktopAdvanced`, which moves the desktop shell and sets the phone's depth, and nothing else: a pinned engine
   stays pinned in Standard, which has no engine control. The engine control writes `engineMode`
   unvalidated, in Advanced only: on the desktop a segmented row (`EngineControl`), on the phone an Engine row of the
@@ -958,13 +961,12 @@ components and the containers, and this file does not repeat them.
 
 ### Home with Play
 
-K42, flow L: another Home, the stored `HomeStyle.list` (default `button`), switched on by the Interface row `PlayHomeRow`
-(`settings.playHome.title`, over `homeStyleProvider`, `lib/app/home_style.dart`). `PlayHomeLayout.of(context)` says which of three layouts a window takes, once, in
-`HomeShell`; a null answer gates the row: the phone's shell on a window whose shortest side is under the tablet's
+K42, flow L: another Home, the stored `HomeStyle.list` (default `button`), chosen by the Home style row
+(`HomeStyleRow`, over `homeStyleProvider`, `lib/app/home_style.dart`). `PlayHomeLayout.of(context)` says which of three layouts a window takes, once, in
+`HomeShell`; a null answer means the window draws no Home with Play: the phone's shell on a window whose shortest side is under the tablet's
 minimum height (`phone`), the same shell on a window that holds it (a tablet held upright, `portrait`, LB1: the shell's body is
 `GlitchShell.fullWidthBody` instead of the sheet's 500 column), and the desktop's Standard window (`desktop`, LS1). Advanced, the
-television and the tablet's own shell (a window of 840 × 480 and over, which lists the servers on Home already, K36) never have the
-row. The row stands in `InterfaceBlock` and in the desktop's General tab.
+television and the tablet's own shell (a window of 840 × 480 and over, which lists the servers on Home already, K36) never draw it.
 
 - **No Home feature lives in one Home only.** What Home shows of a provider's servers (the head and its actions, Auto, the
   countries, the server rows, the star, the long-press menu, the update and ping runs, the search, the empty pool) is built once,

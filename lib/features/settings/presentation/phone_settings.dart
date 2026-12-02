@@ -141,6 +141,10 @@ class _Home extends ConsumerWidget {
             style: tokens.typography.display.copyWith(color: tokens.colors.fg),
           ),
           GlitchSection(
+            title: labels.tab.general,
+            children: [GeneralBlock(advanced: preferences.desktopAdvanced)],
+          ),
+          GlitchSection(
             title: labels.interfaceSection,
             children: [
               InterfaceBlock(

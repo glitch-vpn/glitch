@@ -105,6 +105,9 @@ void main() {
       SettingsSection asked() =>
           container.read(requestedSettingsSectionProvider);
 
+      // The General section pushes the Routing row below the first screen.
+      await tester.ensureVisible(find.text(_labels.settings.routing.title));
+      await pumpFrames(tester);
       await tester.tap(find.text(_labels.settings.routing.title));
       await pumpFrames(tester);
       expect(asked(), SettingsSection.routing);

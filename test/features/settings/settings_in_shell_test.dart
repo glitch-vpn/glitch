@@ -27,50 +27,52 @@ void main() {
   setUp(() => db = AppDatabase.inMemory());
   tearDown(() => db.close());
 
-  testWidgets('Mode picks Advanced from a drawer over the narrowed page', (
-    tester,
-  ) async {
-    await pumpScreen(
-      tester,
-      GlitchShell(
-        selected: ShellDestination.settings,
-        onSelected: (_) {},
-        onToggleTheme: () {},
-        onAdd: () {},
-        onMinimize: () {},
-        onClose: () {},
-        body: const SettingsScreen(),
-      ),
-      mode: ShellMode.desktopSimple,
-      overrides: [
-        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-        preferencesProvider.overrideWith(
-          (ref) => Stream.value(preferences(desktopAdvanced: false)),
+  testWidgets(
+    'the Advanced settings switch writes the mode and keeps the tab',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        GlitchShell(
+          selected: ShellDestination.settings,
+          onSelected: (_) {},
+          onToggleTheme: () {},
+          onAdd: () {},
+          onMinimize: () {},
+          onClose: () {},
+          body: const SettingsScreen(),
         ),
-        appDatabaseProvider.overrideWithValue(db),
-        settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
-      ],
-      settle: false,
-      tickersEnabled: true,
-    );
-    await pumpFrames(tester);
+        mode: ShellMode.desktopSimple,
+        overrides: [
+          subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences(desktopAdvanced: false)),
+          ),
+          appDatabaseProvider.overrideWithValue(db),
+          settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
 
-    await tester.tap(find.text(_labels.settings.routing.title));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.settings.tab.general));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.settings.mode.title));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.settings.mode.advanced).last);
-    await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.routing.title));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.tab.general));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.advancedSettings.title));
+      await pumpFrames(tester);
 
-    // The drawer closed and the page is on the tab it was on.
-    expect(find.text(_labels.settings.mode.title), findsOneWidget);
-    final thrown = tester.takeException();
-    expect(thrown, isNull, reason: "$thrown");
-    expect(
-      (await db.select(db.appSettings).getSingle()).desktopAdvanced,
-      isTrue,
-    );
-  });
+      // The page stays on the tab it was on.
+      expect(
+        find.text(_labels.settings.advancedSettings.title),
+        findsOneWidget,
+      );
+      final thrown = tester.takeException();
+      expect(thrown, isNull, reason: "$thrown");
+      expect(
+        (await db.select(db.appSettings).getSingle()).desktopAdvanced,
+        isTrue,
+      );
+    },
+  );
 }

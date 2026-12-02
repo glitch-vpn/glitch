@@ -7,24 +7,22 @@ import 'package:flutter/material.dart';
 import '../../../data/db/tables.dart';
 import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_tokens.dart';
-import '../glitch_surface.dart';
+import 'thumbnail_plate.dart';
 
 /// A Home in miniature (K43): the screen as `bg` in a `border` ring, and in it
 /// only what tells one Home from another, in blocks of `surface3`. The
 /// phone's screen is 44 by 88, about its 390 by 844, and the desktop's window
-/// 80 by 56 with the rail's strip at its left. The phone has no Table, and its
-/// screen draws Button's.
+/// 80 by 56 with the rail's strip at its left.
 class HomeStyleThumbnail extends StatelessWidget {
-  const HomeStyleThumbnail({
-    required this.style,
-    required this.desktop,
-    super.key,
-  });
+  /// The phone's screen, which draws Table as Button.
+  const HomeStyleThumbnail.phone({required this.style, super.key})
+    : _window = false;
+
+  const HomeStyleThumbnail.window({required this.style, super.key})
+    : _window = true;
 
   final HomeStyle style;
-
-  /// Whether the desktop's window is drawn rather than the phone's screen.
-  final bool desktop;
+  final bool _window;
 
   static const _phoneSize = Size(44, 88);
   static const _windowSize = Size(80, 56);
@@ -33,12 +31,9 @@ class HomeStyleThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final radius = BorderRadius.circular(
-      desktop ? tokens.metrics.roundXs : tokens.metrics.roundControl,
-    );
     final art = _HomeArt(colors: tokens.colors, scale: scale);
     final shapes =
-        desktop
+        _window
             ? switch (style) {
               HomeStyle.button => art.desktopButton(),
               HomeStyle.list => art.desktopList(),
@@ -49,25 +44,12 @@ class HomeStyleThumbnail extends StatelessWidget {
               HomeStyle.list => art.phoneList(),
             };
 
-    return ExcludeSemantics(
-      child: SizedBox.fromSize(
-        size: (desktop ? _windowSize : _phoneSize) * scale,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: tokens.colors.bg,
-            borderRadius: radius,
-          ),
-          position: DecorationPosition.background,
-          child: DecoratedBox(
-            decoration: surfaceRing(tokens.colors.border, radius, scale),
-            position: DecorationPosition.foreground,
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Stack(children: shapes),
-            ),
-          ),
-        ),
+    return ThumbnailPlate(
+      size: (_window ? _windowSize : _phoneSize) * scale,
+      radius: BorderRadius.circular(
+        _window ? tokens.metrics.roundXs : tokens.metrics.roundControl,
       ),
+      child: Stack(children: shapes),
     );
   }
 }
@@ -127,6 +109,8 @@ class _HomeArt {
     ),
   );
 
+  static const _rowGap = 3.0;
+
   List<Widget> _rows(
     double left,
     double top,
@@ -134,10 +118,9 @@ class _HomeArt {
     int count, {
     double height = 4,
   }) {
-    const gap = 3.0;
     return [
       for (var i = 0; i < count; i++)
-        _block(left, top + i * (height + gap), width, height),
+        _block(left, top + i * (height + _rowGap), width, height),
     ];
   }
 

@@ -18,9 +18,15 @@ part 'home_style.g.dart';
 HomeStyle homeStyle(Ref ref) {
   final stored =
       ref.watch(preferencesProvider).value?.homeStyle ?? HomeStyle.button;
-  final onDesktop = switch (ref.watch(shellModeProvider)) {
-    ShellMode.desktopSimple || ShellMode.desktopAdvanced => true,
-    ShellMode.mobile || ShellMode.tablet || ShellMode.television => false,
-  };
-  return stored == HomeStyle.table && !onDesktop ? HomeStyle.button : stored;
+  return homeStyleOffered(stored, ref.watch(shellModeProvider))
+      ? stored
+      : HomeStyle.button;
 }
+
+/// Table is the desktop windows' alone; every other style is offered everywhere.
+bool homeStyleOffered(HomeStyle style, ShellMode mode) => switch (mode) {
+  ShellMode.desktopSimple || ShellMode.desktopAdvanced => true,
+  ShellMode.mobile ||
+  ShellMode.tablet ||
+  ShellMode.television => style != HomeStyle.table,
+};

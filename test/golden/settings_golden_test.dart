@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/app/update_route_reset_listener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -60,7 +61,8 @@ final _routing = RoutingState(
 /// The swatch the theme grid highlights follows the stored preference, so the
 /// rendered theme and the marked swatch agree in every golden.
 List<Override> _overrides(
-  ThemeVariant variant, {
+  ThemeVariant variant,
+  ShellMode shell, {
   bool advanced = false,
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   ServerSelection? updateServer,
@@ -68,7 +70,11 @@ List<Override> _overrides(
   bool? killSwitchOn = false,
   Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
   bool? reduceMotionChoice,
+  HomeStyle homeStyle = HomeStyle.button,
+  ConnectLookChoice? connectLook,
 }) => [
+  // The Home in force follows the shell the frame stands for.
+  shellModeProvider.overrideWithValue(shell),
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
   ),
@@ -87,6 +93,8 @@ List<Override> _overrides(
         updateProxy: 'socks5://me:pw@10.0.0.2:1080',
         updateServer: updateServer,
         reduceMotion: reduceMotionChoice,
+        homeStyle: homeStyle,
+        connectLook: connectLook,
       ),
     ),
   ),
@@ -138,6 +146,8 @@ void main() {
     bool? killSwitchOn = false,
     Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
     bool? reduceMotionChoice,
+    HomeStyle homeStyle = HomeStyle.button,
+    ConnectLookChoice? connectLook,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -155,6 +165,7 @@ void main() {
       variant: variant,
       overrides: _overrides(
         variant,
+        mode,
         advanced: advanced || mode == ShellMode.desktopAdvanced,
         updateRoute: updateRoute,
         updateServer: updateServer,
@@ -162,6 +173,8 @@ void main() {
         killSwitchOn: killSwitchOn,
         linkedEngines: linkedEngines,
         reduceMotionChoice: reduceMotionChoice,
+        homeStyle: homeStyle,
+        connectLook: connectLook,
       ),
       // The look follows the stored choice the overrides carry.
       reduceMotion: null,
@@ -183,12 +196,42 @@ void main() {
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
-      // Design golden: NM1 goldens/settings_mobile
+      // K43's layout with its defaults: NM52 and NS17; the advanced window's
+      // is NP37, Advanced settings on, Table chosen and Power Comet.
+      // Design golden: NM52 goldens/settings_mobile
+      // Design golden: NS17 goldens/settings_simple
+      // Design golden: NP37 goldens/settings_advanced
       testWidgets('settings ${shell.key} ${variant.key}', (tester) async {
-        await pumpSettings(tester, shell.value, variant.value);
+        final advanced = shell.value == ShellMode.desktopAdvanced;
+        await pumpSettings(
+          tester,
+          shell.value,
+          variant.value,
+          homeStyle: advanced ? HomeStyle.table : HomeStyle.button,
+          connectLook: advanced ? ConnectLookChoice.powerComet : null,
+        );
 
         await expectFrame(tester, 'settings_$suffix');
       });
+
+      // NM53 and NS18: List chosen, so Connect button's row is not shown. The
+      // advanced window draws Table's frame, NP37, instead.
+      // Design golden: NM53 goldens/settings_list_mobile
+      // Design golden: NS18 goldens/settings_list_simple
+      if (shell.value != ShellMode.desktopAdvanced) {
+        testWidgets('settings list ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            homeStyle: HomeStyle.list,
+          );
+
+          await expectFrame(tester, 'settings_list_$suffix');
+        });
+      }
 
       // NS16 and NM51: Settings › Interface with Reduce motion on, its toggler
       // lit. The desktop's frame is the simple shell's.
@@ -229,20 +272,43 @@ void main() {
         );
       });
 
-      // NM34, NS9 and NP24: the Mode choice in its container.
-      // Design golden: NS9 goldens/settings_mode_simple
-      // Design golden: NP24 goldens/settings_mode_advanced
-      // Design golden: NM34 goldens/settings_mode_mobile
-      testWidgets('settings mode ${shell.key} ${variant.key}', (tester) async {
-        await pumpSettings(tester, shell.value, variant.value);
+      // NM54 and NS19: the Home thumbnails in their container, the pointer on
+      // the desktop over Table; NM55 and NS20: the Connect looks, the pointer
+      // over Power Comet.
+      // Design golden: NM54 goldens/settings_home_style_mobile
+      // Design golden: NS19 goldens/settings_home_style_simple
+      // Design golden: NM55 goldens/settings_connect_button_mobile
+      // Design golden: NS20 goldens/settings_connect_button_simple
+      for (final (name, row, hovered) in [
+        (
+          'home_style',
+          _labels.settings.homeStyle.title,
+          _labels.settings.homeStyle.table,
+        ),
+        (
+          'connect_button',
+          _labels.settings.connectButton.title,
+          _labels.settings.connectButton.powerComet,
+        ),
+      ]) {
+        testWidgets('settings $name ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(tester, shell.value, variant.value);
 
-        await tap(tester, _labels.settings.mode.title);
+          await tap(tester, row);
+          // The tiles are the container's only text beside its title; the
+          // row's own label stands behind the scrim.
+          if (shell.value != ShellMode.mobile) {
+            await hoverOver(tester, find.text(hovered).last, settle: false);
+          }
 
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('goldens/settings_mode_$suffix.png'),
-        );
-      });
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+          );
+        });
+      }
 
       if (shell.value == ShellMode.mobile) {
         // NM33: Advanced adds its rows to CONNECTION; the frame is cut at its end.

@@ -26,7 +26,7 @@ void main() {
               label: style.name,
               selected: style == selected,
               onTap: () => onPick(style),
-              thumbnail: HomeStyleThumbnail(style: style, desktop: false),
+              thumbnail: HomeStyleThumbnail.phone(style: style),
             ),
         ],
       ),

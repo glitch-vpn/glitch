@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/play_home.dart';
+import '../../../app/home_style.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -22,7 +22,8 @@ import 'announcement_switches_section.dart';
 import 'balancer_strategy_panel.dart';
 import 'hotspot_switch_row.dart';
 import 'ping_address_panel.dart';
-import 'play_home_row.dart';
+import 'home_style_rows.dart';
+import 'settings_blocks.dart' show AdvancedSettingsRow;
 import 'reduce_motion_row.dart';
 import 'routing_settings_body.dart';
 import 'setting_toggle_row.dart';
@@ -173,18 +174,7 @@ class _GeneralTab extends ConsumerWidget {
       children: [
         GlitchSettingsGroup(
           children: [
-            GlitchSettingsRow(
-              icon: icons.mode,
-              label: labels.mode.title,
-              value: modeName(translations, preferences.desktopAdvanced),
-              trail: GlitchRowTrail.link,
-              onTap:
-                  () => showModePanel(
-                    context,
-                    ref,
-                    advanced: preferences.desktopAdvanced,
-                  ),
-            ),
+            AdvancedSettingsRow(advanced: preferences.desktopAdvanced),
             if (advanced) ...[
               GlitchSettingsRow(
                 icon: icons.engine,
@@ -209,6 +199,17 @@ class _GeneralTab extends ConsumerWidget {
                       ),
                 ),
             ],
+          ],
+        ),
+        GlitchSettingsGroup(
+          children: [
+            const HomeStyleRow(),
+            if (showsConnectButtonRow(ref.watch(homeStyleProvider)))
+              const ConnectButtonRow(),
+          ],
+        ),
+        GlitchSettingsGroup(
+          children: [
             GlitchSettingsRow(
               icon: icons.language,
               label: labels.language.title,
@@ -227,7 +228,6 @@ class _GeneralTab extends ConsumerWidget {
               child: ScaleSlider(scale: preferences.interfaceScale),
             ),
             const ReduceMotionRow(),
-            if (PlayHomeLayout.of(context) != null) const PlayHomeRow(),
           ],
         ),
         ...announcementSwitchesSection(context, ref),

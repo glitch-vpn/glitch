@@ -123,6 +123,7 @@ class TabletSettingsDetail extends ConsumerWidget {
                     spacing: metrics.spacingLg,
                     children: switch (shown) {
                       SettingsSection.interface => [
+                        GeneralBlock(advanced: preferences.desktopAdvanced),
                         InterfaceBlock(
                           preferences: preferences,
                           readLauncherIdentity: readLauncherIdentity,

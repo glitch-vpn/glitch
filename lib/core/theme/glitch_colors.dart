@@ -101,7 +101,8 @@ class GlitchColors {
 
   /// The dog in the Connect button's thumbnail (K43): a pixel-wide stripe of
   /// the dog vanishes at 40, so dark takes the grey `divider` and the light
-  /// themes `brandBlue`.
+  /// themes `brandBlue`. Dark repeats `divider`'s value, which a const theme
+  /// cannot name.
   final Color mascotThumbnailDog;
   final Color overlay;
   final Color overlayInverse;

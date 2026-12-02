@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/play_home.dart';
+import '../../../app/home_style.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -16,12 +16,43 @@ import '../../../i18n/translations.g.dart';
 import 'balancer_strategy_panel.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
-import 'play_home_row.dart';
+import 'home_style_rows.dart';
 import 'reduce_motion_row.dart';
 import 'setting_toggle_row.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
 import 'updates_panel.dart';
+
+/// K43's General block: the Advanced settings switch alone, ahead of Interface
+/// on the phone and the tablet.
+class GeneralBlock extends StatelessWidget {
+  const GeneralBlock({required this.advanced, super.key});
+
+  final bool advanced;
+
+  @override
+  Widget build(BuildContext context) =>
+      GlitchSettingsGroup(children: [AdvancedSettingsRow(advanced: advanced)]);
+}
+
+/// K43's Advanced settings: the usage mode as a switch.
+class AdvancedSettingsRow extends StatelessWidget {
+  const AdvancedSettingsRow({required this.advanced, super.key});
+
+  final bool advanced;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = context.t.settings.advancedSettings;
+    return SettingToggleRow(
+      icon: context.tokens.icons.mode,
+      label: labels.title,
+      description: labels.description,
+      value: advanced,
+      write: (repository) => repository.setDesktopAdvanced(!advanced),
+    );
+  }
+}
 
 /// K13's Interface block of F19 rows as the phone draws it, which the tablet
 /// draws in its detail column as it is.
@@ -48,18 +79,9 @@ class InterfaceBlock extends ConsumerWidget {
 
     return GlitchSettingsGroup(
       children: [
-        GlitchSettingsRow(
-          icon: icons.mode,
-          label: labels.mode.title,
-          value: modeName(translations, preferences.desktopAdvanced),
-          trail: GlitchRowTrail.link,
-          onTap:
-              () => showModePanel(
-                context,
-                ref,
-                advanced: preferences.desktopAdvanced,
-              ),
-        ),
+        const HomeStyleRow(),
+        if (showsConnectButtonRow(ref.watch(homeStyleProvider)))
+          const ConnectButtonRow(),
         GlitchSettingsRow(
           icon: icons.language,
           label: labels.language.title,
@@ -78,7 +100,6 @@ class InterfaceBlock extends ConsumerWidget {
           child: ScaleSlider(scale: preferences.interfaceScale),
         ),
         const ReduceMotionRow(),
-        if (PlayHomeLayout.of(context) != null) const PlayHomeRow(),
         if (readLauncherIdentity != null && selectLauncherIdentity != null)
           SettingsMimic(
             readIdentity: readLauncherIdentity!,

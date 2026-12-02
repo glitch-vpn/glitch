@@ -171,7 +171,11 @@ void main() {
         );
         await pumpFrames(tester);
         final labels = locale.buildSync().settings;
-        for (final title in [labels.language.title, labels.mode.title]) {
+        for (final title in [
+          labels.language.title,
+          labels.homeStyle.title,
+          labels.connectButton.title,
+        ]) {
           await tester.tap(find.text(title).first);
           await pumpFrames(tester, frames: 12);
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
