@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/time/clock.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
+import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -159,8 +160,13 @@ void reduceMotion(WidgetTester tester) {
 List<Override> inspectorOverrides(
   FakeVpnService vpn, {
   DateTime Function()? clock,
+  TableColumnWidths columnWidths = const TableColumnWidths(),
 }) => [
   vpnServiceProvider.overrideWithValue(vpn),
+  // A plain stream, so the table's store query does not outlive the tree.
+  tableColumnWidthsProvider(
+    StoredTable.inspector,
+  ).overrideWith((ref) => Stream.value(columnWidths)),
   if (clock != null) clockProvider.overrideWithValue(clock),
   configGroupsProvider.overrideWith((ref) => Stream.value(inspectorProviders)),
   inspectorRuleGroupsProvider.overrideWith(

@@ -14,7 +14,7 @@ import '../support/fake_vpn_service.dart';
 import '../support/inspector_host.dart';
 import '../support/pump_screen.dart';
 
-/// The Info destination as IP1–IP3 draw it on the advanced desktop (the strip
+/// The Info destination as IP1–IP3 draw it on the advanced desktop and IS1 and IS2 in the simple window (the strip
 /// and the tabs over the logs, a log open, the inspector with a connection
 /// open) and IM1 on the phone (the connection card and the two entries), and
 /// IM14, the entries while a recording runs. The recording's dot stands still,
@@ -24,6 +24,9 @@ void main() {
 
   // The advanced body under the window header, beside the rail.
   const advancedBody = Size(1124, 690);
+
+  // The simple body: 744 less the rail.
+  const simpleBody = Size(688, 690);
 
   final epoch = DateTime.utc(2026, 11, 26, 12);
   var now = epoch;
@@ -45,7 +48,11 @@ void main() {
         ),
       ),
       mode: mode,
-      size: mode == ShellMode.mobile ? null : advancedBody,
+      size: switch (mode) {
+        ShellMode.mobile => null,
+        ShellMode.desktopSimple => simpleBody,
+        _ => advancedBody,
+      },
       variant: variant,
       overrides: [
         ...inspectorOverrides(vpn, clock: () => now),
@@ -131,6 +138,49 @@ void main() {
         find.byKey(frameKey),
         matchesGoldenFile(
           'goldens/info_inspector_open_advanced_${variant.key}.png',
+        ),
+      );
+    });
+
+    Future<FakeVpnService> openSimpleInspector(WidgetTester tester) async {
+      final vpn = await pumpPage(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+      );
+      await tester.tap(find.text('Routing Inspector'));
+      await pumpFrames(tester);
+      await startInspectorRecording(tester);
+      for (final event in connectionSamples) {
+        vpn.emitConnection(event);
+      }
+      await pumpFrames(tester);
+      await precacheVisibleImages(tester, settle: false);
+      await pumpFrames(tester);
+      return vpn;
+    }
+
+    // Design golden: IS1 goldens/info_inspector_simple
+    testWidgets('info inspector simple ${variant.key}', (tester) async {
+      await openSimpleInspector(tester);
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile('goldens/info_inspector_simple_${variant.key}.png'),
+      );
+    });
+
+    // Design golden: IS2 goldens/info_inspector_open_simple
+    testWidgets('info inspector open simple ${variant.key}', (tester) async {
+      await openSimpleInspector(tester);
+      await tester.tap(find.text('netflix.com:443'));
+      await pumpFrames(tester);
+      await precacheVisibleImages(tester, settle: false);
+      await pumpFrames(tester);
+      await expectLater(
+        // The drawer is a route over the page, outside the frame.
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          'goldens/info_inspector_open_simple_${variant.key}.png',
         ),
       );
     });

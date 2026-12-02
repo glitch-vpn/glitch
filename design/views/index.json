@@ -1639,6 +1639,20 @@
         "light": "test/golden/goldens/inspector_recording_advanced_light.png"
       }
     },
+    "IS1": {
+      "status": "built test/golden/goldens/info_inspector_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/info_inspector_simple_dark.png",
+        "light": "test/golden/goldens/info_inspector_simple_light.png"
+      }
+    },
+    "IS2": {
+      "status": "built test/golden/goldens/info_inspector_open_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/info_inspector_open_simple_dark.png",
+        "light": "test/golden/goldens/info_inspector_open_simple_light.png"
+      }
+    },
     "LB1": {
       "status": "built test/golden/goldens/play_home_lb1_dark.png",
       "images": {

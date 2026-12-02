@@ -11,6 +11,8 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
+import '../../../core/ui/resizable_table.dart';
+import '../../../data/repositories/table_column_widths.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
 import '../application/inspector_recording.dart';
@@ -168,24 +170,24 @@ class InspectorNoRoutes extends StatelessWidget {
 
 /// K24's table under a toolbar: the head on the columns [state] calls for, then
 /// the routes lazily, oldest first, or the line a list with nothing to show
-/// says. Each shell draws its own row through [rowBuilder].
+/// says. The user's column widths are kept under `StoredTable.inspector`. Each
+/// shell draws its own row through [rowBuilder]; [compact] is the simple
+/// window's table, which leaves source and inbound to the details.
 class InspectorTable extends StatelessWidget {
   const InspectorTable({
     required this.state,
     required this.rowBuilder,
+    this.compact = false,
     this.bottomInset = 0,
     super.key,
   });
 
   final InspectorState state;
 
-  final Widget Function(
-    BuildContext context,
-    int index,
-    InspectorRecord record,
-    InspectorColumns columns,
-  )
+  final Widget Function(BuildContext context, int index, InspectorRecord record)
   rowBuilder;
+
+  final bool compact;
 
   /// Room under the last row, in pixels, so it can scroll clear of a fade.
   final double bottomInset;
@@ -194,38 +196,37 @@ class InspectorTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
     final records = state.visible;
+    final columns = InspectorColumns.of(
+      compact: compact,
+      hasRule: state.reportsRule,
+    );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = InspectorColumns.within(
-          (constraints.maxWidth - 2 * metrics.spacingMd) / metrics.scale,
-          hasRule: state.reportsRule,
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: metrics.spacingXs,
-          children: [
-            InspectorTableHead(columns: columns),
-            if (records.isEmpty)
-              InspectorNoRoutes(
-                height: InspectorRow.height,
-                inset: metrics.spacingMd,
-                bufferIsEmpty: state.count == 0,
-              )
-            else
-              Expanded(
-                child: FollowingList<InspectorRecord>(
-                  items: records,
-                  rowHeight: InspectorRow.height,
-                  bottomInset: bottomInset,
-                  rowBuilder:
-                      (context, index, record) =>
-                          rowBuilder(context, index, record, columns),
-                ),
+    return ResizableTable(
+      table: StoredTable.inspector,
+      columns: columns,
+      reservedWidth: InspectorColumns.reservedWidth(metrics, columns.length),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: metrics.spacingXs,
+        children: [
+          const InspectorTableHead(),
+          if (records.isEmpty)
+            InspectorNoRoutes(
+              height: InspectorRow.height,
+              inset: metrics.spacingMd,
+              bufferIsEmpty: state.count == 0,
+            )
+          else
+            Expanded(
+              child: FollowingList<InspectorRecord>(
+                items: records,
+                rowHeight: InspectorRow.height,
+                bottomInset: bottomInset,
+                rowBuilder: rowBuilder,
               ),
-          ],
-        );
-      },
+            ),
+        ],
+      ),
     );
   }
 }
@@ -235,7 +236,15 @@ class InspectorTable extends StatelessWidget {
 /// [onSelect] hears a tap on a row; [selected] is the one the details column
 /// shows.
 class InspectorView extends ConsumerWidget {
-  const InspectorView({required this.onSelect, this.selected, super.key});
+  const InspectorView({
+    required this.onSelect,
+    this.selected,
+    this.compact = false,
+    super.key,
+  });
+
+  /// The simple window's table: see [InspectorTable.compact].
+  final bool compact;
 
   final ValueChanged<VpnConnEvent> onSelect;
   final VpnConnEvent? selected;
@@ -256,10 +265,10 @@ class InspectorView extends ConsumerWidget {
         ),
         child: InspectorTable(
           state: state,
+          compact: compact,
           rowBuilder:
-              (context, _, record, columns) => InspectorRow(
+              (context, _, record) => InspectorRow(
                 record: record,
-                columns: columns,
                 selected: identical(record.event, selected),
                 onTap: () => onSelect(record.event),
               ),

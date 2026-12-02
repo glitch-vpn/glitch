@@ -72,6 +72,9 @@ List<Override> homeOverrides({
   tableColumnWidthsProvider(
     StoredTable.servers,
   ).overrideWith((ref) => Stream.value(columnWidths)),
+  tableColumnWidthsProvider(
+    StoredTable.inspector,
+  ).overrideWith((ref) => Stream.value(const TableColumnWidths())),
 ];
 
 /// The whole shell by default, or the [root] a test names, with live tickers

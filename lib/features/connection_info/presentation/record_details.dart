@@ -353,6 +353,21 @@ Future<void> showConnectionDetails(
       ),
 );
 
+/// K25 in the simple desktop window (IS2): the F12 drawer of [event]; resolves
+/// when it closes.
+Future<void> showConnectionDrawer(
+  BuildContext context,
+  WidgetRef ref,
+  VpnConnEvent event,
+) => showGlitchDrawer<void>(
+  context,
+  builder:
+      (drawerContext) => _sheetContent(
+        _connectionRecord(drawerContext, ref, event),
+        drawerContext,
+      ),
+);
+
 /// A record's details in the F6 sheet or the tablet's drawer, with the record
 /// drawn as selected while the container is open and cleared when it closes.
 mixin RecordDetailsOpener<T extends ConsumerStatefulWidget>

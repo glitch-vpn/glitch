@@ -47,7 +47,11 @@ components and the containers, and this file does not repeat them.
   `GlitchTableHead` (captions by column id, K5's `ColumnHandle` on the edge of each resizable column, centred on its
   gap with a 24 hit zone), and a line puts each cell through `layout.cell(id, child)`. An edge belongs to the
   resizable column lying away from the rest column, so dragging it narrows the rest column. A feature added to the
-  table (hiding a column) goes into these three files, not into a table.
+  table (hiding a column) goes into these three files, not into a table. The Routing Inspector is the second
+  table (`InspectorTable`, `InspectorColumns.of`, ids `host`, `source`, `inbound`, `outbound`, `rule`, one stored
+  set for both windows): in the simple window it is `compact` (no Source or Inbound, Host 168 by default) and a
+  connection's details open in the F12 drawer (`showConnectionDrawer`), not a column beside it; the strip is two
+  lines under `ConnectionStrip.oneLineWidth`.
 - Providers are generated — `@riverpod`, never written by hand. Dependencies arrive through
   `ref.watch`: no global singletons, no `get_it`.
 - One immutable state class per notifier, with a named case for everything the screen draws. "Not

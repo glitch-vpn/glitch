@@ -44,18 +44,20 @@ class ConnectionInfoPage extends StatelessWidget {
           : _PhoneInfo(selection: selection);
 }
 
-/// IP1–IP3. Each tab's view is in the tree only while its tab is open, so the
-/// core's inspector runs only then; changing the tab drops the open record.
-class _AdvancedInfo extends StatefulWidget {
+/// IP1–IP3, and IS1 and IS2 in the simple window, where a connection's details
+/// open in the F12 drawer over the page instead of a column beside the table.
+/// Each tab's view is in the tree only while its tab is open, so the core's
+/// inspector runs only then; changing the tab drops the open record.
+class _AdvancedInfo extends ConsumerStatefulWidget {
   const _AdvancedInfo({required this.selection});
 
   final ConnectionSelection selection;
 
   @override
-  State<_AdvancedInfo> createState() => _AdvancedInfoState();
+  ConsumerState<_AdvancedInfo> createState() => _AdvancedInfoState();
 }
 
-class _AdvancedInfoState extends State<_AdvancedInfo> {
+class _AdvancedInfoState extends ConsumerState<_AdvancedInfo> {
   InfoTab _tab = InfoTab.logs;
   VpnLog? _log;
   VpnConnEvent? _connection;
@@ -66,8 +68,18 @@ class _AdvancedInfoState extends State<_AdvancedInfo> {
     _connection = null;
   });
 
+  Future<void> _selectConnection(VpnConnEvent event) async {
+    setState(() => _connection = event);
+    if (context.shellMode != ShellMode.desktopSimple) return;
+    await showConnectionDrawer(context, ref, event);
+    if (mounted && identical(_connection, event)) {
+      setState(() => _connection = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final simple = context.shellMode == ShellMode.desktopSimple;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -96,15 +108,16 @@ class _AdvancedInfoState extends State<_AdvancedInfo> {
             InfoTab.inspector => InfoTabBody(
               toolbar: const InspectorToolbar(),
               table: InspectorView(
+                compact: simple,
                 selected: _connection,
-                onSelect: (event) => setState(() => _connection = event),
+                onSelect: _selectConnection,
               ),
               details: switch (_connection) {
-                final event? => ConnectionDetailsColumn(
+                final event? when !simple => ConnectionDetailsColumn(
                   event: event,
                   onClose: () => setState(() => _connection = null),
                 ),
-                null => null,
+                _ => null,
               },
             ),
           },

@@ -2,16 +2,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_table_head.dart';
 import '../../../core/ui/route_target_line.dart';
+import '../../../core/ui/table_column_layout.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/vpn/session_records.dart';
@@ -19,86 +20,69 @@ import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
 import '../application/inspector_recording.dart';
 
-/// K24's column widths for one table width. The time, network, inbound and
-/// outbound columns are fixed; host and source take what is left down to 120
-/// each; the rule, only while the engine reports one, keeps at least 120 and
-/// takes the rest. Without a rule host and source share its width, 3 : 2.
+/// K24's columns, by the id their widths are stored under. Time and network
+/// hold their content's width. Host, source, inbound and outbound are the
+/// user's to resize; the rule takes the rest while the engine reports one, and
+/// without it the host does. The [compact] table of the simple window leaves
+/// source and inbound to the record's details.
 class InspectorColumns {
-  const InspectorColumns._({
-    required this.host,
-    required this.source,
-    required this.hasRule,
-  });
+  const InspectorColumns._();
 
-  static const time = 88.0;
-  static const network = 32.0;
-  static const inbound = 64.0;
-  static const outbound = 128.0;
+  static const time = 'time';
+  static const network = 'network';
+  static const host = 'host';
+  static const source = 'source';
+  static const inbound = 'inbound';
+  static const outbound = 'outbound';
+  static const rule = 'rule';
 
-  static const _hostMaximum = 152.0;
-  static const _sourceMaximum = 136.0;
+  static const _timeWidth = 88.0;
+  static const _networkWidth = 32.0;
+  static const _hostWidth = 152.0;
+  static const _compactHostWidth = 168.0;
+  static const _sourceWidth = 136.0;
+  static const _inboundWidth = 64.0;
+  static const _outboundWidth = 160.0;
   static const _flexibleMinimum = 120.0;
+  static const _outboundMinimum = 80.0;
 
-  final double host;
-  final double source;
-  final bool hasRule;
-
-  /// [available] is the width inside a row's padding, in design pixels.
-  factory InspectorColumns.within(double available, {required bool hasRule}) {
-    final columns = hasRule ? 7 : 6;
-    final fixed = time + network + inbound + outbound + (columns - 1) * _gap;
-    final rest = math.max(0.0, available - fixed);
-    if (!hasRule) {
-      return InspectorColumns._(
-        host: rest * 3 / 5,
-        source: rest * 2 / 5,
-        hasRule: false,
-      );
-    }
-    final wanted = _hostMaximum + _sourceMaximum;
-    final forHostAndSource = math.max(
-      2 * _flexibleMinimum,
-      math.min(wanted, rest - _flexibleMinimum),
-    );
-    final share = forHostAndSource / wanted;
-    return InspectorColumns._(
-      host: math.max(_flexibleMinimum, _hostMaximum * share),
-      source: math.max(_flexibleMinimum, _sourceMaximum * share),
-      hasRule: true,
-    );
-  }
-
-  static const _gap = 8.0;
-
-  /// The cells of a line, in order, 8 apart: [cells] has one entry per column.
-  Widget line(
-    BuildContext context, {
-    required Widget time,
-    required Widget network,
-    required Widget host,
-    required Widget source,
-    required Widget inbound,
-    required Widget outbound,
-    Widget? rule,
-  }) {
-    final metrics = context.tokens.metrics;
-    final scale = metrics.scale;
-    Widget fixed(double width, Widget child) =>
-        SizedBox(width: width * scale, child: child);
-
-    return Row(
-      spacing: metrics.spacingXs,
-      children: [
-        fixed(InspectorColumns.time, time),
-        fixed(InspectorColumns.network, network),
-        fixed(this.host, host),
-        fixed(this.source, source),
-        fixed(InspectorColumns.inbound, inbound),
-        fixed(InspectorColumns.outbound, outbound),
-        if (hasRule) Expanded(child: rule ?? const SizedBox.shrink()),
+  static List<TableColumn> of({required bool compact, required bool hasRule}) {
+    return [
+      const TableColumn.fixed(id: time, width: _timeWidth),
+      const TableColumn.fixed(id: network, width: _networkWidth),
+      if (hasRule)
+        TableColumn(
+          id: host,
+          defaultWidth: compact ? _compactHostWidth : _hostWidth,
+          minimumWidth: _flexibleMinimum,
+        )
+      else
+        const TableColumn.rest(id: host, minimumWidth: _flexibleMinimum),
+      if (!compact) ...const [
+        TableColumn(
+          id: source,
+          defaultWidth: _sourceWidth,
+          minimumWidth: _flexibleMinimum,
+        ),
+        TableColumn(
+          id: inbound,
+          defaultWidth: _inboundWidth,
+          minimumWidth: _inboundWidth,
+        ),
       ],
-    );
+      const TableColumn(
+        id: outbound,
+        defaultWidth: _outboundWidth,
+        minimumWidth: _outboundMinimum,
+      ),
+      if (hasRule)
+        const TableColumn.rest(id: rule, minimumWidth: _flexibleMinimum),
+    ];
   }
+
+  /// What a row's width holds besides the columns: its padding and the gaps.
+  static double reservedWidth(GlitchMetrics metrics, int columnCount) =>
+      2 * metrics.spacingMd + (columnCount - 1) * metrics.spacingXs;
 }
 
 /// A connection's address as the core writes it: an IPv6 host in brackets.
@@ -164,47 +148,29 @@ class InspectorOutbound extends ConsumerWidget {
   }
 }
 
-/// K24's table head: 24, the rows' own padding, `overline` captions in
-/// `muted-fg` over a `border` line.
+/// K24's table head: the columns' captions in `overline` over a `border` line,
+/// with K5's handle on the edge of each column the user can resize.
 class InspectorTableHead extends StatelessWidget {
-  const InspectorTableHead({required this.columns, super.key});
-
-  static const height = 24.0;
-
-  final InspectorColumns columns;
+  const InspectorTableHead({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
+    final metrics = context.tokens.metrics;
     final translations = context.t;
     Widget caption(String text) => GlitchTableHeadLabel(text);
 
-    return SizedBox(
-      height: height * metrics.scale,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: tokens.colors.border,
-              width: metrics.scale,
-            ),
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-          child: columns.line(
-            context,
-            time: caption(translations.record.time),
-            network: caption(translations.inspector.networkHead),
-            host: caption(translations.inspector.hostHead),
-            source: caption(translations.record.source),
-            inbound: caption(translations.record.inbound),
-            outbound: caption(translations.record.outbound),
-            rule: caption(translations.record.rule),
-          ),
-        ),
-      ),
+    return GlitchTableHead(
+      gap: metrics.spacingXs,
+      padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+      captions: {
+        InspectorColumns.time: caption(translations.record.time),
+        InspectorColumns.network: caption(translations.inspector.networkHead),
+        InspectorColumns.host: caption(translations.inspector.hostHead),
+        InspectorColumns.source: caption(translations.record.source),
+        InspectorColumns.inbound: caption(translations.record.inbound),
+        InspectorColumns.outbound: caption(translations.record.outbound),
+        InspectorColumns.rule: caption(translations.record.rule),
+      },
     );
   }
 }
@@ -215,7 +181,6 @@ class InspectorTableHead extends StatelessWidget {
 class InspectorRow extends StatelessWidget {
   const InspectorRow({
     required this.record,
-    required this.columns,
     required this.selected,
     this.onTap,
     this.lifted = false,
@@ -225,7 +190,6 @@ class InspectorRow extends StatelessWidget {
   static const height = 32.0;
 
   final InspectorRecord record;
-  final InspectorColumns columns;
   final bool selected;
 
   /// Null on the television, whose rows open nothing.
@@ -239,6 +203,7 @@ class InspectorRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final event = record.event;
+    final layout = TableColumnLayoutScope.of(context);
 
     Widget cell(String text, Color color) => Text(
       text,
@@ -246,6 +211,20 @@ class InspectorRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.codeS.copyWith(color: color),
     );
+
+    Widget cellOf(String id) => switch (id) {
+      InspectorColumns.time => cell(
+        formatTimeWithMilliseconds(event.at.toLocal()),
+        colors.mutedFg,
+      ),
+      InspectorColumns.network => cell(event.network, colors.mutedFg),
+      InspectorColumns.host => cell(hostAndPort(event), colors.strongMuted),
+      InspectorColumns.source => cell(event.src, colors.fg),
+      InspectorColumns.inbound => cell(event.inbound, colors.fg),
+      InspectorColumns.outbound => InspectorOutbound(record: record),
+      InspectorColumns.rule => cell(event.rule, colors.fg),
+      _ => throw ArgumentError.value(id, 'id', 'not an Inspector column'),
+    };
 
     return GlitchSurface(
       calm: lifted ? colors.surface2 : colors.bg,
@@ -262,18 +241,12 @@ class InspectorRow extends StatelessWidget {
         height: height * metrics.scale,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-          child: columns.line(
-            context,
-            time: cell(
-              formatTimeWithMilliseconds(event.at.toLocal()),
-              colors.mutedFg,
-            ),
-            network: cell(event.network, colors.mutedFg),
-            host: cell(hostAndPort(event), colors.strongMuted),
-            source: cell(event.src, colors.fg),
-            inbound: cell(event.inbound, colors.fg),
-            outbound: InspectorOutbound(record: record),
-            rule: cell(event.rule, colors.fg),
+          child: Row(
+            spacing: metrics.spacingXs,
+            children: [
+              for (final column in layout.columns)
+                layout.cell(column.id, cellOf(column.id)),
+            ],
           ),
         ),
       ),

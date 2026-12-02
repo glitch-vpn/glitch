@@ -2,9 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/record_details.dart';
@@ -104,6 +106,47 @@ void main() {
     await tester.tap(find.text('Logs'));
     await pumpFrames(tester);
     expect(find.text('Copy JSON'), findsNothing);
+  });
+
+  testWidgets(
+    'the simple window leaves source and inbound to the drawer a record opens in',
+    (tester) async {
+      await pumpPage(tester, ShellMode.desktopSimple);
+      await pumpFrames(tester);
+      await tester.tap(find.text('Routing Inspector'));
+      await pumpFrames(tester);
+      await startInspectorRecording(tester);
+
+      vpn.emitConnection(connectionSamples[2]);
+      await pumpFrames(tester);
+      expect(find.text('SOURCE'), findsNothing);
+      expect(find.text('INBOUND'), findsNothing);
+
+      await tester.tap(find.text('netflix.com:443'));
+      await pumpFrames(tester);
+      expect(find.text('Copy JSON'), findsOneWidget);
+      expect(find.byType(GlitchDrawer), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      expect(find.text('Copy JSON'), findsNothing);
+    },
+  );
+
+  testWidgets('the advanced window keeps its details column', (tester) async {
+    await pumpPage(tester, ShellMode.desktopAdvanced);
+    await pumpFrames(tester);
+    await tester.tap(find.text('Routing Inspector'));
+    await pumpFrames(tester);
+    await startInspectorRecording(tester);
+
+    vpn.emitConnection(connectionSamples[2]);
+    await pumpFrames(tester);
+    expect(find.text('SOURCE'), findsOneWidget);
+    await tester.tap(find.text('netflix.com:443'));
+    await pumpFrames(tester);
+    expect(find.byType(GlitchDrawer), findsNothing);
   });
 
   testWidgets('Logs opens on the newest line and follows it at the end', (

@@ -246,7 +246,7 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
                       state: state,
                       bottomInset: fade,
                       rowBuilder:
-                          (context, index, record, columns) => TvLazyRow(
+                          (context, index, record) => TvLazyRow(
                             walk: _walk,
                             itemKey: keys[index],
                             radius: metrics.roundCard,
@@ -254,7 +254,6 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
                             builder:
                                 (context, focused) => InspectorRow(
                                   record: record,
-                                  columns: columns,
                                   selected: false,
                                   lifted: focused,
                                 ),
