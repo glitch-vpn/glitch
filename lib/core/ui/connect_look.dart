@@ -29,6 +29,7 @@ class ConnectLookState {
     this.focus = ConnectFocus.none,
     this.hasRemote = false,
     this.animate = true,
+    this.still = false,
     this.seed,
   });
 
@@ -45,6 +46,10 @@ class ConnectLookState {
 
   /// `ConnectButton.animate`.
   final bool animate;
+
+  /// `ConnectButton.still`: Reduce motion's variant, in which the look draws
+  /// every state standing still and holds no ticker at rest (K40).
+  final bool still;
 
   /// `ConnectButton.seed`.
   final int? seed;

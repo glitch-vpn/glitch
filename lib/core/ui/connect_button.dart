@@ -21,6 +21,7 @@ class ConnectButton extends StatefulWidget {
     this.onPressed,
     this.seed,
     this.animate = true,
+    this.still = false,
     this.dimmed = false,
     this.remoteFocus,
     super.key,
@@ -51,6 +52,9 @@ class ConnectButton extends StatefulWidget {
 
   /// False holds the look's motion still, for a picture of the state.
   final bool animate;
+
+  /// Reduce motion's variant: the look stands still in every state (K40).
+  final bool still;
   final bool dimmed;
 
   /// A remote's focus (K32): the node the D-pad holds, drawn as focused
@@ -90,6 +94,7 @@ class _ConnectButtonState extends State<ConnectButton> {
       focus: focus,
       hasRemote: remote != null,
       animate: widget.animate,
+      still: widget.still,
       seed: widget.seed,
     );
 

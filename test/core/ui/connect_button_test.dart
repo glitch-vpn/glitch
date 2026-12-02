@@ -30,6 +30,7 @@ void main() {
     VoidCallback? onPressed,
     FocusNode? remoteFocus,
     bool dimmed = false,
+    bool still = false,
   }) => pumpScreen(
     tester,
     Center(
@@ -39,6 +40,7 @@ void main() {
         slotWidth: 200,
         animate: false,
         seed: 3,
+        still: still,
         dimmed: dimmed,
         remoteFocus: remoteFocus,
         onPressed: onPressed,
@@ -58,6 +60,16 @@ void main() {
     expect(tester.getSize(box), const Size(200, 100));
     expect(look.last.animate, isFalse);
     expect(look.last.seed, 3);
+  });
+
+  testWidgets('the look is told whether Reduce motion stills it', (
+    tester,
+  ) async {
+    final look = RecordingConnectLook();
+    await pump(tester, look);
+    expect(look.last.still, isFalse);
+    await pump(tester, look, still: true);
+    expect(look.last.still, isTrue);
   });
 
   testWidgets('each phase is named for a screen reader', (tester) async {
