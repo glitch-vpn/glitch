@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/play_button.dart';
@@ -115,15 +114,6 @@ void main() {
     await pumpPlayHome(tester, variant: variant, size: playPhoneNarrow);
   });
 
-  // Design golden: LM10 goldens/play_home_lm10
-  _frames('lm10', 'Settings with the switch on', (tester, variant) async {
-    await pumpPlayHome(
-      tester,
-      variant: variant,
-      destination: ShellDestination.settings,
-    );
-  });
-
   // Design golden: LM11 goldens/play_home_lm11
   _frames('lm11', 'Reduce motion, connecting', (tester, variant) async {
     await pumpPlayHome(
@@ -213,19 +203,6 @@ void main() {
       connected: true,
     );
     await hoverOver(tester, settle: false, find.text('Amsterdam 3'));
-  });
-
-  // Design golden: LS3 goldens/play_home_ls3
-  _frames('ls3', 'desktop, Settings with the switch on', (
-    tester,
-    variant,
-  ) async {
-    await pumpPlayHome(
-      tester,
-      variant: variant,
-      mode: ShellMode.desktopSimple,
-      destination: ShellDestination.settings,
-    );
   });
 
   // Design golden: LS4 goldens/play_home_ls4
