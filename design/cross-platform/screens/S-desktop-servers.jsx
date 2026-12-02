@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SS19–SS26, SP1–SP21 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS16, SS19–SS30, SP1–SP25 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -128,6 +128,18 @@ Object.assign(XP.screens, {
   SP19: () => <ReduceMotionOn><AdvancedServerHome state="connecting" /></ReduceMotionOn>,
   SP20: () => <ReduceMotionOn><AdvancedServerHome connected inUse="StreamGuard VPN" /></ReduceMotionOn>,
   SP21: () => <ReduceMotionOn><AdvancedServerHome state="error" /></ReduceMotionOn>,
+  // The link lost under a running session while the core calls it down (K9 Reconnecting, B-0630): Connect takes
+  // connecting's look; in simple K9 names the server and the K4 bar's timer runs on in muted-fg, in advanced K5's details
+  // read Reconnecting with the session's values held in muted-fg. The running mascot, the still one, Power Comet, and
+  // Power Comet with Reduce motion.
+  SS27: () => <SimpleServerHome state="reconnecting" selection={SELECTION.connected} />,
+  SS28: () => <ReduceMotionOn><SimpleServerHome state="reconnecting" selection={SELECTION.connected} /></ReduceMotionOn>,
+  SS29: () => <ConnectLookOn><SimpleServerHome state="reconnecting" selection={SELECTION.connected} /></ConnectLookOn>,
+  SS30: () => cometStill(<SimpleServerHome state="reconnecting" selection={SELECTION.connected} />),
+  SP22: () => <AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" />,
+  SP23: () => <ReduceMotionOn><AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" /></ReduceMotionOn>,
+  SP24: () => <ConnectLookOn><AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" /></ConnectLookOn>,
+  SP25: () => cometStill(<AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" />),
 });
 
 Object.assign(window, {

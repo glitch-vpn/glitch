@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
@@ -179,3 +179,38 @@ XP.screens.TV118 = () => (
 );
 
 Object.assign(window, { TvHomeList });
+
+// The link lost under a running session while the core calls it down (K9 Reconnecting, B-0630), the D-pad on Connect:
+// it takes connecting's look, the lead names the server, the timer runs on in muted-fg and the traffic is gone; OK
+// disconnects. The running mascot (TV121), the still one (TV122), Power Comet (TV123) and with Reduce motion (TV124).
+XP.screens.TV121 = () => (
+  <TvHome state="reconnecting" focus="mascot">
+    <TvHomeList />
+  </TvHome>
+);
+
+XP.screens.TV122 = () => (
+  <ReduceMotionOn>
+    <TvHome state="reconnecting" focus="mascot">
+      <TvHomeList />
+    </TvHome>
+  </ReduceMotionOn>
+);
+
+XP.screens.TV123 = () => (
+  <ConnectLookOn>
+    <TvHome state="reconnecting" focus="mascot">
+      <TvHomeList />
+    </TvHome>
+  </ConnectLookOn>
+);
+
+XP.screens.TV124 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="reconnecting" focus="mascot">
+        <TvHomeList />
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);

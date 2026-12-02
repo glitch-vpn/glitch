@@ -1,4 +1,4 @@
-// Area: tablet | TB1–TB17, TB20–TB29 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB33 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Glitch VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
@@ -265,5 +265,40 @@ XP.screens.TB29 = () => (
     <TabletHome state="error">
       <TabletHomeList />
     </TabletHome>
+  </ReduceMotionOn>
+);
+
+// The link lost under a running session while the core calls it down (K9 Reconnecting, B-0630): Connect takes
+// connecting's look, the status under it names the server, the timer runs on in muted-fg and the traffic is gone; a tap
+// disconnects. The running mascot (TB30), the still one (TB31), Power Comet (TB32) and with Reduce motion (TB33).
+XP.screens.TB30 = () => (
+  <TabletHome state="reconnecting">
+    <TabletHomeList />
+  </TabletHome>
+);
+
+XP.screens.TB31 = () => (
+  <ReduceMotionOn>
+    <TabletHome state="reconnecting">
+      <TabletHomeList />
+    </TabletHome>
+  </ReduceMotionOn>
+);
+
+XP.screens.TB32 = () => (
+  <ConnectLookOn>
+    <TabletHome state="reconnecting">
+      <TabletHomeList />
+    </TabletHome>
+  </ConnectLookOn>
+);
+
+XP.screens.TB33 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TabletHome state="reconnecting">
+        <TabletHomeList />
+      </TabletHome>
+    </ConnectLookOn>
   </ReduceMotionOn>
 );

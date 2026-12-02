@@ -1,4 +1,4 @@
-// Area: servers | SM1–SM23, SM27–SM34 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// Area: servers | SM1–SM23, SM27–SM38 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
 // choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
 // Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
@@ -91,6 +91,13 @@ Object.assign(XP.screens, {
   SM32: () => <ReduceMotionOn><MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
   SM33: () => <ReduceMotionOn><MobileServerHome state="connected" choice={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
   SM34: () => <ReduceMotionOn><MobileServerHome state="error" choice={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
+  // The link lost under a running session while the core calls it down (K9 Reconnecting, B-0630): Connect takes
+  // connecting's look, K9 names the server, the timer runs on in muted-fg and the traffic line is empty. The running
+  // mascot (SM35) and the still one (SM36); Power Comet (SM37) and with Reduce motion (SM38).
+  SM35: () => <MobileServerHome state="reconnecting" choice={SELECTION.connected} />,
+  SM36: () => <ReduceMotionOn><MobileServerHome state="reconnecting" choice={SELECTION.connected} /></ReduceMotionOn>,
+  SM37: () => <ConnectLookOn><MobileServerHome state="reconnecting" choice={SELECTION.connected} /></ConnectLookOn>,
+  SM38: () => cometStill(<MobileServerHome state="reconnecting" choice={SELECTION.connected} />),
 });
 
 Object.assign(window, {

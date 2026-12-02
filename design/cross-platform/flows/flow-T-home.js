@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118 · Android TV, the shell and Home, and Home in Reduce motion: flow T's rows of frames and
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124 · Android TV, the shell and Home, and Home in Reduce motion: flow T's rows of frames and
 // their labels, drawn by screens/T-tv-home.jsx.
 // The strings are the page's documentation, in Russian.
 
@@ -20,6 +20,10 @@ const labels = {
   115: 'Меньше анимации, Home, подключение — маскот неподвижен, четыре полосы лоадера во весь рост; OK заблокирован, Back отменяет подключение',
   116: 'Меньше анимации, Home, подключено — пёс на одном кадре своего глитча; D-pad: маскот (OK — отключить); → полка; ↓ строка Auto в силе',
   117: 'Меньше анимации, Home, ошибка — маскот RETRY неподвижен (OK — повтор); → полка',
+  121: 'Переподключение, Home — маскот в виде подключения (жёлтый пёс, лоадер), под ним «Reconnecting», Amsterdam 1, таймер muted-fg, трафика нет; D-pad: фокус на маскоте, OK отключает и прекращает попытки',
+  122: 'Переподключение, Home, Меньше анимации — маскот неподвижен, четыре полосы лоадера во весь рост; «Reconnecting» под ним; OK отключает',
+  123: 'Переподключение, Home, Power Comet — закрытый жёлтый контур и знак, «Reconnecting» под ним; OK отключает',
+  124: 'Переподключение, Home, Power Comet и Меньше анимации — та же кнопка, логотип в lead неподвижен; OK отключает',
   118: 'Меньше анимации, Home, подключено, фокус в списке на Amsterdam 2 — полка свёрнута, маскот без кольца и неподвижен; ← из списка — на маскот',
 };
 
@@ -31,6 +35,7 @@ const status = {
   TV87: 'approved 2026-11-30 B-0579', TV88: 'approved 2026-11-30 B-0579', TV89: 'approved 2026-11-30 B-0579', TV90: 'approved 2026-11-30 B-0579',
   TV91: 'approved 2026-11-30 B-0579', TV92: 'approved 2026-11-30 B-0579',
   TV114: 'approved 2026-12-02 B-0618', TV115: 'approved 2026-12-02 B-0618', TV116: 'approved 2026-12-02 B-0618', TV117: 'approved 2026-12-02 B-0618', TV118: 'approved 2026-12-02 B-0618',
+  TV121: 'proposal B-0630', TV122: 'proposal B-0630', TV123: 'proposal B-0630', TV124: 'proposal B-0630',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
@@ -39,4 +44,5 @@ XP.flows.T.rows.push(
   { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 3, 4, 5, 6, 7].map(frame) },
   { name: 'Android TV · Home, Power Comet и Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и Power Comet (свой вид Connect; режим её больше не подменяет, B-0618), B-0579; одобрена 2026-11-30 (q32), кнопка перерисована плоской по заметке человека того же дня (B-0599).', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
   { name: 'Android TV · Home, Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и неподвижный маскот F4 still, B-0618; одобрено 2026-12-02 (q66).', w: '960px', h: '540px', r: '0px', frames: [114, 115, 116, 117, 118].map(frame) },
+  { name: 'Android TV · Home, связь потеряна', size: '960 × 540', note: 'K9 «Reconnecting», B-0630, предложение: маскот и Power Comet в виде подключения, в движении и неподвижные.', w: '960px', h: '540px', r: '0px', frames: [121, 122, 123, 124].map(frame) },
 );

@@ -9,6 +9,7 @@
     "flows/flow-S-steps-choice.js",
     "flows/flow-S-steps-favourites.js",
     "flows/flow-S-steps-reduce-motion.js",
+    "flows/flow-S-steps-reconnecting.js",
     "flows/flow-N.js",
     "flows/flow-N-steps-1-12.js",
     "flows/flow-N-steps-13-43.js",

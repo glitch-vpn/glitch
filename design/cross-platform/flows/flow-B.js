@@ -37,6 +37,10 @@ const tabletLabels = {
   27: 'Меньше анимации, Home, подключение — четыре полосы лоадера во весь рост, ничего не движется; тап заблокирован',
   28: 'Меньше анимации, Home, подключено — пёс на одном кадре своего глитча; тап отключает',
   29: 'Меньше анимации, Home, ошибка — маскот RETRY неподвижен; тап повторяет',
+  30: 'Переподключение, Home — маскот в виде подключения (жёлтый пёс, лоадер), под ним «Reconnecting», Amsterdam 1, таймер muted-fg, трафика нет; тап отключает и прекращает попытки',
+  31: 'Переподключение, Home, Меньше анимации — маскот неподвижен, четыре полосы лоадера во весь рост; тап отключает',
+  32: 'Переподключение, Home, Power Comet — закрытый жёлтый контур и знак; тап отключает',
+  33: 'Переподключение, Home, Power Comet и Меньше анимации — та же кнопка, логотип в полосе неподвижен; тап отключает',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -49,6 +53,7 @@ const status = {
   TB24: 'approved 2026-12-01 B-0477', TB25: 'approved 2026-12-01 B-0477',
   TB20: 'approved 2026-11-30 B-0579', TB21: 'approved 2026-11-30 B-0579', TB22: 'approved 2026-11-30 B-0579', TB23: 'approved 2026-11-30 B-0579',
   TB26: 'approved 2026-12-02 B-0618', TB27: 'approved 2026-12-02 B-0618', TB28: 'approved 2026-12-02 B-0618', TB29: 'approved 2026-12-02 B-0618',
+  TB30: 'proposal B-0630', TB31: 'proposal B-0630', TB32: 'proposal B-0630', TB33: 'proposal B-0630',
 };
 
 const tabletFrame = (n) => ({ id: 'TB' + n, label: tabletLabels[n], status: status['TB' + n] });
@@ -65,6 +70,7 @@ XP.flows.B = {
     { name: 'Планшет · Home, альбомный', size: '1280 × 800', note: 'K36; части Home — K33 с плотностью touch.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(1, 10).map(tabletFrame) },
     { name: 'Планшет · Home, Power Comet и Меньше анимации', size: '1280 × 800', note: 'K40: неподвижный логотип и Power Comet 160 (свой вид Connect; режим её больше не подменяет, B-0618), B-0579; одобрена 2026-11-30 (q32), кнопка перерисована плоской по заметке человека того же дня (B-0599).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
     { name: 'Планшет · Home, Меньше анимации', size: '1280 × 800', note: 'K40: неподвижный логотип и неподвижный маскот F4 still D 217, B-0618; одобрено 2026-12-02 (q66).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(26, 29).map(tabletFrame) },
+    { name: 'Планшет · Home, связь потеряна', size: '1280 × 800', note: 'K9 «Reconnecting», B-0630, предложение: маскот D 217 и Power Comet 160 в виде подключения, в движении и неподвижные.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(30, 33).map(tabletFrame) },
     { name: 'Планшет · Settings, Info и контейнеры', size: '1280 × 800', note: 'K36; блоки — телефона (K13–K21, K22, K23), drawer — F12 touch.', w: '1280px', h: '800px', r: '16px', frames: [...tabletRange(11, 15), 24].map(tabletFrame) },
     { name: 'Планшет · портрет', size: '800 × 1280', note: 'K36: оболочка телефона.', w: '800px', h: '1280px', r: '16px', frames: [tabletFrame(16)] },
     { name: 'Планшет · малый альбомный', size: '960 × 600', note: 'K36: lead 240, маскот D 168.', w: '960px', h: '600px', r: '16px', frames: [tabletFrame(17), tabletFrame(25)] },
