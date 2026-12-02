@@ -30,7 +30,7 @@ const status = {
   TV7: 'approved 2026-11-16 B-0469',
   TV87: 'approved 2026-11-30 B-0579', TV88: 'approved 2026-11-30 B-0579', TV89: 'approved 2026-11-30 B-0579', TV90: 'approved 2026-11-30 B-0579',
   TV91: 'approved 2026-11-30 B-0579', TV92: 'approved 2026-11-30 B-0579',
-  TV114: 'proposal B-0618', TV115: 'proposal B-0618', TV116: 'proposal B-0618', TV117: 'proposal B-0618', TV118: 'proposal B-0618',
+  TV114: 'approved 2026-12-02 B-0618', TV115: 'approved 2026-12-02 B-0618', TV116: 'approved 2026-12-02 B-0618', TV117: 'approved 2026-12-02 B-0618', TV118: 'approved 2026-12-02 B-0618',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
@@ -38,5 +38,5 @@ const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n]
 XP.flows.T.rows.push(
   { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 3, 4, 5, 6, 7].map(frame) },
   { name: 'Android TV · Home, Power Comet и Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и Power Comet (свой вид Connect; режим её больше не подменяет, B-0618), B-0579; одобрена 2026-11-30 (q32), кнопка перерисована плоской по заметке человека того же дня (B-0599).', w: '960px', h: '540px', r: '0px', frames: [87, 88, 89, 90, 91, 92].map(frame) },
-  { name: 'Android TV · Home, Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и неподвижный маскот F4 still, B-0618; предложение.', w: '960px', h: '540px', r: '0px', frames: [114, 115, 116, 117, 118].map(frame) },
+  { name: 'Android TV · Home, Меньше анимации', size: '960 × 540', note: 'K40: неподвижный логотип и неподвижный маскот F4 still, B-0618; одобрено 2026-12-02 (q66).', w: '960px', h: '540px', r: '0px', frames: [114, 115, 116, 117, 118].map(frame) },
 );

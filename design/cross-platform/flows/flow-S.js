@@ -9,7 +9,7 @@ const frames = (prefix, stepNumbers, names) => stepNumbers.map((n) => ({ id: pre
 // and the mascot standing still, which the mode draws now that it swaps nothing (B-0618).
 const REDUCE_MOTION_STATES = ['не подключено', 'подключение', 'подключено', 'ошибка'];
 const reduceMotionFrames = (prefix, first) => REDUCE_MOTION_STATES.map((state, i) => ({ id: prefix + (first + i), label: 'Power Comet и Меньше анимации, главная, ' + state, status: 'approved 2026-11-30 B-0579' }));
-const stillMascotFrames = (prefix, first) => REDUCE_MOTION_STATES.map((state, i) => ({ id: prefix + (first + i), label: 'Меньше анимации, главная, ' + state + ' — маскот неподвижен', status: 'proposal B-0618' }));
+const stillMascotFrames = (prefix, first) => REDUCE_MOTION_STATES.map((state, i) => ({ id: prefix + (first + i), label: 'Меньше анимации, главная, ' + state + ' — маскот неподвижен', status: 'approved 2026-12-02 B-0618' }));
 const serverSelection = {
   id: 'S',
   name: 'Выбор сервера',
