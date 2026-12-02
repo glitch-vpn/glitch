@@ -38,6 +38,11 @@ digest, rather than the pages.
 - **The coordinator sets `approved`**, when the person's answer is recorded on the id's card with the date, and in
   the same commit; a designer draws a new frame or card as `proposal` when a card asks for the person's review.
   Nothing is marked approved that a card does not record.
+- **A frame that only carries an approved decision to another surface is not a question for the person.** The same
+  look, the same word, nothing new decided — «Reconnecting» on every Home after Home with Play's — is marked
+  approved by the coordinator, citing the approved frame it follows on the card, and the person is told in the
+  report. The person is asked where something is decided: a new look, a new word, a trade between two ways (the
+  person, 2026-12-02, on being asked to approve the obvious).
 - The test that captures a frame records its golden. A linked golden marks the frame built in the view and index.
   See `design/cross-platform/README.md`, *Status* and *App goldens*.
 

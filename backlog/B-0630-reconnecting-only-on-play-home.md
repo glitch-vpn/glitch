@@ -25,6 +25,11 @@ K9 draws four states (idle, connecting, connected, error) and no «Reconnecting�
 the mascot and Power Comet read it — likely the connecting colour with K9's word, as Play's stop turns
 yellow. The signal itself is in place: `VpnStats.linkUp` through `linkLostProvider`.
 
+The person approved the design (q72, 2026-12-02): every Home takes the connecting look with K9's word
+«Reconnecting», the server's name and the timer held, a tap disconnecting; frames SM35–38, SS27–30,
+SP22–25, TV121–124, TB30–33. The person added that this needed no question, being Home with Play's
+decision carried over.
+
 ## Card
 Goal: The design says how every Home reads a lost link while the core calls it down: K9's status line,
 the mascot's and Power Comet's states, the TV's lead, the tablet.
