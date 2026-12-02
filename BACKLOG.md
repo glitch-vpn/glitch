@@ -13,6 +13,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
+- [B-0629](backlog/B-0629-areas-tool-finds-affected-tests.md) `repo` The areas tool names every test a change can move
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — beside the milestones (the person)
