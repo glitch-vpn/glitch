@@ -339,6 +339,8 @@ areas:
       - test/golden/goldens/settings_language_*
       - test/golden/goldens/settings_home_style_*
       - test/golden/goldens/settings_connect_button_*
+      - test/golden/goldens/settings_theme_*
+      - test/golden/goldens/settings_scale_*
       - test/golden/goldens/settings_list_*
       - test/golden/goldens/settings_routing_screen_*
       - test/golden/goldens/settings_kill_switch_*

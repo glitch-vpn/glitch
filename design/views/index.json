@@ -2037,6 +2037,34 @@
         "light": "test/golden/goldens/settings_connect_button_mobile_light.png"
       }
     },
+    "NM56": {
+      "status": "built test/golden/goldens/settings_theme_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_theme_mobile_dark.png",
+        "light": "test/golden/goldens/settings_theme_mobile_light.png"
+      }
+    },
+    "NM57": {
+      "status": "built test/golden/goldens/settings_scale_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_scale_mobile_dark.png",
+        "light": "test/golden/goldens/settings_scale_mobile_light.png"
+      }
+    },
+    "NM59": {
+      "status": "built test/golden/goldens/settings_mimic_sheet_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_mimic_sheet_mobile_dark.png",
+        "light": "test/golden/goldens/settings_mimic_sheet_mobile_light.png"
+      }
+    },
+    "NM60": {
+      "status": "built test/golden/goldens/settings_mimic_confirm_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_mimic_confirm_mobile_dark.png",
+        "light": "test/golden/goldens/settings_mimic_confirm_mobile_light.png"
+      }
+    },
     "NM8": {
       "status": "built test/golden/goldens/routing_advanced_selection_mobile_dark.png",
       "images": {
@@ -2289,18 +2317,11 @@
         "light": "test/golden/goldens/settings_list_simple_light.png"
       }
     },
-    "NS19": {
-      "status": "built test/golden/goldens/settings_home_style_simple_dark.png",
+    "NS21": {
+      "status": "built test/golden/goldens/settings_scale_select_simple_dark.png",
       "images": {
-        "dark": "test/golden/goldens/settings_home_style_simple_dark.png",
-        "light": "test/golden/goldens/settings_home_style_simple_light.png"
-      }
-    },
-    "NS20": {
-      "status": "built test/golden/goldens/settings_connect_button_simple_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/settings_connect_button_simple_dark.png",
-        "light": "test/golden/goldens/settings_connect_button_simple_light.png"
+        "dark": "test/golden/goldens/settings_scale_select_simple_dark.png",
+        "light": "test/golden/goldens/settings_scale_select_simple_light.png"
       }
     },
     "NS3": {
@@ -3010,11 +3031,25 @@
         "light": "test/golden/goldens/tv_home_tv118_neutral.png"
       }
     },
+    "TV119": {
+      "status": "built test/golden/goldens/tv_settings_tv119_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_settings_tv119_dark.png",
+        "light": "test/golden/goldens/tv_settings_tv119_neutral.png"
+      }
+    },
     "TV12": {
       "status": "built test/golden/goldens/tv_home_tv12_dark.png",
       "images": {
         "dark": "test/golden/goldens/tv_home_tv12_dark.png",
         "light": "test/golden/goldens/tv_home_tv12_neutral.png"
+      }
+    },
+    "TV120": {
+      "status": "built test/golden/goldens/tv_settings_tv120_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_settings_tv120_dark.png",
+        "light": "test/golden/goldens/tv_settings_tv120_neutral.png"
       }
     },
     "TV14": {

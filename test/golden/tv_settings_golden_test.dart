@@ -79,7 +79,23 @@ void main() {
   // Design golden: TV93 goldens/tv_settings_tv93
   _frames('tv93', 'Interface, Reduce motion', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant, reduceMotionChoice: true);
+    await pressKeys(tester, [_right, _down, _down, _down]);
+  });
+
+  // TV119: Interface with Connect button's row, Power Comet in force, the D-pad
+  // on it.
+  // Design golden: TV119 goldens/tv_settings_tv119
+  _frames('tv119', 'Interface, Connect button', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_right, _down, _down]);
+  });
+
+  // TV120: the Connect looks in place, Power Comet in force, the D-pad passed
+  // up to Glitch Dog.
+  // Design golden: TV120 goldens/tv_settings_tv120
+  _frames('tv120', 'the Connect button choice', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_right, _down, _down, _select, _up]);
   });
 
   // TV24: the language choice in place; the current language holds the D-pad.

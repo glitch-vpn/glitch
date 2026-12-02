@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/app/update_route_reset_listener.dart';
+import 'package:glitch_vpn/core/launcher_identity.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_select.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -132,6 +134,11 @@ List<Override> _overrides(
 
 final _labels = AppLocale.en.buildSync();
 
+Future<LauncherIdentity> _readIdentity() async => LauncherIdentity.glitch;
+
+Future<LauncherIdentity> _selectIdentity(LauncherIdentity identity) async =>
+    identity;
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -148,6 +155,7 @@ void main() {
     bool? reduceMotionChoice,
     HomeStyle homeStyle = HomeStyle.button,
     ConnectLookChoice? connectLook,
+    bool mimic = false,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -158,7 +166,10 @@ void main() {
       tester,
       framed(
         resets == null
-            ? const SettingsScreen()
+            ? SettingsScreen(
+              readLauncherIdentity: mimic ? _readIdentity : null,
+              selectLauncherIdentity: mimic ? _selectIdentity : null,
+            )
             : const UpdateRouteResetListener(child: SettingsScreen()),
       ),
       mode: mode,
@@ -209,6 +220,7 @@ void main() {
           variant.value,
           homeStyle: advanced ? HomeStyle.table : HomeStyle.button,
           connectLook: advanced ? ConnectLookChoice.powerComet : null,
+          mimic: shell.value == ShellMode.mobile,
         );
 
         await expectFrame(tester, 'settings_$suffix');
@@ -227,6 +239,7 @@ void main() {
             shell.value,
             variant.value,
             homeStyle: HomeStyle.list,
+            mimic: shell.value == ShellMode.mobile,
           );
 
           await expectFrame(tester, 'settings_list_$suffix');
@@ -272,40 +285,80 @@ void main() {
         );
       });
 
-      // NM54 and NS19: the Home thumbnails in their container, the pointer on
-      // the desktop over Table; NM55 and NS20: the Connect looks, the pointer
-      // over Power Comet.
+      // The phone opens these choices in a sheet; the desktop stands them
+      // inline, where NS17 and NP37 draw them. NM54 and NM55: Home style and
+      // Connect button in their sheets.
       // Design golden: NM54 goldens/settings_home_style_mobile
-      // Design golden: NS19 goldens/settings_home_style_simple
       // Design golden: NM55 goldens/settings_connect_button_mobile
-      // Design golden: NS20 goldens/settings_connect_button_simple
-      for (final (name, row, hovered) in [
-        (
-          'home_style',
-          _labels.settings.homeStyle.title,
-          _labels.settings.homeStyle.table,
-        ),
-        (
-          'connect_button',
-          _labels.settings.connectButton.title,
-          _labels.settings.connectButton.powerComet,
-        ),
-      ]) {
-        testWidgets('settings $name ${shell.key} ${variant.key}', (
+      if (shell.value == ShellMode.mobile) {
+        for (final (name, row) in [
+          ('home_style', _labels.settings.homeStyle.title),
+          ('connect_button', _labels.settings.connectButton.title),
+        ]) {
+          testWidgets('settings $name ${shell.key} ${variant.key}', (
+            tester,
+          ) async {
+            await pumpSettings(tester, shell.value, variant.value);
+
+            await tap(tester, row);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+            );
+          });
+        }
+
+        // NM56, NM57 and NM59: App theme's four choice rows, Interface
+        // scale's four with Aa at each size, and Mimic to app's line and
+        // tiles, each in its sheet over the Interface section; NM60: the
+        // dialog that asks before another app is chosen.
+        // Design golden: NM56 goldens/settings_theme_mobile
+        // Design golden: NM57 goldens/settings_scale_mobile
+        // Design golden: NM59 goldens/settings_mimic_sheet_mobile
+        // Design golden: NM60 goldens/settings_mimic_confirm_mobile
+        for (final (name, row, tile) in [
+          ('theme', _labels.settings.theme.title, null),
+          ('scale', _labels.settings.scale.title, null),
+          ('mimic_sheet', _labels.settings.mimic.title, null),
+          (
+            'mimic_confirm',
+            _labels.settings.mimic.title,
+            _labels.settings.mimic.weather,
+          ),
+        ]) {
+          testWidgets('settings $name ${shell.key} ${variant.key}', (
+            tester,
+          ) async {
+            await pumpSettings(tester, shell.value, variant.value, mimic: true);
+            await tester.ensureVisible(find.text(row));
+            await pumpFrames(tester);
+
+            await tap(tester, row);
+            if (tile != null) await tap(tester, tile);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+            );
+          });
+        }
+      }
+
+      // NS21: Interface scale's select open, the four scales and 1 checked.
+      // Design golden: NS21 goldens/settings_scale_select_simple
+      if (shell.value == ShellMode.desktopSimple) {
+        testWidgets('settings scale select ${shell.key} ${variant.key}', (
           tester,
         ) async {
           await pumpSettings(tester, shell.value, variant.value);
 
-          await tap(tester, row);
-          // The tiles are the container's only text beside its title; the
-          // row's own label stands behind the scrim.
-          if (shell.value != ShellMode.mobile) {
-            await hoverOver(tester, find.text(hovered).last, settle: false);
-          }
+          await tester.tap(find.byType(GlitchSelect<double>));
+          await pumpFrames(tester);
 
           await expectLater(
             find.byType(MaterialApp),
-            matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+            matchesGoldenFile('goldens/settings_scale_select_$suffix.png'),
           );
         });
       }
