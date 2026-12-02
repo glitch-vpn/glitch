@@ -276,17 +276,41 @@ void main() {
       expect(repository.head('oss'), before);
     });
 
-    test('sees a lock another session holds in the common directory', () async {
+    test('runs while another session holds the merge lock', () async {
       File(
         '${repository.repository}/$_lockPath',
       ).writeAsStringSync('another session');
 
       final result = await dryRunFrom(linked);
 
-      expect(result.code, 1);
-      expect(result.output, contains('another merge holds'));
+      expect(result.code, 0, reason: result.output);
     });
   });
+
+  test(
+    'a merge from a linked worktree sees the lock in the common directory',
+    () async {
+      final outside = Directory.systemTemp.createTempSync('merge_task_lock_');
+      addTearDown(() => outside.deleteSync(recursive: true));
+      final linked = '${outside.path}/linked';
+      repository.git(['worktree', 'add', '-q', '--detach', linked, 'oss']);
+      File(
+        '${repository.repository}/$_lockPath',
+      ).writeAsStringSync('another session');
+
+      final output = StringBuffer();
+      final code = await runMergeTask(
+        ['feature', '--worktrees', repository.worktrees],
+        root: linked,
+        output: output,
+        errorOutput: output,
+        run: repository.run,
+      );
+
+      expect(code, 1);
+      expect(output.toString(), contains('another merge holds'));
+    },
+  );
 
   test('a rebase conflict stops, names the files and merges nothing', () async {
     repository.write(repository.agentWorktree, 'a.txt', 'feature\n');

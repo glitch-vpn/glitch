@@ -217,8 +217,10 @@ class _Merge {
           '--path-format=absolute',
           '--git-common-dir',
         ])).trim();
-    final lock = File('$commonDirectory/$_lockName');
-    final held = _takeLock(lock);
+    // A dry run merges nothing, so builders may check their branches side by
+    // side while a merge holds the lock.
+    final lock = request.dryRun ? null : File('$commonDirectory/$_lockName');
+    final held = lock == null ? null : _takeLock(lock);
     if (held != null) return ['refused: $held', 'log: ${_log.path}'];
     try {
       await _guardMainCheckout();
@@ -251,7 +253,7 @@ class _Merge {
         ..add('nothing merged');
       if (_checkWorktreeExists) _steps.add('check worktree: $_checkPath');
     } finally {
-      if (lock.existsSync()) lock.deleteSync();
+      if (lock != null && lock.existsSync()) lock.deleteSync();
     }
     _steps.add('log: ${_log.path}');
     return _steps;
