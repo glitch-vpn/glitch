@@ -236,7 +236,17 @@ The core's liveness probe through the tunnel, a balancer's health check (xray's 
 `gstatic.com` default is never used; every `measurePings` caller passes it too, and the diagnostics run
 keeps measuring through its own list's first address. The core takes it in `internal/core/xray.go`,
 `engine_mihomo.go` (liveness and balancer) and `internal/pinger/pinger.go`; it ignores an address that is
-not http or https, and the app validates with `isValidCheckAddress` first. AmneziaWG has no probe.
+not http or https, and the app validates with `isValidCheckAddress` first.
+
+The liveness probe decides a lost link by the tunnel's own traffic first (core v0.2.37): bytes the main
+exit answers with prove the link alive and send no probe; a flow that sent and heard nothing back for the
+silence window is probed at once; an idle tunnel is probed on the idle interval; two failed probes call
+the link down, which `VpnStats.linkUp` reports and `linkLostProvider` reads. The probe's own bytes, and
+traffic routed direct, blocked or to another server, count for nothing. Every timing is an `EngineStart`
+option with the core's default, carried by the plugin's `connect()`: `livenessProbeTimeoutSec` 8,
+`livenessQuickIntervalSec` 2, `livenessIntervalSec` 30 (the idle interval), `livenessSilenceSec` 3,
+`livenessStallSec` 3. The app passes none of them, so the defaults stand. The core's CLAUDE.md, «Liveness»,
+holds the rates per state.
 
 ### IPv6 through an exit without it
 
