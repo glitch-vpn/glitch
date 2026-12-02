@@ -17,6 +17,7 @@ class GlitchTableHead extends StatelessWidget {
     required this.captions,
     required this.gap,
     this.padding = EdgeInsets.zero,
+    this.resizable = true,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class GlitchTableHead extends StatelessWidget {
   /// Where the head's captions begin and end, already scaled; a line's own
   /// padding, and the cell that ends it.
   final EdgeInsets padding;
+
+  /// Whether the head draws K5's edges. A television's D-pad cannot drag one.
+  final bool resizable;
 
   @override
   Widget build(BuildContext context) {
@@ -67,17 +71,21 @@ class GlitchTableHead extends StatelessWidget {
                       ],
                     ),
                   ),
-                  for (var i = 0; i < columns.length - 1; i++)
-                    if (layout.edgeOwnerAfter(i) case final owner?)
-                      Positioned(
-                        left:
-                            _gapCenter(layout, i, constraints.maxWidth, gap) -
-                            zone / 2,
-                        width: zone,
-                        top: 0,
-                        bottom: 0,
-                        child: ColumnHandle(layout: layout, columnId: owner.id),
-                      ),
+                  if (resizable)
+                    for (var i = 0; i < columns.length - 1; i++)
+                      if (layout.edgeOwnerAfter(i) case final owner?)
+                        Positioned(
+                          left:
+                              _gapCenter(layout, i, constraints.maxWidth, gap) -
+                              zone / 2,
+                          width: zone,
+                          top: 0,
+                          bottom: 0,
+                          child: ColumnHandle(
+                            layout: layout,
+                            columnId: owner.id,
+                          ),
+                        ),
                 ],
               );
             },

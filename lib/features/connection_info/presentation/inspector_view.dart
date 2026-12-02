@@ -178,6 +178,7 @@ class InspectorTable extends StatelessWidget {
     required this.state,
     required this.rowBuilder,
     this.compact = false,
+    this.resizable = true,
     this.bottomInset = 0,
     super.key,
   });
@@ -188,6 +189,9 @@ class InspectorTable extends StatelessWidget {
   rowBuilder;
 
   final bool compact;
+
+  /// Whether the head draws the columns' edges; the television's does not.
+  final bool resizable;
 
   /// Room under the last row, in pixels, so it can scroll clear of a fade.
   final double bottomInset;
@@ -209,7 +213,7 @@ class InspectorTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: metrics.spacingXs,
         children: [
-          const InspectorTableHead(),
+          InspectorTableHead(resizable: resizable),
           if (records.isEmpty)
             InspectorNoRoutes(
               height: InspectorRow.height,

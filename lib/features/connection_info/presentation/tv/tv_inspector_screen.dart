@@ -244,6 +244,7 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
                     walk: _walk,
                     child: InspectorTable(
                       state: state,
+                      resizable: false,
                       bottomInset: fade,
                       rowBuilder:
                           (context, index, record) => TvLazyRow(

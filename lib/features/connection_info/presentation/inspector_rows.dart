@@ -155,7 +155,9 @@ class InspectorOutbound extends ConsumerWidget {
 /// K24's table head: the columns' captions in `overline` over a `border` line,
 /// with K5's handle on the edge of each column the user can resize.
 class InspectorTableHead extends StatelessWidget {
-  const InspectorTableHead({super.key});
+  const InspectorTableHead({this.resizable = true, super.key});
+
+  final bool resizable;
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +168,7 @@ class InspectorTableHead extends StatelessWidget {
     return GlitchTableHead(
       gap: metrics.spacingXs,
       padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+      resizable: resizable,
       captions: {
         InspectorColumns.time: caption(translations.record.time),
         InspectorColumns.network: caption(translations.inspector.networkHead),
