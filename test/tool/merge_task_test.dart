@@ -230,6 +230,21 @@ void main() {
     expect(result.code, 0, reason: result.output);
   });
 
+  test(
+    'a line-ending warning git prints is not read as a changed file',
+    () async {
+      repository.git(['config', 'core.autocrlf', 'true']);
+      repository.answers['dart run slang'] = (directory) {
+        File('$directory/a.txt').writeAsStringSync('one\n');
+        return const CommandResult(0, '');
+      };
+
+      final result = await repository.merge([]);
+
+      expect(result.code, 0, reason: result.output);
+    },
+  );
+
   test('a rebase conflict stops, names the files and merges nothing', () async {
     repository.write(repository.agentWorktree, 'a.txt', 'feature\n');
     repository.commitAll(repository.agentWorktree, 'Change a on the branch');

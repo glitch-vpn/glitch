@@ -42,13 +42,19 @@ Future<void> main(List<String> arguments) async {
   );
 }
 
-/// What a command printed (standard output and error together) and how it
-/// ended.
+/// What a command printed and how it ended.
 class CommandResult {
-  const CommandResult(this.exitCode, this.output);
+  const CommandResult(this.exitCode, this.output, {String? standardOutput})
+    : standardOutput = standardOutput ?? output;
 
   final int exitCode;
+
+  /// Standard output and error together, for showing why a step failed.
   final String output;
+
+  /// Standard output alone, for reading an answer out of: git warns about
+  /// line endings on standard error, and such a line is no part of the answer.
+  final String standardOutput;
 }
 
 /// Every check, generator and git call of the merge goes through one of
@@ -68,7 +74,11 @@ Future<CommandResult> runProcess(String directory, List<String> command) async {
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
     );
-    return CommandResult(answer.exitCode, '${answer.stdout}${answer.stderr}');
+    return CommandResult(
+      answer.exitCode,
+      '${answer.stdout}${answer.stderr}',
+      standardOutput: '${answer.stdout}',
+    );
   } on ProcessException catch (error) {
     return CommandResult(
       127,
@@ -280,7 +290,7 @@ class _Merge {
         ..._tail(result.output),
       ]);
     }
-    return result.output;
+    return result.standardOutput;
   }
 
   List<String> _lines(String text) => [
