@@ -406,8 +406,8 @@ and run `apply.py`, never the card's file.
 - **IP11** `design/cross-platform/screens/I-desktop-inspector.jsx:25` — I Сведения о подключении · Desktop · advanced · Routing Inspector, вернулись во время записи; built test/golden/goldens/inspector_background_advanced_dark.png
 - **IP12** `design/cross-platform/screens/I-desktop-inspector.jsx:30` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись идёт; built test/golden/goldens/inspector_toolbar_running_details_ru_advanced_dark.png
 - **IP13** `design/cross-platform/screens/I-desktop-inspector.jsx:35` — I Сведения о подключении · Desktop · advanced · Routing Inspector по-русски, запись открыта, запись остановлена; built test/golden/goldens/inspector_toolbar_stopped_details_ru_advanced_dark.png
-- **IS1** `design/cross-platform/screens/I-desktop-info.jsx:72` — I Сведения о подключении · Desktop · simple · Routing Inspector; proposal B-0632
-- **IS2** `design/cross-platform/screens/I-desktop-info.jsx:77` — I Сведения о подключении · Desktop · simple · Routing Inspector, маршрут открыт; proposal B-0632
+- **IS1** `design/cross-platform/screens/I-desktop-info.jsx:72` — I Сведения о подключении · Desktop · simple · Routing Inspector; approved 2026-12-02 B-0632
+- **IS2** `design/cross-platform/screens/I-desktop-info.jsx:77` — I Сведения о подключении · Desktop · simple · Routing Inspector, маршрут открыт; approved 2026-12-02 B-0632
 - **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Сведения о подключении · Mobile · Сведения о подключении; built test/golden/goldens/info_mobile_dark.png
 - **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Сведения о подключении · Mobile · Режим прокси, адрес и учётные данные; unmarked
 - **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Сведения о подключении · Mobile · Логи; built test/golden/goldens/logs_info_mobile_dark.png

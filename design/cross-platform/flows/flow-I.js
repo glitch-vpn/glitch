@@ -24,7 +24,7 @@ const status = {
   IP8: 'approved 2026-11-25 B-0577', IP9: 'approved 2026-11-25 B-0577', IP10: 'approved 2026-11-25 B-0577',
   IP11: 'approved 2026-11-25 B-0577', IM10: 'approved 2026-11-25 B-0577', IM11: 'approved 2026-11-25 B-0577',
   IM12: 'approved 2026-11-25 B-0577', IM13: 'approved 2026-11-25 B-0577', IM14: 'approved 2026-11-25 B-0577',
-  IS1: 'proposal B-0632', IS2: 'proposal B-0632',
+  IS1: 'approved 2026-12-02 B-0632', IS2: 'approved 2026-12-02 B-0632',
 };
 
 const infoFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: infoLabels[step], status: status[prefix + frame] }));
