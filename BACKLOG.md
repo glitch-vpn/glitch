@@ -23,6 +23,7 @@ Streams:
 
 ## Next
 
+- [B-0637](backlog/B-0637-shared-temp-diagnostics-folder.md) `app-ui` `platform` On the desktop the app empties a `diagnostics` folder in the system's shared temp
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
