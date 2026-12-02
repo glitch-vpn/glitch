@@ -559,6 +559,7 @@ void main() {
       ],
       settle: false,
       tickersEnabled: true,
+      connectLook: ConnectLookChoice.glitchDog,
     );
     await pumpFrames(tester);
 
