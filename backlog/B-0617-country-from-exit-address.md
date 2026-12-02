@@ -27,6 +27,13 @@ Add an AmneziaWG config named without a flag to My servers, connect, and look at
 An online lookup service is refused by the no-phone-home rule. The exit's address is better than the
 server's own: a server behind a CDN resolves to the CDN's country, its exit does not.
 
+The person, 2026-12-02 (q63): an online echo that names the country is preferable, since the trouble
+with a bundled database is not its size but its freshness — a small provider's hoster buys a subnet, and
+the databases catch up with where the server really is only months later. The review found that a held
+geoip file carries only the codes some rule reads, so the local lookup finds almost nothing. Proposed:
+the core's echo asks Cloudflare's trace (`ip=` and `loc=`), with ipify only when it fails, and the
+country is refreshed on every answer rather than learned once.
+
 ## Card
 Goal: A server whose name carries no flag gets its country the first time it carries a session: the
 exit's IPv4 (or IPv6 when only that is known) from the core's echo is looked up in the geoip file held
