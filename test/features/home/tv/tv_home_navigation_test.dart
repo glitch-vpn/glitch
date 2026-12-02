@@ -66,6 +66,18 @@ void main() {
       expect(focusedSpot(), _at(TvZone.addTile));
     });
 
+    testWidgets('down from Add enters the list under the shelf', (
+      tester,
+    ) async {
+      await pumpHomeOver(tester);
+      await pressKeys(tester, [_right, _right, _right, _right]);
+      expect(focusedSpot(), _at(TvZone.addTile));
+
+      await pressKeys(tester, [_down]);
+
+      expect(focusedSpot(), _at(TvZone.auto));
+    });
+
     testWidgets('left from the first tile goes to the mascot', (tester) async {
       await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _left, _left]);

@@ -489,7 +489,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             TvZone.addTile,
           ),
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
-          TvDirection.down => from.zone == TvZone.addTile ? null : _listEntry(),
+          TvDirection.down => _listEntry(),
           _ => null,
         };
       case TvZone.update:
