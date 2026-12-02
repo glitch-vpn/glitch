@@ -43,3 +43,11 @@ Done when: no « · » joins product text in those two places; tests show both t
 per line; `flutter analyze` clean, areas `--check` and the area tests pass; any golden that moved is
 redrawn and looked at.
 Base: oss at 0082d7ae1
+
+## Done
+bd037bf8b — both toasts join their parts with a line break; every part reads as a line of its own in
+the six locales, so no string changed.
+
+## Cost
+- fullstack, Sonnet, the type's effort: 95k tokens, 30 tool calls, 11 min. The coordinator read the
+  diff whole (about 10 lines of code); no blocking findings. Whole suite at the merge: 7495 passed.
