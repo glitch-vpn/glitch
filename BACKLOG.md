@@ -19,7 +19,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — beside the milestones (the person)
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
 - [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — beside the milestones (the person)
-- [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic
 
 ## Next
 
@@ -157,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic — 3c5df038
 - [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing — cc7dd370, 599f6936
 - [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group — cc7dd370, 599f6936
 - [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot — bd037bf8
