@@ -1,21 +1,21 @@
 // Area: shell | K40 · Power Comet's comet in motion (B-0620, proposal): its timeline, the live specimens and the strips of
-// key moments K40 shows — a lap, each outcome with Импульс on Connected, and the idle variants of Connected at rest (q76).
+// key moments K40 shows — a lap, each outcome with Импульс on Connected, and Connected at rest, Орбита со сбоем (q77).
 // The button and the comet are drawn in K40-reduce-motion.jsx; the rules in K40-reduce-motion.rules.md.
 
 // ── The comet's motion (B-0620): moments, and a live specimen ──
 
 // The comet's moments as one timeline: `ms` from the start of connecting, the outcome arriving at `outcomeAt` ms. Before
-// it, a lap; on Connected the closing lap and Импульс (ARRIVAL), then `idle` (a CONNECTED_IDLES key) at rest, or nothing;
+// it, a lap; on Connected the closing lap and Импульс (ARRIVAL), then CONNECTED_IDLE at rest when `idle`, or nothing;
 // on an error or a disconnect the fade where the comet stands. Returns the state the screen shows and the pose PowerBtn
 // draws (none once the motion is over).
-function cometTimeline(ms, outcome, outcomeAt, idle = null) {
+function cometTimeline(ms, outcome, outcomeAt, idle = false) {
   if (ms < outcomeAt) return { state: 'connecting', pose: cometLap(ms) };
   const from = cometLap(outcomeAt);
   const after = ms - outcomeAt;
   if (outcome === 'connected') {
     const arrival = ARRIVAL.total(from);
     if (after < arrival) return { state: outcome, pose: ARRIVAL.moment(from, after) };
-    return { state: outcome, pose: idle ? CONNECTED_IDLES[idle].pose(after - arrival) : null };
+    return { state: outcome, pose: idle ? CONNECTED_IDLE.pose(after - arrival) : null };
   }
   const fade = after / COMET.fadeMs;
   if (fade >= 1) return { state: outcome, pose: null };
@@ -163,21 +163,22 @@ function CometMotionSpecimens() {
   );
 }
 
-// ── Connected at rest: the idle variants side by side (q76) ──
+// ── Connected at rest: Орбита со сбоем (q77) ──
 
-// A variant live: idle, connecting, Connected with the head at 250° in the second lap and Импульс, then the variant at
-// rest for IDLE_HOLD ms, on a loop while the pause pill is live. Paused or shot, it holds at the variant's `show` moment;
-// «Replay» plays the cycle once from connecting.
+// The idle live: idle, connecting, Connected with the head at 250° in the second lap and Импульс, then Connected at rest
+// for IDLE_HOLD ms — long enough for two bursts — on a loop while the pause pill is live. Paused or shot, it holds in the
+// first burst; «Replay» plays the cycle once from connecting.
 const IDLE_AT = (250 / 360) * COMET.lapMs + COMET.lapMs;
 const IDLE_LEAD = 400;
-const IDLE_HOLD = 10000;
+const IDLE_HOLD = 15000;
 const IDLE_REST = IDLE_LEAD + IDLE_AT + ARRIVAL.total(cometLap(IDLE_AT));
-function IdleLive({ idle }) {
-  const [t, replay] = useSpecimenClock(IDLE_REST + IDLE_HOLD, IDLE_REST + CONNECTED_IDLES[idle].show);
-  const moment = t < IDLE_LEAD ? { state: 'disconnected', pose: null } : cometTimeline(t - IDLE_LEAD, 'connected', IDLE_AT, idle);
+const IDLE_BURST = CONNECTED_IDLE.gaps[0];
+function IdleLive({ size = 'large' }) {
+  const [t, replay] = useSpecimenClock(IDLE_REST + IDLE_HOLD, IDLE_REST + IDLE_BURST + 30);
+  const moment = t < IDLE_LEAD ? { state: 'disconnected', pose: null } : cometTimeline(t - IDLE_LEAD, 'connected', IDLE_AT, true);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-      {powerCell(withStatus(posedBtn(moment), <ConnectionStatus layout="mobile" state={moment.state} />), undefined, '16px 24px')}
+      {powerCell(withStatus(posedBtn(moment, size), <ConnectionStatus layout="mobile" state={moment.state} />), undefined, '16px 24px')}
       <span role="button" onClick={() => replay(IDLE_LEAD)} style={{ cursor: 'pointer' }}>
         <BtnSecondary label="Replay" />
       </span>
@@ -185,44 +186,37 @@ function IdleLive({ idle }) {
   );
 }
 
-// A variant's moments at rest, `ms` from the end of Импульс, each with its caption.
-const IDLE_MOMENTS = {
-  breath: [[0, 'покой: контур 4'], [1200, '1.2 s'], [2400, '2.4 s: контур 7, вдох'], [3600, '3.6 s'], [4800, '4.8 s: снова 4']],
-  orbit: [[0, 'покой: голова на 12'], [600, '0.6 s: комета проявляется'], [1200, '1.2 s: контур 40 %'], [4000, '4 s: 120°'], [9000, '9 s: 270°']],
-  glitch: [[6819, 'покой, до сбоя'], [6820, '+0: срезы 5 px, каналы 3 px'], [6880, '+60 ms: 3 px, 2 px'], [6940, '+120 ms: 1 px, 1 px'], [7000, '+180 ms: снова покой']],
-  echo: [[3799, 'покой, до эха'], [3800, '+0: кольцо у контура'], [4100, '+300 ms'], [4400, '+600 ms'], [5000, '+1.2 s: погасло']],
-};
-const idleMoments = (idle, rows = IDLE_MOMENTS[idle]) => rows.map(([ms, caption]) => [caption, { state: 'connected', pose: CONNECTED_IDLES[idle].pose(ms) }]);
+// The idle's moments at rest, `ms` from the end of Импульс: the comet coming in, a lap under way, a burst step by step.
+const IDLE_MOMENTS = [
+  [0, 'покой: голова на 12, контур 4 px'],
+  [600, '0.6 s: комета проявляется'],
+  [1200, '1.2 s: контур 2 px, по линии дорожки'],
+  [6000, '6 s: 180°'],
+  [IDLE_BURST, `${IDLE_BURST / 1000} s: сбой, срезы 5 px, каналы 3 px`],
+  [IDLE_BURST + 60, '+60 ms: 3 px, 2 px'],
+  [IDLE_BURST + 120, '+120 ms: 1 px, 1 px'],
+  [IDLE_BURST + 180, '+180 ms: покой, комета бежит дальше'],
+];
+const idleMoment = (ms) => ({ state: 'connected', pose: CONNECTED_IDLE.pose(ms) });
 
-const IDLE_NOTES = {
-  breath: 'контур дышит внутрь: 4 → 7 → 4 px (на 112: 3 → 5.25), синус, вдох-выдох за 4.8 s — частота спокойного дыхания; цвет и знак не меняются. Цена: одна обводка круга за тик, в своей RepaintBoundary; край идёт не быстрее 2 px/с — тик 20 Hz (каждый третий vsync) без видимых ступеней',
-  orbit: 'комета, что села на 12, бежит дальше зелёной: круг 12 s, хвост 180°, контур под ней стихает до 40 % за 1.2 s. Цена: комета растрирована один раз, тик — только поворот слоя (композитор, без растра); 30°/с, на 160 ≈ 41 px/с — нужен тик 30 Hz (каждый второй vsync), на 20 Hz шаг 2 px заметен',
-  glitch: 'раз в 6–9 s (здесь ровно 7) контур и знак дают сбой фирменного глитча — 3 кадра по 60 ms: срезы со сдвигом 5, 3, 1 px и каналы brand-pink и brand-blue на 3, 2, 1 px, как у логотипа и пса; между сбоями — простой зелёный контур. Цена: 3 кадра за 6–9 s (≈ 0.4 кадра/с), между ними ни одного тика — таймер, не тикер',
-  echo: 'кольцо Импульса повторяется тише: раз в 5 s одно кольцо 2 px уходит от контура на 12 px и гаснет с 40 % за 1.2 s ease-out — пульс связи. Цена: тики только 1.2 s из 5 (24 %), кольцо — готовый слой, тик — масштаб и прозрачность (композитор); 10 px/с — тик 30 Hz хватает; остальные 3.8 s — 0',
-};
-const IDLE_ORDER = ['echo', 'breath', 'glitch', 'orbit'];
-
-function ConnectedIdles() {
+function ConnectedIdle() {
+  const i = CONNECTED_IDLE;
   return (
     <>
-      <span style={SPEC_HEAD}>Connected в покое — варианты idle для q76 (B-0620, предложение): что кнопка делает, пока связь держится, вне «Меньше анимации»; каждый играет подключение, Импульс и 10 s покоя</span>
+      <span style={SPEC_HEAD}>Connected в покое — {i.name} (выбрана, q77; предложение B-0620): комета, что села на 12, бежит дальше зелёной, и раз в 6–9 s кнопка даёт фирменный сбой; с «Меньше анимации» ничего не движется</span>
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        {IDLE_ORDER.map((v) => (
-          <Specimen key={v} caption={CONNECTED_IDLES[v].name}>
-            <IdleLive idle={v} />
-          </Specimen>
-        ))}
+        <Specimen caption={`живой образец · подключение, Импульс, ${IDLE_HOLD / 1000} s покоя по кругу; на паузе — первый сбой`}>
+          <IdleLive />
+        </Specimen>
+        <Specimen caption="112 (desktop advanced, TV)">
+          <IdleLive size="medium" />
+        </Specimen>
         <Specimen caption="с «Меньше анимации»: простой зелёный контур, ничего не движется">
           <ReduceMotionOn>{powerCell(withStatus(<PowerBtn state="connected" />, <ConnectionStatus layout="mobile" state="connected" />), undefined, '16px 24px')}</ReduceMotionOn>
         </Specimen>
       </div>
-      {IDLE_ORDER.map((v) => (
-        <Specimen key={v} caption={`${CONNECTED_IDLES[v].name}: ${IDLE_NOTES[v]}`}>
-          <CometStrip moments={idleMoments(v)} />
-        </Specimen>
-      ))}
-      <Specimen caption="средняя кнопка (112: desktop advanced, TV) — каждый вариант в своём самом заметном моменте, в том же порядке">
-        <CometStrip size="medium" moments={IDLE_ORDER.map((v) => [CONNECTED_IDLES[v].name, { state: 'connected', pose: CONNECTED_IDLES[v].pose(CONNECTED_IDLES[v].show) }])} />
+      <Specimen caption={`орбита: круг ${i.lapMs / 1000} s по часовой, хвост ${i.length}° (спад t^1.5), голова и хвост в accent-green-fg; контур под ней за ${i.inMs / 1000} s ease сужается до линии дорожки (2 px посередине полосы) в полном accent-green-fg — контраст состояния на bg в каждой теме, а комета 4 px выделяется толщиной и круглой головой. Сбой: раз в 6–9 s (здесь ${i.gaps.map((g) => g / 1000).join(', ')} s по очереди) 3 шага по ${i.stepMs} ms — срезы 5, 3, 1 px и каналы brand-pink и brand-blue 3, 2, 1 px; комета режется и двоится вместе с контуром и знаком и не останавливается`}>
+        <CometStrip moments={IDLE_MOMENTS.map(([ms, caption]) => [caption, idleMoment(ms)])} />
       </Specimen>
     </>
   );
@@ -231,5 +225,5 @@ function ConnectedIdles() {
 Object.assign(window, {
   cometTimeline,
   CometMotionSpecimens,
-  ConnectedIdles,
+  ConnectedIdle,
 });

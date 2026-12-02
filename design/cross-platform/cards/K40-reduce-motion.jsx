@@ -144,62 +144,43 @@ const ARRIVAL = {
   },
 };
 
-// ── Connected at rest, outside Reduce motion: the idle variants (B-0620, the person, 2026-12-02, q76: «Но я еще просил
-// сделать интересный idle для connected стейта») ──
-// Each starts where Импульс ends, from the plain green contour, and runs while the state holds. `pose(ms)` is its pose
-// `ms` into the state at rest, with the contour in (mix 1); `show` the moment a still frame catches. Under Reduce motion
-// none runs: the plain green contour stands.
-// `swell` widens the contour inward by that part of its width; `contour` is the contour's opacity under a green comet;
-// `green` paints the comet in the state's contour colour.
+// ── Connected at rest, outside Reduce motion: Орбита со сбоем (B-0620, the person, 2026-12-02, q77: «Орбита», with
+// «Объединил бы орбиту и сбой») ──
+// The comet that landed at twelve runs on in the contour's green, a lap in `lapMs`, its tail `length` degrees, while the
+// contour under it narrows over `inMs` (ease) to the track's line — 2 px down the middle of the band, still in full
+// accent-green-fg, so it holds the state's own contrast on bg in every theme and the 4 px comet stands out of it by width
+// and its round head. Every 6–9 s the whole face — contour, sign and comet together — plays the brand's glitch for three steps of
+// `stepMs` (GLITCH_STEPS: slices and the brand-pink and brand-blue channels), and the comet keeps running through it.
+// The app draws each gap at random between 6 and 9 s; the card plays `gaps` in turn so a still frame is repeatable.
+// `pose(ms)` is the pose `ms` into the state at rest, from where Импульс ended; under Reduce motion it never runs: the
+// plain green contour stands. `narrow` (0–1) takes the contour from its width to the track's; `green` paints the comet in
+// the state's contour colour.
 const GLITCH_STEPS = [
   { split: 3, bands: [[0, 22, 0], [22, 38, -5], [38, 62, 0], [62, 76, 4], [76, 100, 0]] },
   { split: 2, bands: [[0, 46, 0], [46, 60, 3], [60, 100, 0]] },
   { split: 1, bands: [[0, 70, 0], [70, 80, -1], [80, 100, 0]] },
 ];
-const CONNECTED_IDLES = {
-  breath: {
-    name: 'Дыхание',
-    periodMs: 4800,
-    swell: 0.75,
-    show: 2400,
-    pose(ms) {
-      return { mix: 1, swell: (this.swell * (1 - Math.cos((2 * Math.PI * ms) / this.periodMs))) / 2 };
-    },
+const CONNECTED_IDLE = {
+  name: 'Орбита со сбоем',
+  lapMs: 12000,
+  length: 180,
+  inMs: 1200,
+  stepMs: 60,
+  gaps: [6500, 8000, 7000],
+  // The bursts' starts, ms from the start of rest, through `until`.
+  bursts(until) {
+    const starts = [];
+    for (let at = 0, i = 0; at <= until; i++) {
+      at += this.gaps[i % this.gaps.length];
+      starts.push(at);
+    }
+    return starts;
   },
-  orbit: {
-    name: 'Орбита',
-    lapMs: 12000,
-    length: 180,
-    contour: 0.4,
-    inMs: 1200,
-    show: 4000,
-    pose(ms) {
-      const k = cubicAt(EASE, clamp01(ms / this.inMs));
-      return { mix: 1, contour: 1 - (1 - this.contour) * k, head: (ms * 360) / this.lapMs, tail: this.length * k, comet: k, green: true };
-    },
-  },
-  glitch: {
-    name: 'Сбой',
-    everyMs: 7000,
-    stepMs: 60,
-    show: 7000 - 180,
-    pose(ms) {
-      const burst = (ms % this.everyMs) - (this.everyMs - this.stepMs * GLITCH_STEPS.length);
-      const step = Math.floor(burst / this.stepMs);
-      return step >= 0 && step < GLITCH_STEPS.length ? { mix: 1, glitch: GLITCH_STEPS[step] } : { mix: 1 };
-    },
-  },
-  echo: {
-    name: 'Эхо',
-    everyMs: 5000,
-    pulseMs: 1200,
-    grow: 12,
-    alpha: 0.4,
-    show: 5000 - 1200 + 360,
-    pose(ms) {
-      const p = ((ms % this.everyMs) - (this.everyMs - this.pulseMs)) / this.pulseMs;
-      return p >= 0 ? { mix: 1, pulse: { grow: this.grow * cubicAt(EASE_OUT, p), alpha: this.alpha * (1 - p) } } : { mix: 1 };
-    },
+  pose(ms) {
+    const k = cubicAt(EASE, clamp01(ms / this.inMs));
+    const orbit = { mix: 1, narrow: k, head: (ms * 360) / this.lapMs, tail: this.length * k, comet: k, green: true };
+    const burst = this.bursts(ms).find((at) => ms >= at && ms < at + this.stepMs * GLITCH_STEPS.length);
+    return burst == null ? orbit : { ...orbit, glitch: GLITCH_STEPS[Math.floor((ms - burst) / this.stepMs)] };
   },
 };
 
@@ -229,7 +210,7 @@ function RunningComet({ disc, ring }) {
 
 // One moment of the comet's motion, for a still frame: the comet at `head` and `tail` at `comet` alpha, and, once the
 // state has moved on from `from`, the new state's contour and sign `mix` of the way in; past Connected, Импульс's ring
-// (`pulse`) and a moment of an idle at rest (CONNECTED_IDLES: `swell`, `contour`, `green`, `pulse`, `glitch`).
+// (`pulse`) and a moment of the idle at rest (CONNECTED_IDLE: `narrow`, `green`, `glitch`).
 const CometPose = React.createContext(null);
 function CometPoseOn({ pose, children }) {
   return <CometPose.Provider value={pose}>{children}</CometPose.Provider>;
@@ -248,15 +229,16 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
   const pose = React.useContext(CometPose);
   const runs = moving && !!look.comet;
   const posed = moving && pose;
-  const ring = m.ring + (hover ? 2 : 0) + (posed && pose.swell ? pose.swell * m.ring : 0);
+  const ring = m.ring + (hover ? 2 : 0);
   const track = hover ? m.track + 1 : m.track;
   const breakFrom = ORBIT_BREAK.at - ORBIT_BREAK.width / 2;
   const mix = posed && !runs ? pose.mix || 0 : 1;
-  const contourAlpha = posed && pose.contour != null ? pose.contour : 1;
+  const contourWidth = posed && pose.narrow ? ring - (ring - m.track) * pose.narrow : ring;
   const from = posed ? POWER_LOOK[pose.from || 'connecting'] : look;
   const glyph = mix >= 1 ? look.glyph : `color-mix(in srgb, ${look.glyph} ${mix * 100}%, ${from.glyph})`;
   const cometColor = posed && pose.green ? look.contour : undefined;
-  // The state's contour and the sign; `tint` paints both one colour, for a glitch's channel copies.
+  // The state's contour, the sign and the comet of a pose; `tint` paints all three one colour, for a glitch's channel
+  // copies, so a glitch slices and splits the comet with the contour.
   const face = (tint) => {
     const contour = tint || look.contour;
     const background = look.ring === 'broken'
@@ -265,13 +247,14 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
     return (
       <>
         {!runs && mix > 0 && look.ring !== 'track' && (
-          <div style={{ position: 'absolute', inset: 0, opacity: mix * contourAlpha }}>
-            <OrbitRing width={ring} background={background} />
+          <div style={{ position: 'absolute', inset: 0, opacity: mix }}>
+            <OrbitRing inset={(ring - contourWidth) / 2} width={contourWidth} background={background} />
           </div>
         )}
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={POWER_GLYPH} size={m.glyph} color={tint || glyph} />
         </div>
+        {posed && pose.head != null && <CometArc disc={m.disc} ring={m.ring} head={pose.head} tail={pose.tail ?? COMET.length} alpha={pose.comet ?? 1} color={tint || cometColor} />}
       </>
     );
   };
@@ -291,7 +274,6 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
         ) : (
           face()
         )}
-        {posed && pose.head != null && <CometArc disc={m.disc} ring={m.ring} head={pose.head} tail={pose.tail ?? COMET.length} alpha={pose.comet ?? 1} color={cometColor} />}
         {runs && !posed && <RunningComet disc={m.disc} ring={m.ring} />}
       </div>
     </div>
@@ -406,7 +388,7 @@ XP.specs.K40 = () => (
     />
     </ReduceMotionOn>
     <CometMotionSpecimens />
-    <ConnectedIdles />
+    <ConnectedIdle />
     <SpecRules columns={3} rules={rulesFrom('cards/K40-reduce-motion.rules.md')} />
   </Spec>
 );
@@ -431,7 +413,7 @@ Object.assign(window, {
   EASE,
   closingMs,
   ARRIVAL,
-  CONNECTED_IDLES,
+  CONNECTED_IDLE,
   powerCell,
   withStatus,
 });
