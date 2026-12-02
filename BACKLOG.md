@@ -19,6 +19,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0625](backlog/B-0625-home-style-settings-rows.md) `app-ui` `copy` Settings chooses Home's style and the connect button's look in a sheet or a drawer
   - [B-0626](backlog/B-0626-home-style-picks-the-layout.md) `app-ui` Home's style, not the usage mode, picks Home's layout
   - [B-0627](backlog/B-0627-looks-chosen-and-still.md) `app-ui` `copy` The connect button's look is the user's choice, and Reduce motion stills it
+  - [B-0628](backlog/B-0628-phone-settings-choices-in-sheets.md) `design` `app-ui` On the phone, App theme, Interface scale and Mimic to app open in a sheet
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
 - [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — beside the milestones (the person)
 
