@@ -20,6 +20,7 @@ import 'package:glitch_vpn/features/home/presentation/tv/tv_add_config.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
+import '../support/inspector_host.dart' show reduceMotion;
 import '../support/os_link_app.dart';
 import '../support/pump_screen.dart';
 import '../support/send_to_tv_options.dart';
@@ -134,6 +135,20 @@ void main() {
 
     await passGuard(tester);
     expect(_focused(), _labels.submit);
+  });
+
+  _tvTest('a link that does not read raises its toast, which stays with '
+      'animations disabled', (tester) async {
+    reduceMotion(tester);
+    await app.pump(tester, ShellMode.television);
+
+    await app.deliver(tester, 'glitchvpn://import/bm90YWxpbms');
+    // The countdown restarts after the first frame, which starts its clock.
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(_t.configImport.malformedLink), findsOneWidget);
+    expect(find.byType(TvScreen), findsNothing);
   });
 
   Future<void> openTvAddFlow(
