@@ -13,6 +13,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
   - [B-0615](backlog/B-0615-core-reports-link-lost.md) `vpn` The core does not say when the link drops and comes back
+  - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot
   - [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing
