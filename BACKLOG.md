@@ -1,10 +1,16 @@
 # Backlog
 
 The board. Each item is a file in `backlog/`; the `backlog` skill says how one is filed, taken and
-closed. Only the coordinating session edits this. An item listed as «private» lives in the gitignored
-`backlog/private/`.
+closed. Only a coordinating session edits this, and only its own stream's lines (the `task` skill,
+*Streams*). An item listed as «private» lives in the gitignored `backlog/private/`.
 
 ## In progress
+
+Streams:
+- **home** — B-0618 and its children, B-0619, B-0620, B-0630, B-0610, B-0611, B-0631; the golden pass.
+  No device.
+- **core** — B-0616, B-0488, and the core's release chain. The phone.
+- **tv** — B-0469's other children: B-0473, B-0621, B-0623. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's

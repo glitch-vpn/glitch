@@ -233,3 +233,26 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   (the person, 2026-11-14, after asking more than once). A message never points at a question instead
   of holding it — no "the questions in my last message": each is written out whole wherever it is
   mentioned (the person, 2026-11-16).
+
+## 12. Streams: more than one coordinating session
+
+One coordinating session holds every decision of its work in one context, and that context is what
+runs out first. Work that does not share screens, goldens or a device is split into streams, each run
+by a coordinating session of its own (the person, 2026-12-02). The board's *Streams* line names each
+stream, its cards and its device. A stream starts from that line and its cards: nothing a stream needs
+lives only in a session.
+
+- **A session works its own stream.** It launches agents for its cards, edits their files and their
+  lines on the board, and files what it finds for another stream's code in Later, for that stream to take.
+- **One checkout, so no edit is left lying.** Sessions share the working tree: the board or a card is
+  edited and committed in one step (`git commit -- <paths>`), after `git status --short` shows no
+  uncommitted change of another session's in those paths. A new card takes its number from `ls backlog
+  backlog/private` at that moment and is committed at once.
+- **One merge at a time.** A branch reaches `oss` through `dart run tool/merge_task.dart`, which holds a
+  lock; a session that finds it held waits. A stream rebases onto what the others merged.
+- **One stream per device.** The phone, the stick and an emulator each belong to the stream the board
+  names, and no other stream's agent touches them.
+- **One golden pass at a time.** The session that starts it adds a line for it under In progress, and
+  the others merge no UI work until it lands.
+- **The person's questions** are asked by the session whose stream they belong to, on a page of its
+  own or in its own chat; a session never answers for another stream.

@@ -43,6 +43,12 @@ Every task — a feature, a fix, a change — goes through the `task` skill, and
 types in `.claude/agents/`. A defect found along the way that does not block the task goes to the
 backlog, not into the current work.
 
+An agent's report to the coordinator is at most 15 lines, in the order its agent type gives: the
+coordinator reads every line of every report, and its context is what runs out first. Measurements,
+per-test results, the images looked at and the options rejected go into `report.md` in the agent's
+scratch folder, and the report names that file. Before reporting, an agent stops every background
+command it started: one still running delivers the report again when it ends.
+
 ## Environment
 
 Before running anything, load the `environment-detect` skill; on Windows also `windows-host`. Running
