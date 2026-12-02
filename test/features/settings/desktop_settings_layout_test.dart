@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/widgets.dart' show Rect;
+import 'package:flutter/widgets.dart' show Rect, SizedBox;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/settings_column.dart';
@@ -91,6 +91,7 @@ void main() {
     await open(tester, _labels.settings.tab.about);
     simple.add(firstGroup(tester));
 
+    await tester.pumpWidget(const SizedBox());
     await pumpSettings(tester, ShellMode.desktopAdvanced);
     final advanced = [firstGroup(tester)];
     await open(tester, _labels.settings.tab.connection);
@@ -107,6 +108,7 @@ void main() {
   testWidgets('a control ends inside the surface, not on its edge', (
     tester,
   ) async {
+    await tester.pumpWidget(const SizedBox());
     await pumpSettings(tester, ShellMode.desktopAdvanced);
     await open(tester, _labels.settings.tab.connection);
 

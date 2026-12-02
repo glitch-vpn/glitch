@@ -99,28 +99,26 @@ void main() {
       expect(find.text(homeStyle.table), findsNothing);
     });
 
-    testWidgets(
-      'a stored Table is for the desktop and reads as Button elsewhere',
-      (tester) async {
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-        await pumpSettings(
-          tester,
-          ShellMode.desktopSimple,
-          homeStyle: HomeStyle.table,
-        );
-        expect(find.text(homeStyle.table), findsOneWidget);
+    testWidgets('a stored Table is the desktop\'s', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        homeStyle: HomeStyle.table,
+      );
 
-        debugDefaultTargetPlatformOverride = TargetPlatform.android;
-        await pumpSettings(
-          tester,
-          ShellMode.mobile,
-          homeStyle: HomeStyle.table,
-        );
-        expect(find.text(homeStyle.table), findsNothing);
-        expect(find.text(homeStyle.button), findsOneWidget);
-      },
-    );
+      debugDefaultTargetPlatformOverride = null;
+      expect(find.text(homeStyle.table), findsOneWidget);
+    });
+
+    testWidgets('a stored Table reads as Button off the desktop', (
+      tester,
+    ) async {
+      await pumpSettings(tester, ShellMode.mobile, homeStyle: HomeStyle.table);
+
+      expect(find.text(homeStyle.table), findsNothing);
+      expect(find.text(homeStyle.button), findsOneWidget);
+    });
 
     testWidgets('a pick applies the style and closes the container', (
       tester,
