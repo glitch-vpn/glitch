@@ -1,4 +1,5 @@
-// Area: shared | F4 · connect-btn, the mascot with its visor, the visor's focus ring and hover — the replica of the UI-kit's F4.
+// Area: shared | F4 · connect-btn, the mascot with its visor, the visor's focus ring and hover, and its still variant — the replica
+// of the UI-kit's F4.
 
 // ── F4 ──
 
@@ -29,6 +30,24 @@ const CONNECT_LOOK = {
 };
 
 const VISOR_LOADER = ['var(--brand-gold)', 'var(--brand-pink)', 'var(--brand-blue)', 'var(--brand-green)'];
+
+// The still mascot (F4 `still`, Reduce motion K40): one frame of the connected dog's own glitch, caught between bursts of
+// slices — the three channels a halo of about 3 px apart, no slice, no split — so the dog stays whole and still reads as
+// Glitch. glitch-art's `frame` is the effect's state after that many 16.67 ms steps from the seed. The numbers are the
+// frame's, for the app to draw it with the running dog's painter and no ticker: offsets in logical px, the same at every
+// D; `slices` is empty. Picked on a strip of frames by halo size (B-0618): 1.5 and under reads as a clean dog with a
+// blur, 5 and over as a dog falling apart, and every burst of the mascot preset (14 slices and more, ±54 px and more)
+// breaks the silhouette for good.
+const MASCOT_STILL = {
+  seed: 3,
+  step: 595,
+  seconds: '9.92',
+  slices: [],
+  aberration: [-1.37, -0.5],
+  dance: [1.05, -1.67],
+  glitch: [0.39, 0.14],
+  split: [0, 0, 0],
+};
 
 // ConnectBtn scales the visor by 1.2 · D / 168, and the label must land at 24 · D / 217 (Figma's
 // 24 at D 217), so inside the unscaled visor it is one constant size for every D.
@@ -79,16 +98,20 @@ function VisorFocusRing({ scale, gap = 3, width = 2, halo = 2 }) {
 
 // F4's hover: the frame cycles brand-blue → gold → pink → green over 3s, and the label glitches once, 0.3s, in
 // the brand's own shadow. A still starts the cycle part-way, so it shows the frame moving off the idle blue.
+// The still mascot's hover keeps the frame in its state's colour and holds the label on the glitch's first frame, the
+// brand's shadow standing still (VISOR_STILL_LABEL).
 const VISOR_HOVER_FRAME = { animation: 'gl-visor-frame 3s linear -0.6s infinite' };
 const VISOR_HOVER_LABEL = { animation: 'gl-visor-label 0.3s steps(1) 1' };
+const VISOR_STILL_LABEL = { textShadow: '1px 0 0 var(--brand-pink), -1px -1px 0 var(--brand-blue), -1px 1px 0 var(--brand-green)' };
 
 // The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. `focus` carries the
-// ring's scale and width (VisorFocusRing); `hoverLook` plays F4's hover.
-function Visor({ look, focus = null, hoverLook = false }) {
+// ring's scale and width (VisorFocusRing); `hoverLook` plays F4's hover. `still` holds the loader's bars at their
+// full height and the hover on its first frame.
+function Visor({ look, focus = null, hoverLook = false, still = false }) {
   return (
     <div style={{ position: 'relative', width: 168, height: 84, isolation: 'isolate' }}>
       {focus && <VisorFocusRing {...focus} />}
-      <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover'), ...(hoverLook ? VISOR_HOVER_FRAME : null) }} />
+      <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover'), ...(hoverLook && !still ? VISOR_HOVER_FRAME : null) }} />
       <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: look.lens, ...maskOf('vr_headset_inner.svg', 'cover') }} />
       {look.label ? (
         <div
@@ -105,7 +128,7 @@ function Visor({ look, focus = null, hoverLook = false }) {
             textTransform: 'uppercase',
             color: 'var(--strong-muted)',
             whiteSpace: 'nowrap',
-            ...(hoverLook ? VISOR_HOVER_LABEL : null),
+            ...(hoverLook ? (still ? VISOR_STILL_LABEL : VISOR_HOVER_LABEL) : null),
           }}
         >
           {look.label}
@@ -113,7 +136,7 @@ function Visor({ look, focus = null, hoverLook = false }) {
       ) : (
         <div style={{ position: 'relative', width: '100%', paddingTop: '10%', display: 'flex', justifyContent: 'center', gap: 8 }}>
           {VISOR_LOADER.map((color, i) => (
-            <span key={color} style={{ width: 4, height: 12, background: color, animation: `gl-bar 0.5s ease-in-out ${i * 0.15}s infinite` }} />
+            <span key={color} style={{ width: 4, height: 12, background: color, animation: still ? 'none' : `gl-bar 0.5s ease-in-out ${i * 0.15}s infinite` }} />
           ))}
         </div>
       )}
@@ -127,8 +150,10 @@ function Visor({ look, focus = null, hoverLook = false }) {
 // no-servers home: 60 %. `focus` draws the keyboard and D-pad focus, the ring in the visor's shape;
 // `focusWidth` is its thickness, 2 as F1's, also on the TV (K32). `focusHover` adds F4's hover to the focus —
 // the TV's, since a remote has no hover (K32). Connecting keeps its loader and its gold: OK is blocked there, so
-// there is nothing to hover.
-function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth = 2, focusHover = false }) {
+// there is nothing to hover. `hover` is the pointer's (and a press). `still` is the still mascot (Reduce motion, K40):
+// the connected dog on one frame of its glitch (MASCOT_STILL), the loader's four bars standing at full height, the hover
+// and the TV's focus with the frame in its state's colour and the label's glitch shadow held still.
+function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth = 2, focusHover = false, hover = false, still = false }) {
   const look = CONNECT_LOOK[state] || CONNECT_LOOK.disconnected;
   const visorScale = VISOR_SCALE_PER_D * width;
   return (
@@ -139,7 +164,11 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus
         ) : (
           <>
             <span style={{ position: 'absolute', inset: 0, background: 'var(--mascot-connected-fill)', ...maskOf('dog.svg') }} />
-            <glitch-art art="dog" width={String(width)} color="--mascot-connected-art" style={{ position: 'absolute', left: 0, top: 0 }} />
+            {still ? (
+              <glitch-art art="dog" width={String(width)} seed={String(MASCOT_STILL.seed)} frame={String(MASCOT_STILL.step)} color="--mascot-connected-art" style={{ position: 'absolute', left: 0, top: 0 }} />
+            ) : (
+              <glitch-art art="dog" width={String(width)} color="--mascot-connected-art" style={{ position: 'absolute', left: 0, top: 0 }} />
+            )}
           </>
         )}
         <div
@@ -151,7 +180,7 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus
             transform: `translateX(-50%) scale(${visorScale})`,
           }}
         >
-          <Visor look={look} focus={focus ? { scale: visorScale, width: focusWidth } : null} hoverLook={focus && focusHover && Boolean(look.label)} />
+          <Visor look={look} focus={focus ? { scale: visorScale, width: focusWidth } : null} hoverLook={(hover || (focus && focusHover)) && Boolean(look.label)} still={still} />
         </div>
       </div>
     </div>
@@ -160,6 +189,7 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus
 
 Object.assign(window, {
   ConnectBtn,
+  MASCOT_STILL,
   maskOf,
   VisorFocusRing,
 });

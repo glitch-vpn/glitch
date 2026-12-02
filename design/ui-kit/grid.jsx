@@ -21,7 +21,7 @@ const LENS = "url('assets/images/vr_headset_inner.svg') center / cover no-repeat
 const bar = (height, color, delay) => (
   <div style={{ width: 4, height, borderRadius: 999, background: color, transformOrigin: 'bottom', animation: `gl-bar 0.9s ease-in-out ${delay}s infinite` }} />
 );
-const mascotBar = (color, delay) => <div style={{ height: 12, width: 4, background: color, animation: `gl-bar 0.5s ease-in-out ${delay}s infinite` }} />;
+const mascotBar = (color, delay, still = false) => <div style={{ height: 12, width: 4, background: color, animation: still ? 'none' : `gl-bar 0.5s ease-in-out ${delay}s infinite` }} />;
 
 function ButtonSpecimen({ c }) {
   return (
@@ -113,6 +113,13 @@ function VisorFocus({ scale, gap = 3, width = 2, halo = 2 }) {
 // — the brand's own, as the extension's logo wears it — drawn here as one still of its 0.3s.
 const LABEL_GLITCH = '1px 0 0 var(--brand-pink), -1px -1px 0 var(--brand-blue), -1px 1px 0 var(--brand-green)';
 
+// The still mascot (`still`, the app's Reduce motion, K40): the connected dog on one frame of its own glitch — seed 3,
+// step 595, between bursts of slices, the channels a halo of about 3 px apart — the loader's bars at full height, and the
+// hover with the frame in its state's colour and the label's glitch shadow held still. The app replica's MASCOT_STILL
+// holds the same frame and its numbers.
+const MASCOT_STILL_SEED = '3';
+const MASCOT_STILL_STEP = '595';
+
 function MascotSpecimen({ c }) {
   return (
     <div style={{ width: 224, height: 224, padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
@@ -123,21 +130,21 @@ function MascotSpecimen({ c }) {
         <>
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'var(--mascot-connected-fill)', WebkitMask: DOG, mask: DOG }} />
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-            <glitch-art art="dog" width="168" color="--mascot-connected-art" />
+            {c.still ? <glitch-art art="dog" width="168" seed={MASCOT_STILL_SEED} frame={MASCOT_STILL_STEP} color="--mascot-connected-art" /> : <glitch-art art="dog" width="168" color="--mascot-connected-art" />}
           </div>
         </>
       )}
       <div style={{ marginTop: 64.4, width: 168, height: 84, transform: 'translateY(10px) scale(1.2)', position: 'relative', isolation: 'isolate', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         {c.focus && <VisorFocus scale={1.2} />}
-        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', background: c.frame, WebkitMask: VISOR, mask: VISOR, ...(c.hoverLook ? { animation: 'gl-visor-frame 3s linear -0.6s infinite' } : null) }} />
+        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', background: c.frame, WebkitMask: VISOR, mask: VISOR, ...(c.hoverLook && !c.still ? { animation: 'gl-visor-frame 3s linear -0.6s infinite' } : null) }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', zIndex: -1, pointerEvents: 'none', background: c.lens, WebkitMask: LENS, mask: LENS }} />
         {c.notLoading && <span style={{ paddingTop: '10%', width: '100%', textAlign: 'center', textTransform: 'uppercase', font: "500 15.5px/24px 'JetBrains Mono',monospace", letterSpacing: '-0.02em', color: 'var(--strong-muted)', textShadow: c.hoverLook ? LABEL_GLITCH : 'none' }}>{c.text}</span>}
         {c.loading && (
           <div style={{ paddingTop: '10%', width: '100%', display: 'flex', gap: 8, justifyContent: 'center' }}>
-            {mascotBar('var(--brand-gold)', 0)}
-            {mascotBar('var(--brand-pink)', 0.15)}
-            {mascotBar('var(--brand-blue)', 0.3)}
-            {mascotBar('var(--brand-green)', 0.45)}
+            {mascotBar('var(--brand-gold)', 0, c.still)}
+            {mascotBar('var(--brand-pink)', 0.15, c.still)}
+            {mascotBar('var(--brand-blue)', 0.3, c.still)}
+            {mascotBar('var(--brand-green)', 0.45, c.still)}
           </div>
         )}
       </div>

@@ -20,7 +20,7 @@ and run `apply.py`, never the card's file.
 - **F2** `design/ui-kit/fields.jsx:84` — Поля ввода — 5 типов × 7 состояний, search десктопа и compact; config переносится по токенам и растёт с содержимым, редактор конфига нумерует строки и подсвечивает INI, YAML и JSON, в одну строку — только короткое значение, которое влезает целиком
 - **F3** `design/ui-kit/toggles.jsx:23` — Тоглер, чекбокс и радио
 - **F16** `design/ui-kit/toggler-motion.jsx:4` — Тоглер — анимация; written by `tool/design/cards/f16.py`
-- **F4** `design/ui-kit/connect-button.jsx:21` — connect-btn — маскот из кода расширения
+- **F4** `design/ui-kit/connect-button.jsx:23` — connect-btn — маскот из кода расширения
 - **F5** `design/ui-kit/cards.jsx:31` — Карточки, строки списка, навигация, сообщения
 - **F17** `design/ui-kit/bottom-nav-motion.jsx:4` — Нижнее меню — анимация; written by `tool/design/cards/f17.py`
 - **F6** `design/ui-kit/sheet.jsx:4` — Sheet — анатомия, виды, ограничения; written by `tool/design/cards/f6.py`
@@ -1506,10 +1506,10 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
-- `maskOf` :8 — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
-- `VisorFocusRing` :50 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
-- `Visor` :87 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
-- `ConnectBtn` :131 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
+- `maskOf` :9 — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
+- `VisorFocusRing` :69 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
+- `Visor` :110 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
+- `ConnectBtn` :156 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 201 more (2 cards, 211 frames)
 
 ### `design/cross-platform/system/F5-cards.jsx`
 
