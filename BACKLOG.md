@@ -6,18 +6,16 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person)
-  - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt
-  - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0615](backlog/B-0615-core-reports-link-lost.md) `vpn` The core does not say when the link drops and comes back
   - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot
   - [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing
   - [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group
+- [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
+- [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 
 ## Next
 
@@ -155,6 +153,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0615](backlog/B-0615-core-reports-link-lost.md) `vpn` The core does not say when the link drops and comes back — in B-0605, no core change
+- [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person) — 69bfd697
 - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start — core v0.2.35
 - [B-0612](backlog/B-0612-toast-timer-cut-when-animations-off.md) `app-ui` A toast leaves at once when the system turns animations off — 97a6025e
 - [B-0524](backlog/B-0524-fork-follows-upstream-sing-tun.md) `vpn` The sing-tun fork has not taken upstream's changes since v0.4.28 — core v0.2.34

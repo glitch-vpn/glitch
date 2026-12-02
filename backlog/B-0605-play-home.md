@@ -72,3 +72,22 @@ description (q59). The tablet in portrait is to use the full width, not the phon
 
 The tablet in portrait takes the full width with the countries as a column beside the servers (q60, LB1).
 The Settings row has a title alone: the title already says the server choice changes (q61).
+
+## Done
+
+Design 056ef962 to dacfa1e8; the stored choice, the copy and the phone c4fe58a6d; the desktop's Standard window
+and the tablet in portrait b3d1a2652; the pointer row's right click 69bfd697. Settings › Interface (General on
+the desktop) holds «Server list on Home» wherever it applies: the phone, an upright phone-shell tablet and
+the desktop's Standard window; never Advanced, the TV or the tablet's shell. Home is then the provider in
+its head with «Choose a provider» and the search across every server, the search inside the provider, Auto,
+the countries as a strip on the phone and a column on the tablet, and the desktop's providers' tree with
+Ctrl+F; the Play/Stop button in look B stands by the bar (over it where they do not fit, still across tabs)
+or at the desktop's status, and Stop ends a connect. «Reconnecting» reads `VpnStats.linkUp`. Walked on the
+phone (with core v0.2.35), on Windows and on the tablet emulator in portrait. The whole suite passed at each
+merge (7494 tests at the last). Left: «Reconnecting» shows about a minute after a cut, because the core is
+slow to call a link lost (B-0616); a narrow phone shows the provider's expiry where traffic does not fit;
+the desktop row's options open anchored on the row, not at the pointer.
+
+## Cost
+
+Eight design runs, one copy run in two steps, one data run, two builder stages with four fix rounds and a history repair, six reviews, three walks.

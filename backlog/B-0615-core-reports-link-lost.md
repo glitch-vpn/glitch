@@ -37,3 +37,13 @@ needs no new event. Edge events (link lost, link restored) were built on a branc
 the app already receives every second says the same, and it holds over a reattach where an edge would
 need a replay. The core detects a lost link after two failed probes, about 10–20 s after a cut. The
 app's side lands with B-0605.
+
+## Done
+
+No core change. Home with Play reads «Reconnecting» from `VpnStats.linkUp`, which the core already
+sends every second (`linkLostProvider`, B-0605); walked on the phone. How long the core takes to call a
+link lost is B-0616.
+
+## Cost
+
+One investigation and the edge events, built and dropped.
