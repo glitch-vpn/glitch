@@ -17,6 +17,26 @@ dart run tool/areas.dart --files <path>…    # the same for named files
 dart run tool/areas.dart --check            # every tracked file is in an area; every name is real
 ```
 
+`--base <revision>` goes with `--files` and names what a changed translation file is compared with
+(`HEAD` by default); a range compares it at its two ends.
+
+## How the tests are found
+
+Beside the commands its areas list, the Tests section names the test files the code reaches, found from
+the imports, with no list kept by hand. A scan of the `import`, `export` and `part` lines of every Dart
+file under `lib/` and `test/` (not the analyzer) gives who depends on whom, and
+a test is named when it is, or imports through any chain, a changed Dart file. A test an area already
+runs is not named twice. The files come as one `flutter test` line per folder.
+
+A changed `lib/i18n/*.i18n.json` is compared with its base, and each key whose value was added, removed
+or reworded counts as changed. A Dart file reads such a key, when it reads translations at all (`t.`,
+`context.t`, `translations`), if the key's last two names come in a row (`reduceMotion.description`),
+or its last name and the name before it are both read in that file (`labels = ….reduceMotion`, then
+`labels.description`). The tests reaching a file that reads a key are named. It misses a key read through
+a name built at run time, and one whose node is passed to a file that never reads the parent's name; it
+names too many where another field or a shell shares the names, and a screen reached from a shell pulls
+in the shell's tests.
+
 The browser extension's repository keeps its areas in this same format and reads them with a Node
 port, `tool/areas.mjs` there. A change to the format, the commands or the output goes into both.
 

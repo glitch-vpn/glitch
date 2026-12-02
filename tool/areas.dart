@@ -9,13 +9,15 @@ import 'dart:math' as math;
 import 'package:glob/glob.dart';
 import 'package:yaml/yaml.dart';
 
+import 'areas_reach.dart';
+
 const areasDirectory = 'docs/map/areas';
 const agentFlowsPath = 'docs/qa/agent-flows.md';
 const userChecklistsPath = 'docs/qa/user-checklists.md';
 
 const _usage = '''
 usage: dart run tool/areas.dart <base>..<head> [--json]
-       dart run tool/areas.dart --files <path>... [--json]
+       dart run tool/areas.dart --files <path>... [--base <revision>] [--json]
        dart run tool/areas.dart --check [--json]''';
 
 const _areaFileKeys = {'domain', 'areas'};
@@ -59,6 +61,11 @@ Future<void> main(List<String> arguments) async {
 typedef GitPaths =
     Future<List<String>> Function(String root, List<String> arguments);
 
+/// Answers the text of [path] as [revision] has it, or null where [revision]
+/// has no such file.
+typedef FileAtRevision =
+    Future<String?> Function(String root, String revision, String path);
+
 /// Git refusing a question: a revision it does not know, or no repository.
 class GitRefusal implements Exception {
   GitRefusal(this.message);
@@ -69,10 +76,9 @@ class GitRefusal implements Exception {
   String toString() => message;
 }
 
-Future<List<String>> runGit(String root, List<String> arguments) async {
-  final ProcessResult answer;
+Future<ProcessResult> _runGit(String root, List<String> arguments) async {
   try {
-    answer = await Process.run(
+    return await Process.run(
       'git',
       arguments,
       workingDirectory: root,
@@ -82,6 +88,10 @@ Future<List<String>> runGit(String root, List<String> arguments) async {
   } on ProcessException catch (error) {
     throw GitRefusal('git did not start: ${error.message}');
   }
+}
+
+Future<List<String>> runGit(String root, List<String> arguments) async {
+  final answer = await _runGit(root, arguments);
   if (answer.exitCode != 0) {
     throw GitRefusal(
       'git ${arguments.join(' ')}: ${(answer.stderr as String).trim()}',
@@ -91,6 +101,20 @@ Future<List<String>> runGit(String root, List<String> arguments) async {
     for (final path in (answer.stdout as String).split('\x00'))
       if (path.isNotEmpty) path,
   ];
+}
+
+Future<String?> runGitShow(String root, String revision, String path) async {
+  final revisionKnown = await _runGit(root, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    '$revision^{commit}',
+  ]);
+  if (revisionKnown.exitCode != 0) {
+    throw GitRefusal("fatal: bad revision '$revision'");
+  }
+  final answer = await _runGit(root, ['show', '$revision:$path']);
+  return answer.exitCode == 0 ? answer.stdout as String : null;
 }
 
 /// Exits 0 with an answer, or a check that passed. Exits 1 when:
@@ -104,6 +128,7 @@ Future<int> runAreas(
   List<String> arguments, {
   required String root,
   required GitPaths git,
+  FileAtRevision fileAt = runGitShow,
   required StringSink output,
   required StringSink errorOutput,
 }) async {
@@ -180,6 +205,13 @@ Future<int> runAreas(
       files,
       areaMap.areas,
       flowHeadings: headingIds(agentFlows),
+      derivedTests: await _testsReaching(
+        root,
+        files,
+        fileAt,
+        range: range,
+        base: request.base,
+      ),
     );
     output.writeln(
       request.isJson ? _json.convert(touched.toJson()) : touched.toText(),
@@ -189,6 +221,45 @@ Future<int> runAreas(
     errorOutput.writeln(refusal);
     return 1;
   }
+}
+
+/// The test files that reach a changed Dart file through imports, and, for a
+/// changed `.i18n.json`, those that reach a file reading a key whose value
+/// changed. A range compares each translation file at its two ends; named
+/// files compare the file on disk with [base].
+Future<List<String>> _testsReaching(
+  String root,
+  List<String> files,
+  FileAtRevision fileAt, {
+  required String? range,
+  required String base,
+}) async {
+  final translations = [
+    for (final file in files)
+      if (file.startsWith('lib/i18n/') && file.endsWith('.i18n.json')) file,
+  ];
+  if (translations.isEmpty && !files.any((file) => file.endsWith('.dart'))) {
+    return const [];
+  }
+  final sources = DartSources.read(root);
+  final reaching = {
+    for (final file in files)
+      if (file.endsWith('.dart')) file,
+  };
+  if (translations.isNotEmpty) {
+    final ends = range?.split(RegExp(r'\.{2,3}'));
+    final from = ends == null ? base : ends.first;
+    final to = ends == null || ends.last.isEmpty ? 'HEAD' : ends.last;
+    final keys = <String>{};
+    for (final file in translations) {
+      final before = await fileAt(root, from.isEmpty ? 'HEAD' : from, file);
+      final after =
+          ends == null ? _textOf('$root/$file') : await fileAt(root, to, file);
+      keys.addAll(changedKeys(before, after));
+    }
+    reaching.addAll(sources.filesReading(keys));
+  }
+  return sources.testsReaching(reaching);
 }
 
 String _textOf(String path) {
@@ -203,6 +274,7 @@ class _Request {
     required this.range,
     required this.files,
     required this.isJson,
+    required this.base,
   });
 
   static _Request? parse(List<String> arguments) {
@@ -210,9 +282,16 @@ class _Request {
     var isJson = false;
     String? range;
     List<String>? files;
+    var base = 'HEAD';
+    var isTakingBase = false;
     // --files takes every word after it up to the next option.
     var isTakingFiles = false;
     for (final argument in arguments) {
+      if (isTakingBase) {
+        base = argument;
+        isTakingBase = false;
+        continue;
+      }
       if (isTakingFiles && !argument.startsWith('-')) {
         final file = argument.replaceAll(r'\', '/');
         files!.add(file.startsWith('./') ? file.substring(2) : file);
@@ -224,6 +303,8 @@ class _Request {
       } else if (argument == '--files' && files == null) {
         files = [];
         isTakingFiles = true;
+      } else if (argument == '--base' && files != null) {
+        isTakingBase = true;
       } else if (argument == '--check') {
         isCheck = true;
       } else if (range == null &&
@@ -234,6 +315,7 @@ class _Request {
         return null;
       }
     }
+    if (isTakingBase) return null;
     final askedFor = [isCheck, range != null, files != null];
     if (askedFor.where((asked) => asked).length != 1) return null;
     return _Request(
@@ -241,6 +323,7 @@ class _Request {
       range: range,
       files: files ?? const [],
       isJson: isJson,
+      base: base,
     );
   }
 
@@ -248,6 +331,9 @@ class _Request {
   final String? range;
   final List<String> files;
   final bool isJson;
+
+  /// The revision a changed translation file is compared with, for `--files`.
+  final String base;
 }
 
 /// One area of a domain, as its file under docs/map/areas writes it.
@@ -729,6 +815,7 @@ class Touched {
     List<String> files,
     List<Area> areas, {
     List<String> flowHeadings = const [],
+    List<String> derivedTests = const [],
   }) {
     final sortedFiles = {...files}.toList()..sort();
     final touchedAreas = [
@@ -769,7 +856,10 @@ class Touched {
         for (final file in sortedFiles)
           if (!areas.any((area) => area.holds(file))) file,
       ],
-      tests: {for (final area in touchedAreas) ...area.tests}.toList(),
+      tests: [
+        ...{for (final area in touchedAreas) ...area.tests},
+        ..._commandsFor(derivedTests, touchedAreas),
+      ],
       checks: checks,
       checklists:
           {for (final area in touchedAreas) ...area.checklists}.toList()
@@ -848,6 +938,29 @@ class Touched {
     'checks': checks,
     'checklists': checklists,
   };
+}
+
+/// `flutter test` commands for the test files in [derived] that no command of
+/// [areas] already runs, one per folder so that a line stays pasteable.
+List<String> _commandsFor(List<String> derived, List<Area> areas) {
+  final named = {
+    for (final area in areas)
+      for (final test in area.tests) ...pathsNamedBy(test),
+  };
+  final byFolder = <String, List<String>>{};
+  for (final file in derived) {
+    final isRun = named.any(
+      (path) => file == path || file.startsWith('$path/'),
+    );
+    if (isRun) continue;
+    byFolder
+        .putIfAbsent(file.substring(0, file.lastIndexOf('/')), () => [])
+        .add(file);
+  }
+  return [
+    for (final folder in byFolder.keys.toList()..sort())
+      'flutter test ${byFolder[folder]!.join(' ')}',
+  ];
 }
 
 /// The flow a check belongs to: `AF-06` of `AF-06/server`.

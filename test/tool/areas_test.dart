@@ -134,6 +134,9 @@ class _Repository {
   final changedFilesByRange = <String, List<String>>{};
   final gitQuestions = <List<String>>[];
 
+  /// What `git show` answers for `<revision>:<path>`, keyed that way.
+  final filesAtRevision = <String, String>{};
+
   void write(String path, String text) =>
       File('${root.path}/$path')
         ..createSync(recursive: true)
@@ -159,6 +162,8 @@ class _Repository {
       arguments,
       root: root.path,
       git: _git,
+      fileAt:
+          (root, revision, path) async => filesAtRevision['$revision:$path'],
       output: output,
       errorOutput: errorOutput,
     );
@@ -545,6 +550,177 @@ Checklists
         },
       ]);
     });
+  });
+
+  group('the tests that reach a change', () {
+    void writeSources() {
+      repository
+        ..write('lib/core/ui/blocks.dart', 'class Blocks {}\n')
+        ..write(
+          'lib/features/settings/page.dart',
+          "import 'package:glitch_vpn/core/ui/blocks.dart';\n"
+              "part 'page_parts.dart';\n"
+              'final label = context.t.settings.reduceMotion.description;\n',
+        )
+        ..write(
+          'lib/features/settings/page_parts.dart',
+          'part of "page.dart";\n',
+        )
+        ..write(
+          'lib/features/info/info.dart',
+          "import '../settings/page.dart';\n"
+              'final other = context.t.info.title;\n',
+        )
+        ..write(
+          'lib/features/home/home.dart',
+          "import 'package:glitch_vpn/features/info/info.dart'\n"
+              "    if (dart.library.io) 'package:glitch_vpn/features/home/home_io.dart';\n",
+        )
+        ..write('lib/features/home/home_io.dart', 'final b = 1;\n')
+        ..write(
+          'lib/features/standalone.dart',
+          'final other = context.t.settings.title;\n',
+        )
+        ..write(
+          'test/golden/about_golden_test.dart',
+          "import 'package:glitch_vpn/features/info/info.dart';\n",
+        )
+        ..write(
+          'test/golden/home_golden_test.dart',
+          "import 'package:glitch_vpn/features/home/home.dart';\n",
+        )
+        ..write(
+          'test/features/standalone_test.dart',
+          "import 'package:glitch_vpn/features/standalone.dart';\n",
+        )
+        ..write(
+          'test/features/settings_screen_test.dart',
+          "import '../../lib/features/settings/page.dart';\n",
+        );
+    }
+
+    test('a changed file names each test importing it, directly or through '
+        'others, in a command per folder', () async {
+      writeSources();
+
+      final answer = await repository.run([
+        '--files',
+        'lib/core/ui/blocks.dart',
+      ]);
+
+      expect(answer.code, 0);
+      expect(
+        answer.output,
+        contains(
+          'flutter test test/golden/about_golden_test.dart '
+          'test/golden/home_golden_test.dart\n',
+        ),
+      );
+      expect(answer.output, isNot(contains('standalone_test')));
+    });
+
+    test('a test an area already runs is not named twice', () async {
+      writeSources();
+
+      final answer = await repository.run([
+        '--files',
+        'lib/core/ui/blocks.dart',
+      ]);
+
+      // settings_screen_test.dart is in the kit's tests, as a command.
+      expect(
+        answer.output,
+        isNot(
+          contains(
+            'flutter test test/features/settings_screen_test.dart '
+            'test',
+          ),
+        ),
+      );
+      expect(
+        RegExp('settings_screen_test').allMatches(answer.output),
+        hasLength(1),
+      );
+    });
+
+    test('a part file reaches what imports its library', () async {
+      writeSources();
+
+      final answer = await repository.run([
+        '--files',
+        'lib/features/settings/page_parts.dart',
+      ]);
+
+      expect(answer.output, contains('test/golden/about_golden_test.dart'));
+    });
+
+    test('a changed string names the tests reaching a file that reads it, '
+        'and nothing for a string that did not change', () async {
+      writeSources();
+      repository
+        ..filesAtRevision['HEAD:lib/i18n/en.i18n.json'] =
+            '{"settings":{"title":"Settings","reduceMotion":'
+            '{"description":"Old"}},"info":{"title":"Info"}}'
+        ..write(
+          'lib/i18n/en.i18n.json',
+          '{"settings":{"title":"Settings","reduceMotion":'
+              '{"description":"New"}},"info":{"title":"Info"}}',
+        );
+
+      final answer = await repository.run(['--files', 'lib/i18n/en.i18n.json']);
+
+      expect(answer.output, contains('test/golden/about_golden_test.dart'));
+      expect(answer.output, contains('test/golden/home_golden_test.dart'));
+      expect(answer.output, isNot(contains('standalone_test')));
+    });
+
+    test('a translation file with no changed value names no test beyond the '
+        'areas', () async {
+      writeSources();
+      const same = '{"settings":{"title":"Settings"},"info":{"title":"Info"}}';
+      repository
+        ..filesAtRevision['HEAD:lib/i18n/en.i18n.json'] = same
+        ..write('lib/i18n/en.i18n.json', same);
+
+      final answer = await repository.run(['--files', 'lib/i18n/en.i18n.json']);
+
+      expect(answer.output, isNot(contains('flutter test test/golden')));
+      expect(answer.output, isNot(contains('standalone_test')));
+    });
+
+    test('a range compares the translation file at its two ends', () async {
+      writeSources();
+      repository
+        ..changedFilesByRange['a..b'] = ['lib/i18n/en.i18n.json']
+        ..filesAtRevision['a:lib/i18n/en.i18n.json'] =
+            '{"settings":{"title":"One"}}'
+        ..filesAtRevision['b:lib/i18n/en.i18n.json'] =
+            '{"settings":{"title":"Two"}}';
+
+      final answer = await repository.run(['a..b']);
+
+      expect(answer.output, contains('test/features/standalone_test.dart'));
+    });
+
+    test(
+      '--base names the revision a translation file is compared with',
+      () async {
+        writeSources();
+        repository
+          ..filesAtRevision['v1:lib/i18n/en.i18n.json'] =
+              '{"settings":{"title":"One"}}'
+          ..write('lib/i18n/en.i18n.json', '{"settings":{"title":"Two"}}');
+
+        final answer = await repository.run([
+          '--files',
+          'lib/i18n/en.i18n.json',
+          '--base',
+          'v1',
+        ]);
+
+        expect(answer.output, contains('test/features/standalone_test.dart'));
+      },
+    );
   });
 
   group('--check', () {

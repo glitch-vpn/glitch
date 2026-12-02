@@ -25,6 +25,7 @@ areas:
     what: The tool that turns a change into its areas and checks the area files, with its tests
     paths:
       - tool/areas.dart
+      - tool/areas_reach.dart
       - test/tool/areas_test.dart
     tests:
       - flutter test test/tool/areas_test.dart
