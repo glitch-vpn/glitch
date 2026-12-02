@@ -24,6 +24,6 @@ ShellMode shellMode(Ref ref) {
 
   return switch (ref.watch(homeStyleProvider)) {
     HomeStyle.table => ShellMode.desktopAdvanced,
-    HomeStyle.button || HomeStyle.list => ShellMode.desktopBeforeSettings,
+    HomeStyle.button || HomeStyle.list => ShellMode.desktopSimple,
   };
 }
