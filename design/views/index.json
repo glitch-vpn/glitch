@@ -2556,11 +2556,53 @@
         "light": "test/golden/goldens/link_lost_home_mobile_still_power_comet_light.png"
       }
     },
+    "SM39": {
+      "status": "built test/golden/goldens/power_comet_look_motion_sm39_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/power_comet_look_motion_sm39_dark.png",
+        "light": "test/golden/goldens/power_comet_look_motion_sm39_light.png"
+      }
+    },
     "SM4": {
       "status": "built test/golden/goldens/server_selection_servers_mobile_dark.png",
       "images": {
         "dark": "test/golden/goldens/server_selection_servers_mobile_dark.png",
         "light": "test/golden/goldens/server_selection_servers_mobile_light.png"
+      }
+    },
+    "SM40": {
+      "status": "built test/golden/goldens/power_comet_look_motion_sm40_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/power_comet_look_motion_sm40_dark.png",
+        "light": "test/golden/goldens/power_comet_look_motion_sm40_light.png"
+      }
+    },
+    "SM41": {
+      "status": "built test/golden/goldens/power_comet_look_motion_sm41_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/power_comet_look_motion_sm41_dark.png",
+        "light": "test/golden/goldens/power_comet_look_motion_sm41_light.png"
+      }
+    },
+    "SM42": {
+      "status": "built test/golden/goldens/power_comet_look_motion_sm42_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/power_comet_look_motion_sm42_dark.png",
+        "light": "test/golden/goldens/power_comet_look_motion_sm42_light.png"
+      }
+    },
+    "SM43": {
+      "status": "built test/golden/goldens/power_comet_look_motion_sm43_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/power_comet_look_motion_sm43_dark.png",
+        "light": "test/golden/goldens/power_comet_look_motion_sm43_light.png"
+      }
+    },
+    "SM44": {
+      "status": "built test/golden/goldens/power_comet_look_motion_sm44_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/power_comet_look_motion_sm44_dark.png",
+        "light": "test/golden/goldens/power_comet_look_motion_sm44_light.png"
       }
     },
     "SM5": {
