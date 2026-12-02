@@ -491,29 +491,45 @@ class ProviderPaneHead extends ConsumerWidget {
     final menu = model.open?.menuItems;
     final labelled = actions == PaneActions.labelled;
 
+    final buttons = [
+      if (actions != PaneActions.aside)
+        ...providerActions(
+          context,
+          model,
+          handlers,
+          actions: actions,
+          updating: updating,
+          pinging: pinging,
+        ),
+      if (menu != null && menu.isNotEmpty)
+        GlitchOptionsMenu(items: menu, endAligned: true),
+    ];
+    final spacing =
+        labelled ? tokens.metrics.spacingSm : tokens.metrics.spacingMd;
+
+    // K42, LM9: the facts run under the buttons, the head's whole width. The
+    // desktop and the landscape tablet keep them in the name's column.
+    if (onPick != null) {
+      return PoolPaneHead(
+        name: model.open?.name ?? '',
+        facts: facts,
+        onPick: onPick,
+        pickOpen: pickOpen,
+        beside: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: spacing,
+          children: buttons,
+        ),
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: labelled ? tokens.metrics.spacingSm : tokens.metrics.spacingMd,
+      spacing: spacing,
       children: [
         Expanded(
-          child: PoolPaneHead(
-            name: model.open?.name ?? '',
-            facts: facts,
-            onPick: onPick,
-            pickOpen: pickOpen,
-          ),
+          child: PoolPaneHead(name: model.open?.name ?? '', facts: facts),
         ),
-        if (actions != PaneActions.aside)
-          ...providerActions(
-            context,
-            model,
-            handlers,
-            actions: actions,
-            updating: updating,
-            pinging: pinging,
-          ),
-        if (menu != null && menu.isNotEmpty)
-          GlitchOptionsMenu(items: menu, endAligned: true),
+        ...buttons,
       ],
     );
   }

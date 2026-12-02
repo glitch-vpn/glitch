@@ -24,6 +24,7 @@ import 'package:glitch_vpn/core/ui/server_row_actions.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch_vpn/features/home/presentation/play_status_head.dart';
+import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch_vpn/features/home/presentation/provider_servers.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -210,27 +211,29 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the head writes the traffic whole or leaves it out', (
-    tester,
-  ) async {
-    await pumpPlayHome(tester);
-    expect(
-      find.descendant(
+  testWidgets(
+    'the head keeps the traffic over the expiry where both do not fit',
+    (tester) async {
+      Finder inHeadText(String text) => find.descendant(
         of: find.byType(ProviderPaneHead),
-        matching: find.textContaining(' / '),
-      ),
-      findsOne,
-    );
+        matching: find.textContaining(text),
+      );
+      // A fact that does not fit wraps to a line the head clips.
+      bool shown(String text) =>
+          inHeadText(text).evaluate().isNotEmpty &&
+          tester.getRect(inHeadText(text)).top ==
+              tester.getRect(find.byType(PoolPaneHead)).bottom -
+                  tester.getSize(inHeadText(text)).height;
 
-    await pumpPlayHome(tester, size: playPhoneNarrow);
-    expect(
-      find.descendant(
-        of: find.byType(ProviderPaneHead),
-        matching: find.textContaining(' / '),
-      ),
-      findsNothing,
-    );
-  });
+      await pumpPlayHome(tester);
+      expect(shown(' / '), isTrue);
+      expect(shown('Expires'), isTrue);
+
+      await pumpPlayHome(tester, size: playPhoneNarrow);
+      expect(shown(' / '), isTrue);
+      expect(shown('Expires'), isFalse);
+    },
+  );
 
   testWidgets('a tap on a country scrolls the list to it', (tester) async {
     await pumpPlayHome(tester);

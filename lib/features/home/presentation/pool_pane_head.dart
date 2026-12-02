@@ -25,6 +25,7 @@ class PoolPaneHead extends StatelessWidget {
     this.running = false,
     this.onPick,
     this.pickOpen = false,
+    this.beside,
     super.key,
   });
 
@@ -41,39 +42,51 @@ class PoolPaneHead extends StatelessWidget {
   /// The picking sheet is up: the arrow turns up.
   final bool pickOpen;
 
+  /// What stands beside the name, such as the pool's buttons: the facts then
+  /// run under it, the head's whole width. Null leaves the facts in the name's
+  /// column.
+  final Widget? beside;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final titleStyle = tokens.typography.title;
     final factLine = lineHeightOf(context, tokens.typography.bodyS);
+    final nameLine = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: metrics.control),
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: (metrics.control - lineHeightOf(context, titleStyle)) / 2,
+        ),
+        child:
+            onPick == null
+                ? _HeadName(
+                  name,
+                  running: running,
+                  style: titleStyle.copyWith(color: tokens.colors.fg),
+                )
+                : _PickName(
+                  name,
+                  open: pickOpen,
+                  onTap: onPick!,
+                  style: titleStyle.copyWith(color: tokens.colors.fg),
+                ),
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacing2xs,
       children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: metrics.control),
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: (metrics.control - lineHeightOf(context, titleStyle)) / 2,
-            ),
-            child:
-                onPick == null
-                    ? _HeadName(
-                      name,
-                      running: running,
-                      style: titleStyle.copyWith(color: tokens.colors.fg),
-                    )
-                    : _PickName(
-                      name,
-                      open: pickOpen,
-                      onTap: onPick!,
-                      style: titleStyle.copyWith(color: tokens.colors.fg),
-                    ),
+        if (beside == null)
+          nameLine
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Expanded(child: nameLine), beside!],
           ),
-        ),
         // A fact that does not fit wraps to a line the clip hides, so what is
         // left out is the end of the line, as K4's bar shortens. A whole fact
         // too wide for the column is dropped before it takes a slot: a slot

@@ -972,7 +972,8 @@ row. The row stands in `InterfaceBlock` and in the desktop's General tab.
   the parts it draws from (`PoolPaneHead`, `ProviderListArea` with `CountryServerList` and the countries column, `ShelfTile`,
   `ServerChoiceRow`, `pool_pane.dart`), and every Home
   that lists servers draws from them: the television's, the tablet's, Home with Play's. A fact of the head that does not fit its
-  column is left out whole (the traffic bar with its figures), never cut. A feature
+  column is left out whole (the traffic bar with its figures), never cut; the phone's and the portrait tablet's head (the name a picker) runs
+  its facts under the buttons, the whole width, and the expiry gives way before the traffic. A feature
   added to one Home is added there, and a layout differs only in how it places the parts (a countries column or a strip). The
   status at the top of a Home with Play is `PlayStatusHead`; the television's and the mascot Home's are `HomeHero`'s and
   `ConnectionStatus`.
