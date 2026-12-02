@@ -426,7 +426,12 @@ and every frame.
   choice needs nothing more, while both fit the row. A setting that needs a field, a list or several
   values opens from its row into a sheet on the phone or a drawer on the desktop, as Geo files does
   (K17); its row shows the value in force. No field stands inline in a settings list (the person,
-  2026-11-16, after asking more than once). A screen of a feature's own holds no inline field
+  2026-11-16, after asking more than once). A short choice whose control takes height — tiles, swatches,
+  a slider (Home style, Connect button, App theme, Interface scale, Mimic to app) — opens in a sheet on
+  the phone, where a finger would scroll it and the list reads as an endless sheet, and stands inline on
+  the desktop, where one click beats opening a drawer and a mouse scrolls cheaply. A choice among many
+  options (Language, a balancer's strategy) opens in a sheet on the phone and a drawer on the desktop
+  alike (the person, 2026-12-02). A screen of a feature's own holds no inline field
   either: its values are rows, and a row opens the drawer or sheet that changes them, on the same screen
   (the Wi-Fi hotspot, K37; the person, 2026-11-16).
 - **Advanced words:** advanced mode does not explain what an advanced user knows. A label names the
