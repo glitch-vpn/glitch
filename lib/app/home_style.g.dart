@@ -58,4 +58,4 @@ final class HomeStyleProvider
   }
 }
 
-String _$homeStyleHash() => r'367445c22dbd2d88b5bd321eaca565f1822353e9';
+String _$homeStyleHash() => r'1ce1e42630b2ae8a73dd01c4bc46d310a40c1d40';
