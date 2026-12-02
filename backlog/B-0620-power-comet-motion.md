@@ -66,7 +66,7 @@ b2e47f779, dcccfa316 — `PowerCometLook` runs the comet while connecting and re
 Импульс, and while connected orbits slowly with the brand glitch over the button every 6–9 s; nothing
 runs under Reduce motion; the numbers are `GlitchMotion` tokens; the orbit ticks on a 33 ms timer, below
 vsync. The glitch is painted in the look from the design's steps, not through `GlitchAnimator`, which
-rasterises SVG art. Not measured on a device yet.
+rasterises SVG art. Walked on the phone (2026-12-02, profile build): the lap, Impulse, the 12 s orbit and the glitch every 7–8 s as drawn; the orbit adds about 31 repaints a second and 14 % of a core over an idle Home, whose own 60 frames a second are B-0638.
 
 ## Cost
 - designer, Opus: four rounds (motion, arrivals, idles, the chosen idle and the live pages).
