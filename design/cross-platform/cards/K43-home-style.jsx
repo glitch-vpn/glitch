@@ -237,6 +237,8 @@ const TV_DEFAULT_LOOK = 'comet';
 // ── K43: the specimens ──
 
 const THEME_IDS = ['dark', 'light-neutral', 'light-rose', 'light-cyan'];
+// The four themes' sample: Button with Power Comet, so both rows stand, as the rule has it under Button.
+const THEME_SAMPLE = { style: 'button', look: 'comet' };
 
 // One row of the picker in a theme of its own: the theme's tokens are scoped to the wrapper.
 const themed = (theme, node, platform) => (
@@ -267,14 +269,14 @@ XP.specs.K43 = () => (
         {themed('dark', <SettingsGroup><ConnectButtonRow density="desktop" selected="comet" hover="dog" /></SettingsGroup>, 'desktop')}
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Четыре темы — те же строки на токенах каждой темы</span>
+    <span style={SPEC_HEAD}>Четыре темы — те же строки на токенах каждой темы; Button выбран, поэтому строка Connect button видна</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {THEME_IDS.map((theme) => (
-        <Specimen key={theme} caption={theme}>
+        <Specimen key={theme} caption={`${theme} · Button, Power Comet`}>
           {themed(theme, (
             <SettingsGroup>
-              <HomeStyleRow selected="list" />
-              <ConnectButtonRow selected="comet" />
+              <HomeStyleRow selected={THEME_SAMPLE.style} />
+              {showsConnectButton(THEME_SAMPLE.style) && <ConnectButtonRow selected={THEME_SAMPLE.look} />}
             </SettingsGroup>
           ))}
         </Specimen>
