@@ -40,6 +40,14 @@ components and the containers, and this file does not repeat them.
   use lives in `lib/data/repositories/`. `application/` never imports `presentation/`.
 - A widget used by more than one feature lives in `lib/core/ui/`. A feature never imports another
   feature: shared code moves down into `lib/core/` or `lib/data/`.
+- Every table with resizable columns draws through one widget (`core/ui/`). `ResizableTable` takes the table's `StoredTable`
+  key, its `TableColumn`s in drawing order (one `TableColumn.rest`; `TableColumn.fixed` for a column that holds its
+  content's width) and the width its padding, gaps and end cell take, and mounts a `TableColumnLayout` through
+  `TableColumnLayoutScope`: it resolves the widths, keeps the live drag in state and writes on release. The head is
+  `GlitchTableHead` (captions by column id, K5's `ColumnHandle` on the edge of each resizable column, centred on its
+  gap with a 24 hit zone), and a line puts each cell through `layout.cell(id, child)`. An edge belongs to the
+  resizable column lying away from the rest column, so dragging it narrows the rest column. A feature added to the
+  table (hiding a column) goes into these three files, not into a table.
 - Providers are generated — `@riverpod`, never written by hand. Dependencies arrive through
   `ref.watch`: no global singletons, no `get_it`.
 - One immutable state class per notifier, with a named case for everything the screen draws. "Not
@@ -478,7 +486,7 @@ components and the containers, and this file does not repeat them.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep
-  their widths: the design's, or the ones the user dragged in the head (`ServersTableColumns`; a handle at the
+  their widths: the design's, or the ones the user dragged in the head (`ResizableTable`; a handle at the
   left edge of each, a double click restores the default, `SettingsRepository` keeps them). A column holds its
   minimum and the server column keeps `TableColumns.serverMinimum`, so a width too wide for the table gives way
   from the right and the table never scrolls sideways. The details column is `AdvancedHome.detailsWidth` wide at the frame and never

@@ -126,6 +126,10 @@ areas:
       - test/support/favourites_harness.dart
       - test/features/home/servers_table_test.dart
       - test/features/home/servers_table_columns_test.dart
+      - lib/core/ui/table_column_layout.dart
+      - lib/core/ui/glitch_table_head.dart
+      - lib/core/ui/resizable_table.dart
+      - test/core/ui/resizable_table_test.dart
       - test/features/home/scanner_preview_test.dart
       - test/features/home/qr_camera_test.dart
       - test/features/home/qr_scan_flow_test.dart

@@ -198,7 +198,7 @@ never a ring.
 swipe (`glitch_toast.dart`), the containers' scrim tap and the sheet's swipe (`glitch_container_route.dart`), the
 menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag. The servers table's column
 handle is a `MouseRegion` for the `resizeColumn` cursor over a `GestureDetector` for a horizontal drag and a
-double click, which Material has no control for (`_ColumnHandle` in `servers_table.dart`).
+double click, which Material has no control for (`ColumnHandle` in `glitch_table_head.dart`).
 
 Where it lives: `glitch_surface.dart` — its `InkWell` reports both for every control on it,
 and `GlitchSurfaceTarget` forwards them from a descendant. `glitch_button.dart` and
@@ -950,8 +950,8 @@ the widths and callbacks through every group and line makes a head and a line th
 representable. The read asserts (§3.5): a line outside a table is a wiring bug, not a reason for
 defaults.
 
-Where it lives: `ServersTableColumns.resolve` and `ServersTableColumnsScope` in `table_columns.dart`,
-mounted in `ServersTable.build` and read by the head, `_TableLine` and `_LeftOutServer`'s table branch.
+Where it lives: `TableColumnLayout.resolve` and `TableColumnLayoutScope` in `core/ui/table_column_layout.dart`,
+mounted by `ResizableTable` and read by `GlitchTableHead`, `_TableLine` and `_LeftOutServer`'s table branch.
 
 ### 3.15 A value being dragged lives in state until the store echoes it
 
@@ -960,8 +960,8 @@ value in its own state, shows it in place of the stored one, writes on release, 
 the stored stream delivers the same value (or the write fails). Clearing on the write's return shows
 the old value for a frame; writing on every move floods the store.
 
-Where it lives: `_ServersTableState._liveWidths` in `servers_table.dart`, over
-`serversTableColumnWidthsProvider`.
+Where it lives: `_ResizableTableState._liveWidths` in `core/ui/resizable_table.dart`, over
+`tableColumnWidthsProvider(table)`.
 
 ### 3.16 A label measured to choose between two layouts goes through `measureLineWidth`
 

@@ -79,6 +79,16 @@ void main() {
     await tester.pump(kDoubleTapTimeout);
   }
 
+  test('the stored columns are the ones the table lets the user resize', () {
+    expect(StoredTable.servers.columnIds, [
+      for (final column in TableColumns.columns)
+        if (column.resizable) column.id,
+    ]);
+    expect(StoredTable.servers.columnIds, [
+      for (final column in ServersTableColumn.values) column.name,
+    ]);
+  });
+
   group('the servers table columns', () {
     testWidgets('start at their defaults', (tester) async {
       await pump(tester);

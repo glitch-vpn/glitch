@@ -15,6 +15,7 @@ import '../../../core/ui/remote_controls.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/table_column_layout.dart';
 import 'table_columns.dart';
 
 /// Where a left-out line stands: in the picker's list, in the Auto row's
@@ -159,7 +160,7 @@ class _LeftOutServer extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final table = placement == LeftOutPlacement.table;
-    final columns = table ? ServersTableColumnsScope.of(context) : null;
+    final columns = table ? TableColumnLayoutScope.of(context) : null;
 
     final name = Expanded(
       child: Row(
@@ -206,9 +207,11 @@ class _LeftOutServer extends StatelessWidget {
               table
                   ? [
                     name,
-                    SizedBox(width: columns!.widthOf(ServersTableColumn.ping)),
                     SizedBox(
-                      width: columns.widthOf(ServersTableColumn.protocol),
+                      width: columns!.widthOf(ServersTableColumn.ping.name),
+                    ),
+                    SizedBox(
+                      width: columns.widthOf(ServersTableColumn.protocol.name),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: protocol,
@@ -216,7 +219,7 @@ class _LeftOutServer extends StatelessWidget {
                     ),
                     SizedBox(
                       width:
-                          columns.widthOf(ServersTableColumn.updated) +
+                          columns.widthOf(ServersTableColumn.updated.name) +
                           TableColumns.actionsCell(metrics),
                     ),
                   ]

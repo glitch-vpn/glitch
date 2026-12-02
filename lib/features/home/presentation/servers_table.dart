@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,10 +10,12 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
-import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_picked.dart';
+import '../../../core/ui/glitch_table_head.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
+import '../../../core/ui/resizable_table.dart';
+import '../../../core/ui/table_column_layout.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
@@ -65,7 +66,7 @@ class ServersTable extends ConsumerStatefulWidget {
   /// The table's width at which its columns still fit; the advanced home hands
   /// the details column no more than what this leaves.
   static double minimumWidth(GlitchMetrics metrics) =>
-      TableColumns.fixedWidth(metrics) +
+      TableColumns.reservedWidth(metrics) +
       (TableColumns.serverMinimum +
               TableColumns.ping +
               TableColumns.protocol +
@@ -91,57 +92,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
   /// Servers unmarked in each group, kept by [membersKeepingUnmarked].
   final _unmarkedIds = <GroupKey, Set<int>>{};
-
-  /// The widths while a column is being dragged, and until the store holds
-  /// them: the lines follow the pointer without a write for every move.
-  TableColumnWidths? _liveWidths;
-
-  TableColumnWidths get _storedWidths =>
-      ref.read(tableColumnWidthsProvider(StoredTable.servers)).value ??
-      const TableColumnWidths();
-
-  void _resizeColumn((ServersTableColumn, double) resize) {
-    final (column, width) = resize;
-    setState(
-      () =>
-          _liveWidths = (_liveWidths ?? _storedWidths).withWidth(
-            column.name,
-            width.roundToDouble(),
-          ),
-    );
-  }
-
-  /// Writes the dragged widths. A column left at its default width holds no
-  /// entry, so it follows the default again if that ever changes.
-  Future<void> _endResize(ServersTableColumn column) async {
-    final live = _liveWidths;
-    if (live == null) return;
-    final width = live.of(column.name);
-    final settled =
-        width == TableColumns.defaultWidth(column)
-            ? live.withWidth(column.name, null)
-            : live;
-    setState(() => _liveWidths = settled);
-    await _store(settled);
-  }
-
-  Future<void> _resetColumn(ServersTableColumn column) async {
-    final reset = (_liveWidths ?? _storedWidths).withWidth(column.name, null);
-    setState(() => _liveWidths = reset);
-    await _store(reset);
-  }
-
-  Future<void> _store(TableColumnWidths widths) async {
-    final report = repositoryFailureReporter(context);
-    final result = await ref
-        .read(settingsRepositoryProvider)
-        .setTableColumnWidths(StoredTable.servers, widths);
-    if (!mounted) return;
-    report(result);
-    if (result is Err || _liveWidths == _storedWidths) {
-      setState(() => _liveWidths = null);
-    }
-  }
 
   /// With no members left the head is inert and cannot be unfolded, so a fold
   /// is not taken then.
@@ -228,13 +178,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
       }
     });
     final serverCount = allServers(groups).length;
-
-    ref.listen(tableColumnWidthsProvider(StoredTable.servers), (_, stored) {
-      if (stored.value == _liveWidths) setState(() => _liveWidths = null);
-    });
-    final storedWidths =
-        ref.watch(tableColumnWidthsProvider(StoredTable.servers)).value ??
-        const TableColumnWidths();
 
     // The search and the body take explicit places: by position alone, rows
     // scrolled above the search field would come before it.
@@ -425,180 +368,49 @@ class _ServersTableState extends ConsumerState<ServersTable>
       ),
     );
 
-    return LayoutBuilder(
-      builder:
-          (context, constraints) => ServersTableColumnsScope(
-            columns: ServersTableColumns.resolve(
-              widths: _liveWidths ?? storedWidths,
-              tableWidth: constraints.maxWidth,
-              metrics: metrics,
-              onResize: _resizeColumn,
-              onResizeEnd: _endResize,
-              onReset: _resetColumn,
-            ),
-            child: table,
-          ),
+    return ResizableTable(
+      table: StoredTable.servers,
+      columns: TableColumns.columns,
+      reservedWidth: TableColumns.reservedWidth(metrics),
+      child: table,
     );
   }
 }
 
-/// K5's head: the columns' captions over a `border` rule, and the handle at the
-/// left edge of each resizable column.
+/// The servers table's captions, and the padding that ends its head where
+/// a line's actions begin.
 class ServersTableHead extends StatelessWidget {
   const ServersTableHead({super.key});
 
-  static const height = 24.0;
-
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final scale = metrics.scale;
+    final metrics = context.tokens.metrics;
     final translations = context.t;
-    final columns = ServersTableColumnsScope.of(context);
 
-    Widget caption(ServersTableColumn column, String text) => SizedBox(
-      width: columns.widthOf(column),
-      child: GlitchTableHeadLabel(
-        text,
-        textAlign:
-            column == ServersTableColumn.protocol
-                ? TextAlign.left
-                : TextAlign.right,
+    return GlitchTableHead(
+      gap: TableColumns.gutter(metrics),
+      padding: EdgeInsets.only(
+        left: metrics.spacingXs,
+        right: ServersTable._headEndPadding(metrics),
       ),
-    );
-
-    return SizedBox(
-      height: height * scale,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: tokens.colors.border, width: scale),
-          ),
+      captions: {
+        TableColumns.serverId: GlitchTableHeadLabel(
+          translations.serverSelection.table.server,
         ),
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: metrics.spacingXs,
-            right: ServersTable._headEndPadding(metrics),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: GlitchTableHeadLabel(
-                  translations.serverSelection.table.server,
-                ),
-              ),
-              _ColumnHandle(column: ServersTableColumn.ping, columns: columns),
-              caption(
-                ServersTableColumn.ping,
-                translations.serverSelection.table.ping,
-              ),
-              _ColumnHandle(
-                column: ServersTableColumn.protocol,
-                columns: columns,
-              ),
-              caption(
-                ServersTableColumn.protocol,
-                translations.connectionInfo.protocol,
-              ),
-              _ColumnHandle(
-                column: ServersTableColumn.updated,
-                columns: columns,
-              ),
-              caption(
-                ServersTableColumn.updated,
-                translations.serverSelection.table.updated,
-              ),
-            ],
-          ),
+        ServersTableColumn.ping.name: GlitchTableHeadLabel(
+          translations.serverSelection.table.ping,
+          textAlign: TextAlign.right,
         ),
-      ),
+        ServersTableColumn.protocol.name: GlitchTableHeadLabel(
+          translations.connectionInfo.protocol,
+        ),
+        ServersTableColumn.updated.name: GlitchTableHeadLabel(
+          translations.serverSelection.table.updated,
+          textAlign: TextAlign.right,
+        ),
+      },
     );
   }
-}
-
-/// The edge of a resizable column, in the gap before it: a hairline that the
-/// user drags to the left to widen the column, or double clicks to put its
-/// default width back. The pointer holds the column's left edge, which the
-/// server column gives way to.
-class _ColumnHandle extends StatefulWidget {
-  const _ColumnHandle({required this.column, required this.columns});
-
-  final ServersTableColumn column;
-  final ServersTableColumns columns;
-
-  @override
-  State<_ColumnHandle> createState() => _ColumnHandleState();
-}
-
-class _ColumnHandleState extends State<_ColumnHandle> {
-  bool _hovered = false;
-  bool _dragging = false;
-  double _startWidth = 0;
-  double _startX = 0;
-
-  void _start(DragStartDetails details) {
-    _startWidth = widget.columns.widthOf(widget.column);
-    _startX = details.globalPosition.dx;
-    setState(() => _dragging = true);
-  }
-
-  void _update(DragUpdateDetails details) {
-    final scale = context.tokens.metrics.scale;
-    final scaledWidth = _startWidth - (details.globalPosition.dx - _startX);
-    widget.columns.onResize?.call((
-      widget.column,
-      widget.columns.clamp(widget.column, scaledWidth / scale),
-    ));
-  }
-
-  void _end() {
-    setState(() => _dragging = false);
-    widget.columns.onResizeEnd?.call(widget.column);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final colors = tokens.colors;
-    final hairline = switch ((_dragging, _hovered)) {
-      (true, _) => colors.fg,
-      (_, true) => colors.mutedFg,
-      _ => colors.border,
-    };
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeColumn,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: _start,
-        onHorizontalDragUpdate: _update,
-        onHorizontalDragEnd: (_) => _end(),
-        onHorizontalDragCancel: _end,
-        onDoubleTap: () => widget.columns.onReset?.call(widget.column),
-        child: SizedBox(
-          width: TableColumns.gutter(metrics),
-          height: ServersTableHead.height * metrics.scale,
-          child: Center(
-            child: AnimatedContainer(
-              duration: GlitchMotion.stateDuration,
-              curve: GlitchMotion.stateCurve,
-              color: hairline,
-              width: metrics.scale,
-              height: _hairlineHeight * metrics.scale,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// K12's handle.
-  static const _hairlineHeight = 12.0;
 }
 
 /// A group of servers: its head and, unfolded, its lines. A provider's group
@@ -1249,7 +1061,7 @@ class _TableLine extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final columns = ServersTableColumnsScope.of(context);
+    final columns = TableColumnLayoutScope.of(context);
 
     return GlitchFocusGroup(
       child: GlitchSurface(
@@ -1271,11 +1083,11 @@ class _TableLine extends StatelessWidget {
             child: Row(
               spacing: TableColumns.gutter(metrics),
               children: [
-                Expanded(child: leadCell),
+                columns.cell(TableColumns.serverId, leadCell),
                 if (!spanned) ...[
-                  SizedBox(
-                    width: columns.widthOf(ServersTableColumn.ping),
-                    child: Align(
+                  columns.cell(
+                    ServersTableColumn.ping.name,
+                    Align(
                       alignment: Alignment.centerRight,
                       child:
                           pinging
@@ -1289,16 +1101,13 @@ class _TableLine extends StatelessWidget {
                               ),
                     ),
                   ),
-                  SizedBox(
-                    width: columns.widthOf(ServersTableColumn.protocol),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: protocol,
-                    ),
+                  columns.cell(
+                    ServersTableColumn.protocol.name,
+                    Align(alignment: Alignment.centerLeft, child: protocol),
                   ),
-                  SizedBox(
-                    width: columns.widthOf(ServersTableColumn.updated),
-                    child: Text(
+                  columns.cell(
+                    ServersTableColumn.updated.name,
+                    Text(
                       updated,
                       maxLines: 1,
                       textAlign: TextAlign.right,
