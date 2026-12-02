@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS18, NP1–NP37 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS20, NP1–NP37 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
 // licences. The window and page are system/settings-pages.jsx.
 
@@ -38,13 +38,28 @@ Object.assign(XP.screens, {
       </SettingsWindow>
     </ReduceMotionOn>
   ),
-  // NS17 K43's layout (B-0618), Advanced settings off: its block, then Home style's three thumbnails (Button chosen, the
-  // pointer over Table) and Connect button's (Glitch Dog), then the app's look. NS18 List chosen: Connect button's row is
-  // not shown. NP37 Advanced settings on, Table chosen: Engine and the balancer strategies under the switch, Power Comet.
+  // NS17 K43's layout (B-0618), Advanced settings off: its block, then Home style's value row (Button) and Connect
+  // button's (Glitch Dog), then the app's look. NS18 List chosen: Connect button's row is not shown. NP37 Advanced
+  // settings on, Table chosen: Engine and the balancer strategies under the switch, Power Comet. NS19 a click on Home
+  // style: its three thumbnails in the F12 drawer, Button chosen, the pointer over Table; NS20 Connect button's.
   NS17: () => (
     <SettingsWindow tab="general">
       <SettingsPage>
-        <GeneralTab rows={<DesktopGeneralStyled hover="table" />} />
+        <GeneralTab rows={<DesktopGeneralStyled />} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS19: () => (
+    <SettingsWindow tab="general" drawer={<HomeStyleDrawer hover="table" />}>
+      <SettingsPage>
+        <GeneralTab rows={<DesktopGeneralStyled />} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS20: () => (
+    <SettingsWindow tab="general" drawer={<ConnectButtonDrawer hover="comet" />}>
+      <SettingsPage>
+        <GeneralTab rows={<DesktopGeneralStyled />} />
       </SettingsPage>
     </SettingsWindow>
   ),

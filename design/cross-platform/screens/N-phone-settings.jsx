@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM53 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM55 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -10,11 +10,13 @@ Object.assign(XP.screens, {
   // NM51 Reduce motion's switch on (K40, B-0579): INTERFACE's Reduce motion row after Interface scale.
   NM51: () => <ReduceMotionOn><MobileSettings reduceMotion /></ReduceMotionOn>,
   NM2: () => <MobileSettings section="Connection" />,
-  // NM52 K43's layout (B-0618): General with Advanced settings' switch alone, then Interface with Home style's thumbnails (Button
-  // chosen) and Connect button's (Glitch Dog, the default). NM53 List chosen: Play is the Connect, so Connect button's
-  // row is not shown.
+  // NM52 K43's layout (B-0618): General with Advanced settings' switch alone, then Interface with Home style's value row
+  // (Button) and Connect button's (Glitch Dog, the default). NM53 List chosen: Play is the Connect, so Connect button's
+  // row is not shown. NM54 a tap on Home style: its thumbnails in the F6 sheet without ×; NM55 Connect button's.
   NM52: () => <MobileSettings general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled />} />,
   NM53: () => <MobileSettings general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled style="list" />} />,
+  NM54: () => <MobileSettings general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled />} sheet={<HomeStyleSheet />} />,
+  NM55: () => <MobileSettings general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled />} sheet={<ConnectButtonSheet />} />,
 
   // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
   // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.

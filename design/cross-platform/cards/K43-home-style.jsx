@@ -1,5 +1,6 @@
 // Area: settings | K43 · Home style and the Connect button: the Settings rows that choose which Home the app opens on
-// (Button, List, Table) and which look Connect takes (Glitch Dog, Power Comet), each by thumbnails; and the Advanced
+// (Button, List, Table) and which look Connect takes (Glitch Dog, Power Comet), each a value row opening its thumbnails
+// in a sheet or a drawer; and the Advanced
 // settings switch, which only reveals the advanced settings. Its rules: K43-home-style.rules.md.
 
 // ── The thumbnails ──
@@ -132,37 +133,64 @@ function ConnectLookThumb({ look }) {
   );
 }
 
-// ── The rows ──
+// ── The rows and their containers ──
 
-// Home style: the label line, and 12 under it the tiles — three on the desktop, two on the phone and the tablet, where
-// Table does not exist. `hover` names the tile under the pointer.
-function HomeStyleRow({ selected = 'button', platform = 'phone', hover = null }) {
+// Home style and Connect button are value rows, as Language and Mode are (K14): the choice in force under the label and
+// › at the row's end. A tap opens the tiles — an F6 sheet without × on the phone, an F12 drawer on the desktop — since a
+// choice that needs a list of pictures does not stand inline in a settings row (the review rules' «A setting's own
+// controls»). A pick applies and closes the container; the current one only closes it.
+const homeStyleLabel = (id) => HOME_STYLES.find((style) => style.id === id).label;
+const connectLookLabel = (id) => CONNECT_LOOKS.find((look) => look.id === id).label;
+
+function HomeStyleRow({ selected = 'button', density = 'phone', state }) {
+  return <SettingsGroupRow icon="home" label="Home style" value={homeStyleLabel(selected)} trail="link" state={state} density={density} />;
+}
+
+function ConnectButtonRow({ selected = 'dog', density = 'phone', state }) {
+  return <SettingsGroupRow icon="power_settings_new" label="Connect button" value={connectLookLabel(selected)} trail="link" state={state} density={density} />;
+}
+
+// The containers' body is the tiles alone: three on the desktop, two on the phone and the tablet, where Table does not
+// exist. `hover` names the tile under the pointer.
+function HomeStyleChoices({ selected = 'button', platform = 'phone', hover = null }) {
   return (
-    <SettingsGroupRow icon="home" label="Home style" density={platform}>
-      <PickerTiles>
-        {homeStylesFor(platform).map((style) => (
-          <PickerTile key={style.id} label={style.label} selected={style.id === selected} hover={style.id === hover}>
-            <HomeStyleThumb style={style.id} platform={platform} />
-          </PickerTile>
-        ))}
-      </PickerTiles>
-    </SettingsGroupRow>
+    <PickerTiles>
+      {homeStylesFor(platform).map((style) => (
+        <PickerTile key={style.id} label={style.label} selected={style.id === selected} hover={style.id === hover}>
+          <HomeStyleThumb style={style.id} platform={platform} />
+        </PickerTile>
+      ))}
+    </PickerTiles>
   );
 }
 
-// Connect button: the same tiles, one per look; the list wraps onto a second line as it grows.
-function ConnectButtonRow({ selected = 'dog', density = 'phone', hover = null }) {
+// One tile per look; as the list grows the tiles wrap onto further lines, and the container scrolls past its height.
+function ConnectButtonChoices({ selected = 'dog', hover = null }) {
   return (
-    <SettingsGroupRow icon="power_settings_new" label="Connect button" density={density}>
-      <PickerTiles>
-        {CONNECT_LOOKS.map((look) => (
-          <PickerTile key={look.id} label={look.label} selected={look.id === selected} hover={look.id === hover}>
-            <ConnectLookThumb look={look.id} />
-          </PickerTile>
-        ))}
-      </PickerTiles>
-    </SettingsGroupRow>
+    <PickerTiles>
+      {CONNECT_LOOKS.map((look) => (
+        <PickerTile key={look.id} label={look.label} selected={look.id === selected} hover={look.id === hover}>
+          <ConnectLookThumb look={look.id} />
+        </PickerTile>
+      ))}
+    </PickerTiles>
   );
+}
+
+function HomeStyleSheet({ selected = 'button' }) {
+  return <Sheet title="Home style" icon="home" close={false} maxHeight={PHONE_SHEET_MAX}><HomeStyleChoices selected={selected} /></Sheet>;
+}
+
+function HomeStyleDrawer({ selected = 'button', hover = null }) {
+  return <RightDrawer title="Home style"><HomeStyleChoices selected={selected} platform="desktop" hover={hover} /></RightDrawer>;
+}
+
+function ConnectButtonSheet({ selected = 'dog' }) {
+  return <Sheet title="Connect button" icon="power_settings_new" close={false} maxHeight={PHONE_SHEET_MAX}><ConnectButtonChoices selected={selected} /></Sheet>;
+}
+
+function ConnectButtonDrawer({ selected = 'dog', hover = null }) {
+  return <RightDrawer title="Connect button"><ConnectButtonChoices selected={selected} hover={hover} /></RightDrawer>;
 }
 
 // Advanced settings: the usage mode as an F3 switch (the person, q67, 2026-12-02). On, it reveals the advanced settings
@@ -208,7 +236,7 @@ function PhoneInterfaceStyled({ style = 'button', look = 'dog', theme = 'dark', 
 
 // The desktop's General with these rows: Advanced settings first, alone in its block with the advanced rows it reveals
 // (Engine and the balancer strategies); then the Home block, Home style and Connect button; then the look of the app.
-function DesktopGeneralStyled({ mode = 'standard', style = 'button', look = 'dog', hover = null, engine = 'auto' }) {
+function DesktopGeneralStyled({ mode = 'standard', style = 'button', look = 'dog', engine = 'auto' }) {
   const advanced = mode === 'advanced';
   return (
     <>
@@ -218,7 +246,7 @@ function DesktopGeneralStyled({ mode = 'standard', style = 'button', look = 'dog
         {advanced && balancerEngines(engine).map((id) => <BalancerStrategyRow key={id} density="desktop" engine={id} />)}
       </SettingsGroup>
       <SettingsGroup>
-        <HomeStyleRow selected={style} platform="desktop" hover={hover} />
+        <HomeStyleRow selected={style} density="desktop" />
         {showsConnectButton(style) && <ConnectButtonRow selected={look} density="desktop" />}
       </SettingsGroup>
       <SettingsGroup>
@@ -239,47 +267,52 @@ const TV_DEFAULT_LOOK = 'comet';
 // ── K43: the specimens ──
 
 const THEME_IDS = ['dark', 'light-neutral', 'light-rose', 'light-cyan'];
-// The four themes' sample: Button with Power Comet, so both rows stand, as the rule has it under Button.
-const THEME_SAMPLE = { style: 'button', look: 'comet' };
 
-// One row of the picker in a theme of its own: the theme's tokens are scoped to the wrapper.
-const themed = (theme, node, platform) => (
+// A specimen in a theme of its own: the theme's tokens are scoped to the wrapper. `height` gives a sheet or a drawer the
+// stage it stands on.
+const themed = (theme, node, platform, height) => (
   <div data-theme={theme} style={{ color: 'var(--fg)' }}>
-    <Stage width={platform === 'desktop' ? 520 : 390} padding={16} platform={platform}>
+    <Stage width={platform === 'desktop' ? 600 : 390} height={height} padding={height ? 0 : 16} platform={platform}>
       {node}
     </Stage>
   </div>
 );
 
+// The tiles of both pickers as the sheet holds them, on the sheet's surface, for the four themes' row.
+const SheetBody = ({ children }) => (
+  <div style={{ boxSizing: 'border-box', padding: 16, borderRadius: 12, background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 16 }}>{children}</div>
+);
+
 XP.specs.K43 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Home style — миниатюры главных, выбор тапом; выбранная — в кольце picked. Телефон и планшет — Button и List, desktop — ещё Table</span>
+    <span style={SPEC_HEAD}>Строки — как Language и Mode: выбор в силе под подписью, › в конце; нажатие открывает миниатюры в шторке или дровере</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · Button выбран">
-        {themed('dark', <SettingsGroup><HomeStyleRow /></SettingsGroup>, undefined)}
+      <Specimen caption="телефон · Button, Glitch Dog (по умолчанию)">
+        {themed('dark', <SettingsGroup><HomeStyleRow /><ConnectButtonRow /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="desktop · Table выбран, курсор над List">
-        {themed('dark', <SettingsGroup><HomeStyleRow platform="desktop" selected="table" hover="list" /></SettingsGroup>, 'desktop')}
+      <Specimen caption="desktop · Table, Power Comet; курсор на Home style">
+        {themed('dark', <SettingsGroup><HomeStyleRow density="desktop" selected="table" state="hover" /><ConnectButtonRow density="desktop" selected="comet" /></SettingsGroup>, 'desktop')}
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Connect button — миниатюры видов в покое; список растёт (сезонные и просто для фана), плитки переносятся на вторую строку</span>
+    <span style={SPEC_HEAD}>Шторка F6 без × на телефоне — плитки как у Mimic to app; выбранная в кольце picked. Телефон и планшет — Button и List</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · Glitch Dog выбран (по умолчанию)">
-        {themed('dark', <SettingsGroup><ConnectButtonRow /></SettingsGroup>, undefined)}
-      </Specimen>
-      <Specimen caption="desktop · Power Comet выбран, курсор над Glitch Dog">
-        {themed('dark', <SettingsGroup><ConnectButtonRow density="desktop" selected="comet" hover="dog" /></SettingsGroup>, 'desktop')}
-      </Specimen>
+      <Specimen caption="Home style · Button выбран (NM54)">{themed('dark', <HomeStyleSheet />, undefined, 300)}</Specimen>
+      <Specimen caption="Connect button · Glitch Dog выбран (NM55)">{themed('dark', <ConnectButtonSheet />, undefined, 300)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Четыре темы — те же строки на токенах каждой темы; Button выбран, поэтому строка Connect button видна</span>
+    <span style={SPEC_HEAD}>Дровер F12 на desktop — те же плитки, у Home style ещё Table; список видов растёт (сезонные и для фана) и переносится</span>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <Specimen caption="Home style · Table выбран, курсор над List (NS19)">{themed('dark', <HomeStyleDrawer selected="table" hover="list" />, 'desktop', 300)}</Specimen>
+      <Specimen caption="Connect button · Power Comet выбран, курсор над Glitch Dog (NS20)">{themed('dark', <ConnectButtonDrawer selected="comet" hover="dog" />, 'desktop', 300)}</Specimen>
+    </div>
+    <span style={SPEC_HEAD}>Четыре темы — миниатюры шторки на токенах каждой темы</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {THEME_IDS.map((theme) => (
         <Specimen key={theme} caption={`${theme} · Button, Power Comet`}>
           {themed(theme, (
-            <SettingsGroup>
-              <HomeStyleRow selected={THEME_SAMPLE.style} />
-              {showsConnectButton(THEME_SAMPLE.style) && <ConnectButtonRow selected={THEME_SAMPLE.look} />}
-            </SettingsGroup>
+            <SheetBody>
+              <HomeStyleChoices />
+              <ConnectButtonChoices selected="comet" />
+            </SheetBody>
           ))}
         </Specimen>
       ))}
@@ -309,6 +342,12 @@ Object.assign(window, {
   ConnectLookThumb,
   HomeStyleRow,
   ConnectButtonRow,
+  HomeStyleChoices,
+  ConnectButtonChoices,
+  HomeStyleSheet,
+  HomeStyleDrawer,
+  ConnectButtonSheet,
+  ConnectButtonDrawer,
   ADVANCED_SETTINGS,
   AdvancedSettingsRow,
   PhoneGeneralGroup,
