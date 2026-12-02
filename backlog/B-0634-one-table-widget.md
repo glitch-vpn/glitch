@@ -46,3 +46,15 @@ table); the schema step with its drift_dev artefacts and migration test; `flutte
 `--check` and the named tests outside `test/golden` pass; `dart run tool/merge_task.dart <branch>
 --dry-run` passes.
 Base: oss after B-0632's design merges
+
+## Done
+5ce3a1ffa (rebased), f0c3ac717 — `lib/core/ui/table_column_layout.dart` (`TableColumn`, `.rest`, `.fixed`,
+`TableColumnLayout`), `glitch_table_head.dart` (the head with K5's `ColumnHandle` on each resizable
+edge) and `resizable_table.dart` (`ResizableTable`, live drag, write on release, reset on double click);
+widths stored per `StoredTable { servers, inspector }` through `SettingsRepository`, schema 42 adding the
+Inspector's set. The servers table draws through it with every golden unchanged. Hiding a column, when it
+comes, goes into those three files.
+
+## Cost
+- domain-dev, Sonnet: 259k tokens, 215 tool calls, 34 min; its own dry run passed; merged by
+  `tool/merge_task.dart`.

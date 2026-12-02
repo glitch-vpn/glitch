@@ -33,18 +33,24 @@ columns resizable as the servers table's are (K5's `ColumnHandle`, stored as
 `app_settings.inspector_column_widths`, one set for both windows) and gives Outbound 160 by default.
 
 ## Card
-Goal: The design says how Info's Routing Inspector lays out in the simple window, and the code follows:
-the table and a connection's details fit 688 wide with no overflow.
-Out of scope: the Table window's Inspector, which fits; the Logs tab.
-Domains: design first — the Inspector at the simple window's width: which columns the table keeps, and
-whether a connection's details stand beside it or open over it (as the desktop's drawers do); then
-app-ui on the same card's next run.
-Contract: none.
-Design: the Inspector's frames (K-cards of Info, the advanced window's), K42's simple window; the pages
-win.
-Copy: none expected.
-Flows: Info on the desktop.
-Done when: frames for the Inspector in the simple window, with and without a connection open, exist and
-are approved by the coordinator as a carried decision if they follow an approved pattern, or asked
-otherwise; then the build with goldens of those frames and no overflow.
-Base: oss after the golden pass
+Goal: Info's Routing Inspector follows the approved IS1/IS2 and K24 (q73, q74): in the simple desktop
+window the table keeps Time, Net, Host, Outbound and Rule, a connection's details open in the F12 drawer
+with «Copy JSON» as its footer, the strip runs in two lines with IPv4 and IPv6 whole; in both windows the
+columns resize through the shared table widget and their widths are stored.
+Out of scope: the Logs tab; hiding columns.
+Domains: app-ui — `lib/features/connection_info/presentation/` (`inspector_rows.dart`, `inspector_view.dart`,
+`record_details.dart`, the strip): the Inspector moved onto B-0634's `ResizableTable` /
+`TableColumnLayout` / `GlitchTableHead` with `StoredTable.inspector`; its own `InspectorColumns` and
+head go (one mechanism).
+Contract: B-0634 (merged f0c3ac717): ids host, source, inbound, outbound, rule; K24's least widths (Host,
+Source, Rule 120; Inbound 64; Outbound 80) and Outbound's 160 default; the rest-taking column is Rule on
+Mihomo and Host on Xray.
+Design: K22, K24, K25 (approved B-0632); frames IS1, IS2 and the Table window's IP3, IP5, IP6, IP8–IP13. The
+pages win.
+Copy: none new.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: no overflow at 688 with a connection open (a test pumps it); the drawer opens and closes; columns
+resize and their widths come back after a relaunch; goldens for IS1 and IS2 and the IP frames the edges
+moved, looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
+`dart run tool/merge_task.dart <branch> --dry-run` passes.
+Base: oss at f0c3ac717

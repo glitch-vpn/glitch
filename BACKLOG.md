@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0632, B-0634, B-0619, B-0620, B-0610, B-0611; the golden pass. No device.
+- **home** — B-0632, B-0619, B-0620, B-0610, B-0611; the golden pass. No device.
 - **core** — B-0616, B-0488, and the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0621, B-0623. The stick.
 
@@ -16,7 +16,6 @@ Streams:
     - B-0555 private
   - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost
   - [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window
-  - [B-0634](backlog/B-0634-one-table-widget.md) `app-ui` `data` One table widget for every table of the app
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
@@ -162,6 +161,7 @@ Streams:
 
 ## Done
 
+- [B-0634](backlog/B-0634-one-table-widget.md) `app-ui` `data` One table widget for every table of the app — f0c3ac71
 - [B-0630](backlog/B-0630-reconnecting-only-on-play-home.md) `design` `app-ui` «Reconnecting» shows only on Home with Play — d7129573
 - [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch — 4ccd5a70
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — e34d9e4d
