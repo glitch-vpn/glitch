@@ -105,28 +105,36 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('beside the pill, the two stand 12 apart and centred', (
-    tester,
-  ) async {
-    await pumpScreen(
-      tester,
-      Align(
-        alignment: Alignment.bottomCenter,
-        child: PlayBar(
-          destinations: destinations,
-          selected: ShellDestination.home,
-          onSelected: (_) {},
-          floats: false,
-          play: const PlayButton(phase: ConnectionPhase.disconnected),
+  testWidgets(
+    'beside the pill, the two stand 12 apart and centred on the widest pill',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: PlayBar(
+            destinations: destinations,
+            selected: ShellDestination.home,
+            onSelected: (_) {},
+            floats: false,
+            play: const PlayButton(phase: ConnectionPhase.disconnected),
+          ),
         ),
-      ),
-    );
+      );
 
-    final bar = tester.getRect(find.byType(GlitchBottomBar));
-    final play = tester.getRect(find.byType(PlayButton));
-    final metrics = tester.element(find.byType(PlayButton)).tokens.metrics;
-    expect(play.left - bar.right, metrics.spacingSm);
-    expect(bar.left, closeTo(screenWidth - play.right, 1));
-    expect(play.center.dy, bar.center.dy);
-  });
+      final bar = tester.getRect(find.byType(GlitchBottomBar));
+      final play = tester.getRect(find.byType(PlayButton));
+      final metrics = tester.element(find.byType(PlayButton)).tokens.metrics;
+      expect(play.left - bar.right, metrics.spacingSm);
+      final widest = PlayBar.widestPill(
+        tester.element(find.byType(PlayBar)),
+        destinations,
+      );
+      expect(
+        play.left - metrics.spacingSm - widest,
+        closeTo(screenWidth - play.right, 1),
+      );
+      expect(play.center.dy, bar.center.dy);
+    },
+  );
 }

@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/bottom_bar.dart';
+import 'package:glitch_vpn/app/shell/play_bar.dart';
+import 'package:glitch_vpn/app/shell/shell_controller.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/layout/tablet_layout.dart';
@@ -332,12 +334,14 @@ void main() {
       final head = tester.getRect(find.byType(ProviderPaneHead));
       expect(head.left, metrics.spacingLg);
       expect(head.right, playTabletPortrait.width - metrics.spacingLg);
-      final pill = tester.getRect(find.byType(GlitchBottomBar));
-      final play = tester.getRect(find.byType(PlayButton));
-      expect(
-        (pill.left + play.right) / 2,
-        closeTo(playTabletPortrait.width / 2, 1),
+      final bar = tester.widget<PlayBar>(find.byType(PlayBar));
+      final widest = PlayBar.widestPill(
+        tester.element(find.byType(PlayBar)),
+        bar.destinations,
       );
+      final play = tester.getRect(find.byType(PlayButton));
+      final rowLeft = play.left - metrics.spacingSm - widest;
+      expect(rowLeft, closeTo(playTabletPortrait.width - play.right, 1));
     });
 
     testWidgets('names Update and Ping all, and keeps the countries column', (
@@ -615,5 +619,29 @@ void main() {
     final metrics = tester.element(find.byType(PlayButton)).tokens.metrics;
     expect(play.left - bar.right, metrics.spacingSm);
     expect(play.center.dy, bar.center.dy);
+  });
+
+  testWidgets('Play does not move between the tabs', (tester) async {
+    // Russian names Home and Settings in labels of different widths.
+    await pumpPlayHome(tester, locale: AppLocale.ru);
+    final pill =
+        find
+            .descendant(
+              of: find.byType(GlitchBottomBar),
+              matching: find.byType(DecoratedBox),
+            )
+            .first;
+    final play = find.byType(PlayButton);
+    final playOnHome = tester.getRect(play);
+    final pillOnHome = tester.getRect(pill);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(shellControllerProvider.notifier).select(ShellDestination.settings);
+    await pumpFrames(tester, frames: 40);
+
+    expect(tester.getRect(pill).width, isNot(pillOnHome.width));
+    expect(tester.getRect(play), playOnHome);
+    expect(tester.getRect(pill).right, pillOnHome.right);
   });
 }

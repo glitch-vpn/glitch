@@ -985,7 +985,8 @@ row. The row stands in `InterfaceBlock` and in the desktop's General tab.
   change every second and are not announced.
 - **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp`, once
   seen up in this session, reads false (B-0615). Stats that arrived before the session was connected do not count.
-- **The bar.** `GlitchShell.play` puts the button beside the pill on every tab (`PlayBar`, 12 apart, centred together), and over
+- **The bar.** `GlitchShell.play` puts the button beside the pill on every tab (`PlayBar`, 12 apart, centred together against the widest pill, so
+  the button stays where it is while the open tab changes the pill's width), and over
   the bar's right end, 16 above the pill, where `PlayBar.fits` says the row does not fit between the 16 sides. The fit is measured
   from the pill's width (`GlitchBottomBar.geometryOf`: the language; the labels are measured at the unscaled type, so the system
   font scale does not move it), taken at the widest tab so it does not change between tabs. A page leaves room for the floating

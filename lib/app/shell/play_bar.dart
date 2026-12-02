@@ -18,7 +18,9 @@ import 'shell_destination.dart';
 ///
 /// Whether they fit is measured: the language sets the pill's width, and the
 /// widest the pill gets (its longest tab open) decides, so the row does not
-/// rearrange from one tab to the next.
+/// rearrange from one tab to the next. The row is laid out against that width
+/// too, the pill ending beside the button, so the button stays where it is
+/// while the open tab changes the pill's width.
 class PlayBar extends StatelessWidget {
   const PlayBar({
     required this.destinations,
@@ -37,6 +39,20 @@ class PlayBar extends StatelessWidget {
   /// [fits] said no, for the width the bar stands in.
   final bool floats;
 
+  /// The width of the pill with its longest tab open.
+  static double widestPill(
+    BuildContext context,
+    List<ShellDestination> destinations,
+  ) {
+    final geometry = GlitchBottomBar.geometryOf(context, destinations);
+    var widest = 0.0;
+    for (var tab = 0; tab < destinations.length; tab++) {
+      final pill = geometry.barWidth(BottomBarFrame.rest(geometry, tab).widths);
+      if (pill > widest) widest = pill;
+    }
+    return widest;
+  }
+
   /// Whether the pill and the button stand in one row across [width], the
   /// screen's width.
   static bool fits(
@@ -45,13 +61,10 @@ class PlayBar extends StatelessWidget {
     required List<ShellDestination> destinations,
   }) {
     final metrics = context.tokens.metrics;
-    final geometry = GlitchBottomBar.geometryOf(context, destinations);
-    var widest = 0.0;
-    for (var tab = 0; tab < destinations.length; tab++) {
-      final pill = geometry.barWidth(BottomBarFrame.rest(geometry, tab).widths);
-      if (pill > widest) widest = pill;
-    }
-    final row = widest + metrics.spacingSm + metrics.pillHeight;
+    final row =
+        widestPill(context, destinations) +
+        metrics.spacingSm +
+        metrics.pillHeight;
     return row <= width - 2 * metrics.spacingMd;
   }
 
@@ -75,7 +88,16 @@ class PlayBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: metrics.spacingSm,
-          children: [bar, play],
+          children: [
+            SizedBox(
+              width: widestPill(context, destinations),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [bar],
+              ),
+            ),
+            play,
+          ],
         ),
       );
     }
