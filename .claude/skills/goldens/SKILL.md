@@ -71,6 +71,12 @@ writing, never redraw: a screen golden holds the bar, the rail, the rows and the
 image redrawn mid-flight bakes the neighbour's half-finished work into it. The coordinator redraws once,
 after every branch of a task is merged (the `task` skill).
 
+The design index maps each golden to the frame it draws (`design/views/index.json`), so a golden added,
+deleted or renamed is followed in the same commit by `python -I tool/design/design_index.py`; the merge
+check fails on a stale index. A string that changes moves every golden that shows it, and every golden
+scrolled below it: run the suites that draw that screen, the pages scrolled past it (About, Licences)
+included, before committing a change to a shown string or to the height of a Settings section.
+
 Every PNG that changed is opened and looked at, in both themes, before it is committed: an image
 redrawn without being read is a test that has stopped asking anything. Look for the layout rules in the
 `glitch-design-system` skill's «Review rules», not only for whether the content is there.
