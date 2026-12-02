@@ -632,7 +632,7 @@ refresh added afterwards is not in the tunnel.
   (`lib/app/home_style.dart`) resolves the Home in force and `connectLookChoiceProvider`
   (`lib/app/connect_look_provider.dart`) the look in force. A stored `table` reads as `button` on every shell but the
   desktop's, and an unset look is Power Comet on the television and Glitch Dog elsewhere. `desktopAdvanced` is the
-  usage mode and chooses the desktop's Advanced shell, which draws the servers table whatever `home_style` holds.
+  usage mode and chooses no shell: the desktop's Advanced shell, which draws the servers table, is Home style Table.
   `home_style` is read by Home with Play's gate in `HomeShell` and by its Settings row, as «is it List». The look
   drawn is `connectLookProvider`, which follows Reduce motion; `connectLookChoiceProvider` is read by no drawing.
 - Key material never lands in a plain column: secure storage or an encrypted column.
