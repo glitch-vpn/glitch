@@ -34,7 +34,7 @@ import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/repositories/servers_table_column_widths.dart';
+import '../../../data/repositories/table_column_widths.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -94,18 +94,18 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
   /// The widths while a column is being dragged, and until the store holds
   /// them: the lines follow the pointer without a write for every move.
-  ServersTableColumnWidths? _liveWidths;
+  TableColumnWidths? _liveWidths;
 
-  ServersTableColumnWidths get _storedWidths =>
-      ref.read(serversTableColumnWidthsProvider).value ??
-      const ServersTableColumnWidths();
+  TableColumnWidths get _storedWidths =>
+      ref.read(tableColumnWidthsProvider(StoredTable.servers)).value ??
+      const TableColumnWidths();
 
   void _resizeColumn((ServersTableColumn, double) resize) {
     final (column, width) = resize;
     setState(
       () =>
           _liveWidths = (_liveWidths ?? _storedWidths).withWidth(
-            column,
+            column.name,
             width.roundToDouble(),
           ),
     );
@@ -116,26 +116,26 @@ class _ServersTableState extends ConsumerState<ServersTable>
   Future<void> _endResize(ServersTableColumn column) async {
     final live = _liveWidths;
     if (live == null) return;
-    final width = live.of(column);
+    final width = live.of(column.name);
     final settled =
         width == TableColumns.defaultWidth(column)
-            ? live.withWidth(column, null)
+            ? live.withWidth(column.name, null)
             : live;
     setState(() => _liveWidths = settled);
     await _store(settled);
   }
 
   Future<void> _resetColumn(ServersTableColumn column) async {
-    final reset = (_liveWidths ?? _storedWidths).withWidth(column, null);
+    final reset = (_liveWidths ?? _storedWidths).withWidth(column.name, null);
     setState(() => _liveWidths = reset);
     await _store(reset);
   }
 
-  Future<void> _store(ServersTableColumnWidths widths) async {
+  Future<void> _store(TableColumnWidths widths) async {
     final report = repositoryFailureReporter(context);
     final result = await ref
         .read(settingsRepositoryProvider)
-        .setServersTableColumnWidths(widths);
+        .setTableColumnWidths(StoredTable.servers, widths);
     if (!mounted) return;
     report(result);
     if (result is Err || _liveWidths == _storedWidths) {
@@ -229,12 +229,12 @@ class _ServersTableState extends ConsumerState<ServersTable>
     });
     final serverCount = allServers(groups).length;
 
-    ref.listen(serversTableColumnWidthsProvider, (_, stored) {
+    ref.listen(tableColumnWidthsProvider(StoredTable.servers), (_, stored) {
       if (stored.value == _liveWidths) setState(() => _liveWidths = null);
     });
     final storedWidths =
-        ref.watch(serversTableColumnWidthsProvider).value ??
-        const ServersTableColumnWidths();
+        ref.watch(tableColumnWidthsProvider(StoredTable.servers)).value ??
+        const TableColumnWidths();
 
     // The search and the body take explicit places: by position alone, rows
     // scrolled above the search field would come before it.

@@ -1756,47 +1756,82 @@ final class PreferencesProvider
 
 String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
 
-@ProviderFor(serversTableColumnWidths)
-final serversTableColumnWidthsProvider = ServersTableColumnWidthsProvider._();
+@ProviderFor(tableColumnWidths)
+final tableColumnWidthsProvider = TableColumnWidthsFamily._();
 
-final class ServersTableColumnWidthsProvider
+final class TableColumnWidthsProvider
     extends
         $FunctionalProvider<
-          AsyncValue<ServersTableColumnWidths>,
-          ServersTableColumnWidths,
-          Stream<ServersTableColumnWidths>
+          AsyncValue<TableColumnWidths>,
+          TableColumnWidths,
+          Stream<TableColumnWidths>
         >
     with
-        $FutureModifier<ServersTableColumnWidths>,
-        $StreamProvider<ServersTableColumnWidths> {
-  ServersTableColumnWidthsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'serversTableColumnWidthsProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+        $FutureModifier<TableColumnWidths>,
+        $StreamProvider<TableColumnWidths> {
+  TableColumnWidthsProvider._({
+    required TableColumnWidthsFamily super.from,
+    required StoredTable super.argument,
+  }) : super(
+         retry: null,
+         name: r'tableColumnWidthsProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
-  String debugGetCreateSourceHash() => _$serversTableColumnWidthsHash();
+  String debugGetCreateSourceHash() => _$tableColumnWidthsHash();
+
+  @override
+  String toString() {
+    return r'tableColumnWidthsProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
-  $StreamProviderElement<ServersTableColumnWidths> $createElement(
+  $StreamProviderElement<TableColumnWidths> $createElement(
     $ProviderPointer pointer,
   ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<ServersTableColumnWidths> create(Ref ref) {
-    return serversTableColumnWidths(ref);
+  Stream<TableColumnWidths> create(Ref ref) {
+    final argument = this.argument as StoredTable;
+    return tableColumnWidths(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TableColumnWidthsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
-String _$serversTableColumnWidthsHash() =>
-    r'6fdeaf8def8078d7d2c0e2b5ea0e49bf8a42f260';
+String _$tableColumnWidthsHash() => r'a5dff55d0d168367766b275f7a572538530c7242';
+
+final class TableColumnWidthsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<TableColumnWidths>, StoredTable> {
+  TableColumnWidthsFamily._()
+    : super(
+        retry: null,
+        name: r'tableColumnWidthsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  TableColumnWidthsProvider call(StoredTable table) =>
+      TableColumnWidthsProvider._(argument: table, from: this);
+
+  @override
+  String toString() => r'tableColumnWidthsProvider';
+}
 
 @ProviderFor(availableEngines)
 final availableEnginesProvider = AvailableEnginesProvider._();

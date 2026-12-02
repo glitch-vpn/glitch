@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/badges/protocol_line.dart';
-import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
+import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/servers_table.dart';
 import 'package:glitch_vpn/features/home/presentation/table_columns.dart';
@@ -54,7 +54,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    ServersTableColumnWidths widths = const ServersTableColumnWidths(),
+    TableColumnWidths widths = const TableColumnWidths(),
     double scale = 1,
   }) async {
     final store = await storeWithGroups(
@@ -192,9 +192,9 @@ void main() {
     testWidgets('take the widths the store holds', (tester) async {
       await pump(
         tester,
-        widths: const ServersTableColumnWidths()
-            .withWidth(ServersTableColumn.ping, 64)
-            .withWidth(ServersTableColumn.protocol, 150),
+        widths: const TableColumnWidths()
+            .withWidth(ServersTableColumn.ping.name, 64)
+            .withWidth(ServersTableColumn.protocol.name, 150),
       );
 
       expect(_width(tester, ServersTableColumn.ping), 64);
@@ -206,8 +206,8 @@ void main() {
       await pump(
         tester,
         scale: 1.25,
-        widths: const ServersTableColumnWidths().withWidth(
-          ServersTableColumn.ping,
+        widths: const TableColumnWidths().withWidth(
+          ServersTableColumn.ping.name,
           60,
         ),
       );
@@ -255,13 +255,15 @@ void main() {
 
       final stored =
           (await tester.runAsync(
-            () => SettingsRepository(store.db).readServersTableColumnWidths(),
+            () => SettingsRepository(
+              store.db,
+            ).readTableColumnWidths(StoredTable.servers),
           ))!;
       expect(
-        stored.of(ServersTableColumn.protocol),
+        stored.of(ServersTableColumn.protocol.name),
         TableColumns.protocol + 40,
       );
-      expect(stored.of(ServersTableColumn.ping), isNull);
+      expect(stored.of(ServersTableColumn.ping.name), isNull);
 
       await tester.pumpWidget(const SizedBox());
       await pumpAdvancedHome(
@@ -289,7 +291,9 @@ void main() {
 
       final stored =
           (await tester.runAsync(
-            () => SettingsRepository(store.db).readServersTableColumnWidths(),
+            () => SettingsRepository(
+              store.db,
+            ).readTableColumnWidths(StoredTable.servers),
           ))!;
       expect(stored.isEmpty, isTrue);
     });

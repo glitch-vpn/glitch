@@ -297,6 +297,9 @@ class AppSettings extends Table {
   /// columns (`servers_table_column_widths.dart`); null keeps every default.
   TextColumn get serversTableColumnWidths => text().nullable()();
 
+  /// The same for the Routing Inspector's table; null keeps every default.
+  TextColumn get inspectorColumnWidths => text().nullable()();
+
   /// The Windows hotspot's switch in Settings › Connection.
   BoolColumn get hotspotEnabled =>
       boolean().withDefault(const Constant(false))();

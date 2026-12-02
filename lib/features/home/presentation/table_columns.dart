@@ -8,7 +8,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/ui/choice_rows.dart';
-import '../../../data/repositories/servers_table_column_widths.dart';
+import '../../../data/repositories/table_column_widths.dart';
+
+/// The advanced servers table's columns the user can resize, named as
+/// [StoredTable.servers] stores them. The server column is not among them: it
+/// takes what the others leave.
+enum ServersTableColumn { ping, protocol, updated }
 
 /// K12's columns, which the head and every line share. A line keeps each
 /// column at the width the head gives it, so a ping stays under «Ping» whatever
@@ -80,7 +85,7 @@ class ServersTableColumns {
   /// [widths] held between each column's minimum and what the server column
   /// can give: past that, the columns on the right give up width first.
   factory ServersTableColumns.resolve({
-    required ServersTableColumnWidths widths,
+    required TableColumnWidths widths,
     required double tableWidth,
     required GlitchMetrics metrics,
     ValueChanged<(ServersTableColumn, double)>? onResize,
@@ -97,7 +102,7 @@ class ServersTableColumns {
     final wanted = <ServersTableColumn, double>{
       for (final column in ServersTableColumn.values)
         column: max(
-          widths.of(column) ?? TableColumns.defaultWidth(column),
+          widths.of(column.name) ?? TableColumns.defaultWidth(column),
           TableColumns.minimum(column),
         ),
     };

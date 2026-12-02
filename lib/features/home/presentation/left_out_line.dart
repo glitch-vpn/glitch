@@ -15,7 +15,6 @@ import '../../../core/ui/remote_controls.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/ui/choice_rows.dart';
-import '../../../data/repositories/servers_table_column_widths.dart';
 import 'table_columns.dart';
 
 /// Where a left-out line stands: in the picker's list, in the Auto row's

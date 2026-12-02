@@ -2005,6 +2005,17 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _inspectorColumnWidthsMeta =
+      const VerificationMeta('inspectorColumnWidths');
+  @override
+  late final GeneratedColumn<String> inspectorColumnWidths =
+      GeneratedColumn<String>(
+        'inspector_column_widths',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _hotspotEnabledMeta = const VerificationMeta(
     'hotspotEnabled',
   );
@@ -2106,6 +2117,7 @@ class $AppSettingsTable extends AppSettings
     backgroundWifiOnly,
     desktopAdvanced,
     serversTableColumnWidths,
+    inspectorColumnWidths,
     hotspotEnabled,
     hotspotBlockWhileVpnOff,
     hotspotName,
@@ -2355,6 +2367,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('inspector_column_widths')) {
+      context.handle(
+        _inspectorColumnWidthsMeta,
+        inspectorColumnWidths.isAcceptableOrUnknown(
+          data['inspector_column_widths']!,
+          _inspectorColumnWidthsMeta,
+        ),
+      );
+    }
     if (data.containsKey('hotspot_enabled')) {
       context.handle(
         _hotspotEnabledMeta,
@@ -2572,6 +2593,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}servers_table_column_widths'],
       ),
+      inspectorColumnWidths: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inspector_column_widths'],
+      ),
       hotspotEnabled:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2737,6 +2762,9 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// columns (`servers_table_column_widths.dart`); null keeps every default.
   final String? serversTableColumnWidths;
 
+  /// The same for the Routing Inspector's table; null keeps every default.
+  final String? inspectorColumnWidths;
+
   /// The Windows hotspot's switch in Settings › Connection.
   final bool hotspotEnabled;
 
@@ -2787,6 +2815,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.backgroundWifiOnly,
     required this.desktopAdvanced,
     this.serversTableColumnWidths,
+    this.inspectorColumnWidths,
     required this.hotspotEnabled,
     required this.hotspotBlockWhileVpnOff,
     this.hotspotName,
@@ -2906,6 +2935,9 @@ class Settings extends DataClass implements Insertable<Settings> {
         serversTableColumnWidths,
       );
     }
+    if (!nullToAbsent || inspectorColumnWidths != null) {
+      map['inspector_column_widths'] = Variable<String>(inspectorColumnWidths);
+    }
     map['hotspot_enabled'] = Variable<bool>(hotspotEnabled);
     map['hotspot_block_while_vpn_off'] = Variable<bool>(
       hotspotBlockWhileVpnOff,
@@ -3010,6 +3042,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           serversTableColumnWidths == null && nullToAbsent
               ? const Value.absent()
               : Value(serversTableColumnWidths),
+      inspectorColumnWidths:
+          inspectorColumnWidths == null && nullToAbsent
+              ? const Value.absent()
+              : Value(inspectorColumnWidths),
       hotspotEnabled: Value(hotspotEnabled),
       hotspotBlockWhileVpnOff: Value(hotspotBlockWhileVpnOff),
       hotspotName:
@@ -3100,6 +3136,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       serversTableColumnWidths: serializer.fromJson<String?>(
         json['serversTableColumnWidths'],
       ),
+      inspectorColumnWidths: serializer.fromJson<String?>(
+        json['inspectorColumnWidths'],
+      ),
       hotspotEnabled: serializer.fromJson<bool>(json['hotspotEnabled']),
       hotspotBlockWhileVpnOff: serializer.fromJson<bool>(
         json['hotspotBlockWhileVpnOff'],
@@ -3179,6 +3218,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       'serversTableColumnWidths': serializer.toJson<String?>(
         serversTableColumnWidths,
       ),
+      'inspectorColumnWidths': serializer.toJson<String?>(
+        inspectorColumnWidths,
+      ),
       'hotspotEnabled': serializer.toJson<bool>(hotspotEnabled),
       'hotspotBlockWhileVpnOff': serializer.toJson<bool>(
         hotspotBlockWhileVpnOff,
@@ -3228,6 +3270,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? backgroundWifiOnly,
     bool? desktopAdvanced,
     Value<String?> serversTableColumnWidths = const Value.absent(),
+    Value<String?> inspectorColumnWidths = const Value.absent(),
     bool? hotspotEnabled,
     bool? hotspotBlockWhileVpnOff,
     Value<String?> hotspotName = const Value.absent(),
@@ -3298,6 +3341,10 @@ class Settings extends DataClass implements Insertable<Settings> {
         serversTableColumnWidths.present
             ? serversTableColumnWidths.value
             : this.serversTableColumnWidths,
+    inspectorColumnWidths:
+        inspectorColumnWidths.present
+            ? inspectorColumnWidths.value
+            : this.inspectorColumnWidths,
     hotspotEnabled: hotspotEnabled ?? this.hotspotEnabled,
     hotspotBlockWhileVpnOff:
         hotspotBlockWhileVpnOff ?? this.hotspotBlockWhileVpnOff,
@@ -3417,6 +3464,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.serversTableColumnWidths.present
               ? data.serversTableColumnWidths.value
               : this.serversTableColumnWidths,
+      inspectorColumnWidths:
+          data.inspectorColumnWidths.present
+              ? data.inspectorColumnWidths.value
+              : this.inspectorColumnWidths,
       hotspotEnabled:
           data.hotspotEnabled.present
               ? data.hotspotEnabled.value
@@ -3477,6 +3528,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced, ')
           ..write('serversTableColumnWidths: $serversTableColumnWidths, ')
+          ..write('inspectorColumnWidths: $inspectorColumnWidths, ')
           ..write('hotspotEnabled: $hotspotEnabled, ')
           ..write('hotspotBlockWhileVpnOff: $hotspotBlockWhileVpnOff, ')
           ..write('hotspotName: $hotspotName, ')
@@ -3524,6 +3576,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     backgroundWifiOnly,
     desktopAdvanced,
     serversTableColumnWidths,
+    inspectorColumnWidths,
     hotspotEnabled,
     hotspotBlockWhileVpnOff,
     hotspotName,
@@ -3571,6 +3624,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.backgroundWifiOnly == this.backgroundWifiOnly &&
           other.desktopAdvanced == this.desktopAdvanced &&
           other.serversTableColumnWidths == this.serversTableColumnWidths &&
+          other.inspectorColumnWidths == this.inspectorColumnWidths &&
           other.hotspotEnabled == this.hotspotEnabled &&
           other.hotspotBlockWhileVpnOff == this.hotspotBlockWhileVpnOff &&
           other.hotspotName == this.hotspotName &&
@@ -3615,6 +3669,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> backgroundWifiOnly;
   final Value<bool> desktopAdvanced;
   final Value<String?> serversTableColumnWidths;
+  final Value<String?> inspectorColumnWidths;
   final Value<bool> hotspotEnabled;
   final Value<bool> hotspotBlockWhileVpnOff;
   final Value<String?> hotspotName;
@@ -3657,6 +3712,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
     this.serversTableColumnWidths = const Value.absent(),
+    this.inspectorColumnWidths = const Value.absent(),
     this.hotspotEnabled = const Value.absent(),
     this.hotspotBlockWhileVpnOff = const Value.absent(),
     this.hotspotName = const Value.absent(),
@@ -3700,6 +3756,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
     this.serversTableColumnWidths = const Value.absent(),
+    this.inspectorColumnWidths = const Value.absent(),
     this.hotspotEnabled = const Value.absent(),
     this.hotspotBlockWhileVpnOff = const Value.absent(),
     this.hotspotName = const Value.absent(),
@@ -3743,6 +3800,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? backgroundWifiOnly,
     Expression<bool>? desktopAdvanced,
     Expression<String>? serversTableColumnWidths,
+    Expression<String>? inspectorColumnWidths,
     Expression<bool>? hotspotEnabled,
     Expression<bool>? hotspotBlockWhileVpnOff,
     Expression<String>? hotspotName,
@@ -3797,6 +3855,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
       if (serversTableColumnWidths != null)
         'servers_table_column_widths': serversTableColumnWidths,
+      if (inspectorColumnWidths != null)
+        'inspector_column_widths': inspectorColumnWidths,
       if (hotspotEnabled != null) 'hotspot_enabled': hotspotEnabled,
       if (hotspotBlockWhileVpnOff != null)
         'hotspot_block_while_vpn_off': hotspotBlockWhileVpnOff,
@@ -3843,6 +3903,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? backgroundWifiOnly,
     Value<bool>? desktopAdvanced,
     Value<String?>? serversTableColumnWidths,
+    Value<String?>? inspectorColumnWidths,
     Value<bool>? hotspotEnabled,
     Value<bool>? hotspotBlockWhileVpnOff,
     Value<String?>? hotspotName,
@@ -3892,6 +3953,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
       serversTableColumnWidths:
           serversTableColumnWidths ?? this.serversTableColumnWidths,
+      inspectorColumnWidths:
+          inspectorColumnWidths ?? this.inspectorColumnWidths,
       hotspotEnabled: hotspotEnabled ?? this.hotspotEnabled,
       hotspotBlockWhileVpnOff:
           hotspotBlockWhileVpnOff ?? this.hotspotBlockWhileVpnOff,
@@ -4042,6 +4105,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         serversTableColumnWidths.value,
       );
     }
+    if (inspectorColumnWidths.present) {
+      map['inspector_column_widths'] = Variable<String>(
+        inspectorColumnWidths.value,
+      );
+    }
     if (hotspotEnabled.present) {
       map['hotspot_enabled'] = Variable<bool>(hotspotEnabled.value);
     }
@@ -4105,6 +4173,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced, ')
           ..write('serversTableColumnWidths: $serversTableColumnWidths, ')
+          ..write('inspectorColumnWidths: $inspectorColumnWidths, ')
           ..write('hotspotEnabled: $hotspotEnabled, ')
           ..write('hotspotBlockWhileVpnOff: $hotspotBlockWhileVpnOff, ')
           ..write('hotspotName: $hotspotName, ')
@@ -11403,6 +11472,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
       Value<String?> serversTableColumnWidths,
+      Value<String?> inspectorColumnWidths,
       Value<bool> hotspotEnabled,
       Value<bool> hotspotBlockWhileVpnOff,
       Value<String?> hotspotName,
@@ -11447,6 +11517,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
       Value<String?> serversTableColumnWidths,
+      Value<String?> inspectorColumnWidths,
       Value<bool> hotspotEnabled,
       Value<bool> hotspotBlockWhileVpnOff,
       Value<String?> hotspotName,
@@ -11723,6 +11794,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get serversTableColumnWidths => $composableBuilder(
     column: $table.serversTableColumnWidths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inspectorColumnWidths => $composableBuilder(
+    column: $table.inspectorColumnWidths,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12032,6 +12108,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get inspectorColumnWidths => $composableBuilder(
+    column: $table.inspectorColumnWidths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get hotspotEnabled => $composableBuilder(
     column: $table.hotspotEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -12328,6 +12409,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get inspectorColumnWidths => $composableBuilder(
+    column: $table.inspectorColumnWidths,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get hotspotEnabled => $composableBuilder(
     column: $table.hotspotEnabled,
     builder: (column) => column,
@@ -12541,6 +12627,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
                 Value<String?> serversTableColumnWidths = const Value.absent(),
+                Value<String?> inspectorColumnWidths = const Value.absent(),
                 Value<bool> hotspotEnabled = const Value.absent(),
                 Value<bool> hotspotBlockWhileVpnOff = const Value.absent(),
                 Value<String?> hotspotName = const Value.absent(),
@@ -12583,6 +12670,7 @@ class $$AppSettingsTableTableManager
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
                 serversTableColumnWidths: serversTableColumnWidths,
+                inspectorColumnWidths: inspectorColumnWidths,
                 hotspotEnabled: hotspotEnabled,
                 hotspotBlockWhileVpnOff: hotspotBlockWhileVpnOff,
                 hotspotName: hotspotName,
@@ -12627,6 +12715,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
                 Value<String?> serversTableColumnWidths = const Value.absent(),
+                Value<String?> inspectorColumnWidths = const Value.absent(),
                 Value<bool> hotspotEnabled = const Value.absent(),
                 Value<bool> hotspotBlockWhileVpnOff = const Value.absent(),
                 Value<String?> hotspotName = const Value.absent(),
@@ -12669,6 +12758,7 @@ class $$AppSettingsTableTableManager
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
                 serversTableColumnWidths: serversTableColumnWidths,
+                inspectorColumnWidths: inspectorColumnWidths,
                 hotspotEnabled: hotspotEnabled,
                 hotspotBlockWhileVpnOff: hotspotBlockWhileVpnOff,
                 hotspotName: hotspotName,

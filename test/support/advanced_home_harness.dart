@@ -14,7 +14,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
+import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
@@ -79,7 +79,7 @@ Future<void> pumpAdvancedHome(
   FakeVpnService? vpn,
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
-  ServersTableColumnWidths columnWidths = const ServersTableColumnWidths(),
+  TableColumnWidths columnWidths = const TableColumnWidths(),
   List<Override> extra = const [],
   Size? size,
   double scale = 1,

@@ -617,7 +617,7 @@ refresh added afterwards is not in the tunnel.
   diagnostics' defaults; it shares `isValidCheckAddress` with the list and is kept apart from it.
 - Schema 35 adds `app_settings.servers_table_column_widths`, a JSON object of the widths the user gave the advanced
   servers table's Ping, Protocol and Updated columns, in design pixels before the interface scale
-  (`ServersTableColumnWidths`, `SettingsRepository.watchServersTableColumnWidths`). Null and a column with no entry are
+  (`TableColumnWidths` of `StoredTable.servers`). Null and a column with no entry are
   the default; an entry that is no column or no positive number is dropped on read. The server column has none.
 - Schema 36 adds `servers.favourite`, the user's mark on a server (`ConfigRepository.toggleServerFavourite`, one `UPDATE` that flips the stored value; the UI reads it through the Favourites group of `serverGroupsProvider`). It lives on the row,
   so it follows the identity a refresh keeps (`rawLink`, or a rename of it): a refresh that keeps the server keeps the
@@ -635,6 +635,10 @@ refresh added afterwards is not in the tunnel.
   usage mode and chooses no shell: the desktop's Advanced shell, which draws the servers table, is Home style Table.
   `home_style` is read by Home with Play's gate in `HomeShell` and by its Settings row, as «is it List». The look
   drawn is `connectLookProvider`, which follows Reduce motion; `connectLookChoiceProvider` is read by no drawing.
+- Schema 42 adds `app_settings.inspector_column_widths`, the Routing Inspector's widths in the same form as the servers
+  table's. Both are one mechanism: `StoredTable` names a table and the ids of its resizable columns, `TableColumnWidths` holds
+  the widths in design pixels, `SettingsRepository.watchTableColumnWidths` / `setTableColumnWidths` take the table, and
+  `tableColumnWidthsProvider(table)` streams them. A new table is a `StoredTable` value, a column and a schema step.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

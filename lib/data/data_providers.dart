@@ -32,7 +32,7 @@ import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/hotspot_repository.dart';
 import 'repositories/settings_repository.dart';
-import 'repositories/servers_table_column_widths.dart';
+import 'repositories/table_column_widths.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
 import 'vpn/hotspot_service.dart';
@@ -368,8 +368,8 @@ Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();
 
 @Riverpod(keepAlive: true)
-Stream<ServersTableColumnWidths> serversTableColumnWidths(Ref ref) =>
-    ref.watch(settingsRepositoryProvider).watchServersTableColumnWidths();
+Stream<TableColumnWidths> tableColumnWidths(Ref ref, StoredTable table) =>
+    ref.watch(settingsRepositoryProvider).watchTableColumnWidths(table);
 
 @Riverpod(keepAlive: true)
 Future<Set<VpnEngine>> availableEngines(Ref ref) =>

@@ -193,7 +193,7 @@ areas:
       - lib/data/repositories/active_connection.dart
       - lib/data/repositories/server_group.dart
       - lib/data/repositories/server_selection.dart
-      - lib/data/repositories/servers_table_column_widths.dart
+      - lib/data/repositories/table_column_widths.dart
       - lib/data/repositories/update_route_resetter.dart
       - lib/core/result.dart
       - test/data/repositories/config_repository_test.dart
@@ -204,7 +204,7 @@ areas:
       - test/data/repositories/rule_route_target_test.dart
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
-      - test/data/repositories/servers_table_column_widths_test.dart
+      - test/data/repositories/table_column_widths_test.dart
       - test/data/repositories/favourite_servers_test.dart
       - test/data/repositories/favourites_choice_test.dart
       - test/data/repositories/favourites_settle_test.dart

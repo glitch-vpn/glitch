@@ -17,7 +17,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
+import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/home_connect.dart';
@@ -50,7 +50,7 @@ List<Override> homeOverrides({
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   ActiveConnection? active,
-  ServersTableColumnWidths columnWidths = const ServersTableColumnWidths(),
+  TableColumnWidths columnWidths = const TableColumnWidths(),
   AppPreferences? preferences,
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
@@ -69,9 +69,9 @@ List<Override> homeOverrides({
     (ref) => groupsStream ?? Stream.value(groups),
   ),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
-  serversTableColumnWidthsProvider.overrideWith(
-    (ref) => Stream.value(columnWidths),
-  ),
+  tableColumnWidthsProvider(
+    StoredTable.servers,
+  ).overrideWith((ref) => Stream.value(columnWidths)),
 ];
 
 /// The whole shell by default, or the [root] a test names, with live tickers

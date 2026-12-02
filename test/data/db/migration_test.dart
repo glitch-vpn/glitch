@@ -61,6 +61,7 @@ import 'schema/schema_v37.dart';
 import 'schema/schema_v38.dart';
 import 'schema/schema_v39.dart';
 import 'schema/schema_v40.dart';
+import 'schema/schema_v41.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -2594,6 +2595,47 @@ void main() {
       await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
 
       expect((await db.select(db.appSettings).getSingle()).connectLook, isNull);
+    });
+  });
+
+  group('v42 stores the Inspector column widths', () {
+    test('leaves every column at its default, and keeps the rest', () async {
+      final schema = await verifier.schemaAt(41);
+      final old = DatabaseAtV41(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, servers_table_column_widths) '
+        'VALUES (0, ?)',
+        ['{"ping":60.0}'],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.inspectorColumnWidths, isNull);
+      expect(settings.serversTableColumnWidths, '{"ping":60.0}');
+    });
+
+    test('finishes after a run killed once the column was added', () async {
+      final schema = await verifier.schemaAt(41);
+      final old = DatabaseAtV41(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN inspector_column_widths TEXT NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, inspector_column_widths) VALUES (0, ?)',
+        ['{"host":200.0}'],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.inspectorColumnWidths, '{"host":200.0}');
     });
   });
 }
