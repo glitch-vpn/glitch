@@ -37,6 +37,11 @@ connect button row shows under Button and Table and hides under List (the person
 shows the Info tab in both usage modes, as every other shell does; the window's default size and the empty
 Home follow the style, not the mode.
 
+The person, q66–q69, 2026-12-02: the still mascot is approved; the usage mode is a switch, «Advanced
+settings»; K43's copy is approved in English and Russian; and the style and the look are chosen in a sheet
+on the phone and a drawer on the desktop, opened from a value row, as large settings choices are — not as
+tiles inline, which took half the screen. The dog's thumbnail must read in the dark theme too.
+
 ## Notes
 
 The first-run stepper (B-0611) asks for Home's look and the usage mode, so it follows this card. K42
