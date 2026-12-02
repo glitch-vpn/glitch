@@ -28,6 +28,13 @@ The person, 2026-12-02:
 - Advanced is not an interface setting but the usage mode: it opens the advanced way of setting the app
   up. Home's look is the user's choice among the three styles.
 
+The person, the same day, after a discussion: the styles are named Button, List and Table («Кнопка»,
+«Список», «Таблица»; the copywriter confirms), and chosen by screen thumbnails; on the TV there is no
+style row and the connect button defaults to Power Comet; nothing is released, so nothing migrates. A
+look's contract — the connection states, the still mode and the focus state — is laid down for the
+seasonal looks to come. Table's right column carries the big connect too (`AdvancedHome`), so the
+connect button row shows under Button and Table and hides under List (proposed, awaiting the person).
+
 ## Notes
 
 The first-run stepper (B-0611) asks for Home's look and the usage mode, so it follows this card. K42
@@ -47,7 +54,9 @@ K33/TV1–TV6, K36); K40 rewritten — the mode stills and swaps nothing; Settin
 phone, the desktop, the tablet and the TV with Home style, Connect button and Reduce motion, replacing
 the «Server list on Home» switch; where the usage mode lives. Then data (the stored choices in place of
 `play_home`), app-ui and copy, as cards of their own after the person looks.
-Contract: none yet.
+Contract: `ConnectLook` (`lib/core/ui/connect_look.dart`) already carries the phase, the focus, hover,
+press and `animate`; `connect_look_provider.dart` picks the look by Reduce motion today. The still mode
+becomes part of what every look draws, and the look is picked by the setting.
 Design: K40, K14, K42, F4, K9, K33; the pages win where they disagree.
 Copy: the settings' labels and options; Reduce motion's description («Still logo, power button instead
 of the mascot» today) — after the design.

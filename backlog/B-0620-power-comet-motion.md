@@ -17,7 +17,9 @@ Connected ring.
 
 The person, 2026-12-02: as the «Power Comet» look of the connect button (B-0618), outside Reduce motion
 the comet runs again while connecting; on Connecting → Connected it flies on around the ring to its
-starting point, and only then does the ring turn Connected. Under Reduce motion nothing moves.
+starting point, and only then does the ring turn Connected. The point is that the motion completes, as a
+loading bar runs on to 100 %; the comet speeds up to close the lap quickly, so Connected is not held back.
+Under Reduce motion nothing moves.
 
 ## Notes
 
