@@ -959,16 +959,18 @@ components and the containers, and this file does not repeat them.
 ### Home with Play
 
 K42, flow L: another Home, off by default, switched on by the Interface row `PlayHomeRow` (`settings.playHome.title`, over
-`playHomeProvider`, `lib/app/play_home.dart`). The row and the page stand only where `playHomeFits` says: the phone's shell on a
-window whose shortest side is under the tablet's minimum height (`ShellMode.tabletMinimum`), so a phone in either orientation and
-not a tablet held upright, which the mobile shell draws in a column. Stage 1 builds the phone; the tablet in portrait (LB1) and the
-desktop's Standard window (LS1) take the same parts and get their layouts, and the row, with stage 2; Advanced and the television
-never have the row.
+`playHomeProvider`, `lib/app/play_home.dart`). `PlayHomeLayout.of(context)` says which of three layouts a window takes, once, in
+`HomeShell`; a null answer gates the row: the phone's shell on a window whose shortest side is under the tablet's
+minimum height (`phone`), the same shell on a window that holds it (a tablet held upright, `portrait`, LB1: the shell's body is
+`GlitchShell.fullWidthBody` instead of the sheet's 500 column), and the desktop's Standard window (`desktop`, LS1). Advanced, the
+television and the tablet's own shell (a window of 840 × 480 and over, which lists the servers on Home already, K36) never have the
+row. The row stands in `InterfaceBlock` and in the desktop's General tab.
 
 - **No Home feature lives in one Home only.** What Home shows of a provider's servers (the head and its actions, Auto, the
   countries, the server rows, the star, the long-press menu, the update and ping runs, the search, the empty pool) is built once,
   in `provider_servers.dart` (`ProviderServersState`, which also holds the search text and drops it when another provider opens) and
-  the parts it draws from (`PoolPaneHead`, `CountryServerList`, `ShelfTile`, `ServerChoiceRow`, `pool_pane.dart`), and every Home
+  the parts it draws from (`PoolPaneHead`, `ProviderListArea` with `CountryServerList` and the countries column, `ShelfTile`,
+  `ServerChoiceRow`, `pool_pane.dart`), and every Home
   that lists servers draws from them: the television's, the tablet's, Home with Play's. A fact of the head that does not fit its
   column is left out whole (the traffic bar with its figures), never cut. A feature
   added to one Home is added there, and a layout differs only in how it places the parts (a countries column or a strip). The
@@ -989,12 +991,27 @@ never have the row.
   font scale does not move it), taken at the widest tab so it does not change between tabs. A page leaves room for the floating
   button through `BottomBarPlayScope.clearanceOf(context)` (`play_bar.dart`); none reads `GlitchBottomBar.clearance` directly.
   Where no phone shell stands above a page the scope is missing and nothing floats.
-- **The page** (`PlayHome`): the status and the chosen server stand above one scroll holding the provider's head (its name with an
-  arrow opens `showProviderPick`, K10's rows over a search across every server), the search inside the provider, Auto, the
-  countries strip (`CountryStrip`, pinned, with a 16 fade under it while it holds) and the servers. The rows show the star alone
-  (`ProviderServerRows.showPing` false, which is `ServerChoiceRow.showPing` and no ping button); the
+- **The phone's page** (`PlayHome`, layout `phone`): the status and the chosen server stand above one scroll holding the provider's
+  head (its name with an arrow opens `showProviderPick`, K10's rows over a search across every server), the search inside the
+  provider, Auto, the countries strip (`CountryStrip`, pinned, with a 16 fade under it while it holds) and the servers. The rows show
+  the star alone (`ProviderServerRows.showPing` false, which is `ServerChoiceRow.showPing` and no ping button); the
   ping is behind the long press. The scroll's top block is measured (`listLeadingExtent`) so a country tap and the strip's
   mark agree with the list's offsets. The traffic leaves the status line under 340.
+- **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the
+  provider's head with the sheet, every fact and Update and Ping all as labelled buttons (`PaneActions.labelled`), the search
+  inside the provider, Auto across the width and under it `ProviderListArea` with the countries as a 200 column
+  (`TabletLayout.countriesRegular`) beside the servers, each scrolling on its own under the bar with Play.
+- **The desktop's Standard window** (`PlayHomeDesktop`, LS1–LS4, LS8–LS11): `PlayStatusHead(play:)` heads the page with Play at its
+  left, and the session's time stays with the window's status bar. At the left, 176 wide, the search across every server and the
+  providers as a tree, the open one's countries nested under it (`CountryColumnItem` at the desktop's control height); at the
+  right the provider's head with ⋮ (`PaneActions.aside`), Auto with Update and Ping all beside it as icon buttons, and
+  `ProviderListArea` with the servers at the pointer's density (`ServerChoiceRow.pointerList`, read off
+  `isDesktopScope`: the ★ and the pulse that pings this server come up under the cursor before the ping, which stands last; no ⋮,
+  the options are on a right click). A search
+  (`_allQuery`, held by `PlayHome`, apart from the phone's search inside a provider) replaces the right side with its results by
+  country, a row naming its provider; a click on a result picks the server, opens its provider and clears the search, and so does a
+  click on a provider in the tree. Ctrl+F (Cmd+F) puts the caret in the search (`GlitchSearchController.focus`) and Esc clears it: `CallbackShortcuts`
+  over a `FocusScope`, which keeps focus that leaves the field inside the page.
 
 ### Home and connect
 
