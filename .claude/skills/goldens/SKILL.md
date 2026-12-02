@@ -73,9 +73,9 @@ after every branch of a task is merged (the `task` skill).
 
 The design index maps each golden to the frame it draws (`design/views/index.json`), so a golden added,
 deleted or renamed is followed in the same commit by `python -I tool/design/design_index.py`; the merge
-check fails on a stale index. A string that changes moves every golden that shows it, and every golden
-scrolled below it: run the suites that draw that screen, the pages scrolled past it (About, Licences)
-included, before committing a change to a shown string or to the height of a Settings section.
+check fails on a stale index. A changed string or a taller section moves goldens beyond the builder's
+frames — every image that shows the string, and the pages scrolled past it (About, Licences). Those are
+the batch's golden pass (the `task` skill, *Merge*): a builder draws and redraws its own frames only.
 
 Every PNG that changed is opened and looked at, in both themes, before it is committed: an image
 redrawn without being read is a test that has stopped asking anything. Look for the layout rules in the

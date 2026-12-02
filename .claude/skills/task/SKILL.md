@@ -170,10 +170,15 @@ lines or fewer, and touches no high-risk area, the coordinator reads whole itsel
 ## 8. Merge and the whole suite
 
 Load `merge-parallel-work`. Rebase each branch onto `oss` and fast-forward. Run the generators the
-merge needs (CLAUDE.md, *A build does not run what it did not generate*). Then the whole suite, once:
-`flutter analyze`, `flutter test`, `dart run slang` with the tree left unchanged. Then the one golden
-pass (the `goldens` skill, *Redrawing*): redraw what the merged change moved and look at every
-image. Remove the worktrees and branches.
+merge needs (CLAUDE.md, *A build does not run what it did not generate*). Then the whole suite but the
+goldens, once per merge: `flutter analyze`, every test outside `test/golden`, `dart run slang` and the
+design index with the tree left unchanged. The goldens are checked once per batch of merged UI work —
+the cards of one feature, or what merged since the last pass — by one agent: it runs `test/golden`,
+redraws what the merged changes moved and looks at every image (the `goldens` skill, *Redrawing*). A
+builder draws the goldens of its own frames only; an image its change moved elsewhere is the batch's.
+Until the pass, a golden failure on `oss` outside a builder's frames is not that builder's, and its brief
+says so (the person, 2026-12-02: waiting for every image on every small merge cost more than it caught).
+Remove the worktrees and branches.
 
 ## 8a. Core and plugin changes: walk on a local link, release once
 
