@@ -2457,6 +2457,34 @@
         "light": "test/golden/goldens/reduce_motion_home_mobile_error_light.png"
       }
     },
+    "SM31": {
+      "status": "built test/golden/goldens/still_mascot_home_mobile_disconnected_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_mobile_disconnected_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_mobile_disconnected_light.png"
+      }
+    },
+    "SM32": {
+      "status": "built test/golden/goldens/still_mascot_home_mobile_connecting_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_mobile_connecting_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_mobile_connecting_light.png"
+      }
+    },
+    "SM33": {
+      "status": "built test/golden/goldens/still_mascot_home_mobile_connected_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_mobile_connected_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_mobile_connected_light.png"
+      }
+    },
+    "SM34": {
+      "status": "built test/golden/goldens/still_mascot_home_mobile_error_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_mobile_error_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_mobile_error_light.png"
+      }
+    },
     "SM4": {
       "status": "built test/golden/goldens/server_selection_servers_mobile_dark.png",
       "images": {
@@ -2548,11 +2576,39 @@
         "light": "test/golden/goldens/reduce_motion_home_advanced_error_light.png"
       }
     },
+    "SP18": {
+      "status": "built test/golden/goldens/still_mascot_home_advanced_disconnected_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_advanced_disconnected_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_advanced_disconnected_light.png"
+      }
+    },
+    "SP19": {
+      "status": "built test/golden/goldens/still_mascot_home_advanced_connecting_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_advanced_connecting_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_advanced_connecting_light.png"
+      }
+    },
     "SP2": {
       "status": "built test/golden/goldens/advanced_home_connected_dark.png",
       "images": {
         "dark": "test/golden/goldens/advanced_home_connected_dark.png",
         "light": "test/golden/goldens/advanced_home_connected_light.png"
+      }
+    },
+    "SP20": {
+      "status": "built test/golden/goldens/still_mascot_home_advanced_connected_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_advanced_connected_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_advanced_connected_light.png"
+      }
+    },
+    "SP21": {
+      "status": "built test/golden/goldens/still_mascot_home_advanced_error_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_advanced_error_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_advanced_error_light.png"
       }
     },
     "SP3": {
@@ -2665,6 +2721,34 @@
       "images": {
         "dark": "test/golden/goldens/reduce_motion_home_simple_error_dark.png",
         "light": "test/golden/goldens/reduce_motion_home_simple_error_light.png"
+      }
+    },
+    "SS23": {
+      "status": "built test/golden/goldens/still_mascot_home_simple_disconnected_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_simple_disconnected_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_simple_disconnected_light.png"
+      }
+    },
+    "SS24": {
+      "status": "built test/golden/goldens/still_mascot_home_simple_connecting_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_simple_connecting_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_simple_connecting_light.png"
+      }
+    },
+    "SS25": {
+      "status": "built test/golden/goldens/still_mascot_home_simple_connected_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_simple_connected_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_simple_connected_light.png"
+      }
+    },
+    "SS26": {
+      "status": "built test/golden/goldens/still_mascot_home_simple_error_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/still_mascot_home_simple_error_dark.png",
+        "light": "test/golden/goldens/still_mascot_home_simple_error_light.png"
       }
     },
     "SS3": {
@@ -2800,6 +2884,34 @@
         "light": "test/golden/goldens/tablet_info_tb25_light.png"
       }
     },
+    "TB26": {
+      "status": "built test/golden/goldens/tablet_home_tb26_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb26_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb26_light.png"
+      }
+    },
+    "TB27": {
+      "status": "built test/golden/goldens/tablet_home_tb27_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb27_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb27_light.png"
+      }
+    },
+    "TB28": {
+      "status": "built test/golden/goldens/tablet_home_tb28_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb28_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb28_light.png"
+      }
+    },
+    "TB29": {
+      "status": "built test/golden/goldens/tablet_home_tb29_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb29_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb29_light.png"
+      }
+    },
     "TB6": {
       "status": "built test/golden/goldens/tablet_home_tb6_dark.png",
       "images": {
@@ -2861,6 +2973,41 @@
       "images": {
         "dark": "test/golden/goldens/toast_wrapped_ru_television_dark.png",
         "light": "test/golden/goldens/toast_wrapped_ru_television_neutral.png"
+      }
+    },
+    "TV114": {
+      "status": "built test/golden/goldens/tv_home_tv114_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv114_dark.png",
+        "light": "test/golden/goldens/tv_home_tv114_neutral.png"
+      }
+    },
+    "TV115": {
+      "status": "built test/golden/goldens/tv_home_tv115_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv115_dark.png",
+        "light": "test/golden/goldens/tv_home_tv115_neutral.png"
+      }
+    },
+    "TV116": {
+      "status": "built test/golden/goldens/tv_home_tv116_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv116_dark.png",
+        "light": "test/golden/goldens/tv_home_tv116_neutral.png"
+      }
+    },
+    "TV117": {
+      "status": "built test/golden/goldens/tv_home_tv117_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv117_dark.png",
+        "light": "test/golden/goldens/tv_home_tv117_neutral.png"
+      }
+    },
+    "TV118": {
+      "status": "built test/golden/goldens/tv_home_tv118_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv118_dark.png",
+        "light": "test/golden/goldens/tv_home_tv118_neutral.png"
       }
     },
     "TV12": {
