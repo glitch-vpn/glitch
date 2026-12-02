@@ -24,42 +24,44 @@ Add an AmneziaWG config named without a flag to My servers, connect, and look at
 
 ## Notes
 
-An online lookup service is refused by the no-phone-home rule. The exit's address is better than the
-server's own: a server behind a CDN resolves to the CDN's country, its exit does not.
+A lookup service the app called on its own would break the no-phone-home rule; the echo the core already
+sends through the tunnel is the exception that rule names. The exit's address is better than the server's
+own: a server behind a CDN resolves to the CDN's country, its exit does not.
 
 The person, 2026-12-02 (q63): an online echo that names the country is preferable, since the trouble
 with a bundled database is not its size but its freshness — a small provider's hoster buys a subnet, and
 the databases catch up with where the server really is only months later. The review found that a held
 geoip file carries only the codes some rule reads, so the local lookup finds almost nothing. Proposed:
 the core's echo asks Cloudflare's trace (`ip=` and `loc=`), with ipify only when it fails, and the
-country is refreshed on every answer rather than learned once.
+country is refreshed on every answer rather than learned once. The person agreed the same day: the
+request goes through the tunnel, so Cloudflare is reached from the exit, not from the user's network.
 
 ## Card
-Goal: A server whose name carries no flag gets its country the first time it carries a session: the
-exit's IPv4 (or IPv6 when only that is known) from the core's echo is looked up in the geoip file held
-on the device, and the two-letter country found is stored as the server's country.
-Out of scope: fetching a geoip file when none is held (waits on the person, q63 on the questions page:
-the built-in v2fly file is 22.7 MB); a pool or Auto session, whose carrying member the app does not
-know (`LiveBalancedPool`); any change to how a country is drawn; an online lookup of any kind.
-Domains: data — the refresh in `ConfigRepository` (`config_repository.dart` ~376 writes
-`Value(fresh.countryCode)` when `namedByProvider`) keeps a stored country when the fresh name carries
-no flag, and takes the fresh one when it does; a setter that stores a learned country only on a row
-whose country is null. vpn — a lookup over a GeoIPList buffer (`lib/data/geo/geo_dat.dart` already
-frames its records): the first record whose tag is a two-letter country code and whose CIDRs hold the
-address; tags that are not countries (`private`, `cloudflare`, `google`, `telegram` and the like) are
-skipped. The session side — on an echo answer (`ExternalAddressesController` in
-`lib/data/live_session.dart` listens to `onExternalIpChanged`) while the live session is
-`LiveSavedServer` whose server has no country, read the held geoip blob, look up, store.
-Contract: none. One mechanism: the country stays `servers.country_code`, the one column every reader
-already draws; the learned country is written there, so no reader changes and no schema change.
+Goal: The core's echo names the exit's country with its address, and a server whose name carries no flag
+shows that country, refreshed on every answer. A flag in the name still wins.
+Out of scope: any lookup the app makes itself; the diagnostics' check addresses; how a country is drawn.
+Domains:
+- core (`libglitchcore`, `internal/core/ipresolve.go`): the echo asks Cloudflare's trace by address —
+  `https://1.1.1.1/cdn-cgi/trace` for IPv4, `https://[2606:4700:4700::1111]/cdn-cgi/trace` for IPv6 —
+  reading `ip=` and `loc=`; only when that fails in a round, ipify (`api.ipify.org` / `api6.ipify.org`) as
+  today. `loc` values that are no country (`XX`, `T1`) report none. The IPv6 decision keeps its meaning: a
+  family's echo «reached its host» when either host answered. The event (`externalIPState`) gains the
+  country per family. The plugin's echo address options go if nothing but tests uses them (delete rather
+  than deprecate); a test seam stays inside Go.
+- plugin (`glitch_vpn_core_plugin`): `VpnExternalIp` carries the country per family; the echo address
+  parameters of `connect()` go with the core's.
+- app (after the release): the B-0617 branch drops the local geoip lookup (`geoipCountryOf`,
+  `ExitCountryLearner`, `heldIpDigests`); the learner stores the echo's country — the IPv4's, else the
+  IPv6's — on the carrying saved server on every answer, where the server's name carries no flag; the
+  refresh rule and the learn-only-on-an-echo-answer shape stay. CLAUDE.md's hard rule and
+  `docs/map/vpn.md` name the trace and the fallback.
+Contract: `VpnExternalIp` with `ipv4Country` / `ipv6Country` (two-letter, upper case as Cloudflare gives
+it, null when unknown), merged into the plugin and released before the app part starts.
 Design: none.
 Copy: none.
-Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
-Done when: `flutter analyze` clean; `dart run tool/areas.dart --check` passes; the area tests pass;
-new tests show: a lookup over a made-up GeoIPList finds the country for an IPv4 and an IPv6 address,
-skips a non-country tag that also holds it, and finds none for an address outside every record; an
-echo answer stores the country on a flagless saved server, leaves a flagged one alone, and does
-nothing for a pool or with no geoip file held; a refresh keeps a learned country when the fresh name
-has no flag and replaces it when the name gains one. `docs/map/data.md` (the emoji paragraph and the
-refresh rule) and `docs/map/vpn.md` (the echo bullet) say what is true now.
-Base: oss at 0082d7ae1
+Flows: the app's flow sections `dart run tool/areas.dart --files <changed files>` names; the core's own CI.
+Done when: the core's gate (gofmt, vet, `go test` of the compositions CI runs) passes with tests for the
+trace parse, the `XX`/`T1` cases, the fallback after a trace failure, and the IPv6 decision unchanged; the
+plugin's tests pass; a Windows build of the core on a local link (`LIBGLITCHCORE_LOCAL`) is walked
+connected, showing the exit's country in the event; then the release chain; then the app part's tests.
+Base: libglitchcore main at 224aef5 (v0.2.35), plugin main at 6087f2f (v0.2.38), oss at d75d806f3
