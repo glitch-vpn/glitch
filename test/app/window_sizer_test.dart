@@ -11,6 +11,7 @@ import 'package:glitch_vpn/app/window_sizer.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 
 import '../support/provider_container.dart';
 
@@ -25,7 +26,7 @@ void main() {
   Future<void> choose({required bool advanced}) async {
     await container
         .read(settingsRepositoryProvider)
-        .setDesktopAdvanced(advanced);
+        .setHomeStyle(advanced ? HomeStyle.table : HomeStyle.button);
     await pumpEventQueue();
   }
 

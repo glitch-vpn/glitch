@@ -2,16 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/connect_look_provider.dart';
 import 'package:glitch_vpn/app/home_style.dart';
 import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
+import 'package:glitch_vpn/app/television.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 
 import '../support/fixtures.dart' as fixtures;
+
+enum _Device { phone, desktop, television }
 
 void main() {
   Future<ProviderContainer> open({
@@ -39,6 +43,36 @@ void main() {
     return container;
   }
 
+  const devices = _Device.values;
+
+  /// The device decides what the style may be, so the platform and the
+  /// television probe are set, not the shell the style itself chooses.
+  Future<ProviderContainer> openOn(
+    _Device device, {
+    required HomeStyle style,
+  }) async {
+    debugDefaultTargetPlatformOverride = switch (device) {
+      _Device.desktop => TargetPlatform.windows,
+      _Device.phone || _Device.television => TargetPlatform.android,
+    };
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final container = ProviderContainer(
+      overrides: [
+        isTelevisionProvider.overrideWith(
+          (ref) async => device == _Device.television,
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(fixtures.preferences(homeStyle: style)),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(preferencesProvider, (_, _) {});
+    container.listen(isTelevisionProvider, (_, _) {});
+    await pumpEventQueue();
+    return container;
+  }
+
   group('the Home style in force', () {
     test('is Button while the preferences load', () async {
       final container = await open(loaded: false, style: HomeStyle.list);
@@ -52,42 +86,32 @@ void main() {
       expect(container.read(homeStyleProvider), HomeStyle.button);
     });
 
-    test('follows the stored List on every shell', () async {
-      for (final mode in ShellMode.values) {
-        final container = await open(mode: mode, style: HomeStyle.list);
+    test('follows the stored List on every device', () async {
+      for (final device in devices) {
+        final container = await openOn(device, style: HomeStyle.list);
 
         expect(
           container.read(homeStyleProvider),
           HomeStyle.list,
-          reason: '$mode',
+          reason: device.name,
         );
       }
     });
 
     test('keeps a stored Table on the desktop', () async {
-      for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
-        final container = await open(mode: mode, style: HomeStyle.table);
+      final container = await openOn(_Device.desktop, style: HomeStyle.table);
 
-        expect(
-          container.read(homeStyleProvider),
-          HomeStyle.table,
-          reason: '$mode',
-        );
-      }
+      expect(container.read(homeStyleProvider), HomeStyle.table);
     });
 
     test('reads a stored Table as Button off the desktop', () async {
-      for (final mode in [
-        ShellMode.mobile,
-        ShellMode.tablet,
-        ShellMode.television,
-      ]) {
-        final container = await open(mode: mode, style: HomeStyle.table);
+      for (final device in [_Device.phone, _Device.television]) {
+        final container = await openOn(device, style: HomeStyle.table);
 
         expect(
           container.read(homeStyleProvider),
           HomeStyle.button,
-          reason: '$mode',
+          reason: device.name,
         );
       }
     });

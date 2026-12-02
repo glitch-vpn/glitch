@@ -14,16 +14,13 @@ enum ShellDestination {
   hotspot,
   settings;
 
-  /// The simple desktop has no Info of its own: its connection details are
-  /// the status bar's and support is Settings › About › Support. The Wi-Fi
-  /// hotspot's screen is a destination of the desktop's rail alone, and only
-  /// while [hotspotShown] says its switch is on.
+  /// Every shell has Info. The Wi-Fi hotspot's screen is a destination of the
+  /// desktop's rail alone, and only while [hotspotShown] says its switch is on.
   static List<ShellDestination> of(
     ShellMode mode, {
     bool hotspotShown = false,
   }) => switch (mode) {
-    ShellMode.desktopSimple => [home, if (hotspotShown) hotspot, settings],
-    ShellMode.desktopAdvanced => [
+    ShellMode.desktopSimple || ShellMode.desktopAdvanced => [
       home,
       info,
       if (hotspotShown) hotspot,

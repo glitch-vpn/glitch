@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/home_style.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/settings_column.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
@@ -33,8 +32,8 @@ import 'updates_panel.dart';
 enum _Tab { general, connection, routing, about }
 
 /// K13's desktop page: the tab strip over one 640 column at the page's left
-/// padding, in the simple and the advanced window alike, each section one F19
-/// block. The advanced window adds Connection.
+/// padding, in either desktop shell, each section one F19
+/// block. The usage mode, not the shell, adds Connection.
 class DesktopSettings extends ConsumerStatefulWidget {
   const DesktopSettings({
     required this.preferences,
@@ -58,7 +57,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.settings;
-    final advanced = context.shellMode == ShellMode.desktopAdvanced;
+    final advanced = widget.preferences.desktopAdvanced;
     final icons = tokens.icons;
     // Simple's Connection holds the Wi-Fi hotspot's switch alone, so it exists
     // where Windows has a hotspot.

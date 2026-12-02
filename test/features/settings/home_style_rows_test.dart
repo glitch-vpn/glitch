@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -101,6 +102,8 @@ void main() {
     testWidgets(
       'a stored Table is for the desktop and reads as Button elsewhere',
       (tester) async {
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         await pumpSettings(
           tester,
           ShellMode.desktopSimple,
@@ -108,6 +111,7 @@ void main() {
         );
         expect(find.text(homeStyle.table), findsOneWidget);
 
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
         await pumpSettings(
           tester,
           ShellMode.mobile,

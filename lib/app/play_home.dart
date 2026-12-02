@@ -15,8 +15,9 @@ enum PlayHomeLayout {
   desktop;
 
   /// The layout of the window [context] draws in, or null where Home with Play
-  /// is not built: the television, the desktop's Advanced window, and the
-  /// tablet's own shell, which already lists the servers on Home (K36).
+  /// is not built: the television, the desktop's Advanced window (Home style
+  /// Table's, never List's) and the tablet's own shell, which already lists
+  /// the servers on Home (K36).
   /// The Settings row that chooses the list stands where this is not null.
   ///
   /// A window of the phone's shell whose shortest side holds the tablet's

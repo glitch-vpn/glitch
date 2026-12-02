@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../theme/glitch_metrics.dart';
 
 /// Which of the five designed shells is on screen. Desktop draws two of them
-/// and the user picks between them; **its window's width chooses nothing**, so
+/// and the Home style picks between them (Table the Advanced one); **its window's width chooses nothing**, so
 /// a resize never swaps the shell out from under whoever is using it. The
 /// television is the device's, never a setting. A touch device's window does
 /// choose, between the phone's shell and the tablet's ([forWindow]), and

@@ -10,6 +10,7 @@ import 'package:glitch_vpn/app/television.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 
 import '../../support/provider_container.dart';
 
@@ -31,26 +32,49 @@ void main() {
     return container;
   }
 
-  test('a phone gets the mobile shell whatever the setting says', () async {
+  test('a phone gets the mobile shell whatever the Home style says', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final container = subscribedContainer();
-    await container.read(settingsRepositoryProvider).setDesktopAdvanced(true);
+    await container
+        .read(settingsRepositoryProvider)
+        .setHomeStyle(HomeStyle.table);
     await pumpEventQueue();
 
     expect(container.read(shellModeProvider), ShellMode.mobile);
   });
 
-  test('a desktop follows the stored setting', () async {
+  test(
+    'a desktop follows the stored Home style, Table the Advanced shell',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      final container = subscribedContainer();
+      await pumpEventQueue();
+
+      expect(container.read(shellModeProvider), ShellMode.desktopSimple);
+
+      await container
+          .read(settingsRepositoryProvider)
+          .setHomeStyle(HomeStyle.table);
+      await pumpEventQueue();
+
+      expect(container.read(shellModeProvider), ShellMode.desktopAdvanced);
+    },
+  );
+
+  test('the usage mode chooses no desktop shell', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     final container = subscribedContainer();
+    await container.read(settingsRepositoryProvider).setDesktopAdvanced(true);
     await pumpEventQueue();
 
     expect(container.read(shellModeProvider), ShellMode.desktopSimple);
 
-    await container.read(settingsRepositoryProvider).setDesktopAdvanced(true);
+    await container
+        .read(settingsRepositoryProvider)
+        .setHomeStyle(HomeStyle.list);
     await pumpEventQueue();
 
-    expect(container.read(shellModeProvider), ShellMode.desktopAdvanced);
+    expect(container.read(shellModeProvider), ShellMode.desktopSimple);
   });
 
   test('a television gets its own shell', () async {

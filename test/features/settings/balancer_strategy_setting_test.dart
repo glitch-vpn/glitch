@@ -96,7 +96,7 @@ void main() {
   }
 
   testWidgets('a row shows the strategy in force', (tester) async {
-    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await pumpSettings(tester, ShellMode.desktopAdvanced, advanced: true);
 
     expect(find.text(_labels.balancer.kDefault), findsOneWidget);
     expect(find.text(_labels.balancer.urlTest), findsOneWidget);
@@ -105,7 +105,7 @@ void main() {
 
   testWidgets('the advanced desktop’s panel lists xray’s strategies and '
       'stores a pick', (tester) async {
-    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await pumpSettings(tester, ShellMode.desktopAdvanced, advanced: true);
     await openPanel(tester, _labels.balancer.xrayTitle);
 
     expect(find.byType(StandardChoiceRow), findsNWidgets(4));
@@ -120,7 +120,7 @@ void main() {
   });
 
   testWidgets('mihomo’s pick is stored apart from xray’s', (tester) async {
-    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await pumpSettings(tester, ShellMode.desktopAdvanced, advanced: true);
     await openPanel(tester, _labels.balancer.mihomoTitle);
 
     expect(find.byType(StandardChoiceRow), findsNWidgets(4));
@@ -135,7 +135,7 @@ void main() {
   testWidgets('choosing the strategy in force writes nothing and closes', (
     tester,
   ) async {
-    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await pumpSettings(tester, ShellMode.desktopAdvanced, advanced: true);
     await openPanel(tester, _labels.balancer.xrayTitle);
     await tester.tap(choice(_labels.balancer.kDefault));
     await pumpFrames(tester);

@@ -71,9 +71,10 @@ void main() {
     handle.dispose();
   });
 
-  test('the simple rail has home and settings, advanced has Info too', () {
+  test('both desktop rails have Info', () {
     expect(ShellDestination.of(ShellMode.desktopSimple), [
       ShellDestination.home,
+      ShellDestination.info,
       ShellDestination.settings,
     ]);
     expect(ShellDestination.of(ShellMode.desktopAdvanced), [
@@ -91,6 +92,7 @@ void main() {
   test('the hotspot stands before settings on the desktop rail alone', () {
     expect(ShellDestination.of(ShellMode.desktopSimple, hotspotShown: true), [
       ShellDestination.home,
+      ShellDestination.info,
       ShellDestination.hotspot,
       ShellDestination.settings,
     ]);
