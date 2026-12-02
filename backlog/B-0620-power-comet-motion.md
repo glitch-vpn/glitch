@@ -26,3 +26,10 @@ Under Reduce motion nothing moves.
 The comet's earlier drawing and the rejected stepped versions are in K40's rules and the
 glitch-design-system digest (`areas/shell.md`, *Motion and cost of a frame*). The smooth comet was
 rejected for the mode only, where it cost a frame per vsync.
+
+The person reviewed the first round (q75, 2026-12-02: «в анимированном режиме коннектед можно как-то
+интереснее сделать, предложи несколько вариантов») and under Reduce motion asked for the plain yellow
+ring with no comet. The person chose «Импульс» for the Connected moment (q76, 2026-12-02): the contour comes in over 100 ms and
+one flat 2 px ring moves 12 px out and fades over 400 ms. They added: «Но я еще просил сделать интересный
+idle для connected стейта» — the coordinator had read q75 as the moment of arrival only; what was asked
+is also the connected state itself, at rest, outside Reduce motion.
