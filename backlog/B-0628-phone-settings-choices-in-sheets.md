@@ -28,18 +28,22 @@ before the app rescales (NS17, NS18, NP37, NS21). The rule: the input decides �
 short choice in a sheet, the desktop keeps it inline while its tiles fit one row.
 
 ## Card
-Goal: On the phone (and the portrait tablet, which takes the phone's blocks) App theme, Interface scale
-and Mimic to app are value rows showing the value in force, each opening its control in a sheet; the
-desktop is unchanged.
-Out of scope: the desktop and the TV; what the settings do.
-Domains: design first — the three rows and their open sheets on the phone, in dark and one light theme,
-with how Interface scale behaves while the sheet itself rescales (its stops 0.75–1.5 make a tap a whole
-step); then app-ui on a card of its own, reusing B-0625's value rows and `ThumbnailTile` for Mimic's
-tiles.
-Contract: none.
-Design: K14, K43's «Строка и шторка», the Mimic card; the pages win.
-Copy: none expected; the row values use the existing names.
-Flows: none yet.
-Done when: the frames exist with ids, K14's rules say what the phone does, and the design index is
-regenerated.
-Base: oss at the merge of B-0625
+Goal: Settings follows the approved B-0628 round on every shell: on a touch shell App theme, Interface
+scale and Mimic to app are value rows opening their sheets, as Home style and Connect button already do;
+on the desktop Home style and Connect button stand inline as tiles (no drawer) and Interface scale is a
+select; on the TV Connect button chooses in place (TV119, TV120).
+Out of scope: Home's layout by style (B-0626); the looks (B-0627); goldens outside these frames (the
+batch pass).
+Domains: app-ui — `settings_blocks.dart`, `desktop_settings.dart`, `home_style_rows.dart` (the desktop
+drawers `showHomeStylePanel` / `showConnectLookPanel` go on the desktop, kept for the phone's sheets),
+the theme, scale and mimic rows, the TV's Interface list; the scale applies only after its sheet or select
+has closed, so nothing moves under the hand.
+Contract: B-0624's providers and setters; the existing theme, scale and mimic settings.
+Design: K14 (rules «Строка и шторка на телефоне (B-0628)» and «Масштаб: выбор, который не двигается под
+рукой»), K43; frames NM52–NM60, NS17, NS18, NP37, NS21, TV119, TV120. The pages win.
+Copy: none new; Mimic's description moves from its row into its sheet.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: widget tests for each row and its sheet or select, the scale applied after close, the desktop
+tiles inline, the TV's in-place choice; goldens for the frames above only, looked at; the design index
+regenerated; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass.
+Base: oss at the merge of B-0627
