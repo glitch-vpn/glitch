@@ -35,12 +35,22 @@ const sheetTitle = (text) => <span style={{ overflowWrap: 'anywhere' }}>{text}</
 
 const copyAction = (copied, block) => <BtnSecondary size={block ? 'regular' : 'compact'} block={block} icon="copy" label="Copy JSON" copied={copied} />;
 
-// The two containers of the same fields. column (advanced): padding 16, gap 12; the header 32 — the record's
+// The containers of the same fields. column (advanced): padding 16, gap 12; the header 32 — the record's
 // name and the F1 icon-btn × at the right; the fields 12 apart; «Copy JSON», an F1 secondary compact, pinned
 // at the bottom. sheet (phone): the F6 sheet without ×, the name as its title, the fields in its body and
-// «Copy JSON» a full-width F1 secondary as its footer. `copied`: the second after a copy.
+// «Copy JSON» a full-width F1 secondary as its footer. drawer (the simple window, B-0632, a proposal; the tablet, K36):
+// the F12 drawer over the page, the sheet's arrangement at the desktop's sizes — the name as F12's title, wrapping to
+// two lines and never cut, ×, the fields in its body, «Copy JSON» a full-width F1 secondary 32 as its footer.
+// `copied`: the second after a copy.
 function RecordDetails({ title, container = 'column', copied = false, children }) {
   const fields = <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>{children}</div>;
+  if (container === 'drawer') {
+    return (
+      <RightDrawer title={sheetTitle(title)} footer={copyAction(copied, true)}>
+        {fields}
+      </RightDrawer>
+    );
+  }
   if (container === 'sheet') {
     return (
       <Sheet title={sheetTitle(title)} close={false} footer={copyAction(copied, true)}>

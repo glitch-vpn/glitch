@@ -47,26 +47,33 @@ function StripSlot({ gap = 8, grow = false, children }) {
 // `proxy` ({ mode }, a proxy mode, K15): while connected the status at the strip's end is a slot like IPv4's — «Proxy»
 // in label-s muted-fg for both modes, the shortest word, since the server's name gives way to it — and 8 after it the
 // address as K9 writes it, the link that opens the proxy's drawer.
-function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State, proxy }) {
+// `twoLines` (B-0632, a proposal): where the one line does not hold every slot whole — the simple window's 688 — the
+// strip is two lines of 24 (padding 8 24, 64 in all): the server, the time, the protocol, the traffic and the status
+// on the first, in the one line's order; IPv4 and IPv6 alone on the second, whole, from the strip's left edge.
+function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State, proxy, twoLines = false }) {
   const c = connection;
   const live = state === 'connected';
-  return (
-    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
-      <StripSlot grow>
-        {selected ? (
-          <>
-            <Flag code={c.flag} />
-            <span title={c.server} style={{ ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE }}>{c.server}</span>
-            <span style={{ ...T.bodyS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{c.country}</span>
-          </>
-        ) : (
-          <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>Server not selected</span>
-        )}
-      </StripSlot>
-      <StripSlot gap={4}>
-        <Icon name="avg_time" size={12} color="var(--muted-fg)" />
-        {live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}
-      </StripSlot>
+  const server = (
+    <StripSlot grow>
+      {selected ? (
+        <>
+          <Flag code={c.flag} />
+          <span title={c.server} style={{ ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE }}>{c.server}</span>
+          <span style={{ ...T.bodyS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{c.country}</span>
+        </>
+      ) : (
+        <span style={{ ...INFO_NOTE, ...INFO_ONE_LINE }}>Server not selected</span>
+      )}
+    </StripSlot>
+  );
+  const time = (
+    <StripSlot gap={4}>
+      <Icon name="avg_time" size={12} color="var(--muted-fg)" />
+      {live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}
+    </StripSlot>
+  );
+  const addresses = (
+    <>
       <StripSlot>
         <span style={INFO_LABEL}>IPv4</span>
         {live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}
@@ -75,6 +82,10 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
         <span style={INFO_LABEL}>IPv6</span>
         {live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}
       </StripSlot>
+    </>
+  );
+  const rest = (
+    <>
       {selected && (
         <StripSlot>
           <ProtocolLine transport={c.transport} network={c.network} />
@@ -96,6 +107,27 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
       ) : (
         <StatusWord state={state} />
       )}
+    </>
+  );
+  if (twoLines) {
+    const line = { height: 24, display: 'flex', alignItems: 'center', gap: 24, minWidth: 0 };
+    return (
+      <div style={{ height: STRIP_TWO_LINES, boxSizing: 'border-box', padding: '8px 24px', display: 'flex', flexDirection: 'column', boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+        <div style={line}>
+          {server}
+          {time}
+          {rest}
+        </div>
+        <div style={line}>{addresses}</div>
+      </div>
+    );
+  }
+  return (
+    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+      {server}
+      {time}
+      {addresses}
+      {rest}
     </div>
   );
 }
@@ -211,6 +243,12 @@ XP.specs.K22 = () => (
       </Specimen>
       <Specimen caption="подключено — IPv6 ядро не сообщило: фраза connectionInfo.address.unsupported">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip ipv6State="unsupported" /></Stage>
+      </Specimen>
+      <Specimen caption="simple-окно, 688 — полоса в две строки по 24 (64): адреса целиком на второй (предложение B-0632; IS1, IS2)">
+        <Stage platform="desktop" width={SIMPLE_BODY}><ConnectionStrip twoLines /></Stage>
+      </Specimen>
+      <Specimen caption="688 — самый длинный IPv6, восемь групп по четыре: строке адресов хватает места, ничего не режется">
+        <Stage platform="desktop" width={SIMPLE_BODY}><ConnectionStrip twoLines connection={{ ...CONNECTION_SAMPLE, ipv4: '194.171.126.243', ipv6: '2a03:0f80:0381:76cb:1d4e:9a02:7c3f:e001' }} /></Stage>
       </Specimen>
       <Specimen caption="подключение идёт — значения сессии «-», статус accent-yellow">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="connecting" /></Stage>

@@ -13,6 +13,8 @@ const STRIP_LINE = 'inset 0 -1px 0 0 var(--border)';
 // The advanced Info page on the desktop's 32 grid: the connection strip 40, the toolbar 48 round its 32
 // controls.
 const STRIP_HEIGHT = 40;
+// The strip in two lines of 24, padding 8 above and below, where one line does not hold its slots (B-0632).
+const STRIP_TWO_LINES = 64;
 const TOOLBAR_HEIGHT = 48;
 const TOOLBAR_CONTROL = 32;
 
@@ -146,6 +148,9 @@ const DETAILS_COLUMN = 344;
 const ADVANCED_BODY = 1124;
 // Beside the 344 details column the table keeps 1124 − 344.
 const NARROW_TABLE = ADVANCED_BODY - DETAILS_COLUMN;
+// The simple window less the rail: 744 − 56. No details column stands beside its table: a record opens in the F12
+// drawer (K25, B-0632).
+const SIMPLE_BODY = SIMPLE_WINDOW - 56;
 const infoPhoneStage = (child, height) => (
   <Stage width={INFO_PHONE_COLUMN + 32} height={height} padding={16}>
     {child}
@@ -162,6 +167,7 @@ Object.assign(window, {
   INFO_CODE,
   STRIP_LINE,
   STRIP_HEIGHT,
+  STRIP_TWO_LINES,
   TOOLBAR_CONTROL,
   INFO_PHONE_COLUMN,
   NO_VALUE,
@@ -180,6 +186,7 @@ Object.assign(window, {
   DETAILS_COLUMN,
   ADVANCED_BODY,
   NARROW_TABLE,
+  SIMPLE_BODY,
   infoPhoneStage,
   tableStage,
   INFO_ONE_LINE,

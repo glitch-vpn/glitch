@@ -125,11 +125,19 @@ const INSPECTOR_TEMPLATE = {
   rule: '88px 32px minmax(120px, 152px) minmax(120px, 136px) 64px 128px minmax(120px, 1fr)',
   noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 128px',
 };
+// `compact` (B-0632, a proposal): the table of the simple window's 688 keeps the phone row's fields — the time, the
+// network, the host and the outbound — and the rule where the engine reports one; Source and Inbound are read in the
+// record's details (K25). Host and Rule share the rest equally, 180 each at 688; without the rule Host takes it all.
+const INSPECTOR_COMPACT_TEMPLATE = {
+  rule: '88px 32px minmax(0, 1fr) 128px minmax(0, 1fr)',
+  noRule: '88px 32px minmax(0, 1fr) 128px',
+};
 const INSPECTOR_GAP = 8;
+const inspectorTemplate = (rule, compact) => (compact ? INSPECTOR_COMPACT_TEMPLATE : INSPECTOR_TEMPLATE)[rule ? 'rule' : 'noRule'];
 
-function InspectorTableHead({ rule = true }) {
-  const columns = ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
-  return <TableHeadLine columns={rule ? [...columns, 'Rule'] : columns} gap={INSPECTOR_GAP} template={INSPECTOR_TEMPLATE[rule ? 'rule' : 'noRule']} />;
+function InspectorTableHead({ rule = true, compact = false }) {
+  const columns = compact ? ['Time', 'Net', 'Host', 'Outbound'] : ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
+  return <TableHeadLine columns={rule ? [...columns, 'Rule'] : columns} gap={INSPECTOR_GAP} template={inspectorTemplate(rule, compact)} />;
 }
 
 // The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16):
@@ -160,15 +168,15 @@ function NamedOutbound({ target, text = T.codeS, stacked = false }) {
 
 // A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in
 // strong-muted, source and inbound in fg, the outbound tag in its colour — or a named target — the rule in fg.
-function InspectorRow({ time, network, host, source, inbound, outbound, target, rule, state = 'default', showRule = true }) {
+function InspectorRow({ time, network, host, source, inbound, outbound, target, rule, state = 'default', showRule = true, compact = false }) {
   const cell = (text, color = 'var(--fg)') => <span style={{ ...T.codeS, color, ...INFO_ONE_LINE }}>{text}</span>;
   return (
-    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: INSPECTOR_TEMPLATE[showRule ? 'rule' : 'noRule'], gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: inspectorTemplate(showRule, compact), gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
       {cell(time, 'var(--muted-fg)')}
       {cell(network, 'var(--muted-fg)')}
       {cell(host, 'var(--strong-muted)')}
-      {cell(source)}
-      {cell(inbound)}
+      {!compact && cell(source)}
+      {!compact && cell(inbound)}
       {target ? <NamedOutbound target={target} /> : cell(outbound, outcomeColor(outbound))}
       {showRule && cell(rule)}
     </div>
@@ -176,11 +184,11 @@ function InspectorRow({ time, network, host, source, inbound, outbound, target, 
 }
 
 // `filter`: the outcome tab; `selected` and `hover` count the rows it leaves.
-function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null, rule = true }) {
+function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null, rule = true, compact = false }) {
   const shown = byOutcome(rows, filter);
   return (
-    <RecordTable head={<InspectorTableHead rule={rule} />}>
-      {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />) : <NoConnections buffer={!rows.length} />}
+    <RecordTable head={<InspectorTableHead rule={rule} compact={compact} />}>
+      {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} compact={compact} state={rowState(i, selected, hover)} />) : <NoConnections buffer={!rows.length} />}
     </RecordTable>
   );
 }
