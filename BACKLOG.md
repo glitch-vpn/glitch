@@ -17,7 +17,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — beside the milestones (the person)
-  - [B-0625](backlog/B-0625-home-style-settings-rows.md) `app-ui` `copy` Settings chooses Home's style and the connect button's look in a sheet or a drawer
   - [B-0626](backlog/B-0626-home-style-picks-the-layout.md) `app-ui` Home's style, not the usage mode, picks Home's layout
   - [B-0627](backlog/B-0627-looks-chosen-and-still.md) `app-ui` `copy` The connect button's look is the user's choice, and Reduce motion stills it
   - [B-0628](backlog/B-0628-phone-settings-choices-in-sheets.md) `design` `app-ui` On the phone, App theme, Interface scale and Mimic to app open in a sheet
@@ -160,6 +159,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0625](backlog/B-0625-home-style-settings-rows.md) `app-ui` `copy` Settings chooses Home's style and the connect button's look in a sheet or a drawer — phone and desktop
 - [B-0624](backlog/B-0624-home-style-and-look-stored.md) `data` Home's style and the connect button's look are stored choices — 1f5e0de2
 - [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — 7d7f468d
 - [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic — 3c5df038

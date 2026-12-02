@@ -32,3 +32,17 @@ button row hidden under List, Table absent off the desktop, the TV's in-place ch
 goldens for NM52–NM55, NS17–NS20, NP37, TV119 and TV120 in the themes the goldens skill names, every
 image looked at; `flutter analyze` clean; areas `--check` and the area tests pass.
 Base: oss at the merge of B-0624
+
+## Done
+On the phone and the desktop: Home style and Connect button as value rows with their thumbnail tiles
+(`lib/core/ui/thumbnails/`), one tile Mimic to app shares; the Advanced settings switch in place of the
+Mode row; the «Server list on Home» row, the Mode panel and their strings deleted; `mascotThumbnailDog`
+in the theme. The desktop's choices move inline, and the phone's theme, scale and mimic into sheets, on
+B-0628. The TV's rows (TV119, TV120) are still to build.
+
+## Cost
+- domain-dev, Sonnet: 338k tokens, 128 tool calls, 20 min.
+- domain-dev for the review round (one tile, the ring, the panels), Sonnet: 146k, 36 calls, 13 min.
+- domain-dev for the merge check's goldens, Sonnet: 100k, 29 calls, 4 min; the design index waited on
+  the coordinator's own K43 status line.
+- Whole suite at the merge: 7540 passed.
