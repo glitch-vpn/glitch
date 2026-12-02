@@ -19,16 +19,26 @@ import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
 import 'connection_values.dart';
 
-/// K22's strip, IP1–IP3: the advanced Info page's first line, under the window
-/// header across the body. Server, session time, the two exit addresses, the
+/// K22's strip, IP1–IP3, IS1 and IS2: the Info page's first line, under the
+/// window header across the body. Server, session time, the two exit addresses, the
 /// protocol, the traffic and, at the right edge, the status. Slots stand 24
 /// apart with no separator glyph; the server's name takes all the width the
-/// other slots leave.
+/// other slots leave. Under [oneLineWidth] it is two lines, the addresses whole
+/// on the second.
 class ConnectionStrip extends ConsumerWidget {
   const ConnectionStrip({this.selection = ConnectionSelection.none, super.key});
 
-  /// The strip's height; the page reserves it.
+  /// The strip's height on one line.
   static const height = 40.0;
+
+  /// One line of the two-line strip, in design pixels.
+  static const lineHeight = 24.0;
+
+  /// The strip's height in two lines: [lineHeight] twice and 8 above and below.
+  static const twoLinesHeight = 64.0;
+
+  /// The width, in design pixels, from which every slot stands on one line.
+  static const oneLineWidth = 1000.0;
 
   final ConnectionSelection selection;
 
@@ -46,29 +56,31 @@ class ConnectionStrip extends ConsumerWidget {
 
     // An address slot gives way in proportion to the text it holds, so when
     // everything fits each keeps its own width and when it does not they
-    // shrink together.
-    Widget labelled(String text, AddressReading reading) {
+    // shrink together. On its own line an address keeps its whole value.
+    Widget labelled(
+      String text,
+      AddressReading reading, {
+      required bool whole,
+    }) {
       final valueLength = switch (reading) {
         _ when !info.live => 1,
         AddressReported(:final value) => value.length,
         AddressUnavailable(:final phrase) =>
           addressPhrase(translations, phrase).length,
       };
-
-      return Flexible(
-        flex: text.length + valueLength,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: metrics.spacingXs,
-          children: [
-            Text(text, maxLines: 1, style: label),
-            Flexible(
-              child:
-                  info.live ? AddressValue(reading: reading) : const NoValue(),
-            ),
-          ],
-        ),
+      final value =
+          info.live ? AddressValue(reading: reading) : const NoValue();
+      final slot = Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: metrics.spacingXs,
+        children: [
+          Text(text, maxLines: 1, style: label),
+          if (whole) value else Flexible(child: value),
+        ],
       );
+      return whole
+          ? slot
+          : Flexible(flex: text.length + valueLength, child: slot);
     }
 
     Widget figure(IconData icon, String? text) => Row(
@@ -80,6 +92,34 @@ class ConnectionStrip extends ConsumerWidget {
       ],
     );
 
+    final sessionTime = figure(
+      tokens.icons.sessionTime,
+      info.live && stats != null ? formatDuration(stats.durationMs) : null,
+    );
+    final protocol = switch (node?.protocol) {
+      final protocol? => ProtocolLine(
+        protocol: protocol,
+        rawLink: node?.rawLink,
+        transport: node?.transport,
+      ),
+      null => null,
+    };
+    final downloaded = figure(
+      tokens.icons.download,
+      stats == null ? null : formatBytes(stats.downloadBytes, units),
+    );
+    final uploaded = figure(
+      tokens.icons.upload,
+      stats == null ? null : formatBytes(stats.uploadBytes, units),
+    );
+    final status = Text(
+      phaseWord(translations, info.phase),
+      maxLines: 1,
+      style: tokens.typography.labelS.copyWith(
+        color: phaseColor(colors, info.phase),
+      ),
+    );
+
     return Material(
       type: MaterialType.transparency,
       child: DecoratedBox(
@@ -88,88 +128,122 @@ class ConnectionStrip extends ConsumerWidget {
             bottom: BorderSide(color: colors.border, width: metrics.scale),
           ),
         ),
-        child: SizedBox(
-          height: height * metrics.scale,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
-            child: Row(
-              spacing: metrics.spacingLg,
-              children: [
-                Expanded(
-                  // The name takes what the other slots leave; they are held to
-                  // the strip's width, so a strip too narrow for them takes the
-                  // name's room first and then shrinks the addresses.
-                  child: LayoutBuilder(
-                    builder:
-                        (context, box) => Row(
-                          spacing: metrics.spacingLg,
-                          children: [
-                            Expanded(child: _ServerSlot(node: node)),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: math.max(
-                                  0,
-                                  box.maxWidth - metrics.spacingLg,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: metrics.spacingLg,
-                                children: [
-                                  figure(
-                                    tokens.icons.sessionTime,
-                                    info.live && stats != null
-                                        ? formatDuration(stats.durationMs)
-                                        : null,
-                                  ),
-                                  labelled(
-                                    translations.connectionInfo.ipv4,
-                                    info.ipv4,
-                                  ),
-                                  labelled(
-                                    translations.connectionInfo.ipv6,
-                                    info.ipv6,
-                                  ),
-                                  if (node?.protocol case final protocol?)
-                                    ProtocolLine(
-                                      protocol: protocol,
-                                      rawLink: node?.rawLink,
-                                      transport: node?.transport,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < oneLineWidth * metrics.scale) {
+              return SizedBox(
+                height: twoLinesHeight * metrics.scale,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: metrics.spacingLg,
+                    vertical: metrics.spacingXs,
+                  ),
+                  child: Column(
+                    children: [
+                      _StripLine(
+                        children: [
+                          Expanded(child: _ServerSlot(node: node)),
+                          sessionTime,
+                          if (protocol != null) protocol,
+                          downloaded,
+                          uploaded,
+                          status,
+                        ],
+                      ),
+                      _StripLine(
+                        children: [
+                          labelled(
+                            translations.connectionInfo.ipv4,
+                            info.ipv4,
+                            whole: true,
+                          ),
+                          labelled(
+                            translations.connectionInfo.ipv6,
+                            info.ipv6,
+                            whole: true,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return SizedBox(
+              height: height * metrics.scale,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
+                child: Row(
+                  spacing: metrics.spacingLg,
+                  children: [
+                    Expanded(
+                      // The name takes what the other slots leave; they are
+                      // held to the strip's width, so a strip too narrow for
+                      // them takes the name's room first and then shrinks the
+                      // addresses.
+                      child: LayoutBuilder(
+                        builder:
+                            (context, box) => Row(
+                              spacing: metrics.spacingLg,
+                              children: [
+                                Expanded(child: _ServerSlot(node: node)),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: math.max(
+                                      0,
+                                      box.maxWidth - metrics.spacingLg,
                                     ),
-                                  figure(
-                                    tokens.icons.download,
-                                    stats == null
-                                        ? null
-                                        : formatBytes(
-                                          stats.downloadBytes,
-                                          units,
-                                        ),
                                   ),
-                                  figure(
-                                    tokens.icons.upload,
-                                    stats == null
-                                        ? null
-                                        : formatBytes(stats.uploadBytes, units),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: metrics.spacingLg,
+                                    children: [
+                                      sessionTime,
+                                      labelled(
+                                        translations.connectionInfo.ipv4,
+                                        info.ipv4,
+                                        whole: false,
+                                      ),
+                                      labelled(
+                                        translations.connectionInfo.ipv6,
+                                        info.ipv6,
+                                        whole: false,
+                                      ),
+                                      if (protocol != null) protocol,
+                                      downloaded,
+                                      uploaded,
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                  ),
+                      ),
+                    ),
+                    status,
+                  ],
                 ),
-                Text(
-                  phaseWord(translations, info.phase),
-                  maxLines: 1,
-                  style: tokens.typography.labelS.copyWith(
-                    color: phaseColor(colors, info.phase),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+/// One of the two-line strip's 24 lines: [children] on its centre line, 24
+/// apart.
+class _StripLine extends StatelessWidget {
+  const _StripLine({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    return SizedBox(
+      height: ConnectionStrip.lineHeight * metrics.scale,
+      child: Row(spacing: metrics.spacingLg, children: children),
     );
   }
 }
