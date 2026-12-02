@@ -1,4 +1,4 @@
-// Area: servers | SM1–SM23, SM27–SM30 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// Area: servers | SM1–SM23, SM27–SM34 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
 // choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
 // Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
@@ -80,12 +80,17 @@ Object.assign(XP.screens, {
   SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress={OWN_SENT} menuUp />} />,
   SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
 
-  // Reduce motion (K40, B-0579): the still wordmark in the top bar and the power button as Connect, in its four
-  // states, K9 under it.
-  SM27: () => <ReduceMotionOn><MobileServerHome choice={REDUCE_MOTION_SELECTION.disconnected} /></ReduceMotionOn>,
-  SM28: () => <ReduceMotionOn><MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
-  SM29: () => <ReduceMotionOn><MobileServerHome state="connected" choice={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
-  SM30: () => <ReduceMotionOn><MobileServerHome state="error" choice={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
+  // Power Comet with Reduce motion (K40, B-0579): the still wordmark in the top bar and the power button as Connect, in
+  // its four states, K9 under it.
+  SM27: () => cometStill(<MobileServerHome choice={REDUCE_MOTION_SELECTION.disconnected} />),
+  SM28: () => cometStill(<MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} />),
+  SM29: () => cometStill(<MobileServerHome state="connected" choice={REDUCE_MOTION_SELECTION.connected} />),
+  SM30: () => cometStill(<MobileServerHome state="error" choice={REDUCE_MOTION_SELECTION.error} />),
+  // Reduce motion with the mascot (K40, B-0618): the still wordmark and the mascot standing still in its four states.
+  SM31: () => <ReduceMotionOn><MobileServerHome choice={REDUCE_MOTION_SELECTION.disconnected} /></ReduceMotionOn>,
+  SM32: () => <ReduceMotionOn><MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
+  SM33: () => <ReduceMotionOn><MobileServerHome state="connected" choice={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
+  SM34: () => <ReduceMotionOn><MobileServerHome state="error" choice={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
 });
 
 Object.assign(window, {

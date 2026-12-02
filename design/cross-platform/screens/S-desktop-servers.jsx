@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SS19–SS22, SP1–SP17 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS16, SS19–SS26, SP1–SP21 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -103,21 +103,34 @@ Object.assign(XP.screens, {
 
 });
 
-// Reduce motion (K40, B-0579): Home with the still wordmark in the window header and the power button as Connect, in
-// its four states. Connecting names the server it goes to, an error the one it failed on, as K9 does under the mascot.
+// Power Comet with Reduce motion (K40, B-0579): Home with the still wordmark in the window header and the power button as
+// Connect, in its four states. Connecting names the server it goes to, an error the one it failed on, as K9 does under
+// the mascot. The mode no longer swaps the button in (B-0618): Power Comet is a look of Connect of its own.
 const REDUCE_MOTION_SELECTION = { disconnected: SELECTION.disconnected, connecting: SELECTION.connected, connected: SELECTION.connected, error: SELECTION.disconnected };
+const cometStill = (home) => <ReduceMotionOn><ConnectLookOn>{home}</ConnectLookOn></ReduceMotionOn>;
 
 Object.assign(XP.screens, {
-  SS19: () => <ReduceMotionOn><SimpleServerHome selection={REDUCE_MOTION_SELECTION.disconnected} /></ReduceMotionOn>,
-  SS20: () => <ReduceMotionOn><SimpleServerHome state="connecting" selection={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
-  SS21: () => <ReduceMotionOn><SimpleServerHome state="connected" selection={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
-  SS22: () => <ReduceMotionOn><SimpleServerHome state="error" selection={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
-  SP14: () => <ReduceMotionOn><AdvancedServerHome /></ReduceMotionOn>,
-  SP15: () => <ReduceMotionOn><AdvancedServerHome state="connecting" /></ReduceMotionOn>,
-  SP16: () => <ReduceMotionOn><AdvancedServerHome connected inUse="StreamGuard VPN" /></ReduceMotionOn>,
-  SP17: () => <ReduceMotionOn><AdvancedServerHome state="error" /></ReduceMotionOn>,
+  SS19: () => cometStill(<SimpleServerHome selection={REDUCE_MOTION_SELECTION.disconnected} />),
+  SS20: () => cometStill(<SimpleServerHome state="connecting" selection={REDUCE_MOTION_SELECTION.connecting} />),
+  SS21: () => cometStill(<SimpleServerHome state="connected" selection={REDUCE_MOTION_SELECTION.connected} />),
+  SS22: () => cometStill(<SimpleServerHome state="error" selection={REDUCE_MOTION_SELECTION.error} />),
+  SP14: () => cometStill(<AdvancedServerHome />),
+  SP15: () => cometStill(<AdvancedServerHome state="connecting" />),
+  SP16: () => cometStill(<AdvancedServerHome connected inUse="StreamGuard VPN" />),
+  SP17: () => cometStill(<AdvancedServerHome state="error" />),
+  // Reduce motion with the mascot (K40, B-0618): the still wordmark and the mascot standing still (F4 `still`) — the
+  // connected dog on one frame of its glitch, the loader's four bars at full height; the layout is Home's as it is.
+  SS23: () => <ReduceMotionOn><SimpleServerHome selection={REDUCE_MOTION_SELECTION.disconnected} /></ReduceMotionOn>,
+  SS24: () => <ReduceMotionOn><SimpleServerHome state="connecting" selection={REDUCE_MOTION_SELECTION.connecting} /></ReduceMotionOn>,
+  SS25: () => <ReduceMotionOn><SimpleServerHome state="connected" selection={REDUCE_MOTION_SELECTION.connected} /></ReduceMotionOn>,
+  SS26: () => <ReduceMotionOn><SimpleServerHome state="error" selection={REDUCE_MOTION_SELECTION.error} /></ReduceMotionOn>,
+  SP18: () => <ReduceMotionOn><AdvancedServerHome /></ReduceMotionOn>,
+  SP19: () => <ReduceMotionOn><AdvancedServerHome state="connecting" /></ReduceMotionOn>,
+  SP20: () => <ReduceMotionOn><AdvancedServerHome connected inUse="StreamGuard VPN" /></ReduceMotionOn>,
+  SP21: () => <ReduceMotionOn><AdvancedServerHome state="error" /></ReduceMotionOn>,
 });
 
 Object.assign(window, {
   REDUCE_MOTION_SELECTION,
+  cometStill,
 });

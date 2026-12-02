@@ -1,4 +1,4 @@
-// Area: tablet | TB1–TB17, TB20–TB25 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB29 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Glitch VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
@@ -191,9 +191,52 @@ XP.screens.TB17 = () => (
   </TabletHome>
 );
 
-// Reduce motion (K40, B-0579): the still wordmark in the band and the power button as Connect, the large disc where
-// the mascot is D 217, its status 24 under it, in its four states.
+// Power Comet with Reduce motion (K40, B-0579): the still wordmark in the band and the power button as Connect, the
+// large disc where the mascot is D 217, its status 24 under it, in its four states. The mode no longer swaps the
+// button in (B-0618): Power Comet is a look of Connect of its own.
 XP.screens.TB20 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TabletHome state="disconnected">
+        <TabletHomeList />
+      </TabletHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TB21 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TabletHome state="connecting">
+        <TabletHomeList />
+      </TabletHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TB22 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TabletHome state="connected">
+        <TabletHomeList connected="Amsterdam 1" />
+      </TabletHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TB23 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TabletHome state="error">
+        <TabletHomeList />
+      </TabletHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+// Reduce motion with the mascot (K40, B-0618): the still wordmark in the band and the mascot standing still at D 217,
+// its status under it, in its four states.
+XP.screens.TB26 = () => (
   <ReduceMotionOn>
     <TabletHome state="disconnected">
       <TabletHomeList />
@@ -201,7 +244,7 @@ XP.screens.TB20 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TB21 = () => (
+XP.screens.TB27 = () => (
   <ReduceMotionOn>
     <TabletHome state="connecting">
       <TabletHomeList />
@@ -209,7 +252,7 @@ XP.screens.TB21 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TB22 = () => (
+XP.screens.TB28 = () => (
   <ReduceMotionOn>
     <TabletHome state="connected">
       <TabletHomeList connected="Amsterdam 1" />
@@ -217,7 +260,7 @@ XP.screens.TB22 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TB23 = () => (
+XP.screens.TB29 = () => (
   <ReduceMotionOn>
     <TabletHome state="error">
       <TabletHomeList />

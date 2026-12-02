@@ -65,6 +65,7 @@
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
         "system/F2-config-editor.jsx",
+        "system/F4-connect-button.jsx",
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",

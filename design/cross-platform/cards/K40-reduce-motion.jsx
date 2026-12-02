@@ -1,8 +1,10 @@
-// Area: shell | K40 · Reduce motion: the GLITCH wordmark held still on one frame of its glitch, and the power button that
-// stands for the mascot as Connect on every shell, with the status under it. Its rules: K40-reduce-motion.rules.md.
+// Area: shell | K40 · Reduce motion: the GLITCH wordmark held still on one frame of its glitch and the mascot standing still
+// (F4 `still`) on every shell, in every state, with the status under it; and Power Comet, the power button that is a look of
+// Connect of its own, which the mode no longer swaps in. Its rules: K40-reduce-motion.rules.md.
 
-// Reduce motion is on for what stands inside <ReduceMotionOn>: the logo (LogoText, K1) draws the still wordmark and Connect
-// on Home (HomeConnect) the power button. Outside it they are the glitching wordmark and the mascot (F4).
+// Reduce motion is on for what stands inside <ReduceMotionOn>: the logo (LogoText, K1) draws the still wordmark and the
+// mascot on Home (HomeConnect) its still variant. Outside it they are the glitching wordmark and the running mascot (F4).
+// The mode swaps nothing: which look Connect takes is <ConnectLookOn>'s (Power Comet), not the mode's.
 const ReduceMotion = React.createContext(false);
 const useReduceMotion = () => React.useContext(ReduceMotion);
 
@@ -33,7 +35,16 @@ function LogoStill({ height = 16.4 }) {
   return <glitch-art art="logo" seed={String(LOGO_STILL_SEED)} frame={String(LOGO_STILL.step)} height={String(height)} />;
 }
 
-// ── The power button ──
+// ── Power Comet: the power button ──
+
+// Connect's look on Home: the mascot (F4), or Power Comet inside <ConnectLookOn look="comet">. A setting chooses it
+// (B-0618, drawn in a later round); the frames of Power Comet stand inside it, with Reduce motion or without.
+const ConnectLook = React.createContext('dog');
+const useConnectLook = () => React.useContext(ConnectLook);
+
+function ConnectLookOn({ look = 'comet', children }) {
+  return <ConnectLook.Provider value={look}>{children}</ConnectLook.Provider>;
+}
 
 // Orbit: a contour round the bare power sign, flat, in the state's one colour — the dim neutral track while idle, a
 // closed yellow contour while connecting, a closed green one when connected, a pink one broken once on an error.
@@ -92,11 +103,12 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
   );
 }
 
-// Connect on Home, on every shell: the mascot at D `width`, or in Reduce motion the power button of the same shell —
-// large where the mascot is 200 or more, medium below.
+// Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the
+// look, the power button of the same shell — large where the mascot is 200 or more, medium below.
 function HomeConnect({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth, focusHover = false }) {
-  if (useReduceMotion()) return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} />;
-  return <ConnectBtn state={state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} />;
+  const still = useReduceMotion();
+  if (useConnectLook() === 'comet') return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} />;
+  return <ConnectBtn state={state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} still={still} />;
 }
 
 // ── K40: the specimens ──
@@ -129,6 +141,24 @@ const withStatus = (button, status, gap = 'var(--spacing-lg)') => (
   </div>
 );
 
+// The still mascot's columns: the four states and Home with no servers, where the mascot stands at rest at 60 % and is
+// not pressable (and on the TV takes no focus).
+const STILL_STATES = [...POWER_STATES, 'empty'];
+const STILL_STATE_NAMES = [...POWER_STATE_NAMES, 'серверов нет'];
+const mascotState = (s) => (s === 'empty' ? 'disconnected' : s);
+
+const stillMascot = (s, width = 217, extra = null) => <ConnectBtn state={mascotState(s)} width={width} dimmed={s === 'empty'} still {...extra} />;
+const stillStatus = (s, node) => (s === 'empty' ? null : node);
+const STILL_PAD = '8px';
+
+const tvStillCell = (s, focus) => (
+  <TvZoom>
+    <div style={{ width: TV_LEAD, padding: '0 0 12px', background: 'var(--bg)', borderRadius: 8 }}>
+      {withStatus(stillMascot(s, 140, focus && s !== 'empty' ? { focus: true, focusWidth: TV_FOCUS_PX, focusHover: true } : null), stillStatus(s, <TvHeroStatus state={s} />), 4)}
+    </div>
+  </TvZoom>
+);
+
 const tvCell = (state, focus) => (
   <TvZoom>
     <div style={{ width: TV_LEAD, padding: '0 0 12px', background: 'var(--bg)', borderRadius: 8 }}>
@@ -141,7 +171,24 @@ XP.specs.K40 = () => (
   <Spec>
     <span style={SPEC_HEAD}>Неподвижный логотип — кадр глитча того же логотипа, seed 3; выбор кадра — страница «Неподвижный логотип»</span>
     <LogoStillSpecimen />
-    <span style={SPEC_HEAD}>Кнопка питания «Орбита» — четыре состояния и статус под ней; плоский контур и знак в цвете состояния, ничего не движется</span>
+    <span style={SPEC_HEAD}>Неподвижный маскот — F4 still на каждой оболочке, в каждом состоянии; состояние читается словом в визоре или четырьмя полосами, без движения и без цвета</span>
+    <SpecGrid
+      columns={STILL_STATE_NAMES}
+      labelWidth={128}
+      align="start"
+      gap="16px 16px"
+      rows={[
+        { label: 'телефон · D 217', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <ConnectionStatus layout="mobile" state={s} />)), undefined, STILL_PAD)) },
+        { label: 'desktop simple · D 217', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <ConnectionStatus state={s} />)), 'desktop', STILL_PAD)) },
+        { label: 'desktop advanced · D 151.9, под ним детали K5', cells: STILL_STATES.map((s) => powerCell(stillMascot(s, 151.9), 'desktop', STILL_PAD)) },
+        { label: 'TV · D 140 × 1.25, в фокусе', cells: STILL_STATES.map((s) => tvStillCell(s, true)) },
+        { label: 'TV · без фокуса', cells: STILL_STATES.map((s) => tvStillCell(s, false)) },
+        { label: 'планшет · D 217, статус TV', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <TvHeroStatus state={s} width={TV_LEAD} />)), undefined, STILL_PAD)) },
+        { label: 'desktop · курсор', cells: STILL_STATES.map((s) => (s === 'connecting' || s === 'empty' ? null : powerCell(stillMascot(s, 217, { hover: true }), 'desktop', STILL_PAD))) },
+        { label: 'desktop · фокус клавиатуры', cells: STILL_STATES.map((s) => (s === 'empty' ? null : powerCell(stillMascot(s, 217, { focus: true }), 'desktop', STILL_PAD))) },
+      ]}
+    />
+    <span style={SPEC_HEAD}>Power Comet («Орбита») — свой вид Connect, режим её больше не включает (B-0618); выбирается настройкой в следующем раунде. Четыре состояния и статус под ней; плоский контур и знак в цвете состояния, ничего не движется</span>
     <SpecGrid
       columns={POWER_STATE_NAMES}
       labelWidth={128}
@@ -169,6 +216,9 @@ Object.assign(window, {
   LOGO_STILL,
   LogoStill,
   PowerBtn,
+  ConnectLook,
+  useConnectLook,
+  ConnectLookOn,
   HomeConnect,
   OrbitRing,
   ORBIT_BREAK,

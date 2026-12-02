@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
@@ -67,10 +67,76 @@ XP.screens.TV7 = () => (
   </TvHome>
 );
 
-// Reduce motion (K40, B-0579): the still wordmark at the head of the lead and the power button as Connect, the medium
-// disc, 140 dp. The D-pad starts on it as on the mascot; its focus is F1's ring, round as the disc, with nothing that
-// moves. TV87–TV90 the four states with the D-pad on it; TV91 and TV92 the D-pad elsewhere, the disc at rest.
+// Power Comet with Reduce motion (K40, B-0579): the still wordmark at the head of the lead and the power button as
+// Connect, the medium disc, 140 dp. The D-pad starts on it as on the mascot; its focus is F1's ring, round as the disc,
+// with nothing that moves. TV87–TV90 the four states with the D-pad on it; TV91 and TV92 the D-pad elsewhere, the disc
+// at rest. The mode no longer swaps the button in (B-0618): Power Comet is a look of Connect of its own.
 XP.screens.TV87 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="disconnected" focus="mascot">
+        <TvHomeList />
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TV88 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="connecting" focus="mascot">
+        <TvHomeList />
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TV89 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="connected" focus="mascot">
+        <TvHomeList connected="Amsterdam 1" />
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TV90 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="error" focus="mascot">
+        <TvHomeList />
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TV91 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="disconnected" tileFocus="Glitch VPN">
+        <TvHomeList />
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+XP.screens.TV92 = () => (
+  <ReduceMotionOn>
+    <ConnectLookOn>
+      <TvHome state="connected" scrolled>
+        <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} collapsed>
+          <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
+        </TvPoolPane>
+      </TvHome>
+    </ConnectLookOn>
+  </ReduceMotionOn>
+);
+
+// Reduce motion with the mascot (K40, B-0618): the still wordmark and the mascot standing still at D 140. TV114–TV117
+// the four states with the D-pad on it: F4's ring in its bg band, the frame in its state's colour, the label's glitch
+// shadow held still — the frame does not cycle; TV118 the D-pad in the list, the mascot at rest with no ring.
+XP.screens.TV114 = () => (
   <ReduceMotionOn>
     <TvHome state="disconnected" focus="mascot">
       <TvHomeList />
@@ -78,7 +144,7 @@ XP.screens.TV87 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TV88 = () => (
+XP.screens.TV115 = () => (
   <ReduceMotionOn>
     <TvHome state="connecting" focus="mascot">
       <TvHomeList />
@@ -86,7 +152,7 @@ XP.screens.TV88 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TV89 = () => (
+XP.screens.TV116 = () => (
   <ReduceMotionOn>
     <TvHome state="connected" focus="mascot">
       <TvHomeList connected="Amsterdam 1" />
@@ -94,7 +160,7 @@ XP.screens.TV89 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TV90 = () => (
+XP.screens.TV117 = () => (
   <ReduceMotionOn>
     <TvHome state="error" focus="mascot">
       <TvHomeList />
@@ -102,15 +168,7 @@ XP.screens.TV90 = () => (
   </ReduceMotionOn>
 );
 
-XP.screens.TV91 = () => (
-  <ReduceMotionOn>
-    <TvHome state="disconnected" tileFocus="Glitch VPN">
-      <TvHomeList />
-    </TvHome>
-  </ReduceMotionOn>
-);
-
-XP.screens.TV92 = () => (
+XP.screens.TV118 = () => (
   <ReduceMotionOn>
     <TvHome state="connected" scrolled>
       <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} collapsed>
