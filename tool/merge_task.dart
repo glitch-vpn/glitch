@@ -10,7 +10,10 @@ usage: dart run tool/merge_task.dart <branch> [--worktrees <folder>] [--card B-N
                                      [--goldens] [--keep] [--dry-run]''';
 
 const _targetBranch = 'oss';
-const _lockPath = '.git/merge-task.lock';
+
+/// Under git's common directory, which every worktree of the repository shares,
+/// so a merge started from any worktree sees the one lock.
+const _lockName = 'merge-task.lock';
 const _summaryLineLimit = 10;
 const _failureTailLines = 4;
 const _tailLineWidth = 140;
@@ -207,7 +210,14 @@ class _Merge {
   Future<List<String>> execute() async {
     Directory(_worktreesDirectory).createSync(recursive: true);
     _log.writeAsStringSync('');
-    final lock = File('$root/$_lockPath');
+    final commonDirectory =
+        (await _require('start', root, [
+          'git',
+          'rev-parse',
+          '--path-format=absolute',
+          '--git-common-dir',
+        ])).trim();
+    final lock = File('$commonDirectory/$_lockName');
     final held = _takeLock(lock);
     if (held != null) return ['refused: $held', 'log: ${_log.path}'];
     try {
@@ -312,21 +322,24 @@ class _Merge {
     if (request.branch == _targetBranch) {
       throw _StepFailure('start', ['the branch to merge is $_targetBranch']);
     }
-    final current =
-        (await _require('start', root, [
-          'git',
-          'symbolic-ref',
-          '--short',
-          'HEAD',
-        ])).trim();
-    if (current != _targetBranch) {
-      throw _StepFailure('start', [
-        'the main checkout is on $current, not $_targetBranch',
-      ]);
-    }
-    final stagedDiff = await _git(root, ['diff', '--cached', '--quiet']);
-    if (stagedDiff.exitCode != 0) {
-      throw _StepFailure('start', ['the main checkout has staged changes']);
+    // A dry run leaves the target branch alone, so a builder may start one from
+    // its own worktree, whatever that worktree has checked out.
+    if (!request.dryRun) {
+      final current =
+          (await _git(root, [
+            'symbolic-ref',
+            '--short',
+            'HEAD',
+          ])).standardOutput.trim();
+      if (current != _targetBranch) {
+        throw _StepFailure('start', [
+          'the main checkout is on ${current.isEmpty ? 'a detached HEAD' : current}, not $_targetBranch',
+        ]);
+      }
+      final stagedDiff = await _git(root, ['diff', '--cached', '--quiet']);
+      if (stagedDiff.exitCode != 0) {
+        throw _StepFailure('start', ['the main checkout has staged changes']);
+      }
     }
     final branchKnown = await _git(root, [
       'rev-parse',

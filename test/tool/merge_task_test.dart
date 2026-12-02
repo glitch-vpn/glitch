@@ -245,6 +245,49 @@ void main() {
     },
   );
 
+  group('a dry run from a linked worktree', () {
+    late String linked;
+
+    setUp(() {
+      final outside = Directory.systemTemp.createTempSync('merge_task_linked_');
+      addTearDown(() => outside.deleteSync(recursive: true));
+      linked = '${outside.path}/linked';
+      repository.git(['worktree', 'add', '-q', '--detach', linked, 'oss']);
+    });
+
+    Future<({int code, String output})> dryRunFrom(String root) async {
+      final output = StringBuffer();
+      final code = await runMergeTask(
+        ['feature', '--worktrees', repository.worktrees, '--dry-run'],
+        root: root,
+        output: output,
+        errorOutput: output,
+        run: repository.run,
+      );
+      return (code: code, output: output.toString());
+    }
+
+    test('checks the branch and merges nothing', () async {
+      final before = repository.head('oss');
+
+      final result = await dryRunFrom(linked);
+
+      expect(result.code, 0, reason: result.output);
+      expect(repository.head('oss'), before);
+    });
+
+    test('sees a lock another session holds in the common directory', () async {
+      File(
+        '${repository.repository}/$_lockPath',
+      ).writeAsStringSync('another session');
+
+      final result = await dryRunFrom(linked);
+
+      expect(result.code, 1);
+      expect(result.output, contains('another merge holds'));
+    });
+  });
+
   test('a rebase conflict stops, names the files and merges nothing', () async {
     repository.write(repository.agentWorktree, 'a.txt', 'feature\n');
     repository.commitAll(repository.agentWorktree, 'Change a on the branch');
