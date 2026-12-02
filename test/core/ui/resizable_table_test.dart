@@ -5,7 +5,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/ui/glitch_table_head.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
 import 'package:glitch_vpn/core/ui/resizable_table.dart';
 import 'package:glitch_vpn/core/ui/table_column_layout.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -83,6 +85,43 @@ void main() {
       expect(layout.widthOf('rule'), 120);
       expect(layout.widthOf('outbound'), 96);
       expect(layout.widthOf('host'), 300);
+    });
+
+    test('takes the cut from the lower give-way ranks first', () {
+      final columns = [
+        const TableColumn.fixed(id: 'time', width: 60),
+        const TableColumn(id: 'host', defaultWidth: 150, minimumWidth: 120),
+        const TableColumn(
+          id: 'outbound',
+          defaultWidth: 160,
+          minimumWidth: 80,
+          giveWayRank: 1,
+        ),
+        const TableColumn.rest(id: 'rule', minimumWidth: 120),
+      ];
+      final layout = _resolve(columns, tableWidth: 500);
+
+      // 500 - 24 gaps - 120 rest leaves 356 for 370 wanted: host gives 14.
+      expect(layout.widthOf('host'), 136);
+      expect(layout.widthOf('outbound'), 160);
+    });
+
+    test('keeps the Inspector outbound beside the details column', () {
+      final columns = InspectorColumns.of(compact: false, hasRule: true);
+      final layout = TableColumnLayout.resolve(
+        columns: columns,
+        widths: const TableColumnWidths(),
+        tableWidth: 772,
+        reservedWidth: InspectorColumns.reservedWidth(
+          const GlitchMetrics(density: GlitchDensity.desktop),
+          columns.length,
+        ),
+        scale: 1,
+      );
+
+      expect(layout.widthOf('host'), 120);
+      expect(layout.widthOf('source'), 120);
+      expect(layout.widthOf('outbound'), greaterThanOrEqualTo(128));
     });
 
     test('lets no column grow past what the rest column can give', () {

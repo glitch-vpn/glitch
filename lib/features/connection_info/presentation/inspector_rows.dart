@@ -55,6 +55,7 @@ class InspectorColumns {
           id: host,
           defaultWidth: compact ? _compactHostWidth : _hostWidth,
           minimumWidth: _flexibleMinimum,
+          giveWayRank: 0,
         )
       else
         const TableColumn.rest(id: host, minimumWidth: _flexibleMinimum),
@@ -63,17 +64,20 @@ class InspectorColumns {
           id: source,
           defaultWidth: _sourceWidth,
           minimumWidth: _flexibleMinimum,
+          giveWayRank: 0,
         ),
         TableColumn(
           id: inbound,
           defaultWidth: _inboundWidth,
           minimumWidth: _inboundWidth,
+          giveWayRank: 1,
         ),
       ],
       const TableColumn(
         id: outbound,
         defaultWidth: _outboundWidth,
         minimumWidth: _outboundMinimum,
+        giveWayRank: 1,
       ),
       if (hasRule)
         const TableColumn.rest(id: rule, minimumWidth: _flexibleMinimum),

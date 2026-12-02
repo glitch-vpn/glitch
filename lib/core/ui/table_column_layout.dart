@@ -19,6 +19,7 @@ class TableColumn {
     required this.id,
     required this.defaultWidth,
     required this.minimumWidth,
+    this.giveWayRank = 0,
   }) : takesRest = false,
        resizable = true;
 
@@ -27,6 +28,7 @@ class TableColumn {
   const TableColumn.rest({required this.id, required this.minimumWidth})
     : defaultWidth = minimumWidth,
       takesRest = true,
+      giveWayRank = 0,
       resizable = false;
 
   /// A column that holds one width: its content's.
@@ -34,12 +36,18 @@ class TableColumn {
     : defaultWidth = width,
       minimumWidth = width,
       takesRest = false,
+      giveWayRank = 0,
       resizable = false;
 
   final String id;
   final double defaultWidth;
   final double minimumWidth;
   final bool takesRest;
+
+  /// Where this column stands when the table is too narrow for the widths the
+  /// user set: columns of a lower rank give up width first, down to their
+  /// minimum, then the next rank. Equal ranks give up from the last drawn.
+  final int giveWayRank;
 
   /// Whether the user can drag this column's edge.
   final bool resizable;
@@ -87,7 +95,14 @@ class TableColumnLayout {
     };
     var excess = wanted.values.fold<double>(0, (sum, width) => sum + width);
     excess -= roomDesign;
-    for (final column in columns.reversed) {
+    // Lower give-way ranks give up width first; within a rank, the column
+    // drawn last goes first.
+    final byGiveWay = [
+      for (final rank
+          in {for (final c in columns) c.giveWayRank}.toList()..sort())
+        ...columns.reversed.where((column) => column.giveWayRank == rank),
+    ];
+    for (final column in byGiveWay) {
       if (excess <= 0) break;
       if (column.takesRest) continue;
       final give = min(wanted[column.id]! - column.minimumWidth, excess);
