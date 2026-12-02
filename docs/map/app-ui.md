@@ -1095,10 +1095,18 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   the television's hover holding the label's glitch shadow with the frame in its state's colour. `PowerCometLook`
   (`connect_looks/power_comet_look.dart`) draws K40's Power Comet: large where the slot's width is
   `PowerCometSize.largeFrom` (200) or more, medium below, so the
-  TV and the advanced desktop get the medium one. It is a flat contour and sign in the state's colour and moves in no state
-  (`animate` and `still` have no effect on it). Hover and press ease the track and the contour, the connection's own state change
-  does not (K40). The simple desktop's Home stands the stack in the middle of the body with Power Comet
-  instead of at the top.
+  TV and the advanced desktop get the medium one. It is a flat contour and sign in the state's colour. Outside Reduce motion it
+  moves (B-0620, K40): a comet laps the track while connecting and reconnecting; on Connected the comet closes its lap to twelve
+  and Импульс plays (the contour comes in, one ring moves out), and connected at rest a slow green comet orbits with the brand's
+  glitch over the whole face every 6 to 9 s; an error or a disconnect fades the comet where it stands. Under `still`, and where
+  `animate` is off, every state stands still and nothing is scheduled. The numbers are `GlitchMotion`'s (`comet*`, `arrival*`,
+  `orbit*`, `glitch*`), the timeline is pure functions in `power_comet_motion.dart`, and the look's state holds one `Ticker` for
+  a lap, the arrival and the fade (a frame per vsync, at most 700 ms after Connected) and a 30 Hz `Timer` for the orbit and the
+  glitch's start, which asks for a frame only when it ticks and stops under a muted `TickerMode`. The face is one painter in the
+  button's own repaint boundary: the comet is one arc under a sweep gradient, never stacked copies, and the glitch repaints
+  the face as the design's three steps (`GlitchMotion.glitchBurst`) rather than through `GlitchAnimator`, whose raster is of an
+  SVG. Hover and press ease the track and the contour. The simple
+  desktop's Home stands the stack in the middle of the body with Power Comet instead of at the top.
 - **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, unless
   Reduce motion holds it on one frame (`GlitchWordmark`, `lib/app/shell/glitch_wordmark.dart`, K40), so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them
