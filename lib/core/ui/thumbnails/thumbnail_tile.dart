@@ -4,13 +4,15 @@
 
 import 'package:flutter/material.dart';
 
+import '../../theme/glitch_metrics.dart';
 import '../../theme/glitch_tokens.dart';
 import '../glitch_surface.dart';
 import '../selectable_button_semantics.dart';
 
-/// K43's tile of a thumbnail picker, as Mimic to app's: the picture over its
-/// name, bare at rest, one rung up under the pointer, and the chosen one alone
-/// carries a cue, the picked ring.
+/// K43's tile of a thumbnail picker, which Mimic to app (K14) shares: the
+/// picture over its name, bare at rest, `surface2` under the pointer, and the
+/// chosen one alone carries a cue, the picked ring. A tile with no [onTap] is
+/// disabled and dims.
 class ThumbnailTile extends StatelessWidget {
   const ThumbnailTile({
     required this.label,
@@ -24,7 +26,7 @@ class ThumbnailTile extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget thumbnail;
 
   @override
@@ -32,37 +34,45 @@ class ThumbnailTile extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
+    final enabled = onTap != null;
+    final colors = tokens.colors;
+
     return SizedBox(
       width: width * metrics.scale,
       child: SelectableButtonSemantics(
         label: label,
         selected: selected,
         onTap: onTap,
-        child: GlitchSurface(
-          calm: tokens.colors.surface,
-          onTap: onTap,
-          ring: selected ? tokens.colors.accentGreenFg : null,
-          decoration:
-              (fill, _) => BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(metrics.roundControl),
-              ),
-          child: Padding(
-            padding: EdgeInsets.all(metrics.spacingXs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: metrics.spacingXs,
-              children: [
-                thumbnail,
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.labelS.copyWith(
-                    color: tokens.colors.fg,
-                  ),
+        child: Opacity(
+          opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
+          child: GlitchSurface(
+            calm: Colors.transparent,
+            // The chosen tile keeps its look under the pointer.
+            hovered: selected ? Colors.transparent : colors.surface2,
+            pressed: selected ? Colors.transparent : colors.surface3,
+            enabled: enabled,
+            onTap: onTap,
+            ring: selected ? colors.accentGreenFg : null,
+            decoration:
+                (fill, _) => BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(metrics.roundControl),
                 ),
-              ],
+            child: Padding(
+              padding: EdgeInsets.all(metrics.spacingXs),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: metrics.spacingXs,
+                children: [
+                  thumbnail,
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.labelS.copyWith(color: colors.fg),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
