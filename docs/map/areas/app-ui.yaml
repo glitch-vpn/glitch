@@ -454,6 +454,10 @@ areas:
       - lib/core/ui/failure_reporter.dart
       - lib/core/ui/country_flag.dart
       - lib/core/ui/badges/**
+      - lib/core/ui/thumbnails/**
+      - test/core/ui/thumbnails/**
+      - test/golden/thumbnails_golden_test.dart
+      - test/golden/goldens/thumbnails_*
       - lib/core/ui/traffic_bar.dart
       - lib/core/ui/select_server_button.dart
       - lib/core/ui/selection_server_button.dart
