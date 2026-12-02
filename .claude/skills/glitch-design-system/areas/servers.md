@@ -246,15 +246,14 @@ Step rules:
     step); Send to TV before Share (Share would leave its usual place, and a person has one TV of their own, the item is rarer); a
     button on K29's Share screen (a third way one step deeper, while it is decided: beside Share, in the options); Send to TV first
     in a subscription's options (Account and Support are not everywhere, and the item would travel). Device-link rules: `areas/device-link.md`.
-24. **Home in Reduce motion** (SS19–SS22, SP14–SP17, SM27–SM30; K40, B-0579). The mode approved by the person 2026-11-30 (q32);
-    the button is redrawn flat at the person's note the same day (B-0599), and K40 is a proposal again. The Reduce motion look (K40) is switched on by the Reduce motion row in Settings › Interface (K14) or by
-    itself until the person has touched it, on a weak device or with the system's animations off (q35). The wordmark in the header is one frame of its
-    glitch, still; in place of the mascot the «Orbit» power button: 160 on the phone and in simple, 112 in advanced; a flat contour and
-    sign in the state's colour, nothing moving: at rest a dim contour and a blue sign, connecting the contour and sign yellow
-    (`warning-mark`), connected a green contour (`accent-green-fg`), error a pink contour with one break; no comet, no gradient, no glow. K9 under it is the
-    same as under the mascot, 24 from the button's box; in simple the stack stands in the body's centre (in place of the 82 top
-    margin). The rest of Home does not change. Connecting names the server it goes to, and an error the one it failed on, as K9 does
-    under the mascot. The rules: `areas/shell.md`, K40. On the TV TV87–TV92, on the tablet TB20–TB23.
+24. **Home in Reduce motion** (SS23–SS26, SP18–SP21, SM31–SM34; K40, B-0579, B-0618; approved 2026-12-02, q66). The Reduce motion mode (K40)
+    makes the logo and the mascot still and swaps nothing. It is switched on by the Reduce motion row in Settings › Interface (K14) or by
+    itself until the person has touched it, on a weak device or with the system's animations off (q35). The wordmark in the header is one
+    frame of its glitch (approved 2026-11-30, q32). The mascot is F4 `still`, the same size and place: connected is one frame of the dog's own
+    glitch (seed 3, step 595), connecting four loader bars at full height, rest and error as always. K9 under it is the same as under the
+    running mascot. The rest of Home does not change. Power Comet, Connect's own look chosen by the Connect button setting (K43), keeps its
+    frames with the still wordmark: SS19–SS22, SP14–SP17, SM27–SM30 (approved 2026-11-30). The rules: `areas/shell.md`, K40; on the TV
+    TV114–TV118 (still mascot) and TV87–TV92 (Power Comet), on the tablet TB26–TB29 and TB20–TB23.
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,
 `K1-window-header.jsx` to `K5-advanced-table.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
@@ -428,8 +427,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 ### What it is, when
 
 - Another Home for people coming from Happ and INCY: Play in the bottom bar, the state and the chosen server at the top of the page, the server
-  list on the page itself. There is no mascot (or K40's power button) and no server-choice button. It is switched on by a row in Settings ›
-  Interface (K14); off by default — the Home with the mascot stays the app's Home. Where to offer it first: the start stepper (B-0611).
+  list on the page itself. There is no mascot (or K40's Power Comet) and no server-choice button. It is the Home style «List» in Settings ›
+  Interface (K43, `areas/settings.md`); the Home with the big Connect button stays the app's Home. Where to offer it first: the start stepper (B-0611).
 - Approved: way 1 — on the phone the provider is chosen in the head through a sheet (q44, C), on the desktop the providers are a tree (q45, A), the search as
   drawn (q49), the button in its «Lens» look in every state (q52), the phone's server row with ★ only (q43), the Settings row and the state at the top as drawn.
 - Shells: phone (LM1–LM11, LM14, LM15, LM20–LM25), desktop Standard (LS1–LS4, LS8–LS11), tablet in portrait (LB1). The landscape tablet already shows the list on
@@ -465,10 +464,10 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 
 ### The Play/Stop button (K42-play-button.rules.md)
 
-- The only control of the Home. The glyph says what a tap does: `play_arrow` connects (and retries after an error), `stop` ends the session. The contour says the state, as K40's «Orbit» does.
+- The only control of the Home. The glyph says what a tap does: `play_arrow` connects (and retries after an error), `stop` ends the session. The contour says the state, as Power Comet's (K40) does.
   The glyph is always the contour's colour — they never disagree.
 - **States.** Rest: the neutral 1 `border` ring (the pill's), `play_arrow` in `accent-blue-fg`. Connecting: a closed contour and `stop` in `warning-mark`; a tap cancels the attempt
-  (q53; the mascot's and the Orbit's Connect do the same — the behaviour is B-0610). Connected: a closed contour and `stop` in `accent-green-fg`; a tap disconnects. Disconnecting: a
+  (q53; the mascot's and Power Comet's Connect do the same — the behaviour is B-0610). Connected: a closed contour and `stop` in `accent-green-fg`; a tap disconnects. Disconnecting: a
   closed contour and `play_arrow` in `warning-mark` (the glyph already says what comes next); a tap is not accepted. Error: a `danger` contour with one 56° break at the top right (the `border` ring
   shows in the break), `play_arrow` in `danger-fg`; a tap retries to the same server. The break is the only form that tells an error without colour. Reconnecting after a drop: as connecting —
   yellow contour and `stop`; a tap stops the attempts and disconnects; the status line tells it apart («Reconnecting», the session time in `muted-fg`: the session runs, there is no traffic).
@@ -478,7 +477,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
   would weigh twice the triangle; 16 holds the same area, so the glyph does not swell when play turns to stop).
 - **«Lens» look (q52).** The contour and the glyph stand on the state's `accent-bg` fill, the tone of the mascot's visor lens (F4: rest `accent-bg-blue`, connecting `accent-bg-yellow`, connected `accent-bg-green`, error
   `accent-bg-pink`). Green, pink and blue read at once, in peripheral vision too. The yellow lens is nearly white in the light themes (`accent-bg-yellow`): there the contour and the glyph carry connecting.
-  It does not break K40's flat rules: the fill is even and one tone, with no radial glow. The «Orbit» look A (`bg` inside the contour) was rejected.
+  It does not break K40's flat rules: the fill is even and one tone, with no radial glow. Power Comet's look A (`bg` inside the contour) was rejected.
 - **Colours.** The shades of K40's ring and lone glyph: `warning-mark`, `accent-green-fg`, `danger` and `danger-fg`, `accent-blue-fg`; 3:1 and above on `bg` and on their own `accent-bg` in the four themes. No gradients, no glow, no comet.
 - **Nothing moves** in any state or any mode; a frame is drawn only when the state changes, at once, without a transition. Under Reduce motion the button is the same.
 - **Pointer and focus.** Cursor (desktop): the contour 1 wider inward, at rest the ring is `divider` 2. Press (touch and cursor): the contour 2 wider, the ring `divider` 3. The ground does not change (K40's grammar).
@@ -512,7 +511,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 - **Provider in the head (q44, C; LM1, LM14, LM15).** The open provider's name with a `keyboard_arrow_down` — one button; a tap opens an F6 sheet «Choose a provider» with K10's choice rows (radio, the meta under the name: traffic, expiry, expired); a tap on a row shows
   the provider on the page and closes the sheet. The name in the head is up to two lines, in the sheet the full width: never cut at any width or length. The order in the sheet is the TV's: Auto, Favourites, the providers by last use. The price is two touches instead of one; providers are changed seldom (the person).
   Rejected: K10's rows with a chevron (the chevron says «the servers open here», and here they open on the page) and with ⋮ (it repeats the head's ⋮).
-- **Head.** The name (up to two lines), Update, Ping all and ⋮ as 32 icon-buttons 16 apart, like the phone header's actions (K33's `TvPaneHead` draws them so at the phone density): two labelled buttons and ⋮ would leave the name under 60 at 358. Facts: the traffic and the expiry; «Updated at» would be cut at 358 — the loader in
+- **Head.** The name (up to two lines), Update, Ping all and ⋮ as 32 icon-buttons 16 apart, like the phone header's actions (K33's `TvPaneHead` draws them so at the phone density): two labelled buttons and ⋮ would leave the name under 60 at 358. Facts, on one line under the name and the buttons (K33's `TvPaneHead`): the traffic and the expiry; «Updated at» would be cut at 358 — the loader in
   the button says an update runs; under 340 the expiry goes too. Under the head, 12 below, the search inside the provider.
 - **Auto** of the provider is under the search, as on the TV and the tablet; one line, no strategy caption (K39).
 - **Countries strip.** The countries column (200 on the tablet) would leave the servers 142 at 358 — a server's name would get about 10 characters. So the column is turned into a tab strip above the servers (`CountryStrip`): the flag and the country in body, 32, 8 apart; the current country `surface3` and `fg`, the others `surface` and
@@ -531,8 +530,12 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 
 ### The switch in Settings
 
-- An F3 toggle row in Interface after Reduce motion, on the phone, the tablet and in Standard on the desktop (LM10, LS3); no row in Advanced — the list is in its table already. Icon `rows_view`. Label «Server list on Home» — a placeholder for the copywriter, not in `lib/i18n`; no description: the title says what changes (q61). The row is `PlayHomeRow` in `K14-interface-appearance.jsx`, passed as `playHome` to `InterfaceGroup`, `GeneralRows`, `GeneralTab` and `MobileSettings` (`nav` stands the bottom bar with Play in the navigation's place).
-- Rejected: segments «Mascot / List» (under Reduce motion Home shows not the mascot but the Orbit, so the word would be wrong); the choice in a sheet (two values: a toggle names them).
+- K42's own row is superseded (B-0618, K43): the «Server list on Home» F3 toggle (`PlayHomeRow`, `rows_view`, a placeholder string with no description, q61)
+  gives way to the Home style setting — Button / List / Table by thumbnails — where List is this Home. The reason the segments «Mascot / List» were
+  rejected is gone: Reduce motion no longer sets Power Comet in place of the mascot (K40), and the look of the button has its own row, Connect
+  button. The rows, their sheet and drawer: K43 in `areas/settings.md`. Frames LM10 and LS3 still draw the old toggle (K42's rules say they stay until K43 is approved; K43 is approved
+  2026-12-02, q70, and the frames are not redrawn).
+- Rejected earlier: the choice in a sheet (two values: a toggle names them).
 
 ### Search (q49)
 
@@ -552,5 +555,5 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 - The TV's shelf on the phone as first drawn: the screen's edge and the fade cut the tiles' names («SecureN…», «avourites»; the person, q42). A shelf of whole tiles (q44, A; was LM12): a long name is still ellipsised and the shelf holds the page's densest layer.
   Provider names as wrapping tabs on the phone (q44, B; was LM13): one more row with each subscription, and two strips of one kind on the page, providers and countries.
 - The name in the head opening an F18 menu on the desktop (q45, B; was LS5): providers behind a click, while a list in view suits a mouse better. Names as wrapping tabs on the desktop (q45, C; was LS6): the rows over the head grow with each subscription. The TV's shelf on the desktop as first drawn: scrolling sideways is bad under a mouse and a keyboard (the person, q42).
-- The button's look A «Orbit» (q52): `bg` inside the contour — on 56 a line of 2 px is thin, and rest, connected and error differ only by it and the glyph; «Lens» reads by its fill at once.
+- The button's look A «Orbit», Power Comet's (q52): `bg` inside the contour — on 56 a line of 2 px is thin, and rest, connected and error differ only by it and the glyph; «Lens» reads by its fill at once.
 - A third column of providers left of the countries column on the desktop: the servers would have about 300 and a server's name about 180; a shelf paged with arrows at the edges: the same sideways scroll, with buttons.

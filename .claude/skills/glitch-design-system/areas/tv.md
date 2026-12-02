@@ -20,7 +20,8 @@ named in the rules of K32–K35.
 | row | frames | cards |
 |---|---|---|
 | shell and Home | TV1–TV7 | K32, K33 |
-| Home in Reduce motion | TV87–TV92 (TV87 idle, TV88 connecting, TV89 connected, TV90 error, each with the D-pad on the button; TV91 the D-pad on a tile, TV92 in the list: the button at rest without a ring) | K40, K33 |
+| Home in Reduce motion, the still mascot | TV114–TV118 (TV114 idle, TV115 connecting, TV116 connected, TV117 error, each with the D-pad on the mascot; TV118 the D-pad in the list: the mascot without a ring; approved 2026-12-02, B-0618) | K40, K33 |
+| Home with Power Comet and the still wordmark | TV87–TV92 (TV87 idle, TV88 connecting, TV89 connected, TV90 error, each with the D-pad on the button; TV91 the D-pad on a tile, TV92 in the list: the button at rest without a ring) | K40, K33 |
 | provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad), TV73–TV75 (unfocused list and end), TV81–TV83 (localized shelf and pool actions beside Auto) | K33, K32 |
 | options and delete | TV50–TV58 | K33 |
 | a subscription's details | TV63–TV65 | K33 |
@@ -49,7 +50,7 @@ named in the rules of K32–K35.
   Rows, buttons, segments, the navigation and the power button do not scale. Every scroller is inset by 6
   (`FOCUS_ROOM`), which holds the ring (2) and the tile's growth (3.4 at the side, 1.4 above and below): the ring is
   never cut — TV104 (the first tile at the main column's left edge) and TV105 (the last, Add, at its right edge, where the
-  row's clip runs on to the screen's edge) show it whole. The Reduce motion power button's ring keeps 2 clear of its
+  row's clip runs on to the screen's edge) show it whole. Power Comet's ring keeps 2 clear of its
   round contour (`--focus-offset-round`): flush, it would read as a thicker contour. The mascot's ring is 2 too, in its
   `bg` band (below). The record under K32's specimens (`cards/K32-tv-focus.jsx`) keeps the looks compared: rejected A
   (the old 3 ring 2 clear: the gap over the `surface2` fill read as a second contour, and 3.75 dp is heavier than Google
@@ -140,7 +141,8 @@ named in the rules of K32–K35.
 - **K33 Home is one page:** at the left the hero: the logo and the navigation (K32), the mascot at D 140 and
   under it what it will connect or has connected: the status (K9's words, the timer in green when
   connected), the server's name in headline with its flag, the provider (`vpn_lock` 12 before it if the
-  server chose Auto, as select-server-btn writes it), the traffic. In Reduce motion (K40, TV87–TV92, `HomeConnect`) the same place holds the
+  server chose Auto, as select-server-btn writes it), the traffic. In Reduce motion (K40, TV114–TV118, `HomeConnect`) the mascot is its still variant (F4 `still`, D 140), the focus ring on the visor in the `bg` band with the
+  label's glitch shadow held still, no border cycle. With Power Comet (the Connect button setting, K43; TV87–TV92) the same place holds the
   medium power button (112, 140 dp, its sign 60 dp) in place of the mascot, with K9 4 under its box; the D-pad starts on it and the ring is
   F1's, 2, round and 2 clear of the contour, with nothing moving under focus (`areas/shell.md`). Only the mascot is pressable in the hero;
   there is no «Change» button: the choice is on the right, on the same page. At the right from the top of
@@ -469,7 +471,7 @@ named in the rules of K32–K35.
   an error, and it stands under the list, far from the row in focus; a toast — it goes by itself while the person looks
   for what is wrong.
 - **K35 what stays on the TV:** the sections: Interface (Language, App theme, Reduce motion: an F3 toggle row after App theme, K14, TV93; OK
-  switches it and Home takes the look at once), Connection (the connection mode and
+  switches it and Home takes the look at once; Connect button, a value row whose looks open in place with a thumbnail each, Power Comet by default, K43, TV119, TV120; no Home style row: the TV's Home is one), Connection (the connection mode and
   TLS fingerprint), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
@@ -559,7 +561,7 @@ named in the rules of K32–K35.
   a sheet by touch; a search — a TV has few launchable apps (the person, 2026-11-23); the ticked first — the person: the
   list goes by name; a re-sort right after OK — the row would leave from under the ring; «Hide
   system apps» as a switch — it is a filter of the view, not a setting, as on the phone.
-- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1); in Reduce motion, TV87–TV92 (K40), the button at rest and in four states;
+- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1); in Reduce motion, TV114–TV118 (K40), the still mascot at rest and in four states, and with Power Comet TV87–TV92, the button at rest and in four states;
   with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35, TV50–TV59,
   TV63–TV65 (K33):
   a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
@@ -587,7 +589,7 @@ named in the rules of K32–K35.
   With no network on the TV a card of the dead code with its own glyph and words stands in the QR's place, «New code»
   in focus (TV69, TV70); while a phone or a computer that proved the code is served, a card «Receiving from <name>» or
   «Sending to <name>» with a loader stands there instead of the countdown (TV71, TV72).
-  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 (K35): a
+  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV119, TV120, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 (K35): a
   full-screen page, the sections in the lead, a section in main as a plain list (Interface, Connection with the mode and TLS
   fingerprint, Routing in Standard, Announcements, About with Collect diagnostics). A row with its value and › opens its
   choice in place, in main under the section's name and the title, the lead keeping the sections (the language, the theme,

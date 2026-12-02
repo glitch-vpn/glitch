@@ -17,7 +17,8 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
 | Settings, Info and containers | 1280 × 800 | TB11–TB15, TB24 |
 | portrait | 800 × 1280 | TB16 |
 | small landscape | 960 × 600 | TB17, TB25 |
-| Home in Reduce motion | 1280 × 800 | TB20–TB23 |
+| Home in Reduce motion, the still mascot | 1280 × 800 | TB26–TB29 |
+| Home with Power Comet and Reduce motion | 1280 × 800 | TB20–TB23 |
 
 - **K36 when the layout applies:** the window from 840 wide and 480 high (the window classes «expanded» and
   «medium»); otherwise the phone's shell. The window decides, not the device: a tablet in portrait (800), a
@@ -43,10 +44,11 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   do not change under a finger. With a (Bluetooth) keyboard the F1 ring comes back as on the desktop: 2, not
   3. Rejected: TV ×1.25 density (from arm's length a 70 row and a 17.5 body are excessive, half as many
   servers fit); the desktop's density (rows 40 and icon-btn 28 are under 48 for a finger).
-- **K36 Home in Reduce motion (TB20–TB23; K40, B-0579):** the still wordmark in the band and the large power button (160) as Connect where the mascot
-  is D 217, its status 24 under its box, in four states: TB20 idle (a tap connects), TB21 connecting (a tap is blocked), TB22 connected (a tap
-  disconnects), TB23 error (a tap retries). The mode approved by the person 2026-11-30 (q32); the button is redrawn flat at the person's note the same day (B-0599). The rules
-  are in `areas/shell.md`, K40.
+- **K36 Home in Reduce motion (TB26–TB29; K40, B-0618; approved 2026-12-02, q66):** the still wordmark in the band and the still mascot (F4 `still`) at D 217,
+  K9's status under it as under the running mascot, in four states: TB26 idle (a tap connects), TB27 connecting (four loader bars at full height; a tap is
+  blocked), TB28 connected (the dog on one frame of its glitch; a tap disconnects), TB29 error (RETRY; a tap retries). With Power Comet (K43's Connect button
+  setting; K40, B-0579; approved by the person 2026-11-30, q32; the button redrawn flat at his note the same day, B-0599) the large power button (160)
+  stands where the mascot is, its status 24 under its box: TB20–TB23 in the same four states. The rules are in `areas/shell.md`, K40.
 - **K36 Home (TB1–TB10):** one page, as on the TV: the hero at the left (the mascot at D 217, under it K9's
   status, the server's name, the provider with `vpn_lock` if Auto chose, the traffic), at the right the shelf
   of tiles, the open tile's head and its servers with the countries column. Nothing scrolls away: the shelf

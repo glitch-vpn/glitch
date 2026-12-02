@@ -24,10 +24,10 @@ for the copywriter.
 
 | platform | frames |
 |---|---|
-| desktop simple (rail of two, tabs General, Connection (the connection mode alone), Routing, About, the status bar below; each tab one 640 column at the left padding 24, its sections F19 blocks; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About, NS10 About Open-source licences, NS11 a licence's text, NS12 Connection mode Proxy, NS13 the Proxy panel, NS14 Wi-Fi hotspot switch, NS15 Wi-Fi hotspot unavailable, NS16 General with Reduce motion on (K40) |
-| desktop advanced (four tabs, no status bar, each tab one 640 column at the left padding 24 with its sections F19 blocks; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP35 Connection mode System proxy with the panel, NP36 Wi-Fi hotspot unavailable, NP19 TLS fingerprint, NP30 Balancer strategy, NP27 Ping address, NP28 Ping address with an own address, NP29 Ping address with an address that does not read, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules, the DNS drawer, NP8 Routing Geo files drawer, NP33 Routing Applies to drawer, NP34 Routing DNS drawer of a provider's group, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP31 Routing Add rule drawer, NP32 Routing Edit rule drawer, NP7 About |
-| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects; a group's Applies to, Geo files and DNS rows open sheets) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM40 Balancer strategy, NM28 TLS fingerprint, NM37 Ping address, NM38 Ping address with an own address, NM39 Ping address with an address that does not read, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules, the DNS sheet, NM41 Applies to sheet, NM42 DNS sheet of a provider's group, NM43 Geo files sheet, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly, NM44 Open-source licences, NM45 the licences scrolled, NM46 a licence's text, NM47 Connection mode Proxy, NM49 the Proxy panel, NM48 Turn off auth, NM50 Android blocks connections without VPN, NM51 Interface with Reduce motion on (K40) |
-| Android TV (960 × 540; K32, K35, screens under Settings) | TV42 Settings › Connection, Proxy and the TLS fingerprint row (TV66 its choice in place), TV43 the Proxy screen, TV40 Open-source licences, TV41 a licence's text, TV93 Settings › Interface with Reduce motion on, D-pad on its row (K40) |
+| desktop simple (rail of two, tabs General, Connection (the connection mode alone), Routing, About, the status bar below; each tab one 640 column at the left padding 24, its sections F19 blocks; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About, NS10 About Open-source licences, NS11 a licence's text, NS12 Connection mode Proxy, NS13 the Proxy panel, NS14 Wi-Fi hotspot switch, NS15 Wi-Fi hotspot unavailable, NS16 General with Reduce motion on (K40), NS17 General by K43 (Advanced settings off, Home style Button, Connect button Glitch Dog), NS18 Home style List (no Connect button row), NS19 the Home style drawer, NS20 the Connect button drawer |
+| desktop advanced (four tabs, no status bar, each tab one 640 column at the left padding 24 with its sections F19 blocks; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP37 General by K43 (Advanced settings on, Home style Table, Connect button Power Comet), NP18 Language, NP24 Mode, NP2 Connection, NP35 Connection mode System proxy with the panel, NP36 Wi-Fi hotspot unavailable, NP19 TLS fingerprint, NP30 Balancer strategy, NP27 Ping address, NP28 Ping address with an own address, NP29 Ping address with an address that does not read, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules, the DNS drawer, NP8 Routing Geo files drawer, NP33 Routing Applies to drawer, NP34 Routing DNS drawer of a provider's group, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP31 Routing Add rule drawer, NP32 Routing Edit rule drawer, NP7 About |
+| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects; a group's Applies to, Geo files and DNS rows open sheets) | NM1 Interface, NM52 Interface by K43 (General with the Advanced settings switch, Home style Button, Connect button Glitch Dog), NM53 Home style List, NM54 the Home style sheet, NM55 the Connect button sheet, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM40 Balancer strategy, NM28 TLS fingerprint, NM37 Ping address, NM38 Ping address with an own address, NM39 Ping address with an address that does not read, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules, the DNS sheet, NM41 Applies to sheet, NM42 DNS sheet of a provider's group, NM43 Geo files sheet, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly, NM44 Open-source licences, NM45 the licences scrolled, NM46 a licence's text, NM47 Connection mode Proxy, NM49 the Proxy panel, NM48 Turn off auth, NM50 Android blocks connections without VPN, NM51 Interface with Reduce motion on (K40) |
+| Android TV (960 × 540; K32, K35, screens under Settings) | TV42 Settings › Connection, Proxy and the TLS fingerprint row (TV66 its choice in place), TV43 the Proxy screen, TV40 Open-source licences, TV41 a licence's text, TV93 Settings › Interface with Reduce motion on, D-pad on its row (K40), TV119 Interface by K43 (no Home style, Connect button Power Comet), TV120 the Connect button's looks in place (K43) |
 | tablet (1280 × 800; K36, the drawer touch in place of the sheet) | TB19 Settings › Connection, Proxy panel, TB18 About, Open-source licences |
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
@@ -87,8 +87,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   `LanguageRow`, `BalancerStrategyRow`, `ScaleRow`): General is one F19 block of 40 rows; the Engine segments
   and the theme swatches are the row's control, 12 from the block's edge; the scale's slider fills the row
   (`SETTINGS_COLUMN − 24`). The Reduce motion row (`ReduceMotionRow`) is the last row of General, after Interface scale, a
-  F3 toggle in the row's control; in Standard (not Advanced) the switch of Home with Play (`PlayHomeRow`, `rows_view`, «Server list on Home»,
-  no description — a placeholder, not in `lib/i18n`; K42, LS3) follows it (`areas/servers.md`, *Home with Play*).
+  F3 toggle in the row's control. Where K43 is drawn (NS17–NS20, NP37) Home style and Connect button stand in a block of their own before it and
+  Advanced settings is the first block; K42's frame LS3 still draws the older «Server list on Home» switch (`PlayHomeRow`, `rows_view`, a placeholder
+  with no description; `areas/servers.md`, *Home with Play*), which K43 supersedes.
 - **K14 controls:** the UI-kit has no segments or select — K14 defines them. **Segmented:** a row 32 on
   the phone and 28 on the desktop in a 1px `surface3` ring, radius 8; with `tabs` it is the desktop's tab
   strip (K13, the Info page's too): the same row with each segment sized as a tab — 32 (`--tab`), padding
@@ -100,7 +101,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   never mono, code-s only for the Domain Strategy values, which are config identifiers. The selected
   segment is one for every choice but an outbound (Engine, Domain Strategy): `accent-bg-green`
   fill, label `accent-green`; the others `strong-muted`, under the pointer `surface2` on a container. An
-  engine not in this build is 0.4 with the hint «Not in this build». **Mode** (B-0370, `ModeRow`)
+  engine not in this build is 0.4 with the hint «Not in this build». **Mode** (B-0370, `ModeRow`; **since B-0618, q67, 2026-12-02 it
+  becomes the Advanced settings switch of K43 — it only opens the advanced settings on every tab and no longer chooses the layout, the Home is chosen
+  by Home style and the button's look by Connect button; what follows is the row as drawn and approved before**)
   is the first row of General in both desktop modes, where it switches the home and the
   Connection tab as well as the depth of Routing; on the phone it is the first row of INTERFACE and changes
   the depth of Routing (DNS is part of it) and the rows of CONNECTION (K15, B-0368). It is a row as
@@ -136,7 +139,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   32 over the name in label-s; no fill or ring, only the selected tile has the `accent-green` ring, as
   the swatch. On the phone the themes, the scale and Mimic are tall rows of the INTERFACE group (F19):
   padding 12, a 24 label line, the control 12 under it across the row (334); the Reduce motion row, a one-line F3 toggle row, stands
-  between the scale and Mimic, and Home with Play's switch (K42, LM10, `PlayHomeRow`) after Reduce motion, before Mimic. **Switching the disguise asks
+  between the scale and Mimic; K42's older switch (LM10, `PlayHomeRow`) stands after Reduce motion, before Mimic, in the frame that draws it, and K43's
+  Home style and Connect button rows open the group instead (NM52). **Switching the disguise asks
   first** (B-0378, `MimicDialog`; NM35): a tap on a tile other than the active one opens a neutral F13
   dialog over the settings, since Android closes the app's window when the launcher identity changes —
   the tunnel's service lives on in the same process. The icon `visibility_off`, `fg` on `surface2`; the
@@ -144,12 +148,13 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   primary); drafts. While the dialog is open the ring stays on the tile in use; Cancel keeps the
   disguise, Switch applies it.
 - **K14 Reduce motion** (B-0579; the person approved the row and its frames NS16, NM51, TV93 on 2026-11-30, q32). A row
-  with an F3 toggle turns on the Reduce motion look (K40): the still wordmark and the power button instead of the mascot. It
+  with an F3 toggle turns on the Reduce motion look (K40): the still wordmark and the still mascot. The mode only stops, it swaps nothing (B-0618,
+  2026-12-02); which look Connect takes is the Connect button row (K43). It
   stands after Interface scale: on the phone in the INTERFACE group before Mimic to app, on the desktop last in General, on the
-  TV after App theme. The label is Reduce motion («Меньше анимации»), the person's term (2026-11-30, q33); the line under it
-  is «Still logo, power button instead of the mascot», approved by the person (2026-11-30); the icon `speed`
-  (`REDUCE_MOTION`: `{ icon, label, description }`, the strings are lib/i18n's `settings.reduceMotion`). The row is needed:
-  the label does not show that the mascot goes away altogether. The toggle shows the look in force: until the person
+  TV after App theme. The label is Reduce motion («Меньше анимации»), the person's term (2026-11-30, q33); the icon `speed`
+  (`REDUCE_MOTION`: `{ icon, label, description }`, the strings are lib/i18n's `settings.reduceMotion`). The line under the label approved
+  2026-11-30, «Still logo, power button instead of the mascot», is no longer true — the pages say so, and K43's frames carry the draft «Still logo
+  and Connect button» until the copywriter. The toggle shows the look in force: until the person
   touched it, the device's verdict (on for a weak device — Android's low-RAM flag or under 1.5 GiB — or with the system's
   animations off, q35); once touched, the person's choice. Rejected: a third value Auto as
   a segment (the person asked for a toggle, and Auto is the state before the first touch, not a choice); a second line «On for
@@ -158,6 +163,62 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   the themes Light Neutral, Light Rose and Light Cyan). `InterfaceGroup({ …, reduceMotion })`, `GeneralRows({ …, reduceMotion })`,
   `TvInterfaceBody({ focus, reduceMotion })` and `MobileSettings({ …, reduceMotion })` draw it on; off unless the frame shows it
   on. Frames: NS16 (desktop), NM51 (phone), TV93 (TV).
+- **K43 Home style and the Connect button** (`design/cross-platform/cards/K43-home-style.jsx`, rules `K43-home-style.rules.md`; B-0618; approved
+  2026-12-02, q70; frames NM52–NM55, NS17–NS20, NP37, TV119, TV120). The person's decision (2026-12-02): which Home the app opens on is the setting
+  **Home style**, the look of the connect button is the setting **Connect button**, and Reduce motion (K40) chooses neither — it only stops things. The
+  words are drafts until the copywriter.
+  - **Home style:** Button — the large Connect button, the servers and providers in a sheet or a drawer; List — the servers on the page itself and
+    Connect in the bottom bar as Play (K42, `areas/servers.md`); Table — the advanced servers table with the button in the right column (K5, K12),
+    on the desktop only (the phone and the tablet offer two tiles). **Connect button:** Glitch Dog (the F4 mascot) and Power Comet (K40); the list grows
+    (seasonal looks and looks for fun later). Default: Glitch Dog; on the TV Power Comet. Both rows replace K42's «Server list on Home» switch: List is
+    that Home. No users yet, so no migration from the old settings.
+  - **Advanced settings is a switch, not a row of two values** (the person, q67): the old Mode, Standard | Advanced, only opens the advanced settings on
+    every tab and no longer chooses the layout («Advanced is in fact not an interface setting but the usage mode globally»). An F3 toggle row, the line
+    under the label a draft «Routing, DNS and connection in full». It stands first and apart from Interface: it opens settings on all tabs rather than
+    changing a look. Rejected: in the group Interface (not an interface setting); a tab of its own (one row on a tab); at the end of the page, as
+    «Advanced» in the system settings (it decides what shows above and must come before).
+  - **The row and its container.** Home style and Connect button are value rows as Language and Mode are (K14): the icon, the label, under it the choice
+    in force (body-s `muted-fg`) and › 12. A tap opens the thumbnails: an F6 sheet without × on the phone (NM54, NM55), an F12 drawer on the desktop in both
+    modes (NS19, NS20); the title is the setting's name, the body the tiles alone, no footer and no nested card. A pick applies at once and closes the
+    container; a pick of the current one only closes it; swipe down, Back, the scrim, or on the desktop ×, Escape close without a change. Why (the person's
+    review, q68, 2026-12-02: «the change must be in a drawer/sheet, it takes half the screen»): in a settings row only a toggle or segments that fit the row
+    stand in place; a setting that needs a field, a list or several values opens from its row into a sheet or a drawer, as Geo files (K17) — the review rule
+    «A setting's own controls» (Layout) — and a row of picture tiles is such a list. There is no thumbnail in the row itself, only the word, as Language
+    (rejected: a small thumbnail at the right — at 24–32 px the Home's blocks are lost and the dog is a blot; tiles in the row — half a screen).
+  - **The tiles** are Mimic to app's (K14): 96 wide, padding 8, radius 8, the picture over the name in label-s; at rest no fill, under the pointer
+    `surface2`, the selected one the ring `picked` (`accent-green-fg`), the name stays `fg`. They stand from the column's left edge, 96 each. Rejected:
+    stretching them to the sheet's width (the width would depend on the number of looks, and the list grows) and centring the row. The drawer is taller
+    than its body, as Mode's and Language's: tiles on top, empty below. Three tiles in a row in the phone's sheet; further ones wrap, and the container
+    scrolls when the body is taller.
+  - **A Home style thumbnail** is a scheme of the Home, not a reduced frame (at 80 px the rows and text turn to noise, the mascot to a blot): a `bg` screen
+    in a `border` ring, in it `surface3` blocks and only what tells one Home from another; the connect button blue as the mascot and the comet at rest
+    (`accent-bg-blue` in an `accent-blue-fg` ring), Play a dot of `accent-blue-fg`. The phone's screen 44 × 88 (the proportion 390 × 844), the desktop's a
+    window 80 × 56 with the rail at the left. Rejected: segments Button | List | Table (they do not fit the phone's row, and words without a picture do
+    not say how the Homes differ); a list with a description of each Home (the person asked for thumbnails).
+  - **A Connect button thumbnail:** each look at rest on a 56 plate of `bg` in a `border` ring: the mascot D 40 with no word (the visor 1.2 D, the lens
+    `accent-bg-blue`), the comet a `border` track round a 16 `accent-blue-fg` sign (about 45 %, as the real button). The dog is the derived variable
+    `--mascot-thumbnail-dog` (`divider` in dark, `brand-blue` in light; Colour tokens) and the visor frame `accent-blue-fg` (in dark the same `brand-blue`):
+    at 40 px the dog's stripes are a pixel wide and merge with the plate, and the frame's weight holds the dog at full height. `divider` in dark is a
+    grey dog about 5:1 on `bg`, the frame and the lens stay blue and stronger than the dog, the tone of the comet's sign beside it; it reads on `bg` in
+    all four themes. Rejected for dark: `border` (hardly lighter than `accent-bg-blue`: a dim dog), `muted-fg` (the dog brighter than the frame, the visor
+    lost), a mix of blue and grey (a new colour, not a token). Rejected earlier: a `surface2` or `surface3` plate under the dog (pale blue on grey of the same
+    brightness vanishes the same); `brand-blue` for dog and frame (the frame merges with the dog); `accent-blue-fg` for the dog (in dark it is `brand-blue`,
+    the dog brighter than the frame and no longer the rest look); an outline of the silhouette (the mask has none).
+  - **When the Connect button row shows:** under Button and Table, whose Homes carry the large Connect (the table's in the right column over K5's
+    details). Under List there is no row: Connect is Play in the bottom bar (the person, 2026-12-02). Rejected: always, disabled at 0.4 under List (a
+    setting that changes nothing, and explaining it is one more line).
+  - **Where the rows stand.** Phone (and the tablet, which has the phone's blocks): first a General group with the Advanced settings switch alone; then
+    Interface: Home style, Connect button (if shown), Language, App theme, Interface scale, Reduce motion, Mimic to app (NM52, NM53; sheets NM54, NM55).
+    Desktop, tab General: the first block Advanced settings and the rows it opens (Engine and the balancer strategies when on); the second Home style and
+    Connect button; the third Language, App theme, Interface scale, Reduce motion; below, the providers' notifications as before (NS17, NS18, NP37;
+    drawers NS19, NS20). TV: no Home style row (the TV's Home is one, the shelf); Connect button is a value row, OK opens the choice in place with a
+    thumbnail per look (28 — small: the word carries the choice, the picture hints; if the looks grow, the TV should get the phone's tiles), default Power
+    Comet (TV119, TV120); there is no Advanced settings on the TV, as before.
+  - **Open:** what Table under Standard and List under Advanced change on the Homes themselves, and the Info tab on the desktop in both modes — the next
+    round (screens). The names Home style, Connect button, Advanced settings, the looks and the line under Advanced settings are drafts for the copywriter.
+  - **Replica code:** `HomeStyleRow`, `ConnectButtonRow`, `AdvancedSettingsRow`, `HomeStyleChoices`, `ConnectButtonChoices`, `HomeStyleSheet`,
+    `HomeStyleDrawer`, `ConnectButtonSheet`, `ConnectButtonDrawer`, `HomeStyleThumb`, `ConnectLookThumb`, `PickerTiles`, `showsConnectButton`,
+    `PhoneGeneralGroup`, `PhoneInterfaceStyled` (`K43-home-style.jsx`).
 - **K15 connection:** desktop (the rows below are advanced only; simple's Connection tab holds the connection mode
   alone, and what advanced set stays in force there, B-0368): one F19 block (K13; `density` `desktop`, a replica comment says so; the K15
   card's own Desktop text still describes 240-column rows, see the report) of rows 40, 48 with a description —
@@ -661,7 +722,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   Standard the DNS SERVER section, in Advanced a group's DNS section, K19). A screen: the iOS status bar, a
   56 `surface` header — the F1 icon-btn `arrow_back_ios` and the title in the title role (Logs and
   Routing Inspector add `actions`) — and a body that scrolls with 16 insets; the bottom navigation
-  stays, Settings active. Mode in INTERFACE sets the screen's depth and CONNECTION's rows: Standard — the sections of the
+  stays, Settings active. Mode in INTERFACE (the Advanced settings switch of K43, NM52) sets the screen's depth and CONNECTION's rows: Standard — the sections of the
   desktop (K16, DNS SERVER from K19 last), Advanced — below.
 - **K21 Advanced on the phone:** the two desktop columns one under the other: the settings outside the
   groups — an F19 block: Catch All 48, Enable FakeIp 56; all the groups in order (handle, number, where it

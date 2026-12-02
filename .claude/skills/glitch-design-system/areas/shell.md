@@ -47,20 +47,27 @@ Shell cards, from flow S's K-card rules:
   move; while collecting it is at rest at 60 % and not pressable, with the first status it takes its F4
   state at 100 % (SM9).
 
-**K40 · Reduce motion — the still wordmark and the power button** (`design/cross-platform/cards/K40-reduce-motion.jsx`, rules
-`K40-reduce-motion.rules.md`; B-0579). Status: proposal B-0599 — the person approved the wordmark, the Reduce motion row
-and the mode 2026-11-30 (q32); the button is redrawn flat at the person's note the same day (B-0599) and waits for
-their look again; its frames, which carry goldens, keep their approval. The card is app-only, not a variant of F4: the extension has no such mode and F4 stays the
-mascot. If the person decides otherwise, the button moves into F4 and its replica.
+**K40 · Reduce motion — the still wordmark and the still mascot; Power Comet** (`design/cross-platform/cards/K40-reduce-motion.jsx`,
+rules `K40-reduce-motion.rules.md`; B-0579, B-0618). Status: approved 2026-12-02 (q66, B-0618). The mode and the button's look are two
+separate things: Reduce motion only stops (the logo and the mascot) and swaps nothing; Power Comet is a look of Connect of its own,
+chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode. The still mascot is a variant of F4 (`still`,
+`areas/components.md`); Power Comet is app-only, the extension has none.
 
-- **What it is.** Reduce motion is a look of the app for weak devices: the GLITCH wordmark stands on one frame of its glitch,
-  and Connect on Home is an «Orbit» power button instead of the mascot. Nothing else changes: layout, K9, the server choice,
-  colours and the focus of other elements. It is switched on by the Reduce motion row in Settings › Interface (K14) on any shell.
-  Until the person touches the row it is on by itself when the device is weak (Android's low-RAM flag or under 1.5 GiB of
-  memory) or the system has animations off (q35); once touched, the person's choice holds. Windows reports no memory verdict,
-  so there only the system's animations turn it on by itself. It switches at once,
-  without a restart: Home and the header are redrawn in the new look on return to them. The logo, the button and its focus never move,
-  in connecting too; at rest nothing on screen moves.
+- **What it is.** Reduce motion is a look of the app for weak devices (B-0579): the GLITCH wordmark stands on one frame of its glitch
+  and the mascot on Home stands still (F4 `still`). The mode only stops; it substitutes nothing (the person, 2026-12-02, B-0618: «the
+  mode does right with the logo, making it static, but the mascot had to be done the same, just a static version, and the choice of
+  the button's visual — moved to a separate setting»). Nothing else changes: layout, K9, the server choice, colours and the focus of
+  other elements are as without the mode. Which look Connect takes (the mascot or Power Comet) is its own setting, not the mode's;
+  with Power Comet the mode stills the logo the same way, and the button is still anyway. It is switched on by the Reduce motion row
+  in Settings › Interface (K14) on any shell. Until the person touches the row it is on by itself when the device is weak (Android's
+  low-RAM flag or under 1.5 GiB of memory) or the system has animations off (q35); once touched, the person's choice holds. Windows
+  reports no memory verdict, so there only the system's animations turn it on by itself. It switches at once, without a restart: Home
+  and the header are redrawn in the new look on return to them. The logo, the mascot and its focus never move in any state, in
+  connecting too; at rest nothing on screen moves. The other F1 loaders stay smooth in the mode: nothing jerks, there is simply less
+  that moves (the person, 2026-11-30).
+- **History.** 2026-11-30 the person approved the wordmark, the row and the mode (q32, B-0579), when the mode set a power button in
+  place of the mascot; 2026-12-02 he split the mode from the button's look (B-0618) and approved the still mascot and a mode that
+  stops and swaps nothing (q66).
 - **The still wordmark.** One frame of the same logo that runs in the header (seed 3), caught on the step where a burst of slices
   starts: the slices shifted, the blue / green / pink channels apart by their aberration. Not the clean `logo_static.svg`: with
   less animation it is still Glitch. The frame is step 2201 (36.69 s): four slices, one prominent — the word's lower edge 2.7 px
@@ -82,7 +89,33 @@ mascot. If the person decides otherwise, the button moves into F4 and its replic
     a clean logo with no slices (loses Glitch's character, and the logo was not the costly part, B-0578); one «middle» frame with
     no slices, step 90, as the settle frame of the goldens (it reads as a clean logo with a halo); a logo that runs, but less
     often (still a frame per vsync while it runs).
-- **Orbit: the states.** The person's choice (2026-11-30, q30): an orbit round the bare `power_settings_new` sign. Flat
+- **The still mascot.** The same F4 mascot, the same size and place, the `still` variant in the kit (F4) and in its replica
+  (`ConnectBtn still`): nothing moves in any state, colours as before.
+  - Rest and error as always: nothing moved in them; CONNECT and RETRY in the visor. Connecting: the loader's four bars stand at full
+    height 12, its first frame, before they began to shrink. The state is told by the bars instead of a word, the yellow dog with the
+    gold frame, and Connecting in K9; a press is blocked.
+  - Connected: one frame of the dog's own glitch, seed 3, step 595 (9.92 s), between bursts of slices. The channels are a halo of about
+    3 px apart (aberration −1.37, −0.5; dance 1.05, −1.67; glitch 0.39, 0.14); no slices and no split: the dog is whole and stays Glitch.
+    Dark: the art in `fg`; light: the `accent-bg-green` mask under the art, as the running one. The app draws the frame from the numbers
+    of `MASCOT_STILL` (`system/F4-connect-button.jsx`) with the running dog's painter and no ticker, as the still wordmark; the offsets
+    are in logical px, the same at any D.
+  - No servers and before the core's first status: the mascot at rest at 60 %, not pressable (`dimmed`); it did not move without the
+    mode either. On the TV with no servers the mascot has no focus (TV6).
+  - Cursor (desktop): the frame stays in the state's colour, the label takes the glitch shadow held on its first frame (pink, blue,
+    green at 1 px). Rejected: a cursor with no answer (the mascot is the main button and needs a hover); a frame frozen on another
+    brand colour (a gold frame on rest reads as connecting: the colour of another state is the wrong state).
+  - Focus on the TV: F1's ring on the visor in the `bg` band and the same still glitch shadow of the label, as the cursor's: on the TV
+    the mascot's focus plays hover (K32), in the mode a still one. No border cycle. With a keyboard on the desktop only the ring, as
+    without the mode.
+  - The state reads without movement and without colour: CONNECT, four bars, DISCONNECT or RETRY in the visor, and K9 under the mascot.
+  - Rejected: a frame of a slice burst (the mascot preset's bursts cut 14 slices and more, shifts from ±54 px: the silhouette turns to
+    noise, and this frame stands for good); frames with a halo of 1.5 or less (a slightly blurred clean dog) and of 5 or more (the dog
+    sprawls into three colours); a clean dog (in the dark theme the connected dog is the art; without it «connected» and Glitch's
+    character go); the word CONNECTING in the visor (repeats K9 right under it); bars frozen as a stair or a wave (read as a signal
+    level); a power button in place of the mascot (the mode's behaviour until 2026-12-02).
+- **Power Comet («Orbit»): the states.** A look of Connect on Home of its own, not part of the mode (B-0618): the Connect button
+  setting chooses it (K43), and its own card is to draw the comet's animation. Below, the button as drawn and approved 2026-11-30; its
+  frames with the still wordmark remain. The person's choice (2026-11-30, q30): an orbit round the bare `power_settings_new` sign. Flat
   (B-0599, the person, 2026-11-30): one contour and the sign, both in the state's colour, nothing but `bg` inside — no comet, no
   gradient, no glow.
   - **idle:** a dim contour — a thin neutral track (2, `border`) in the middle of the contour's band; the sign `accent-blue-fg`.
@@ -134,14 +167,19 @@ mascot. If the person decides otherwise, the button moves into F4 and its replic
   mode removes. Rejected: a fill raised a step as on a tile (the button has no fill, and the focus would read as another state); a 1.05 scale (K32 rejected it). The
   D-pad starts on the button as on the mascot; ↓ — the server in force, → — the shelf, ↑ — the navigation. Without focus the
   button at rest has no ring (TV91, TV92).
-- **Frames.** Home in Reduce motion: SS19–SS22 (simple), SP14–SP17 (advanced), SM27–SM30 (phone), TV87–TV92 (TV), TB20–TB23
-  (tablet), each at rest, connecting, connected and error; on the TV two more without focus. The Reduce motion row: NS16
-  (desktop), NM51 (phone), TV93 (TV, D-pad on the row). Flow S step 24 states it.
-- **Replica code on the pages:** `ReduceMotionOn` (what stands inside it draws the look) and `useReduceMotion`, `LogoStill({ height })`
-  and `LOGO_STILL`, `PowerBtn({ state, size: large | medium, focus, hover, dimmed })` with `POWER_LOOK` and `POWER_SIZE`,
-  `HomeConnect({ state, width, dimmed, focus, focusWidth, focusHover })` — the mascot at D `width`, or in Reduce motion the power
-  button of the same shell. `LogoText` (K1) draws `LogoStill` inside `ReduceMotionOn`; `HomeConnect` stands in the three Home
-  replicas (`SimpleServerHome`, `AdvancedServerHome`, `MobileServerHome`) and in `TvHero` (K33).
+- **Frames.** Home in Reduce motion with the still mascot (approved 2026-12-02, q66, B-0618): SS23–SS26 (simple), SP18–SP21
+  (advanced), SM31–SM34 (phone), TV114–TV118 (TV, one more without focus), TB26–TB29 (tablet), each at rest, connecting, connected and
+  error. Power Comet with the still wordmark (approved 2026-11-30, B-0579): SS19–SS22, SP14–SP17, SM27–SM30, TV87–TV92, TB20–TB23. The
+  Reduce motion row: NS16 (desktop), NM51 (phone), TV93 (TV, D-pad on the row); its line «Still logo, power button instead of the
+  mascot» is no longer true, and the copywriter rewrites it with the Connect button setting (K14 says the same).
+- **Replica code on the pages:** `ReduceMotionOn` (what stands inside it draws the mode: the still wordmark and the still mascot) and
+  `useReduceMotion`, `LogoStill({ height })` and `LOGO_STILL`; `ConnectLookOn({ look })` and `useConnectLook` (Power Comet where
+  `look="comet"`, the mascot otherwise); `PowerBtn({ state, size: large | medium, focus, hover, dimmed })` with `POWER_LOOK` and
+  `POWER_SIZE`; `HomeConnect({ state, width, dimmed, focus, focusWidth, focusHover })` — Power Comet under `ConnectLookOn`, else
+  `ConnectBtn` at D `width`, its `still` variant under `ReduceMotionOn`. `LogoText` (K1) draws `LogoStill` inside `ReduceMotionOn`;
+  `HomeConnect` stands in the three Home replicas (`SimpleServerHome`, `AdvancedServerHome`, `MobileServerHome`) and in `TvHero` (K33).
+- **Rejected: a mode that sets Power Comet instead of the mascot** (how it worked from 2026-11-30 to 2026-12-02): the mode must only
+  stop, and the look is chosen apart — a weak device's user wants the mascot, and someone wants Power Comet with animation.
 - **Rejected looks of the button** (the rules file gives each one line): six images of the button stood side by side in a card K41;
   the person chose Orbit (2026-11-30, q30) and K41 was deleted. A flat disc with a ring and the disc sign `power_settings_circle`
   (the first round: «cheap», a circle in a circle); Prism (a round F1 primary with a chromatic shift: one more interface button);

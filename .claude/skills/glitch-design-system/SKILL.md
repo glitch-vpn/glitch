@@ -80,13 +80,14 @@ Theme-invariant (`:root`):
 
 Derived variables are declared per `[data-theme]` beside the tokens, on the UI-kit, Cross-platform and
 Extension New pages. They derive from tokens and are not tokens themselves. The connected mascot (F4)
-takes its dog from three of them; the danger button's text and the share QR code have one pair each; the
+takes its dog from two of them and K43's Connect button thumbnail its dog from a third; the danger button's text and the share QR code have one pair each; the
 config editor's syntax colours have six (F2):
 
 | variable | dark | light-neutral, light-rose, light-cyan | use |
 |---|---|---|---|
 | `--mascot-connected-fill` | `transparent` | `accent-bg-green` | F4 connected lens |
 | `--mascot-connected-art` | `fg` | `accent-bg-green` | F4 connected dog |
+| `--mascot-thumbnail-dog` | `divider` | `brand-blue` | the dog in K43's Connect button thumbnail: a pixel-wide stripe of the dog vanishes at 40 px, so the dark theme takes a grey `divider` (about 5:1 on `bg`) and the light themes `brand-blue`; the thumbnail's visor frame stays `accent-blue-fg` |
 | `--on-danger` | `fg` | `bg` | text on a `danger` fill (F1 danger hover and pressed): light in every theme — black on red does not read in any |
 | `--qr-paper` | `fg` | `bg` | the K29 QR code's backing |
 | `--qr-ink` | `bg` | `fg` | the K29 QR code's modules: dark on light in every theme |
@@ -280,7 +281,7 @@ mark, 16 × 12 in rows. A server without a country holds the slot with the neutr
 `muted-fg` — 16 in the 24 slot, 12 in the 16 one.
 
 **Icons** — 12 meta (inline beside body-s and code-s), 16 default (inside controls and rows), 24 nav
-(rail, bottom navigation, phone top-bar), 32 state (empty, error). Nothing at 8, 14, 18 or 20. The Reduce motion power button's sign, 72 and 48, is the one exception (K40).
+(rail, bottom navigation, phone top-bar), 32 state (empty, error). Nothing at 8, 14, 18 or 20. Power Comet's sign, 72 and 48, is the one exception (K40).
 
 **Widths and lines**
 
@@ -357,7 +358,7 @@ Rules:
   is exactly 16 on its longest side. The font fits that side into part of its em box, so the glyph is
   set at `size × 240/169` — the app's `GlitchMetrics.iconEmScale`. The element's box is size × size,
   glyph centred. Icons are therefore larger than they were with Material Symbols — intended. Sizes
-  only 12 / 16 / 24 / 32; the one exception is the Reduce motion power button's sign, 72 and 48 (K40: the main element of Home, as the mascot has its own size).
+  only 12 / 16 / 24 / 32; the one exception is Power Comet's sign, 72 and 48 (K40: the main element of Home, as the mascot has its own size).
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
@@ -367,7 +368,7 @@ Rules:
   favourite, beside the filled `star` (K33, K36). `wifi_tethering` is the Wi-Fi hotspot's glyph: the rail's item, the
   switch row in Settings › Connection and the hotspot's block (K37). `wifi_off` is the glyph of a TV
   with no address to listen on, in the no-network card of the device link (K34: TV69, TV70).
-  `power_settings_new` is the bare power sign of the Reduce motion power button (K40), 72 on the large button and 48 on the
+  `power_settings_new` is the bare power sign of Power Comet, the power button look of Connect (K40), 72 on the large button and 48 on the
   medium; it took the font from 120 to 121 glyphs at 0xe056 and shifted the codepoints of the names after it by one.
   `stop` is the newest: the stop square of Home with Play's Play/Stop button (K42; Material Symbols Rounded, fill 1, cropped to 24 × 24, drawn
   at 16). It took the font from 121 to 122 glyphs at 0xe06c and shifted the names after it by one again (`support_agent` 0xe06d,
@@ -387,7 +388,7 @@ This file is the core. Each area below is its own file in `areas/`; read the cor
 | `areas/k-cards.md` | Finding which card, file or flow holds a component; before opening any other app area |
 | `areas/add-config.md` | The add-config stepper, the empty home, scanning, links and subscription moves |
 | `areas/device-link.md` | Sending a config to a TV or receiving a report, logs or connections from one |
-| `areas/shell.md` | The rail, the home's status line, the phone's home layout, Reduce motion (the still wordmark and the power button, K40) |
+| `areas/shell.md` | The rail, the home's status line, the phone's home layout, Reduce motion (the still wordmark and the still mascot) and Power Comet, Connect's own look (K40) |
 | `areas/servers.md` | Choosing a server or a provider, the servers table, favourites, ping, Share your own server; Home with Play (K42, flow L: the Play/Stop button, the bottom bar, the server list on the page) |
 | `areas/info-inspector.md` | Connection info, Logs, the Routing Inspector, sharing logs and connections |
 | `areas/diagnostics.md` | Diagnostics, the support report, Settings › About › Support |

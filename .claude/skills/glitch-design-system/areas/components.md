@@ -252,7 +252,7 @@ only.
 ### F4 — connect-btn (the mascot)
 
 Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed, focus,
-focusWidth, focusHover })`; the card's states are idle, connecting, connected, error, offline, and two rows of focus cells (`focus`, `focus · TV`, each in a state; connected included), the specimens drawn on `bg`.
+focusWidth, focusHover, hover, still })`; the card's states are idle, connecting, connected, error, offline, two rows of focus cells (`focus`, `focus · TV`, each in a state; connected included) and a row of the still variant (`still`: idle, connecting, connected, error; a `still · hover`; a `still · focus · TV` connected), the specimens drawn on `bg`.
 
 | state | dog | visor frame | lens | label |
 |---|---|---|---|---|
@@ -301,9 +301,13 @@ focusWidth, focusHover })`; the card's states are idle, connecting, connected, e
   sway did, K1); a still glitch shadow for the whole focus (no longer a hover, a new kind of label). On the desktop
   and on a tablet with a keyboard the focus is the ring alone: there the real hover exists under a mouse.
 - Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
-- **Reduce motion** (K40, `areas/shell.md`): the mascot is not drawn on Home; `HomeConnect` draws the power button of the same
-  shell in its place, so F4 stays the mascot and the extension has no such mode. The replica also publishes `maskOf` and
-  `VisorFocusRing` on `window`.
+- **`still` — the still mascot** (the app's Reduce motion, K40, B-0618; approved 2026-12-02, q66; `areas/shell.md`): the same mascot, the same size and place, the same colours, and nothing moves in any state. The extension has no such mode; the variant lives in the card so the app takes it from here, and Reduce motion only stops the mascot — it swaps nothing.
+  - Idle and error as always (nothing moved in them): CONNECT and RETRY in the visor. Connecting: the loader's four bars stand at full height 12, its first frame, before the bars began to shrink; a press is blocked.
+  - Connected: one frame of the dog's own glitch, `MASCOT_STILL` in the replica (seed 3, step 595, 9.92 s), caught between bursts of slices: the channels a halo of about 3 px apart (aberration −1.37, −0.5; dance 1.05, −1.67; glitch 0.39, 0.14), no slices and no split — the dog stays whole and stays Glitch. Dark theme: the art in `fg`; light themes: the `accent-bg-green` mask under the art, as the running one. The app draws the frame from these numbers with the running dog's painter and no ticker; the offsets are in logical px, the same at any D.
+  - Hover and the TV's focus: the frame stays in the state's colour (no cycle), and the label gets the glitch shadow held on its first frame (pink, blue, green at 1 px). Rejected: a cursor with no answer; a frame frozen on another brand colour. With a keyboard on the desktop only the ring, as without the mode.
+  - The state reads without movement and without colour: CONNECT, four bars, DISCONNECT or RETRY in the visor, and K9 under the mascot.
+  - Rejected for the connected frame: a frame of a slice burst (14 slices and more, shifts from ±54 px: the silhouette turns to noise, and this frame stands on Home for good); a halo of 1.5 or less (a slightly blurred clean dog); 5 or more (the dog sprawls into three colours); a clean dog (in the dark theme the connected dog is the art, and without a glitch it loses the sign of «connected» and the character); the word CONNECTING in the visor (it repeats K9); bars frozen as steps or a wave (they read as a signal level); a power button in place of the mascot (the mode's old behaviour: it swapped the look, and it must only stop).
+- The replica also publishes `maskOf` and `VisorFocusRing` on `window`; `HomeConnect` (K40) draws `ConnectBtn` with `still` under `ReduceMotionOn`, or Power Comet, Connect's own look, under `ConnectLookOn`.
 
 ### F5 — Cards, navigation, messages
 
