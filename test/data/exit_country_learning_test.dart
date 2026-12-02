@@ -1,0 +1,235 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/exit_country_learning.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../support/fake_vpn_service.dart';
+import '../support/provider_container.dart';
+
+class _HandedOver extends HandedOverServers {
+  _HandedOver(this.ids);
+
+  final List<int> ids;
+
+  @override
+  List<int>? build() => ids;
+}
+
+const _infoA = VpnServerInfo(
+  index: 0,
+  name: 'A',
+  host: 'a.example.com',
+  port: 443,
+  protocol: 'vless',
+);
+const _infoB = VpnServerInfo(
+  index: 1,
+  name: 'B',
+  host: 'b.example.com',
+  port: 443,
+  protocol: 'vless',
+);
+
+const _infoC = VpnServerInfo(
+  index: 2,
+  name: 'C',
+  host: 'c.example.com',
+  port: 443,
+  protocol: 'vless',
+);
+
+VpnServerSelection _pick(VpnServerInfo info) => VpnServerSelection(
+  engine: 'xray',
+  strategy: 'leastping',
+  total: 3,
+  selected: info,
+  servers: const [_infoA, _infoB, _infoC],
+  at: DateTime.utc(2026),
+);
+
+void main() {
+  late AppDatabase db;
+  late FakeVpnService vpn;
+  late int serverA;
+  late int serverB;
+  late int flagged;
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    vpn = FakeVpnService();
+
+    final providerId = await db
+        .into(db.providers)
+        .insert(
+          ProvidersCompanion.insert(name: 'P', kind: ProviderKind.subscription),
+        );
+    Future<int> insert(
+      String name,
+      String host, {
+      String? link,
+      String? country,
+    }) => db
+        .into(db.servers)
+        .insert(
+          ServersCompanion.insert(
+            providerId: providerId,
+            rawLink: link ?? 'vless://$name',
+            name: name,
+            protocol: ServerProtocol.vless,
+            host: host,
+            port: 443,
+            addedAt: DateTime.utc(2026),
+            countryCode: Value(country),
+          ),
+        );
+    serverA = await insert('A', 'a.example.com');
+    serverB = await insert('B', 'b.example.com');
+    flagged = await insert(
+      'C',
+      'c.example.com',
+      // A regional-indicator flag NL leading the fragment.
+      link:
+          'vless://00000000-0000-0000-0000-000000000000@c.example.com:443?security=tls&type=tcp&sni=c.example.com#%F0%9F%87%B3%F0%9F%87%B1%20C',
+      country: 'nl',
+    );
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  Future<String?> countryOf(int id) async =>
+      (await (db.select(db.servers)..where((s) => s.id.equals(id))).getSingle())
+          .countryCode;
+
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 300));
+
+  ProviderContainer start(List<int> handed) {
+    final container = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        handedOverServersProvider.overrideWith(() => _HandedOver(handed)),
+      ],
+    );
+    container.read(exitCountryLearningProvider);
+    container.listen(configGroupsProvider, (_, _) {});
+    container.listen(liveConnectionProvider, (_, _) {});
+    return container;
+  }
+
+  Future<void> connect(ProviderContainer container, VpnServerInfo info) async {
+    await container.read(configGroupsProvider.future);
+    vpn.emit(VpnStatus.connected);
+    vpn.emitSelection(_pick(info));
+    await settle();
+  }
+
+  test('a flagless server takes the echo country', () async {
+    final container = start([serverA]);
+    await connect(container, _infoA);
+
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+
+    expect(await countryOf(serverA), 'de');
+  });
+
+  test('the IPv6 country is used when the IPv4 names none', () async {
+    final container = start([serverA]);
+    await connect(container, _infoA);
+
+    vpn.emitExternalIp(ipv6: '2001:db8::1', ipv6Country: 'SE');
+    await settle();
+
+    expect(await countryOf(serverA), 'se');
+  });
+
+  test('a later answer with another country replaces it', () async {
+    final container = start([serverA]);
+    await connect(container, _infoA);
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+
+    vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'SE');
+    await settle();
+
+    expect(await countryOf(serverA), 'se');
+  });
+
+  test('an answer naming no country keeps the one stored', () async {
+    final container = start([serverA]);
+    await connect(container, _infoA);
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+
+    vpn.emitExternalIp(ipv4: '203.0.113.9');
+    await settle();
+
+    expect(await countryOf(serverA), 'de');
+  });
+
+  test('a server whose link names a country is never written', () async {
+    final container = start([serverA, serverB, flagged]);
+    await connect(container, _infoC);
+
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+
+    expect(await countryOf(flagged), 'nl');
+  });
+
+  test('a re-pick leaves the new pick to its own echo', () async {
+    final container = start([serverA, serverB]);
+    await connect(container, _infoA);
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+    expect(await countryOf(serverA), 'de');
+
+    vpn.emitSelection(_pick(_infoB));
+    await settle();
+    expect(await countryOf(serverB), isNull);
+
+    vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'SE');
+    await settle();
+    expect(await countryOf(serverB), 'se');
+    expect(await countryOf(serverA), 'de');
+  });
+
+  test('a pool that dispatches per connection learns nothing', () async {
+    final container = start([serverA, serverB]);
+    await container.read(configGroupsProvider.future);
+    vpn.emit(VpnStatus.connected);
+    vpn.emitSelection(
+      VpnServerSelection(
+        engine: 'xray',
+        strategy: 'roundrobin',
+        total: 2,
+        selected: null,
+        servers: const [_infoA, _infoB],
+        at: DateTime.utc(2026),
+      ),
+    );
+    await settle();
+
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+
+    expect(container.read(liveConnectionProvider), isA<LiveBalancedPool>());
+    expect(await countryOf(serverA), isNull);
+    expect(await countryOf(serverB), isNull);
+  });
+}

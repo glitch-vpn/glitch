@@ -374,7 +374,7 @@ class ConfigRepository {
             rawLink: Value(fresh.rawLink),
             name: namedByProvider ? Value(fresh.name) : const Value.absent(),
             countryCode:
-                namedByProvider
+                namedByProvider && fresh.countryCode != null
                     ? Value(fresh.countryCode)
                     : const Value.absent(),
             pendingRemoval: const Value(false),
@@ -509,6 +509,20 @@ class ConfigRepository {
     );
     if (moved > 0) _announceSelectionMoved();
   }
+
+  /// Stores [countryCode], the country of a session's exit, on the server [id]
+  /// while its link is still [rawLink]: a refresh that changed the link in the
+  /// meantime, say by bringing a flag, is not overwritten.
+  Future<Result<void, RepositoryFailure>> learnCountry(
+    int id,
+    String rawLink,
+    String countryCode,
+  ) => guardedWrite(() async {
+    await (_db.update(_db.servers)..where(
+      (s) => s.id.equals(id) & s.rawLink.equals(rawLink),
+    )).write(ServersCompanion(countryCode: Value(countryCode)));
+    return const Ok(null);
+  });
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
       (_db.update(_db.servers)..where((s) => s.id.equals(id))).write(values);

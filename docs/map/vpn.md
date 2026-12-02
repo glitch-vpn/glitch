@@ -62,12 +62,15 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   same way, so a name the engine that connects does not list is not passed. A pool of providers that disagree has
   no provider fingerprint, and the user's choice then applies to the whole connect.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
-- The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
-  `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer
-  arrives on `onExternalIpChanged`. It is dialled through the tunnel, so the echo host learns the exit
+- The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default), and the answer
+  arrives on `onExternalIpChanged`. It asks Cloudflare's trace by address (`https://1.1.1.1/cdn-cgi/trace`,
+  `https://[2606:4700:4700::1111]/cdn-cgi/trace`) and reads `ip` and `loc`, and only when that fails in a round
+  asks ipify (`api.ipify.org` / `api6.ipify.org`), which names no country. The event carries the exit's country
+  per family (`ipv4Country`, `ipv6Country`, two upper-case letters, null when unknown, so null on an ipify round);
+  the app takes the IPv4's, else the IPv6's, for a server whose link names none (`data.md`, the emoji paragraph). It is dialled through the tunnel, so the echo host learns the exit
   node's address and never the user's. It asks once per family when the exit is chosen, again when the
   server changes or the link comes back, and asks IPv6 only until the exit's answer is known. Its
-  answer also decides IPv6 at the TUN (*IPv6 through an exit without it*). It is not a setting; the plugin's defaults stand. On Android
+  answer also decides IPv6 at the TUN (*IPv6 through an exit without it*). It is not a setting. On Android
   the whole app package is excluded from the tunnel, so in-app HTTP would not traverse it — which is
   why the lookup lives in the core.
 - `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it. A

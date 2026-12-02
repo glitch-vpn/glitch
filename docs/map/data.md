@@ -136,10 +136,21 @@ keeps a subscription's row when the link is the same, or when a dropped row and 
 same without their names (`linkWithoutName`: the fragment, or VMess `ps`, and nothing else; a
 reordered query is another server) and that text is one dropped row and one new link, none other on
 either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
-rename, and takes the fresh link, name and country, so a stored name heals on the next refresh. A
+rename, and takes the fresh link, name and, when the fresh name carries a flag, its country, so a stored name
+heals on the next refresh; a fresh name with no flag keeps the country the row holds. A
 changed credential, host, port or any other part is another server, and an ambiguous pair is two
 deletions and two inserts: never guess which id became which link. A row of the user's own is never
 rewritten or paired.
+A server whose link carries no flag takes the country of the session's exit, which the core's echo names with
+the address (`ExternalAddresses.country`: the IPv4's, else the IPv6's, lower-cased). `exitCountryLearning`
+(`lib/data/exit_country_learning.dart`) stores it in `servers.country_code` through
+`ConfigRepository.learnCountry` on each echo answer, never on a change of the live node, which after a balancer
+re-pick names the new pick while the answer held is still the previous pick's. A later answer replaces an
+earlier country, so one that moves is followed; an answer naming none keeps what is stored. Whether the link
+names a country is read from the link itself (`parseLink`), not from the stored column, which may hold an
+exit's country, and the write holds only while the row's link is the one read, so a refresh that brought a
+flag is not overwritten. A pool whose pick the core reports learns like any saved server; a node with no
+saved row learns nothing. Nothing is looked up on the device, and nothing is fetched for it.
 A `304` rewrites nothing, so a change in how names are read reaches stored rows only through a
 schema step that clears the stored validators.
 
@@ -854,7 +865,8 @@ Areas: `docs/map/areas/data.yaml`.
   `server_selection.dart`, `update_route_resetter.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
   `repository_failure.dart`.
 - `lib/data/data_providers.dart` — the providers the app reads the data layer through;
-  `lib/data/pending_removal_sweeper.dart`; `lib/data/live_session.dart` — the providers of the live
+  `lib/data/pending_removal_sweeper.dart`; `lib/data/exit_country_learning.dart` (stores the exit's country on each
+  echo answer); `lib/data/live_session.dart` — the providers of the live
   session (`reportedStatusProvider`, `reportedStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
   `connectionPhaseProvider`), read by the home and the Info destination alike. `sessionMoveProvider` is
   the one owner of a move in flight: the home's reconnect `begin`s and `end`s it, the home's liveness check reads it, and

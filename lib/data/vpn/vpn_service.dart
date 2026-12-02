@@ -156,11 +156,16 @@ final class ExternalAddressFailed extends ExternalAddress {
 }
 
 class ExternalAddresses {
-  const ExternalAddresses({required this.ipv4, required this.ipv6});
+  const ExternalAddresses({
+    required this.ipv4,
+    required this.ipv6,
+    this.country,
+  });
 
   factory ExternalAddresses.from(VpnExternalIp report) => ExternalAddresses(
     ipv4: _addressOf(report.ipv4, report.ipv4Error),
     ipv6: _addressOf(report.ipv6, report.ipv6Error),
+    country: (report.ipv4Country ?? report.ipv6Country)?.toLowerCase(),
   );
 
   static const pending = ExternalAddresses(
@@ -170,6 +175,10 @@ class ExternalAddresses {
 
   final ExternalAddress ipv4;
   final ExternalAddress ipv6;
+
+  /// The exit's country the core named, the IPv4's else the IPv6's, lower-cased
+  /// as the servers table keeps it; null when the core named none.
+  final String? country;
 }
 
 /// `disabled` is the core's own constant, and a missing address always arrives

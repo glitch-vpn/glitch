@@ -15,6 +15,7 @@ import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
 import '../core/ui/glitch_toast.dart';
 import '../data/data_providers.dart';
+import '../data/exit_country_learning.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
@@ -62,6 +63,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(pendingRemovalSweeperProvider);
     ref.watch(vpnStoredRecordsProvider);
     ref.watch(geoSourceSweeperProvider);
+    ref.watch(exitCountryLearningProvider);
     ref.watch(hotspotLifecycleProvider);
 
     // Applied off the preferences stream rather than watched into the tree: the

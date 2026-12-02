@@ -234,12 +234,16 @@ class FakeVpnService extends VpnService {
   void emitExternalIp({
     String? ipv4,
     String? ipv6,
+    String? ipv4Country,
+    String? ipv6Country,
     String? ipv4Error,
     String? ipv6Error,
   }) {
     final report = VpnExternalIp(
       ipv4: ipv4,
       ipv6: ipv6,
+      ipv4Country: ipv4Country,
+      ipv6Country: ipv6Country,
       ipv4Error: ipv4Error,
       ipv6Error: ipv6Error,
       at: DateTime.utc(2026),

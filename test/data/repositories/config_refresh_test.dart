@@ -163,6 +163,75 @@ void main() {
       expect(row.countryCode, 'fr');
     });
 
+    test('keeps a learned country when the fresh name has no flag', () async {
+      final remote = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      await repository.refreshServers(remote, [
+        vlessServer('vless://a', name: 'Paris'),
+      ], isConnected: isNotConnected);
+      final id = (await db.select(db.servers).getSingle()).id;
+      await repository.learnCountry(id, 'vless://a', 'fr');
+
+      await repository.refreshServers(remote, [
+        vlessServer('vless://a', name: 'Paris 2'),
+      ], isConnected: isNotConnected);
+
+      final row = await db.select(db.servers).getSingle();
+      expect(row.name, 'Paris 2');
+      expect(row.countryCode, 'fr');
+    });
+
+    test('replaces a learned country when the name gains a flag', () async {
+      final remote = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      await repository.refreshServers(remote, [
+        vlessServer('vless://a', name: 'Paris'),
+      ], isConnected: isNotConnected);
+      final id = (await db.select(db.servers).getSingle()).id;
+      await repository.learnCountry(id, 'vless://a', 'fr');
+
+      await repository.refreshServers(remote, [
+        ParsedServer(
+          rawLink: 'vless://a',
+          protocol: ServerProtocol.vless,
+          name: 'Berlin',
+          host: 'h.example.com',
+          port: 443,
+          countryCode: 'de',
+        ),
+      ], isConnected: isNotConnected);
+
+      expect((await db.select(db.servers).getSingle()).countryCode, 'de');
+    });
+
+    test(
+      'stores a learned country only on a row whose link is unchanged',
+      () async {
+        await repository.refreshServers(providerId, [
+          vlessServer('vless://a', name: 'A'),
+        ], isConnected: isNotConnected);
+        final id = (await rows()).single.id;
+
+        await repository.learnCountry(id, 'vless://other', 'de');
+        expect((await rows()).single.countryCode, isNull);
+
+        await repository.learnCountry(id, 'vless://a', 'de');
+        expect((await rows()).single.countryCode, 'de');
+      },
+    );
+
     test('never touches the name of the own row of the user', () async {
       await repository.refreshServers(providerId, [
         vlessServer('vless://a', name: 'Mine'),
