@@ -20,6 +20,7 @@ import 'package:glitch_vpn/features/home/application/subscription_details.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/base64_text.dart';
+import '../../../support/inspector_host.dart' show reduceMotion;
 import '../../../support/pump_screen.dart';
 import '../../../support/subscription_details_fixture.dart';
 import '../../../support/tv_add_harness.dart';
@@ -363,6 +364,29 @@ void main() {
 
       expect(RecordingAddController.stored, [tvAddedServer]);
       expect(find.byKey(tvAddOpener), findsOneWidget);
+    });
+  });
+
+  testWidgets('Add of a server already in the group tells so in a toast that '
+      'stays with animations disabled', (tester) async {
+    await underAndroid(() async {
+      reduceMotion(tester);
+      await pumpTvAdd(tester);
+      RecordingAddController.addConfigsOutcome = const AddConfigOutcome(
+        added: 0,
+        duplicates: 1,
+        rejected: [],
+        unstored: [],
+      );
+      await openTypeLink(tester);
+      await _typeLink(tester, tvAddedServer);
+
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      // The countdown restarts after the first frame, which starts its clock.
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(_text(_t.addConfig.duplicates(count: 1)), findsOneWidget);
     });
   });
 

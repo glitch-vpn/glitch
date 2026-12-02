@@ -51,6 +51,16 @@ class RecordingAddController extends HomeController {
   static final deleted = <int>[];
   static var firstFetch = Completer<Result<FirstFetch, RepositoryFailure>>();
 
+  static const _addedOne = AddConfigOutcome(
+    added: 1,
+    duplicates: 0,
+    rejected: [],
+    unstored: [],
+  );
+
+  /// What `addConfigs` returns.
+  static var addConfigsOutcome = _addedOne;
+
   @override
   Future<Result<FirstFetch, RepositoryFailure>> addSubscription(
     String url, {
@@ -74,12 +84,7 @@ class RecordingAddController extends HomeController {
   @override
   Future<AddConfigOutcome> addConfigs(String blob) async {
     stored.add(blob);
-    return const AddConfigOutcome(
-      added: 1,
-      duplicates: 0,
-      rejected: [],
-      unstored: [],
-    );
+    return addConfigsOutcome;
   }
 }
 
@@ -136,6 +141,7 @@ Future<void> pumpTvAdd(
   RecordingAddController.subscribed.clear();
   RecordingAddController.deleted.clear();
   RecordingAddController.firstFetch = Completer();
+  RecordingAddController.addConfigsOutcome = RecordingAddController._addedOne;
   routingProfilesHandedOn.clear();
   await pumpHome(
     tester,
