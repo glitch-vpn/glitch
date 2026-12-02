@@ -41,6 +41,7 @@ class GlitchColors {
     required this.qrInk,
     required this.mascotActive,
     required this.mascotInactive,
+    required this.mascotThumbnailDog,
     required this.overlay,
     required this.overlayInverse,
     required this.syntaxSection,
@@ -97,6 +98,11 @@ class GlitchColors {
   final Color qrInk;
   final Color mascotActive;
   final Color mascotInactive;
+
+  /// The dog in the Connect button's thumbnail (K43): a pixel-wide stripe of
+  /// the dog vanishes at 40, so dark takes the grey `divider` and the light
+  /// themes `brandBlue`.
+  final Color mascotThumbnailDog;
   final Color overlay;
   final Color overlayInverse;
 
@@ -152,6 +158,7 @@ class GlitchColors {
     qrInk: Color(0xFF000000),
     mascotActive: Color(0xFFFEFEF1),
     mascotInactive: Color(0xFF2D2D2D),
+    mascotThumbnailDog: Color(0xFF818181),
     overlay: Color(0x80080808),
     overlayInverse: Color(0x403C3C3C),
     syntaxSection: Color(0xFF27C8F7),
@@ -192,6 +199,7 @@ class GlitchColors {
     qrInk: Color(0xFF1C1C1C),
     mascotActive: Color(0xFFF7F7F7),
     mascotInactive: Color(0xFFCFCFCF),
+    mascotThumbnailDog: brandBlue,
     overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
     syntaxSection: Color(0xFF0069A5),
@@ -232,6 +240,7 @@ class GlitchColors {
     qrInk: Color(0xFF1C1212),
     mascotActive: Color(0xFFFAF1F1),
     mascotInactive: Color(0xFFD2BFBE),
+    mascotThumbnailDog: brandBlue,
     overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
     syntaxSection: Color(0xFF0069A5),
@@ -272,6 +281,7 @@ class GlitchColors {
     qrInk: Color(0xFF0B171B),
     mascotActive: Color(0xFFEEF4F6),
     mascotInactive: Color(0xFFB7C7CC),
+    mascotThumbnailDog: brandBlue,
     overlay: Color(0x59080808),
     overlayInverse: Color(0x59080808),
     syntaxSection: Color(0xFF0069A5),
@@ -319,6 +329,8 @@ class GlitchColors {
     qrInk: Color.lerp(qrInk, other.qrInk, t)!,
     mascotActive: Color.lerp(mascotActive, other.mascotActive, t)!,
     mascotInactive: Color.lerp(mascotInactive, other.mascotInactive, t)!,
+    mascotThumbnailDog:
+        Color.lerp(mascotThumbnailDog, other.mascotThumbnailDog, t)!,
     overlay: Color.lerp(overlay, other.overlay, t)!,
     overlayInverse: Color.lerp(overlayInverse, other.overlayInverse, t)!,
     syntaxSection: Color.lerp(syntaxSection, other.syntaxSection, t)!,

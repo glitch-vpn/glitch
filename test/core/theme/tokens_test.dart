@@ -168,6 +168,20 @@ void main() {
     expect(dark.accentBlue, GlitchColors.brandBlue);
   });
 
+  test(
+    'the Connect thumbnail dog is divider in dark and brand blue in light',
+    () {
+      for (final variant in ThemeVariant.values) {
+        final c = GlitchColors.of(variant);
+        expect(
+          c.mascotThumbnailDog,
+          variant.isDark ? c.divider : GlitchColors.brandBlue,
+          reason: variant.name,
+        );
+      }
+    },
+  );
+
   test('text on danger and the QR sheet derive from fg and bg per theme', () {
     for (final variant in ThemeVariant.values) {
       final c = GlitchColors.of(variant);
