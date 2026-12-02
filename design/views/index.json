@@ -2507,6 +2507,34 @@
         "light": "test/golden/goldens/still_mascot_home_mobile_error_light.png"
       }
     },
+    "SM35": {
+      "status": "built test/golden/goldens/link_lost_home_mobile_mascot_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_mobile_mascot_dark.png",
+        "light": "test/golden/goldens/link_lost_home_mobile_mascot_light.png"
+      }
+    },
+    "SM36": {
+      "status": "built test/golden/goldens/link_lost_home_mobile_still_mascot_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_mobile_still_mascot_dark.png",
+        "light": "test/golden/goldens/link_lost_home_mobile_still_mascot_light.png"
+      }
+    },
+    "SM37": {
+      "status": "built test/golden/goldens/link_lost_home_mobile_power_comet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_mobile_power_comet_dark.png",
+        "light": "test/golden/goldens/link_lost_home_mobile_power_comet_light.png"
+      }
+    },
+    "SM38": {
+      "status": "built test/golden/goldens/link_lost_home_mobile_still_power_comet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_mobile_still_power_comet_dark.png",
+        "light": "test/golden/goldens/link_lost_home_mobile_still_power_comet_light.png"
+      }
+    },
     "SM4": {
       "status": "built test/golden/goldens/server_selection_servers_mobile_dark.png",
       "images": {
@@ -2631,6 +2659,34 @@
       "images": {
         "dark": "test/golden/goldens/still_mascot_home_advanced_error_dark.png",
         "light": "test/golden/goldens/still_mascot_home_advanced_error_light.png"
+      }
+    },
+    "SP22": {
+      "status": "built test/golden/goldens/link_lost_home_advanced_mascot_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_advanced_mascot_dark.png",
+        "light": "test/golden/goldens/link_lost_home_advanced_mascot_light.png"
+      }
+    },
+    "SP23": {
+      "status": "built test/golden/goldens/link_lost_home_advanced_still_mascot_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_advanced_still_mascot_dark.png",
+        "light": "test/golden/goldens/link_lost_home_advanced_still_mascot_light.png"
+      }
+    },
+    "SP24": {
+      "status": "built test/golden/goldens/link_lost_home_advanced_power_comet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_advanced_power_comet_dark.png",
+        "light": "test/golden/goldens/link_lost_home_advanced_power_comet_light.png"
+      }
+    },
+    "SP25": {
+      "status": "built test/golden/goldens/link_lost_home_advanced_still_power_comet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_advanced_still_power_comet_dark.png",
+        "light": "test/golden/goldens/link_lost_home_advanced_still_power_comet_light.png"
       }
     },
     "SP3": {
@@ -2773,11 +2829,39 @@
         "light": "test/golden/goldens/still_mascot_home_simple_error_light.png"
       }
     },
+    "SS27": {
+      "status": "built test/golden/goldens/link_lost_home_simple_mascot_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_simple_mascot_dark.png",
+        "light": "test/golden/goldens/link_lost_home_simple_mascot_light.png"
+      }
+    },
+    "SS28": {
+      "status": "built test/golden/goldens/link_lost_home_simple_still_mascot_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_simple_still_mascot_dark.png",
+        "light": "test/golden/goldens/link_lost_home_simple_still_mascot_light.png"
+      }
+    },
+    "SS29": {
+      "status": "built test/golden/goldens/link_lost_home_simple_power_comet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_simple_power_comet_dark.png",
+        "light": "test/golden/goldens/link_lost_home_simple_power_comet_light.png"
+      }
+    },
     "SS3": {
       "status": "built test/golden/goldens/server_selection_providers_simple_dark.png",
       "images": {
         "dark": "test/golden/goldens/server_selection_providers_simple_dark.png",
         "light": "test/golden/goldens/server_selection_providers_simple_light.png"
+      }
+    },
+    "SS30": {
+      "status": "built test/golden/goldens/link_lost_home_simple_still_power_comet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_simple_still_power_comet_dark.png",
+        "light": "test/golden/goldens/link_lost_home_simple_still_power_comet_light.png"
       }
     },
     "SS4": {
@@ -2934,6 +3018,34 @@
         "light": "test/golden/goldens/tablet_home_tb29_light.png"
       }
     },
+    "TB30": {
+      "status": "built test/golden/goldens/link_lost_home_tb30_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tb30_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tb30_light.png"
+      }
+    },
+    "TB31": {
+      "status": "built test/golden/goldens/link_lost_home_tb31_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tb31_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tb31_light.png"
+      }
+    },
+    "TB32": {
+      "status": "built test/golden/goldens/link_lost_home_tb32_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tb32_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tb32_light.png"
+      }
+    },
+    "TB33": {
+      "status": "built test/golden/goldens/link_lost_home_tb33_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tb33_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tb33_light.png"
+      }
+    },
     "TB6": {
       "status": "built test/golden/goldens/tablet_home_tb6_dark.png",
       "images": {
@@ -3051,6 +3163,34 @@
       "images": {
         "dark": "test/golden/goldens/tv_settings_tv120_dark.png",
         "light": "test/golden/goldens/tv_settings_tv120_neutral.png"
+      }
+    },
+    "TV121": {
+      "status": "built test/golden/goldens/link_lost_home_tv121_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tv121_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tv121_neutral.png"
+      }
+    },
+    "TV122": {
+      "status": "built test/golden/goldens/link_lost_home_tv122_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tv122_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tv122_neutral.png"
+      }
+    },
+    "TV123": {
+      "status": "built test/golden/goldens/link_lost_home_tv123_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tv123_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tv123_neutral.png"
+      }
+    },
+    "TV124": {
+      "status": "built test/golden/goldens/link_lost_home_tv124_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_tv124_dark.png",
+        "light": "test/golden/goldens/link_lost_home_tv124_neutral.png"
       }
     },
     "TV14": {

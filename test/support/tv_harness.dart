@@ -182,6 +182,9 @@ Future<FakeVpnService> pumpHomeOver(
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
   bool connected = false,
+
+  /// The connected tunnel's link drops after it was seen up.
+  bool linkLost = false,
   bool reduceMotion = false,
   ConnectionPhase? phase,
   int? liveServerId,
@@ -233,8 +236,14 @@ Future<FakeVpnService> pumpHomeOver(
   if (connected) {
     service.emit(VpnStatus.connected);
     await pumpFrames(tester);
-    service.emitStats(VpnStats.now(4404019, 439398, 1438000));
+    service.emitStats(
+      VpnStats.now(4404019, 439398, 1438000, linkUp: linkLost ? true : null),
+    );
     await pumpFrames(tester);
+    if (linkLost) {
+      service.emitStats(VpnStats.now(4404019, 439398, 1439000, linkUp: false));
+      await pumpFrames(tester);
+    }
   }
   return service;
 }

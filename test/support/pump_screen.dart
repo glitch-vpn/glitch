@@ -448,6 +448,10 @@ class _WindowedApp extends StatelessWidget {
   };
 }
 
+/// Pins Connect to [choice] whatever the shell's default.
+Override connectLookOverride(ConnectLookChoice choice) =>
+    connectLookChoiceProvider.overrideWithValue(choice);
+
 /// Pins Connect to Power Comet whatever the shell's default, for a test of its
 /// frames to pass among the overrides.
 final powerCometChoice = connectLookChoiceProvider.overrideWithValue(
