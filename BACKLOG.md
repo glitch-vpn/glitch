@@ -15,7 +15,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
-- [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — beside the milestones (the person)
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — beside the milestones (the person)
   - [B-0624](backlog/B-0624-home-style-and-look-stored.md) `data` Home's style and the connect button's look are stored choices
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
@@ -157,6 +156,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — 7d7f468d
 - [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic — 3c5df038
 - [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing — cc7dd370, 599f6936
 - [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group — cc7dd370, 599f6936

@@ -65,3 +65,26 @@ trace parse, the `XX`/`T1` cases, the fallback after a trace failure, and the IP
 plugin's tests pass; a Windows build of the core on a local link (`LIBGLITCHCORE_LOCAL`) is walked
 connected, showing the exit's country in the event; then the release chain; then the app part's tests.
 Base: libglitchcore main at 224aef5 (v0.2.35), plugin main at 6087f2f (v0.2.38), oss at d75d806f3
+
+## Done
+libglitchcore v0.2.36 (1ef443f, fa02395): the echo asks Cloudflare's trace by address and reads the
+exit's address and country, with ipify only when the trace does not answer; the IPv6 decision keeps its
+meaning. glitch_vpn_core_plugin v0.2.39 (6f700c9, aaa6edc, 2243f12): `VpnExternalIp` carries the country
+per family, two upper-case letters or null; the echo address parameters are gone. The app: a07cfe6d6
+pins v0.2.39 and names the trace in CLAUDE.md's hard rule; 7d7f468d0 stores the echo's country on the
+carrying saved server whose own link names none, on every answer, and keeps it across a refresh whose
+name brings no flag. Walked on the phone with a local core build: the flagless AmneziaWG server took
+the Netherlands from its exit, kept it across a reconnect, and a flagged provider server kept its flag.
+The first attempt, a local geoip lookup, was dropped: a held geoip file carries only the codes rules
+read, and the person preferred the echo's freshness (q63).
+
+## Cost
+- fullstack, Sonnet, the type's effort: four rounds, last context 203k tokens, about 105 tool calls,
+  35 min in all (geoip lookup, review fixes, the switch to the echo, a per-connection test).
+- domain-reviewer, Opus, xhigh: 192k tokens, 89 tool calls, 18 min; 1 blocking (a re-pick stored the
+  previous pick's country).
+- domain-dev for the core and plugin, Sonnet: 199k tokens, 53 tool calls, 24 min, with a review round.
+- security-reviewer, Opus: 113k tokens, 38 tool calls, 11 min; no blocking findings, three fixed.
+- qa, Opus, medium: Windows 138k / 52 calls / 6 min, blocked (no proxy mode, connect needs elevation —
+  the coordinator's brief was wrong); the phone 187k / 68 calls / 12 min, six checks passed.
+- Whole suite at the merge: 7507 passed.
