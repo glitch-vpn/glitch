@@ -50,16 +50,44 @@ List<Widget> homeStyleRows(HomeStyle style) => [
 ];
 
 /// K43's Home style row of Settings › Interface and the desktop's General: the
-/// Home in force under the label, its thumbnails in a sheet or a drawer.
+/// Home in force under the label and its thumbnails in a sheet on a touch
+/// shell, the thumbnails themselves in the row on the desktop.
 class HomeStyleRow extends ConsumerWidget {
   const HomeStyleRow({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style = ref.watch(homeStyleProvider);
+    final mode = context.shellMode;
+    final label = context.t.settings.homeStyle.title;
+    final icon = context.tokens.icons.home;
+
+    if (mode.isDesktopScope) {
+      final repository = ref.read(settingsRepositoryProvider);
+      final report = repositoryFailureReporter(context);
+      return GlitchSettingsRow(
+        icon: icon,
+        label: label,
+        child: ThumbnailTiles(
+          children: [
+            for (final option in homeStylesFor(mode))
+              ThumbnailTile(
+                label: homeStyleName(context.t, option),
+                selected: option == style,
+                thumbnail: HomeStyleThumbnail.window(style: option),
+                onTap: () async {
+                  if (option == style) return;
+                  report(await repository.setHomeStyle(option));
+                },
+              ),
+          ],
+        ),
+      );
+    }
+
     return GlitchSettingsRow(
-      icon: context.tokens.icons.home,
-      label: context.t.settings.homeStyle.title,
+      icon: icon,
+      label: label,
       value: homeStyleName(context.t, style),
       trail: GlitchRowTrail.link,
       onTap: () => showHomeStylePanel(context, ref, current: style),
@@ -75,9 +103,35 @@ class ConnectButtonRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final look = ref.watch(connectLookChoiceProvider);
+    final label = context.t.settings.connectButton.title;
+    final icon = context.tokens.icons.power;
+
+    if (context.shellMode.isDesktopScope) {
+      final repository = ref.read(settingsRepositoryProvider);
+      final report = repositoryFailureReporter(context);
+      return GlitchSettingsRow(
+        icon: icon,
+        label: label,
+        child: ThumbnailTiles(
+          children: [
+            for (final option in ConnectLookChoice.values)
+              ThumbnailTile(
+                label: connectLookName(context.t, option),
+                selected: option == look,
+                thumbnail: ConnectLookThumbnail(look: option),
+                onTap: () async {
+                  if (option == look) return;
+                  report(await repository.setConnectLook(option));
+                },
+              ),
+          ],
+        ),
+      );
+    }
+
     return GlitchSettingsRow(
-      icon: context.tokens.icons.power,
-      label: context.t.settings.connectButton.title,
+      icon: icon,
+      label: label,
       value: connectLookName(context.t, look),
       trail: GlitchRowTrail.link,
       onTap: () => showConnectLookPanel(context, ref, current: look),
@@ -85,8 +139,8 @@ class ConnectButtonRow extends ConsumerWidget {
   }
 }
 
-/// NM54, NS19: the Homes as thumbnails in a sheet on the phone and a drawer on
-/// the desktop. A pick applies and closes; the current one only closes.
+/// NM54: the Homes as thumbnails in a sheet on a touch shell. A pick applies
+/// and closes; the current one only closes.
 Future<void> showHomeStylePanel(
   BuildContext context,
   WidgetRef ref, {
@@ -95,11 +149,9 @@ Future<void> showHomeStylePanel(
   final repository = ref.read(settingsRepositoryProvider);
   final report = repositoryFailureReporter(context);
   final mode = context.shellMode;
-  final onDesktop = homeStyleOffered(HomeStyle.table, mode);
 
-  return showGlitchPanel<void>(
+  return showGlitchSheet<void>(
     context,
-    mode: mode,
     builder:
         (panel) => GlitchPanelContent(
           title: panel.t.settings.homeStyle.title,
@@ -110,10 +162,7 @@ Future<void> showHomeStylePanel(
                 ThumbnailTile(
                   label: homeStyleName(panel.t, style),
                   selected: style == current,
-                  thumbnail:
-                      onDesktop
-                          ? HomeStyleThumbnail.window(style: style)
-                          : HomeStyleThumbnail.phone(style: style),
+                  thumbnail: HomeStyleThumbnail.phone(style: style),
                   onTap: () async {
                     closeGlitchPanel(panel);
                     if (style == current) return;
@@ -126,7 +175,7 @@ Future<void> showHomeStylePanel(
   );
 }
 
-/// NM55, NS20: the Connect looks as thumbnails, in the same containers.
+/// NM55: the Connect looks as thumbnails, in the same sheet.
 Future<void> showConnectLookPanel(
   BuildContext context,
   WidgetRef ref, {
@@ -135,9 +184,8 @@ Future<void> showConnectLookPanel(
   final repository = ref.read(settingsRepositoryProvider);
   final report = repositoryFailureReporter(context);
 
-  return showGlitchPanel<void>(
+  return showGlitchSheet<void>(
     context,
-    mode: context.shellMode,
     builder:
         (panel) => GlitchPanelContent(
           title: panel.t.settings.connectButton.title,

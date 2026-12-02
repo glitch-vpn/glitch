@@ -146,21 +146,28 @@ void main() {
       expect(find.text(homeStyle.list), findsNothing);
     });
 
-    testWidgets(
-      'the desktop offers Table in its drawer and a pick applies it',
-      (tester) async {
-        await pumpSettings(tester, ShellMode.desktopSimple);
-        await open(tester, homeStyle.title);
+    testWidgets('the desktop stands the Homes inline and a pick applies', (
+      tester,
+    ) async {
+      await pumpSettings(tester, ShellMode.desktopSimple);
 
-        expect(find.text(homeStyle.table), findsOneWidget);
+      expect(find.text(homeStyle.table), findsOneWidget);
+      expect(find.text(homeStyle.list), findsOneWidget);
 
-        await tester.tap(find.text(homeStyle.table));
-        await pumpFrames(tester);
+      await tester.tap(find.text(homeStyle.table));
+      await pumpFrames(tester);
 
-        expect(settings.homeStyles, [HomeStyle.table]);
-        expect(find.text(homeStyle.table), findsNothing);
-      },
-    );
+      expect(settings.homeStyles, [HomeStyle.table]);
+    });
+
+    testWidgets('a tap on the style in force writes nothing', (tester) async {
+      await pumpSettings(tester, ShellMode.desktopSimple);
+
+      await tester.tap(find.text(homeStyle.button));
+      await pumpFrames(tester);
+
+      expect(settings.homeStyles, isEmpty);
+    });
 
     testWidgets('the tablet draws General and Interface rows with no Table', (
       tester,
@@ -187,7 +194,7 @@ void main() {
     testWidgets('the row names a stored look', (tester) async {
       await pumpSettings(
         tester,
-        ShellMode.desktopSimple,
+        ShellMode.mobile,
         connectLook: ConnectLookChoice.powerComet,
       );
 
@@ -208,14 +215,22 @@ void main() {
       expect(find.text(connectButton.powerComet), findsNothing);
     });
 
-    testWidgets('the look in force only closes the container', (tester) async {
-      await pumpSettings(tester, ShellMode.desktopSimple);
-      await open(tester, connectButton.title);
+    testWidgets('the desktop stands the looks inline and a pick applies', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        connectLook: ConnectLookChoice.powerComet,
+      );
 
-      await tester.tap(find.text(connectButton.glitchDog).last);
+      await tester.tap(find.text(connectButton.powerComet));
       await pumpFrames(tester);
+      expect(settings.connectLooks, isEmpty, reason: 'the look in force');
 
-      expect(settings.connectLooks, isEmpty);
+      await tester.tap(find.text(connectButton.glitchDog));
+      await pumpFrames(tester);
+      expect(settings.connectLooks, [ConnectLookChoice.glitchDog]);
     });
 
     for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {

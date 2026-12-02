@@ -58,7 +58,7 @@ components and the containers, and this file does not repeat them.
 
 ### Launcher disguise
 
-- K14's phone INTERFACE group places `SettingsMimic` after Scale. `HomeShell` supplies Android's
+- K14's phone INTERFACE group places `SettingsMimic` after Reduce motion, a value row naming the app in use whose tiles open in a sheet (NM59), the confirming dialog over it (NM60). `HomeShell` supplies Android's
   read/select actions through `SettingsScreen` and `PhoneSettings`; the feature imports only the shared
   `LauncherIdentity` value. Without those actions the row is absent. A tap on a tile other than the one in use first asks in a neutral F13
   dialog (NM35: the app closes, the VPN stays on — walked on the phone with the tunnel up, the process and the tunnel
@@ -597,6 +597,11 @@ components and the containers, and this file does not repeat them.
 
 ### Sheets, drawers and dialogs
 
+- The input decides where a short choice of tiles, swatches or scales is drawn (`ShellMode.isDesktopScope`): the
+  desktop stands Home style, Connect button and App theme inline and takes Interface scale as a select; a touch
+  shell shows value rows that open a sheet. Interface scale reaches its setting only once the container has
+  gone (`showScalePanel`'s `onGone`, `GlitchSelect.applyAfterClose`), so nothing reflows under the finger or the
+  pointer.
 - A screen opens a container through `lib/core/ui/glitch_container_route.dart`, never `showDialog`,
   `showModalBottomSheet` or its own scrim. `showGlitchPanel(context, mode: context.shellMode, builder:)`
   takes one `GlitchPanelContent` and shows it as the phone's F6 sheet or the desktop's F12 drawer, so a

@@ -90,12 +90,28 @@ class InterfaceBlock extends ConsumerWidget {
         GlitchSettingsRow(
           icon: icons.themeDark,
           label: labels.theme.title,
-          child: ThemePicker(selected: preferences.themeVariant),
+          value: ThemePicker.name(translations, preferences.themeVariant),
+          trail: GlitchRowTrail.link,
+          onTap:
+              () => showThemePanel(
+                context,
+                ref,
+                current: preferences.themeVariant,
+              ),
         ),
         GlitchSettingsRow(
           icon: icons.interfaceScale,
           label: labels.scale.title,
-          child: ScaleSlider(scale: preferences.interfaceScale),
+          value: interfaceScaleName(
+            nearestInterfaceScale(preferences.interfaceScale),
+          ),
+          trail: GlitchRowTrail.link,
+          onTap:
+              () => showScalePanel(
+                context,
+                ref,
+                current: nearestInterfaceScale(preferences.interfaceScale),
+              ),
         ),
         const ReduceMotionRow(),
         if (readLauncherIdentity != null && selectLauncherIdentity != null)

@@ -33,37 +33,54 @@ void main() {
     settle: settle,
   );
 
-  testWidgets('loads the native selection and names all identity buttons', (
+  final labels = t.settings.mimic;
+
+  Future<void> openSheet(WidgetTester tester) async {
+    await tester.tap(find.text(labels.title));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the row names the app in use and waits for the first read', (
     tester,
   ) async {
-    final semantics = tester.ensureSemantics();
     final loaded = Completer<LauncherIdentity>();
-    var changes = 0;
     await pumpControl(
       tester,
       read: () => loaded.future,
-      select: (identity) async {
-        changes++;
-        return identity;
-      },
+      select: (identity) async => identity,
       settle: false,
     );
-    await tester.tap(find.text(t.settings.mimic.camera));
-    expect(changes, 0);
+    await tester.tap(find.text(labels.title));
+    await tester.pumpAndSettle();
+    expect(find.text(labels.description), findsNothing, reason: 'no sheet yet');
+
     loaded.complete(LauncherIdentity.weather);
     await tester.pumpAndSettle();
-    expectSelectableButton(tester, t.settings.mimic.glitch, selected: false);
-    expectSelectableButton(tester, t.settings.mimic.weather, selected: true);
-    expectSelectableButton(tester, t.settings.mimic.camera, selected: false);
-    await tester.tap(find.text(t.settings.mimic.weather));
-    expect(changes, 0);
-    semantics.dispose();
+    expect(find.text(labels.weather), findsOneWidget);
+    expect(find.text(labels.camera), findsNothing);
   });
 
-  testWidgets('waits for Android and ignores repeated taps during a switch', (
+  testWidgets('the sheet holds the line and the three tiles, in use ringed', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.weather,
+      select: (identity) async => identity,
+    );
+    await openSheet(tester);
+
+    expect(find.text(labels.description), findsOneWidget);
+    expectSelectableButton(tester, labels.glitch, selected: false);
+    expectSelectableButton(tester, labels.weather, selected: true);
+    expectSelectableButton(tester, labels.camera, selected: false);
+    semantics.dispose();
+  });
+
+  testWidgets('waits for Android and ignores the row during a switch', (
+    tester,
+  ) async {
     final switched = Completer<LauncherIdentity>();
     var changes = 0;
     await pumpControl(
@@ -74,25 +91,26 @@ void main() {
         return switched.future;
       },
     );
-    await tester.tap(find.text(t.settings.mimic.camera));
+    await openSheet(tester);
+    await tester.tap(find.text(labels.camera));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(t.settings.mimic.confirm.action));
+    await tester.tap(find.text(labels.confirm.action));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(t.settings.mimic.weather));
-    await tester.pumpAndSettle();
-    expect(find.text(t.settings.mimic.confirm.action), findsNothing);
+
+    expect(find.text(labels.description), findsNothing, reason: 'sheet closed');
     expect(changes, 1);
-    expectSelectableButton(tester, t.settings.mimic.glitch, selected: true);
+    await tester.tap(find.text(labels.title));
+    await tester.pumpAndSettle();
+    expect(find.text(labels.description), findsNothing);
+
     switched.complete(LauncherIdentity.camera);
     await tester.pumpAndSettle();
-    expectSelectableButton(tester, t.settings.mimic.camera, selected: true);
-    semantics.dispose();
+    expect(find.text(labels.camera), findsOneWidget);
   });
 
   testWidgets(
     'failed switch rereads the actual identity without displaying native details',
     (tester) async {
-      final semantics = tester.ensureSemantics();
       var current = LauncherIdentity.glitch;
       await pumpControl(
         tester,
@@ -105,59 +123,70 @@ void main() {
           );
         },
       );
-      await tester.tap(find.text(t.settings.mimic.weather));
+      await openSheet(tester);
+      await tester.tap(find.text(labels.weather));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.settings.mimic.confirm.action));
+      await tester.tap(find.text(labels.confirm.action));
       await tester.pumpAndSettle();
-      expectSelectableButton(tester, t.settings.mimic.weather, selected: true);
       expect(find.text(t.connectionInfo.state.error), findsOneWidget);
       expect(find.textContaining('native details'), findsNothing);
       await tester.tap(find.text(t.common.refresh));
       await tester.pumpAndSettle();
       expect(find.text(t.connectionInfo.state.error), findsNothing);
-      semantics.dispose();
+      expect(find.text(labels.weather), findsOneWidget);
     },
   );
 
-  testWidgets('a tile asks first, and Cancel leaves the disguise as it is', (
+  testWidgets(
+    'a tile asks first, and Cancel leaves the sheet on the app in use',
+    (tester) async {
+      var changes = 0;
+      await pumpControl(
+        tester,
+        read: () async => LauncherIdentity.glitch,
+        select: (identity) async {
+          changes++;
+          return identity;
+        },
+      );
+      await openSheet(tester);
+
+      await tester.tap(find.text(labels.weather));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(labels.confirm.title(identity: 'Fast Weather')),
+        findsOneWidget,
+      );
+      expect(find.text(labels.confirm.body), findsOneWidget);
+      expect(changes, 0);
+
+      await tester.tap(find.text(t.common.cancel));
+      await tester.pumpAndSettle();
+      expect(changes, 0);
+      expect(find.text(labels.confirm.action), findsNothing);
+      expect(
+        find.text(labels.description),
+        findsOneWidget,
+        reason: 'sheet open',
+      );
+    },
+  );
+
+  testWidgets('the active tile asks nothing and closes the sheet', (
     tester,
   ) async {
-    var changes = 0;
-    await pumpControl(
-      tester,
-      read: () async => LauncherIdentity.glitch,
-      select: (identity) async {
-        changes++;
-        return identity;
-      },
-    );
-
-    await tester.tap(find.text(t.settings.mimic.weather));
-    await tester.pumpAndSettle();
-    expect(
-      find.text(t.settings.mimic.confirm.title(identity: 'Fast Weather')),
-      findsOneWidget,
-    );
-    expect(find.text(t.settings.mimic.confirm.body), findsOneWidget);
-    expect(changes, 0);
-
-    await tester.tap(find.text(t.common.cancel));
-    await tester.pumpAndSettle();
-    expect(changes, 0);
-    expect(find.text(t.settings.mimic.confirm.action), findsNothing);
-  });
-
-  testWidgets('the active tile asks nothing', (tester) async {
     await pumpControl(
       tester,
       read: () async => LauncherIdentity.glitch,
       select: (identity) async => identity,
     );
+    await openSheet(tester);
 
-    await tester.tap(find.text(t.settings.mimic.glitch));
+    await tester.tap(find.text(labels.glitch).last);
     await tester.pumpAndSettle();
 
-    expect(find.text(t.settings.mimic.confirm.action), findsNothing);
+    expect(find.text(labels.confirm.action), findsNothing);
+    expect(find.text(labels.description), findsNothing);
   });
 
   testWidgets('failed initial read can be retried', (tester) async {
@@ -175,6 +204,7 @@ void main() {
     await tester.tap(find.text(t.common.refresh));
     await tester.pumpAndSettle();
     expect(find.text(t.connectionInfo.state.error), findsNothing);
+    expect(find.text(labels.camera), findsOneWidget);
   });
 
   testWidgets('disposing during a native read ignores its late reply', (

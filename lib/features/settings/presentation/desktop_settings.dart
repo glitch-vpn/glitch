@@ -221,7 +221,7 @@ class _GeneralTab extends ConsumerWidget {
             GlitchSettingsRow(
               icon: icons.interfaceScale,
               label: labels.scale.title,
-              child: ScaleSlider(scale: preferences.interfaceScale),
+              control: ScaleSelect(scale: preferences.interfaceScale),
             ),
             const ReduceMotionRow(),
           ],

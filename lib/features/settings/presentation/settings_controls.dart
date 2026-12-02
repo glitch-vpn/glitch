@@ -18,7 +18,6 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
-import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../core/ui/surface_stroke.dart';
@@ -467,164 +466,191 @@ class _ThemeSwatch extends StatelessWidget {
   }
 }
 
-/// K14's interface scale: a 4 track in the four accents with a stop at each
-/// scale, growing 12 to 18, the selected one filled `accent-green` at 14 with its
-/// value in `accent-green` under it. The painted marks and values are inert;
-/// taps land on four full-height columns over the whole control, so a finger
-/// hits a stop anywhere in its quarter of the rail.
-class ScaleSlider extends ConsumerWidget {
-  const ScaleSlider({required this.scale, super.key});
+/// The four interface scales, in the order every control lists them.
+const interfaceScaleStops = <double>[0.75, 1, 1.25, 1.5];
+
+String interfaceScaleName(double stop) => switch (stop) {
+  0.75 => '0.75',
+  1 => '1',
+  1.25 => '1.25',
+  _ => '1.5',
+};
+
+double nearestInterfaceScale(double scale) => interfaceScaleStops.reduce(
+  (best, stop) => (stop - scale).abs() < (best - scale).abs() ? stop : best,
+);
+
+Future<void> selectInterfaceScale(
+  BuildContext context,
+  WidgetRef ref,
+  double stop,
+) async {
+  final report = repositoryFailureReporter(context);
+  report(await ref.read(settingsRepositoryProvider).setInterfaceScale(stop));
+}
+
+/// K14's desktop Interface scale: a select at the row's end whose list closes
+/// before the app takes the new scale, so nothing reflows under the pointer.
+class ScaleSelect extends ConsumerWidget {
+  const ScaleSelect({required this.scale, super.key});
+
+  static const width = 160.0;
 
   final double scale;
 
-  static const stops = <double>[0.75, 1, 1.25, 1.5];
-  static const _labels = <String>['0.75', '1', '1.25', '1.5'];
-  static const _dotSizes = <double>[12, 14, 16, 18];
-  static const _selectedDotSize = 14.0;
-  static const _inset = 12.0;
-  static const _height = 52.0;
-  static const _trackTop = 10.0;
-  static const _trackHeight = 4.0;
-  static const _trackCentre = 12.0;
-  static const _labelTop = 32.0;
-
-  int get _selected {
-    var best = 0;
-    for (var i = 1; i < stops.length; i++) {
-      if ((stops[i] - scale).abs() < (stops[best] - scale).abs()) best = i;
-    }
-    return best;
-  }
-
-  Future<void> _select(BuildContext context, WidgetRef ref, int index) async {
-    final report = repositoryFailureReporter(context);
-    report(
-      await ref
-          .read(settingsRepositoryProvider)
-          .setInterfaceScale(stops[index]),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metricScale = tokens.metrics.scale;
-    final selected = _selected;
-    final accents = <Color>[
-      colors.accentBlue,
-      colors.accentGreen,
-      colors.accentYellow,
-      colors.accentPink,
-    ];
+    return SizedBox(
+      width: width * context.tokens.metrics.scale,
+      child: GlitchSelect<double>(
+        value: nearestInterfaceScale(scale),
+        options: [
+          for (final stop in interfaceScaleStops)
+            (value: stop, label: interfaceScaleName(stop)),
+        ],
+        applyAfterClose: true,
+        onChanged: (stop) => selectInterfaceScale(context, ref, stop),
+      ),
+    );
+  }
+}
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final inset = _inset * metricScale;
-        double centre(int i) =>
-            inset + i / (stops.length - 1) * (width - 2 * inset);
-
-        return SizedBox(
-          width: width,
-          height: _height * metricScale,
-          child: Stack(
-            // A value under the first or last stop is wider than the inset
-            // beside it and hangs over the row's padding.
-            clipBehavior: Clip.none,
+/// NM56: the four themes as choice rows, each led by its swatch, in a sheet. A
+/// pick repaints the app at once and closes; the one in force only closes.
+Future<void> showThemePanel(
+  BuildContext context,
+  WidgetRef ref, {
+  required ThemeVariant current,
+}) {
+  return showGlitchSheet<void>(
+    context,
+    builder:
+        (panel) => GlitchPanelContent(
+          title: panel.t.settings.theme.title,
+          icon: panel.tokens.icons.themeDark,
+          body: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: panel.tokens.metrics.listGap,
             children: [
-              // The painted marks and values are not what a reader sees: the
-              // tiles over them are the named buttons.
-              ExcludeSemantics(
-                child: IgnorePointer(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        left: inset,
-                        right: inset,
-                        top: _trackTop * metricScale,
-                        height: _trackHeight * metricScale,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                              tokens.metrics.roundPill,
-                            ),
-                            gradient: LinearGradient(
-                              colors: accents,
-                              stops: const [0, 0.5, 0.75, 1],
-                            ),
-                          ),
-                        ),
-                      ),
-                      for (var i = 0; i < stops.length; i++) ...[
-                        Builder(
-                          builder: (context) {
-                            final on = i == selected;
-                            final size =
-                                (on ? _selectedDotSize : _dotSizes[i]) *
-                                metricScale;
-                            return Positioned(
-                              left: centre(i) - size / 2,
-                              top: _trackCentre * metricScale - size / 2,
-                              width: size,
-                              height: size,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: on ? colors.accentGreenFg : colors.bg,
-                                  border: Border.all(
-                                    color:
-                                        on ? colors.accentGreenFg : accents[i],
-                                    width: metricScale,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        Positioned(
-                          left: centre(i) - 24 * metricScale,
-                          width: 48 * metricScale,
-                          top: _labelTop * metricScale,
-                          child: Text(
-                            _labels[i],
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: tokens.typography.code.copyWith(
-                              color:
-                                  i == selected
-                                      ? colors.accentGreenFg
-                                      : colors.fg,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+              for (final variant in ThemePicker.variants)
+                StandardChoiceRow(
+                  label: ThemePicker.name(panel.t, variant),
+                  selected: variant == current,
+                  lead: _ThemeSwatchMark(variant: variant),
+                  onTap: () {
+                    closeGlitchPanel(panel);
+                    if (variant == current) return;
+                    selectThemeVariant(context, ref, variant);
+                  },
                 ),
-              ),
-              Positioned.fill(
-                child: Row(
-                  children: [
-                    for (var i = 0; i < stops.length; i++)
-                      Expanded(
-                        child: SelectableButtonSemantics(
-                          label: _labels[i],
-                          selected: i == selected,
-                          child: GlitchTapTarget(
-                            onTap: () => _select(context, ref, i),
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
             ],
           ),
-        );
-      },
+        ),
+  );
+}
+
+class _ThemeSwatchMark extends StatelessWidget {
+  const _ThemeSwatchMark({required this.variant});
+
+  static const _size = 24.0;
+  static const _glyphSize = 12.0;
+
+  final ThemeVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ThemePicker.swatch(variant),
+        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
+      ),
+      child: SizedBox.square(
+        dimension: _size * scale,
+        child: Center(
+          child: Icon(
+            variant.isDark ? tokens.icons.themeDark : tokens.icons.themeLight,
+            size: tokens.metrics.icon(_glyphSize),
+            color:
+                variant.isDark
+                    ? GlitchColors.themeSwatchLight
+                    : GlitchColors.themeSwatchDark,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// NM57, NM58: the four scales as choice rows, each led by «Aa» at the row
+/// title's size at that scale, so they can be told apart before a pick. A pick
+/// closes the sheet and only then reaches the setting, so the app rescales once
+/// nothing is under the finger; the scale in force only closes.
+Future<void> showScalePanel(
+  BuildContext context,
+  WidgetRef ref, {
+  required double current,
+}) {
+  double? picked;
+
+  return showGlitchSheet<void>(
+    context,
+    onGone: () {
+      final stop = picked;
+      if (stop != null && context.mounted) {
+        selectInterfaceScale(context, ref, stop);
+      }
+    },
+    builder:
+        (panel) => GlitchPanelContent(
+          title: panel.t.settings.scale.title,
+          icon: panel.tokens.icons.interfaceScale,
+          body: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: panel.tokens.metrics.listGap,
+            children: [
+              for (final stop in interfaceScaleStops)
+                StandardChoiceRow(
+                  label: interfaceScaleName(stop),
+                  selected: stop == current,
+                  lead: _ScaleSample(stop: stop),
+                  onTap: () {
+                    if (stop != current) picked = stop;
+                    closeGlitchPanel(panel);
+                  },
+                ),
+            ],
+          ),
+        ),
+  );
+}
+
+class _ScaleSample extends StatelessWidget {
+  const _ScaleSample({required this.stop});
+
+  final double stop;
+
+  static const _sample = 'Aa';
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = tokens.typography.rowTitle;
+
+    return Text(
+      _sample,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.visible,
+      // The row title's size at [stop], whatever scale the app is drawn at.
+      style: style.copyWith(
+        fontSize: style.fontSize! / tokens.metrics.scale * stop,
+        color: tokens.colors.fg,
+      ),
     );
   }
 }

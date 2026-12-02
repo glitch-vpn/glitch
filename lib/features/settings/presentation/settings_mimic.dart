@@ -14,7 +14,9 @@ import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/thumbnails/thumbnail_tile.dart';
 import '../../../i18n/translations.g.dart';
 
-/// K14's identity tiles, in the phone's INTERFACE group after Scale.
+/// K14's Mimic to app, a value row on the phone and the tablet naming the app in
+/// use; its tiles open in a sheet (NM59), and a tile other than the one in use
+/// asks first in a dialog over the sheet (NM60).
 class SettingsMimic extends StatefulWidget {
   const SettingsMimic({
     required this.readIdentity,
@@ -64,20 +66,93 @@ class _SettingsMimicState extends State<SettingsMimic> {
     }
   }
 
-  Future<void> _select(LauncherIdentity identity, String name) async {
-    if (_busy || identity == _selected) return;
-    final labels = context.t.settings.mimic.confirm;
-    final confirmed = await showGlitchDialog(
+  Map<LauncherIdentity, String> _names(Translations translations) {
+    final labels = translations.settings.mimic;
+    return {
+      LauncherIdentity.glitch: labels.glitch,
+      LauncherIdentity.weather: labels.weather,
+      LauncherIdentity.camera: labels.camera,
+    };
+  }
+
+  Future<void> _open() {
+    final current = _selected;
+    return showGlitchSheet<void>(
       context,
+      builder: (panel) {
+        final tokens = panel.tokens;
+        final labels = panel.t.settings.mimic;
+        final names = _names(panel.t);
+        const artwork = {
+          LauncherIdentity.glitch: 'glitch-vpn',
+          LauncherIdentity.weather: 'fast-weather',
+          LauncherIdentity.camera: 'easy-cam',
+        };
+        final size = SettingsMimic.artworkSize * tokens.metrics.scale;
+
+        return GlitchPanelContent(
+          title: labels.title,
+          icon: tokens.icons.disguise,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: tokens.metrics.spacingSm,
+            children: [
+              Text(
+                labels.description,
+                style: tokens.typography.bodyS.copyWith(
+                  color: tokens.colors.mutedFg,
+                ),
+              ),
+              ThumbnailTiles(
+                children: [
+                  for (final identity in LauncherIdentity.values)
+                    ThumbnailTile(
+                      label: names[identity]!,
+                      selected: identity == current,
+                      onTap: () => _choose(panel, identity, names[identity]!),
+                      // Rasterized from the adjacent SVG to preserve its filter effects.
+                      thumbnail: Image.asset(
+                        'assets/images/mimic/${artwork[identity]}.png',
+                        width: size,
+                        height: size,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// The app in use only closes the sheet; another asks first, and a Cancel
+  /// leaves the sheet open on the app in use.
+  Future<void> _choose(
+    BuildContext panel,
+    LauncherIdentity identity,
+    String name,
+  ) async {
+    if (identity == _selected) {
+      closeGlitchPanel(panel);
+      return;
+    }
+    final labels = panel.t.settings.mimic.confirm;
+    final confirmed = await showGlitchDialog(
+      panel,
       title: labels.title(identity: name),
       body: labels.body,
-      cancel: context.t.common.cancel,
+      cancel: panel.t.common.cancel,
       verb: labels.action,
-      icon: context.tokens.icons.disguise,
+      icon: panel.tokens.icons.disguise,
       tone: GlitchDialogTone.neutral,
-      mode: context.shellMode,
+      mode: panel.shellMode,
     );
-    if (!confirmed || !mounted || _busy) return;
+    if (!confirmed || !panel.mounted) return;
+    closeGlitchPanel(panel);
+    if (!mounted || _busy) return;
     await _apply(() => widget.selectIdentity(identity));
   }
 
@@ -86,62 +161,35 @@ class _SettingsMimicState extends State<SettingsMimic> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final labels = context.t.settings.mimic;
-    final names = {
-      LauncherIdentity.glitch: labels.glitch,
-      LauncherIdentity.weather: labels.weather,
-      LauncherIdentity.camera: labels.camera,
-    };
-    const artwork = {
-      LauncherIdentity.glitch: 'glitch-vpn',
-      LauncherIdentity.weather: 'fast-weather',
-      LauncherIdentity.camera: 'easy-cam',
-    };
+    final selected = _selected;
 
     return GlitchSettingsRow(
       icon: tokens.icons.disguise,
       label: labels.title,
-      description: labels.description,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: metrics.spacingXs,
-        children: [
-          ThumbnailTiles(
-            children: [
-              for (final identity in LauncherIdentity.values)
-                ThumbnailTile(
-                  label: names[identity]!,
-                  selected: identity == _selected,
-                  onTap:
-                      _busy ? null : () => _select(identity, names[identity]!),
-                  // Rasterized from the adjacent SVG to preserve its filter effects.
-                  thumbnail: Image.asset(
-                    'assets/images/mimic/${artwork[identity]}.png',
-                    width: SettingsMimic.artworkSize * metrics.scale,
-                    height: SettingsMimic.artworkSize * metrics.scale,
-                    excludeFromSemantics: true,
+      // A row has a value or a line of its own: a failed read puts its error
+      // and Refresh where the value stands.
+      value: selected == null || _failed ? null : _names(context.t)[selected],
+      trail: GlitchRowTrail.link,
+      onTap: _busy ? null : _open,
+      detail:
+          _failed
+              ? Row(
+                spacing: metrics.spacingXs,
+                children: [
+                  Text(
+                    context.t.connectionInfo.state.error,
+                    style: tokens.typography.bodyS.copyWith(
+                      color: tokens.colors.dangerFg,
+                    ),
                   ),
-                ),
-            ],
-          ),
-          if (_failed)
-            Row(
-              spacing: metrics.spacingXs,
-              children: [
-                Text(
-                  context.t.connectionInfo.state.error,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: tokens.colors.dangerFg,
+                  GlitchButton.secondary(
+                    size: GlitchButtonSize.compact,
+                    label: context.t.common.refresh,
+                    onPressed: _busy ? null : () => _apply(widget.readIdentity),
                   ),
-                ),
-                GlitchButton.secondary(
-                  size: GlitchButtonSize.compact,
-                  label: context.t.common.refresh,
-                  onPressed: _busy ? null : () => _apply(widget.readIdentity),
-                ),
-              ],
-            ),
-        ],
-      ),
+                ],
+              )
+              : null,
     );
   }
 }
