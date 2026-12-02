@@ -403,8 +403,10 @@ class GlitchMenuHandle {
   final bool opensByKeyboard;
 
   /// Closes the panel and runs [action] once: the hide takes 100 ms, in which
-  /// a second tap would reach the same item again.
-  final void Function(VoidCallback action) choose;
+  /// a second tap would reach the same item again. With `afterClose` the
+  /// action waits until the panel is gone, for a choice that moves what stands
+  /// under the pointer.
+  final void Function(VoidCallback action, {bool afterClose}) choose;
 }
 
 /// Opens the panel of the [GlitchMenuAnchor] it is given to, from code: a
@@ -535,10 +537,16 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     widget.onOpenChanged?.call(false);
   }
 
-  void _choose(VoidCallback action) {
+  void _choose(VoidCallback action, {bool afterClose = false}) {
     if (_closing || !_portal.isShowing) return;
-    _close();
-    action();
+    final closed = _close();
+    if (afterClose) {
+      closed
+          .then((_) => WidgetsBinding.instance.endOfFrame)
+          .then((_) => action());
+    } else {
+      action();
+    }
   }
 
   void _open({bool endAligned = false, bool focusFirst = false}) {

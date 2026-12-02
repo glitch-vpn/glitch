@@ -26,6 +26,7 @@ class GlitchSelect<T> extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.compact = false,
+    this.applyAfterClose = false,
     super.key,
   });
 
@@ -34,6 +35,10 @@ class GlitchSelect<T> extends StatelessWidget {
   final List<({T value, String label})> options;
   final ValueChanged<T>? onChanged;
   final bool compact;
+
+  /// A pick is handed to [onChanged] once the list has closed, for a choice
+  /// that moves what stands under the pointer.
+  final bool applyAfterClose;
 
   bool get _enabled => onChanged != null;
 
@@ -56,7 +61,10 @@ class GlitchSelect<T> extends StatelessWidget {
                   checked: option.value == value,
                   autofocus: handle.opensByKeyboard && option.value == value,
                   onTap:
-                      () => handle.choose(() => onChanged?.call(option.value)),
+                      () => handle.choose(
+                        () => onChanged?.call(option.value),
+                        afterClose: applyAfterClose,
+                      ),
                 ),
             ],
           ),
