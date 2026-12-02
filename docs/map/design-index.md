@@ -80,7 +80,7 @@ and run `apply.py`, never the card's file.
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
 - **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:170` — Меньше анимации — неподвижный логотип и неподвижный маскот в каждом состоянии на каждой оболочке; Power Comet — свой вид Connect: состояния, размеры, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-12-02 B-0618
 - **K42** `design/cross-platform/cards/K42-play-home.jsx:348` — Главная с Play — круглая кнопка Play у нижней панели, состояние и выбранный сервер вверху, страны полосой, поиск серверов, строка в Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; approved 2026-12-01 B-0605
-- **K43** `design/cross-platform/cards/K43-home-style.jsx:252` — Стиль главной и кнопка подключения — Home style (Button, List, Table) и Connect button (Glitch Dog, Power Comet) миниатюрами, переключатель Advanced settings отдельно; rules `design/cross-platform/cards/K43-home-style.rules.md`; proposal B-0618
+- **K43** `design/cross-platform/cards/K43-home-style.jsx:254` — Стиль главной и кнопка подключения — Home style (Button, List, Table) и Connect button (Glitch Dog, Power Comet) миниатюрами, переключатель Advanced settings отдельно; rules `design/cross-platform/cards/K43-home-style.rules.md`; proposal B-0618
 
 ## Frames
 
@@ -1302,15 +1302,15 @@ and run `apply.py`, never the card's file.
 - `playDot` :74 — used by K43, NS17, NS18, NP37, NM52, NM53
 - `rows` :75 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 316 more (35 cards, 293 frames)
 - `HomeStyleThumb` :91 — used by K43, NS17, NS18, NP37, NM52, NM53
-- `ConnectLookThumb` :108 — used by K43, NS17, NS18, NP37, NM52, NM53, TV120
-- `HomeStyleRow` :137 — Home style: the label line, and 12 under it the tiles — three on the desktop, two on the phone and the tablet, where Table does not exist. — used by K43, NS17, NS18, NP37, NM52, NM53
-- `ConnectButtonRow` :152 — Connect button: the same tiles, one per look; the list wraps onto a second line as it grows. — used by K43, NS17, NS18, NP37, NM52, NM53
-- `AdvancedSettingsRow` :171 — used by K43, NS17, NS18, NP37, NM52, NM53
-- `showsConnectButton` :181 — Connect button stands under Button and Table, whose Homes carry the large Connect; under List, Play in the bottom bar is the Connect, so the row is not shown. — used by K43, NS17, NS18, NP37, NM52, NM53
-- `PhoneGeneralGroup` :185 — The phone's Settings with these rows (the tablet takes the phone's blocks): General first, Advanced settings alone; then Interface: Home style, Connect butto… — used by K43, NM52, NM53
-- `PhoneInterfaceStyled` :193 — used by NM52, NM53
-- `DesktopGeneralStyled` :209 — The desktop's General with these rows: Advanced settings first, alone in its block with the advanced rows it reveals (Engine and the balancer strategies); th… — used by NS17, NS18, NP37
-- `themed` :244 — One row of the picker in a theme of its own: the theme's tokens are scoped to the wrapper. — used by K43
+- `ConnectLookThumb` :110 — used by K43, NS17, NS18, NP37, NM52, NM53, TV120
+- `HomeStyleRow` :139 — Home style: the label line, and 12 under it the tiles — three on the desktop, two on the phone and the tablet, where Table does not exist. — used by K43, NS17, NS18, NP37, NM52, NM53
+- `ConnectButtonRow` :154 — Connect button: the same tiles, one per look; the list wraps onto a second line as it grows. — used by K43, NS17, NS18, NP37, NM52, NM53
+- `AdvancedSettingsRow` :173 — used by K43, NS17, NS18, NP37, NM52, NM53
+- `showsConnectButton` :183 — Connect button stands under Button and Table, whose Homes carry the large Connect; under List, Play in the bottom bar is the Connect, so the row is not shown. — used by K43, NS17, NS18, NP37, NM52, NM53
+- `PhoneGeneralGroup` :187 — The phone's Settings with these rows (the tablet takes the phone's blocks): General first, Advanced settings alone; then Interface: Home style, Connect butto… — used by K43, NM52, NM53
+- `PhoneInterfaceStyled` :195 — used by NM52, NM53
+- `DesktopGeneralStyled` :211 — The desktop's General with these rows: Advanced settings first, alone in its block with the advanced rows it reveals (Engine and the balancer strategies); th… — used by NS17, NS18, NP37
+- `themed` :246 — One row of the picker in a theme of its own: the theme's tokens are scoped to the wrapper. — used by K43
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 

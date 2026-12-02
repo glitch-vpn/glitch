@@ -98,9 +98,11 @@ function HomeStyleThumb({ style, platform = 'phone' }) {
 }
 
 // Connect's look in miniature, idle, on a 56 plate of bg in a border ring, as the Home thumbnails stand: the mascot at
-// D 40 without its word (the visor 1.2 D, its frame and lens as F4 draws them), or Power Comet's track round its sign
-// at 16, about the 45 % of the real button. Every look takes the same plate, so a tile is the same size for any look the
-// list grows to.
+// D 40 without its word (the visor 1.2 D, its lens as F4 draws it), or Power Comet's track round its sign at 16, about
+// the 45 % of the real button. Every look takes the same plate, so a tile is the same size for any look the list grows
+// to. At D 40 the dog's stripes are a pixel wide and blend into the plate, so the dog takes --mascot-thumbnail-dog
+// (accent-bg-blue in dark, brand-blue in the light themes) and the frame accent-blue-fg, as a small blue glyph does:
+// the dog reads against bg as it does at full size, in every theme.
 const LOOK_BOX = 56;
 const LOOK_DOG = 40;
 const LOOK_PLATE = { position: 'relative', width: LOOK_BOX, height: LOOK_BOX, borderRadius: 8, background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)', overflow: 'hidden', flexShrink: 0 };
@@ -120,9 +122,9 @@ function ConnectLookThumb({ look }) {
   return (
     <div aria-hidden="true" style={{ ...LOOK_PLATE, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div style={{ position: 'relative', width: LOOK_DOG, height: LOOK_DOG / (535.69 / 608.94) }}>
-        <span style={{ position: 'absolute', inset: 0, background: 'var(--accent-bg-blue)', ...maskOf('dog.svg') }} />
+        <span style={{ position: 'absolute', inset: 0, background: 'var(--mascot-thumbnail-dog)', ...maskOf('dog.svg') }} />
         <div style={{ position: 'absolute', left: '50%', top: 0.2946 * LOOK_DOG, width: 168, height: 84, transformOrigin: 'top center', transform: `translateX(-50%) scale(${scale})` }}>
-          <span style={{ position: 'absolute', inset: 0, background: 'var(--brand-blue)', ...maskOf('vr_headset_outline.svg', 'cover') }} />
+          <span style={{ position: 'absolute', inset: 0, background: 'var(--accent-blue-fg)', ...maskOf('vr_headset_outline.svg', 'cover') }} />
           <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: 'var(--accent-bg-blue)', ...maskOf('vr_headset_inner.svg', 'cover') }} />
         </div>
       </div>
