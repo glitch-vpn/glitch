@@ -1,48 +1,57 @@
-# B-0618: Reduce motion stills the mascot, and what stands on Home is a setting of its own
+# B-0618: Home's style and its connect button are settings of their own, and Reduce motion only stills
 
 Domain: design, app-ui, data, copy
 Kind: idea
 Weight: gets in the way
 Found: 2026-12-02, the person
-Related: B-0599, B-0605, B-0611, B-0619
+Related: B-0599, B-0605, B-0611, B-0619, B-0620
 
 ## What happens
 
 Reduce motion (K40) does two things at once: it stills the GLITCH logo, and it swaps the mascot on Home
-for the «Orbit» power button. The look of Connect is thus tied to the mode, and a user who wants the
-mascot on a weak device, or the Orbit with motion, cannot have it.
+for the «Orbit» power button. Home's layout is chosen by two unrelated things: the «Server list on Home»
+switch (K42) and the Advanced mode, which on the desktop is also the table. A user cannot have the
+mascot on a weak device, the table without the advanced settings, or the advanced settings with another
+Home.
 
 ## What should happen
 
-The person, 2026-12-02: Reduce motion is right to still the logo, and it should treat the mascot the
-same way — a still version of the mascot, not another button. Which visual stands on Home (the mascot
-or the Orbit) is chosen by a setting of its own.
+The person, 2026-12-02:
+
+- Reduce motion is right to still the logo, and treats the mascot the same way — a still version of the
+  mascot, not another button. It stills the logo, the connect button and the rest.
+- «Home screen style» (the copywriter checks the words): GlitchVPN — servers and providers in a drawer
+  or sheet, the big connect button; Quick access — servers on Home, the connect button in the bottom
+  bar (K42); Table — the desktop only.
+- «Connect button», available and shown only under the GlitchVPN style: Glitch Dog (the mascot) or Power
+  Comet (the Orbit), with seasonal and fun looks to come.
+- Advanced is not an interface setting but the usage mode: it opens the advanced way of setting the app
+  up. Home's look is the user's choice among the three styles.
 
 ## Notes
 
-The «Server list on Home» switch (K42, B-0605) already chooses a Home look, and the first-run stepper
-(B-0611) asks for one, so the new choice and that switch may be one setting of three (Mascot, Orbit,
-Server list) or two settings; the designer draws both for the person to pick. K42 rejected «Mascot /
-List» segments only because Reduce motion showed the Orbit in the mascot's place, which this card ends.
+The first-run stepper (B-0611) asks for Home's look and the usage mode, so it follows this card. K42
+rejected «Mascot / List» segments only because Reduce motion showed the Orbit in the mascot's place,
+which this card ends. Power Comet's motion is B-0620.
 
 ## Card
-Goal: Under Reduce motion the mascot stands still in every state, as the logo does; the mascot or the
-Orbit on Home is chosen in Settings, not by the mode.
-Out of scope: the Play button's own motion (B-0619); the TV's focus; any other change to the mode.
-Domains: design first (this card's round): a still mascot per state (idle, connecting, connected,
+Goal: Under Reduce motion the mascot stands still in every state, as the logo does. Settings › Interface
+chooses Home's style (GlitchVPN, Quick access, Table on the desktop) and, under GlitchVPN, the connect
+button (Glitch Dog, Power Comet); the usage mode (Standard / Advanced) only reveals the advanced
+settings.
+Out of scope: Play's own motion (B-0619); Power Comet's motion (B-0620); what Table under Standard and
+Quick access under Advanced change on the screens themselves (the next design round).
+Domains: design first, in this card's round: a still mascot per state (idle, connecting, connected,
 error, no servers) whose state reads without motion, on every shell where the mascot stands (F4, K9,
-K33/TV1–TV6, K36); K40 rewritten — the mode stills the logo and the mascot and swaps nothing; the
-setting in Settings › Interface (K14) drawn two ways side by side: (A) one choice of three — Mascot,
-Orbit, Server list — where the list exists, and of two elsewhere; (B) a choice of Mascot / Orbit beside
-the «Server list on Home» switch. The Orbit outside Reduce motion: as it is unless the designer
-proposes motion for it. Then data (the stored choice), app-ui and copy, as a card of their own after
-the person picks.
+K33/TV1–TV6, K36); K40 rewritten — the mode stills and swaps nothing; Settings › Interface (K14) on the
+phone, the desktop, the tablet and the TV with Home style, Connect button and Reduce motion, replacing
+the «Server list on Home» switch; where the usage mode lives. Then data (the stored choices in place of
+`play_home`), app-ui and copy, as cards of their own after the person looks.
 Contract: none yet.
 Design: K40, K14, K42, F4, K9, K33; the pages win where they disagree.
-Copy: the setting's label and options; Reduce motion's description («Still logo, power button instead
+Copy: the settings' labels and options; Reduce motion's description («Still logo, power button instead
 of the mascot» today) — after the design.
 Flows: none yet.
-Done when: the frames exist on the pages with ids, the two variants of the setting stand side by side
-on a comparison the person can open, K40's rules say what the mode does now, and the design index is
-regenerated.
-Base: oss at a2fc84de5
+Done when: the frames exist on the pages with ids, K40's and K14's rules say what is now true, and the
+design index is regenerated.
+Base: oss at d7deb24d9

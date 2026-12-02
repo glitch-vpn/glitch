@@ -4,7 +4,7 @@ Domain: design, app-ui
 Kind: idea
 Weight: cosmetic
 Found: 2026-12-02, the person
-Related: B-0605, B-0618
+Related: B-0605, B-0618, B-0620
 
 ## What happens
 
