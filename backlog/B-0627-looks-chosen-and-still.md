@@ -27,3 +27,16 @@ Done when: tests for the look per choice and per shell default, and each look st
 goldens for the still frames and every golden that moved, looked at; `flutter analyze` clean; areas
 `--check` and the area tests pass.
 Base: oss at the merge of B-0624
+
+## Done
+5ca990c32 … 75a3a5a22 — `ConnectLookState.still`: every look draws a still variant, and no ticker runs
+at rest; the mascot holds F4's `MASCOT_STILL` frame when connected, its loader's bars stand at full
+height, and hover and the TV's focus hold the label's glitch shadow. `connectLookProvider` picks by
+`connectLookChoiceProvider`; `OrbitLook` is `PowerCometLook`. Reduce motion's line reads the approved
+string in six locales. New goldens: SM31–34, SS23–26, SP18–21, TB26–29, TV114–118. Not walked on a
+device yet. The goldens the string moved elsewhere wait for the batch pass.
+
+## Cost
+- domain-dev, Sonnet: 269k tokens, 199 tool calls, 22 min; it left a failing test and a stale index.
+- domain-dev for the merge round, Sonnet: 112k, 44 calls, 27 min (its own background runs included).
+- Suite at the merge, goldens left to the batch: 6043 passed.
