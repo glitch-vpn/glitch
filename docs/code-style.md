@@ -321,7 +321,9 @@ pointer leaves it alone; green belongs to a control inside the row, never to the
 A ring is `ring:` on the surface: a 1 px stroke inside the box, painted over the content, so it
 adds no width and nothing a neighbour or a scroll view paints reaches it. A box that is not a
 `GlitchSurface` draws it as `foregroundDecoration: surfaceRing(color, radius, scale)`. A
-`BoxShadow` spread is for the aberration outside the box, never for a ring.
+`BoxShadow` spread is for the aberration outside the box, never for a ring. The one ring that
+stands outside its box is a thumbnail plate's `border` (K43 draws it as a spread), which
+`ThumbnailPlate` owns: the picture keeps its full size and the ring lies in the tile's padding.
 
 A control whose ring stands outside its box and whose next neighbour paints after it — the ⋮
 button in a list's row — would have the ring's far edge covered by that neighbour. It wraps

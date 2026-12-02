@@ -7,8 +7,9 @@ import 'package:flutter/material.dart';
 import '../../theme/glitch_tokens.dart';
 import '../glitch_surface.dart';
 
-/// The ground of a thumbnail: `bg` in a `border` ring, clipped to [radius],
-/// with no meaning for a screen reader.
+/// The ground of a thumbnail: `bg` clipped to [radius], standing in a 1 px
+/// `border` ring drawn outside [size], as K43's box-shadow does, with no
+/// meaning for a screen reader.
 class ThumbnailPlate extends StatelessWidget {
   const ThumbnailPlate({
     required this.size,
@@ -24,24 +25,36 @@ class ThumbnailPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final stroke = tokens.metrics.scale;
 
     return ExcludeSemantics(
       child: SizedBox.fromSize(
         size: size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: tokens.colors.bg,
-            borderRadius: radius,
-          ),
-          child: DecoratedBox(
-            decoration: surfaceRing(
-              tokens.colors.border,
-              radius,
-              tokens.metrics.scale,
+        child: Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: -stroke,
+              top: -stroke,
+              right: -stroke,
+              bottom: -stroke,
+              child: DecoratedBox(
+                decoration: surfaceRing(
+                  tokens.colors.border,
+                  radius + BorderRadius.circular(stroke),
+                  stroke,
+                ),
+              ),
             ),
-            position: DecorationPosition.foreground,
-            child: ClipRRect(borderRadius: radius, child: child),
-          ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: tokens.colors.bg,
+                borderRadius: radius,
+              ),
+              child: ClipRRect(borderRadius: radius, child: child),
+            ),
+          ],
         ),
       ),
     );
