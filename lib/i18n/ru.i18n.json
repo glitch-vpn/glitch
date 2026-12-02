@@ -405,6 +405,21 @@
       "title": "Меньше анимации",
       "description": "Неподвижный логотип, кнопка вместо маскота"
     },
+    "homeStyle": {
+      "title": "Стиль главной",
+      "button": "Кнопка",
+      "list": "Список",
+      "table": "Таблица"
+    },
+    "connectButton": {
+      "title": "Кнопка подключения",
+      "glitchDog": "Glitch Dog",
+      "powerComet": "Power Comet"
+    },
+    "advancedSettings": {
+      "title": "Расширенные настройки",
+      "description": "Маршрутизация, DNS и подключение полностью"
+    },
     "playHome": {
       "title": "Список серверов на главной"
     },

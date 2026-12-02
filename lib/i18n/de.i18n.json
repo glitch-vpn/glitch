@@ -387,6 +387,21 @@
       "title": "Bewegung reduzieren",
       "description": "Statisches Logo, Ein-Aus-Taste statt Maskottchen"
     },
+    "homeStyle": {
+      "title": "Startseiten-Stil",
+      "button": "Schaltfläche",
+      "list": "Liste",
+      "table": "Tabelle"
+    },
+    "connectButton": {
+      "title": "Verbindungsschaltfläche",
+      "glitchDog": "Glitch Dog",
+      "powerComet": "Power Comet"
+    },
+    "advancedSettings": {
+      "title": "Erweiterte Einstellungen",
+      "description": "Routing, DNS und Verbindung im Detail"
+    },
     "playHome": {
       "title": "Serverliste auf der Startseite"
     },

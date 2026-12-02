@@ -381,6 +381,21 @@
       "title": "减弱动态效果",
       "description": "静态徽标，用电源按钮代替吉祥物"
     },
+    "homeStyle": {
+      "title": "主页样式",
+      "button": "按钮",
+      "list": "列表",
+      "table": "表格"
+    },
+    "connectButton": {
+      "title": "连接按钮",
+      "glitchDog": "Glitch Dog",
+      "powerComet": "Power Comet"
+    },
+    "advancedSettings": {
+      "title": "高级设置",
+      "description": "完整的路由、DNS 和连接选项"
+    },
     "playHome": {
       "title": "主页显示服务器列表"
     },

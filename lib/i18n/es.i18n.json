@@ -387,6 +387,21 @@
       "title": "Reducir movimiento",
       "description": "Logotipo fijo y botón de encendido en lugar de la mascota"
     },
+    "homeStyle": {
+      "title": "Estilo de Inicio",
+      "button": "Botón",
+      "list": "Lista",
+      "table": "Tabla"
+    },
+    "connectButton": {
+      "title": "Botón de conexión",
+      "glitchDog": "Glitch Dog",
+      "powerComet": "Power Comet"
+    },
+    "advancedSettings": {
+      "title": "Ajustes avanzados",
+      "description": "Enrutamiento, DNS y conexión al completo"
+    },
     "playHome": {
       "title": "Lista de servidores en Inicio"
     },

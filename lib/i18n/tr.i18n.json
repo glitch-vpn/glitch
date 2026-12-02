@@ -381,6 +381,21 @@
       "title": "Hareketi azalt",
       "description": "Sabit logo, maskot yerine güç düğmesi"
     },
+    "homeStyle": {
+      "title": "Ana ekran stili",
+      "button": "Düğme",
+      "list": "Liste",
+      "table": "Tablo"
+    },
+    "connectButton": {
+      "title": "Bağlan düğmesi",
+      "glitchDog": "Glitch Dog",
+      "powerComet": "Power Comet"
+    },
+    "advancedSettings": {
+      "title": "Gelişmiş ayarlar",
+      "description": "Yönlendirme, DNS ve bağlantı ayrıntılı"
+    },
     "playHome": {
       "title": "Ana ekranda sunucu listesi"
     },

@@ -539,6 +539,9 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get connectionSection => 'Подключение';
 	@override String get announcementsSection => 'Объявления';
 	@override late final _Translations$settings$reduceMotion$ru reduceMotion = _Translations$settings$reduceMotion$ru._(_root);
+	@override late final _Translations$settings$homeStyle$ru homeStyle = _Translations$settings$homeStyle$ru._(_root);
+	@override late final _Translations$settings$connectButton$ru connectButton = _Translations$settings$connectButton$ru._(_root);
+	@override late final _Translations$settings$advancedSettings$ru advancedSettings = _Translations$settings$advancedSettings$ru._(_root);
 	@override late final _Translations$settings$playHome$ru playHome = _Translations$settings$playHome$ru._(_root);
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
@@ -1154,6 +1157,42 @@ class _Translations$settings$reduceMotion$ru extends Translations$settings$reduc
 	// Translations
 	@override String get title => 'Меньше анимации';
 	@override String get description => 'Неподвижный логотип, кнопка вместо маскота';
+}
+
+// Path: settings.homeStyle
+class _Translations$settings$homeStyle$ru extends Translations$settings$homeStyle$en {
+	_Translations$settings$homeStyle$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Стиль главной';
+	@override String get button => 'Кнопка';
+	@override String get list => 'Список';
+	@override String get table => 'Таблица';
+}
+
+// Path: settings.connectButton
+class _Translations$settings$connectButton$ru extends Translations$settings$connectButton$en {
+	_Translations$settings$connectButton$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Кнопка подключения';
+	@override String get glitchDog => 'Glitch Dog';
+	@override String get powerComet => 'Power Comet';
+}
+
+// Path: settings.advancedSettings
+class _Translations$settings$advancedSettings$ru extends Translations$settings$advancedSettings$en {
+	_Translations$settings$advancedSettings$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Расширенные настройки';
+	@override String get description => 'Маршрутизация, DNS и подключение полностью';
 }
 
 // Path: settings.playHome
@@ -2387,6 +2426,15 @@ extension on TranslationsRu {
 			'settings.announcementsSection' => 'Объявления',
 			'settings.reduceMotion.title' => 'Меньше анимации',
 			'settings.reduceMotion.description' => 'Неподвижный логотип, кнопка вместо маскота',
+			'settings.homeStyle.title' => 'Стиль главной',
+			'settings.homeStyle.button' => 'Кнопка',
+			'settings.homeStyle.list' => 'Список',
+			'settings.homeStyle.table' => 'Таблица',
+			'settings.connectButton.title' => 'Кнопка подключения',
+			'settings.connectButton.glitchDog' => 'Glitch Dog',
+			'settings.connectButton.powerComet' => 'Power Comet',
+			'settings.advancedSettings.title' => 'Расширенные настройки',
+			'settings.advancedSettings.description' => 'Маршрутизация, DNS и подключение полностью',
 			'settings.playHome.title' => 'Список серверов на главной',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
@@ -2617,6 +2665,8 @@ extension on TranslationsRu {
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
 			'settings.about.licences.groups.core' => 'Ядро и движки',
@@ -2626,8 +2676,6 @@ extension on TranslationsRu {
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.title' => 'Импорт профиля маршрутизации',
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',

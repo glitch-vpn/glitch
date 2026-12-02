@@ -387,6 +387,21 @@
       "title": "Reduce motion",
       "description": "Still logo, power button instead of the mascot"
     },
+    "homeStyle": {
+      "title": "Home style",
+      "button": "Button",
+      "list": "List",
+      "table": "Table"
+    },
+    "connectButton": {
+      "title": "Connect button",
+      "glitchDog": "Glitch Dog",
+      "powerComet": "Power Comet"
+    },
+    "advancedSettings": {
+      "title": "Advanced settings",
+      "description": "Routing, DNS and connection in full"
+    },
     "playHome": {
       "title": "Server list on Home"
     },

@@ -523,6 +523,9 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get connectionSection => '连接';
 	@override String get announcementsSection => '公告';
 	@override late final _Translations$settings$reduceMotion$zh reduceMotion = _Translations$settings$reduceMotion$zh._(_root);
+	@override late final _Translations$settings$homeStyle$zh homeStyle = _Translations$settings$homeStyle$zh._(_root);
+	@override late final _Translations$settings$connectButton$zh connectButton = _Translations$settings$connectButton$zh._(_root);
+	@override late final _Translations$settings$advancedSettings$zh advancedSettings = _Translations$settings$advancedSettings$zh._(_root);
 	@override late final _Translations$settings$playHome$zh playHome = _Translations$settings$playHome$zh._(_root);
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
@@ -1106,6 +1109,42 @@ class _Translations$settings$reduceMotion$zh extends Translations$settings$reduc
 	// Translations
 	@override String get title => '减弱动态效果';
 	@override String get description => '静态徽标，用电源按钮代替吉祥物';
+}
+
+// Path: settings.homeStyle
+class _Translations$settings$homeStyle$zh extends Translations$settings$homeStyle$en {
+	_Translations$settings$homeStyle$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '主页样式';
+	@override String get button => '按钮';
+	@override String get list => '列表';
+	@override String get table => '表格';
+}
+
+// Path: settings.connectButton
+class _Translations$settings$connectButton$zh extends Translations$settings$connectButton$en {
+	_Translations$settings$connectButton$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '连接按钮';
+	@override String get glitchDog => 'Glitch Dog';
+	@override String get powerComet => 'Power Comet';
+}
+
+// Path: settings.advancedSettings
+class _Translations$settings$advancedSettings$zh extends Translations$settings$advancedSettings$en {
+	_Translations$settings$advancedSettings$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '高级设置';
+	@override String get description => '完整的路由、DNS 和连接选项';
 }
 
 // Path: settings.playHome
@@ -2315,6 +2354,15 @@ extension on TranslationsZh {
 			'settings.announcementsSection' => '公告',
 			'settings.reduceMotion.title' => '减弱动态效果',
 			'settings.reduceMotion.description' => '静态徽标，用电源按钮代替吉祥物',
+			'settings.homeStyle.title' => '主页样式',
+			'settings.homeStyle.button' => '按钮',
+			'settings.homeStyle.list' => '列表',
+			'settings.homeStyle.table' => '表格',
+			'settings.connectButton.title' => '连接按钮',
+			'settings.connectButton.glitchDog' => 'Glitch Dog',
+			'settings.connectButton.powerComet' => 'Power Comet',
+			'settings.advancedSettings.title' => '高级设置',
+			'settings.advancedSettings.description' => '完整的路由、DNS 和连接选项',
 			'settings.playHome.title' => '主页显示服务器列表',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
@@ -2545,6 +2593,8 @@ extension on TranslationsZh {
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
 			'settings.about.licences.groups.core' => '内核与引擎',
@@ -2554,8 +2604,6 @@ extension on TranslationsZh {
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.title' => '导入路由配置',
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',

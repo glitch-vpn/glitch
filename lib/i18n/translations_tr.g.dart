@@ -523,6 +523,9 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get connectionSection => 'Bağlantı';
 	@override String get announcementsSection => 'Duyurular';
 	@override late final _Translations$settings$reduceMotion$tr reduceMotion = _Translations$settings$reduceMotion$tr._(_root);
+	@override late final _Translations$settings$homeStyle$tr homeStyle = _Translations$settings$homeStyle$tr._(_root);
+	@override late final _Translations$settings$connectButton$tr connectButton = _Translations$settings$connectButton$tr._(_root);
+	@override late final _Translations$settings$advancedSettings$tr advancedSettings = _Translations$settings$advancedSettings$tr._(_root);
 	@override late final _Translations$settings$playHome$tr playHome = _Translations$settings$playHome$tr._(_root);
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
@@ -1106,6 +1109,42 @@ class _Translations$settings$reduceMotion$tr extends Translations$settings$reduc
 	// Translations
 	@override String get title => 'Hareketi azalt';
 	@override String get description => 'Sabit logo, maskot yerine güç düğmesi';
+}
+
+// Path: settings.homeStyle
+class _Translations$settings$homeStyle$tr extends Translations$settings$homeStyle$en {
+	_Translations$settings$homeStyle$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ana ekran stili';
+	@override String get button => 'Düğme';
+	@override String get list => 'Liste';
+	@override String get table => 'Tablo';
+}
+
+// Path: settings.connectButton
+class _Translations$settings$connectButton$tr extends Translations$settings$connectButton$en {
+	_Translations$settings$connectButton$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Bağlan düğmesi';
+	@override String get glitchDog => 'Glitch Dog';
+	@override String get powerComet => 'Power Comet';
+}
+
+// Path: settings.advancedSettings
+class _Translations$settings$advancedSettings$tr extends Translations$settings$advancedSettings$en {
+	_Translations$settings$advancedSettings$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Gelişmiş ayarlar';
+	@override String get description => 'Yönlendirme, DNS ve bağlantı ayrıntılı';
 }
 
 // Path: settings.playHome
@@ -2316,6 +2355,15 @@ extension on TranslationsTr {
 			'settings.announcementsSection' => 'Duyurular',
 			'settings.reduceMotion.title' => 'Hareketi azalt',
 			'settings.reduceMotion.description' => 'Sabit logo, maskot yerine güç düğmesi',
+			'settings.homeStyle.title' => 'Ana ekran stili',
+			'settings.homeStyle.button' => 'Düğme',
+			'settings.homeStyle.list' => 'Liste',
+			'settings.homeStyle.table' => 'Tablo',
+			'settings.connectButton.title' => 'Bağlan düğmesi',
+			'settings.connectButton.glitchDog' => 'Glitch Dog',
+			'settings.connectButton.powerComet' => 'Power Comet',
+			'settings.advancedSettings.title' => 'Gelişmiş ayarlar',
+			'settings.advancedSettings.description' => 'Yönlendirme, DNS ve bağlantı ayrıntılı',
 			'settings.playHome.title' => 'Ana ekranda sunucu listesi',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
@@ -2546,6 +2594,8 @@ extension on TranslationsTr {
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
@@ -2555,8 +2605,6 @@ extension on TranslationsTr {
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.title' => 'Yönlendirme profilini içe aktar',
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',

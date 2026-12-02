@@ -527,6 +527,9 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get connectionSection => 'Conexión';
 	@override String get announcementsSection => 'Anuncios';
 	@override late final _Translations$settings$reduceMotion$es reduceMotion = _Translations$settings$reduceMotion$es._(_root);
+	@override late final _Translations$settings$homeStyle$es homeStyle = _Translations$settings$homeStyle$es._(_root);
+	@override late final _Translations$settings$connectButton$es connectButton = _Translations$settings$connectButton$es._(_root);
+	@override late final _Translations$settings$advancedSettings$es advancedSettings = _Translations$settings$advancedSettings$es._(_root);
 	@override late final _Translations$settings$playHome$es playHome = _Translations$settings$playHome$es._(_root);
 	@override late final _Translations$settings$language$es language = _Translations$settings$language$es._(_root);
 	@override late final _Translations$settings$theme$es theme = _Translations$settings$theme$es._(_root);
@@ -1118,6 +1121,42 @@ class _Translations$settings$reduceMotion$es extends Translations$settings$reduc
 	// Translations
 	@override String get title => 'Reducir movimiento';
 	@override String get description => 'Logotipo fijo y botón de encendido en lugar de la mascota';
+}
+
+// Path: settings.homeStyle
+class _Translations$settings$homeStyle$es extends Translations$settings$homeStyle$en {
+	_Translations$settings$homeStyle$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Estilo de Inicio';
+	@override String get button => 'Botón';
+	@override String get list => 'Lista';
+	@override String get table => 'Tabla';
+}
+
+// Path: settings.connectButton
+class _Translations$settings$connectButton$es extends Translations$settings$connectButton$en {
+	_Translations$settings$connectButton$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Botón de conexión';
+	@override String get glitchDog => 'Glitch Dog';
+	@override String get powerComet => 'Power Comet';
+}
+
+// Path: settings.advancedSettings
+class _Translations$settings$advancedSettings$es extends Translations$settings$advancedSettings$en {
+	_Translations$settings$advancedSettings$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ajustes avanzados';
+	@override String get description => 'Enrutamiento, DNS y conexión al completo';
 }
 
 // Path: settings.playHome
@@ -2333,6 +2372,15 @@ extension on TranslationsEs {
 			'settings.announcementsSection' => 'Anuncios',
 			'settings.reduceMotion.title' => 'Reducir movimiento',
 			'settings.reduceMotion.description' => 'Logotipo fijo y botón de encendido en lugar de la mascota',
+			'settings.homeStyle.title' => 'Estilo de Inicio',
+			'settings.homeStyle.button' => 'Botón',
+			'settings.homeStyle.list' => 'Lista',
+			'settings.homeStyle.table' => 'Tabla',
+			'settings.connectButton.title' => 'Botón de conexión',
+			'settings.connectButton.glitchDog' => 'Glitch Dog',
+			'settings.connectButton.powerComet' => 'Power Comet',
+			'settings.advancedSettings.title' => 'Ajustes avanzados',
+			'settings.advancedSettings.description' => 'Enrutamiento, DNS y conexión al completo',
 			'settings.playHome.title' => 'Lista de servidores en Inicio',
 			'settings.language.title' => 'Idioma',
 			'settings.language.en' => 'English',
@@ -2563,6 +2611,8 @@ extension on TranslationsEs {
 			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Módulos de Go',
 			'settings.about.licences.groups.app' => 'Aplicación',
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
@@ -2572,8 +2622,6 @@ extension on TranslationsEs {
 			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
 			'settings.killSwitch.on' => 'Activado',
 			'settings.killSwitch.off' => 'Desactivado',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.title' => 'Importar perfil de enrutamiento',
 			'routingImport.name' => 'Nombre',
 			'routingImport.rules' => 'Reglas',

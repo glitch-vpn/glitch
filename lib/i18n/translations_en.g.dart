@@ -922,6 +922,9 @@ class Translations$settings$en {
 	String get announcementsSection => 'Announcements';
 
 	late final Translations$settings$reduceMotion$en reduceMotion = Translations$settings$reduceMotion$en.internal(_root);
+	late final Translations$settings$homeStyle$en homeStyle = Translations$settings$homeStyle$en.internal(_root);
+	late final Translations$settings$connectButton$en connectButton = Translations$settings$connectButton$en.internal(_root);
+	late final Translations$settings$advancedSettings$en advancedSettings = Translations$settings$advancedSettings$en.internal(_root);
 	late final Translations$settings$playHome$en playHome = Translations$settings$playHome$en.internal(_root);
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
@@ -1946,6 +1949,60 @@ class Translations$settings$reduceMotion$en {
 
 	/// en: 'Still logo, power button instead of the mascot'
 	String get description => 'Still logo, power button instead of the mascot';
+}
+
+// Path: settings.homeStyle
+class Translations$settings$homeStyle$en {
+	Translations$settings$homeStyle$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Home style'
+	String get title => 'Home style';
+
+	/// en: 'Button'
+	String get button => 'Button';
+
+	/// en: 'List'
+	String get list => 'List';
+
+	/// en: 'Table'
+	String get table => 'Table';
+}
+
+// Path: settings.connectButton
+class Translations$settings$connectButton$en {
+	Translations$settings$connectButton$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Connect button'
+	String get title => 'Connect button';
+
+	/// en: 'Glitch Dog'
+	String get glitchDog => 'Glitch Dog';
+
+	/// en: 'Power Comet'
+	String get powerComet => 'Power Comet';
+}
+
+// Path: settings.advancedSettings
+class Translations$settings$advancedSettings$en {
+	Translations$settings$advancedSettings$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Advanced settings'
+	String get title => 'Advanced settings';
+
+	/// en: 'Routing, DNS and connection in full'
+	String get description => 'Routing, DNS and connection in full';
 }
 
 // Path: settings.playHome
@@ -3765,6 +3822,15 @@ extension on Translations {
 			'settings.announcementsSection' => 'Announcements',
 			'settings.reduceMotion.title' => 'Reduce motion',
 			'settings.reduceMotion.description' => 'Still logo, power button instead of the mascot',
+			'settings.homeStyle.title' => 'Home style',
+			'settings.homeStyle.button' => 'Button',
+			'settings.homeStyle.list' => 'List',
+			'settings.homeStyle.table' => 'Table',
+			'settings.connectButton.title' => 'Connect button',
+			'settings.connectButton.glitchDog' => 'Glitch Dog',
+			'settings.connectButton.powerComet' => 'Power Comet',
+			'settings.advancedSettings.title' => 'Advanced settings',
+			'settings.advancedSettings.description' => 'Routing, DNS and connection in full',
 			'settings.playHome.title' => 'Server list on Home',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
@@ -3995,6 +4061,8 @@ extension on Translations {
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Core and engines',
@@ -4004,8 +4072,6 @@ extension on Translations {
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',
-			_ => null,
-		} ?? switch (path) {
 			'routingImport.title' => 'Import routing profile',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',

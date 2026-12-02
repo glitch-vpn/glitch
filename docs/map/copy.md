@@ -54,6 +54,9 @@ design's annotations are not product copy.
 - **Reduce motion** («Меньше анимации», `settings.reduceMotion`) is the toggle for the still wordmark and
   the power button. Never «Simple mode», «Lite», «Light mode» or «Performance mode»: «Simple» reads as the
   Standard / Advanced interface mode, and «Light» is the themes' word.
+- **Glitch Dog** and **Power Comet** (`settings.connectButton.*`) are the names of the connect button's looks,
+  product names like «Fast Weather» and «Easy Cam»: the same in all six locales, never translated. A look added
+  later is named the same way.
 - **Auto** (`serverSelection.auto.title`) selects the automatic pool for the current list. Advanced
   settings name the strategy separately for each engine.
 
