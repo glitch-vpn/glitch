@@ -80,6 +80,7 @@ Streams:
 
 ## Later
 
+- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window
 - [B-0633](backlog/B-0633-language-golden-chinese-tofu.md) `app-ui` The Language goldens draw Chinese as boxes
 - [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card
 - [B-0596](backlog/B-0596-held-wordmark-save-layers.md) `app-ui` The held wordmark draws about four layers every time the page repaints
