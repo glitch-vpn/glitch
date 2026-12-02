@@ -1,4 +1,4 @@
-// Area: servers | SM1–SM23, SM27–SM38 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// Area: servers | SM1–SM23, SM27–SM44 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
 // choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
 // Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
@@ -51,6 +51,19 @@ const ShareSheet = () => (
   </Sheet>
 );
 
+// Phone Home with Power Comet at one moment of the comet's motion (cometTimeline, K40): the state the screen shows and the
+// comet's pose, with Amsterdam 1 picked throughout. The outcomes arrive with the head at 250°, late enough in a lap to
+// show the tail whole; Connected's K9 is the session's first second.
+const COMET_OUTCOME_AT = (250 / 360) * COMET.lapMs;
+const FIRST_SECOND = { duration: '0s', down: '0 B', up: '0 B' };
+const cometMoment = ({ state, pose }) => (
+  <ConnectLookOn>
+    <CometPoseOn pose={pose}>
+      <MobileServerHome state={state} choice={SELECTION.connected} status={state === 'connected' ? FIRST_SECOND : undefined} />
+    </CometPoseOn>
+  </ConnectLookOn>
+);
+
 Object.assign(XP.screens, {
 
   SM1: () => <MobileServerHome />,
@@ -98,6 +111,14 @@ Object.assign(XP.screens, {
   SM36: () => <ReduceMotionOn><MobileServerHome state="reconnecting" choice={SELECTION.connected} /></ReduceMotionOn>,
   SM37: () => <ConnectLookOn><MobileServerHome state="reconnecting" choice={SELECTION.connected} /></ConnectLookOn>,
   SM38: () => cometStill(<MobileServerHome state="reconnecting" choice={SELECTION.connected} />),
+  // Power Comet's comet outside Reduce motion (K40, B-0620): a lap starting, a lap running, Connected arriving with the
+  // head at 250° (the closing lap, then the green contour coming in), and an error and a disconnect at the same place.
+  SM39: () => cometMoment({ state: 'connecting', pose: cometLap(300) }),
+  SM40: () => <ConnectLookOn><MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} /></ConnectLookOn>,
+  SM41: () => cometMoment(cometTimeline(COMET_OUTCOME_AT + 76, 'connected', COMET_OUTCOME_AT)),
+  SM42: () => cometMoment(cometTimeline(COMET_OUTCOME_AT + 153 + COMET.fadeMs / 2, 'connected', COMET_OUTCOME_AT)),
+  SM43: () => cometMoment(cometTimeline(COMET_OUTCOME_AT + COMET.fadeMs / 2, 'error', COMET_OUTCOME_AT)),
+  SM44: () => cometMoment(cometTimeline(COMET_OUTCOME_AT + COMET.fadeMs / 2, 'disconnected', COMET_OUTCOME_AT)),
 });
 
 Object.assign(window, {

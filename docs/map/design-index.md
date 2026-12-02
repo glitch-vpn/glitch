@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:173` — Меньше анимации — неподвижный логотип и неподвижный маскот в каждом состоянии на каждой оболочке; Power Comet — свой вид Connect: состояния, размеры, фокус на TV; rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-12-02 B-0618
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:406` — Меньше анимации — неподвижный логотип и неподвижный маскот в каждом состоянии на каждой оболочке; Power Comet — свой вид Connect: состояния, размеры, фокус на TV, комета вне режима (предложение B-0620); rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-12-02 B-0618
 - **K42** `design/cross-platform/cards/K42-play-home.jsx:348` — Главная с Play — круглая кнопка Play у нижней панели, состояние и выбранный сервер вверху, страны полосой, поиск серверов, строка в Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; approved 2026-12-01 B-0605
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:266` — Стиль главной и кнопка подключения — Home style (Button, List, Table) и Connect button (Glitch Dog, Power Comet) миниатюрами, переключатель Advanced settings отдельно; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 
@@ -216,41 +216,47 @@ and run `apply.py`, never the card's file.
 - **SP11** `design/cross-platform/screens/S-desktop-servers.jsx:99` — S Выбор сервера · Desktop · advanced · Auto избранного; unmarked
 - **SP12** `design/cross-platform/screens/S-desktop-servers.jsx:100` — S Выбор сервера · Desktop · advanced · Сервер из избранного; built test/golden/goldens/advanced_home_favourites_picked_dark.png
 - **SP13** `design/cross-platform/screens/S-desktop-servers.jsx:102` — S Выбор сервера · Desktop · advanced · Опции своего сервера: Send to TV после Share; built test/golden/goldens/advanced_home_options_own_dark.png
-- **SM9** `design/cross-platform/screens/S-phone-servers.jsx:64` — S Выбор сервера · Mobile · Главная, запуск; unmarked
-- **SM1** `design/cross-platform/screens/S-phone-servers.jsx:56` — S Выбор сервера · Mobile · Главная, не подключено; built test/golden/goldens/home_select_server_mobile_dark.png
-- **SM2** `design/cross-platform/screens/S-phone-servers.jsx:57` — S Выбор сервера · Mobile · Главная, подключено; built test/golden/goldens/home_select_server_mobile_connected_subscription_dark.png
-- **SM27** `design/cross-platform/screens/S-phone-servers.jsx:85` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, не подключено; built test/golden/goldens/reduce_motion_home_mobile_disconnected_dark.png
-- **SM28** `design/cross-platform/screens/S-phone-servers.jsx:86` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, подключение; built test/golden/goldens/reduce_motion_home_mobile_connecting_dark.png
-- **SM29** `design/cross-platform/screens/S-phone-servers.jsx:87` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, подключено; built test/golden/goldens/reduce_motion_home_mobile_connected_dark.png
-- **SM30** `design/cross-platform/screens/S-phone-servers.jsx:88` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, ошибка; built test/golden/goldens/reduce_motion_home_mobile_error_dark.png
-- **SM31** `design/cross-platform/screens/S-phone-servers.jsx:90` — S Выбор сервера · Mobile · Меньше анимации, главная, не подключено — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_disconnected_dark.png
-- **SM32** `design/cross-platform/screens/S-phone-servers.jsx:91` — S Выбор сервера · Mobile · Меньше анимации, главная, подключение — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_connecting_dark.png
-- **SM33** `design/cross-platform/screens/S-phone-servers.jsx:92` — S Выбор сервера · Mobile · Меньше анимации, главная, подключено — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_connected_dark.png
-- **SM34** `design/cross-platform/screens/S-phone-servers.jsx:93` — S Выбор сервера · Mobile · Меньше анимации, главная, ошибка — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_error_dark.png
-- **SM35** `design/cross-platform/screens/S-phone-servers.jsx:97` — S Выбор сервера · Mobile · Переподключение, главная — маскот: вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_mascot_dark.png
-- **SM36** `design/cross-platform/screens/S-phone-servers.jsx:98` — S Выбор сервера · Mobile · Переподключение, главная — маскот неподвижен (Меньше анимации): вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_still_mascot_dark.png
-- **SM37** `design/cross-platform/screens/S-phone-servers.jsx:99` — S Выбор сервера · Mobile · Переподключение, главная — Power Comet: вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_power_comet_dark.png
-- **SM38** `design/cross-platform/screens/S-phone-servers.jsx:100` — S Выбор сервера · Mobile · Переподключение, главная — Power Comet и Меньше анимации: вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_still_power_comet_dark.png
-- **SM6** `design/cross-platform/screens/S-phone-servers.jsx:61` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено; built test/golden/goldens/home_select_server_mobile_idle_own_dark.png
-- **SM7** `design/cross-platform/screens/S-phone-servers.jsx:62` — S Выбор сервера · Mobile · Главная, свой сервер, подключено; built test/golden/goldens/home_select_server_mobile_connected_own_dark.png
-- **SM3** `design/cross-platform/screens/S-phone-servers.jsx:58` — S Выбор сервера · Mobile · Выбор провайдера; built test/golden/goldens/server_selection_providers_mobile_dark.png
-- **SM4** `design/cross-platform/screens/S-phone-servers.jsx:59` — S Выбор сервера · Mobile · Выбор сервера; built test/golden/goldens/server_selection_servers_mobile_dark.png
-- **SM10** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Выбор сервера · Mobile · Свои серверы, замер пинга; unmarked
-- **SM11** `design/cross-platform/screens/S-phone-servers.jsx:66` — S Выбор сервера · Mobile · Свой сервер, переименование; unmarked
-- **SM5** `design/cross-platform/screens/S-phone-servers.jsx:60` — S Выбор сервера · Mobile · Share своего сервера; built test/golden/goldens/share_server_mobile_dark.png
-- **SM8** `design/cross-platform/screens/S-phone-servers.jsx:63` — S Выбор сервера · Mobile · Auto, исключённые серверы; built test/golden/goldens/left_out_mobile_dark.png
-- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:67` — S Выбор сервера · Mobile · Главная, режим Proxy; unmarked
-- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:69` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт; unmarked
-- **SM14** `design/cross-platform/screens/S-phone-servers.jsx:70` — S Выбор сервера · Mobile · Избранное; built test/golden/goldens/server_favourites_list_mobile_dark.png
-- **SM15** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Выбор сервера · Mobile · Опции сервера; unmarked
-- **SM16** `design/cross-platform/screens/S-phone-servers.jsx:72` — S Выбор сервера · Mobile · Пинг одного сервера; unmarked
-- **SM17** `design/cross-platform/screens/S-phone-servers.jsx:73` — S Выбор сервера · Mobile · Снята последняя звезда; built test/golden/goldens/server_favourites_unstarred_mobile_dark.png
-- **SM18** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Выбор сервера · Mobile · Избранного нет; built test/golden/goldens/server_favourites_empty_mobile_dark.png
-- **SM19** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Выбор сервера · Mobile · Главная, Auto избранного; unmarked
-- **SM20** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Выбор сервера · Mobile · Избранное, выбран Auto; built test/golden/goldens/server_favourites_list_auto_mobile_dark.png
-- **SM21** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера; built test/golden/goldens/server_favourites_providers_picked_mobile_dark.png
-- **SM22** `design/cross-platform/screens/S-phone-servers.jsx:81` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто; built test/golden/goldens/server_favourites_list_picked_mobile_dark.png
-- **SM23** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete; built test/golden/goldens/server_favourites_options_mobile_dark.png
+- **SM9** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Выбор сервера · Mobile · Главная, запуск; unmarked
+- **SM1** `design/cross-platform/screens/S-phone-servers.jsx:69` — S Выбор сервера · Mobile · Главная, не подключено; built test/golden/goldens/home_select_server_mobile_dark.png
+- **SM2** `design/cross-platform/screens/S-phone-servers.jsx:70` — S Выбор сервера · Mobile · Главная, подключено; built test/golden/goldens/home_select_server_mobile_connected_subscription_dark.png
+- **SM27** `design/cross-platform/screens/S-phone-servers.jsx:98` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, не подключено; built test/golden/goldens/reduce_motion_home_mobile_disconnected_dark.png
+- **SM28** `design/cross-platform/screens/S-phone-servers.jsx:99` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, подключение; built test/golden/goldens/reduce_motion_home_mobile_connecting_dark.png
+- **SM29** `design/cross-platform/screens/S-phone-servers.jsx:100` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, подключено; built test/golden/goldens/reduce_motion_home_mobile_connected_dark.png
+- **SM30** `design/cross-platform/screens/S-phone-servers.jsx:101` — S Выбор сервера · Mobile · Power Comet и Меньше анимации, главная, ошибка; built test/golden/goldens/reduce_motion_home_mobile_error_dark.png
+- **SM31** `design/cross-platform/screens/S-phone-servers.jsx:103` — S Выбор сервера · Mobile · Меньше анимации, главная, не подключено — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_disconnected_dark.png
+- **SM32** `design/cross-platform/screens/S-phone-servers.jsx:104` — S Выбор сервера · Mobile · Меньше анимации, главная, подключение — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_connecting_dark.png
+- **SM33** `design/cross-platform/screens/S-phone-servers.jsx:105` — S Выбор сервера · Mobile · Меньше анимации, главная, подключено — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_connected_dark.png
+- **SM34** `design/cross-platform/screens/S-phone-servers.jsx:106` — S Выбор сервера · Mobile · Меньше анимации, главная, ошибка — маскот неподвижен; built test/golden/goldens/still_mascot_home_mobile_error_dark.png
+- **SM35** `design/cross-platform/screens/S-phone-servers.jsx:110` — S Выбор сервера · Mobile · Переподключение, главная — маскот: вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_mascot_dark.png
+- **SM36** `design/cross-platform/screens/S-phone-servers.jsx:111` — S Выбор сервера · Mobile · Переподключение, главная — маскот неподвижен (Меньше анимации): вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_still_mascot_dark.png
+- **SM37** `design/cross-platform/screens/S-phone-servers.jsx:112` — S Выбор сервера · Mobile · Переподключение, главная — Power Comet: вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_power_comet_dark.png
+- **SM38** `design/cross-platform/screens/S-phone-servers.jsx:113` — S Выбор сервера · Mobile · Переподключение, главная — Power Comet и Меньше анимации: вид подключения, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_mobile_still_power_comet_dark.png
+- **SM39** `design/cross-platform/screens/S-phone-servers.jsx:116` — S Выбор сервера · Mobile · Power Comet в движении, главная — подключение, 300 ms: круг начат с 12 часов, хвост вырастает; proposal B-0620
+- **SM40** `design/cross-platform/screens/S-phone-servers.jsx:117` — S Выбор сервера · Mobile · Power Comet в движении, главная — подключение, круг идёт: голова на 250°, хвост 120°; proposal B-0620
+- **SM41** `design/cross-platform/screens/S-phone-servers.jsx:118` — S Выбор сервера · Mobile · Power Comet в движении, главная — Connected пришёл на 250°: комета добегает до 12 и ускоряется, K9 уже Connected; proposal B-0620
+- **SM42** `design/cross-platform/screens/S-phone-servers.jsx:119` — S Выбор сервера · Mobile · Power Comet в движении, главная — Connected: голова на 12, зелёный контур и знак входят за 200 ms; proposal B-0620
+- **SM43** `design/cross-platform/screens/S-phone-servers.jsx:120` — S Выбор сервера · Mobile · Power Comet в движении, главная — Error посреди круга: комета гаснет на месте, разорванный контур входит; proposal B-0620
+- **SM44** `design/cross-platform/screens/S-phone-servers.jsx:121` — S Выбор сервера · Mobile · Power Comet в движении, главная — Disconnect посреди круга: комета гаснет на месте, знак синеет; proposal B-0620
+- **SM6** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено; built test/golden/goldens/home_select_server_mobile_idle_own_dark.png
+- **SM7** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Выбор сервера · Mobile · Главная, свой сервер, подключено; built test/golden/goldens/home_select_server_mobile_connected_own_dark.png
+- **SM3** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Выбор сервера · Mobile · Выбор провайдера; built test/golden/goldens/server_selection_providers_mobile_dark.png
+- **SM4** `design/cross-platform/screens/S-phone-servers.jsx:72` — S Выбор сервера · Mobile · Выбор сервера; built test/golden/goldens/server_selection_servers_mobile_dark.png
+- **SM10** `design/cross-platform/screens/S-phone-servers.jsx:78` — S Выбор сервера · Mobile · Свои серверы, замер пинга; unmarked
+- **SM11** `design/cross-platform/screens/S-phone-servers.jsx:79` — S Выбор сервера · Mobile · Свой сервер, переименование; unmarked
+- **SM5** `design/cross-platform/screens/S-phone-servers.jsx:73` — S Выбор сервера · Mobile · Share своего сервера; built test/golden/goldens/share_server_mobile_dark.png
+- **SM8** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Выбор сервера · Mobile · Auto, исключённые серверы; built test/golden/goldens/left_out_mobile_dark.png
+- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Выбор сервера · Mobile · Главная, режим Proxy; unmarked
+- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:82` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт; unmarked
+- **SM14** `design/cross-platform/screens/S-phone-servers.jsx:83` — S Выбор сервера · Mobile · Избранное; built test/golden/goldens/server_favourites_list_mobile_dark.png
+- **SM15** `design/cross-platform/screens/S-phone-servers.jsx:84` — S Выбор сервера · Mobile · Опции сервера; unmarked
+- **SM16** `design/cross-platform/screens/S-phone-servers.jsx:85` — S Выбор сервера · Mobile · Пинг одного сервера; unmarked
+- **SM17** `design/cross-platform/screens/S-phone-servers.jsx:86` — S Выбор сервера · Mobile · Снята последняя звезда; built test/golden/goldens/server_favourites_unstarred_mobile_dark.png
+- **SM18** `design/cross-platform/screens/S-phone-servers.jsx:87` — S Выбор сервера · Mobile · Избранного нет; built test/golden/goldens/server_favourites_empty_mobile_dark.png
+- **SM19** `design/cross-platform/screens/S-phone-servers.jsx:88` — S Выбор сервера · Mobile · Главная, Auto избранного; unmarked
+- **SM20** `design/cross-platform/screens/S-phone-servers.jsx:89` — S Выбор сервера · Mobile · Избранное, выбран Auto; built test/golden/goldens/server_favourites_list_auto_mobile_dark.png
+- **SM21** `design/cross-platform/screens/S-phone-servers.jsx:90` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера; built test/golden/goldens/server_favourites_providers_picked_mobile_dark.png
+- **SM22** `design/cross-platform/screens/S-phone-servers.jsx:94` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто; built test/golden/goldens/server_favourites_list_picked_mobile_dark.png
+- **SM23** `design/cross-platform/screens/S-phone-servers.jsx:93` — S Выбор сервера · Mobile · Опции своего сервера: Rename, Share, Send to TV, Delete; built test/golden/goldens/server_favourites_options_mobile_dark.png
 - **SM24** `design/cross-platform/screens/S-phone-send-to-tv.jsx:11` — S Выбор сервера · Mobile · Send to TV из опций своего сервера: сервер выбран, адрес и код; built test/golden/goldens/send_to_tv_from_options_sm24_mobile_dark.png
 - **SM25** `design/cross-platform/screens/S-phone-send-to-tv.jsx:12` — S Выбор сервера · Mobile · Send to TV из опций: To <TV>, Send активна; built test/golden/goldens/send_to_tv_from_options_sm25_mobile_dark.png
 - **SM26** `design/cross-platform/screens/S-phone-send-to-tv.jsx:13` — S Выбор сервера · Mobile · Send to TV из опций подписки: подписка выбрана, адрес и код; built test/golden/goldens/send_to_tv_from_options_sm26_mobile_dark.png
@@ -622,8 +628,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 561 more (42 cards, 531 frames)
-- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 559 more (40 cards, 531 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 567 more (42 cards, 537 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 565 more (40 cards, 537 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 30 more (42 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 6 more (18 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 23 more (35 cards, 0 frames)
@@ -636,14 +642,14 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K1-window-header.jsx`
 
-- `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 205 more (4 cards, 213 frames)
-- `ArtGlyph` :26 — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 205 more (4 cards, 213 frames)
-- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 441 more (2 cards, 451 frames)
+- `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 211 more (4 cards, 219 frames)
+- `ArtGlyph` :26 — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 211 more (4 cards, 219 frames)
+- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 447 more (2 cards, 457 frames)
 - `WindowControl` :50 — ── Desktop win-header: top-bar + window controls ── — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 192 more (1 cards, 203 frames)
-- `HeaderBell` :65 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 369 more (1 cards, 380 frames)
+- `HeaderBell` :65 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 375 more (1 cards, 386 frames)
 - `WinHeader` :95 — The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost icon-btns 28, 8 apart; the window controls are 48 × 40 cells. — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 192 more (1 cards, 203 frames)
-- `IosStatusBar` :128 — ── Mobile header: iOS status bar 44 + top-bar 56 ── The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 171 more (4 cards, 179 frames)
-- `MobileHeader` :163 — used by K1, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM24 and 132 more (1 cards, 143 frames)
+- `IosStatusBar` :128 — ── Mobile header: iOS status bar 44 + top-bar 56 ── The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 177 more (4 cards, 185 frames)
+- `MobileHeader` :163 — used by K1, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM24 and 138 more (1 cards, 149 frames)
 - `ScreenHeader` :193 — A pushed screen's header (Routing, DNS): the iOS status bar over the 56 top-bar, where the F1 ghost icon-btn arrow_back_ios returns to the screen under it an… — used by K21, K23, K24, NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25 and 27 more (3 cards, 36 frames)
 
 ### `design/cross-platform/cards/K10-provider-choice.jsx`
@@ -746,7 +752,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
 - `connectionModes` :15 — used by K4, K15, K35, K37, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7 and 97 more (4 cards, 105 frames)
-- `connectionModeWord` :16 — used by K4, K9, K22, K35, K40, AP0, AP1, AP2, AP3, AP5, AP11, AP6 and 149 more (5 cards, 156 frames)
+- `connectionModeWord` :16 — used by K4, K9, K22, K35, K40, AP0, AP1, AP2, AP3, AP5, AP11, AP6 and 155 more (5 cards, 162 frames)
 - `listenOptions` :31 — used by K15, K35, NS13, NP35, NM49, NM48, TV43, TB19
 - `proxyAddress` :32 — used by K15, K22, K35, K37, SS8, SM13, NS12, NS13, NS14, NS15, NP2, NP19 and 80 more (4 cards, 88 frames)
 - `SettingWarning` :47 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS14, NS15, NP2, NP19, NP27, NP28, NP29, NP15 and 52 more (2 cards, 62 frames)
@@ -940,7 +946,7 @@ and run `apply.py`, never the card's file.
 - `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 192 more (1 cards, 203 frames)
 - `withHotspot` :40 — used by K2, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 192 more (1 cards, 203 frames)
 - `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 192 more (1 cards, 203 frames)
-- `MobileNav` :102 — `floating` lays the bar over the bottom of a scrolling page, which then ends in MOBILE_NAV_AREA of padding so its last row can clear the pill. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM24, AM34 and 150 more (0 cards, 162 frames)
+- `MobileNav` :102 — `floating` lays the bar over the bottom of a scrolling page, which then ends in MOBILE_NAV_AREA of padding so its last row can clear the pill. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM24, AM34 and 156 more (0 cards, 168 frames)
 
 ### `design/cross-platform/cards/K20-about.jsx`
 
@@ -1277,34 +1283,48 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K4-status-bar.jsx`
 
-- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, AS11, AS12, AS18, AS19, AS20, AP9 and 309 more (6 cards, 315 frames)
-- `DesktopStatusRow` :24 — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 226 more (1 cards, 237 frames)
-- `DetailCell` :44 — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 226 more (1 cards, 237 frames)
-- `StatusDetails` :57 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 226 more (1 cards, 237 frames)
-- `SubscriptionsHeader` :92 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AS11, AS12, AS18, AS19 and 236 more (1 cards, 247 frames)
-- `StatusBar` :104 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 226 more (1 cards, 237 frames)
+- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, AS11, AS12, AS18, AS19, AS20, AP9 and 315 more (6 cards, 321 frames)
+- `DesktopStatusRow` :24 — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 232 more (1 cards, 243 frames)
+- `DetailCell` :44 — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 232 more (1 cards, 243 frames)
+- `StatusDetails` :57 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 232 more (1 cards, 243 frames)
+- `SubscriptionsHeader` :92 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AS11, AS12, AS18, AS19 and 242 more (1 cards, 253 frames)
+- `StatusBar` :104 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 232 more (1 cards, 243 frames)
 - `SubscriptionsFooter` :162 — The advanced footer under the details column, as drawn with no subscriptions (73:16021). — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
 - `ModeChip` :184 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 31 more (1 cards, 42 frames)
 - `ModeLine` :202 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 31 more (1 cards, 42 frames)
 
 ### `design/cross-platform/cards/K40-reduce-motion.jsx`
 
-- `useReduceMotion` :9 — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 441 more (2 cards, 451 frames)
-- `ReduceMotionOn` :11 — used by K42, SS19, SS20, SS21, SS22, SS23, SS24, SS25, SS26, SS28, SS30, SP14 and 46 more (1 cards, 57 frames)
-- `LogoStill` :34 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 442 more (3 cards, 451 frames)
-- `useConnectLook` :43 — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 198 more (1 cards, 209 frames)
-- `ConnectLookOn` :45 — used by SS19, SS20, SS21, SS22, SS29, SS30, SP14, SP15, SP16, SP17, SP24, SP25 and 20 more (0 cards, 32 frames)
-- `OrbitRing` :76 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K32, K33, K40, K42, K43, AS11, AS12, AS18, AS19, AS20, AP9, AP10 and 235 more (5 cards, 242 frames)
-- `PowerBtn` :85 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 200 more (3 cards, 209 frames)
-- `HomeConnect` :111 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 198 more (1 cards, 209 frames)
-- `LogoStillSpecimen` :123 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
-- `powerCell` :138 — used by K40
-- `withStatus` :140 — used by K40
-- `mascotState` :151 — used by K40
-- `stillMascot` :153 — used by K40
-- `stillStatus` :154 — used by K40
-- `tvStillCell` :157 — used by K40
-- `tvCell` :165 — used by K40
+- `useReduceMotion` :9 — used by K1, K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16 and 449 more (4 cards, 457 frames)
+- `ReduceMotionOn` :11 — used by K40, K42, SS19, SS20, SS21, SS22, SS23, SS24, SS25, SS26, SS28, SS30 and 47 more (2 cards, 57 frames)
+- `LogoStill` :34 — used by K1, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 448 more (3 cards, 457 frames)
+- `useConnectLook` :43 — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 204 more (1 cards, 215 frames)
+- `ConnectLookOn` :45 — used by SS19, SS20, SS21, SS22, SS29, SS30, SP14, SP15, SP16, SP17, SP24, SP25 and 26 more (0 cards, 38 frames)
+- `OrbitRing` :77 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K32, K33, K40, K42, K43, AS11, AS12, AS18, AS19, AS20, AP9, AP10 and 241 more (5 cards, 248 frames)
+- `cubicAt` :97 — A cubic-bezier's progress at time `x` (0–1), as CSS and Flutter's Cubic read it. — used by K40, SM41, SM42, SM43, SM44
+- `cometLap` :111 — Where the comet stands `ms` into connecting: the head's angle from twelve and the tail's length. — used by K40, SM39, SM41, SM42, SM43, SM44
+- `closingMs` :113 — The closing lap after Connected came with the comet at `from` (cometLap's): its length in ms, and the comet `ms` into it. — used by K40, SM41, SM42, SM43, SM44
+- `cometClosing` :114 — used by K40, SM41, SM42, SM43, SM44
+- `CometArc` :121 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
+- `RunningComet` :135 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
+- `CometPoseOn` :147 — used by K40, SM39, SM41, SM42, SM43, SM44
+- `PowerBtn` :157 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
+- `HomeConnect` :197 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 204 more (1 cards, 215 frames)
+- `LogoStillSpecimen` :209 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
+- `powerCell` :224 — used by K40
+- `withStatus` :226 — used by K40
+- `mascotState` :237 — used by K40
+- `stillMascot` :239 — used by K40
+- `stillStatus` :240 — used by K40
+- `tvStillCell` :243 — used by K40
+- `tvCell` :251 — used by K40
+- `cometTimeline` :264 — The comet's moments as one timeline: `ms` from the start of connecting, the outcome arriving at `outcomeAt` ms. — used by K40, SM41, SM42, SM43, SM44
+- `posedBtn` :277 — used by K40
+- `CometStrip` :284 — A row of moments: each a button with its time under it. — used by K40
+- `msText` :306 — used by K40
+- `cometStripMoments` :308 — used by K40
+- `CometLive` :336 — The live specimen: a scene plays on a loop — idle, connecting, the outcome, a pause — at the large and the medium size, K9 under the large. — used by K40
+- `CometMotionSpecimens` :381 — K40's section on the comet: the live specimen, a lap's moments, each outcome's moments, and Reduce motion beside them. — used by K40
 
 ### `design/cross-platform/cards/K42-play-button.jsx`
 
@@ -1343,7 +1363,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/cards/K43-home-style.jsx`
 
 - `homeStylesFor` :16 — used by K43, NS17, NS18, NS21, NP37, NM54
-- `block` :32 — used by K2, K3, K4, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 542 more (38 cards, 516 frames)
+- `block` :32 — used by K2, K3, K4, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 548 more (38 cards, 522 frames)
 - `connectDot` :35 — used by K43, NS17, NS18, NS21, NP37, NM54
 - `playDot` :38 — used by K43, NS17, NS18, NS21, NP37, NM54
 - `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 330 more (35 cards, 307 frames)
@@ -1396,8 +1416,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 
-- `StatusDots` :13 — used by K9, K40, K42, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 122 more (3 cards, 131 frames)
-- `ConnectionStatus` :40 — used by K9, K40, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23 and 95 more (2 cards, 105 frames)
+- `StatusDots` :13 — used by K9, K40, K42, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 128 more (3 cards, 137 frames)
+- `ConnectionStatus` :40 — used by K9, K40, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23 and 101 more (2 cards, 111 frames)
 
 ### `design/cross-platform/data/diagnostics-samples.js`
 
@@ -1517,6 +1537,7 @@ and run `apply.py`, never the card's file.
 - `OwnServersSheet` :35 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10, SM23
 - `RenameSheet` :42 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
 - `ShareSheet` :48 — used by SM5
+- `cometMoment` :59 — used by SM39, SM41, SM42, SM43, SM44
 
 ### `design/cross-platform/screens/T-tv-home.jsx`
 
@@ -1552,17 +1573,17 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 553 more (35 cards, 530 frames)
-- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 540 more (36 cards, 516 frames)
+- `ring` :4 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 559 more (35 cards, 536 frames)
+- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 547 more (37 cards, 522 frames)
 - `aberration` :37 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 145 more (9 cards, 148 frames)
-- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 472 more (24 cards, 460 frames)
+- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 479 more (25 cards, 466 frames)
 - `BtnPrimary` :113 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, AS0, AS1, AS2 and 145 more (9 cards, 148 frames)
-- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 465 more (23 cards, 454 frames)
+- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 472 more (24 cards, 460 frames)
 - `BtnSecondaryIcon` :127 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 19 more (1 cards, 30 frames)
 - `BtnDanger` :143 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 25 more (4 cards, 33 frames)
-- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 507 more (32 cards, 487 frames)
+- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 513 more (32 cards, 493 frames)
 - `IconBtnToggle` :209 — used by K8, K11, K12, K16, K21, K32, K33, K36, AP9, AP10, AP13, AP14 and 142 more (8 cards, 146 frames)
-- `BtnLink` :226 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, K38 and 249 more (13 cards, 248 frames)
+- `BtnLink` :226 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, K38 and 255 more (13 cards, 254 frames)
 
 ### `design/cross-platform/system/F18-menu.jsx`
 
@@ -1617,17 +1638,17 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
-- `maskOf` :9 — used by K32, K33, K40, K43, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16 and 250 more (4 cards, 258 frames)
-- `VisorFocusRing` :69 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 243 more (3 cards, 252 frames)
-- `Visor` :110 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 243 more (3 cards, 252 frames)
-- `ConnectBtn` :156 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 243 more (3 cards, 252 frames)
+- `maskOf` :9 — used by K32, K33, K40, K43, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16 and 256 more (4 cards, 264 frames)
+- `VisorFocusRing` :69 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 249 more (3 cards, 258 frames)
+- `Visor` :110 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 249 more (3 cards, 258 frames)
+- `ConnectBtn` :156 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, K40, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 249 more (3 cards, 258 frames)
 
 ### `design/cross-platform/system/F5-cards.jsx`
 
-- `BottomNav` :26 — used by K32, K33, K42, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6 and 275 more (3 cards, 284 frames)
-- `pingColor` :80 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 278 more (13 cards, 277 frames)
-- `Ping` :84 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 278 more (13 cards, 277 frames)
-- `SelectServerBtn` :101 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 110 more (3 cards, 119 frames)
+- `BottomNav` :26 — used by K32, K33, K42, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6 and 281 more (3 cards, 290 frames)
+- `pingColor` :80 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 284 more (13 cards, 283 frames)
+- `Ping` :84 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 284 more (13 cards, 283 frames)
+- `SelectServerBtn` :101 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 116 more (3 cards, 125 frames)
 - `ContentWarning` :147 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by K33, AS9, AP8, AM11, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 43 more (1 cards, 54 frames)
 - `SummaryRow` :173 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, IM14, TV31, TV80, TB14, TB24 and 1 more (2 cards, 11 frames)
 
@@ -1693,7 +1714,7 @@ and run `apply.py`, never the card's file.
 
 - `SimpleServerHome` :18 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25, AS23, AS24, SS1 and 33 more (0 cards, 45 frames)
 - `AdvancedServerHome` :56 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP14, SP15, SP16, SP17 and 20 more (0 cards, 32 frames)
-- `MobileServerHome` :102 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28, AM9 and 47 more (0 cards, 59 frames)
+- `MobileServerHome` :103 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28, AM9 and 53 more (0 cards, 65 frames)
 
 ### `design/cross-platform/system/servers-shared.jsx`
 
@@ -1831,6 +1852,10 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/flows/flow-S-steps-reconnecting.js` — S Выбор сервера
 
 - :6 — 25 · Главная, связь потеряна
+
+### `design/cross-platform/flows/flow-S-steps-comet-motion.js` — S Выбор сервера
+
+- :6 — 26 · Главная, Power Comet в движении
 
 ### `design/cross-platform/flows/flow-N-steps-1-12.js` — N Настройки
 

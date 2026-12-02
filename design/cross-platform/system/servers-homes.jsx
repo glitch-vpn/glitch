@@ -98,8 +98,9 @@ const MOBILE_COLUMN = { width: 370 };
 // leaves the bar out where the choice is a pool whose node is a server of the user's own (SM19, SM20).
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
-// and not pressable, K9 «Collecting information».
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription }) {
+// and not pressable, K9 «Collecting information». status: K9's own values (duration, down, up) where the frame's moment
+// needs them, such as the first second of a session.
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
@@ -108,7 +109,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
           <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} />
-          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} />
+          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} {...status} />
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
