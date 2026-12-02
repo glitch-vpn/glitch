@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/device_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/app/update_route_reset_listener.dart';
 import 'package:glitch_vpn/core/launcher_identity.dart';
@@ -77,6 +78,7 @@ List<Override> _overrides(
 }) => [
   // The Home in force follows the shell the frame stands for.
   shellModeProvider.overrideWithValue(shell),
+  deviceShellProvider.overrideWithValue(shell),
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
   ),
@@ -153,7 +155,7 @@ void main() {
     bool? killSwitchOn = false,
     Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
     bool? reduceMotionChoice,
-    HomeStyle homeStyle = HomeStyle.button,
+    HomeStyle? homeStyle,
     ConnectLookChoice? connectLook,
     bool mimic = false,
   }) async {
@@ -184,7 +186,13 @@ void main() {
         killSwitchOn: killSwitchOn,
         linkedEngines: linkedEngines,
         reduceMotionChoice: reduceMotionChoice,
-        homeStyle: homeStyle,
+        // Home style picks the desktop's shell, so the advanced frame stands
+        // for the Table home.
+        homeStyle:
+            homeStyle ??
+            (mode == ShellMode.desktopAdvanced
+                ? HomeStyle.table
+                : HomeStyle.button),
         connectLook: connectLook,
       ),
       // The look follows the stored choice the overrides carry.
