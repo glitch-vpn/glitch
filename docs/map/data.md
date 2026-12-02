@@ -624,9 +624,15 @@ refresh added afterwards is not in the tunnel.
   mark, and one that deletes the row takes it along. Favourites form the group server selection lists after Auto,
   in the store's order (pinned groups, then `sort_index`, then id; servers by `sort_index`), not the phone's last-used
   order.
-- Schema 40 adds `app_settings.play_home`, the choice of Home with Play (not null, off; `AppPreferences.playHome`,
-  `SettingsRepository.setPlayHome`, read through `playHomeProvider`). The column is the stored value only: the shell
-  decides where it applies (the phone, the tablet, the desktop's Standard mode).
+- Schema 41 replaces `app_settings.play_home` (schema 40) with two settings of their own, K43. `home_style` is the
+  Home the app opens, a text enum (`HomeStyle { button, list, table }`, not null, `button`); `connect_look` is what the
+  connect button wears, a nullable text enum (`ConnectLookChoice { glitchDog, powerComet }`), null until the person
+  chooses. `play_home` is dropped and no value carries over. `AppPreferences.homeStyle` / `connectLook` and
+  `SettingsRepository.setHomeStyle` / `setConnectLook` hold the stored values only; `homeStyleProvider` and
+  `connectLookChoiceProvider` (`lib/app/home_style.dart`) resolve what is in force. A stored `table` reads as `button`
+  on every shell but the desktop's, and an unset look is Power Comet on the television and Glitch Dog elsewhere.
+  `desktopAdvanced` stays the usage mode and picks no Home. How a look draws is `connectLookProvider`, which still
+  follows Reduce motion.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

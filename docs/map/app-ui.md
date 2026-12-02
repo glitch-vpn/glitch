@@ -958,8 +958,8 @@ components and the containers, and this file does not repeat them.
 
 ### Home with Play
 
-K42, flow L: another Home, off by default, switched on by the Interface row `PlayHomeRow` (`settings.playHome.title`, over
-`playHomeProvider`, `lib/app/play_home.dart`). `PlayHomeLayout.of(context)` says which of three layouts a window takes, once, in
+K42, flow L: another Home, the stored `HomeStyle.list` (default `button`), switched on by the Interface row `PlayHomeRow`
+(`settings.playHome.title`, over `homeStyleProvider`, `lib/app/home_style.dart`). `PlayHomeLayout.of(context)` says which of three layouts a window takes, once, in
 `HomeShell`; a null answer gates the row: the phone's shell on a window whose shortest side is under the tablet's
 minimum height (`phone`), the same shell on a window that holds it (a tablet held upright, `portrait`, LB1: the shell's body is
 `GlitchShell.fullWidthBody` instead of the sheet's 500 column), and the desktop's Standard window (`desktop`, LS1). Advanced, the

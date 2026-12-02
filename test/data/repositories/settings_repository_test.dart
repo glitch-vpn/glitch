@@ -224,15 +224,26 @@ void main() {
   );
 
   test(
-    'Home with Play is off until chosen, then keeps either answer',
+    'the Home style is Button until chosen, then keeps each choice',
     () async {
-      expect((await repository.watch().first).playHome, isFalse);
+      expect((await repository.watch().first).homeStyle, HomeStyle.button);
 
-      await repository.setPlayHome(true);
-      expect((await repository.watch().first).playHome, isTrue);
+      for (final style in HomeStyle.values) {
+        await repository.setHomeStyle(style);
+        expect((await repository.watch().first).homeStyle, style);
+      }
+    },
+  );
 
-      await repository.setPlayHome(false);
-      expect((await repository.watch().first).playHome, isFalse);
+  test(
+    'the connect look is unset until chosen, then keeps each choice',
+    () async {
+      expect((await repository.watch().first).connectLook, isNull);
+
+      for (final look in ConnectLookChoice.values) {
+        await repository.setConnectLook(look);
+        expect((await repository.watch().first).connectLook, look);
+      }
     },
   );
 

@@ -71,6 +71,12 @@ enum UpdateRouteChoice { directly, proxy, server }
 /// others are offered only where the adapter has them.
 enum HotspotBandChoice { auto, ghz2_4, ghz5 }
 
+/// The Home the app opens (K43).
+enum HomeStyle { button, list, table }
+
+/// What the connect button wears, apart from Reduce motion (K43).
+enum ConnectLookChoice { glitchDog, powerComet }
+
 /// Where Standard takes its resolvers from. Custom's addresses stay in the
 /// default group's `dns_servers`.
 enum StandardDns {
@@ -156,8 +162,11 @@ class AppSettings extends Table {
   BoolColumn get reduceMotion => boolean().nullable()();
   TextColumn get localeCode => text().nullable()();
 
-  /// Home as the server list with a Play button in place of the mascot.
-  BoolColumn get playHome => boolean().withDefault(const Constant(false))();
+  TextColumn get homeStyle =>
+      textEnum<HomeStyle>().withDefault(const Constant('button'))();
+
+  /// Null until the person chooses; the platform's default look stands then.
+  TextColumn get connectLook => textEnum<ConnectLookChoice>().nullable()();
   TextColumn get engineMode =>
       textEnum<EngineMode>().withDefault(const Constant('auto'))();
   IntColumn get selectedServerId =>

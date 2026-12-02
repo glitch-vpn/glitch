@@ -3,45 +3,16 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/play_home.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
 
-import '../support/fixtures.dart' as fixtures;
 import '../support/pump_screen.dart';
 
 /// A tablet held upright, which the mobile shell draws in a column (K36).
 const _portraitTablet = Size(800, 1280);
 
 void main() {
-  Future<bool> read({required bool? chosen}) async {
-    final container = ProviderContainer(
-      overrides: [
-        preferencesProvider.overrideWith(
-          (ref) =>
-              chosen == null
-                  ? const Stream.empty()
-                  : Stream.value(fixtures.preferences(playHome: chosen)),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.listen(preferencesProvider, (_, _) {});
-    await pumpEventQueue();
-    return container.read(playHomeProvider);
-  }
-
-  test('Home with Play is off while the preferences load', () async {
-    expect(await read(chosen: null), isFalse);
-  });
-
-  test('Home with Play follows the stored choice', () async {
-    expect(await read(chosen: true), isTrue);
-    expect(await read(chosen: false), isFalse);
-  });
-
   group('the windows Home with Play is built for', () {
     Future<PlayHomeLayout?> layoutOf(
       WidgetTester tester, {

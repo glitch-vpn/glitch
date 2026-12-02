@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 
@@ -20,9 +21,9 @@ class StoredToggleSettings extends SettingsRepository {
   final writes = <bool>[];
 
   @override
-  Future<Result<void, RepositoryFailure>> setPlayHome(bool on) async {
-    writes.add(on);
-    _preferences.add(preferences(playHome: on));
+  Future<Result<void, RepositoryFailure>> setHomeStyle(HomeStyle style) async {
+    writes.add(style == HomeStyle.list);
+    _preferences.add(preferences(homeStyle: style));
     return const Ok(null);
   }
 

@@ -5,8 +5,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/play_home.dart';
+import '../../../app/home_style.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import 'setting_toggle_row.dart';
 
@@ -17,12 +18,15 @@ class PlayHomeRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(playHomeProvider);
+    final value = ref.watch(homeStyleProvider) == HomeStyle.list;
     return SettingToggleRow(
       icon: context.tokens.icons.layoutRows,
       label: context.t.settings.playHome.title,
       value: value,
-      write: (repository) => repository.setPlayHome(!value),
+      write:
+          (repository) => repository.setHomeStyle(
+            value ? HomeStyle.button : HomeStyle.list,
+          ),
     );
   }
 }

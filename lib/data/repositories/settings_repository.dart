@@ -34,7 +34,8 @@ class AppPreferences {
     required this.desktopAdvanced,
     required this.updateRoute,
     required this.backgroundWifiOnly,
-    this.playHome = false,
+    this.homeStyle = HomeStyle.button,
+    this.connectLook,
     this.reduceMotion,
     this.localeCode,
     this.selection,
@@ -51,7 +52,10 @@ class AppPreferences {
   final LightPalette lightPalette;
   final double interfaceScale;
   final bool? reduceMotion;
-  final bool playHome;
+  final HomeStyle homeStyle;
+
+  /// Null leaves the platform's default look.
+  final ConnectLookChoice? connectLook;
   final EngineMode engineMode;
   final CatchAll catchAll;
   final bool shareHwid;
@@ -325,8 +329,12 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setReduceMotion(bool on) =>
       _write(AppSettingsCompanion(reduceMotion: Value(on)));
 
-  Future<Result<void, RepositoryFailure>> setPlayHome(bool on) =>
-      _write(AppSettingsCompanion(playHome: Value(on)));
+  Future<Result<void, RepositoryFailure>> setHomeStyle(HomeStyle style) =>
+      _write(AppSettingsCompanion(homeStyle: Value(style)));
+
+  Future<Result<void, RepositoryFailure>> setConnectLook(
+    ConnectLookChoice look,
+  ) => _write(AppSettingsCompanion(connectLook: Value(look)));
 
   Future<Result<void, RepositoryFailure>> setDesktopAdvanced(bool advanced) =>
       _write(AppSettingsCompanion(desktopAdvanced: Value(advanced)));
@@ -400,7 +408,8 @@ class SettingsRepository {
       lightPalette: row.lightPalette,
       interfaceScale: row.interfaceScale,
       reduceMotion: row.reduceMotion,
-      playHome: row.playHome,
+      homeStyle: row.homeStyle,
+      connectLook: row.connectLook,
       engineMode: row.engineMode,
       catchAll: row.catchAll,
       shareHwid: row.shareHwid,

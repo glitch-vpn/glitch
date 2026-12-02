@@ -7,12 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/app/play_home.dart';
+import 'package:glitch_vpn/app/home_style.dart';
 import 'package:glitch_vpn/app/shell/shell_controller.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
@@ -77,7 +78,7 @@ Future<FakeVpnService> pumpPlayHome(
     size: size ?? mode.frame,
     db: db,
     extraOverrides: [
-      playHomeProvider.overrideWithValue(true),
+      homeStyleProvider.overrideWithValue(HomeStyle.list),
       homeCollectingProvider.overrideWithValue(collecting),
       ...extraOverrides,
     ],

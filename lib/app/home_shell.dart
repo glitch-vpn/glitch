@@ -12,6 +12,7 @@ import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
 import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
+import '../data/db/tables.dart';
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
 import '../features/connection_info/presentation/tablet_info.dart';
@@ -39,6 +40,7 @@ import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
+import 'home_style.dart';
 import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
 import 'play_home.dart';
@@ -98,7 +100,9 @@ class HomeShell extends ConsumerWidget {
             : ShellDestination.home;
 
     final playLayout =
-        ref.watch(playHomeProvider) ? PlayHomeLayout.of(context) : null;
+        ref.watch(homeStyleProvider) == HomeStyle.list
+            ? PlayHomeLayout.of(context)
+            : null;
     final playsInBar = playLayout?.playsInBottomBar ?? false;
 
     // Simple draws the bar on its two destinations, once a subscription exists;

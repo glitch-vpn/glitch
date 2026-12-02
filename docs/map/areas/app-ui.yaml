@@ -38,7 +38,9 @@ areas:
       - lib/app/home_shell.dart
       - lib/app/shell/**
       - lib/app/play_home.dart
-      - lib/app/play_home.g.dart
+      - lib/app/home_style.dart
+      - lib/app/home_style.g.dart
+      - test/app/home_style_test.dart
       - test/app/play_home_test.dart
       - lib/app/window_sizer.dart
       - lib/app/window_sizer.g.dart
@@ -53,7 +55,7 @@ areas:
       - test/golden/still_wordmark_golden_test.dart
       - test/golden/goldens/still_wordmark_*
     tests:
-      - flutter test test/golden/still_wordmark_golden_test.dart test/app/shell test/app/home_shell_test.dart test/app/play_home_test.dart test/app/simple_window_width_test.dart test/app/window_sizer_test.dart test/core/layout
+      - flutter test test/golden/still_wordmark_golden_test.dart test/app/shell test/app/home_shell_test.dart test/app/play_home_test.dart test/app/home_style_test.dart test/app/simple_window_width_test.dart test/app/window_sizer_test.dart test/core/layout
       - flutter test test/golden/shell_golden_test.dart
     checks: [AF-01/launch, AF-01/shells]
     checklists: [UC-02]

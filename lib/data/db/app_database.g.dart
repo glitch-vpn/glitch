@@ -1636,21 +1636,25 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _playHomeMeta = const VerificationMeta(
-    'playHome',
-  );
   @override
-  late final GeneratedColumn<bool> playHome = GeneratedColumn<bool>(
-    'play_home',
+  late final GeneratedColumnWithTypeConverter<HomeStyle, String> homeStyle =
+      GeneratedColumn<String>(
+        'home_style',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('button'),
+      ).withConverter<HomeStyle>($AppSettingsTable.$converterhomeStyle);
+  @override
+  late final GeneratedColumnWithTypeConverter<ConnectLookChoice?, String>
+  connectLook = GeneratedColumn<String>(
+    'connect_look',
     aliasedName,
-    false,
-    type: DriftSqlType.bool,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("play_home" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
+  ).withConverter<ConnectLookChoice?>($AppSettingsTable.$converterconnectLookn);
   @override
   late final GeneratedColumnWithTypeConverter<EngineMode, String> engineMode =
       GeneratedColumn<String>(
@@ -2072,7 +2076,8 @@ class $AppSettingsTable extends AppSettings
     interfaceScale,
     reduceMotion,
     localeCode,
-    playHome,
+    homeStyle,
+    connectLook,
     engineMode,
     selectedServerId,
     selectedBalancerProviderId,
@@ -2144,12 +2149,6 @@ class $AppSettingsTable extends AppSettings
       context.handle(
         _localeCodeMeta,
         localeCode.isAcceptableOrUnknown(data['locale_code']!, _localeCodeMeta),
-      );
-    }
-    if (data.containsKey('play_home')) {
-      context.handle(
-        _playHomeMeta,
-        playHome.isAcceptableOrUnknown(data['play_home']!, _playHomeMeta),
       );
     }
     if (data.containsKey('selected_server_id')) {
@@ -2431,11 +2430,18 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}locale_code'],
       ),
-      playHome:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}play_home'],
-          )!,
+      homeStyle: $AppSettingsTable.$converterhomeStyle.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}home_style'],
+        )!,
+      ),
+      connectLook: $AppSettingsTable.$converterconnectLookn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}connect_look'],
+        ),
+      ),
       engineMode: $AppSettingsTable.$converterengineMode.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -2604,6 +2610,14 @@ class $AppSettingsTable extends AppSettings
   $converterlightPalette = const EnumNameConverter<LightPalette>(
     LightPalette.values,
   );
+  static JsonTypeConverter2<HomeStyle, String, String> $converterhomeStyle =
+      const EnumNameConverter<HomeStyle>(HomeStyle.values);
+  static JsonTypeConverter2<ConnectLookChoice, String, String>
+  $converterconnectLook = const EnumNameConverter<ConnectLookChoice>(
+    ConnectLookChoice.values,
+  );
+  static JsonTypeConverter2<ConnectLookChoice?, String?, String?>
+  $converterconnectLookn = JsonTypeConverter2.asNullable($converterconnectLook);
   static JsonTypeConverter2<EngineMode, String, String> $converterengineMode =
       const EnumNameConverter<EngineMode>(EngineMode.values);
   static JsonTypeConverter2<CatchAll, String, String> $convertercatchAll =
@@ -2629,9 +2643,10 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// Null until the person touches the toggle; the device's verdict stands then.
   final bool? reduceMotion;
   final String? localeCode;
+  final HomeStyle homeStyle;
 
-  /// Home as the server list with a Play button in place of the mascot.
-  final bool playHome;
+  /// Null until the person chooses; the platform's default look stands then.
+  final ConnectLookChoice? connectLook;
   final EngineMode engineMode;
   final int? selectedServerId;
   final int? selectedBalancerProviderId;
@@ -2742,7 +2757,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.interfaceScale,
     this.reduceMotion,
     this.localeCode,
-    required this.playHome,
+    required this.homeStyle,
+    this.connectLook,
     required this.engineMode,
     this.selectedServerId,
     this.selectedBalancerProviderId,
@@ -2798,7 +2814,16 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || localeCode != null) {
       map['locale_code'] = Variable<String>(localeCode);
     }
-    map['play_home'] = Variable<bool>(playHome);
+    {
+      map['home_style'] = Variable<String>(
+        $AppSettingsTable.$converterhomeStyle.toSql(homeStyle),
+      );
+    }
+    if (!nullToAbsent || connectLook != null) {
+      map['connect_look'] = Variable<String>(
+        $AppSettingsTable.$converterconnectLookn.toSql(connectLook),
+      );
+    }
     {
       map['engine_mode'] = Variable<String>(
         $AppSettingsTable.$converterengineMode.toSql(engineMode),
@@ -2913,7 +2938,11 @@ class Settings extends DataClass implements Insertable<Settings> {
           localeCode == null && nullToAbsent
               ? const Value.absent()
               : Value(localeCode),
-      playHome: Value(playHome),
+      homeStyle: Value(homeStyle),
+      connectLook:
+          connectLook == null && nullToAbsent
+              ? const Value.absent()
+              : Value(connectLook),
       engineMode: Value(engineMode),
       selectedServerId:
           selectedServerId == null && nullToAbsent
@@ -3011,7 +3040,12 @@ class Settings extends DataClass implements Insertable<Settings> {
       interfaceScale: serializer.fromJson<double>(json['interfaceScale']),
       reduceMotion: serializer.fromJson<bool?>(json['reduceMotion']),
       localeCode: serializer.fromJson<String?>(json['localeCode']),
-      playHome: serializer.fromJson<bool>(json['playHome']),
+      homeStyle: $AppSettingsTable.$converterhomeStyle.fromJson(
+        serializer.fromJson<String>(json['homeStyle']),
+      ),
+      connectLook: $AppSettingsTable.$converterconnectLookn.fromJson(
+        serializer.fromJson<String?>(json['connectLook']),
+      ),
       engineMode: $AppSettingsTable.$converterengineMode.fromJson(
         serializer.fromJson<String>(json['engineMode']),
       ),
@@ -3093,7 +3127,12 @@ class Settings extends DataClass implements Insertable<Settings> {
       'interfaceScale': serializer.toJson<double>(interfaceScale),
       'reduceMotion': serializer.toJson<bool?>(reduceMotion),
       'localeCode': serializer.toJson<String?>(localeCode),
-      'playHome': serializer.toJson<bool>(playHome),
+      'homeStyle': serializer.toJson<String>(
+        $AppSettingsTable.$converterhomeStyle.toJson(homeStyle),
+      ),
+      'connectLook': serializer.toJson<String?>(
+        $AppSettingsTable.$converterconnectLookn.toJson(connectLook),
+      ),
       'engineMode': serializer.toJson<String>(
         $AppSettingsTable.$converterengineMode.toJson(engineMode),
       ),
@@ -3159,7 +3198,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     double? interfaceScale,
     Value<bool?> reduceMotion = const Value.absent(),
     Value<String?> localeCode = const Value.absent(),
-    bool? playHome,
+    HomeStyle? homeStyle,
+    Value<ConnectLookChoice?> connectLook = const Value.absent(),
     EngineMode? engineMode,
     Value<int?> selectedServerId = const Value.absent(),
     Value<int?> selectedBalancerProviderId = const Value.absent(),
@@ -3200,7 +3240,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     interfaceScale: interfaceScale ?? this.interfaceScale,
     reduceMotion: reduceMotion.present ? reduceMotion.value : this.reduceMotion,
     localeCode: localeCode.present ? localeCode.value : this.localeCode,
-    playHome: playHome ?? this.playHome,
+    homeStyle: homeStyle ?? this.homeStyle,
+    connectLook: connectLook.present ? connectLook.value : this.connectLook,
     engineMode: engineMode ?? this.engineMode,
     selectedServerId:
         selectedServerId.present
@@ -3285,7 +3326,9 @@ class Settings extends DataClass implements Insertable<Settings> {
               : this.reduceMotion,
       localeCode:
           data.localeCode.present ? data.localeCode.value : this.localeCode,
-      playHome: data.playHome.present ? data.playHome.value : this.playHome,
+      homeStyle: data.homeStyle.present ? data.homeStyle.value : this.homeStyle,
+      connectLook:
+          data.connectLook.present ? data.connectLook.value : this.connectLook,
       engineMode:
           data.engineMode.present ? data.engineMode.value : this.engineMode,
       selectedServerId:
@@ -3402,7 +3445,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('interfaceScale: $interfaceScale, ')
           ..write('reduceMotion: $reduceMotion, ')
           ..write('localeCode: $localeCode, ')
-          ..write('playHome: $playHome, ')
+          ..write('homeStyle: $homeStyle, ')
+          ..write('connectLook: $connectLook, ')
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
@@ -3450,7 +3494,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     interfaceScale,
     reduceMotion,
     localeCode,
-    playHome,
+    homeStyle,
+    connectLook,
     engineMode,
     selectedServerId,
     selectedBalancerProviderId,
@@ -3495,7 +3540,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.interfaceScale == this.interfaceScale &&
           other.reduceMotion == this.reduceMotion &&
           other.localeCode == this.localeCode &&
-          other.playHome == this.playHome &&
+          other.homeStyle == this.homeStyle &&
+          other.connectLook == this.connectLook &&
           other.engineMode == this.engineMode &&
           other.selectedServerId == this.selectedServerId &&
           other.selectedBalancerProviderId == this.selectedBalancerProviderId &&
@@ -3539,7 +3585,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<double> interfaceScale;
   final Value<bool?> reduceMotion;
   final Value<String?> localeCode;
-  final Value<bool> playHome;
+  final Value<HomeStyle> homeStyle;
+  final Value<ConnectLookChoice?> connectLook;
   final Value<EngineMode> engineMode;
   final Value<int?> selectedServerId;
   final Value<int?> selectedBalancerProviderId;
@@ -3580,7 +3627,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.interfaceScale = const Value.absent(),
     this.reduceMotion = const Value.absent(),
     this.localeCode = const Value.absent(),
-    this.playHome = const Value.absent(),
+    this.homeStyle = const Value.absent(),
+    this.connectLook = const Value.absent(),
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
@@ -3622,7 +3670,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.interfaceScale = const Value.absent(),
     this.reduceMotion = const Value.absent(),
     this.localeCode = const Value.absent(),
-    this.playHome = const Value.absent(),
+    this.homeStyle = const Value.absent(),
+    this.connectLook = const Value.absent(),
     this.engineMode = const Value.absent(),
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
@@ -3664,7 +3713,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<double>? interfaceScale,
     Expression<bool>? reduceMotion,
     Expression<String>? localeCode,
-    Expression<bool>? playHome,
+    Expression<String>? homeStyle,
+    Expression<String>? connectLook,
     Expression<String>? engineMode,
     Expression<int>? selectedServerId,
     Expression<int>? selectedBalancerProviderId,
@@ -3706,7 +3756,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (interfaceScale != null) 'interface_scale': interfaceScale,
       if (reduceMotion != null) 'reduce_motion': reduceMotion,
       if (localeCode != null) 'locale_code': localeCode,
-      if (playHome != null) 'play_home': playHome,
+      if (homeStyle != null) 'home_style': homeStyle,
+      if (connectLook != null) 'connect_look': connectLook,
       if (engineMode != null) 'engine_mode': engineMode,
       if (selectedServerId != null) 'selected_server_id': selectedServerId,
       if (selectedBalancerProviderId != null)
@@ -3762,7 +3813,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<double>? interfaceScale,
     Value<bool?>? reduceMotion,
     Value<String?>? localeCode,
-    Value<bool>? playHome,
+    Value<HomeStyle>? homeStyle,
+    Value<ConnectLookChoice?>? connectLook,
     Value<EngineMode>? engineMode,
     Value<int?>? selectedServerId,
     Value<int?>? selectedBalancerProviderId,
@@ -3804,7 +3856,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       interfaceScale: interfaceScale ?? this.interfaceScale,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       localeCode: localeCode ?? this.localeCode,
-      playHome: playHome ?? this.playHome,
+      homeStyle: homeStyle ?? this.homeStyle,
+      connectLook: connectLook ?? this.connectLook,
       engineMode: engineMode ?? this.engineMode,
       selectedServerId: selectedServerId ?? this.selectedServerId,
       selectedBalancerProviderId:
@@ -3873,8 +3926,15 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (localeCode.present) {
       map['locale_code'] = Variable<String>(localeCode.value);
     }
-    if (playHome.present) {
-      map['play_home'] = Variable<bool>(playHome.value);
+    if (homeStyle.present) {
+      map['home_style'] = Variable<String>(
+        $AppSettingsTable.$converterhomeStyle.toSql(homeStyle.value),
+      );
+    }
+    if (connectLook.present) {
+      map['connect_look'] = Variable<String>(
+        $AppSettingsTable.$converterconnectLookn.toSql(connectLook.value),
+      );
     }
     if (engineMode.present) {
       map['engine_mode'] = Variable<String>(
@@ -4013,7 +4073,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('interfaceScale: $interfaceScale, ')
           ..write('reduceMotion: $reduceMotion, ')
           ..write('localeCode: $localeCode, ')
-          ..write('playHome: $playHome, ')
+          ..write('homeStyle: $homeStyle, ')
+          ..write('connectLook: $connectLook, ')
           ..write('engineMode: $engineMode, ')
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
@@ -11312,7 +11373,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<double> interfaceScale,
       Value<bool?> reduceMotion,
       Value<String?> localeCode,
-      Value<bool> playHome,
+      Value<HomeStyle> homeStyle,
+      Value<ConnectLookChoice?> connectLook,
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
@@ -11355,7 +11417,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<double> interfaceScale,
       Value<bool?> reduceMotion,
       Value<String?> localeCode,
-      Value<bool> playHome,
+      Value<HomeStyle> homeStyle,
+      Value<ConnectLookChoice?> connectLook,
       Value<EngineMode> engineMode,
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
@@ -11532,9 +11595,16 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get playHome => $composableBuilder(
-    column: $table.playHome,
-    builder: (column) => ColumnFilters(column),
+  ColumnWithTypeConverterFilters<HomeStyle, HomeStyle, String> get homeStyle =>
+      $composableBuilder(
+        column: $table.homeStyle,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<ConnectLookChoice?, ConnectLookChoice, String>
+  get connectLook => $composableBuilder(
+    column: $table.connectLook,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnWithTypeConverterFilters<EngineMode, EngineMode, String>
@@ -11837,8 +11907,13 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get playHome => $composableBuilder(
-    column: $table.playHome,
+  ColumnOrderings<String> get homeStyle => $composableBuilder(
+    column: $table.homeStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get connectLook => $composableBuilder(
+    column: $table.connectLook,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -12134,8 +12209,14 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<bool> get playHome =>
-      $composableBuilder(column: $table.playHome, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<HomeStyle, String> get homeStyle =>
+      $composableBuilder(column: $table.homeStyle, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ConnectLookChoice?, String>
+  get connectLook => $composableBuilder(
+    column: $table.connectLook,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<EngineMode, String> get engineMode =>
       $composableBuilder(
@@ -12430,7 +12511,8 @@ class $$AppSettingsTableTableManager
                 Value<double> interfaceScale = const Value.absent(),
                 Value<bool?> reduceMotion = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
-                Value<bool> playHome = const Value.absent(),
+                Value<HomeStyle> homeStyle = const Value.absent(),
+                Value<ConnectLookChoice?> connectLook = const Value.absent(),
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
@@ -12471,7 +12553,8 @@ class $$AppSettingsTableTableManager
                 interfaceScale: interfaceScale,
                 reduceMotion: reduceMotion,
                 localeCode: localeCode,
-                playHome: playHome,
+                homeStyle: homeStyle,
+                connectLook: connectLook,
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
@@ -12514,7 +12597,8 @@ class $$AppSettingsTableTableManager
                 Value<double> interfaceScale = const Value.absent(),
                 Value<bool?> reduceMotion = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
-                Value<bool> playHome = const Value.absent(),
+                Value<HomeStyle> homeStyle = const Value.absent(),
+                Value<ConnectLookChoice?> connectLook = const Value.absent(),
                 Value<EngineMode> engineMode = const Value.absent(),
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
@@ -12555,7 +12639,8 @@ class $$AppSettingsTableTableManager
                 interfaceScale: interfaceScale,
                 reduceMotion: reduceMotion,
                 localeCode: localeCode,
-                playHome: playHome,
+                homeStyle: homeStyle,
+                connectLook: connectLook,
                 engineMode: engineMode,
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
