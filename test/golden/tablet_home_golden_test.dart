@@ -82,10 +82,15 @@ void main() {
     await pumpTabletHome(tester, variant: variant, groups: const []);
   });
 
-  // Reduce motion (K40): the still wordmark and the power button as Connect.
+  // Reduce motion (K40): the still wordmark and Power Comet as Connect.
   // Design golden: TB20 goldens/tablet_home_tb20
   _frames('tb20', 'Reduce motion, not connected', (tester, variant) async {
-    await pumpTabletHome(tester, variant: variant, reduceMotion: true);
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+    );
   });
 
   // Design golden: TB21 goldens/tablet_home_tb21
@@ -94,6 +99,7 @@ void main() {
       tester,
       variant: variant,
       reduceMotion: true,
+      extraOverrides: [powerCometChoice],
       phase: ConnectionPhase.connecting,
     );
   });
@@ -104,6 +110,7 @@ void main() {
       tester,
       variant: variant,
       reduceMotion: true,
+      extraOverrides: [powerCometChoice],
       connected: true,
       liveServerId: 11,
     );
@@ -111,6 +118,54 @@ void main() {
 
   // Design golden: TB23 goldens/tablet_home_tb23
   _frames('tb23', 'Reduce motion, error', (tester, variant) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+      phase: ConnectionPhase.error,
+    );
+  });
+  // Design golden: TB26 goldens/tablet_home_tb26
+  _frames('tb26', 'Reduce motion, still mascot, not connected', (
+    tester,
+    variant,
+  ) async {
+    await pumpTabletHome(tester, variant: variant, reduceMotion: true);
+  });
+
+  // Design golden: TB27 goldens/tablet_home_tb27
+  _frames('tb27', 'Reduce motion, still mascot, connecting', (
+    tester,
+    variant,
+  ) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  // Design golden: TB28 goldens/tablet_home_tb28
+  _frames('tb28', 'Reduce motion, still mascot, connected', (
+    tester,
+    variant,
+  ) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      connected: true,
+      liveServerId: 11,
+    );
+  });
+
+  // Design golden: TB29 goldens/tablet_home_tb29
+  _frames('tb29', 'Reduce motion, still mascot, error', (
+    tester,
+    variant,
+  ) async {
     await pumpTabletHome(
       tester,
       variant: variant,

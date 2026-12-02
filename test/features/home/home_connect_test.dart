@@ -8,7 +8,8 @@ import 'package:glitch_vpn/app/connect_look_provider.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/connect_looks/mascot_look.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/orbit_look.dart';
+import 'package:glitch_vpn/core/ui/connect_looks/power_comet_look.dart';
+import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/presentation/home_connect.dart';
 
@@ -18,59 +19,68 @@ import '../../support/recording_connect_look.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<void> pump(WidgetTester tester, {required bool reduceMotion}) =>
-      pumpScreen(
-        tester,
-        HomeConnect(
-          phase: ConnectionPhase.disconnected,
-          animate: false,
-          onPressed: () {},
-        ),
-        reduceMotion: reduceMotion,
-      );
+  Future<void> pump(
+    WidgetTester tester, {
+    bool reduceMotion = false,
+    ConnectLookChoice? choice,
+    double slotWidth = MascotLook.defaultWidth,
+    ConnectionPhase phase = ConnectionPhase.disconnected,
+  }) => pumpScreen(
+    tester,
+    Center(
+      child: HomeConnect(
+        phase: phase,
+        animate: false,
+        slotWidth: slotWidth,
+        onPressed: () {},
+      ),
+    ),
+    reduceMotion: reduceMotion,
+    connectLook: choice,
+  );
 
   Type lookType(WidgetTester tester) =>
       tester.widget<ConnectButton>(find.byType(ConnectButton)).look.runtimeType;
 
-  testWidgets('Connect wears the mascot outside Reduce motion', (tester) async {
-    await pump(tester, reduceMotion: false);
+  bool still(WidgetTester tester) =>
+      tester.widget<ConnectButton>(find.byType(ConnectButton)).still;
+
+  testWidgets('Connect wears the look the choice names', (tester) async {
+    await pump(tester, choice: ConnectLookChoice.glitchDog);
     expect(lookType(tester), MascotLook);
+
+    await pump(tester, choice: ConnectLookChoice.powerComet);
+    expect(lookType(tester), PowerCometLook);
   });
 
-  testWidgets('Connect wears the Orbit under Reduce motion', (tester) async {
-    await pump(tester, reduceMotion: true);
-    expect(lookType(tester), OrbitLook);
+  testWidgets('Reduce motion stills the look and swaps nothing', (
+    tester,
+  ) async {
+    for (final choice in ConnectLookChoice.values) {
+      await pump(tester, choice: choice);
+      final look = lookType(tester);
+      expect(still(tester), isFalse);
+
+      await pump(tester, choice: choice, reduceMotion: true);
+      expect(lookType(tester), look, reason: choice.name);
+      expect(still(tester), isTrue, reason: choice.name);
+    }
   });
 
-  testWidgets('the toggle switches it without a restart', (tester) async {
-    await pump(tester, reduceMotion: false);
-    await pump(tester, reduceMotion: true);
-    expect(lookType(tester), OrbitLook);
-
-    await pump(tester, reduceMotion: false);
-    expect(lookType(tester), MascotLook);
-  });
-
-  testWidgets("the slot sets the Orbit's size", (tester) async {
+  testWidgets("the slot sets Power Comet's size", (tester) async {
     Future<double> discAt(double slotWidth) async {
-      await pumpScreen(
+      await pump(
         tester,
-        Center(
-          child: HomeConnect(
-            phase: ConnectionPhase.disconnected,
-            animate: false,
-            slotWidth: slotWidth,
-          ),
-        ),
-        reduceMotion: true,
+        choice: ConnectLookChoice.powerComet,
+        slotWidth: slotWidth,
       );
       final scale =
           tester.element(find.byType(ConnectButton)).tokens.metrics.scale;
       return tester.getSize(find.byType(CustomPaint).first).width / scale;
     }
 
-    expect(await discAt(217), OrbitSize.large.disc);
-    expect(await discAt(151.9), OrbitSize.medium.disc);
+    expect(await discAt(217), PowerCometSize.large.disc);
+    expect(await discAt(151.9), PowerCometSize.medium.disc);
   });
 
   testWidgets('Home wears the look the provider names', (tester) async {

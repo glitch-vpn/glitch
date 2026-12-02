@@ -280,7 +280,7 @@ AnimatedContainer(
 
 Where it lives: `glitch_motion.dart` declares the 200 ms, the shared curve, the reduced fade and the spring; `glitch_surface.dart` runs the
 `AnimatedContainer` under every control on it, and `glitch_button.dart`, `glitch_field.dart`,
-`glitch_toggle.dart`, `connect_looks/mascot_look.dart` and `orbit_look.dart` read `GlitchMotion.stateDuration` and
+`glitch_toggle.dart`, `connect_looks/mascot_look.dart` and `power_comet_look.dart` read `GlitchMotion.stateDuration` and
 `stateCurve`.
 `glitch_expandable_card.dart` owns the 180 ms as `expandDuration`. An animation that is
 neither a state nor a layout change — `glitch_loader.dart` easing a bar's rise — picks the

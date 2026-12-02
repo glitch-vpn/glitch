@@ -983,7 +983,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `HomePlayButton` wires it: a tap disconnects a connected tunnel, **ends an attempt that is still connecting**
   (`HomeController.disconnect`), and otherwise connects, which settles Auto across every provider where nothing is chosen
   (`HomeController.connect`); it takes nothing while disconnecting. `pressConnect` ends a connect too, for the Homes that call it.
-  The mascot's and the Orbit's `ConnectButton` still blocks a tap while busy (B-0610). Its label is the action
+  The mascot's and Power Comet's `ConnectButton` still blocks a tap while busy (B-0610). Its label is the action
   (`accessibility.*`); the state is told by the status word, a polite live region of its own: the time and the traffic beside it
   change every second and are not announced.
 - **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp`, once
@@ -1053,23 +1053,28 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   says the art's size, its vertical padding and that radius (null where the look draws its own focus mark, as the
   mascot's visor does), `hitShape` the ink area (null is the padded box), and `build` returns the picture from a
   `ConnectLookState`, owning its animation in a stateful widget. The look type is open: nothing switches over it, and
-  a look takes no parameter only a test would use. The Orbit keeps its own two boundaries inside it.
+  a look takes no parameter only a test would use. Power Comet keeps its own two boundaries inside it.
   `HomeConnect` (`features/home/presentation/home_connect.dart`), which every Home and the TV hero draw, takes the
-  look from `connectLookProvider` (`app/connect_look_provider.dart`), the one place that chooses: the Orbit under
-  `reduceMotionProvider`, otherwise the mascot. `slotWidth` (F4's D) is `ConnectButton`'s, passed through
-  `HomeConnect` and named by each shell's own constant (`AdvancedHome.connectSlotWidth`,
+  look from `connectLookProvider` (`app/connect_look_provider.dart`), the one place that chooses: the look
+  `connectLookChoiceProvider` names, the stored choice or else the platform's default (K43). Reduce motion never
+  chooses: `HomeConnect` hands `reduceMotionProvider` to `ConnectButton` as `still`, which every look receives in its
+  `ConnectLookState` and draws standing still, holding no ticker at rest (K40). `slotWidth` (F4's D) is `ConnectButton`'s,
+  passed through `HomeConnect` and named by each shell's own constant (`AdvancedHome.connectSlotWidth`,
   `TvLayout.connectSlotWidth`). The look's randomness is pinned by `connectSeedProvider`, which `homeOverrides` sets for
   every Home a test draws; no Home takes a seed.
   To add a look, write a `ConnectLook` in `core/ui/connect_looks/<name>_look.dart` holding its drawing, numbers and assets together,
-  and return it from `connectLookProvider` ahead of the mascot and behind Reduce motion. Nothing else changes:
+  draw its `still` variant, and return it from `connectLookProvider` for its `ConnectLookChoice`. Nothing else changes:
   `test/core/ui/connect_button_test.dart` runs a test-only look (`test/support/recording_connect_look.dart`) through
   each phase, hover, press and focus, and `home_connect_test.dart` on Home.
-  `MascotLook` (`connect_looks/mascot_look.dart`) draws F4's dog, visor and glitch label; `OrbitLook` (`connect_looks/orbit_look.dart`) draws K40's
-  Orbit under Reduce motion: large where the slot's width is `OrbitSize.largeFrom` (200) or more, medium below, so the
+  `MascotLook` (`connect_looks/mascot_look.dart`) draws F4's dog, visor and glitch label; its still variant is the
+  connected dog on `MascotLook.stillFrame` (F4's `MASCOT_STILL`), the loader's bars at full height, and a pointer's or
+  the television's hover holding the label's glitch shadow with the frame in its state's colour. `PowerCometLook`
+  (`connect_looks/power_comet_look.dart`) draws K40's Power Comet: large where the slot's width is
+  `PowerCometSize.largeFrom` (200) or more, medium below, so the
   TV and the advanced desktop get the medium one. It is a flat contour and sign in the state's colour and moves in no state
-  (`animate` has no effect on it). Hover and press ease the track and the contour, the connection's own state change
-  does not (K40). The simple desktop's Home stands the stack in the middle of the body under Reduce
-  motion instead of at the top.
+  (`animate` and `still` have no effect on it). Hover and press ease the track and the contour, the connection's own state change
+  does not (K40). The simple desktop's Home stands the stack in the middle of the body with Power Comet
+  instead of at the top.
 - **The mascot's silhouettes are baked, not drawn live.** The wordmark animates on every home, the TV's too, unless
   Reduce motion holds it on one frame (`GlitchWordmark`, `lib/app/shell/glitch_wordmark.dart`, K40), so the
   raster thread redraws the whole frame each time, and a vector SVG is tessellated again on each of them
@@ -1384,7 +1389,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
-  `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `orbit_look` in `connect_looks/`),
+  `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `power_comet_look` in `connect_looks/`),
   `connection_status` (K9), `play_button` (K42), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),

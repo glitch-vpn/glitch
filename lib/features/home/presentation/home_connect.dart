@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/connect_look_provider.dart';
+import '../../../app/reduce_motion.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connect_looks/mascot_look.dart';
 import '../../../data/live_session.dart';
@@ -19,7 +20,7 @@ part 'home_connect.g.dart';
 int? connectSeed(Ref ref) => null;
 
 /// Connect on Home on every shell (K40): the one control, wearing the look
-/// `connectLookProvider` names.
+/// `connectLookProvider` names, standing still under Reduce motion.
 class HomeConnect extends ConsumerWidget {
   const HomeConnect({
     required this.phase,
@@ -46,6 +47,7 @@ class HomeConnect extends ConsumerWidget {
     look: ref.watch(connectLookProvider),
     dimmed: dimmed,
     animate: animate,
+    still: ref.watch(reduceMotionProvider),
     seed: ref.watch(connectSeedProvider),
     slotWidth: slotWidth,
     remoteFocus: remoteFocus,

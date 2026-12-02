@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/connect_look_provider.dart';
 import 'package:glitch_vpn/app/reduce_motion.dart';
 import 'package:glitch_vpn/app/route_observer.dart';
 import 'package:glitch_vpn/app/shell/tv_key_map.dart';
@@ -24,6 +25,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/external_input_hold.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch_vpn/data/data_providers.dart'
     show appVersionProvider, hotspotServiceProvider;
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -220,6 +222,10 @@ Future<void> pumpScreen(
   /// tree; null leaves the provider to the preferences the test overrides.
   bool? reduceMotion = false,
 
+  /// The look Connect wears (K43); null leaves the provider to the preferences
+  /// the test overrides and the shell's default.
+  ConnectLookChoice? connectLook,
+
   /// Puts a `WindowShell` for this device above the app, as production does, so
   /// the shell follows the window; [mode] is then only what the window's size
   /// defaults from.
@@ -249,6 +255,8 @@ Future<void> pumpScreen(
           appVersionProvider.overrideWithValue(appVersion),
           if (reduceMotion case final look?)
             reduceMotionProvider.overrideWithValue(look),
+          if (connectLook case final choice?)
+            connectLookChoiceProvider.overrideWithValue(choice),
           hotspotServiceProvider.overrideWith(
             (ref) => hotspot ?? FakeHotspotService(),
           ),
@@ -439,3 +447,9 @@ class _WindowedApp extends StatelessWidget {
     null => builder(mode),
   };
 }
+
+/// Connect wearing Power Comet, which no shell's default does but the
+/// television's: a test of its frames passes it among the overrides.
+final powerCometChoice = connectLookChoiceProvider.overrideWithValue(
+  ConnectLookChoice.powerComet,
+);

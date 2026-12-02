@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/orbit_look.dart';
+import 'package:glitch_vpn/core/ui/connect_looks/power_comet_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 
 import '../support/pump_screen.dart';
 
-// K40's Orbit alone: the four states in the large and the medium disc,
+// K40's Power Comet alone: the four states in the large and the medium disc,
 // the pointer's hover on the idle orbit, which lifts its track, and the focus
 // ring on the remote's button.
 
@@ -26,16 +26,16 @@ const _states = [
   ConnectionPhase.error,
 ];
 
-/// A slot width that gives each Orbit size.
-const _slotWidths = {OrbitSize.large: 217.0, OrbitSize.medium: 140.0};
+/// A slot width that gives each Power Comet size.
+const _slotWidths = {PowerCometSize.large: 217.0, PowerCometSize.medium: 140.0};
 
-Widget _row(OrbitSize size) => Row(
+Widget _row(PowerCometSize size) => Row(
   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
   children: [
     for (final phase in _states)
       ConnectButton(
         phase: phase,
-        look: const OrbitLook(),
+        look: const PowerCometLook(),
         slotWidth: _slotWidths[size]!,
         onPressed: () {},
       ),
@@ -46,16 +46,16 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final variant in goldenVariants.entries) {
-    testWidgets('Orbit states ${variant.key}', (tester) async {
+    testWidgets('Power Comet states ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _row(OrbitSize.large),
+              _row(PowerCometSize.large),
               const SizedBox(height: 16),
-              _row(OrbitSize.medium),
+              _row(PowerCometSize.medium),
             ],
           ),
         ),
@@ -65,18 +65,18 @@ void main() {
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/orbit_look_states_${variant.key}.png'),
+        matchesGoldenFile('goldens/power_comet_look_states_${variant.key}.png'),
       );
     });
 
-    testWidgets('Orbit hover ${variant.key}', (tester) async {
+    testWidgets('Power Comet hover ${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         framed(
           Center(
             child: ConnectButton(
-              look: const OrbitLook(),
-              slotWidth: _slotWidths[OrbitSize.large]!,
+              look: const PowerCometLook(),
+              slotWidth: _slotWidths[PowerCometSize.large]!,
               phase: ConnectionPhase.disconnected,
               onPressed: () {},
             ),
@@ -92,11 +92,11 @@ void main() {
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/orbit_look_hover_${variant.key}.png'),
+        matchesGoldenFile('goldens/power_comet_look_hover_${variant.key}.png'),
       );
     });
 
-    testWidgets('Orbit focus ${variant.key}', (tester) async {
+    testWidgets('Power Comet focus ${variant.key}', (tester) async {
       final focus = FocusNode();
       addTearDown(focus.dispose);
       await pumpScreen(
@@ -104,8 +104,8 @@ void main() {
         framed(
           Center(
             child: ConnectButton(
-              look: const OrbitLook(),
-              slotWidth: _slotWidths[OrbitSize.large]!,
+              look: const PowerCometLook(),
+              slotWidth: _slotWidths[PowerCometSize.large]!,
               phase: ConnectionPhase.disconnected,
               remoteFocus: focus,
               onPressed: () {},
@@ -121,7 +121,7 @@ void main() {
 
       await expectLater(
         find.byKey(frameKey),
-        matchesGoldenFile('goldens/orbit_look_focus_${variant.key}.png'),
+        matchesGoldenFile('goldens/power_comet_look_focus_${variant.key}.png'),
       );
     });
   }

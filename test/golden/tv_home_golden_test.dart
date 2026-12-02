@@ -366,15 +366,92 @@ void main() {
     await pumpFrames(tester, frames: 6);
   });
 
-  // Home under Reduce motion (K40): the Orbit for the mascot, the D-pad
+  // Home under Reduce motion (K40): Power Comet for the mascot, the D-pad
   // on it in the four states, then elsewhere with it at rest.
   // Design golden: TV87 goldens/tv_home_tv87
-  _frames('tv87', 'Orbit, not connected', (tester, variant) async {
-    await pumpHomeOver(tester, variant: variant, reduceMotion: true);
+  _frames('tv87', 'Power Comet, not connected', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+    );
   });
 
   // Design golden: TV88 goldens/tv_home_tv88
-  _frames('tv88', 'Orbit, connecting', (tester, variant) async {
+  _frames('tv88', 'Power Comet, connecting', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  // Design golden: TV89 goldens/tv_home_tv89
+  _frames('tv89', 'Power Comet, connected', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+      connected: true,
+      liveServerId: 11,
+    );
+  });
+
+  // Design golden: TV90 goldens/tv_home_tv90
+  _frames('tv90', 'Power Comet, error', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+      phase: ConnectionPhase.error,
+    );
+  });
+
+  // Design golden: TV91 goldens/tv_home_tv91
+  _frames('tv91', 'Power Comet at rest, the D-pad on a tile', (
+    tester,
+    variant,
+  ) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+    );
+    await pressKeys(tester, [_right]);
+    await settleTv(tester);
+  });
+
+  // Design golden: TV92 goldens/tv_home_tv92
+  _frames('tv92', 'Power Comet at rest, down in the list', (
+    tester,
+    variant,
+  ) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      reduceMotion: true,
+      extraOverrides: [powerCometChoice],
+      connected: true,
+      liveServerId: 11,
+    );
+    await pressKeys(tester, [_right, _down, _down, _down]);
+    await settleTv(tester);
+  });
+  // Home under Reduce motion with the mascot (K40): it stands still, the D-pad
+  // on it in the four states, then in the list with it at rest.
+  // Design golden: TV114 goldens/tv_home_tv114
+  _frames('tv114', 'still mascot, not connected', (tester, variant) async {
+    await pumpHomeOver(tester, variant: variant, reduceMotion: true);
+  });
+
+  // Design golden: TV115 goldens/tv_home_tv115
+  _frames('tv115', 'still mascot, connecting', (tester, variant) async {
     await pumpHomeOver(
       tester,
       variant: variant,
@@ -383,8 +460,8 @@ void main() {
     );
   });
 
-  // Design golden: TV89 goldens/tv_home_tv89
-  _frames('tv89', 'Orbit, connected', (tester, variant) async {
+  // Design golden: TV116 goldens/tv_home_tv116
+  _frames('tv116', 'still mascot, connected', (tester, variant) async {
     await pumpHomeOver(
       tester,
       variant: variant,
@@ -394,8 +471,8 @@ void main() {
     );
   });
 
-  // Design golden: TV90 goldens/tv_home_tv90
-  _frames('tv90', 'Orbit, error', (tester, variant) async {
+  // Design golden: TV117 goldens/tv_home_tv117
+  _frames('tv117', 'still mascot, error', (tester, variant) async {
     await pumpHomeOver(
       tester,
       variant: variant,
@@ -404,18 +481,11 @@ void main() {
     );
   });
 
-  // Design golden: TV91 goldens/tv_home_tv91
-  _frames('tv91', 'Orbit at rest, the D-pad on a tile', (
+  // Design golden: TV118 goldens/tv_home_tv118
+  _frames('tv118', 'still mascot at rest, down in the list', (
     tester,
     variant,
   ) async {
-    await pumpHomeOver(tester, variant: variant, reduceMotion: true);
-    await pressKeys(tester, [_right]);
-    await settleTv(tester);
-  });
-
-  // Design golden: TV92 goldens/tv_home_tv92
-  _frames('tv92', 'Orbit at rest, down in the list', (tester, variant) async {
     await pumpHomeOver(
       tester,
       variant: variant,

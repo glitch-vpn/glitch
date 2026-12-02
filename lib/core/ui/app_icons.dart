@@ -42,7 +42,7 @@ class AppIcons {
 
   IconData get connect => GlitchIcons.playArrow;
 
-  /// The Orbit's sign: Connect on Home in every state (K40).
+  /// Power Comet's sign: Connect on Home in every state (K40).
   IconData get power => GlitchIcons.powerSettingsNew;
 
   IconData get disconnect => GlitchIcons.pause;

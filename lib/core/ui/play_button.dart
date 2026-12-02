@@ -11,7 +11,7 @@ import '../../i18n/translations.g.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
-import 'connect_looks/orbit_look.dart';
+import 'connect_looks/power_comet_look.dart';
 import 'glitch_interaction.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
@@ -44,7 +44,7 @@ class PlayButton extends StatefulWidget {
   /// The state's contour, over the plate's own ring.
   static const contourWidth = 2.0;
 
-  /// The error's one break, in degrees, centred where the Orbit's is.
+  /// The error's one break, in degrees, centred where Power Comet's is.
   static const breakWidth = 56.0;
 
   /// How much a pointer's hover and a press widen the contour inward.
@@ -269,7 +269,7 @@ class _PlayRingPainter extends CustomPainter {
       canvas.drawCircle(center, radius, paint);
       return;
     }
-    final breakEnd = OrbitLook.breakAt + PlayButton.breakWidth / 2;
+    final breakEnd = PowerCometLook.breakAt + PlayButton.breakWidth / 2;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       _radians(-90 + breakEnd),

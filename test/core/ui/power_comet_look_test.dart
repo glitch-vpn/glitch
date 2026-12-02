@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/orbit_look.dart';
+import 'package:glitch_vpn/core/ui/connect_looks/power_comet_look.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 
 import '../../support/pump_screen.dart';
@@ -20,7 +20,7 @@ void main() {
     tester,
     Center(
       child: ConnectButton(
-        look: const OrbitLook(),
+        look: const PowerCometLook(),
         slotWidth: 217,
         phase: phase,
       ),
@@ -37,24 +37,24 @@ void main() {
   });
 
   test('the size follows the slot it stands in', () {
-    expect(OrbitSize.fromSlotWidth(217), OrbitSize.large);
-    expect(OrbitSize.fromSlotWidth(151.9), OrbitSize.medium);
-    expect(OrbitSize.fromSlotWidth(140), OrbitSize.medium);
+    expect(PowerCometSize.fromSlotWidth(217), PowerCometSize.large);
+    expect(PowerCometSize.fromSlotWidth(151.9), PowerCometSize.medium);
+    expect(PowerCometSize.fromSlotWidth(140), PowerCometSize.medium);
   });
 
   test(
     'the layout is the disc of the size the slot gives, and gives it back',
     () {
       for (final scale in [1.0, 1.25]) {
-        for (final size in OrbitSize.values) {
-          final layout = const OrbitLook().layout(
-            slotWidth: size == OrbitSize.large ? 217 : 140,
+        for (final size in PowerCometSize.values) {
+          final layout = const PowerCometLook().layout(
+            slotWidth: size == PowerCometSize.large ? 217 : 140,
             scale: scale,
           );
           expect(layout.art, Size.square(size.disc * scale));
           expect(layout.verticalPadding, size.padding * scale);
           expect(layout.focusRingRadius, size.disc * scale / 2);
-          expect(OrbitSize.fromDisc(layout.art.width / scale), size);
+          expect(PowerCometSize.fromDisc(layout.art.width / scale), size);
         }
       }
     },

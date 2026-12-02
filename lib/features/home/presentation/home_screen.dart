@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/reduce_motion.dart';
+import '../../../app/connect_look_provider.dart';
 import '../../../app/shell/play_bar.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/connection_status_text.dart';
@@ -19,6 +19,7 @@ import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
@@ -75,7 +76,8 @@ class HomeScreen extends ConsumerWidget {
       // The simple shell's `_DrawerStrip` reads this padding as the room the
       // content keeps from the body's edge when it slides.
       final padding = EdgeInsets.all(tokens.metrics.spacingMd);
-      final centred = ref.watch(reduceMotionProvider);
+      final centred =
+          ref.watch(connectLookChoiceProvider) == ConnectLookChoice.powerComet;
       final stack = Column(
         mainAxisAlignment:
             centred ? MainAxisAlignment.center : MainAxisAlignment.start,
@@ -89,7 +91,7 @@ class HomeScreen extends ConsumerWidget {
           list,
         ],
       );
-      // K40: on the simple desktop under Reduce motion the stack stands in the
+      // K40: on the simple desktop with Power Comet the stack stands in the
       // middle of the body, in place of the mascot's offset from the top.
       if (!centred) {
         return SingleChildScrollView(padding: padding, child: stack);

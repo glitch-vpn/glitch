@@ -12,15 +12,15 @@ import '../../theme/glitch_tokens.dart';
 import '../connect_look.dart';
 import '../glyph_slot.dart';
 
-/// K40's two sizes of the Orbit. Large stands where the mascot is the phone's D
+/// K40's two sizes of Power Comet. Large stands where the mascot is the phone's D
 /// 217 (phone, desktop simple, tablet), medium where it is smaller (desktop
 /// advanced, television); [fromSlotWidth] picks the one a slot of that width
 /// gives.
-enum OrbitSize {
+enum PowerCometSize {
   large(disc: 160, glyph: 72, contourWidth: 4, track: 2, padding: 8),
   medium(disc: 112, glyph: 48, contourWidth: 3, track: 2, padding: 16);
 
-  const OrbitSize({
+  const PowerCometSize({
     required this.disc,
     required this.glyph,
     required this.contourWidth,
@@ -28,7 +28,7 @@ enum OrbitSize {
     required this.padding,
   });
 
-  /// The slot width from which the large Orbit stands: K40 gives the large
+  /// The slot width from which the large Power Comet stands: K40 gives the large
   /// size to a slot of 200 or more (K40-reduce-motion.jsx:128, HomeConnect).
   static const largeFrom = 200.0;
 
@@ -47,12 +47,12 @@ enum OrbitSize {
   /// The room over and under the disc, enough for the focus ring.
   final double padding;
 
-  static OrbitSize fromSlotWidth(double slotWidth) =>
+  static PowerCometSize fromSlotWidth(double slotWidth) =>
       slotWidth >= largeFrom ? large : medium;
 
   /// The size whose [disc] is nearest [unscaledDisc], the disc `layout` drew
   /// divided by the stage's scale.
-  static OrbitSize fromDisc(double unscaledDisc) => values.reduce(
+  static PowerCometSize fromDisc(double unscaledDisc) => values.reduce(
     (nearest, size) =>
         (size.disc - unscaledDisc).abs() < (nearest.disc - unscaledDisc).abs()
             ? size
@@ -69,8 +69,8 @@ enum OrbitSize {
 /// Nothing moves in any state. The pointer's hover and press ease the track
 /// and the contour wider. The focus mark is F1's round ring, which
 /// `ConnectButton` draws.
-class OrbitLook extends ConnectLook {
-  const OrbitLook();
+class PowerCometLook extends ConnectLook {
+  const PowerCometLook();
 
   /// The error's one break: its middle and its arc, degrees clockwise from
   /// twelve.
@@ -84,7 +84,7 @@ class OrbitLook extends ConnectLook {
 
   @override
   ConnectLookLayout layout({required double slotWidth, required double scale}) {
-    final size = OrbitSize.fromSlotWidth(slotWidth);
+    final size = PowerCometSize.fromSlotWidth(slotWidth);
     final disc = size.disc * scale;
     return ConnectLookLayout(
       art: Size.square(disc),
@@ -99,36 +99,41 @@ class OrbitLook extends ConnectLook {
   @override
   Widget build(BuildContext context, ConnectLookState state) {
     final tokens = context.tokens;
-    return _Orbit(
+    return _PowerComet(
       palette: _palette(tokens, state.phase),
-      size: OrbitSize.fromDisc(state.layout.art.width / tokens.metrics.scale),
+      size: PowerCometSize.fromDisc(
+        state.layout.art.width / tokens.metrics.scale,
+      ),
       // Hover and press are one look: K40 says a press is drawn the same as a
       // hover (K40-reduce-motion.rules.md, «Кнопка питания «Орбита»: состояния»).
       lifted: state.hovered || state.pressed,
     );
   }
 
-  static _OrbitPalette _palette(GlitchTokens tokens, ConnectionPhase phase) {
+  static _PowerCometPalette _palette(
+    GlitchTokens tokens,
+    ConnectionPhase phase,
+  ) {
     final colors = tokens.colors;
     return switch (phase) {
-      ConnectionPhase.connected => _OrbitPalette(
-        ring: _OrbitRing.closed,
+      ConnectionPhase.connected => _PowerCometPalette(
+        ring: _PowerCometRing.closed,
         contour: colors.accentGreenFg,
         glyph: colors.accentGreenFg,
       ),
-      ConnectionPhase.error => _OrbitPalette(
-        ring: _OrbitRing.broken,
+      ConnectionPhase.error => _PowerCometPalette(
+        ring: _PowerCometRing.broken,
         contour: colors.danger,
         glyph: colors.dangerFg,
       ),
       ConnectionPhase.connecting ||
-      ConnectionPhase.disconnecting => _OrbitPalette(
-        ring: _OrbitRing.closed,
+      ConnectionPhase.disconnecting => _PowerCometPalette(
+        ring: _PowerCometRing.closed,
         contour: colors.warningMark,
         glyph: colors.warningMark,
       ),
-      ConnectionPhase.disconnected => _OrbitPalette(
-        ring: _OrbitRing.empty,
+      ConnectionPhase.disconnected => _PowerCometPalette(
+        ring: _PowerCometRing.empty,
         contour: colors.border,
         glyph: colors.accentBlueFg,
       ),
@@ -139,15 +144,15 @@ class OrbitLook extends ConnectLook {
 /// The disc, eased wider while [lifted], a pointer's hover or press. The
 /// connection's own change of state is instant: K40 draws no transition
 /// between states (K40-reduce-motion.rules.md, «Движение и цена кадра»).
-class _Orbit extends StatelessWidget {
-  const _Orbit({
+class _PowerComet extends StatelessWidget {
+  const _PowerComet({
     required this.palette,
     required this.size,
     required this.lifted,
   });
 
-  final _OrbitPalette palette;
-  final OrbitSize size;
+  final _PowerCometPalette palette;
+  final PowerCometSize size;
   final bool lifted;
 
   @override
@@ -164,8 +169,8 @@ class _Orbit extends StatelessWidget {
 class _Disc extends StatelessWidget {
   const _Disc({required this.palette, required this.size, required this.lift});
 
-  final _OrbitPalette palette;
-  final OrbitSize size;
+  final _PowerCometPalette palette;
+  final PowerCometSize size;
   final double lift;
 
   @override
@@ -178,13 +183,15 @@ class _Disc extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         CustomPaint(
-          painter: _OrbitPainter(
+          painter: _PowerCometPainter(
             ring: palette.ring,
             contour: palette.contour,
             baseContourWidth: baseContourWidth,
             contourWidth:
-                baseContourWidth + lift * OrbitLook.hoverContourGrowth * scale,
-            track: (size.track + lift * OrbitLook.hoverTrackGrowth) * scale,
+                baseContourWidth +
+                lift * PowerCometLook.hoverContourGrowth * scale,
+            track:
+                (size.track + lift * PowerCometLook.hoverTrackGrowth) * scale,
             trackColor:
                 Color.lerp(tokens.colors.border, tokens.colors.divider, lift)!,
           ),
@@ -201,16 +208,16 @@ class _Disc extends StatelessWidget {
   }
 }
 
-enum _OrbitRing { empty, closed, broken }
+enum _PowerCometRing { empty, closed, broken }
 
-class _OrbitPalette {
-  const _OrbitPalette({
+class _PowerCometPalette {
+  const _PowerCometPalette({
     required this.ring,
     required this.contour,
     required this.glyph,
   });
 
-  final _OrbitRing ring;
+  final _PowerCometRing ring;
 
   /// The contour's colour, unused by an empty orbit.
   final Color contour;
@@ -222,8 +229,8 @@ double _radians(double degrees) => degrees * math.pi / 180;
 
 /// The track and, while connecting, connected or failed, the contour over it.
 /// Angles in the design are clockwise from twelve; a canvas counts from three.
-class _OrbitPainter extends CustomPainter {
-  const _OrbitPainter({
+class _PowerCometPainter extends CustomPainter {
+  const _PowerCometPainter({
     required this.ring,
     required this.contour,
     required this.contourWidth,
@@ -232,7 +239,7 @@ class _OrbitPainter extends CustomPainter {
     required this.trackColor,
   });
 
-  final _OrbitRing ring;
+  final _PowerCometRing ring;
   final Color contour;
   final double contourWidth;
   final double baseContourWidth;
@@ -262,24 +269,24 @@ class _OrbitPainter extends CustomPainter {
           ..color = contour;
     final contourRadius = outer - contourWidth / 2;
     switch (ring) {
-      case _OrbitRing.closed:
+      case _PowerCometRing.closed:
         canvas.drawCircle(center, contourRadius, contourPaint);
-      case _OrbitRing.broken:
-        final start = OrbitLook.breakAt - OrbitLook.breakWidth / 2;
+      case _PowerCometRing.broken:
+        final start = PowerCometLook.breakAt - PowerCometLook.breakWidth / 2;
         canvas.drawArc(
           Rect.fromCircle(center: center, radius: contourRadius),
-          _fromTwelve + _radians(start + OrbitLook.breakWidth),
-          _radians(360 - OrbitLook.breakWidth),
+          _fromTwelve + _radians(start + PowerCometLook.breakWidth),
+          _radians(360 - PowerCometLook.breakWidth),
           false,
           contourPaint,
         );
-      case _OrbitRing.empty:
+      case _PowerCometRing.empty:
         break;
     }
   }
 
   @override
-  bool shouldRepaint(_OrbitPainter old) =>
+  bool shouldRepaint(_PowerCometPainter old) =>
       old.ring != ring ||
       old.contour != contour ||
       old.contourWidth != contourWidth ||

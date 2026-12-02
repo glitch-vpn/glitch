@@ -8,23 +8,23 @@ part of 'connect_look_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// What Connect on Home wears: the Orbit under Reduce motion, otherwise the
-/// mascot. A new look is chosen here and nowhere else, and Reduce motion is
-/// checked before it.
+/// What Connect on Home wears: the look [connectLookChoiceProvider] names. A
+/// new look is chosen here and nowhere else; Reduce motion stills the look
+/// without replacing it.
 
 @ProviderFor(connectLook)
 final connectLookProvider = ConnectLookProvider._();
 
-/// What Connect on Home wears: the Orbit under Reduce motion, otherwise the
-/// mascot. A new look is chosen here and nowhere else, and Reduce motion is
-/// checked before it.
+/// What Connect on Home wears: the look [connectLookChoiceProvider] names. A
+/// new look is chosen here and nowhere else; Reduce motion stills the look
+/// without replacing it.
 
 final class ConnectLookProvider
     extends $FunctionalProvider<ConnectLook, ConnectLook, ConnectLook>
     with $Provider<ConnectLook> {
-  /// What Connect on Home wears: the Orbit under Reduce motion, otherwise the
-  /// mascot. A new look is chosen here and nowhere else, and Reduce motion is
-  /// checked before it.
+  /// What Connect on Home wears: the look [connectLookChoiceProvider] names. A
+  /// new look is chosen here and nowhere else; Reduce motion stills the look
+  /// without replacing it.
   ConnectLookProvider._()
     : super(
         from: null,
@@ -58,7 +58,7 @@ final class ConnectLookProvider
   }
 }
 
-String _$connectLookHash() => r'80a8a063fbfa5a3532a964a7f14c9f7faf5806e7';
+String _$connectLookHash() => r'b51cad6d106b887c8e27aff4f89c1bbd13ce983e';
 
 /// The connect button's look in force (K43): the stored choice, else the
 /// platform's default, [ConnectLookChoice.powerComet] on the television and
