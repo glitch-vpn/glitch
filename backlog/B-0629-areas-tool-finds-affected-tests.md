@@ -39,3 +39,14 @@ unchanged key names nothing beyond the parity test; the run stays fast (say how 
 `flutter analyze` clean; `dart run tool/areas.dart --check` passes; the README says how the tests are
 found.
 Base: oss at efb23e6b9
+
+## Done
+8301616 (rebased) — `tool/areas_reach.dart` scans the import, export and part lines of `lib/` and `test/`
+and names every test file that reaches a changed Dart file; a changed `.i18n.json` is compared with a base
+revision (`--base`, default HEAD) and names the tests that reach a file reading a changed key. A change to
+`settings_blocks.dart` now names the About and Licences goldens. 2–4 s a run. The extension repository's
+Node port (`tool/areas.mjs`) does not follow; that repository is not this one's.
+
+## Cost
+- fullstack, Sonnet: 135k tokens, 46 tool calls, 8 min. The coordinator read the report and ran the
+  check; no blocking findings.
