@@ -62,7 +62,7 @@ and run `apply.py`, never the card's file.
 - **K21** `design/cross-platform/cards/K21-phone-routing.jsx:239` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер; rules `design/cross-platform/cards/K21-phone-routing.rules.md`; unmarked
 - **K22** `design/cross-platform/cards/K22-connection-info.jsx:235` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус; rules `design/cross-platform/cards/K22-connection-info.rules.md`; unmarked
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии; rules `design/cross-platform/cards/K23-logs.rules.md`; unmarked
-- **K24** `design/cross-platform/cards/K24-inspector.jsx:248` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица маршрутов, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
+- **K24** `design/cross-platform/cards/K24-inspector.jsx:249` — Routing Inspector — тулбар с вкладками исхода All | direct | proxy | reject, таблица маршрутов, строка, исход в цвете выхода; на телефоне строка в две линии; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
 - **K25** `design/cross-platform/cards/K25-record-details.jsx:114` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование; rules `design/cross-platform/cards/K25-record-details.rules.md`; unmarked
 - **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`; unmarked
 - **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`; unmarked
@@ -1028,13 +1028,13 @@ and run `apply.py`, never the card's file.
 - `InspectorToolbar` :58 — The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome filter in the level's place, before the search. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 7 more (1 cards, 18 frames)
 - `NoConnections` :113 — A list with nothing to show: one line in body muted-fg on the rows' text inset, no illustration, as an empty list reads elsewhere (K16 «No rules», K30 «No no… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
 - `inspectorTemplate` :137 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
-- `InspectorTableHead` :147 — `handle` draws one edge in a state, to show it: { column: 'Outbound', state: 'hover' } — the edge before that column. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
-- `NamedOutbound` :169 — The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16): the target's name in fg with the glyph the Route to p… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1 and 15 more (2 cards, 25 frames)
-- `InspectorRow` :191 — A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in strong-muted, source and inbound in fg, the outbound… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
-- `InspectorTable` :207 — `filter`: the outcome tab; `selected` and `hover` count the rows it leaves. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
-- `PhoneInspectorList` :217 — The phone's list of connections under the outcome tab. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13, TB24, TB25
-- `PhoneInspectorRow` :228 — The phone's connection: host:port in fg over the time, the network and the outbound in their colours, or the named target, which gives way first. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13, TB24, TB25
-- `tableHeight` :246 — used by K24
+- `InspectorTableHead` :148 — `handle` draws one edge in a state, to show it: { column: 'Outbound', state: 'hover' } — the edge before that column. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
+- `NamedOutbound` :170 — The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16): the target's name in fg with the glyph the Route to p… — used by K24, K25, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1 and 15 more (2 cards, 25 frames)
+- `InspectorRow` :192 — A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in strong-muted, source and inbound in fg, the outbound… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
+- `InspectorTable` :208 — `filter`: the outcome tab; `selected` and `hover` count the rows it leaves. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 5 more (1 cards, 16 frames)
+- `PhoneInspectorList` :218 — The phone's list of connections under the outcome tab. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13, TB24, TB25
+- `PhoneInspectorRow` :229 — The phone's connection: host:port in fg over the time, the network and the outbound in their colours, or the named target, which gives way first. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13, TB24, TB25
+- `tableHeight` :247 — used by K24
 
 ### `design/cross-platform/cards/K25-record-details.jsx`
 

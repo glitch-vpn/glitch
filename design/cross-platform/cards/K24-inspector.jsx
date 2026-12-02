@@ -140,11 +140,12 @@ const inspectorTemplate = (rule, compact) => (compact ? INSPECTOR_COMPACT_TEMPLA
 // a 1 × 12 hairline in a 24 hit zone, border at rest, muted-fg under the pointer, fg while dragged — in every gap right
 // of Host. The column that takes the rest (Rule, or Host without a rule) has no edge of its own and gives the width;
 // Time and Net hold their content's width and have none. The widths are kept on the device between launches, one set
-// for both windows, in layout pixels. Least widths: Host, Source and Rule 120, Inbound 64, Outbound 80.
+// for both windows, in layout pixels. Least widths: Host, Source and Rule 120, Inbound 64, Outbound 80. The TV draws
+// no edges (`resizable` false): the D-pad cannot drag them.
 const INSPECTOR_COLUMN_MINIMUMS = { Host: 120, Source: 120, Inbound: 64, Outbound: 80, Rule: 120 };
 
 // `handle` draws one edge in a state, to show it: { column: 'Outbound', state: 'hover' } — the edge before that column.
-function InspectorTableHead({ rule = true, compact = false, handle = null }) {
+function InspectorTableHead({ rule = true, compact = false, resizable = true, handle = null }) {
   const shown = compact ? ['Time', 'Net', 'Host', 'Outbound'] : ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
   const columns = rule ? [...shown, 'Rule'] : shown;
   const edged = columns.slice(columns.indexOf('Host') + 1);
@@ -153,7 +154,7 @@ function InspectorTableHead({ rule = true, compact = false, handle = null }) {
       {columns.map((label) => (
         <span key={label} style={{ ...INFO_OVERLINE, position: 'relative', alignSelf: 'stretch', display: 'flex', alignItems: 'center', minWidth: 0 }}>
           <span style={INFO_ONE_LINE}>{label}</span>
-          {edged.includes(label) && <ColumnHandle gap={INSPECTOR_GAP} state={handle && handle.column === label ? handle.state : 'rest'} />}
+          {resizable && edged.includes(label) && <ColumnHandle gap={INSPECTOR_GAP} state={handle && handle.column === label ? handle.state : 'rest'} />}
         </span>
       ))}
     </div>
@@ -204,10 +205,10 @@ function InspectorRow({ time, network, host, source, inbound, outbound, target, 
 }
 
 // `filter`: the outcome tab; `selected` and `hover` count the rows it leaves.
-function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null, rule = true, compact = false }) {
+function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null, rule = true, compact = false, resizable = true }) {
   const shown = byOutcome(rows, filter);
   return (
-    <RecordTable head={<InspectorTableHead rule={rule} compact={compact} />}>
+    <RecordTable head={<InspectorTableHead rule={rule} compact={compact} resizable={resizable} />}>
       {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} compact={compact} state={rowState(i, selected, hover)} />) : <NoConnections buffer={!rows.length} />}
     </RecordTable>
   );
