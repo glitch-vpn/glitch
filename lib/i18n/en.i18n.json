@@ -402,9 +402,6 @@
       "title": "Advanced settings",
       "description": "Routing, DNS and connection in full"
     },
-    "playHome": {
-      "title": "Server list on Home"
-    },
     "language": {
       "title": "Language",
       "en": "English",
@@ -699,15 +696,6 @@
       "about": "About"
     },
     "aboutSection": "About",
-    "mode": {
-      "title": "Mode",
-      "standard": "Standard",
-      "advanced": "Advanced",
-      "description": {
-        "standard": "Essential settings and simple route setup",
-        "advanced": "Full control over routing, DNS and connection"
-      }
-    },
     "engine": {
       "title": "Engine",
       "auto": "AUTO",

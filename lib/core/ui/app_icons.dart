@@ -123,7 +123,6 @@ class AppIcons {
   IconData get addressMasked => GlitchIcons.visibilityOff;
 
   IconData get layoutGrid => GlitchIcons.gridView;
-  IconData get layoutRows => GlitchIcons.rowsView;
 
   /// The handle that drags a routing group to its place in the order.
   IconData get dragHandle => GlitchIcons.dragIndicator;
@@ -236,7 +235,6 @@ class AppIcons {
     addressShown,
     addressMasked,
     layoutGrid,
-    layoutRows,
     dragHandle,
     language,
     interfaceScale,

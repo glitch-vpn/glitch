@@ -396,9 +396,6 @@
       "title": "高级设置",
       "description": "完整的路由、DNS 和连接选项"
     },
-    "playHome": {
-      "title": "主页显示服务器列表"
-    },
     "language": {
       "title": "语言",
       "en": "English",
@@ -688,15 +685,6 @@
       "about": "关于"
     },
     "aboutSection": "关于",
-    "mode": {
-      "title": "模式",
-      "standard": "标准",
-      "advanced": "高级",
-      "description": {
-        "standard": "基本设置和简单的路由配置",
-        "advanced": "全面控制路由、DNS 和连接"
-      }
-    },
     "engine": {
       "title": "引擎",
       "auto": "自动",

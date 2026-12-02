@@ -925,7 +925,6 @@ class Translations$settings$en {
 	late final Translations$settings$homeStyle$en homeStyle = Translations$settings$homeStyle$en.internal(_root);
 	late final Translations$settings$connectButton$en connectButton = Translations$settings$connectButton$en.internal(_root);
 	late final Translations$settings$advancedSettings$en advancedSettings = Translations$settings$advancedSettings$en.internal(_root);
-	late final Translations$settings$playHome$en playHome = Translations$settings$playHome$en.internal(_root);
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
 	late final Translations$settings$scale$en scale = Translations$settings$scale$en.internal(_root);
@@ -945,7 +944,6 @@ class Translations$settings$en {
 	/// en: 'About'
 	String get aboutSection => 'About';
 
-	late final Translations$settings$mode$en mode = Translations$settings$mode$en.internal(_root);
 	late final Translations$settings$engine$en engine = Translations$settings$engine$en.internal(_root);
 	late final Translations$settings$mimic$en mimic = Translations$settings$mimic$en.internal(_root);
 	late final Translations$settings$updates$en updates = Translations$settings$updates$en.internal(_root);
@@ -2005,18 +2003,6 @@ class Translations$settings$advancedSettings$en {
 	String get description => 'Routing, DNS and connection in full';
 }
 
-// Path: settings.playHome
-class Translations$settings$playHome$en {
-	Translations$settings$playHome$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Server list on Home'
-	String get title => 'Server list on Home';
-}
-
 // Path: settings.language
 class Translations$settings$language$en {
 	Translations$settings$language$en.internal(this._root);
@@ -2322,26 +2308,6 @@ class Translations$settings$tab$en {
 
 	/// en: 'About'
 	String get about => 'About';
-}
-
-// Path: settings.mode
-class Translations$settings$mode$en {
-	Translations$settings$mode$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Mode'
-	String get title => 'Mode';
-
-	/// en: 'Standard'
-	String get standard => 'Standard';
-
-	/// en: 'Advanced'
-	String get advanced => 'Advanced';
-
-	late final Translations$settings$mode$description$en description = Translations$settings$mode$description$en.internal(_root);
 }
 
 // Path: settings.engine
@@ -3410,21 +3376,6 @@ class Translations$settings$routing$filter$en {
 	String get unsupported => 'Unsupported';
 }
 
-// Path: settings.mode.description
-class Translations$settings$mode$description$en {
-	Translations$settings$mode$description$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Essential settings and simple route setup'
-	String get standard => 'Essential settings and simple route setup';
-
-	/// en: 'Full control over routing, DNS and connection'
-	String get advanced => 'Full control over routing, DNS and connection';
-}
-
 // Path: settings.mimic.confirm
 class Translations$settings$mimic$confirm$en {
 	Translations$settings$mimic$confirm$en.internal(this._root);
@@ -3831,7 +3782,6 @@ extension on Translations {
 			'settings.connectButton.powerComet' => 'Power Comet',
 			'settings.advancedSettings.title' => 'Advanced settings',
 			'settings.advancedSettings.description' => 'Routing, DNS and connection in full',
-			'settings.playHome.title' => 'Server list on Home',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -4029,11 +3979,6 @@ extension on Translations {
 			'settings.tab.connection' => 'Connection',
 			'settings.tab.about' => 'About',
 			'settings.aboutSection' => 'About',
-			'settings.mode.title' => 'Mode',
-			'settings.mode.standard' => 'Standard',
-			'settings.mode.advanced' => 'Advanced',
-			'settings.mode.description.standard' => 'Essential settings and simple route setup',
-			'settings.mode.description.advanced' => 'Full control over routing, DNS and connection',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',
@@ -4061,14 +4006,14 @@ extension on Translations {
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Core and engines',
 			'settings.about.licences.groups.fonts' => 'Fonts and icons',
 			'settings.about.licences.groups.packages' => 'Flutter packages',
 			'settings.killSwitch.title' => 'Kill switch',
+			_ => null,
+		} ?? switch (path) {
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',

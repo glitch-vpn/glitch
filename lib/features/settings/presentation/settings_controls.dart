@@ -29,66 +29,6 @@ import '../../../i18n/translations.g.dart';
 import 'rule_labels.dart';
 import 'standard_routing_rows.dart';
 
-/// K14's Mode: Standard or Advanced, written by a pick in [showModePanel]. The
-/// desktop shell follows it; the phone's Routing, DNS and CONNECTION rows take
-/// their depth from it. It writes the mode alone: what Advanced set, a pinned
-/// engine included, stays in force in Standard.
-Future<void> chooseMode(
-  BuildContext context,
-  WidgetRef ref,
-  bool advanced,
-) async {
-  final report = repositoryFailureReporter(context);
-  report(
-    await ref.read(settingsRepositoryProvider).setDesktopAdvanced(advanced),
-  );
-}
-
-String modeName(Translations translations, bool advanced) =>
-    advanced
-        ? translations.settings.mode.advanced
-        : translations.settings.mode.standard;
-
-/// NM34, NS9 and NP24: the two modes as choice rows with what each shows, in a
-/// sheet on the phone and a drawer on the desktop. A pick applies the mode and
-/// closes; the current one only closes.
-Future<void> showModePanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required bool advanced,
-}) {
-  return showGlitchPanel<void>(
-    context,
-    mode: context.shellMode,
-    builder: (panel) {
-      final labels = panel.t.settings.mode;
-
-      Widget choice(bool value) => StandardChoiceRow(
-        label: modeName(panel.t, value),
-        description:
-            value ? labels.description.advanced : labels.description.standard,
-        selected: value == advanced,
-        onTap: () async {
-          closeGlitchPanel(panel);
-          if (value == advanced) return;
-          await chooseMode(context, ref, value);
-        },
-      );
-
-      return GlitchPanelContent(
-        title: labels.title,
-        icon: panel.tokens.icons.mode,
-        body: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: panel.tokens.metrics.listGap,
-          children: [choice(false), choice(true)],
-        ),
-      );
-    },
-  );
-}
-
 /// K14's Engine: Auto or one pinned engine, written without validation; the
 /// choice is checked at connect. An engine the binary does not link is dimmed
 /// and inert, and nothing is dimmed while the linked set is still being read.

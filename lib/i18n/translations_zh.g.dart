@@ -526,7 +526,6 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$homeStyle$zh homeStyle = _Translations$settings$homeStyle$zh._(_root);
 	@override late final _Translations$settings$connectButton$zh connectButton = _Translations$settings$connectButton$zh._(_root);
 	@override late final _Translations$settings$advancedSettings$zh advancedSettings = _Translations$settings$advancedSettings$zh._(_root);
-	@override late final _Translations$settings$playHome$zh playHome = _Translations$settings$playHome$zh._(_root);
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -540,7 +539,6 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get comingSoon => '尚不可用';
 	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
 	@override String get aboutSection => '关于';
-	@override late final _Translations$settings$mode$zh mode = _Translations$settings$mode$zh._(_root);
 	@override late final _Translations$settings$engine$zh engine = _Translations$settings$engine$zh._(_root);
 	@override late final _Translations$settings$mimic$zh mimic = _Translations$settings$mimic$zh._(_root);
 	@override late final _Translations$settings$updates$zh updates = _Translations$settings$updates$zh._(_root);
@@ -1147,16 +1145,6 @@ class _Translations$settings$advancedSettings$zh extends Translations$settings$a
 	@override String get description => '完整的路由、DNS 和连接选项';
 }
 
-// Path: settings.playHome
-class _Translations$settings$playHome$zh extends Translations$settings$playHome$en {
-	_Translations$settings$playHome$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '主页显示服务器列表';
-}
-
 // Path: settings.language
 class _Translations$settings$language$zh extends Translations$settings$language$en {
 	_Translations$settings$language$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1343,19 +1331,6 @@ class _Translations$settings$tab$zh extends Translations$settings$tab$en {
 	@override String get general => '常规';
 	@override String get connection => '连接';
 	@override String get about => '关于';
-}
-
-// Path: settings.mode
-class _Translations$settings$mode$zh extends Translations$settings$mode$en {
-	_Translations$settings$mode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '模式';
-	@override String get standard => '标准';
-	@override String get advanced => '高级';
-	@override late final _Translations$settings$mode$description$zh description = _Translations$settings$mode$description$zh._(_root);
 }
 
 // Path: settings.engine
@@ -1987,17 +1962,6 @@ class _Translations$settings$routing$filter$zh extends Translations$settings$rou
 	@override String get unsupported => '不支持';
 }
 
-// Path: settings.mode.description
-class _Translations$settings$mode$description$zh extends Translations$settings$mode$description$en {
-	_Translations$settings$mode$description$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get standard => '基本设置和简单的路由配置';
-	@override String get advanced => '全面控制路由、DNS 和连接';
-}
-
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2363,7 +2327,6 @@ extension on TranslationsZh {
 			'settings.connectButton.powerComet' => 'Power Comet',
 			'settings.advancedSettings.title' => '高级设置',
 			'settings.advancedSettings.description' => '完整的路由、DNS 和连接选项',
-			'settings.playHome.title' => '主页显示服务器列表',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2561,11 +2524,6 @@ extension on TranslationsZh {
 			'settings.tab.connection' => '连接',
 			'settings.tab.about' => '关于',
 			'settings.aboutSection' => '关于',
-			'settings.mode.title' => '模式',
-			'settings.mode.standard' => '标准',
-			'settings.mode.advanced' => '高级',
-			'settings.mode.description.standard' => '基本设置和简单的路由配置',
-			'settings.mode.description.advanced' => '全面控制路由、DNS 和连接',
 			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',
@@ -2593,14 +2551,14 @@ extension on TranslationsZh {
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
 			'settings.about.licences.groups.core' => '内核与引擎',
 			'settings.about.licences.groups.fonts' => '字体与图标',
 			'settings.about.licences.groups.packages' => 'Flutter 软件包',
 			'settings.killSwitch.title' => '断网保护',
+			_ => null,
+		} ?? switch (path) {
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',

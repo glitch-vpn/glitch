@@ -542,7 +542,6 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$homeStyle$ru homeStyle = _Translations$settings$homeStyle$ru._(_root);
 	@override late final _Translations$settings$connectButton$ru connectButton = _Translations$settings$connectButton$ru._(_root);
 	@override late final _Translations$settings$advancedSettings$ru advancedSettings = _Translations$settings$advancedSettings$ru._(_root);
-	@override late final _Translations$settings$playHome$ru playHome = _Translations$settings$playHome$ru._(_root);
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -556,7 +555,6 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get comingSoon => 'Пока недоступно';
 	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
 	@override String get aboutSection => 'О приложении';
-	@override late final _Translations$settings$mode$ru mode = _Translations$settings$mode$ru._(_root);
 	@override late final _Translations$settings$engine$ru engine = _Translations$settings$engine$ru._(_root);
 	@override late final _Translations$settings$mimic$ru mimic = _Translations$settings$mimic$ru._(_root);
 	@override late final _Translations$settings$updates$ru updates = _Translations$settings$updates$ru._(_root);
@@ -1195,16 +1193,6 @@ class _Translations$settings$advancedSettings$ru extends Translations$settings$a
 	@override String get description => 'Маршрутизация, DNS и подключение полностью';
 }
 
-// Path: settings.playHome
-class _Translations$settings$playHome$ru extends Translations$settings$playHome$en {
-	_Translations$settings$playHome$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Список серверов на главной';
-}
-
 // Path: settings.language
 class _Translations$settings$language$ru extends Translations$settings$language$en {
 	_Translations$settings$language$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1407,19 +1395,6 @@ class _Translations$settings$tab$ru extends Translations$settings$tab$en {
 	@override String get general => 'Общие';
 	@override String get connection => 'Подключение';
 	@override String get about => 'О приложении';
-}
-
-// Path: settings.mode
-class _Translations$settings$mode$ru extends Translations$settings$mode$en {
-	_Translations$settings$mode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Режим';
-	@override String get standard => 'Стандартный';
-	@override String get advanced => 'Расширенный';
-	@override late final _Translations$settings$mode$description$ru description = _Translations$settings$mode$description$ru._(_root);
 }
 
 // Path: settings.engine
@@ -2059,17 +2034,6 @@ class _Translations$settings$routing$filter$ru extends Translations$settings$rou
 	@override String get unsupported => 'Не поддерживаются';
 }
 
-// Path: settings.mode.description
-class _Translations$settings$mode$description$ru extends Translations$settings$mode$description$en {
-	_Translations$settings$mode$description$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get standard => 'Основные настройки и понятная настройка маршрутов';
-	@override String get advanced => 'Полный контроль над маршрутами, DNS и подключением';
-}
-
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2435,7 +2399,6 @@ extension on TranslationsRu {
 			'settings.connectButton.powerComet' => 'Power Comet',
 			'settings.advancedSettings.title' => 'Расширенные настройки',
 			'settings.advancedSettings.description' => 'Маршрутизация, DNS и подключение полностью',
-			'settings.playHome.title' => 'Список серверов на главной',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2633,11 +2596,6 @@ extension on TranslationsRu {
 			'settings.tab.connection' => 'Подключение',
 			'settings.tab.about' => 'О приложении',
 			'settings.aboutSection' => 'О приложении',
-			'settings.mode.title' => 'Режим',
-			'settings.mode.standard' => 'Стандартный',
-			'settings.mode.advanced' => 'Расширенный',
-			'settings.mode.description.standard' => 'Основные настройки и понятная настройка маршрутов',
-			'settings.mode.description.advanced' => 'Полный контроль над маршрутами, DNS и подключением',
 			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
@@ -2665,14 +2623,14 @@ extension on TranslationsRu {
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
 			'settings.about.licences.groups.core' => 'Ядро и движки',
 			'settings.about.licences.groups.fonts' => 'Шрифты и значки',
 			'settings.about.licences.groups.packages' => 'Пакеты Flutter',
 			'settings.killSwitch.title' => 'Kill switch',
+			_ => null,
+		} ?? switch (path) {
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',

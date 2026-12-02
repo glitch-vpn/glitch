@@ -402,9 +402,6 @@
       "title": "Erweiterte Einstellungen",
       "description": "Routing, DNS und Verbindung im Detail"
     },
-    "playHome": {
-      "title": "Serverliste auf der Startseite"
-    },
     "language": {
       "title": "Sprache",
       "en": "English",
@@ -699,15 +696,6 @@
       "about": "Über"
     },
     "aboutSection": "Über",
-    "mode": {
-      "title": "Modus",
-      "standard": "Standard",
-      "advanced": "Erweitert",
-      "description": {
-        "standard": "Grundeinstellungen und einfaches Routing",
-        "advanced": "Volle Kontrolle über Routing, DNS und Verbindung"
-      }
-    },
     "engine": {
       "title": "Engine",
       "auto": "AUTO",

@@ -402,9 +402,6 @@
       "title": "Ajustes avanzados",
       "description": "Enrutamiento, DNS y conexión al completo"
     },
-    "playHome": {
-      "title": "Lista de servidores en Inicio"
-    },
     "language": {
       "title": "Idioma",
       "en": "English",
@@ -699,15 +696,6 @@
       "about": "Acerca de"
     },
     "aboutSection": "Acerca de",
-    "mode": {
-      "title": "Modo",
-      "standard": "Estándar",
-      "advanced": "Avanzado",
-      "description": {
-        "standard": "Ajustes esenciales y configuración sencilla de rutas",
-        "advanced": "Control total del enrutamiento, DNS y conexión"
-      }
-    },
     "engine": {
       "title": "Motor",
       "auto": "AUTO",

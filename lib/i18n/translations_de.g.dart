@@ -530,7 +530,6 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$homeStyle$de homeStyle = _Translations$settings$homeStyle$de._(_root);
 	@override late final _Translations$settings$connectButton$de connectButton = _Translations$settings$connectButton$de._(_root);
 	@override late final _Translations$settings$advancedSettings$de advancedSettings = _Translations$settings$advancedSettings$de._(_root);
-	@override late final _Translations$settings$playHome$de playHome = _Translations$settings$playHome$de._(_root);
 	@override late final _Translations$settings$language$de language = _Translations$settings$language$de._(_root);
 	@override late final _Translations$settings$theme$de theme = _Translations$settings$theme$de._(_root);
 	@override late final _Translations$settings$scale$de scale = _Translations$settings$scale$de._(_root);
@@ -544,7 +543,6 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get comingSoon => 'Noch nicht verfügbar';
 	@override late final _Translations$settings$tab$de tab = _Translations$settings$tab$de._(_root);
 	@override String get aboutSection => 'Über';
-	@override late final _Translations$settings$mode$de mode = _Translations$settings$mode$de._(_root);
 	@override late final _Translations$settings$engine$de engine = _Translations$settings$engine$de._(_root);
 	@override late final _Translations$settings$mimic$de mimic = _Translations$settings$mimic$de._(_root);
 	@override late final _Translations$settings$updates$de updates = _Translations$settings$updates$de._(_root);
@@ -1159,16 +1157,6 @@ class _Translations$settings$advancedSettings$de extends Translations$settings$a
 	@override String get description => 'Routing, DNS und Verbindung im Detail';
 }
 
-// Path: settings.playHome
-class _Translations$settings$playHome$de extends Translations$settings$playHome$en {
-	_Translations$settings$playHome$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Serverliste auf der Startseite';
-}
-
 // Path: settings.language
 class _Translations$settings$language$de extends Translations$settings$language$en {
 	_Translations$settings$language$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1359,19 +1347,6 @@ class _Translations$settings$tab$de extends Translations$settings$tab$en {
 	@override String get general => 'Allgemein';
 	@override String get connection => 'Verbindung';
 	@override String get about => 'Über';
-}
-
-// Path: settings.mode
-class _Translations$settings$mode$de extends Translations$settings$mode$en {
-	_Translations$settings$mode$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Modus';
-	@override String get standard => 'Standard';
-	@override String get advanced => 'Erweitert';
-	@override late final _Translations$settings$mode$description$de description = _Translations$settings$mode$description$de._(_root);
 }
 
 // Path: settings.engine
@@ -2005,17 +1980,6 @@ class _Translations$settings$routing$filter$de extends Translations$settings$rou
 	@override String get unsupported => 'Nicht unterstützt';
 }
 
-// Path: settings.mode.description
-class _Translations$settings$mode$description$de extends Translations$settings$mode$description$en {
-	_Translations$settings$mode$description$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get standard => 'Grundeinstellungen und einfaches Routing';
-	@override String get advanced => 'Volle Kontrolle über Routing, DNS und Verbindung';
-}
-
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$de extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -2381,7 +2345,6 @@ extension on TranslationsDe {
 			'settings.connectButton.powerComet' => 'Power Comet',
 			'settings.advancedSettings.title' => 'Erweiterte Einstellungen',
 			'settings.advancedSettings.description' => 'Routing, DNS und Verbindung im Detail',
-			'settings.playHome.title' => 'Serverliste auf der Startseite',
 			'settings.language.title' => 'Sprache',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2579,11 +2542,6 @@ extension on TranslationsDe {
 			'settings.tab.connection' => 'Verbindung',
 			'settings.tab.about' => 'Über',
 			'settings.aboutSection' => 'Über',
-			'settings.mode.title' => 'Modus',
-			'settings.mode.standard' => 'Standard',
-			'settings.mode.advanced' => 'Erweitert',
-			'settings.mode.description.standard' => 'Grundeinstellungen und einfaches Routing',
-			'settings.mode.description.advanced' => 'Volle Kontrolle über Routing, DNS und Verbindung',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Nicht in diesem Build',
@@ -2611,14 +2569,14 @@ extension on TranslationsDe {
 			'settings.about.licences.backLabel' => 'Lizenzen',
 			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Quellcode',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go-Module',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Kern und Engines',
 			'settings.about.licences.groups.fonts' => 'Schriften und Symbole',
 			'settings.about.licences.groups.packages' => 'Flutter-Pakete',
 			'settings.killSwitch.title' => 'Kill Switch',
+			_ => null,
+		} ?? switch (path) {
 			'settings.killSwitch.description' => 'In den Android-VPN-Einstellungen festgelegt',
 			'settings.killSwitch.on' => 'An',
 			'settings.killSwitch.off' => 'Aus',

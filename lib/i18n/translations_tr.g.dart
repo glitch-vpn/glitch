@@ -526,7 +526,6 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$homeStyle$tr homeStyle = _Translations$settings$homeStyle$tr._(_root);
 	@override late final _Translations$settings$connectButton$tr connectButton = _Translations$settings$connectButton$tr._(_root);
 	@override late final _Translations$settings$advancedSettings$tr advancedSettings = _Translations$settings$advancedSettings$tr._(_root);
-	@override late final _Translations$settings$playHome$tr playHome = _Translations$settings$playHome$tr._(_root);
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -540,7 +539,6 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get comingSoon => 'Henüz kullanılamıyor';
 	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
 	@override String get aboutSection => 'Hakkında';
-	@override late final _Translations$settings$mode$tr mode = _Translations$settings$mode$tr._(_root);
 	@override late final _Translations$settings$engine$tr engine = _Translations$settings$engine$tr._(_root);
 	@override late final _Translations$settings$mimic$tr mimic = _Translations$settings$mimic$tr._(_root);
 	@override late final _Translations$settings$updates$tr updates = _Translations$settings$updates$tr._(_root);
@@ -1147,16 +1145,6 @@ class _Translations$settings$advancedSettings$tr extends Translations$settings$a
 	@override String get description => 'Yönlendirme, DNS ve bağlantı ayrıntılı';
 }
 
-// Path: settings.playHome
-class _Translations$settings$playHome$tr extends Translations$settings$playHome$en {
-	_Translations$settings$playHome$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Ana ekranda sunucu listesi';
-}
-
 // Path: settings.language
 class _Translations$settings$language$tr extends Translations$settings$language$en {
 	_Translations$settings$language$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1344,19 +1332,6 @@ class _Translations$settings$tab$tr extends Translations$settings$tab$en {
 	@override String get general => 'Genel';
 	@override String get connection => 'Bağlantı';
 	@override String get about => 'Hakkında';
-}
-
-// Path: settings.mode
-class _Translations$settings$mode$tr extends Translations$settings$mode$en {
-	_Translations$settings$mode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Mod';
-	@override String get standard => 'Standart';
-	@override String get advanced => 'Gelişmiş';
-	@override late final _Translations$settings$mode$description$tr description = _Translations$settings$mode$description$tr._(_root);
 }
 
 // Path: settings.engine
@@ -1988,17 +1963,6 @@ class _Translations$settings$routing$filter$tr extends Translations$settings$rou
 	@override String get unsupported => 'Desteklenmeyen';
 }
 
-// Path: settings.mode.description
-class _Translations$settings$mode$description$tr extends Translations$settings$mode$description$en {
-	_Translations$settings$mode$description$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get standard => 'Temel ayarlar ve kolay yönlendirme';
-	@override String get advanced => 'Yönlendirme, DNS ve bağlantı üzerinde tam kontrol';
-}
-
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2364,7 +2328,6 @@ extension on TranslationsTr {
 			'settings.connectButton.powerComet' => 'Power Comet',
 			'settings.advancedSettings.title' => 'Gelişmiş ayarlar',
 			'settings.advancedSettings.description' => 'Yönlendirme, DNS ve bağlantı ayrıntılı',
-			'settings.playHome.title' => 'Ana ekranda sunucu listesi',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2562,11 +2525,6 @@ extension on TranslationsTr {
 			'settings.tab.connection' => 'Bağlantı',
 			'settings.tab.about' => 'Hakkında',
 			'settings.aboutSection' => 'Hakkında',
-			'settings.mode.title' => 'Mod',
-			'settings.mode.standard' => 'Standart',
-			'settings.mode.advanced' => 'Gelişmiş',
-			'settings.mode.description.standard' => 'Temel ayarlar ve kolay yönlendirme',
-			'settings.mode.description.advanced' => 'Yönlendirme, DNS ve bağlantı üzerinde tam kontrol',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
@@ -2594,14 +2552,14 @@ extension on TranslationsTr {
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
 			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',
 			'settings.about.licences.groups.packages' => 'Flutter paketleri',
 			'settings.killSwitch.title' => 'Kill switch',
+			_ => null,
+		} ?? switch (path) {
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',

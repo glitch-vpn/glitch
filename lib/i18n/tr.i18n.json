@@ -396,9 +396,6 @@
       "title": "Gelişmiş ayarlar",
       "description": "Yönlendirme, DNS ve bağlantı ayrıntılı"
     },
-    "playHome": {
-      "title": "Ana ekranda sunucu listesi"
-    },
     "language": {
       "title": "Dil",
       "en": "English",
@@ -689,15 +686,6 @@
       "about": "Hakkında"
     },
     "aboutSection": "Hakkında",
-    "mode": {
-      "title": "Mod",
-      "standard": "Standart",
-      "advanced": "Gelişmiş",
-      "description": {
-        "standard": "Temel ayarlar ve kolay yönlendirme",
-        "advanced": "Yönlendirme, DNS ve bağlantı üzerinde tam kontrol"
-      }
-    },
     "engine": {
       "title": "Motor",
       "auto": "OTOMATİK",
