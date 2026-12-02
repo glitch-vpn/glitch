@@ -15,7 +15,6 @@ Streams:
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
   - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost
-  - [B-0630](backlog/B-0630-reconnecting-only-on-play-home.md) `design` `app-ui` «Reconnecting» shows only on Home with Play
   - [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
@@ -162,6 +161,7 @@ Streams:
 
 ## Done
 
+- [B-0630](backlog/B-0630-reconnecting-only-on-play-home.md) `design` `app-ui` «Reconnecting» shows only on Home with Play — d7129573
 - [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch — 4ccd5a70
 - [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — e34d9e4d
 - [B-0626](backlog/B-0626-home-style-picks-the-layout.md) `app-ui` Home's style, not the usage mode, picks Home's layout — 9527168e

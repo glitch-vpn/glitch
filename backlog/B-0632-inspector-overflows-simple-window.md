@@ -25,6 +25,13 @@ Table window.
 Desktop, Home style Button, Info › Routing Inspector, open a connection. Render:
 `scratchpad/golden-pass-B/info_simple_inspector_dark.png` from the golden pass.
 
+## Notes
+
+The person reviewed IS1/IS2 (q73, 2026-12-02): «Нужно дать возможность менять ширину колонок и сделать
+что-то с тем что под outbound нехватает места. В остальном ок.» The second round makes the Inspector's
+columns resizable as the servers table's are (K5's `ColumnHandle`, stored as
+`app_settings.inspector_column_widths`, one set for both windows) and gives Outbound 160 by default.
+
 ## Card
 Goal: The design says how Info's Routing Inspector lays out in the simple window, and the code follows:
 the table and a connection's details fit 688 wide with no overflow.

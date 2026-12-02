@@ -50,3 +50,15 @@ Done when: widget tests for each Home under a lost link, the look's state and a 
 goldens for the frames above only, looked at; `flutter analyze` clean; areas `--check` and the named
 tests outside `test/golden` pass; walked on the phone with Wi-Fi cut under a connected tunnel.
 Base: oss at the golden pass's merge
+
+## Done
+c39268307, d7129573b — while `linkLostProvider` holds, K9 says «Reconnecting» with the server's name and
+the timer held, Glitch Dog and Power Comet draw their connecting look (`ConnectLookState.reconnecting`,
+`drawnPhase`; the control keeps the real phase, so a tap disconnects), K4 and K5 hold their values muted,
+and the TV's hero and live row and the tablet follow; 48 goldens for SM35–38, SS27–30, SP22–25,
+TV121–124, TB30–33. Not walked yet with Wi-Fi cut: that waits on the core's B-0616 release. K4's
+floating Details panel still shows full colour while the link is lost; the design is silent on it.
+
+## Cost
+- designer, Opus: 243k tokens, 104 tool calls, 17 min.
+- domain-dev, Sonnet: 229k tokens, 80 tool calls, 14 min; merged by `tool/merge_task.dart`.
