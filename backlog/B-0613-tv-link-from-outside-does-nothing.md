@@ -26,3 +26,21 @@ The stick, the app on Home: `adb -s 26919800005961273 shell am start -a android.
 
 Check a well-formed link first, then the refusals; `test/app/tv_incoming_link_test.dart` covers the
 TV's path in tests.
+
+## Card
+Goal: A glitchvpn:// link sent to the TV while the app runs opens what it opens on the phone — the add
+with its result — or says in a toast why it cannot, as the phone does.
+Out of scope: links on the phone and Windows, which work; a change to what a link may add.
+Domains: app-ui — the TV's handling of a link from outside (`test/app/tv_incoming_link_test.dart`
+covers it in tests); platform — the Android intent reaching a running activity, if the cause is there.
+Contract: none. One mechanism: the TV takes the path the phone takes for a link from outside; a TV
+path of its own is a finding.
+Design: K34 (TV link) and the toast as B-0608 left it on the TV; nothing new is drawn.
+Copy: none.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: the cause is named and reproduced on the stick before the fix — a well-formed made-up link
+first, then an unreadable one; a test that fails without the fix; `flutter analyze` clean, areas
+`--check` and the area tests pass; on the stick, a made-up well-formed link opens the add and an
+unreadable one shows its refusal toast (seen through Marionette's screenshots). The made-up server it
+adds is deleted after.
+Base: oss at 0082d7ae1

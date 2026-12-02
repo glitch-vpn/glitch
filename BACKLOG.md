@@ -16,6 +16,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
+- [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — beside the milestones (the person)
 
 ## Next
 
