@@ -50,7 +50,8 @@ class ConnectButton extends StatefulWidget {
   /// Pins the look's own randomness, for a picture that repeats.
   final int? seed;
 
-  /// False holds the look's motion still, for a picture of the state.
+  /// False freezes the look's motion on a settled frame, for a picture of the
+  /// state.
   final bool animate;
 
   /// Reduce motion's variant: the look stands still in every state (K40).

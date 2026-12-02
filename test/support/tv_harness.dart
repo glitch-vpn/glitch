@@ -169,8 +169,8 @@ Map<int, SubscriptionWithProvider> homeSubscriptions({bool many = false}) => {
 
 /// Pumps the television's Home at 960×540 over [groups]. [connected] brings
 /// the tunnel up on [liveServerId]'s node; the choice in force is [selection]
-/// (Glitch VPN's Auto when left out). [reduceMotion] draws Power Comet
-/// for the mascot, and [phase] holds the connection in a state the fake
+/// (Glitch VPN's Auto when left out). [reduceMotion] stills the look
+/// Connect wears, and [phase] holds the connection in a state the fake
 /// service has no status for. The tablet's Home is the same page at touch
 /// density: it passes its own [root], [mode] and [size].
 Future<FakeVpnService> pumpHomeOver(

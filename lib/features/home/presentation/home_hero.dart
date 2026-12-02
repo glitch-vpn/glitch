@@ -25,8 +25,8 @@ import 'home_connect.dart';
 
 /// K33's hero under the lead's head: Connect, and under it what it will connect
 /// or has connected. Connect is the mascot at D 140 with its focus in the
-/// visor's shape, or under Reduce motion the medium Power Comet with F1's
-/// ring; only it is pressable.
+/// visor's shape, or the medium Power Comet with F1's ring, whichever
+/// `connectLookProvider` names; only it is pressable.
 ///
 /// The tablet's Home (K36) draws the same hero at its own width: it gives the
 /// [slotWidth] of Connect and the [width] of the status, and no focus, since a

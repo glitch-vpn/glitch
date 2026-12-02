@@ -115,7 +115,7 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
   static const _heldLabelGlitch = AlwaysStoppedAnimation(0.0);
 
   bool _playingHover = false;
-  bool _stillHover = false;
+  bool _syncedStill = false;
 
   late final AnimationController _frameCycle;
   late final AnimationController _labelGlitch;
@@ -123,6 +123,8 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    // Preserved: the system's disabled animations must not cut F4's hover
+    // down to a flicker when the person's own Reduce motion is off.
     _frameCycle = AnimationController(
       vsync: this,
       duration: MascotLook.frameCycle,
@@ -159,9 +161,9 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
         !state.phase.busy &&
         context.tokens.metrics.density == GlitchDensity.television;
     final playing = state.hovered || remoteFocused;
-    if (playing == _playingHover && state.still == _stillHover) return;
+    if (playing == _playingHover && state.still == _syncedStill) return;
     _playingHover = playing;
-    _stillHover = state.still;
+    _syncedStill = state.still;
     if (playing && !state.still) {
       _frameCycle.value = MascotLook.frameCycleStart;
       _frameCycle.repeat();

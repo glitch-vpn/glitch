@@ -448,8 +448,8 @@ class _WindowedApp extends StatelessWidget {
   };
 }
 
-/// Connect wearing Power Comet, which no shell's default does but the
-/// television's: a test of its frames passes it among the overrides.
+/// Pins Connect to Power Comet whatever the shell's default, for a test of its
+/// frames to pass among the overrides.
 final powerCometChoice = connectLookChoiceProvider.overrideWithValue(
   ConnectLookChoice.powerComet,
 );
