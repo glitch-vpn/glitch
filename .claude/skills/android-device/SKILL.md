@@ -110,6 +110,9 @@ machine's.
 - MIUI freezes a process without a battery exemption: when the app stops answering while the tunnel
   still carries traffic, check `dumpsys deviceidle whitelist` before reading any code.
 - `/sdcard` is fuse, which the package manager may not read: push to `/data/local/tmp`.
+- `dumpsys gfxinfo` counts no frames of the Flutter app. Measure frame cost on a profile build from the
+  app's own frame timeline, and the process's CPU with `top -n 1`. A profile build gets no `.debug` suffix:
+  to install it over a debug build's data, build it under that id and `install -r` it.
 - When the screen sleeps the app stops drawing: `adb shell svc power stayon true`, and
   `input keyevent KEYCODE_WAKEUP` before a run of taps. Read the orientation off a screenshot before
   computing coordinates.
