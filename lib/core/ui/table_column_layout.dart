@@ -13,24 +13,28 @@ import '../../data/repositories/table_column_widths.dart';
 @immutable
 class TableColumn {
   /// A column the user can resize, [defaultWidth] wide until they do, and never
-  /// under [minimumWidth].
+  /// under [minimumWidth]. One whose default is its minimum can still be
+  /// widened.
   const TableColumn({
     required this.id,
     required this.defaultWidth,
     required this.minimumWidth,
-  }) : takesRest = false;
+  }) : takesRest = false,
+       resizable = true;
 
   /// The column that takes the width the others leave, down to [minimumWidth].
   /// It has no width to store; its edge is its neighbours'.
   const TableColumn.rest({required this.id, required this.minimumWidth})
     : defaultWidth = minimumWidth,
-      takesRest = true;
+      takesRest = true,
+      resizable = false;
 
   /// A column that holds one width: its content's.
   const TableColumn.fixed({required this.id, required double width})
     : defaultWidth = width,
       minimumWidth = width,
-      takesRest = false;
+      takesRest = false,
+      resizable = false;
 
   final String id;
   final double defaultWidth;
@@ -38,7 +42,7 @@ class TableColumn {
   final bool takesRest;
 
   /// Whether the user can drag this column's edge.
-  bool get resizable => !takesRest && defaultWidth != minimumWidth;
+  final bool resizable;
 }
 
 /// The widths a table's head and every line draw its columns at, resolved
