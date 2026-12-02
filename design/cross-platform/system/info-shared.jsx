@@ -164,6 +164,7 @@ const tableStage = (width, height, child) => (
 
 Object.assign(window, {
   INFO_LABEL,
+  INFO_OVERLINE,
   INFO_CODE,
   STRIP_LINE,
   STRIP_HEIGHT,

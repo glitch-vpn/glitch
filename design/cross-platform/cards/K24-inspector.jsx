@@ -118,26 +118,46 @@ function NoConnections({ phone = false, buffer = false }) {
   );
 }
 
-// The rule is a column only while the engine reports one (Mihomo); without it host and source take its width.
-// The outbound's 128 holds a group's name after its glyph. The rule keeps at least 120: beside the details
-// column (780) host and source give way, down to 120 each, before it does.
+// The default widths, before the person drags an edge. The rule is a column only while the engine reports one
+// (Mihomo), and it takes the rest, at least 120; without it Host takes the rest. The outbound's 160 holds a server's
+// name after its flag («Amsterdam 1 Amsterdam 2», 150; B-0632, a proposal). Beside the details column (780) Host, Source
+// and Outbound give way, Host and Source down to 120 and Outbound down to 128, before the rule does.
 const INSPECTOR_TEMPLATE = {
-  rule: '88px 32px minmax(120px, 152px) minmax(120px, 136px) 64px 128px minmax(120px, 1fr)',
-  noRule: '88px 32px minmax(0, 3fr) minmax(0, 2fr) 64px 128px',
+  rule: '88px 32px minmax(120px, 152px) minmax(120px, 136px) 64px minmax(128px, 160px) minmax(120px, 1fr)',
+  noRule: '88px 32px minmax(120px, 1fr) minmax(120px, 136px) 64px 160px',
 };
 // `compact` (B-0632, a proposal): the table of the simple window's 688 keeps the phone row's fields — the time, the
 // network, the host and the outbound — and the rule where the engine reports one; Source and Inbound are read in the
-// record's details (K25). Host and Rule share the rest equally, 180 each at 688; without the rule Host takes it all.
+// record's details (K25). At 688 Host 168, Outbound 160, Rule the rest (160); without the rule Host takes the rest.
 const INSPECTOR_COMPACT_TEMPLATE = {
-  rule: '88px 32px minmax(0, 1fr) 128px minmax(0, 1fr)',
-  noRule: '88px 32px minmax(0, 1fr) 128px',
+  rule: '88px 32px minmax(120px, 168px) minmax(80px, 160px) minmax(120px, 1fr)',
+  noRule: '88px 32px minmax(120px, 1fr) 160px',
 };
 const INSPECTOR_GAP = 8;
 const inspectorTemplate = (rule, compact) => (compact ? INSPECTOR_COMPACT_TEMPLATE : INSPECTOR_TEMPLATE)[rule ? 'rule' : 'noRule'];
 
-function InspectorTableHead({ rule = true, compact = false }) {
-  const columns = compact ? ['Time', 'Net', 'Host', 'Outbound'] : ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
-  return <TableHeadLine columns={rule ? [...columns, 'Rule'] : columns} gap={INSPECTOR_GAP} template={inspectorTemplate(rule, compact)} />;
+// The person sets a column's width by dragging its edge in the head, as in the servers table (K5, K12): K5's handle —
+// a 1 × 12 hairline in a 24 hit zone, border at rest, muted-fg under the pointer, fg while dragged — in every gap right
+// of Host. The column that takes the rest (Rule, or Host without a rule) has no edge of its own and gives the width;
+// Time and Net hold their content's width and have none. The widths are kept on the device between launches, one set
+// for both windows, in layout pixels. Least widths: Host, Source and Rule 120, Inbound 64, Outbound 80.
+const INSPECTOR_COLUMN_MINIMUMS = { Host: 120, Source: 120, Inbound: 64, Outbound: 80, Rule: 120 };
+
+// `handle` draws one edge in a state, to show it: { column: 'Outbound', state: 'hover' } — the edge before that column.
+function InspectorTableHead({ rule = true, compact = false, handle = null }) {
+  const shown = compact ? ['Time', 'Net', 'Host', 'Outbound'] : ['Time', 'Net', 'Host', 'Source', 'Inbound', 'Outbound'];
+  const columns = rule ? [...shown, 'Rule'] : shown;
+  const edged = columns.slice(columns.indexOf('Host') + 1);
+  return (
+    <div style={{ height: 24, boxSizing: 'border-box', padding: '0 16px', display: 'grid', gridTemplateColumns: inspectorTemplate(rule, compact), gap: INSPECTOR_GAP, alignItems: 'center', boxShadow: STRIP_LINE, flexShrink: 0 }}>
+      {columns.map((label) => (
+        <span key={label} style={{ ...INFO_OVERLINE, position: 'relative', alignSelf: 'stretch', display: 'flex', alignItems: 'center', minWidth: 0 }}>
+          <span style={INFO_ONE_LINE}>{label}</span>
+          {edged.includes(label) && <ColumnHandle gap={INSPECTOR_GAP} state={handle && handle.column === label ? handle.state : 'rest'} />}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 // The outbound of a connection that took a named server, group or chain (a rule's «server» outcome, K16):
@@ -246,6 +266,20 @@ XP.specs.K24 = () => (
         </Specimen>
         <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No routes» (ЧЕРНОВИК)">
           {tableStage(NARROW_TABLE, tableHeight(1), <InspectorTable rows={NOTHING_REJECTED} filter="reject" />)}
+        </Specimen>
+      </div>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="simple-окно, 688 · шапка, края колонок (K5, K12): волосок в каждом зазоре правее Host — rest, под курсором край Outbound, тянут край Host (предложение B-0632)">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {[null, { column: 'Rule', state: 'hover' }, { column: 'Outbound', state: 'drag' }].map((handle, i) => (
+              <Stage key={i} platform="desktop" width={SIMPLE_BODY} padding="8px 8px 0">
+                <InspectorTableHead compact handle={handle} />
+              </Stage>
+            ))}
+          </div>
+        </Specimen>
+        <Specimen caption="688 · Xray-Core — правила нет, Host берёт остаток; Outbound 160 держит имя сервера целиком">
+          {tableStage(SIMPLE_BODY, tableHeight(6), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 6)} rule={false} compact />)}
         </Specimen>
       </div>
     </div>

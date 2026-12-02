@@ -44,15 +44,18 @@ function ServersToolbar({ placeholder, refreshing = false, pinging = false }) {
 const TABLE_COLUMN_MINIMUMS = { Server: 80, ping: 48, Protocol: 96, Updated: 76 };
 const HANDLE_COLOR = { rest: 'var(--border)', hover: 'var(--muted-fg)', drag: 'var(--fg)' };
 const TABLE_HEAD_GAP = 24;
+const COLUMN_HANDLE_ZONE = 24;
 
-function ColumnHandle({ state = 'rest' }) {
+// Stands in a head cell, at its left edge: the 24 hit zone centred on the gap before the cell, which `gap` names — the
+// whole gap here; the Routing Inspector's 8 gap (K24) takes the same zone, reaching 8 into either cell's head.
+function ColumnHandle({ state = 'rest', gap = TABLE_HEAD_GAP }) {
   return (
     <span
       style={{
         position: 'absolute',
-        left: -TABLE_HEAD_GAP,
+        left: -gap / 2 - COLUMN_HANDLE_ZONE / 2,
         top: 0,
-        width: TABLE_HEAD_GAP,
+        width: COLUMN_HANDLE_ZONE,
         height: '100%',
         display: 'flex',
         alignItems: 'center',
@@ -189,6 +192,7 @@ Object.assign(window, {
   TABLE_COLUMNS,
   ServersToolbar,
   TABLE_COLUMN_MINIMUMS,
+  ColumnHandle,
   ServersTableHead,
   AdvancedDetails,
 });
