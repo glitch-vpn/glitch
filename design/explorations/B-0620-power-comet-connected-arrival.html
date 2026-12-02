@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Comet: Connected</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--border:#3a3a3a;--fg:#fefef1;--muted-fg:#b4b2ab;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--border:#cfcfcf;--fg:#1c1c1c;--muted-fg:#616161;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+button{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button:hover{background:var(--surface)}
+button:focus-visible{outline:2px solid var(--muted-fg);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.cell{background:var(--surface);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.cell h2{font-size:14px;line-height:20px;font-weight:500;margin:0;align-self:flex-start}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg);align-self:flex-start;min-height:32px}
+canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
+.status{font-size:12px;line-height:16px;color:var(--muted-fg);height:16px}
+.status b{font:400 12px/16px ui-monospace,Consolas,monospace;margin-left:8px}
+.cell button{height:32px;padding:0 12px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Power Comet: момент Connected</h1>
+<p class="lead">Варианты q75 (B-0620). Каждый: подключение (круг 1600 ms, хвост 120°), Connected на 250° второго круга, Connected держится 1.5 s, повтор. Числа — COMET и CONNECTED_LOOKS из K40.</p>
+<div class="bar">
+  <button id="replay-all" type="button">Replay all</button>
+  <button id="theme" type="button">Light Neutral</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+(function () {
+  // The numbers of COMET and CONNECTED_LOOKS in design/cross-platform/cards/K40-reduce-motion.jsx.
+  var COMET = { lapMs: 1600, length: 120, closeMs: 500, fadeMs: 200 };
+  var SPEED = 360 / COMET.lapMs;
+  var DISC = 160, RING = 4, TRACK = 2, GLYPH = 72, MARGIN = 16, BOX = DISC + 2 * MARGIN;
+  var THEMES = {
+    dark: { bg: '#000000', border: '#3a3a3a', yellow: '#ffc43d', green: '#54fb43', blue: '#27c8f7', pink: '#f941a4', brandBlue: '#27c8f7', muted: '#b4b2ab', greenText: '#54fb43' },
+    'light-neutral': { bg: '#ffffff', border: '#cfcfcf', yellow: '#97700d', green: '#20693c', blue: '#0e6093', pink: '#f941a4', brandBlue: '#27c8f7', muted: '#616161', greenText: '#20693c' },
+  };
+  var theme = 'dark';
+  var FADE = [0, 0.25, 0.5, 0.75, 1].map(function (t) { return [t, Math.round(Math.pow(t, 1.5) * 1000) / 1000]; });
+  var EASE = [0.25, 0.1, 0.25, 1], EASE_OUT = [0, 0, 0.58, 1];
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function cubicAt(c, x) {
+    function at(a, b, s) { return 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s; }
+    var lo = 0, hi = 1;
+    for (var i = 0; i < 30; i++) { var s = (lo + hi) / 2; if (at(c[0], c[2], s) < x) lo = s; else hi = s; }
+    return at(c[1], c[3], (lo + hi) / 2);
+  }
+  function lap(ms) { return { head: (ms * SPEED) % 360, tail: Math.min(COMET.length, ms * SPEED) }; }
+  function closeCurve(closeMs) { return [0.4, 0.4 * closeMs / COMET.lapMs, 0.2, 1]; }
+  function runMs(arc, closeMs) { return (closeMs || COMET.closeMs) * arc / 360; }
+  function runAt(arc, ms, closeMs) {
+    closeMs = closeMs || COMET.closeMs;
+    var run = runMs(arc, closeMs);
+    return arc * (run > 0 ? cubicAt(closeCurve(closeMs), Math.min(1, ms / run)) : 1);
+  }
+  function closingMs(from, closeMs) { return runMs(360 - from.head, closeMs); }
+  function closing(from, ms, closeMs) {
+    var t = runAt(360 - from.head, ms, closeMs);
+    return { head: from.head + t, tail: Math.min(COMET.length, from.tail + t) };
+  }
+  function assign(a, b) { for (var k in b) a[k] = b[k]; return a; }
+  var GLITCH_STEPS = [
+    { split: 3, bands: [[0, 22, 0], [22, 38, -5], [38, 62, 0], [62, 76, 4], [76, 100, 0]] },
+    { split: 2, bands: [[0, 46, 0], [46, 60, 3], [60, 100, 0]] },
+    { split: 1, bands: [[0, 70, 0], [70, 80, -1], [80, 100, 0]] },
+  ];
+  var LOOKS = {
+    seal: {
+      name: 'Замыкание', closeMs: 350, sweepMs: 300,
+      total: function (f) { return closingMs(f, 350) + 300; },
+      moment: function (f, after) {
+        var run = closingMs(f, 350);
+        if (after < run) return assign(closing(f, after, 350), { mix: 0 });
+        var s = (after - run) / 300;
+        if (s >= 1) return null;
+        var e = cubicAt(EASE_OUT, s);
+        return assign(closing(f, run, 350), { comet: 1 - clamp01(s * 2), mix: 1, arc: 360 * e, glyph: e });
+      },
+    },
+    glitch: {
+      name: 'Глитч',
+      total: function (f) { return closingMs(f) + 60 * GLITCH_STEPS.length; },
+      moment: function (f, after) {
+        var run = closingMs(f);
+        if (after < run) return assign(closing(f, after), { mix: 0 });
+        var step = Math.floor((after - run + 0.001) / 60);
+        if (step >= GLITCH_STEPS.length) return null;
+        return { head: 0, tail: 0, comet: 0, mix: 1, glitch: GLITCH_STEPS[step] };
+      },
+    },
+    pulse: {
+      name: 'Импульс',
+      total: function (f) { return closingMs(f, 300) + 400; },
+      moment: function (f, after) {
+        var run = closingMs(f, 300);
+        if (after < run) return assign(closing(f, after, 300), { mix: 0 });
+        var s = after - run;
+        if (s >= 400) return null;
+        var mix = cubicAt(EASE, clamp01(s / 100)), p = s / 400;
+        return assign(closing(f, run, 300), { comet: 1 - mix, mix: mix, pulse: { grow: 12 * cubicAt(EASE_OUT, p), alpha: 0.8 * (1 - p) } });
+      },
+    },
+    drawIn: {
+      name: 'Хвост в контур',
+      total: function (f) { return runMs(360 - f.tail); },
+      moment: function (f, after) {
+        var arc = 360 - f.tail, run = runMs(arc);
+        if (after >= run) return null;
+        var t = runAt(arc, after), k = t / arc;
+        return { head: f.head + t, tail: f.tail + t, solid: k, cometColor: k, mix: 0, glyph: clamp01((after - (run - 200)) / 200) };
+      },
+    },
+  };
+  var ORDER = ['seal', 'glitch', 'pulse', 'drawIn'];
+  var NOTES = {
+    seal: 'Добег до 12 (до 350 ms), зелёный обегает контур за 300 ms; до 650 ms',
+    glitch: 'Добег до 12 (до 500 ms), глитч 3 × 60 ms; до 680 ms',
+    pulse: 'Добег до 12 (до 300 ms), кольцо уходит на 12 px за 400 ms; до 700 ms',
+    drawIn: 'Конец хвоста стоит, голова бежит к нему; 333 ms, до 500 ms',
+  };
+  var IDLE = 400, AT = (250 / 360) * COMET.lapMs + COMET.lapMs, HOLD = 1500;
+
+  // ── Drawing ──
+  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+  function mixColor(a, b, k) { // k of a, 1 - k of b
+    var A = hex(a), B = hex(b);
+    return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] * k + B[i] * (1 - k)); }).join(',') + ')';
+  }
+  function rgba(c, a) {
+    var v = c.charAt(0) === '#' ? hex(c) : c.match(/\d+/g).map(Number);
+    return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')';
+  }
+  var C = BOX / 2, R = DISC / 2 - RING / 2;
+  function rad(deg) { return (deg - 90) * Math.PI / 180; }
+  function ringArc(ctx, from, to, width, color, radius) {
+    ctx.beginPath();
+    ctx.arc(C, C, radius == null ? R : radius, rad(from), rad(to));
+    ctx.lineWidth = width; ctx.strokeStyle = color; ctx.lineCap = 'butt'; ctx.stroke();
+  }
+  function dot(ctx, deg, color) {
+    ctx.beginPath();
+    ctx.arc(C + R * Math.cos(rad(deg)), C + R * Math.sin(rad(deg)), RING / 2, 0, 2 * Math.PI);
+    ctx.fillStyle = color; ctx.fill();
+  }
+  // power_settings_new: an open circle and a bar, round-capped, fitted to GLYPH.
+  function glyph(ctx, color) {
+    var s = GLYPH / 24;
+    ctx.save();
+    ctx.translate(C - GLYPH / 2, C - GLYPH / 2);
+    ctx.lineCap = 'round'; ctx.strokeStyle = color; ctx.lineWidth = 2.2 * s;
+    ctx.beginPath(); ctx.moveTo(12 * s, 2.6 * s); ctx.lineTo(12 * s, 11.2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.arc(12 * s, 13 * s, 8.2 * s, (-90 + 38) * Math.PI / 180, (270 - 38) * Math.PI / 180); ctx.stroke();
+    ctx.restore();
+  }
+  function comet(ctx, head, tail, alpha, solid, color) {
+    if (alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (tail > 0) {
+      var g = ctx.createConicGradient(rad(head - tail), C, C);
+      FADE.forEach(function (st) { g.addColorStop(Math.min(1, st[0] * tail / 360), rgba(color, st[1] + (1 - st[1]) * solid)); });
+      ringArc(ctx, head - tail, head, RING, g);
+    }
+    dot(ctx, head, color);
+    ctx.restore();
+  }
+  var LOOK = {
+    disconnected: function (T) { return { ring: 'track', contour: T.border, glyph: T.blue }; },
+    connecting: function (T) { return { ring: 'closed', contour: T.yellow, glyph: T.yellow }; },
+    connected: function (T) { return { ring: 'closed', contour: T.green, glyph: T.green }; },
+  };
+  function face(ctx, look, pose, mix, glyphColor, tint) {
+    var contour = tint || look.contour;
+    if (look.ring !== 'track' && mix > 0) {
+      ctx.save(); ctx.globalAlpha = mix;
+      if (pose && pose.arc != null) { if (pose.arc > 0) ringArc(ctx, 0, pose.arc, RING, contour); dot(ctx, pose.arc, contour); }
+      else ringArc(ctx, 0, 360, RING, contour);
+      ctx.restore();
+    }
+    glyph(ctx, tint || glyphColor);
+  }
+  var scratch = document.createElement('canvas');
+  function draw(canvas, state, pose, still) {
+    var T = THEMES[theme], dpr = Math.max(1, window.devicePixelRatio || 1);
+    if (canvas.width !== BOX * dpr) { canvas.width = BOX * dpr; canvas.height = BOX * dpr; }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, BOX, BOX);
+    ctx.fillStyle = T.bg; ctx.beginPath(); ctx.arc(C, C, BOX / 2, 0, 2 * Math.PI); ctx.fill();
+    var look = LOOK[state](T), from = LOOK.connecting(T);
+    var runs = state === 'connecting' && !still;
+    ringArc(ctx, 0, 360, TRACK, T.border);
+    if (runs) { comet(ctx, pose.head, pose.tail, 1, 0, T.yellow); glyph(ctx, T.yellow); return; }
+    if (!pose) { face(ctx, look, null, 1, look.glyph); return; }
+    var mix = pose.mix || 0, gm = pose.glyph != null ? pose.glyph : mix;
+    var glyphColor = gm >= 1 ? look.glyph : mixColor(look.glyph, from.glyph, gm);
+    if (pose.pulse) {
+      ctx.save(); ctx.globalAlpha = pose.pulse.alpha;
+      ringArc(ctx, 0, 360, 2, look.contour, DISC / 2 + pose.pulse.grow - 1);
+      ctx.restore();
+    }
+    if (pose.glitch) {
+      var gl = pose.glitch;
+      scratch.width = canvas.width; scratch.height = canvas.height;
+      var layer = function (tint) {
+        var s = scratch.getContext('2d');
+        s.setTransform(dpr, 0, 0, dpr, 0, 0); s.clearRect(0, 0, BOX, BOX);
+        face(s, look, pose, 1, glyphColor, tint);
+        return scratch;
+      };
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(layer(T.pink), -gl.split * dpr, 0);
+      ctx.drawImage(layer(T.brandBlue), gl.split * dpr, 0);
+      var main = layer(null);
+      gl.bands.forEach(function (b) {
+        var y0 = (MARGIN + DISC * b[0] / 100) * dpr, y1 = (MARGIN + DISC * b[1] / 100) * dpr;
+        ctx.save(); ctx.beginPath(); ctx.rect(0, y0, canvas.width, y1 - y0); ctx.clip();
+        ctx.drawImage(main, b[2] * dpr, 0); ctx.restore();
+      });
+      ctx.restore();
+      return;
+    }
+    face(ctx, look, pose, mix, glyphColor);
+    var cometColor = pose.cometColor ? mixColor(look.contour, from.contour, pose.cometColor) : T.yellow;
+    comet(ctx, pose.head, pose.tail == null ? COMET.length : pose.tail, pose.comet == null ? 1 : pose.comet, pose.solid || 0, cometColor);
+  }
+
+  // ── Cells ──
+  var grid = document.getElementById('grid');
+  var cells = [];
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function addCell(name, note, play) {
+    var cell = el('div', 'cell');
+    cell.appendChild(el('h2', null, name));
+    cell.appendChild(el('div', 'meta', note));
+    var canvas = el('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', name);
+    cell.appendChild(canvas);
+    var status = el('div', 'status');
+    cell.appendChild(status);
+    var entry = { canvas: canvas, status: status, play: play, t: 0 };
+    if (play) {
+      var b = el('button', null, 'Replay'); b.type = 'button';
+      b.addEventListener('click', function () { entry.t = 0; });
+      cell.appendChild(b);
+    }
+    grid.appendChild(cell);
+    cells.push(entry);
+    return entry;
+  }
+  ORDER.forEach(function (id) {
+    var look = LOOKS[id], from = lap(AT);
+    var cycle = IDLE + AT + look.total(from) + HOLD;
+    addCell(look.name, NOTES[id], function (t) {
+      t = t % cycle;
+      if (t < IDLE) return { state: 'disconnected', pose: null };
+      var ms = t - IDLE;
+      if (ms < AT) return { state: 'connecting', pose: lap(ms) };
+      return { state: 'connected', pose: look.moment(from, ms - AT), since: ms - AT };
+    });
+  });
+  addCell('Меньше анимации', 'Подключение и переподключение: закрытый жёлтый контур, ничего не движется', null);
+
+  function setStatus(entry, m) {
+    var T = THEMES[theme];
+    var word = m.state === 'connected' ? 'Connected' : m.state === 'connecting' ? 'Connecting' : 'Not connected';
+    var html = word;
+    if (m.state === 'connected') html += '<b style="color:' + T.greenText + '">' + Math.floor((m.since || 0) / 1000) + 's</b>';
+    if (entry.status.innerHTML !== html) entry.status.innerHTML = html;
+  }
+  var last = 0;
+  var frozen = new URLSearchParams(location.search).get("freeze") === "1";
+  function frame(stamp) {
+    var dt = last && !frozen ? Math.min(100, stamp - last) : 0; last = stamp;
+    cells.forEach(function (c) {
+      if (!c.play) { draw(c.canvas, 'connecting', null, true); setStatus(c, { state: 'connecting' }); return; }
+      c.t += dt;
+      var m = c.play(c.t);
+      draw(c.canvas, m.state, m.pose, false);
+      setStatus(c, m);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.getElementById('replay-all').addEventListener('click', function () { cells.forEach(function (c) { c.t = 0; }); });
+  var toggle = document.getElementById('theme');
+  toggle.addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light-neutral' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    toggle.textContent = theme === 'dark' ? 'Light Neutral' : 'Dark';
+  });
+  // ?t=<ms> pins every cell at one moment, for checking against K40's strips.
+  var pin = new URLSearchParams(location.search).get('t');
+  if (pin != null) cells.forEach(function (c) { c.t = Number(pin); });
+  if (new URLSearchParams(location.search).get('theme') === 'light-neutral') toggle.click();
+})();
+</script>
+</body>
+</html>

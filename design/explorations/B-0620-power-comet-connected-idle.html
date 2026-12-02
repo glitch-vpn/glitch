@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Comet: idle</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--border:#3a3a3a;--fg:#fefef1;--muted-fg:#b4b2ab;--warning-fg:#ffc43d;--green-fg:#54fb43;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--border:#cfcfcf;--fg:#1c1c1c;--muted-fg:#616161;--warning-fg:#77580b;--green-fg:#20693c;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+button{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button:hover{background:var(--surface)}
+button:focus-visible{outline:2px solid var(--muted-fg);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+@media (max-width:460px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.cell{background:var(--surface);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h2{font-size:14px;line-height:20px;font-weight:500;margin:0}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg);min-height:48px}
+.stage{background:var(--bg);border-radius:12px;display:flex;justify-content:center;padding:4px}
+canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
+.status{font-size:12px;line-height:16px;height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted-fg)}
+.status b{font-weight:500}
+.status .connecting{color:var(--warning-fg)}
+.status .connected{color:var(--green-fg)}
+.cell button{height:32px;padding:0 12px;font-size:12px;align-self:flex-start}
+</style>
+</head>
+<body>
+<main>
+<h1>Power Comet: подключено в покое</h1>
+<p class="lead">Варианты idle для q76 (B-0620). Каждый по кругу: подключение (круг 1600 ms), Connected на 250° второго круга, Импульс (добег до 12 за до 300 ms, контур за 100 ms, кольцо 2 px на 12 px за 400 ms), затем 10 s покоя в своём варианте. Числа — COMET, ARRIVAL и CONNECTED_IDLES из K40. Справа — то же с «Меньше анимации»: простой зелёный контур, ничего не движется.</p>
+<div class="bar">
+  <button id="replay-all" type="button">Replay all</button>
+  <button id="theme" type="button">Light Neutral</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+(function () {
+  // design/cross-platform/cards/K40-reduce-motion.jsx: COMET, ARRIVAL, CONNECTED_IDLES, GLITCH_STEPS.
+  var COMET = { lapMs: 1600, length: 120, closeMs: 300, closeCurve: [0.4, 0.075, 0.2, 1] };
+  var ARRIVAL = { inMs: 100, pulseMs: 400, grow: 12, alpha: 0.8 };
+  var SPEED = 360 / COMET.lapMs;
+  var DISC = 160, RING = 4, TRACK = 2, GLYPH = 72, MARGIN = 16, BOX = DISC + 2 * MARGIN;
+  var LEAD = 400, AT = (250 / 360) * COMET.lapMs + COMET.lapMs, HOLD = 10000;
+  var EASE = [0.25, 0.1, 0.25, 1], EASE_OUT = [0, 0, 0.58, 1];
+  var THEMES = {
+    dark: { bg: '#000000', border: '#3a3a3a', yellow: '#ffc43d', green: '#54fb43', blue: '#27c8f7', brandPink: '#f941a4', brandBlue: '#27c8f7' },
+    'light-neutral': { bg: '#ffffff', border: '#cfcfcf', yellow: '#97700d', green: '#20693c', blue: '#0e6093', brandPink: '#f941a4', brandBlue: '#27c8f7' },
+  };
+  var theme = 'dark';
+  var GLITCH_STEPS = [
+    { split: 3, bands: [[0, 22, 0], [22, 38, -5], [38, 62, 0], [62, 76, 4], [76, 100, 0]] },
+    { split: 2, bands: [[0, 46, 0], [46, 60, 3], [60, 100, 0]] },
+    { split: 1, bands: [[0, 70, 0], [70, 80, -1], [80, 100, 0]] },
+  ];
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function cubicAt(c, x) {
+    function at(a, b, s) { return 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s; }
+    var lo = 0, hi = 1;
+    for (var i = 0; i < 30; i++) { var s = (lo + hi) / 2; if (at(c[0], c[2], s) < x) lo = s; else hi = s; }
+    return at(c[1], c[3], (lo + hi) / 2);
+  }
+  function lap(ms) { return { head: (ms * SPEED) % 360, tail: Math.min(COMET.length, ms * SPEED) }; }
+  function closingMs(from) { return COMET.closeMs * (360 - from.head) / 360; }
+  function closing(from, ms) {
+    var arc = 360 - from.head, run = closingMs(from);
+    var t = arc * (run > 0 ? cubicAt(COMET.closeCurve, Math.min(1, ms / run)) : 1);
+    return { head: from.head + t, tail: Math.min(COMET.length, from.tail + t) };
+  }
+  var FROM = lap(AT);
+  var ARRIVAL_MS = closingMs(FROM) + ARRIVAL.pulseMs;
+  var CYCLE = LEAD + AT + ARRIVAL_MS + HOLD;
+
+  function arrival(after) {
+    var run = closingMs(FROM);
+    if (after < run) { var c = closing(FROM, after); return { head: c.head, tail: c.tail, comet: 1, mix: 0 }; }
+    var s = after - run, mix = cubicAt(EASE, clamp01(s / ARRIVAL.inMs)), p = s / ARRIVAL.pulseMs;
+    return { head: 0, tail: COMET.length, comet: 1 - mix, mix: mix, pulse: { grow: ARRIVAL.grow * cubicAt(EASE_OUT, p), alpha: ARRIVAL.alpha * (1 - p) } };
+  }
+
+  var IDLES = {
+    echo: {
+      name: 'Эхо',
+      meta: 'Кольцо Импульса тише, раз в 5 s: 2 px на 12 px, с 40 % за 1.2 s. Тики 24 % времени, только композитор, 30 Hz',
+      pose: function (ms) {
+        var p = ((ms % 5000) - 3800) / 1200;
+        return p >= 0 ? { mix: 1, pulse: { grow: 12 * cubicAt(EASE_OUT, p), alpha: 0.4 * (1 - p) } } : { mix: 1 };
+      },
+    },
+    breath: {
+      name: 'Дыхание',
+      meta: 'Контур дышит внутрь 4 → 7 → 4 px за 4.8 s. Непрерывно: одна обводка круга за тик, 20 Hz хватает',
+      pose: function (ms) { return { mix: 1, swell: 0.75 * (1 - Math.cos(2 * Math.PI * ms / 4800)) / 2 }; },
+    },
+    glitch: {
+      name: 'Сбой',
+      meta: 'Раз в 6–9 s (здесь 7) глитч 3 × 60 ms: срезы и каналы brand. 3 кадра за сбой, между ними ни одного тика',
+      pose: function (ms) {
+        var step = Math.floor(((ms % 7000) - 6820) / 60);
+        return step >= 0 && step < 3 ? { mix: 1, glitch: GLITCH_STEPS[step] } : { mix: 1 };
+      },
+    },
+    orbit: {
+      name: 'Орбита',
+      meta: 'Комета бежит дальше зелёной: круг 12 s, хвост 180°, контур под ней 40 %. Непрерывно: поворот слоя, нужен 30 Hz',
+      pose: function (ms) {
+        var k = cubicAt(EASE, clamp01(ms / 1200));
+        return { mix: 1, contour: 1 - 0.6 * k, head: (ms * 360 / 12000) % 360, tail: 180 * k, comet: k, green: true };
+      },
+    },
+  };
+  var ORDER = ['echo', 'breath', 'glitch', 'orbit'];
+
+  // The state and pose `t` ms into a variant's cycle.
+  function moment(id, t) {
+    if (t < LEAD) return { state: 'disconnected', pose: null, phase: '' };
+    var ms = t - LEAD;
+    if (ms < AT) return { state: 'connecting', pose: lap(ms), phase: '' };
+    var after = ms - AT;
+    if (after < ARRIVAL_MS) return { state: 'connected', pose: arrival(after), phase: 'Импульс' };
+    var rest = after - ARRIVAL_MS;
+    return { state: 'connected', pose: id ? IDLES[id].pose(rest) : null, phase: 'покой ' + (rest / 1000).toFixed(1) + ' s' };
+  }
+
+  // ── Drawing ──
+  function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+  function rgba(c, a) { var v = hex(c); return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')'; }
+  function mixColor(a, b, k) {
+    var A = hex(a), B = hex(b);
+    return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] * k + B[i] * (1 - k)); }).join(',') + ')';
+  }
+  var C = BOX / 2;
+  function rad(deg) { return (deg - 90) * Math.PI / 180; }
+  // A ring whose outer edge stands `outer` from the centre, `width` thick.
+  function ring(ctx, outer, width, color, from, to) {
+    ctx.beginPath();
+    ctx.arc(C, C, outer - width / 2, from == null ? 0 : rad(from), to == null ? 2 * Math.PI : rad(to));
+    ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke();
+  }
+  var POWER = new Path2D('M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z');
+  function glyph(ctx, color) {
+    var s = GLYPH / 18;
+    ctx.save(); ctx.translate(C - 12 * s, C - 12 * s); ctx.scale(s, s); ctx.fillStyle = color; ctx.fill(POWER); ctx.restore();
+  }
+  // The comet: head round, tail fading as t^1.5 from its end to the head.
+  function comet(ctx, head, tail, alpha, color) {
+    if (alpha <= 0) return;
+    var steps = Math.max(1, Math.ceil(tail / 2));
+    for (var i = 0; i < steps; i++) {
+      var t0 = i / steps, t1 = (i + 1) / steps;
+      ring(ctx, DISC / 2, RING, rgba(color, alpha * Math.pow((t0 + t1) / 2, 1.5)), head - tail + tail * t0, head - tail + tail * t1 + 0.3);
+    }
+    var r = DISC / 2 - RING / 2;
+    ctx.beginPath(); ctx.arc(C + r * Math.cos(rad(head)), C + r * Math.sin(rad(head)), RING / 2, 0, 2 * Math.PI);
+    ctx.fillStyle = rgba(color, alpha); ctx.fill();
+  }
+  var scratch = document.createElement('canvas');
+  function draw(canvas, m) {
+    var T = THEMES[theme], dpr = window.devicePixelRatio || 1;
+    var size = Math.round(BOX * dpr);
+    if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, BOX, BOX);
+    var p = m.pose || {};
+    ring(ctx, DISC / 2 - (RING - TRACK) / 2, TRACK, T.border);
+    if (p.pulse) ring(ctx, DISC / 2 + p.pulse.grow, 2, rgba(T.green, p.pulse.alpha));
+    if (m.state === 'disconnected') { glyph(ctx, T.blue); return; }
+    if (m.state === 'connecting') { comet(ctx, p.head, p.tail, 1, T.yellow); glyph(ctx, T.yellow); return; }
+    var mix = m.pose ? p.mix : 1;
+    var width = RING + (p.swell ? p.swell * RING : 0);
+    function face(c, tint) {
+      if (mix > 0) { c.globalAlpha = mix * (p.contour == null ? 1 : p.contour); ring(c, DISC / 2, width, tint || T.green); c.globalAlpha = 1; }
+      glyph(c, tint || (mix >= 1 ? T.green : mixColor(T.green, T.yellow, mix)));
+    }
+    if (p.glitch) {
+      scratch.width = size; scratch.height = size;
+      var s = scratch.getContext('2d');
+      s.setTransform(dpr, 0, 0, dpr, 0, 0);
+      face(s);
+      [[-p.glitch.split, T.brandPink], [p.glitch.split, T.brandBlue]].forEach(function (copy) {
+        ctx.save(); ctx.translate(copy[0], 0); face(ctx, copy[1]); ctx.restore();
+      });
+      p.glitch.bands.forEach(function (b) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(-8, MARGIN + DISC * b[0] / 100, BOX + 16, DISC * (b[1] - b[0]) / 100); ctx.clip();
+        ctx.setTransform(1, 0, 0, 1, b[2] * dpr, 0);
+        ctx.drawImage(scratch, 0, 0);
+        ctx.restore();
+      });
+    } else {
+      face(ctx);
+    }
+    if (p.head != null) comet(ctx, p.head, p.tail, p.comet, p.green ? T.green : T.yellow);
+  }
+
+  // ── The cells ──
+  var cells = [];
+  var grid = document.getElementById('grid');
+  function cell(id, name, meta, still) {
+    var el = document.createElement('div');
+    el.className = 'cell';
+    el.innerHTML = '<h2></h2><div class="meta"></div><div class="stage"><canvas></canvas></div><div class="status"></div>' + (still ? '' : '<button type="button">Replay</button>');
+    el.querySelector('h2').textContent = name;
+    el.querySelector('.meta').textContent = meta;
+    grid.appendChild(el);
+    var c = { id: id, still: still, canvas: el.querySelector('canvas'), status: el.querySelector('.status'), start: performance.now() };
+    if (!still) el.querySelector('button').addEventListener('click', function () { c.start = performance.now(); });
+    cells.push(c);
+  }
+  ORDER.forEach(function (id) { cell(id, IDLES[id].name, IDLES[id].meta, false); });
+  cell(null, 'Меньше анимации', 'Подключено с «Меньше анимации»: простой зелёный контур, ничего не движется, 0 кадров/с', true);
+
+  var WORD = { disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected' };
+  function statusHtml(m) {
+    return '<b class="' + m.state + '">' + WORD[m.state] + '</b>' + (m.phase ? ' · ' + m.phase : '');
+  }
+  // `?at=<ms>` holds every variant at that moment of its cycle, for a still check.
+  var holdAt = Number(new URLSearchParams(location.search).get('at')) || null;
+  function frame(now) {
+    cells.forEach(function (c) {
+      var t = holdAt != null ? holdAt : (now - c.start) % CYCLE;
+      var m = c.still ? { state: 'connected', pose: null, phase: '' } : moment(c.id, t);
+      draw(c.canvas, m);
+      var html = statusHtml(m);
+      if (c.status.innerHTML !== html) c.status.innerHTML = html;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.getElementById('replay-all').addEventListener('click', function () {
+    var now = performance.now();
+    cells.forEach(function (c) { c.start = now; });
+  });
+  var toggle = document.getElementById('theme');
+  toggle.addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light-neutral' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    toggle.textContent = theme === 'dark' ? 'Light Neutral' : 'Dark';
+  });
+  window.cometIdle = { moment: moment, cells: cells, CYCLE: CYCLE, LEAD: LEAD, AT: AT, ARRIVAL_MS: ARRIVAL_MS };
+})();
+</script>
+</body>
+</html>

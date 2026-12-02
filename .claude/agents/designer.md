@@ -57,6 +57,11 @@ design index and nothing in `lib/` or `test/`.
   alternatives you rejected, with the reason, in the frame's or card's Russian annotation, so the
   person reviews decisions rather than guesses. A frame or card you add or redraw is marked
   `proposal <card>` (`docs/map/design.md`, *Status*); only the coordinator marks one approved.
+- **Keep the variants playable.** A round that draws options for the person to choose among — motions,
+  looks, layouts — leaves them as one self-contained live page in `design/explorations/<card>-<subject>.html`
+  (inline script and style, no request beyond itself, a replay control and the four themes where they
+  differ), added to that folder's README table and linked from the card's rules, so the options not
+  taken stay to hand for a later card (the person, 2026-12-02).
 - **Copy** on the frames is English, drafted to `docs/map/copy.md`'s rules; the copywriter writes the
   locales when the code is built. Annotations are in Russian.
 - **Commit as you go**, one part of the card at a time. After each commit run

@@ -1,0 +1,12 @@
+# Explorations
+
+Live pages of the variants a design round weighed and the person chose among: the ones not taken stay
+here, playable, for a later card to reach for. Nothing here binds the code or the pages' frames; the
+cards' rules say what was chosen and why the rest was not. Each page is one self-contained HTML file
+(inline script and style, no request beyond itself), named `<card>-<subject>.html`, and the card's
+rules link to it. The coordinator adds each page to the explorations gallery artifact.
+
+| Page | Card | What it plays | Chosen |
+|---|---|---|---|
+| `B-0620-power-comet-connected-arrival.html` | B-0620 | Power Comet arriving at Connected: Замыкание, Глитч, Импульс, Хвост в контур | Импульс (q76, 2026-12-02) |
+| `B-0620-power-comet-connected-idle.html` | B-0620 | Power Comet while it stays connected: Эхо, Дыхание, Сбой, Орбита | Орбита with Сбой (q77, 2026-12-02) |
