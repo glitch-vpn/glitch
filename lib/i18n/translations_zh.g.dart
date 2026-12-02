@@ -1106,7 +1106,7 @@ class _Translations$settings$reduceMotion$zh extends Translations$settings$reduc
 
 	// Translations
 	@override String get title => '减弱动态效果';
-	@override String get description => '静态徽标，用电源按钮代替吉祥物';
+	@override String get description => '静态徽标和连接按钮';
 }
 
 // Path: settings.homeStyle
@@ -2317,7 +2317,7 @@ extension on TranslationsZh {
 			'settings.connectionSection' => '连接',
 			'settings.announcementsSection' => '公告',
 			'settings.reduceMotion.title' => '减弱动态效果',
-			'settings.reduceMotion.description' => '静态徽标，用电源按钮代替吉祥物',
+			'settings.reduceMotion.description' => '静态徽标和连接按钮',
 			'settings.homeStyle.title' => '主页样式',
 			'settings.homeStyle.button' => '按钮',
 			'settings.homeStyle.list' => '列表',

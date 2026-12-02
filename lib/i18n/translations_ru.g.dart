@@ -1154,7 +1154,7 @@ class _Translations$settings$reduceMotion$ru extends Translations$settings$reduc
 
 	// Translations
 	@override String get title => 'Меньше анимации';
-	@override String get description => 'Неподвижный логотип, кнопка вместо маскота';
+	@override String get description => 'Логотип и кнопка подключения без анимации';
 }
 
 // Path: settings.homeStyle
@@ -2389,7 +2389,7 @@ extension on TranslationsRu {
 			'settings.connectionSection' => 'Подключение',
 			'settings.announcementsSection' => 'Объявления',
 			'settings.reduceMotion.title' => 'Меньше анимации',
-			'settings.reduceMotion.description' => 'Неподвижный логотип, кнопка вместо маскота',
+			'settings.reduceMotion.description' => 'Логотип и кнопка подключения без анимации',
 			'settings.homeStyle.title' => 'Стиль главной',
 			'settings.homeStyle.button' => 'Кнопка',
 			'settings.homeStyle.list' => 'Список',

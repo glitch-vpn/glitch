@@ -1118,7 +1118,7 @@ class _Translations$settings$reduceMotion$de extends Translations$settings$reduc
 
 	// Translations
 	@override String get title => 'Bewegung reduzieren';
-	@override String get description => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen';
+	@override String get description => 'Logo und Verbindungsschaltfläche statisch';
 }
 
 // Path: settings.homeStyle
@@ -2335,7 +2335,7 @@ extension on TranslationsDe {
 			'settings.connectionSection' => 'Verbindung',
 			'settings.announcementsSection' => 'Ankündigungen',
 			'settings.reduceMotion.title' => 'Bewegung reduzieren',
-			'settings.reduceMotion.description' => 'Statisches Logo, Ein-Aus-Taste statt Maskottchen',
+			'settings.reduceMotion.description' => 'Logo und Verbindungsschaltfläche statisch',
 			'settings.homeStyle.title' => 'Startseiten-Stil',
 			'settings.homeStyle.button' => 'Schaltfläche',
 			'settings.homeStyle.list' => 'Liste',

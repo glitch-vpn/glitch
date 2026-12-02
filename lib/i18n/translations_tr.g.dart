@@ -1106,7 +1106,7 @@ class _Translations$settings$reduceMotion$tr extends Translations$settings$reduc
 
 	// Translations
 	@override String get title => 'Hareketi azalt';
-	@override String get description => 'Sabit logo, maskot yerine güç düğmesi';
+	@override String get description => 'Logo ve bağlan düğmesi sabit';
 }
 
 // Path: settings.homeStyle
@@ -2318,7 +2318,7 @@ extension on TranslationsTr {
 			'settings.connectionSection' => 'Bağlantı',
 			'settings.announcementsSection' => 'Duyurular',
 			'settings.reduceMotion.title' => 'Hareketi azalt',
-			'settings.reduceMotion.description' => 'Sabit logo, maskot yerine güç düğmesi',
+			'settings.reduceMotion.description' => 'Logo ve bağlan düğmesi sabit',
 			'settings.homeStyle.title' => 'Ana ekran stili',
 			'settings.homeStyle.button' => 'Düğme',
 			'settings.homeStyle.list' => 'Liste',

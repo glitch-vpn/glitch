@@ -379,7 +379,7 @@
     "announcementsSection": "公告",
     "reduceMotion": {
       "title": "减弱动态效果",
-      "description": "静态徽标，用电源按钮代替吉祥物"
+      "description": "静态徽标和连接按钮"
     },
     "homeStyle": {
       "title": "主页样式",

@@ -385,7 +385,7 @@
     "announcementsSection": "Anuncios",
     "reduceMotion": {
       "title": "Reducir movimiento",
-      "description": "Logotipo fijo y botón de encendido en lugar de la mascota"
+      "description": "Logotipo y botón de conexión fijos"
     },
     "homeStyle": {
       "title": "Estilo de Inicio",

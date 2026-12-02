@@ -403,7 +403,7 @@
     "announcementsSection": "Объявления",
     "reduceMotion": {
       "title": "Меньше анимации",
-      "description": "Неподвижный логотип, кнопка вместо маскота"
+      "description": "Логотип и кнопка подключения без анимации"
     },
     "homeStyle": {
       "title": "Стиль главной",

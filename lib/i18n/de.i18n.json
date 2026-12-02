@@ -385,7 +385,7 @@
     "announcementsSection": "Ankündigungen",
     "reduceMotion": {
       "title": "Bewegung reduzieren",
-      "description": "Statisches Logo, Ein-Aus-Taste statt Maskottchen"
+      "description": "Logo und Verbindungsschaltfläche statisch"
     },
     "homeStyle": {
       "title": "Startseiten-Stil",

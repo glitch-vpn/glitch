@@ -1118,7 +1118,7 @@ class _Translations$settings$reduceMotion$es extends Translations$settings$reduc
 
 	// Translations
 	@override String get title => 'Reducir movimiento';
-	@override String get description => 'Logotipo fijo y botón de encendido en lugar de la mascota';
+	@override String get description => 'Logotipo y botón de conexión fijos';
 }
 
 // Path: settings.homeStyle
@@ -2335,7 +2335,7 @@ extension on TranslationsEs {
 			'settings.connectionSection' => 'Conexión',
 			'settings.announcementsSection' => 'Anuncios',
 			'settings.reduceMotion.title' => 'Reducir movimiento',
-			'settings.reduceMotion.description' => 'Logotipo fijo y botón de encendido en lugar de la mascota',
+			'settings.reduceMotion.description' => 'Logotipo y botón de conexión fijos',
 			'settings.homeStyle.title' => 'Estilo de Inicio',
 			'settings.homeStyle.button' => 'Botón',
 			'settings.homeStyle.list' => 'Lista',

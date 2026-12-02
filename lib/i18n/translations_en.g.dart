@@ -1945,8 +1945,8 @@ class Translations$settings$reduceMotion$en {
 	/// en: 'Reduce motion'
 	String get title => 'Reduce motion';
 
-	/// en: 'Still logo, power button instead of the mascot'
-	String get description => 'Still logo, power button instead of the mascot';
+	/// en: 'Still logo and connect button'
+	String get description => 'Still logo and connect button';
 }
 
 // Path: settings.homeStyle
@@ -3772,7 +3772,7 @@ extension on Translations {
 			'settings.connectionSection' => 'Connection',
 			'settings.announcementsSection' => 'Announcements',
 			'settings.reduceMotion.title' => 'Reduce motion',
-			'settings.reduceMotion.description' => 'Still logo, power button instead of the mascot',
+			'settings.reduceMotion.description' => 'Still logo and connect button',
 			'settings.homeStyle.title' => 'Home style',
 			'settings.homeStyle.button' => 'Button',
 			'settings.homeStyle.list' => 'List',
