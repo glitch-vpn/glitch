@@ -102,7 +102,7 @@ function HomeStyleThumb({ style, platform = 'phone' }) {
 // D 40 without its word (the visor 1.2 D, its lens as F4 draws it), or Power Comet's track round its sign at 16, about
 // the 45 % of the real button. Every look takes the same plate, so a tile is the same size for any look the list grows
 // to. At D 40 the dog's stripes are a pixel wide and blend into the plate, so the dog takes --mascot-thumbnail-dog
-// (accent-bg-blue in dark, brand-blue in the light themes) and the frame accent-blue-fg, as a small blue glyph does:
+// (divider in dark, brand-blue in the light themes) and the frame accent-blue-fg, as a small blue glyph does:
 // the dog reads against bg as it does at full size, in every theme.
 const LOOK_BOX = 56;
 const LOOK_DOG = 40;
