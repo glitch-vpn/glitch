@@ -22,7 +22,7 @@ const settingsFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: pr
 // The Interface settings with Reduce motion's switch (K40, K14), on, beside the Interface frames.
 const reduceMotionFrame = (id) => ({ id, label: 'Интерфейс, Reduce motion включён (Меньше анимации, K40)', status: 'approved 2026-11-30 B-0579' });
 // K43's layout (B-0618, a proposal): Home style and Connect button by thumbnails, Advanced settings' switch first and alone.
-const homeStyleFrame = (id, label) => ({ id, label: 'Интерфейс по K43 — ' + label, status: 'proposal B-0618' });
+const homeStyleFrame = (id, label) => ({ id, label: 'Интерфейс по K43 — ' + label, status: 'approved 2026-12-02 B-0618' });
 const settings = {
   id: 'N',
   name: 'Настройки',

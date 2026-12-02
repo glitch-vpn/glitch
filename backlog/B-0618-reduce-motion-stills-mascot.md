@@ -42,6 +42,10 @@ settings»; K43's copy is approved in English and Russian; and the style and the
 on the phone and a drawer on the desktop, opened from a value row, as large settings choices are — not as
 tiles inline, which took half the screen. The dog's thumbnail must read in the dark theme too.
 
+The person approved K43 with the choices in a sheet and a drawer (q70, 2026-12-02). The Settings
+frames drawn before it (NS1, NM1, LM10, LS3 and the rest) still show the Mode row and the «Server list on
+Home» switch behind override props: they follow K43 once the build lands.
+
 ## Notes
 
 The first-run stepper (B-0611) asks for Home's look and the usage mode, so it follows this card. K42

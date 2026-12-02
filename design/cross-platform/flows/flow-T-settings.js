@@ -38,7 +38,7 @@ const labels = {
 const status = {
   TV28: 'approved 2026-11-16 B-0469', TV31: 'approved 2026-11-16 B-0469', TV45: 'approved 2026-11-19 B-0469',
   TV48: 'approved 2026-11-19 B-0469',
-  TV23: 'approved 2026-12-01 B-0593', TV93: 'approved 2026-12-01 B-0593', TV119: 'proposal B-0618', TV120: 'proposal B-0618', TV24: 'approved 2026-12-01 B-0593',
+  TV23: 'approved 2026-12-01 B-0593', TV93: 'approved 2026-12-01 B-0593', TV119: 'approved 2026-12-02 B-0618', TV120: 'approved 2026-12-02 B-0618', TV24: 'approved 2026-12-01 B-0593',
   TV106: 'approved 2026-12-01 B-0593', TV66: 'approved 2026-12-01 B-0593', TV39: 'approved 2026-12-01 B-0593',
   TV46: 'approved 2026-12-01 B-0593', TV47: 'approved 2026-12-01 B-0593', TV25: 'approved 2026-12-01 B-0593',
   TV107: 'approved 2026-12-01 B-0593', TV62: 'approved 2026-12-01 B-0593', TV44: 'approved 2026-12-01 B-0593',
