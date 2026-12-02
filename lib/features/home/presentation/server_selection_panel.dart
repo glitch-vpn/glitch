@@ -696,7 +696,10 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
       ),
       favourite: (on: server.favourite, onToggle: toggleFavourite),
       heldUnstarred: widget.heldUnstarred,
-      desktop: context.shellMode.isDesktopScope,
+      end:
+          context.shellMode.isDesktopScope
+              ? ServerRowEnd.actions
+              : ServerRowEnd.touch,
       menuItems: serverMenu(
         context,
         favourite: server.favourite,

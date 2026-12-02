@@ -30,6 +30,7 @@ import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import '../application/subscription_status.dart';
 import 'country_server_list.dart';
@@ -561,9 +562,10 @@ class ProviderAutoRow extends ConsumerWidget {
 }
 
 /// Draws the rows of the open provider's list: [row] answers a server's row
-/// for a [CountryServerList] or a flat result list. [showPing] false is the
-/// phone's row of Home with Play: no ping and no ping button, the ping being
-/// behind the long press.
+/// for a [CountryServerList] or a flat result list. [pingButton] false is the
+/// phone's row of Home with Play: the ping and the star, with no pulse, the
+/// ping of one server being behind the long press. While the link is down and
+/// the tunnel reconnects no row reads «Connected» (LM24).
 ///
 /// Made in a widget's build, which is where the state it reads is watched.
 class ProviderServerRows {
@@ -574,7 +576,7 @@ class ProviderServerRows {
     required this.home,
     required this.liveServerId,
     required this.pinging,
-    required this.showPing,
+    required this.pingButton,
     required this.namesProvider,
   });
 
@@ -584,22 +586,25 @@ class ProviderServerRows {
     required ProviderServersHandlers handlers,
     required ServerGroup group,
     required bool pinging,
-    bool showPing = true,
+    bool pingButton = true,
     bool namesProvider = false,
   }) {
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
+    final reconnecting = ref.watch(linkLostProvider);
     return ProviderServerRows._(
       model: model,
       handlers: handlers,
       group: group,
       home: ref.watch(homeControllerProvider),
       liveServerId:
-          phase == ConnectionPhase.connected && live is LiveSavedServer
+          phase == ConnectionPhase.connected &&
+                  !reconnecting &&
+                  live is LiveSavedServer
               ? live.server.id
               : null,
       pinging: pinging,
-      showPing: showPing,
+      pingButton: pingButton,
       namesProvider: namesProvider,
     );
   }
@@ -613,9 +618,9 @@ class ProviderServerRows {
   /// A run over the whole provider is open.
   final bool pinging;
 
-  /// The row writes the ping and ends in the star and the ping button, as the
-  /// tablet's does.
-  final bool showPing;
+  /// The row ends in the ping button, as the tablet's does, besides the ping
+  /// and the star.
+  final bool pingButton;
 
   /// The row names the server's provider where its protocol stands, as the
   /// results of a search across providers do.
@@ -641,16 +646,18 @@ class ProviderServerRows {
               ? providerDisplayName(translations, ownerOf[server.id]!)
               : null,
       pingMilliseconds: server.lastPingMs,
-      showPing: showPing,
       pinging: home.pingingServers.contains(server.id),
       pendingPing:
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
       connected: liveServerId == server.id,
       selected: home.choosesServerIn(group.key, server.id),
       onPage: true,
-      pointerList: context.shellMode.isDesktopScope,
+      end:
+          pingButton && context.shellMode.isDesktopScope
+              ? ServerRowEnd.pointer
+              : ServerRowEnd.touch,
       favourite: (on: server.favourite, onToggle: toggleFavourite),
-      onPing: showPing ? () => measureServerPing(context, ref, server) : null,
+      onPing: pingButton ? () => measureServerPing(context, ref, server) : null,
       menuItems: serverMenu(
         context,
         favourite: server.favourite,

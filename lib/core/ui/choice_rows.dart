@@ -484,12 +484,28 @@ class ConnectedMark extends StatelessWidget {
   }
 }
 
+/// How a [ServerChoiceRow] ends.
+enum ServerRowEnd {
+  /// The phone's and the tablet's row: the star alone, or the star and the
+  /// ping button where `onPing` is given. The row's options open by a long
+  /// press.
+  touch,
+
+  /// The desktop's row: `ServerRowActions`, the star and the ⋮ that show while
+  /// the row is lit; the options also open by a right click.
+  actions,
+
+  /// The row of a list under a pointer (K42's Home): `ServerRowPointerEnd`, the
+  /// star, the ping button and the ping, with no ⋮ and no long press. It takes
+  /// `favourite` and `onPing`.
+  pointer,
+}
+
 /// K11's server: the flag, the name over its protocol line, the ping and, in
 /// Home's choice, the favourite's star. A phone row has no ⋮: its options
 /// ([menuItems]) open by a long press on the row. A desktop row ends in
 /// `ServerRowActions`, the star and the ⋮ that show while the row is lit, and
-/// opens the same options by a right click; a [pointerList] row ends in
-/// `ServerRowPointerEnd`, the star, the ping button and the ping.
+/// opens the same options by a right click; [end] says which ending the row has.
 class ServerChoiceRow extends StatefulWidget {
   const ServerChoiceRow({
     required this.name,
@@ -501,13 +517,11 @@ class ServerChoiceRow extends StatefulWidget {
     this.countryCode,
     this.provider,
     this.favourite,
-    this.desktop = false,
-    this.pointerList = false,
+    this.end = ServerRowEnd.touch,
     this.heldUnstarred = false,
     this.menuItems = const [],
     this.pinging = false,
     this.pendingPing = false,
-    this.showPing = true,
     this.connected = false,
     this.onPing,
     this.onPage = false,
@@ -516,7 +530,10 @@ class ServerChoiceRow extends StatefulWidget {
     this.onRenamed,
     this.onRenameCancelled,
     super.key,
-  });
+  }) : assert(
+         end != ServerRowEnd.pointer || (favourite != null && onPing != null),
+         'A pointer row ends in the star and the ping button',
+       );
 
   final String name;
   final ServerProtocol protocol;
@@ -530,14 +547,7 @@ class ServerChoiceRow extends StatefulWidget {
   /// The star's position and what a press does; null where the row has no star.
   final ({bool on, VoidCallback onToggle})? favourite;
 
-  /// The desktop's row, which ends in the actions cell, rather than the
-  /// phone's, which has the star alone.
-  final bool desktop;
-
-  /// The row of a list under a pointer (K42's Home): the star and the ping
-  /// button, then the ping, with no ⋮ and no long press. It is a desktop row,
-  /// and takes [onPing] for its button.
-  final bool pointerList;
+  final ServerRowEnd end;
 
   /// The row is a favourite kept after its star was removed: the desktop's
   /// actions cell shows the outline at rest.
@@ -551,11 +561,6 @@ class ServerChoiceRow extends StatefulWidget {
   /// A run over the server's provider is open and this server has no number
   /// yet: the loader holds the ping's slot.
   final bool pendingPing;
-
-  /// The row writes the server's ping. False is Home with Play's phone row,
-  /// whose ping stays behind the long press's menu; a run then shows its loader
-  /// alone.
-  final bool showPing;
 
   /// The tunnel runs through this server: a green dot and «Connected» take the
   /// protocol line's place.
@@ -591,7 +596,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
     final tokens = context.tokens;
     final favourite = widget.favourite;
     final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
-    final desktop = widget.desktop || widget.pointerList;
+    final desktop = widget.end != ServerRowEnd.touch;
 
     final onPing = widget.onPing;
     final row = ChoiceRow(
@@ -622,22 +627,24 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
               ),
             },
           ),
-          if (widget.pointerList && favourite != null && onPing != null)
+          if (widget.end == ServerRowEnd.pointer)
             ServerRowPointerEnd(
-              favourite: favourite.on,
+              favourite: favourite!.on,
               onToggleFavourite: favourite.onToggle,
-              onPing: onPing,
+              onPing: onPing!,
               pingMilliseconds: widget.pingMilliseconds,
               pinging: widget.pinging,
               pendingPing: widget.pendingPing,
             )
           else ...[
-            if (onPing != null ? widget.pendingPing : widget.pinging)
+            if (onPing != null
+                ? widget.pendingPing
+                : widget.pinging || widget.pendingPing)
               GlitchLoader(
                 bars: 3,
                 height: PingBadge.loaderHeight * tokens.metrics.scale,
               )
-            else if (widget.showPing)
+            else
               PingBadge(milliseconds: widget.pingMilliseconds),
             if (favourite != null && desktop)
               ServerRowActions(

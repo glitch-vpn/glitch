@@ -151,13 +151,28 @@ void main() {
     expect(find.text('4.2 MB'), findsNothing);
   });
 
-  testWidgets('a server row shows its star, not its ping', (tester) async {
+  testWidgets('a server row shows its ping and its star, with no ping button', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
     await pumpPlayHome(tester);
 
-    // Auto's best ping stands once; no server writes its own.
-    expect(find.textContaining('87'), findsOne);
-    expect(find.textContaining('94'), findsNothing);
-    expect(find.textContaining('112'), findsNothing);
+    expect(find.textContaining('94'), findsOne);
+    expect(find.textContaining('112'), findsWidgets);
+    expect(
+      find.bySemanticsLabel(labels.serverSelection.serverMenu.checkPing),
+      findsNothing,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('no row reads Connected while the link is down', (tester) async {
+    await pumpPlayHome(tester, connected: true);
+    expect(find.text(labels.connectionInfo.state.connected), findsNWidgets(2));
+
+    await pumpPlayHome(tester, connected: true, linkLost: true);
+
+    expect(find.text(labels.connectionInfo.state.connected), findsNothing);
   });
 
   testWidgets('a screen reader hears the status word and not the figures', (

@@ -275,7 +275,7 @@ class _PlayPage extends ConsumerWidget {
         handlers: handlers,
         group: group,
         pinging: pinging,
-        showPing: false,
+        pingButton: false,
       );
       Widget row(BuildContext context, SavedServer server) =>
           rows.row(context, ref, server);

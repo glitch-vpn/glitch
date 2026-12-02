@@ -995,8 +995,8 @@ row. The row stands in `InterfaceBlock` and in the desktop's General tab.
 - **The phone's page** (`PlayHome`, layout `phone`): the status and the chosen server stand above one scroll holding the provider's
   head (its name with an arrow opens `showProviderPick`, K10's rows over a search across every server), the search inside the
   provider, Auto, the countries strip (`CountryStrip`, pinned, with a 16 fade under it while it holds) and the servers. The rows show
-  the star alone (`ProviderServerRows.showPing` false, which is `ServerChoiceRow.showPing` and no ping button); the
-  ping is behind the long press. The scroll's top block is measured (`listLeadingExtent`) so a country tap and the strip's
+  the ping and the star, with no pulse (`ProviderServerRows.pingButton` false); the one-server ping is behind the long press.
+  While the link is down and the tunnel reconnects (`linkLostProvider`) no row reads «Connected» (LM24). The scroll's top block is measured (`listLeadingExtent`) so a country tap and the strip's
   mark agree with the list's offsets. The traffic leaves the status line under 340.
 - **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the
   provider's head with the sheet, every fact and Update and Ping all as labelled buttons (`PaneActions.labelled`), the search
