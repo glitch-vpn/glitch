@@ -202,11 +202,7 @@ class _GeneralTab extends ConsumerWidget {
           ],
         ),
         GlitchSettingsGroup(
-          children: [
-            const HomeStyleRow(),
-            if (showsConnectButtonRow(ref.watch(homeStyleProvider)))
-              const ConnectButtonRow(),
-          ],
+          children: homeStyleRows(ref.watch(homeStyleProvider)),
         ),
         GlitchSettingsGroup(
           children: [

@@ -41,9 +41,13 @@ List<HomeStyle> homeStylesFor(ShellMode mode) => [
     if (homeStyleOffered(style, mode)) style,
 ];
 
-/// Whether the Connect button row shows: under List, Play in the bottom bar is
-/// the Connect, so there is no look to choose.
-bool showsConnectButtonRow(HomeStyle style) => style != HomeStyle.list;
+/// The two rows of one settings group: Home style, and the Connect button
+/// under it where the Home has the large button. Under List, Play in the bottom
+/// bar is the Connect, so there is no look to choose.
+List<Widget> homeStyleRows(HomeStyle style) => [
+  const HomeStyleRow(),
+  if (style != HomeStyle.list) const ConnectButtonRow(),
+];
 
 /// K43's Home style row of Settings › Interface and the desktop's General: the
 /// Home in force under the label, its thumbnails in a sheet or a drawer.
@@ -58,7 +62,7 @@ class HomeStyleRow extends ConsumerWidget {
       label: context.t.settings.homeStyle.title,
       value: homeStyleName(context.t, style),
       trail: GlitchRowTrail.link,
-      onTap: () => showHomeStylePanel(context, ref),
+      onTap: () => showHomeStylePanel(context, ref, current: style),
     );
   }
 }
@@ -76,15 +80,18 @@ class ConnectButtonRow extends ConsumerWidget {
       label: context.t.settings.connectButton.title,
       value: connectLookName(context.t, look),
       trail: GlitchRowTrail.link,
-      onTap: () => showConnectLookPanel(context, ref),
+      onTap: () => showConnectLookPanel(context, ref, current: look),
     );
   }
 }
 
 /// NM54, NS19: the Homes as thumbnails in a sheet on the phone and a drawer on
 /// the desktop. A pick applies and closes; the current one only closes.
-Future<void> showHomeStylePanel(BuildContext context, WidgetRef ref) {
-  final current = ref.read(homeStyleProvider);
+Future<void> showHomeStylePanel(
+  BuildContext context,
+  WidgetRef ref, {
+  required HomeStyle current,
+}) {
   final repository = ref.read(settingsRepositoryProvider);
   final report = repositoryFailureReporter(context);
   final mode = context.shellMode;
@@ -120,8 +127,11 @@ Future<void> showHomeStylePanel(BuildContext context, WidgetRef ref) {
 }
 
 /// NM55, NS20: the Connect looks as thumbnails, in the same containers.
-Future<void> showConnectLookPanel(BuildContext context, WidgetRef ref) {
-  final current = ref.read(connectLookChoiceProvider);
+Future<void> showConnectLookPanel(
+  BuildContext context,
+  WidgetRef ref, {
+  required ConnectLookChoice current,
+}) {
   final repository = ref.read(settingsRepositoryProvider);
   final report = repositoryFailureReporter(context);
 

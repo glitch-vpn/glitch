@@ -2,12 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
@@ -15,8 +12,8 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
-import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+import '../../support/settings_host.dart';
 
 final _labels = AppLocale.en.buildSync();
 
@@ -60,23 +57,18 @@ void main() {
     HomeStyle homeStyle = HomeStyle.button,
     ConnectLookChoice? connectLook,
   }) async {
-    final List<Override> overrides = [
-      // The Home in force follows the shell the screen stands for.
-      shellModeProvider.overrideWithValue(mode),
-      subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-      preferencesProvider.overrideWith(
-        (ref) => Stream.value(
-          preferences(homeStyle: homeStyle, connectLook: connectLook),
-        ),
-      ),
-      appDatabaseProvider.overrideWithValue(db),
-      settingsRepositoryProvider.overrideWithValue(settings),
-    ];
     await pumpScreen(
       tester,
       const SettingsScreen(),
       mode: mode,
-      overrides: overrides,
+      overrides: settingsOverrides(
+        db,
+        advanced: false,
+        mode: mode,
+        homeStyle: homeStyle,
+        connectLook: connectLook,
+        repository: settings,
+      ),
       // The screen waits on a preferences stream that rebuilds on a ticker.
       settle: false,
       tickersEnabled: true,

@@ -79,9 +79,7 @@ class InterfaceBlock extends ConsumerWidget {
 
     return GlitchSettingsGroup(
       children: [
-        const HomeStyleRow(),
-        if (showsConnectButtonRow(ref.watch(homeStyleProvider)))
-          const ConnectButtonRow(),
+        ...homeStyleRows(ref.watch(homeStyleProvider)),
         GlitchSettingsRow(
           icon: icons.language,
           label: labels.language.title,

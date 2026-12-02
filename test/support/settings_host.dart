@@ -3,21 +3,41 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import 'fixtures.dart';
 
-/// What the settings screen reads, over the in-memory [db].
-List<Override> settingsOverrides(AppDatabase db, {required bool advanced}) => [
+/// What the settings screen reads, over the in-memory [db]. [repository] stands
+/// in for the store, to record what it is given.
+List<Override> settingsOverrides(
+  AppDatabase db, {
+  required bool advanced,
+  ShellMode? mode,
+  HomeStyle homeStyle = HomeStyle.button,
+  ConnectLookChoice? connectLook,
+  SettingsRepository? repository,
+}) => [
+  if (mode != null) shellModeProvider.overrideWithValue(mode),
   subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   preferencesProvider.overrideWith(
-    (ref) => Stream.value(preferences(desktopAdvanced: advanced)),
+    (ref) => Stream.value(
+      preferences(
+        desktopAdvanced: advanced,
+        homeStyle: homeStyle,
+        connectLook: connectLook,
+      ),
+    ),
   ),
   appDatabaseProvider.overrideWithValue(db),
-  settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+  settingsRepositoryProvider.overrideWithValue(
+    repository ?? SettingsRepository(db),
+  ),
   availableEnginesProvider.overrideWith(
     (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
   ),
