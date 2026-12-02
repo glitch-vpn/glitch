@@ -17,6 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
+import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
@@ -170,6 +171,7 @@ class ConnectedDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
+    final reconnecting = ref.watch(linkLostProvider);
     if (phase != ConnectionPhase.connected) {
       return AdvancedDetails(
         phase: phase,
@@ -208,7 +210,11 @@ class ConnectedDetails extends ConsumerWidget {
 
     return AdvancedDetails(
       phase: phase,
-      title: place ?? '-',
+      reconnecting: reconnecting,
+      title:
+          reconnecting
+              ? connectionStatusWord(translations, phase, reconnecting: true)
+              : place ?? '-',
       session: SessionDetails(
         duration: stats == null ? null : formatDuration(stats.durationMs),
         protocol: node?.protocol,

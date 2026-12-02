@@ -37,6 +37,7 @@ class ConnectionStatus extends StatelessWidget {
     required this.status,
     this.collecting = false,
     this.isError = false,
+    this.reconnecting = false,
     this.location,
     this.session,
     super.key,
@@ -51,6 +52,10 @@ class ConnectionStatus extends StatelessWidget {
   final String status;
   final bool collecting;
   final bool isError;
+
+  /// The link is lost under the session: the timer is `muted-fg` and the
+  /// traffic line is empty, since nothing passes.
+  final bool reconnecting;
   final String? location;
 
   /// Drawn on the phone only; null while there is no session.
@@ -97,7 +102,8 @@ class ConnectionStatus extends StatelessWidget {
                     session.duration,
                     maxLines: 1,
                     style: tokens.typography.codeS.copyWith(
-                      color: colors.accentGreenFg,
+                      color:
+                          reconnecting ? colors.mutedFg : colors.accentGreenFg,
                     ),
                   ),
               ],
@@ -123,7 +129,7 @@ class ConnectionStatus extends StatelessWidget {
             SizedBox(
               height: ConnectionStatus.trafficHeight * metrics.scale,
               child:
-                  session == null
+                  session == null || reconnecting
                       ? null
                       : Row(
                         mainAxisSize: MainAxisSize.min,

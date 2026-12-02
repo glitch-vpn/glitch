@@ -46,6 +46,7 @@ class ProtocolLine extends StatelessWidget {
     this.rawLink,
     this.transport,
     this.compact = false,
+    this.muted = false,
     this.style,
     super.key,
   });
@@ -54,6 +55,10 @@ class ProtocolLine extends StatelessWidget {
   final String? rawLink;
   final String? transport;
   final bool compact;
+
+  /// The protocol word in `muted-fg` instead of its colour: a session's last
+  /// known values while the link is lost (K5).
+  final bool muted;
 
   /// The text role of the line; `code-s` when null.
   final TextStyle? style;
@@ -75,7 +80,10 @@ class ProtocolLine extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       TextSpan(
         style: (style ?? tokens.typography.codeS).copyWith(
-          color: protocolAccent(colors, protocol, isTlsProxy: isTlsProxy),
+          color:
+              muted
+                  ? colors.mutedFg
+                  : protocolAccent(colors, protocol, isTlsProxy: isTlsProxy),
         ),
         children: [
           TextSpan(text: isTlsProxy ? 'https' : protocol.label),

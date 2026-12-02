@@ -158,7 +158,7 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
     final state = widget.state;
     final remoteFocused =
         state.focus == ConnectFocus.remote &&
-        !state.phase.busy &&
+        !state.drawnPhase.busy &&
         context.tokens.metrics.density == GlitchDensity.television;
     final playing = state.hovered || remoteFocused;
     if (playing == _playingHover && state.still == _syncedStill) return;
@@ -179,7 +179,7 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
     final tokens = context.tokens;
     final state = widget.state;
     final mascot = state.layout.art;
-    final palette = _MascotPalette.of(tokens, state.phase);
+    final palette = _MascotPalette.of(tokens, state.drawnPhase);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -196,11 +196,11 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
             state: state,
             child: _Headset(
               palette: palette,
-              label: _visorLabel(context.t, state.phase),
+              label: _visorLabel(context.t, state.drawnPhase),
               labelScale:
                   mascot.width /
                   (MascotLook.defaultWidth * tokens.metrics.scale),
-              busy: state.phase.busy,
+              busy: state.drawnPhase.busy,
               still: state.still,
               frameCycle: _playingHover && !state.still ? _frameCycle : null,
               labelGlitch:
@@ -291,7 +291,7 @@ class _MascotBody extends StatelessWidget {
     switchInCurve: Curves.easeOut,
     switchOutCurve: Curves.easeOut,
     child:
-        state.phase == ConnectionPhase.connected
+        state.drawnPhase == ConnectionPhase.connected
             ? _LiveMascot(state: state, palette: palette, size: size)
             : _IdleMascot(palette: palette),
   );

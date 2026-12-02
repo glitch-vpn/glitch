@@ -1070,6 +1070,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   passed through `HomeConnect` and named by each shell's own constant (`AdvancedHome.connectSlotWidth`,
   `TvLayout.connectSlotWidth`). The look's randomness is pinned by `connectSeedProvider`, which `homeOverrides` sets for
   every Home a test draws; no Home takes a seed.
+  A connected session whose link is lost (`linkLostProvider`, B-0630) reaches the look as `ConnectLookState.reconnecting`: `HomeConnect`
+  watches the provider and the look draws `drawnPhase`, connecting, while the control's phase stays connected, so a tap still
+  disconnects and a screen reader still hears Disconnect. Hover and press read false meanwhile, as in connecting. K9's line, K4's
+  timer, K5's details and the TV's and tablet's lead read the same provider: the word «Reconnecting», the timer in `muted-fg`, no traffic.
   To add a look, write a `ConnectLook` in `core/ui/connect_looks/<name>_look.dart` holding its drawing, numbers and assets together,
   draw its `still` variant, and return it from `connectLookProvider` for its `ConnectLookChoice`. Nothing else changes:
   `test/core/ui/connect_button_test.dart` runs a test-only look (`test/support/recording_connect_look.dart`) through

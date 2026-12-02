@@ -57,6 +57,7 @@ class SubscriptionStatusBar extends StatelessWidget {
     required this.mode,
     required this.status,
     this.sessionDuration,
+    this.sessionHeld = false,
     this.detailsOpen = false,
     this.onToggleDetails,
     super.key,
@@ -71,6 +72,10 @@ class SubscriptionStatusBar extends StatelessWidget {
 
   /// The session's length, written; null while there is no session.
   final String? sessionDuration;
+
+  /// The link is lost under the session (K4 `held`): the length reads
+  /// `muted-fg`, since it is the last the session knew.
+  final bool sessionHeld;
   final bool detailsOpen;
   final VoidCallback? onToggleDetails;
 
@@ -80,6 +85,7 @@ class SubscriptionStatusBar extends StatelessWidget {
           ? _DesktopBar(
             status: status,
             sessionDuration: sessionDuration,
+            sessionHeld: sessionHeld,
             detailsOpen: detailsOpen,
             onToggleDetails: onToggleDetails,
           )
@@ -90,12 +96,14 @@ class _DesktopBar extends StatelessWidget {
   const _DesktopBar({
     required this.status,
     required this.sessionDuration,
+    required this.sessionHeld,
     required this.detailsOpen,
     required this.onToggleDetails,
   });
 
   final SubscriptionStatus status;
   final String? sessionDuration;
+  final bool sessionHeld;
   final bool detailsOpen;
   final VoidCallback? onToggleDetails;
 
@@ -128,7 +136,10 @@ class _DesktopBar extends StatelessWidget {
                           duration,
                           maxLines: 1,
                           style: tokens.typography.code.copyWith(
-                            color: colors.accentGreenFg,
+                            color:
+                                sessionHeld
+                                    ? colors.mutedFg
+                                    : colors.accentGreenFg,
                           ),
                         ),
                       // The name gives way to the facts, which keep their

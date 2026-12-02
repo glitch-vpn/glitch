@@ -25,6 +25,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
+import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import '../application/subscription_status.dart';
@@ -148,6 +149,7 @@ class _ConnectSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
+    final reconnecting = ref.watch(linkLostProvider);
     final home = ref.watch(homeControllerProvider);
     final translations = context.t;
     final live = ref.watch(liveConnectionProvider);
@@ -190,7 +192,9 @@ class _ConnectSection extends ConsumerWidget {
             translations,
             phase,
             collecting: collecting,
+            reconnecting: reconnecting,
           ),
+          reconnecting: reconnecting,
           isError: phase == ConnectionPhase.error,
           location: _location(
             phase: phase,

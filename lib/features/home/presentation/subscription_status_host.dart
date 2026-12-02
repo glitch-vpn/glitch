@@ -16,6 +16,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
+import '../application/link_lost.dart';
 import '../application/subscription_status.dart';
 
 /// What K4 draws of the status bar's subscription in the form of [mode]'s
@@ -105,6 +106,7 @@ class _SubscriptionStatusHostState
                   status: status,
                   sessionDuration:
                       stats == null ? null : formatDuration(stats.durationMs),
+                  sessionHeld: ref.watch(linkLostProvider),
                   detailsOpen: _detailsOpen,
                   onToggleDetails: _toggleDetails,
                 ),

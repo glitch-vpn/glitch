@@ -18,6 +18,7 @@ class ConnectButton extends StatefulWidget {
     required this.phase,
     required this.look,
     required this.slotWidth,
+    this.reconnecting = false,
     this.onPressed,
     this.seed,
     this.animate = true,
@@ -40,6 +41,10 @@ class ConnectButton extends StatefulWidget {
   }) => busy ? (hasRemote ? () {} : null) : onPressed;
 
   final ConnectionPhase phase;
+
+  /// The session is connected and its link is lost: the look draws connecting,
+  /// and the press disconnects as it does while connected (K9).
+  final bool reconnecting;
   final ConnectLook look;
 
   /// F4's D: the width of the slot the button stands in, which the look sizes
@@ -83,15 +88,18 @@ class _ConnectButtonState extends State<ConnectButton> {
     final look = widget.look;
     final remote = widget.remoteFocus;
     final busy = widget.phase.busy;
+    // A look that draws connecting shows no hover or press (B-0610).
+    final restsLook = busy || widget.reconnecting;
     final layout = look.layout(
       slotWidth: widget.slotWidth,
       scale: context.tokens.metrics.scale,
     );
     ConnectLookState lookState(ConnectFocus focus) => ConnectLookState(
       phase: widget.phase,
+      reconnecting: widget.reconnecting,
       layout: layout,
-      hovered: _hovered && !busy,
-      pressed: _pressed && !busy,
+      hovered: _hovered && !restsLook,
+      pressed: _pressed && !restsLook,
       focus: focus,
       hasRemote: remote != null,
       animate: widget.animate,

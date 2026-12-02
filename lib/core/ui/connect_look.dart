@@ -24,6 +24,7 @@ class ConnectLookState {
   const ConnectLookState({
     required this.phase,
     required this.layout,
+    this.reconnecting = false,
     this.hovered = false,
     this.pressed = false,
     this.focus = ConnectFocus.none,
@@ -34,6 +35,14 @@ class ConnectLookState {
   });
 
   final ConnectionPhase phase;
+
+  /// The session is connected and its link is lost (K9, *Reconnecting*): the
+  /// look draws [drawnPhase], and a press still disconnects.
+  final bool reconnecting;
+
+  /// The phase the look draws: connecting while [reconnecting], else [phase].
+  ConnectionPhase get drawnPhase =>
+      reconnecting ? ConnectionPhase.connecting : phase;
 
   /// The look's own layout, resolved for the slot and the stage's scale.
   final ConnectLookLayout layout;

@@ -46,6 +46,7 @@ class AdvancedDetails extends StatelessWidget {
   const AdvancedDetails({
     required this.phase,
     required this.title,
+    this.reconnecting = false,
     this.session,
     super.key,
   });
@@ -60,6 +61,10 @@ class AdvancedDetails extends StatelessWidget {
 
   /// The node the tunnel is on with a session, else the status line's words.
   final String title;
+
+  /// The link is lost under a running session (K9): the dot is yellow and the
+  /// session's values, the last the session knew, are `muted-fg`.
+  final bool reconnecting;
   final SessionDetails? session;
 
   @override
@@ -73,7 +78,8 @@ class AdvancedDetails extends StatelessWidget {
     final connected = session != null;
 
     final dash = _Value.text('-', muted: true);
-    _Value valueOf(String? text) => text == null ? dash : _Value.text(text);
+    _Value valueOf(String? text) =>
+        text == null ? dash : _Value.text(text, muted: reconnecting);
 
     final cells = [
       _Cell(label: labels.duration, value: valueOf(session?.duration)),
@@ -84,6 +90,7 @@ class AdvancedDetails extends StatelessWidget {
             protocol,
             session!.rawLink,
             session.transport,
+            muted: reconnecting,
           ),
           null => dash,
         },
@@ -98,8 +105,8 @@ class AdvancedDetails extends StatelessWidget {
         value: valueOf(session?.uploaded),
         underGlyph: connected ? null : tokens.icons.upload,
       ),
-      _addressCell(context, labels.ipv4, session?.ipv4),
-      _addressCell(context, labels.ipv6, session?.ipv6),
+      _addressCell(context, labels.ipv4, session?.ipv4, muted: reconnecting),
+      _addressCell(context, labels.ipv6, session?.ipv6, muted: reconnecting),
     ];
 
     return Column(
@@ -118,6 +125,8 @@ class AdvancedDetails extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: switch (phase) {
+                    ConnectionPhase.connected when reconnecting =>
+                      colors.accentYellow,
                     ConnectionPhase.connected => colors.accentGreen,
                     ConnectionPhase.connecting ||
                     ConnectionPhase.disconnecting => colors.accentYellow,
@@ -168,8 +177,9 @@ class AdvancedDetails extends StatelessWidget {
   _Cell _addressCell(
     BuildContext context,
     String label,
-    ExternalAddress? address,
-  ) => _Cell(
+    ExternalAddress? address, {
+    bool muted = false,
+  }) => _Cell(
     label: label,
     copyLabel: context.t.accessibility.copy,
     copyText: switch (address) {
@@ -178,7 +188,7 @@ class AdvancedDetails extends StatelessWidget {
     },
     value: switch (address) {
       null => _Value.text('-', muted: true),
-      ExternalAddressReported(:final value) => _Value.text(value),
+      ExternalAddressReported(:final value) => _Value.text(value, muted: muted),
       _ => _Value.note(address.localized(context.t)),
     },
   );
@@ -262,10 +272,10 @@ class _Value extends StatelessWidget {
   const _Value.protocol(
     ServerProtocol this.protocol,
     this.rawLink,
-    this.transport,
-  ) : text = '',
-      muted = false,
-      note = false;
+    this.transport, {
+    this.muted = false,
+  }) : text = '',
+       note = false;
 
   const _Value.note(this.text)
     : muted = true,
@@ -299,6 +309,7 @@ class _Value extends StatelessWidget {
         protocol: protocol,
         rawLink: rawLink,
         transport: transport,
+        muted: muted,
         style: tokens.typography.code,
       );
     }

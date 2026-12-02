@@ -11,6 +11,7 @@ import '../../../app/reduce_motion.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connect_looks/mascot_look.dart';
 import '../../../data/live_session.dart';
+import '../application/link_lost.dart';
 
 part 'home_connect.g.dart';
 
@@ -44,6 +45,7 @@ class HomeConnect extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ConnectButton(
     phase: phase,
+    reconnecting: ref.watch(linkLostProvider),
     look: ref.watch(connectLookProvider),
     dimmed: dimmed,
     animate: animate,

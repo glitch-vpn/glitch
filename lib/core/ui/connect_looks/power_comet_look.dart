@@ -100,7 +100,7 @@ class PowerCometLook extends ConnectLook {
   Widget build(BuildContext context, ConnectLookState state) {
     final tokens = context.tokens;
     return _PowerComet(
-      palette: _palette(tokens, state.phase),
+      palette: _palette(tokens, state.drawnPhase),
       size: PowerCometSize.fromDisc(
         state.layout.art.width / tokens.metrics.scale,
       ),

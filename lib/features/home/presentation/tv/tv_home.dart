@@ -42,6 +42,7 @@ import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/auto_left_out.dart';
 import '../../application/home_notifier.dart';
+import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
@@ -1468,7 +1469,9 @@ class _ListArea extends ConsumerWidget {
     );
 
     final liveServerId =
-        phase == ConnectionPhase.connected && live is LiveSavedServer
+        phase == ConnectionPhase.connected &&
+                !ref.watch(linkLostProvider) &&
+                live is LiveSavedServer
             ? live.server.id
             : null;
     final folded = hub.current?.onServerRow ?? false;

@@ -19,6 +19,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import 'connect_press.dart';
 import 'home_connect.dart';
@@ -132,6 +133,7 @@ class _Status extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
+    final reconnecting = ref.watch(linkLostProvider);
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final (provider: selectedProvider, server: selected) = selectionIn(
@@ -149,6 +151,7 @@ class _Status extends ConsumerWidget {
       translations,
       phase,
       collecting: collecting,
+      reconnecting: reconnecting,
     );
     final stats =
         phase == ConnectionPhase.connected
@@ -200,7 +203,7 @@ class _Status extends ConsumerWidget {
                 formatDuration(stats.durationMs),
                 maxLines: 1,
                 style: tokens.typography.codeS.copyWith(
-                  color: colors.accentGreenFg,
+                  color: reconnecting ? colors.mutedFg : colors.accentGreenFg,
                 ),
               ),
           ],
@@ -250,7 +253,7 @@ class _Status extends ConsumerWidget {
         SizedBox(
           height: ConnectionStatus.trafficHeight * metrics.scale,
           child:
-              stats == null
+              stats == null || reconnecting
                   ? null
                   : Row(
                     mainAxisSize: MainAxisSize.min,
