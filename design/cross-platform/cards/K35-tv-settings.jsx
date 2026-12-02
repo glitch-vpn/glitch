@@ -177,15 +177,17 @@ const tvDnsChoices = (custom) => [
 ];
 
 // `reduceMotion`: the Reduce motion row's toggle (K40) after App theme, off unless the frame shows it on.
-function TvInterfaceBody({ focus = null, reduceMotion = false, theme = 'Dark' }) {
+// `connectLook`: K43's Connect button row with that look's name after App theme (B-0618, a proposal); null leaves it out.
+function TvInterfaceBody({ focus = null, reduceMotion = false, theme = 'Dark', connectLook = null }) {
   return (
     <TvList>
       <TvListRow on={focus === 'language'}>
         <LanguageRow density="desktop" value="English" />
       </TvListRow>
       <TvListRow on={focus === 'theme'}>{tvRow({ icon: 'dark_mode', label: 'App theme', value: theme, trail: 'link' })}</TvListRow>
+      {connectLook && <TvListRow on={focus === 'connectLook'}>{tvRow({ icon: 'power_settings_new', label: 'Connect button', value: CONNECT_LOOKS.find((look) => look.id === connectLook).label, trail: 'link' })}</TvListRow>}
       <TvListRow on={focus === 'reduceMotion'}>
-        <ReduceMotionRow density="desktop" on={reduceMotion} />
+        <ReduceMotionRow density="desktop" on={reduceMotion} description={connectLook ? REDUCE_MOTION_DRAFT : undefined} />
       </TvListRow>
     </TvList>
   );

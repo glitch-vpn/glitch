@@ -48,7 +48,8 @@
     "data/tv-samples.js",
     "cards/K32-tv-shell.jsx",
     "cards/K33-tv-home-servers.jsx",
-    "cards/K42-play-home.jsx"
+    "cards/K42-play-home.jsx",
+    "cards/K43-home-style.jsx"
   ],
   "areas": {
     "shell": {
@@ -92,7 +93,8 @@
         "cards/K32-tv-shell.jsx",
         "cards/K33-tv-home-servers.jsx",
         "cards/K33-tv-home.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "add": {
@@ -156,7 +158,8 @@
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
         "cards/K33-tv-home-servers.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "servers": {
@@ -234,6 +237,7 @@
         "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
         "cards/K42-play-home-pages.jsx",
+        "cards/K43-home-style.jsx",
         "screens/L-play-home.jsx"
       ]
     },
@@ -247,13 +251,15 @@
         "K18",
         "K19",
         "K20",
-        "K21"
+        "K21",
+        "K43"
       ],
       "files": [
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
         "system/F2-config-editor.jsx",
         "system/F3-toggles.jsx",
+        "system/F4-connect-button.jsx",
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
@@ -305,7 +311,8 @@
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
         "cards/K33-tv-home-servers.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "info": {
@@ -361,7 +368,8 @@
         "cards/K24-inspector-recording.jsx",
         "screens/I-desktop-inspector.jsx",
         "screens/I-phone-inspector.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "link": {
@@ -435,7 +443,8 @@
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
         "cards/K33-tv-home-servers.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "notify": {
@@ -501,7 +510,8 @@
         "cards/K35-tv-settings.jsx",
         "screens/U-tv-notifications.jsx",
         "screens/H-desktop-hotspot.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "tv": {
@@ -584,7 +594,8 @@
         "screens/T-tv-inspector.jsx",
         "cards/K32-tv-focus.jsx",
         "screens/T-tv-focus.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "tablet": {
@@ -653,7 +664,8 @@
         "screens/N-tablet-settings.jsx",
         "data/inspector-samples.js",
         "cards/K24-inspector-recording.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     },
     "cards": {
@@ -698,7 +710,8 @@
         "K38",
         "K39",
         "K40",
-        "K42"
+        "K42",
+        "K43"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -788,7 +801,8 @@
         "cards/K32-tv-focus.jsx",
         "cards/K39-auto-choice.jsx",
         "cards/K42-play-button.jsx",
-        "cards/K42-play-home.jsx"
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
       ]
     }
   },

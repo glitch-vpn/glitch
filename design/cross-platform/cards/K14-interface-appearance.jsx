@@ -185,8 +185,9 @@ function ScaleRow({ selected = '1', density, width = density === 'desktop' ? SET
 // settings.reduceMotion.
 const REDUCE_MOTION = { icon: 'speed', label: 'Reduce motion', description: 'Still logo, power button instead of the mascot' };
 
-function ReduceMotionRow({ on = false, density, state }) {
-  return <SettingsGroupRow icon={REDUCE_MOTION.icon} label={REDUCE_MOTION.label} description={REDUCE_MOTION.description} control={<Toggle on={on} />} density={density} state={state} />;
+// `description`: a draft in place of lib/i18n's line, where a proposal's frame needs one (K43).
+function ReduceMotionRow({ on = false, density, state, description = REDUCE_MOTION.description }) {
+  return <SettingsGroupRow icon={REDUCE_MOTION.icon} label={REDUCE_MOTION.label} description={description} control={<Toggle on={on} />} density={density} state={state} />;
 }
 
 // The switch of Home with Play (K42, approved 2026-12-01 B-0605): an F3 toggle row after Reduce motion, on the phone, the tablet and

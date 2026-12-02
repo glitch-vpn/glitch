@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS16, NP1–NP36 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS18, NP1–NP37 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
 // licences. The window and page are system/settings-pages.jsx.
 
@@ -37,6 +37,30 @@ Object.assign(XP.screens, {
         </SettingsPage>
       </SettingsWindow>
     </ReduceMotionOn>
+  ),
+  // NS17 K43's layout (B-0618), Advanced settings off: its block, then Home style's three thumbnails (Button chosen, the
+  // pointer over Table) and Connect button's (Glitch Dog), then the app's look. NS18 List chosen: Connect button's row is
+  // not shown. NP37 Advanced settings on, Table chosen: Engine and the balancer strategies under the switch, Power Comet.
+  NS17: () => (
+    <SettingsWindow tab="general">
+      <SettingsPage>
+        <GeneralTab rows={<DesktopGeneralStyled hover="table" />} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS18: () => (
+    <SettingsWindow tab="general">
+      <SettingsPage>
+        <GeneralTab rows={<DesktopGeneralStyled style="list" />} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP37: () => (
+    <SettingsWindow advanced tab="general">
+      <SettingsPage>
+        <GeneralTab rows={<DesktopGeneralStyled mode="advanced" style="table" look="comet" />} />
+      </SettingsPage>
+    </SettingsWindow>
   ),
   NS1: () => (
     <SettingsWindow tab="general">

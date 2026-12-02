@@ -177,7 +177,9 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // page at that section, or `past` px below its top (above it when negative), so a scrolled frame's top cut
 // falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX. reduceMotion: INTERFACE's Reduce motion row (K40).
 // playHome: INTERFACE's row of Home with Play (K42), and `nav` the bottom bar that stands in the navigation's place.
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav }) {
+// `general` and `interfaceGroup` stand in place of the Interface section's group: K43's layout, the Usage mode in a
+// General section of its own above Interface (B-0618, a proposal).
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -186,8 +188,9 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
         <div style={PHONE_BODY}>
           <Sections>
             <span style={{ ...T.display, color: 'var(--fg)' }}>Settings</span>
+            {general && <Section title="General">{general}</Section>}
             <Section title="Interface">
-              <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} playHome={playHome} />
+              {interfaceGroup || <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} playHome={playHome} />}
             </Section>
             <PhoneAnnouncementSwitches />
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} />
@@ -245,9 +248,10 @@ const PhoneAdvanced = ({ scrolled = false, sheet, dialog, ...routing }) => (
 
 // The General tab: its rows (K14; `reduceMotion`, the Reduce motion row's toggle, K40), then 24 under them the providers'
 // notification switches (K30). `playHome`: the row of Home with Play (K42), in Standard.
-const GeneralTab = ({ advanced = false, reduceMotion, playHome }) => (
+// `rows` stand in place of General's block: K43's layout (B-0618, a proposal).
+const GeneralTab = ({ advanced = false, reduceMotion, playHome, rows }) => (
   <Sections>
-    <GeneralRows advanced={advanced} reduceMotion={reduceMotion} playHome={playHome} />
+    {rows || <GeneralRows advanced={advanced} reduceMotion={reduceMotion} playHome={playHome} />}
     <AnnouncementSwitches />
   </Sections>
 );

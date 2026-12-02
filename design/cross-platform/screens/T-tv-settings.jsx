@@ -1,4 +1,4 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 · Android TV, Settings,
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108, TV119, TV120 · Android TV, Settings,
 // the diagnostics and Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are
 // pages with the navigation; a section is a plain list, and a choice opens in place in its column; what opens from them
 // as more than a choice is a screen whose band names the page Back returns to (K32). Flow N's TV row, TV40–TV43, is in
@@ -21,6 +21,17 @@ XP.screens.TV93 = () => (
     </TvSettingsPage>
   </ReduceMotionOn>
 );
+
+// TV119 Interface in K43's layout (B-0618): no Home style (the TV's Home is the shelf alone); Connect button with its
+// value, Power Comet by default on the TV, the D-pad on it. TV120 OK on it: the looks in place, each with its thumbnail;
+// Power Comet in force, the D-pad passed down to Glitch Dog.
+XP.screens.TV119 = () => (
+  <TvSettingsPage active="interface">
+    <TvInterfaceBody focus="connectLook" connectLook={TV_DEFAULT_LOOK} />
+  </TvSettingsPage>
+);
+
+XP.screens.TV120 = () => <TvSettingsChoice section="interface" title="Connect button" options={TV_CONNECT_CHOICES} selected={TV_DEFAULT_LOOK} focus="dog" />;
 
 // TV24 OK on Language: the six languages open in place in the main column, under «Interface» and the title; the lead
 // keeps the sections; the current language is marked and holds the D-pad.

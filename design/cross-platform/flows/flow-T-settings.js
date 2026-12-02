@@ -1,10 +1,12 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 · Android TV, Settings, the
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108, TV119, TV120 · Android TV, Settings, the
 // diagnostics and Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
 // The strings are the page's documentation, in Russian.
 
 const labels = {
   23: 'Settings, Interface — простой список без блоков: Language и App theme со значением и ›, Reduce motion — переключатель. D-pad: ↑↓ строки; OK (или →) на Language — выбор на месте (TV24), на App theme — тоже (TV106); OK на Reduce motion переключает; ← разделы; ↑ с первой строки — навигация в lead',
   93: 'Settings, Interface, Reduce motion включён — D-pad на строке Reduce motion (Меньше анимации, K40): OK переключает, Home сразу в новом виде; ↑ App theme',
+  119: 'Settings, Interface по K43 — без Home style (главная TV одна), строка Connect button со значением Power Comet (по умолчанию на TV); D-pad на ней, OK открывает выбор',
+  120: 'Connect button — виды на месте с миниатюрами, Power Comet в силе, D-pad на Glitch Dog: проход ничего не меняет, OK применяет',
   24: 'OK на Language — выбор открылся на месте, в main: над ним «Interface» (куда ведут Back и ←) и заголовок; разделы в lead, Interface отмечен. D-pad: ↑↓ шесть языков (действующий отмечен радио и в фокусе при входе); OK применяет и возвращает на строку Language; Back и ← — на строку без изменений; ↑ с первого — никуда',
   25: 'Settings, Routing — простой список без блоков и надчерт. D-pad: ↑↓ Routing mode › (выбор на месте, TV107), Ads and trackers (OK переключает), Split tunneling › (экран TV60), DNS server › (выбор на месте, TV39); ← разделы',
   26: 'Settings, Announcements — простой список переключателей. D-pad: ↑↓ провайдеры, OK переключает; ← разделы',
@@ -36,7 +38,7 @@ const labels = {
 const status = {
   TV28: 'approved 2026-11-16 B-0469', TV31: 'approved 2026-11-16 B-0469', TV45: 'approved 2026-11-19 B-0469',
   TV48: 'approved 2026-11-19 B-0469',
-  TV23: 'approved 2026-12-01 B-0593', TV93: 'approved 2026-12-01 B-0593', TV24: 'approved 2026-12-01 B-0593',
+  TV23: 'approved 2026-12-01 B-0593', TV93: 'approved 2026-12-01 B-0593', TV119: 'proposal B-0618', TV120: 'proposal B-0618', TV24: 'approved 2026-12-01 B-0593',
   TV106: 'approved 2026-12-01 B-0593', TV66: 'approved 2026-12-01 B-0593', TV39: 'approved 2026-12-01 B-0593',
   TV46: 'approved 2026-12-01 B-0593', TV47: 'approved 2026-12-01 B-0593', TV25: 'approved 2026-12-01 B-0593',
   TV107: 'approved 2026-12-01 B-0593', TV62: 'approved 2026-12-01 B-0593', TV44: 'approved 2026-12-01 B-0593',
@@ -46,5 +48,5 @@ const status = {
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · Settings, диагностика и Info', size: '960 × 540', note: 'K35: раздел — простой список, выбор открывается на месте; полоса с кнопкой назад у экранов — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 24, 106, 108, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 32, 36].map(frame) },
+  { name: 'Android TV · Settings, диагностика и Info', size: '960 × 540', note: 'K35: раздел — простой список, выбор открывается на месте; полоса с кнопкой назад у экранов — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 108, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 32, 36].map(frame) },
 );
