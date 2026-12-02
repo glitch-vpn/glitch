@@ -59,6 +59,7 @@ import 'schema/schema_v35.dart';
 import 'schema/schema_v36.dart';
 import 'schema/schema_v37.dart';
 import 'schema/schema_v38.dart';
+import 'schema/schema_v39.dart';
 import 'schema/schema_v40.dart';
 import 'schema/schema_v9.dart';
 
@@ -2477,6 +2478,57 @@ void main() {
   });
 
   group('v41 stores the Home style and the connect look', () {
+    test('keeps what a v39 database held and ends without play_home', () async {
+      final schema = await verifier.schemaAt(39);
+      final old = DatabaseAtV39(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO app_settings (id, engine_mode, reduce_motion) "
+        "VALUES (0, 'xray', 1)",
+      );
+      await old.close();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.engineMode, EngineMode.xray);
+      expect(row.reduceMotion, isTrue);
+      expect(row.homeStyle, HomeStyle.button);
+      expect(row.connectLook, isNull);
+      final columns =
+          await db
+              .customSelect(
+                "SELECT name FROM pragma_table_info('app_settings')",
+              )
+              .get();
+      expect(
+        columns.map((column) => column.read<String>('name')),
+        isNot(contains('play_home')),
+      );
+    });
+
+    test(
+      'finishes a v39 database killed once step 40 added play_home',
+      () async {
+        final schema = await verifier.schemaAt(39);
+        final old = DatabaseAtV39(schema.newConnection());
+        await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+        await old.customStatement(
+          'ALTER TABLE app_settings ADD COLUMN play_home INTEGER NOT NULL '
+          'DEFAULT 0 CHECK ("play_home" IN (0, 1))',
+        );
+        await old.close();
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+        expect(
+          (await db.select(db.appSettings).getSingle()).homeStyle,
+          HomeStyle.button,
+        );
+      },
+    );
+
     test(
       'starts on Button, leaves the look unset and drops play_home',
       () async {
