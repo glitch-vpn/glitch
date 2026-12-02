@@ -24,3 +24,18 @@ the connect look's state, the TV's lead and the tablet.
 K9 draws four states (idle, connecting, connected, error) and no «Reconnecting»: the design decides how
 the mascot and Power Comet read it — likely the connecting colour with K9's word, as Play's stop turns
 yellow. The signal itself is in place: `VpnStats.linkUp` through `linkLostProvider`.
+
+## Card
+Goal: The design says how every Home reads a lost link while the core calls it down: K9's status line,
+the mascot's and Power Comet's states, the TV's lead, the tablet.
+Out of scope: Home with Play (already drawn, K42); the core's timing (B-0616).
+Domains: design — a «Reconnecting» state for the connect looks and K9 (and the TV's and tablet's
+Homes), in the look contract's terms (B-0627: every look draws every state, and a still one under Reduce
+motion); then app-ui on a card of its own.
+Contract: none — `linkLostProvider` is the signal.
+Design: K9, F4, K40, K33, K36, K42's reconnecting frames for reference. The pages win.
+Copy: K9's word for it, the one Home with Play already uses.
+Flows: none yet.
+Done when: frames for each look and shell exist with ids, the rules say what is true, the design index
+is regenerated.
+Base: oss at a269b8ec4
