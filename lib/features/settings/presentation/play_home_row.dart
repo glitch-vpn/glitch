@@ -11,7 +11,7 @@ import '../../../i18n/translations.g.dart';
 import 'setting_toggle_row.dart';
 
 /// K42's «Server list on Home» row of Settings › Interface: the switch for Home
-/// with Play, shown where Home with Play is built (`playHomeFits`).
+/// with Play, shown where Home with Play is built (`PlayHomeLayout.of`).
 class PlayHomeRow extends ConsumerWidget {
   const PlayHomeRow({super.key});
 

@@ -488,7 +488,8 @@ class ConnectedMark extends StatelessWidget {
 /// Home's choice, the favourite's star. A phone row has no ⋮: its options
 /// ([menuItems]) open by a long press on the row. A desktop row ends in
 /// `ServerRowActions`, the star and the ⋮ that show while the row is lit, and
-/// opens the same options by a right click.
+/// opens the same options by a right click; a [pointerList] row ends in
+/// `ServerRowPointerEnd`, the star, the ping button and the ping.
 class ServerChoiceRow extends StatefulWidget {
   const ServerChoiceRow({
     required this.name,
@@ -501,6 +502,7 @@ class ServerChoiceRow extends StatefulWidget {
     this.provider,
     this.favourite,
     this.desktop = false,
+    this.pointerList = false,
     this.heldUnstarred = false,
     this.menuItems = const [],
     this.pinging = false,
@@ -531,6 +533,11 @@ class ServerChoiceRow extends StatefulWidget {
   /// The desktop's row, which ends in the actions cell, rather than the
   /// phone's, which has the star alone.
   final bool desktop;
+
+  /// The row of a list under a pointer (K42's Home): the star and the ping
+  /// button, then the ping, with no ⋮ and no long press. It is a desktop row,
+  /// and takes [onPing] for its button.
+  final bool pointerList;
 
   /// The row is a favourite kept after its star was removed: the desktop's
   /// actions cell shows the outline at rest.
@@ -584,7 +591,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
     final tokens = context.tokens;
     final favourite = widget.favourite;
     final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
-    final desktop = widget.desktop;
+    final desktop = widget.desktop || widget.pointerList;
 
     final onPing = widget.onPing;
     final row = ChoiceRow(
@@ -615,42 +622,54 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
               ),
             },
           ),
-          if (onPing != null ? widget.pendingPing : widget.pinging)
-            GlitchLoader(
-              bars: 3,
-              height: PingBadge.loaderHeight * tokens.metrics.scale,
-            )
-          else if (widget.showPing)
-            PingBadge(milliseconds: widget.pingMilliseconds),
-          if (favourite != null && desktop)
-            ServerRowActions(
+          if (widget.pointerList && favourite != null && onPing != null)
+            ServerRowPointerEnd(
               favourite: favourite.on,
-              outlineAtRest: widget.heldUnstarred,
-              menuItems: widget.menuItems,
-              menu: _menu,
               onToggleFavourite: favourite.onToggle,
+              onPing: onPing,
+              pingMilliseconds: widget.pingMilliseconds,
+              pinging: widget.pinging,
+              pendingPing: widget.pendingPing,
             )
-          else if (favourite != null && onPing != null)
-            Row(
-              spacing: tokens.metrics.spacingMd,
-              children: [
-                FavouriteToggle(
-                  on: favourite.on,
-                  onPressed: favourite.onToggle,
-                ),
-                GlitchButton.icon(
-                  icon: tokens.icons.measurePing,
-                  semanticLabel: context.t.serverSelection.serverMenu.checkPing,
-                  mutedGlyph: true,
-                  loading: widget.pinging,
-                  onPressed: onPing,
-                ),
-              ],
-            )
-          else if (favourite != null)
-            FavouriteToggle(on: favourite.on, onPressed: favourite.onToggle)
-          else
-            ChoiceRow.emptyTrailingSlot(tokens.metrics.scale),
+          else ...[
+            if (onPing != null ? widget.pendingPing : widget.pinging)
+              GlitchLoader(
+                bars: 3,
+                height: PingBadge.loaderHeight * tokens.metrics.scale,
+              )
+            else if (widget.showPing)
+              PingBadge(milliseconds: widget.pingMilliseconds),
+            if (favourite != null && desktop)
+              ServerRowActions(
+                favourite: favourite.on,
+                outlineAtRest: widget.heldUnstarred,
+                menuItems: widget.menuItems,
+                menu: _menu,
+                onToggleFavourite: favourite.onToggle,
+              )
+            else if (favourite != null && onPing != null)
+              Row(
+                spacing: tokens.metrics.spacingMd,
+                children: [
+                  FavouriteToggle(
+                    on: favourite.on,
+                    onPressed: favourite.onToggle,
+                  ),
+                  GlitchButton.icon(
+                    icon: tokens.icons.measurePing,
+                    semanticLabel:
+                        context.t.serverSelection.serverMenu.checkPing,
+                    mutedGlyph: true,
+                    loading: widget.pinging,
+                    onPressed: onPing,
+                  ),
+                ],
+              )
+            else if (favourite != null)
+              FavouriteToggle(on: favourite.on, onPressed: favourite.onToggle)
+            else
+              ChoiceRow.emptyTrailingSlot(tokens.metrics.scale),
+          ],
         ],
       ],
     );

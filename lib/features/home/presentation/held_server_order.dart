@@ -9,6 +9,11 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/server_choice.dart';
 import '../application/home_notifier.dart';
 
+/// How a list of servers is ranked: [HeldServerOrder.rankedByPing]'s shape,
+/// which a widget below the page takes.
+typedef RankedByPing =
+    List<SavedServer> Function(Object? key, List<SavedServer> servers);
+
 /// A list of servers ranked by ping that does not move when one server's ping
 /// lands: «Check ping» leaves the row under the finger or the pointer where it
 /// is, during the measure and after it (flow S, step 18).
@@ -96,4 +101,40 @@ List<GroupMember> membersKeepingUnmarked(
             !held.contains(member.server.id))
           ReferencedMember(server: member.server, owner: member.owner),
   ];
+}
+
+/// The servers of [group] that match [query], in the order [rankedByPing] gives
+/// the list drawn from [group].
+List<SavedServer> serversMatchingIn(
+  ServerGroup group,
+  String query,
+  RankedByPing rankedByPing,
+) => rankedByPing(group.key, [
+  for (final server in group.servers)
+    if (serverMatchesQuery(server, query)) server,
+]);
+
+/// The servers of every provider that match [query], ranked as one list, and the
+/// provider's group each is found in.
+({List<SavedServer> ranked, Map<int, ServerGroup> groupOf})
+serversMatchingEverywhere(
+  List<ServerGroup> groups,
+  String query,
+  RankedByPing rankedByPing,
+) {
+  final providerGroups = [
+    for (final group in groups)
+      if (group.provider != null) group,
+  ];
+  return (
+    ranked: rankedByPing('search', [
+      for (final group in providerGroups)
+        for (final server in group.servers)
+          if (serverMatchesQuery(server, query)) server,
+    ]),
+    groupOf: {
+      for (final group in providerGroups)
+        for (final server in group.servers) server.id: group,
+    },
+  );
 }

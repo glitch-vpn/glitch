@@ -30,7 +30,10 @@ class TabletLayout {
 
   static const _leadRegular = 320.0;
   static const _leadCompact = 240.0;
-  static const _countriesRegular = 200.0;
+
+  /// The countries column at its regular width, which Home with Play on a
+  /// tablet held upright also takes (LB1), in design dp.
+  static const countriesRegular = 200.0;
   static const _countriesCompact = 160.0;
   static const _mascotRegular = 217.0;
   static const _mascotCompact = 168.0;
@@ -71,7 +74,7 @@ class TabletLayout {
   /// The lead column holds the hero, Settings' sections or the connection card.
   double get lead => (compact ? _leadCompact : _leadRegular) * scale;
   double get countryWidth =>
-      (compact ? _countriesCompact : _countriesRegular) * scale;
+      (compact ? _countriesCompact : countriesRegular) * scale;
 
   /// F4's D in design dp, which the mascot's slot scales itself.
   double get mascotWidth => compact ? _mascotCompact : _mascotRegular;

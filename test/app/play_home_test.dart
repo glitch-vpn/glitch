@@ -43,17 +43,17 @@ void main() {
   });
 
   group('the windows Home with Play is built for', () {
-    Future<bool> fits(
+    Future<PlayHomeLayout?> layoutOf(
       WidgetTester tester, {
       required ShellMode mode,
       required Size size,
     }) async {
-      var answer = false;
+      PlayHomeLayout? answer;
       await pumpScreen(
         tester,
         Builder(
           builder: (context) {
-            answer = playHomeFits(context);
+            answer = PlayHomeLayout.of(context);
             return const SizedBox();
           },
         ),
@@ -66,35 +66,51 @@ void main() {
     testWidgets('the phone, in either orientation', (tester) async {
       final frame = ShellMode.mobile.frame;
 
-      expect(await fits(tester, mode: ShellMode.mobile, size: frame), isTrue);
       expect(
-        await fits(
+        await layoutOf(tester, mode: ShellMode.mobile, size: frame),
+        PlayHomeLayout.phone,
+      );
+      expect(
+        await layoutOf(
           tester,
           mode: ShellMode.mobile,
           size: Size(frame.height, frame.width),
         ),
-        isTrue,
+        PlayHomeLayout.phone,
       );
     });
 
-    testWidgets('not a tablet held upright, drawn in the phone shell', (
+    testWidgets('a tablet held upright, drawn in the phone shell', (
       tester,
     ) async {
       expect(
-        await fits(tester, mode: ShellMode.mobile, size: _portraitTablet),
-        isFalse,
+        await layoutOf(tester, mode: ShellMode.mobile, size: _portraitTablet),
+        PlayHomeLayout.portrait,
       );
     });
 
-    testWidgets('not the tablet, the desktop or the television', (
+    testWidgets('the desktop in Standard', (tester) async {
+      expect(
+        await layoutOf(
+          tester,
+          mode: ShellMode.desktopSimple,
+          size: ShellMode.desktopSimple.frame,
+        ),
+        PlayHomeLayout.desktop,
+      );
+    });
+
+    testWidgets('not the tablet in landscape, Advanced or the television', (
       tester,
     ) async {
-      for (final mode in ShellMode.values.where(
-        (mode) => mode != ShellMode.mobile,
-      )) {
+      for (final mode in [
+        ShellMode.tablet,
+        ShellMode.desktopAdvanced,
+        ShellMode.television,
+      ]) {
         expect(
-          await fits(tester, mode: mode, size: mode.frame),
-          isFalse,
+          await layoutOf(tester, mode: mode, size: mode.frame),
+          isNull,
           reason: mode.name,
         );
       }

@@ -3,17 +3,27 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/bottom_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/layout/tablet_layout.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/choice_rows.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/ui/play_button.dart';
+import 'package:glitch_vpn/core/ui/server_row_actions.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch_vpn/features/home/presentation/play_status_head.dart';
 import 'package:glitch_vpn/features/home/presentation/provider_servers.dart';
+import 'package:glitch_vpn/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -21,9 +31,16 @@ import '../../support/home_harness.dart' show inMemoryStore;
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/seed_servers.dart';
+import '../../support/tv_harness.dart' show homeGroups;
 
-// K42's Home on the phone: what Play does, what the page lists and how it
+// K42's Home: what Play does, what the page lists and how it
 // answers a tap. The goldens hold how it looks.
+Future<void> pressCtrlF(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+}
+
 void main() {
   setUpAll(() async {
     await loadAppFonts();
@@ -305,13 +322,289 @@ void main() {
     expect(play.bottom, bar.top - metrics.spacingMd);
   });
 
-  testWidgets('a tablet held upright keeps the mascot Home and no Play', (
-    tester,
-  ) async {
-    await pumpPlayHome(tester, size: const Size(800, 1280));
+  group('a tablet held upright (LB1)', () {
+    testWidgets('lists the servers across the width, Play centred in the bar', (
+      tester,
+    ) async {
+      await pumpPlayHome(tester, size: playTabletPortrait);
 
-    expect(find.byType(PlayButton), findsNothing);
-    expect(find.byType(PlayStatusHead), findsNothing);
+      final metrics = tester.element(find.byType(PlayButton)).tokens.metrics;
+      final head = tester.getRect(find.byType(ProviderPaneHead));
+      expect(head.left, metrics.spacingLg);
+      expect(head.right, playTabletPortrait.width - metrics.spacingLg);
+      final pill = tester.getRect(find.byType(GlitchBottomBar));
+      final play = tester.getRect(find.byType(PlayButton));
+      expect(
+        (pill.left + play.right) / 2,
+        closeTo(playTabletPortrait.width / 2, 1),
+      );
+    });
+
+    testWidgets('names Update and Ping all, and keeps the countries column', (
+      tester,
+    ) async {
+      await pumpPlayHome(tester, size: playTabletPortrait);
+
+      expect(find.text(labels.serverSelection.update), findsOne);
+      expect(find.text(labels.serverSelection.pingAll), findsOne);
+      final column = tester.getRect(find.byType(TabletCountryColumn));
+      expect(column.width, TabletLayout.countriesRegular);
+    });
+
+    testWidgets('a row keeps its star and its ping button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPlayHome(tester, size: playTabletPortrait);
+
+      expect(
+        find.bySemanticsLabel(labels.serverSelection.serverMenu.checkPing),
+        findsWidgets,
+      );
+      expect(find.textContaining('94'), findsOne);
+      semantics.dispose();
+    });
+
+    testWidgets('a country in the column brings its head to the top', (
+      tester,
+    ) async {
+      await pumpPlayHome(
+        tester,
+        size: playTabletPortrait,
+        groups: homeGroups(long: true),
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TabletCountryColumn),
+          matching: find.text('Germany'),
+        ),
+      );
+      await pumpFrames(tester, frames: 12);
+
+      final head = tester.getTopLeft(find.text('GERMANY').first);
+      expect(head.dy, lessThan(playTabletPortrait.height / 2));
+    });
+  });
+
+  group('the desktop Standard window (LS1)', () {
+    Future<void> pumpDesktop(WidgetTester tester, {bool connected = false}) =>
+        pumpPlayHome(
+          tester,
+          mode: ShellMode.desktopSimple,
+          connected: connected,
+          groups: homeGroups(many: true),
+        );
+
+    Finder searchField() => find.descendant(
+      of: find.byType(PlayHomeDesktop),
+      matching: find.byType(EditableText),
+    );
+
+    String searchText(WidgetTester tester) =>
+        tester.widget<EditableText>(searchField()).controller.text;
+
+    testWidgets('Play heads the page and the bar has none', (tester) async {
+      await pumpDesktop(tester);
+
+      expect(find.byType(PlayButton), findsOne);
+      expect(find.byType(GlitchBottomBar), findsNothing);
+      final play = tester.getRect(find.byType(PlayButton));
+      final status = tester.getRect(find.byType(PlayStatusHead));
+      expect(play.left, status.left);
+    });
+
+    testWidgets('the traffic and the time are left to the status bar', (
+      tester,
+    ) async {
+      await pumpDesktop(tester, connected: true);
+
+      expect(find.text('4.2 MB'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(PlayStatusHead),
+          matching: find.text('23m 58s'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the open provider holds its countries in the tree', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+
+      expect(find.byType(TabletCountryColumn), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CountryColumnItem),
+          matching: find.text('Germany'),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('Ctrl+F puts the caret in the search and Esc clears it', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+
+      await pressCtrlF(tester);
+      await pumpFrames(tester);
+      expect(
+        tester.widget<EditableText>(searchField()).focusNode.hasFocus,
+        isTrue,
+      );
+
+      await tester.enterText(searchField(), 'Tokyo');
+      await pumpFrames(tester);
+      expect(find.text(labels.serverSelection.noResults), findsOne);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      expect(find.text(labels.serverSelection.noResults), findsNothing);
+      expect(searchText(tester), isEmpty);
+      expect(find.byType(ProviderPaneHead), findsOne);
+    });
+
+    testWidgets('Ctrl+F still puts the caret in the search after a click '
+        'elsewhere on the page', (tester) async {
+      await pumpDesktop(tester);
+
+      for (final target in [
+        find.text('Amsterdam 2'),
+        find.descendant(
+          of: find.byType(PlayHomeDesktop),
+          matching: find.text('Glitch VPN'),
+        ),
+      ]) {
+        await pressCtrlF(tester);
+        await pumpFrames(tester);
+        expect(
+          tester.widget<EditableText>(searchField()).focusNode.hasFocus,
+          isTrue,
+        );
+
+        await tester.tapAt(tester.getCenter(target.last));
+        await pumpFrames(tester);
+        expect(
+          tester.widget<EditableText>(searchField()).focusNode.hasFocus,
+          isFalse,
+        );
+      }
+    });
+
+    testWidgets('a search lists every provider by country', (tester) async {
+      await pumpDesktop(tester);
+
+      await tester.enterText(searchField(), 'vpn');
+      await pumpFrames(tester);
+
+      expect(find.byType(ProviderPaneHead), findsNothing);
+      expect(find.text('Mug VPN 2'), findsOne);
+      expect(find.text('FINLAND'), findsOne);
+      expect(find.byType(CountryColumnItem), findsNothing);
+    });
+
+    testWidgets('a click on a provider clears the search and opens it', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+      await tester.enterText(searchField(), 'vpn');
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('SpeedyVPN').first);
+      await pumpFrames(tester);
+
+      expect(searchText(tester), isEmpty);
+      expect(
+        find.descendant(
+          of: find.byType(ProviderPaneHead),
+          matching: find.text('SpeedyVPN'),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('a click on a found server picks it and opens its provider', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+      await tester.enterText(searchField(), 'vpn');
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('Mug VPN 2'));
+      await pumpFrames(tester);
+
+      final home = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(homeControllerProvider);
+      expect(home.selectedServerId, 102);
+      expect(searchText(tester), isEmpty);
+      expect(
+        find.descendant(
+          of: find.byType(ProviderPaneHead),
+          matching: find.text('Mug VPN'),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('a row opens its pulse over time, with room for its ring', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+
+      final row = find.ancestor(
+        of: find.text('Amsterdam 3'),
+        matching: find.byType(ServerChoiceRow),
+      );
+      final pulse = find.descendant(
+        of: row,
+        matching: find.byType(GlitchButton),
+      );
+      final clip = find.ancestor(
+        of: pulse.last,
+        matching: find.byType(ClipRect),
+      );
+      expect(tester.getSize(clip.first).width, 0);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('Amsterdam 3')));
+      await tester.pump();
+      await tester.pump(ServerRowPointerEnd.pulseDuration ~/ 3);
+      final opening = tester.getSize(clip.first).width;
+      expect(opening, greaterThan(0));
+      await pumpFrames(tester, frames: 8);
+      expect(tester.getSize(clip.first).width, greaterThan(opening));
+
+      // A lit pulse (hovered or focused) draws its ring outside its button; the clip lets it out.
+      final metrics = tester.element(pulse.last).tokens.metrics;
+      final ring = tester
+          .getRect(pulse.last)
+          .inflate(GlitchFocusRing.reach(metrics));
+      final clipBox = tester.getRect(clip.first);
+      final clipper = tester.widget<ClipRect>(clip.first).clipper!;
+      final visible = clipper.getClip(clipBox.size).shift(clipBox.topLeft);
+      expect(visible.left, lessThanOrEqualTo(ring.left));
+      expect(visible.top, lessThanOrEqualTo(ring.top));
+      expect(visible.right, greaterThanOrEqualTo(ring.right));
+      expect(visible.bottom, greaterThanOrEqualTo(ring.bottom));
+    });
+
+    testWidgets('Update and Ping all stand beside Auto', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpDesktop(tester);
+
+      final auto = tester.getRect(
+        find.text(labels.serverSelection.auto.title).last,
+      );
+      final ping = tester.getRect(
+        find.bySemanticsLabel(labels.serverSelection.pingAll),
+      );
+      expect(ping.center.dy, closeTo(auto.center.dy, 4));
+      semantics.dispose();
+    });
   });
 
   testWidgets('Play stands in the same place on Settings', (tester) async {

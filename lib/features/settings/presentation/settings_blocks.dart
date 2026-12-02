@@ -78,7 +78,7 @@ class InterfaceBlock extends ConsumerWidget {
           child: ScaleSlider(scale: preferences.interfaceScale),
         ),
         const ReduceMotionRow(),
-        if (playHomeFits(context)) const PlayHomeRow(),
+        if (PlayHomeLayout.of(context) != null) const PlayHomeRow(),
         if (readLauncherIdentity != null && selectLauncherIdentity != null)
           SettingsMimic(
             readIdentity: readLauncherIdentity!,

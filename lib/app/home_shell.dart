@@ -97,7 +97,9 @@ class HomeShell extends ConsumerWidget {
             ? shell.destination
             : ShellDestination.home;
 
-    final playHome = ref.watch(playHomeProvider) && playHomeFits(context);
+    final playLayout =
+        ref.watch(playHomeProvider) ? PlayHomeLayout.of(context) : null;
+    final playsInBar = playLayout?.playsInBottomBar ?? false;
 
     // Simple draws the bar on its two destinations, once a subscription exists;
     // advanced replaces it with tables, and the phone puts it under the server.
@@ -125,7 +127,7 @@ class HomeShell extends ConsumerWidget {
             ShellDestination.info => const TvInfoLinks(),
             ShellDestination.home || ShellDestination.hotspot => null,
           },
-          body: _body(context, ref, destination, disguise, playHome: false),
+          body: _body(context, ref, destination, disguise, playLayout: null),
         ),
       );
     }
@@ -168,7 +170,10 @@ class HomeShell extends ConsumerWidget {
     return MoveOfferListener(
       child: GlitchShell(
         selected: destination,
-        play: playHome ? const HomePlayButton() : null,
+        play: playsInBar ? const HomePlayButton() : null,
+        fullWidthBody:
+            playLayout == PlayHomeLayout.portrait &&
+            destination == ShellDestination.home,
         statusBar: statusBar,
         hotspotShown: hotspotShown,
         statusBarHeight:
@@ -185,7 +190,13 @@ class HomeShell extends ConsumerWidget {
         onDragWindow: desktopScope ? startWindowDrag : null,
         onMinimize: desktopScope ? minimizeWindow : null,
         onClose: desktopScope ? closeWindow : null,
-        body: _body(context, ref, destination, disguise, playHome: playHome),
+        body: _body(
+          context,
+          ref,
+          destination,
+          disguise,
+          playLayout: playLayout,
+        ),
       ),
     );
   }
@@ -195,10 +206,12 @@ class HomeShell extends ConsumerWidget {
     WidgetRef ref,
     ShellDestination destination,
     LauncherDisguise disguise, {
-    required bool playHome,
+    required PlayHomeLayout? playLayout,
   }) => switch (destination) {
     ShellDestination.home =>
-      playHome ? const PlayHome() : HomeScreen(animate: animate),
+      playLayout == null
+          ? HomeScreen(animate: animate)
+          : PlayHome(layout: playLayout),
     ShellDestination.settings =>
       context.shellMode.isTelevision
           ? TvSettingsScreen(

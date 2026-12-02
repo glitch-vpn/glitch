@@ -28,6 +28,7 @@ class GlitchShell extends StatelessWidget {
     required this.body,
     required this.onToggleTheme,
     this.play,
+    this.fullWidthBody = false,
     this.statusBar,
     this.statusBarHeight = 0,
     this.hotspotShown = false,
@@ -49,6 +50,10 @@ class GlitchShell extends StatelessWidget {
   /// Home with Play's button, which stands beside the bar's pill on every tab
   /// (K42), or null for the Home with the mascot. The phone's shell only.
   final Widget? play;
+
+  /// The phone shell's body takes the window's whole width, not the sheet's
+  /// column: a tablet held upright draws Home with Play across its width (LB1).
+  final bool fullWidthBody;
 
   /// The simple desktop's bottom-status-bar, across the window under the rail
   /// and the body, or null where none is drawn. The drawer ends above it and a
@@ -92,7 +97,10 @@ class GlitchShell extends StatelessWidget {
             mode: mode,
             topInset: topInset,
             railEdge: railEdge,
-            columnWidth: GlitchSheet.maxWidth * metrics.scale,
+            columnWidth:
+                fullWidthBody
+                    ? double.infinity
+                    : GlitchSheet.maxWidth * metrics.scale,
             destinations: destinations,
             // A pushed screen draws its own header: on the phone it takes the
             // top bar's place, and the desktop's bar carries the window's

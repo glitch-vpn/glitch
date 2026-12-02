@@ -3,20 +3,25 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/play_button.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/presentation/provider_servers.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/focus_ring.dart';
 import '../support/golden_frames.dart';
 import '../support/play_home_harness.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart' show homeGroups;
 
-// Flow L's phone pages as K42 draws them, in the two themes. A golden cannot
-// see a tap or a scroll, which the widget tests of the page drive.
+// Flow L's pages as K42 draws them: the phone, the desktop's Standard window
+// and the tablet held upright, in the two themes. A golden cannot see a tap or
+// a scroll, which the widget tests of the page drive.
 
 final _labels = AppLocale.en.translations;
 
@@ -187,6 +192,112 @@ void main() {
       tester,
       variant: variant,
       size: playPhoneNarrow,
+      connected: true,
+    );
+  });
+
+  // Design golden: LS1 goldens/play_home_ls1
+  _frames('ls1', 'desktop, not connected', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, mode: ShellMode.desktopSimple);
+  });
+
+  // Design golden: LS2 goldens/play_home_ls2
+  _frames('ls2', 'desktop, connected, the cursor over a row', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      connected: true,
+    );
+    await hoverOver(tester, settle: false, find.text('Amsterdam 3'));
+  });
+
+  // Design golden: LS3 goldens/play_home_ls3
+  _frames('ls3', 'desktop, Settings with the switch on', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      destination: ShellDestination.settings,
+    );
+  });
+
+  // Design golden: LS4 goldens/play_home_ls4
+  _frames('ls4', 'desktop, the cursor over a provider', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      connected: true,
+    );
+    await hoverOver(tester, settle: false, find.text('SecureNet VPN'));
+  });
+
+  // Design golden: LS8 goldens/play_home_ls8
+  _frames('ls8', 'desktop, search across every server', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      groups: homeGroups(many: true),
+    );
+    await _search(tester, 'vpn');
+    await hoverOver(tester, settle: false, find.text('Mug VPN 2'));
+  });
+
+  // Design golden: LS9 goldens/play_home_ls9
+  _frames('ls9', 'desktop, nothing found', (tester, variant) async {
+    await pumpPlayHome(tester, variant: variant, mode: ShellMode.desktopSimple);
+    await _search(tester, 'Tokyo');
+  });
+
+  // Design golden: LS10 goldens/play_home_ls10
+  _frames('ls10', 'desktop, connecting', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      phase: ConnectionPhase.connecting,
+    );
+  });
+
+  // Design golden: LS11 goldens/play_home_ls11
+  _frames('ls11', 'desktop, error, the keyboard on Play', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      phase: ConnectionPhase.error,
+    );
+    final ring = focusRing(within: find.byType(PlayButton), variant: variant);
+    for (var tab = 0; tab < 20 && ring.evaluate().isEmpty; tab++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await pumpFrames(tester, frames: 2);
+    }
+    expect(ring, findsOne);
+  });
+
+  // Design golden: LB1 goldens/play_home_lb1
+  _frames('lb1', 'tablet in portrait', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      size: playTabletPortrait,
       connected: true,
     );
   });

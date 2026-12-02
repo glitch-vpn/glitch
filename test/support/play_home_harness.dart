@@ -32,9 +32,12 @@ const playPhone360 = Size(360, 780);
 /// sides, so Play floats over the bar.
 const playPhoneNarrow = Size(300, 640);
 
-/// Pumps the phone's whole shell with Home with Play on, over the groups the
-/// television's Home is drawn over, with the choice in force Amsterdam 1 and,
-/// connected, the tunnel through it.
+/// K42's tablet held upright, drawn in the phone's shell (LB1).
+const playTabletPortrait = Size(800, 1280);
+
+/// Pumps the whole shell, the phone's unless [mode] says otherwise, with Home
+/// with Play on, over the groups the television's Home is drawn over, with the
+/// choice in force Amsterdam 1 and, connected, the tunnel through it.
 Future<FakeVpnService> pumpPlayHome(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
@@ -51,8 +54,9 @@ Future<FakeVpnService> pumpPlayHome(
   ConnectionPhase? phase,
   int? liveServerId,
 
-  /// The phone's frame where left out.
+  /// The shell's frame where left out.
   Size? size,
+  ShellMode mode = ShellMode.mobile,
   ShellDestination destination = ShellDestination.home,
   AppDatabase? db,
   List<Override> extraOverrides = const [],
@@ -69,8 +73,8 @@ Future<FakeVpnService> pumpPlayHome(
     phase: phase,
     liveServerId: liveServerId ?? (connected ? 11 : null),
     root: const HomeShell(animate: false),
-    mode: ShellMode.mobile,
-    size: size ?? ShellMode.mobile.frame,
+    mode: mode,
+    size: size ?? mode.frame,
     db: db,
     extraOverrides: [
       playHomeProvider.overrideWithValue(true),

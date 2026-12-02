@@ -1083,8 +1083,23 @@ lives: `ProviderServersState` in `provider_servers.dart`, under the tablet's Hom
 
 Where the layouts differ in where a shared head draws its actions, the head takes an enum that says it
 (`PaneActions`: beside the name as icons, in words, or left to the page), not a bool per layout.
+A layout that adds a side effect to a shared action (a result that also opens its provider) wraps the handler
+through `ProviderServersHandlers.copyWith` and hands the copy down; it does not fork the mixin.
 
 ---
+
+### 3.25 A page's keyboard shortcut is `CallbackShortcuts` over an autofocused `FocusScope`
+
+A shortcut that belongs to a page (Ctrl+F for its search, Esc to clear it) is a `CallbackShortcuts`
+over a `FocusScope(autofocus: true)` that holds the page. Focus that leaves a field by a click on
+the page stays in the scope, so the keys still reach the bindings; without it the click drops focus
+to the route and the shortcut is dead until a field is tapped again. The binding calls the search's
+`GlitchSearchController`: `focus()` puts the caret in the field, `clear(refocus:)` empties it and, unless `refocus`
+is false, puts the caret back, since the tap that clears lands outside the field. A page does not reach into the field's
+`FocusNode`.
+
+Where it lives: `PlayHomeDesktop` in `play_home_desktop.dart`, `GlitchSearchController` in
+`glitch_search_field.dart`.
 
 ## 4. Results, state and policy across layers
 

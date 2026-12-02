@@ -7,19 +7,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/play_home.dart';
 import '../../../app/shell/play_bar.dart';
-import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
-import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
@@ -30,6 +28,8 @@ import 'country_strip.dart';
 import 'held_server_order.dart';
 import 'left_out_line.dart';
 import 'play_status_head.dart';
+import 'play_home_desktop.dart';
+import 'play_home_portrait.dart';
 import 'pool_pane.dart';
 import 'provider_pick_sheet.dart';
 import 'provider_servers.dart';
@@ -43,7 +43,11 @@ import 'shelf_tiles.dart';
 /// width: the countries are a strip over the servers instead of a column beside
 /// them, and a row shows its star alone — its ping is behind the long press.
 class PlayHome extends ConsumerStatefulWidget {
-  const PlayHome({super.key});
+  const PlayHome({required this.layout, super.key});
+
+  /// How the window holds the page: the phone's, the tablet held upright's or
+  /// the desktop's.
+  final PlayHomeLayout layout;
 
   @override
   ConsumerState<PlayHome> createState() => _PlayHomeState();
@@ -52,7 +56,12 @@ class PlayHome extends ConsumerStatefulWidget {
 class _PlayHomeState extends ConsumerState<PlayHome>
     with HeldServerOrder<PlayHome>, ProviderServersState<PlayHome> {
   /// The providers' sheet is up, which the head's arrow shows.
-  bool _picking = false;
+  bool _pickOpen = false;
+
+  /// The desktop's search across every server: its text, and the field it
+  /// clears and takes the caret in.
+  String _allQuery = '';
+  final _allSearch = GlitchSearchController();
 
   /// Names the page's top block, which stands in the scroll before the first
   /// country head.
@@ -61,10 +70,15 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   @override
   double get listLeadingExtent => _heightOf(_topKey);
 
+  void _searchAll(String query) => setState(() {
+    _allQuery = query;
+    releaseHeldOrder();
+  });
+
   Future<void> _pick() async {
-    setState(() => _picking = true);
+    setState(() => _pickOpen = true);
     await showProviderPick(context);
-    if (mounted) setState(() => _picking = false);
+    if (mounted) setState(() => _pickOpen = false);
   }
 
   @override
@@ -78,11 +92,12 @@ class _PlayHomeState extends ConsumerState<PlayHome>
     // The saved servers set the page; until they are read nothing is drawn,
     // rather than a status that moves when they arrive.
     if (loaded == null) return const SizedBox.shrink();
+    final layout = widget.layout;
+    final clearance =
+        layout.playsInBottomBar ? BottomBarPlayScope.clearanceOf(context) : 0.0;
     if (!anyServers(loaded)) {
       return Padding(
-        padding: EdgeInsets.only(
-          bottom: BottomBarPlayScope.clearanceOf(context),
-        ),
+        padding: EdgeInsets.only(bottom: clearance),
         child: Center(
           child: EmptyState(
             title: context.t.home.empty.title,
@@ -95,25 +110,46 @@ class _PlayHomeState extends ConsumerState<PlayHome>
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const PlayStatusHead(),
-        Expanded(
-          child: _PlayPage(
-            model: buildModel(context, loaded),
-            handlers: handlers,
-            topKey: _topKey,
-            leadingExtent: () => listLeadingExtent,
-            query: searchQuery,
-            onSearch: search,
-            rankedByPing: rankedByPing,
-            picking: _picking,
-            onPick: () => unawaited(_pick()),
+    final model = buildModel(context, loaded);
+    return switch (layout) {
+      PlayHomeLayout.phone => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PlayStatusHead(),
+          Expanded(
+            child: _PlayPage(
+              model: model,
+              handlers: handlers,
+              topKey: _topKey,
+              leadingExtent: () => listLeadingExtent,
+              query: searchQuery,
+              onSearch: search,
+              rankedByPing: rankedByPing,
+              pickOpen: _pickOpen,
+              onPick: () => unawaited(_pick()),
+            ),
           ),
-        ),
-      ],
-    );
+        ],
+      ),
+      PlayHomeLayout.portrait => PlayHomePortrait(
+        model: model,
+        handlers: handlers,
+        query: searchQuery,
+        onSearch: search,
+        rankedByPing: rankedByPing,
+        pickOpen: _pickOpen,
+        onPick: () => unawaited(_pick()),
+      ),
+      PlayHomeLayout.desktop => PlayHomeDesktop(
+        groups: loaded,
+        model: model,
+        handlers: handlers,
+        query: _allQuery,
+        searchController: _allSearch,
+        onSearch: _searchAll,
+        rankedByPing: rankedByPing,
+      ),
+    };
   }
 }
 
@@ -128,7 +164,7 @@ class _PlayPage extends ConsumerWidget {
     required this.query,
     required this.onSearch,
     required this.rankedByPing,
-    required this.picking,
+    required this.pickOpen,
     required this.onPick,
   });
 
@@ -146,9 +182,8 @@ class _PlayPage extends ConsumerWidget {
   final ValueChanged<String> onSearch;
 
   /// The page's held order of a list's servers.
-  final List<SavedServer> Function(Object? key, List<SavedServer> servers)
-  rankedByPing;
-  final bool picking;
+  final RankedByPing rankedByPing;
+  final bool pickOpen;
   final VoidCallback onPick;
 
   @override
@@ -169,10 +204,6 @@ class _PlayPage extends ConsumerWidget {
     final hasStrip = !searching && named.length > 1;
     final stripExtent =
         CountryStrip.tabHeight * metrics.scale + 2 * metrics.spacing2xs;
-    final providerName =
-        group == null
-            ? translations.serverSelection.auto.title
-            : serverGroupTitle(translations, group);
 
     final top = SliverToBoxAdapter(
       child: Padding(
@@ -189,26 +220,14 @@ class _PlayPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: metrics.spacingSm,
           children: [
-            ProviderPaneHead(
+            ProviderTopBlock(
               model: model,
               handlers: handlers,
+              searching: searching,
+              onSearch: onSearch,
               onPick: onPick,
-              pickOpen: picking,
+              pickOpen: pickOpen,
             ),
-            if (handlers.failedUpdateId == id)
-              GlitchContentWarning(
-                text: translations.subscription.updateFailed,
-              ),
-            if (group != null && group.servers.isNotEmpty)
-              GlitchSearchField(
-                key: ValueKey(id),
-                placeholder: translations.serverSelection.search.inProvider(
-                  provider: providerName,
-                ),
-                onChanged: onSearch,
-              ),
-            if (!searching && providerOffersAuto(model))
-              ProviderAutoRow(model: model, handlers: handlers),
           ],
         ),
       ),
@@ -262,10 +281,7 @@ class _PlayPage extends ConsumerWidget {
           rows.row(context, ref, server);
 
       if (searching) {
-        final found = rankedByPing(group.key, [
-          for (final server in group.servers)
-            if (serverMatchesQuery(server, query)) server,
-        ]);
+        final found = serversMatchingIn(group, query, rankedByPing);
         scroll = CustomScrollView(
           controller: handlers.listScroll,
           physics: const AlwaysScrollableScrollPhysics(),

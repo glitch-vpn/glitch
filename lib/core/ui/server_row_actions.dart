@@ -8,8 +8,10 @@ import '../../i18n/translations.g.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'badges/ping_badge.dart';
 import 'glitch_button.dart';
 import 'glitch_interaction.dart';
+import 'glitch_loader.dart';
 import 'glitch_options_menu.dart';
 import 'keyboard_focus.dart';
 
@@ -136,4 +138,131 @@ class _ServerRowActionsState extends State<ServerRowActions> {
       },
     );
   }
+}
+
+/// The end of a server line in a list under a pointer (K42, LS2 and LS8), inside
+/// its surface: the favourite's star, the pulse that pings this server and the
+/// ping. The line is lit as [ServerRowActions] is. At rest the star's slot
+/// shows a favourite's filled star and the ping follows it; lit, the star
+/// comes up and the pulse opens beside it, in place of the name's width. The
+/// pulse stays in the tree and focusable while closed, so Tab reaches it and
+/// opens it. Its options open by a right click on the row.
+class ServerRowPointerEnd extends StatelessWidget {
+  const ServerRowPointerEnd({
+    required this.favourite,
+    required this.onToggleFavourite,
+    required this.onPing,
+    required this.pingMilliseconds,
+    this.pinging = false,
+    this.pendingPing = false,
+    super.key,
+  });
+
+  /// The width the ping figure keeps at least, so the pings share a right edge.
+  static const pingWidth = 40.0;
+
+  /// How long the pulse takes to open: a layout change (`docs/code-style.md`
+  /// §1.5).
+  static const pulseDuration = Duration(milliseconds: 180);
+
+  final bool favourite;
+  final VoidCallback onToggleFavourite;
+  final VoidCallback onPing;
+  final int? pingMilliseconds;
+
+  /// The server's own ping runs: the pulse shows the loader, or the ping's slot
+  /// does where the line is at rest.
+  final bool pinging;
+
+  /// A run over the server's provider is open and this server has no number
+  /// yet: the loader holds the ping's slot.
+  final bool pendingPing;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final line = GlitchInteraction.of(context);
+
+    return GlitchKeyboardFocus(
+      includeSemantics: false,
+      builder: (context, focusedWithin) {
+        final lit = line.hovered || line.focused || focusedWithin;
+        final loading = pendingPing || (pinging && !lit);
+
+        return Row(
+          children: [
+            SizedBox.square(
+              dimension: metrics.iconButton,
+              child: AnimatedOpacity(
+                duration: GlitchMotion.stateDuration,
+                curve: GlitchMotion.stateCurve,
+                alwaysIncludeSemantics: true,
+                opacity: lit || favourite ? 1 : 0,
+                child: FavouriteToggle(
+                  on: favourite,
+                  lit: lit,
+                  onPressed: onToggleFavourite,
+                ),
+              ),
+            ),
+            ClipRect(
+              clipper: _RingReachClipper(GlitchFocusRing.reach(metrics)),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: lit ? 1 : 0),
+                duration: pulseDuration,
+                curve: Curves.easeOut,
+                builder:
+                    (context, widthFactor, child) => Align(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: widthFactor,
+                      child: child,
+                    ),
+                child: Padding(
+                  padding: EdgeInsets.only(left: metrics.spacingXs),
+                  child: GlitchButton.icon(
+                    icon: tokens.icons.measurePing,
+                    semanticLabel:
+                        context.t.serverSelection.serverMenu.checkPing,
+                    mutedGlyph: true,
+                    loading: pinging,
+                    onPressed: onPing,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: metrics.spacingSm),
+            ConstrainedBox(
+              constraints: BoxConstraints(minWidth: pingWidth * metrics.scale),
+              child: Align(
+                alignment: Alignment.centerRight,
+                widthFactor: 1,
+                child:
+                    loading
+                        ? GlitchLoader(
+                          bars: 3,
+                          height: PingBadge.loaderHeight * metrics.scale,
+                        )
+                        : PingBadge(milliseconds: pingMilliseconds),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Clips to the pulse's box widened by the focus ring's reach, so the ring of
+/// the button inside shows whole while the box around it is the pulse's own.
+class _RingReachClipper extends CustomClipper<Rect> {
+  const _RingReachClipper(this.reach);
+
+  final double reach;
+
+  @override
+  Rect getClip(Size size) => (Offset.zero & size).inflate(reach);
+
+  @override
+  bool shouldReclip(_RingReachClipper oldClipper) => oldClipper.reach != reach;
 }

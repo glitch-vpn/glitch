@@ -124,12 +124,22 @@ BoxDecoration _decorationAt(WidgetTester tester, Finder containers) =>
     tester.widget<AnimatedContainer>(containers.first).decoration!
         as BoxDecoration;
 
-Future<TestGesture> hoverOver(WidgetTester tester, Finder finder) async {
+/// [settle] false pumps a bounded number of frames, for a page whose loaders
+/// never stop.
+Future<TestGesture> hoverOver(
+  WidgetTester tester,
+  Finder finder, {
+  bool settle = true,
+}) async {
   final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
   await gesture.addPointer(location: Offset.zero);
   addTearDown(gesture.removePointer);
   await gesture.moveTo(tester.getCenter(finder));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await pumpFrames(tester);
+  }
   return gesture;
 }
 

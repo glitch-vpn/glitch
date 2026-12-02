@@ -17,11 +17,32 @@ part 'play_home.g.dart';
 bool playHome(Ref ref) =>
     ref.watch(preferencesProvider).value?.playHome ?? false;
 
-/// Whether the window is one Home with Play is built for: the phone's shell on
-/// a window that is a phone's in either orientation. A window whose shortest
-/// side holds the tablet's minimum height ([ShellMode.tabletMinimum], K36) is a
-/// tablet turned upright, and the desktop's Standard window has a layout of its
-/// own (K42's LB1 and LS1); both keep the mascot Home.
-bool playHomeFits(BuildContext context) =>
-    context.shellMode == ShellMode.mobile &&
-    MediaQuery.sizeOf(context).shortestSide < ShellMode.tabletMinimum.height;
+/// The layout Home with Play takes in a window, K42's three: the phone's page
+/// in one scroll, the tablet held upright (LB1) and the desktop's Standard
+/// window (LS1).
+enum PlayHomeLayout {
+  phone,
+  portrait,
+  desktop;
+
+  /// The layout of the window [context] draws in, or null where Home with Play
+  /// is not built: the television, the desktop's Advanced window, and the
+  /// tablet's own shell, which already lists the servers on Home (K36).
+  /// The Settings row that chooses Home with Play stands where this is not null.
+  ///
+  /// A window of the phone's shell whose shortest side holds the tablet's
+  /// minimum height ([ShellMode.tabletMinimum], K36) is a tablet turned upright.
+  static PlayHomeLayout? of(BuildContext context) => switch (context
+      .shellMode) {
+    ShellMode.mobile =>
+      MediaQuery.sizeOf(context).shortestSide < ShellMode.tabletMinimum.height
+          ? phone
+          : portrait,
+    ShellMode.desktopSimple => desktop,
+    ShellMode.tablet ||
+    ShellMode.desktopAdvanced ||
+    ShellMode.television => null,
+  };
+
+  bool get playsInBottomBar => this != desktop;
+}

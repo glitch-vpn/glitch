@@ -26,8 +26,25 @@ import '../application/live_node.dart';
 ///
 /// The traffic leaves the line on a screen under [trafficFrom], where it would
 /// run into the side padding; Info has it.
+///
+/// With [play] the desktop's Standard window draws it: the button stands at the
+/// start of the two lines, there is no bottom bar, and the session's time and
+/// the traffic are left to the window's status bar (K42, LS1).
 class PlayStatusHead extends ConsumerWidget {
-  const PlayStatusHead({super.key});
+  const PlayStatusHead({this.padding, super.key})
+    : play = null,
+      _desktop = false;
+
+  const PlayStatusHead.desktop({required Widget this.play, super.key})
+    : padding = EdgeInsets.zero,
+      _desktop = true;
+
+  /// Play at the start of the block, on the desktop.
+  final Widget? play;
+  final bool _desktop;
+
+  /// The block's room, where it is not the phone's.
+  final EdgeInsets? padding;
 
   /// The width from which the traffic stands in the status line.
   static const trafficFrom = 340.0;
@@ -53,8 +70,9 @@ class PlayStatusHead extends ConsumerWidget {
       selectedServer: selected,
       balancerSelected: home.balanced,
     );
+    // The desktop's head, which has Play, shows no traffic and reads no stats.
     final stats =
-        phase == ConnectionPhase.connected
+        phase == ConnectionPhase.connected && !_desktop
             ? ref.watch(reportedStatsProvider)
             : null;
     final units = translations.notification.units;
@@ -71,7 +89,7 @@ class PlayStatusHead extends ConsumerWidget {
       LiveNode(balancer: true) => translations.serverSelection.auto.title,
       LiveNode(:final name) => name ?? '',
     };
-    final sessionRuns = phase == ConnectionPhase.connected && stats != null;
+    final sessionRuns = stats != null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -83,109 +101,121 @@ class PlayStatusHead extends ConsumerWidget {
         return Material(
           type: MaterialType.transparency,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: metrics.spacingMd,
-              vertical: metrics.spacingSm,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: metrics.spacing2xs,
-              children: [
-                SizedBox(
-                  height: ConnectionStatus.statusHeight * metrics.scale,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    spacing: metrics.spacingXs,
-                    children: [
-                      // A polite live region on the status word alone: the time and
-                      // the traffic change every second and are not announced;
-                      // the button reads the action.
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          connectionStatusWord(
-                            translations,
-                            phase,
-                            collecting: collecting,
-                            reconnecting: reconnecting,
-                          ),
-                          maxLines: 1,
-                          style: tokens.typography.bodyS.copyWith(
-                            color:
-                                phase == ConnectionPhase.error
-                                    ? colors.dangerFg
-                                    : colors.mutedFg,
-                          ),
-                        ),
-                      ),
-                      if (collecting) const CollectingDots(),
-                      if (sessionRuns)
-                        Text(
-                          formatDuration(stats.durationMs),
-                          maxLines: 1,
-                          style: tokens.typography.codeS.copyWith(
-                            // The session goes on while the link is down, but
-                            // nothing passes until it is back.
-                            color:
-                                reconnecting
-                                    ? colors.mutedFg
-                                    : colors.accentGreenFg,
-                          ),
-                        ),
-                      const Spacer(),
-                      if (showTraffic)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: metrics.spacingMd,
-                          children: [
-                            TrafficFigure(
-                              icon: tokens.icons.download,
-                              value: formatBytes(stats.downloadBytes, units),
-                              gap: metrics.spacing2xs,
-                            ),
-                            TrafficFigure(
-                              icon: tokens.icons.upload,
-                              value: formatBytes(stats.uploadBytes, units),
-                              gap: metrics.spacing2xs,
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
+            padding:
+                padding ??
+                EdgeInsets.symmetric(
+                  horizontal: metrics.spacingMd,
+                  vertical: metrics.spacingSm,
                 ),
-                SizedBox(
-                  height: ConnectionStatus.locationHeight * metrics.scale,
-                  child: Row(
-                    spacing: metrics.spacingSm,
-                    children: [
-                      if (flagged != null)
-                        CountryFlag.card(countryCode: flagged.countryCode)
-                      else
-                        GlyphSlot(
-                          icon: tokens.icons.vpnLock,
-                          size: SelectServerButton.balancingMarkSize,
-                          box: CountryFlag.cardWidth,
-                          color: colors.fg,
+            child: _withPlay(
+              metrics.spacingMd,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: metrics.spacing2xs,
+                children: [
+                  SizedBox(
+                    height: ConnectionStatus.statusHeight * metrics.scale,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      spacing: metrics.spacingXs,
+                      children: [
+                        // A polite live region on the status word alone: the time and
+                        // the traffic change every second and are not announced;
+                        // the button reads the action.
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            connectionStatusWord(
+                              translations,
+                              phase,
+                              collecting: collecting,
+                              reconnecting: reconnecting,
+                            ),
+                            maxLines: 1,
+                            style: tokens.typography.bodyS.copyWith(
+                              color:
+                                  phase == ConnectionPhase.error
+                                      ? colors.dangerFg
+                                      : colors.mutedFg,
+                            ),
+                          ),
                         ),
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tokens.typography.headline.copyWith(
+                        if (collecting) const CollectingDots(),
+                        if (sessionRuns)
+                          Text(
+                            formatDuration(stats.durationMs),
+                            maxLines: 1,
+                            style: tokens.typography.codeS.copyWith(
+                              // The session goes on while the link is down, but
+                              // nothing passes until it is back.
+                              color:
+                                  reconnecting
+                                      ? colors.mutedFg
+                                      : colors.accentGreenFg,
+                            ),
+                          ),
+                        const Spacer(),
+                        if (showTraffic)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: metrics.spacingMd,
+                            children: [
+                              TrafficFigure(
+                                icon: tokens.icons.download,
+                                value: formatBytes(stats.downloadBytes, units),
+                                gap: metrics.spacing2xs,
+                              ),
+                              TrafficFigure(
+                                icon: tokens.icons.upload,
+                                value: formatBytes(stats.uploadBytes, units),
+                                gap: metrics.spacing2xs,
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    height: ConnectionStatus.locationHeight * metrics.scale,
+                    child: Row(
+                      spacing: metrics.spacingSm,
+                      children: [
+                        if (flagged != null)
+                          CountryFlag.card(countryCode: flagged.countryCode)
+                        else
+                          GlyphSlot(
+                            icon: tokens.icons.vpnLock,
+                            size: SelectServerButton.balancingMarkSize,
+                            box: CountryFlag.cardWidth,
                             color: colors.fg,
                           ),
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.headline.copyWith(
+                              color: colors.fg,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
       },
     );
+  }
+
+  Widget _withPlay(double gap, Widget lines) {
+    final button = play;
+    if (button == null) return lines;
+
+    return Row(spacing: gap, children: [button, Expanded(child: lines)]);
   }
 }

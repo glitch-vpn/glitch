@@ -10,12 +10,15 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_options_menu.dart';
+import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -328,6 +331,24 @@ class ProviderServersHandlers {
   final ScrollController listScroll;
   final ScrollController countryScroll;
   final ValueListenable<String?> countryInView;
+
+  ProviderServersHandlers copyWith({
+    Future<void> Function(SavedServer server, Object listed)? pickServer,
+  }) => ProviderServersHandlers(
+    update: update,
+    pingAll: pingAll,
+    pickAuto: pickAuto,
+    pickServer: pickServer ?? this.pickServer,
+    refreshEverySubscription: refreshEverySubscription,
+    rename: rename,
+    renamingServerId: renamingServerId,
+    failedUpdateId: failedUpdateId,
+    scrollToCountry: scrollToCountry,
+    onUserScroll: onUserScroll,
+    listScroll: listScroll,
+    countryScroll: countryScroll,
+    countryInView: countryInView,
+  );
 }
 
 /// What the page draws, worked out once per build.
@@ -627,6 +648,7 @@ class ProviderServerRows {
       connected: liveServerId == server.id,
       selected: home.choosesServerIn(group.key, server.id),
       onPage: true,
+      pointerList: context.shellMode.isDesktopScope,
       favourite: (on: server.favourite, onToggle: toggleFavourite),
       onPing: showPing ? () => measureServerPing(context, ref, server) : null,
       menuItems: serverMenu(
@@ -689,4 +711,69 @@ watchShelf(
     stored: ref.watch(openProviderTileProvider),
   );
   return (subscriptions: subscriptions, tiles: tiles, openId: openId);
+}
+
+/// What stands over the servers of a Home with Play that scrolls or stands on a
+/// page of its own: the open provider's head, the failed update's warning, the
+/// search inside the provider and Auto. [actions] and [autoTrailingWidth] are
+/// where the layouts differ.
+class ProviderTopBlock extends StatelessWidget {
+  const ProviderTopBlock({
+    required this.model,
+    required this.handlers,
+    required this.searching,
+    required this.onSearch,
+    required this.onPick,
+    required this.pickOpen,
+    this.actions = PaneActions.icons,
+    this.autoTrailingWidth,
+    super.key,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+
+  /// The search inside the provider holds text, so Auto gives way to results.
+  final bool searching;
+  final ValueChanged<String> onSearch;
+  final VoidCallback onPick;
+  final bool pickOpen;
+  final PaneActions actions;
+  final double? autoTrailingWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final group = model.openGroup;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.tokens.metrics.spacingSm,
+      children: [
+        ProviderPaneHead(
+          model: model,
+          handlers: handlers,
+          onPick: onPick,
+          pickOpen: pickOpen,
+          actions: actions,
+        ),
+        if (handlers.failedUpdateId == model.openId)
+          GlitchContentWarning(text: translations.subscription.updateFailed),
+        if (group != null && group.servers.isNotEmpty)
+          GlitchSearchField(
+            key: ValueKey(model.openId),
+            placeholder: translations.serverSelection.search.inProvider(
+              provider: serverGroupTitle(translations, group),
+            ),
+            onChanged: onSearch,
+          ),
+        if (!searching && providerOffersAuto(model))
+          ProviderAutoRow(
+            model: model,
+            handlers: handlers,
+            trailingWidth: autoTrailingWidth,
+          ),
+      ],
+    );
+  }
 }

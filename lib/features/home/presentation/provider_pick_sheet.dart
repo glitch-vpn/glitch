@@ -15,9 +15,7 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
-import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
@@ -133,27 +131,18 @@ class _Results extends StatelessWidget {
 
   final List<ServerGroup> groups;
   final String query;
-  final List<SavedServer> Function(Object? key, List<SavedServer> servers)
-  rankedByPing;
+  final RankedByPing rankedByPing;
   final ValueChanged<ServerGroup> onPicked;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final providerGroups = [
-      for (final group in groups)
-        if (group.provider != null) group,
-    ];
-    final groupOf = <int, ServerGroup>{
-      for (final group in providerGroups)
-        for (final server in group.servers) server.id: group,
-    };
-    final ranked = rankedByPing('search', [
-      for (final group in providerGroups)
-        for (final server in group.servers)
-          if (serverMatchesQuery(server, query)) server,
-    ]);
+    final (:ranked, :groupOf) = serversMatchingEverywhere(
+      groups,
+      query,
+      rankedByPing,
+    );
     if (ranked.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingLg),

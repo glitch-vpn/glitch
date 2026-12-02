@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/play_home.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -21,6 +22,7 @@ import 'announcement_switches_section.dart';
 import 'balancer_strategy_panel.dart';
 import 'hotspot_switch_row.dart';
 import 'ping_address_panel.dart';
+import 'play_home_row.dart';
 import 'reduce_motion_row.dart';
 import 'routing_settings_body.dart';
 import 'setting_toggle_row.dart';
@@ -225,6 +227,7 @@ class _GeneralTab extends ConsumerWidget {
               child: ScaleSlider(scale: preferences.interfaceScale),
             ),
             const ReduceMotionRow(),
+            if (PlayHomeLayout.of(context) != null) const PlayHomeRow(),
           ],
         ),
         ...announcementSwitchesSection(context, ref),
