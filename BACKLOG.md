@@ -12,7 +12,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0615](backlog/B-0615-core-reports-link-lost.md) `vpn` The core does not say when the link drops and comes back
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot
@@ -155,6 +154,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start — core v0.2.35
 - [B-0612](backlog/B-0612-toast-timer-cut-when-animations-off.md) `app-ui` A toast leaves at once when the system turns animations off — 97a6025e
 - [B-0524](backlog/B-0524-fork-follows-upstream-sing-tun.md) `vpn` The sing-tun fork has not taken upstream's changes since v0.4.28 — core v0.2.34
 - [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop — 19b86ef7

@@ -34,3 +34,17 @@ Fresh connects on awg came up at +16.7 s, +10.2 s and +10.2 s. After a switch fr
 took +11.3 s once and 0.23 s once. The late one also left the echo's first AAAA query for
 `api6.ipify.org` unanswered, retried 5 s later, so the IPv6 verdict came about 20 s after the switch.
 IPv6 stayed held throughout, as B-0481 now does.
+
+## Done
+
+libglitchcore dc225d6 and 224aef5, released as v0.2.35; plugin v0.2.38; the app pins it. The liveness
+probe's first lookup goes through one resolver kept across probes; a lookup lost before the handshake is
+sent again after 500 ms, doubling, through a fresh resolver whose connection is closed when its attempt
+ends (mihomo's resolver joins a repeated question to the lost one, so the same resolver would never send
+it again). A test drives the real resolver against a server that drops the first query. Walked on the
+phone with an AmneziaWG server: before, 10.05 s, 10.13 s and 0.17 s from the handshake to link-up; after,
+nine connects at 0.17–0.25 s. The resend writes no log line, so the walk shows the outcome, not the resend.
+
+## Cost
+
+Two builder runs, three reviews of the core commit, two walks.
