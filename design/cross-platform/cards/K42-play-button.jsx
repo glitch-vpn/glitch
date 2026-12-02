@@ -32,7 +32,7 @@ const PLAY_TONE = {
 
 // Each state: its glyph, its tone, whether a tap is taken, and what a screen reader says — the button's label (its action,
 // the word a desktop tooltip shows too) and the status line's live announcement, which says the state. `status` is the
-// word of the status line at the top of the page (K9's, and two new ones: Disconnecting, Reconnecting).
+// word of the status line at the top of the page (K9's, and one of its own: Disconnecting).
 const PLAY_STATE = {
   disconnected: { glyph: 'play_arrow', tone: 'idle', label: 'Connect', status: 'Not connected' },
   connecting: { glyph: 'stop', tone: 'moving', label: 'Disconnect', status: 'Connecting' },

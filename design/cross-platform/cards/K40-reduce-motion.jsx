@@ -55,6 +55,7 @@ const POWER_LOOK = {
   disconnected: { ring: 'track', glyph: 'var(--accent-blue-fg)', label: 'Connect' },
   connecting: { ring: 'closed', contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Connecting' },
   connected: { ring: 'closed', contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
+  reconnecting: { ring: 'closed', contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Disconnect' },
   error: { ring: 'broken', contour: 'var(--danger)', glyph: 'var(--danger-fg)', label: 'Retry' },
 };
 
@@ -104,11 +105,13 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
 }
 
 // Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the
-// look, the power button of the same shell — large where the mascot is 200 or more, medium below.
+// look, the power button of the same shell — large where the mascot is 200 or more, medium below. `reconnecting`, the
+// link lost under a running session (K9), takes connecting's look in both — the yellow dog and the loader, the closed
+// yellow contour — and K9's word under it tells the two apart; a tap there disconnects (K9's rules).
 function HomeConnect({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth, focusHover = false }) {
   const still = useReduceMotion();
   if (useConnectLook() === 'comet') return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} />;
-  return <ConnectBtn state={state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} still={still} />;
+  return <ConnectBtn state={state === 'reconnecting' ? 'connecting' : state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} still={still} />;
 }
 
 // ── K40: the specimens ──

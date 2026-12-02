@@ -116,21 +116,25 @@ const DETAILS_STATUS = {
   disconnected: { dot: 'var(--divider)', word: 'Not connected' },
   connecting: { dot: 'var(--accent-yellow)', word: 'Connecting' },
   connected: { dot: 'var(--accent-green)', word: CONNECTED_DETAILS.place },
+  reconnecting: { dot: 'var(--accent-yellow)', word: 'Reconnecting' },
   error: { dot: 'var(--danger)', word: 'Error' },
 };
 
+// `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last
+// the session knew, and nothing passes until the link is back.
 function AdvancedDetails({ state = 'disconnected' }) {
   const connected = state === 'connected';
+  const held = state === 'reconnecting';
   const status = DETAILS_STATUS[state] || DETAILS_STATUS.disconnected;
-  const d = connected ? CONNECTED_DETAILS : {};
+  const d = connected || held ? CONNECTED_DETAILS : {};
   const cell = (label, value, { copy, icon } = {}) => (
     <div style={{ minWidth: 152, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', alignItems: 'flex-start', color: 'var(--muted-fg)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
         <span style={T.labelS}>{label}</span>
         {copy && <Icon name="copy" size={12} />}
       </div>
-      <span style={{ ...T.code, color: connected ? 'var(--fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{connected ? value : '-'}</span>
-      {icon && !connected && <Icon name={icon} size={12} />}
+      <span style={{ ...T.code, color: connected ? 'var(--fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{connected || held ? value : '-'}</span>
+      {icon && !connected && !held && <Icon name={icon} size={12} />}
     </div>
   );
   return (

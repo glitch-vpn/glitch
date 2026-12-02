@@ -8,11 +8,12 @@
 // shape, and under it what the mascot will connect or has connected — the status (K9's words, the timer in green while connected), the
 // server's name in the headline role, its provider (vpn_lock 12 before it when Auto chose the server, as the
 // select-server-btn writes it) and the traffic. Nothing here is a button but the mascot: the choice is made in
-// the main column.
+// the main column. Reconnecting (`held`, K9) keeps the session's timer in muted-fg and drops the traffic.
 const TV_HERO = {
   disconnected: { status: 'Not connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
   connecting: { status: 'Connecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
   connected: { status: 'Connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true, timer: '23m 58s', down: '4.2 MB', up: '429.1 KB' },
+  reconnecting: { status: 'Reconnecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true, timer: '23m 58s', held: true },
   error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
 };
 
@@ -22,7 +23,7 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = T
     <div style={{ width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
       <span style={{ ...T.bodyS, color: tone, display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
         {hero.status}
-        {hero.timer && <span style={{ ...T.codeS, color: 'var(--accent-green-fg)' }}>{hero.timer}</span>}
+        {hero.timer && <span style={{ ...T.codeS, color: hero.held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{hero.timer}</span>}
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', minWidth: 0 }}>
         <Flag code={hero.flag} width={24} />

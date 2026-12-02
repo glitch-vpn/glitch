@@ -21,11 +21,11 @@ function TrafficBar({ fill, color, width, grow }) {
   );
 }
 
-function DesktopStatusRow({ opened, connected }) {
+function DesktopStatusRow({ opened, connected, held = false }) {
   return (
     <div style={{ padding: 'var(--spacing-sm) var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', whiteSpace: 'nowrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
-        {connected && <span style={{ ...T.code, color: 'var(--accent-green-fg)' }}>23m 58s</span>}
+        {connected && <span style={{ ...T.code, color: held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>23m 58s</span>}
         <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Glitch VPN</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <TrafficBar width={100} fill="100%" color="var(--danger)" />
@@ -99,8 +99,9 @@ function SubscriptionsHeader({ count }) {
 }
 
 // variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode
-// connected: the desktop bar leads with the session's duration only while a session exists.
-function StatusBar({ variant = 'desktop-collapsed', connected = true }) {
+// connected: the desktop bar leads with the session's duration only while a session exists; `held`, the link lost under it
+// (K9's Reconnecting), keeps the duration running in muted-fg.
+function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false }) {
   if (variant === 'desktop-collapsed' || variant === 'desktop-opened') {
     const opened = variant === 'desktop-opened';
     return (
@@ -110,7 +111,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true }) {
             <StatusDetails />
           </div>
         )}
-        <DesktopStatusRow opened={opened} connected={connected} />
+        <DesktopStatusRow opened={opened} connected={connected} held={held} />
       </div>
     );
   }

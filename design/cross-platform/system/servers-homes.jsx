@@ -43,7 +43,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
-      <StatusBar variant="desktop-collapsed" connected={state === 'connected'} />
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} />
     </div>
   );
 }

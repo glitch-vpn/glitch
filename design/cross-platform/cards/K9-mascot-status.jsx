@@ -1,7 +1,7 @@
-// Area: shell | K9 · The status under the mascot, desktop simple and mobile: the states, the server's name, the session on the
-// phone, and in a proxy mode the mode's word and the proxy's address. Its rules: K9-mascot-status.rules.md.
+// Area: shell | K9 · The status under the mascot, desktop simple and mobile: the states with the lost link's Reconnecting, the
+// server's name, the session on the phone, and in a proxy mode the mode's word and the proxy's address. Its rules: K9-mascot-status.rules.md.
 
-const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', error: 'Error' };
+const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', reconnecting: 'Reconnecting', error: 'Error' };
 
 // The three dots after «Collecting information»: a slot of three dots' width, so the centred line never
 // moves, the dots coming in one by one — none, one, two, three — over 1.2s, 0.3s a step, and again
@@ -31,13 +31,17 @@ function StatusDots() {
 // line's 16 with 4 over and under, so the line does not grow when it connects. Connecting and an error keep their
 // word after the mode's; disconnected is one phrase, «Proxy not running». Slots 8 apart, told apart by colour and
 // face, no separator glyph. `linkState`: the link's F1 state.
+// `reconnecting` is the link lost under a running session while the core calls it down and brings it back: the word of
+// Home with Play (K42), the server still named, the phone's timer running on in muted-fg and no traffic line, since
+// nothing passes until the link is back.
 const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };
 const STATUS_LINK = { margin: '-4px 0' };
 
 function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808', linkState }) {
   const connected = state === 'connected';
   const mobile = layout === 'mobile';
-  const named = state === 'connecting' || connected || state === 'error';
+  const reconnecting = state === 'reconnecting';
+  const named = state === 'connecting' || connected || reconnecting || state === 'error';
   const proxy = mode !== 'vpn';
   const stopped = proxy && state === 'disconnected';
   return (
@@ -54,7 +58,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
             {state === 'collecting' && <StatusDots />}
           </span>
         )}
-        {mobile && connected && <span style={{ ...T.codeS, color: 'var(--accent-green-fg)' }}>{duration}</span>}
+        {mobile && (connected || reconnecting) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
       </span>
       <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)' }}>{named ? location : null}</span>
       {mobile && (
@@ -77,7 +81,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
   );
 }
 
-const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'error'];
+const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'reconnecting', 'error'];
 const BALANCING = 'Balancing across 30 servers';
 
 XP.specs.K9 = () => (

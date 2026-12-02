@@ -53,7 +53,7 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // to the K4 bar, as K9 does there. Reconnecting — the link dropped and the core is bringing it back — keeps the session's
 // timer in muted-fg, not green: the session goes on, but nothing passes until the link is back. `traffic` false leaves the
 // traffic out on a phone under 340, where it would run into the side padding; Info has it.
-const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting', reconnecting: 'Reconnecting' };
+const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting' };
 
 function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding }) {
   const desktop = layout === 'desktop';
