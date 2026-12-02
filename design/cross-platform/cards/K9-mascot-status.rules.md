@@ -1,5 +1,5 @@
 # K9 · Статус под маскотом — правила под карточкой
-Status: proposal B-0630
+Status: approved 2026-12-02 B-0630
 
 ## Desktop simple
 

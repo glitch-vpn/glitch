@@ -13,7 +13,7 @@ const stillMascotFrames = (prefix, first) => REDUCE_MOTION_STATES.map((state, i)
 // The link lost under a running session (K9 Reconnecting, flow S step 25, B-0630): the running mascot, the still one,
 // Power Comet, and Power Comet with Reduce motion.
 const RECONNECTING_LOOKS = ['маскот', 'маскот неподвижен (Меньше анимации)', 'Power Comet', 'Power Comet и Меньше анимации'];
-const reconnectingFrames = (prefix, first) => RECONNECTING_LOOKS.map((look, i) => ({ id: prefix + (first + i), label: 'Переподключение, главная — ' + look + ': вид подключения, K9 «Reconnecting»', status: 'proposal B-0630' }));
+const reconnectingFrames = (prefix, first) => RECONNECTING_LOOKS.map((look, i) => ({ id: prefix + (first + i), label: 'Переподключение, главная — ' + look + ': вид подключения, K9 «Reconnecting»', status: 'approved 2026-12-02 B-0630' }));
 const serverSelection = {
   id: 'S',
   name: 'Выбор сервера',
