@@ -177,8 +177,8 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // page at that section, or `past` px below its top (above it when negative), so a scrolled frame's top cut
 // falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX. reduceMotion: INTERFACE's Reduce motion row (K40).
 // playHome: INTERFACE's row of Home with Play (K42), and `nav` the bottom bar that stands in the navigation's place.
-// `general` and `interfaceGroup` stand in place of the Interface section's group: K43's layout, the Usage mode in a
-// General section of its own above Interface (B-0618, a proposal).
+// `general` and `interfaceGroup` stand in place of the Interface section's group: K43's layout, the Advanced settings
+// switch in a General section of its own above Interface (B-0618, a proposal).
 function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup }) {
   const scroller = useScrollToSection(section, past);
   return (
