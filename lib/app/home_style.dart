@@ -24,15 +24,3 @@ HomeStyle homeStyle(Ref ref) {
   };
   return stored == HomeStyle.table && !onDesktop ? HomeStyle.button : stored;
 }
-
-/// The connect button's look in force (K43): the stored choice, else the
-/// platform's default, [ConnectLookChoice.powerComet] on the television and
-/// [ConnectLookChoice.glitchDog] elsewhere.
-@Riverpod(keepAlive: true)
-ConnectLookChoice connectLookChoice(Ref ref) {
-  final stored = ref.watch(preferencesProvider).value?.connectLook;
-  if (stored != null) return stored;
-  return ref.watch(shellModeProvider).isTelevision
-      ? ConnectLookChoice.powerComet
-      : ConnectLookChoice.glitchDog;
-}

@@ -628,11 +628,13 @@ refresh added afterwards is not in the tunnel.
   Home the app opens, a text enum (`HomeStyle { button, list, table }`, not null, `button`); `connect_look` is what the
   connect button wears, a nullable text enum (`ConnectLookChoice { glitchDog, powerComet }`), null until the person
   chooses. `play_home` is dropped and no value carries over. `AppPreferences.homeStyle` / `connectLook` and
-  `SettingsRepository.setHomeStyle` / `setConnectLook` hold the stored values only; `homeStyleProvider` and
-  `connectLookChoiceProvider` (`lib/app/home_style.dart`) resolve what is in force. A stored `table` reads as `button`
-  on every shell but the desktop's, and an unset look is Power Comet on the television and Glitch Dog elsewhere.
-  `desktopAdvanced` stays the usage mode and picks no Home. How a look draws is `connectLookProvider`, which still
-  follows Reduce motion.
+  `SettingsRepository.setHomeStyle` / `setConnectLook` hold the stored values only. `homeStyleProvider`
+  (`lib/app/home_style.dart`) resolves the Home in force and `connectLookChoiceProvider`
+  (`lib/app/connect_look_provider.dart`) the look in force. A stored `table` reads as `button` on every shell but the
+  desktop's, and an unset look is Power Comet on the television and Glitch Dog elsewhere. `desktopAdvanced` is the
+  usage mode and chooses the desktop's Advanced shell, which draws the servers table whatever `home_style` holds.
+  `home_style` is read by Home with Play's gate in `HomeShell` and by its Settings row, as «is it List». The look
+  drawn is `connectLookProvider`, which follows Reduce motion; `connectLookChoiceProvider` is read by no drawing.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

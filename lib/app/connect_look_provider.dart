@@ -7,7 +7,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/ui/connect_look.dart';
 import '../core/ui/connect_looks/mascot_look.dart';
 import '../core/ui/connect_looks/orbit_look.dart';
+import '../data/data_providers.dart';
+import '../data/db/tables.dart';
 import 'reduce_motion.dart';
+import 'shell/shell_mode_provider.dart';
 
 part 'connect_look_provider.g.dart';
 
@@ -17,3 +20,15 @@ part 'connect_look_provider.g.dart';
 @riverpod
 ConnectLook connectLook(Ref ref) =>
     ref.watch(reduceMotionProvider) ? const OrbitLook() : const MascotLook();
+
+/// The connect button's look in force (K43): the stored choice, else the
+/// platform's default, [ConnectLookChoice.powerComet] on the television and
+/// [ConnectLookChoice.glitchDog] elsewhere.
+@Riverpod(keepAlive: true)
+ConnectLookChoice connectLookChoice(Ref ref) {
+  final stored = ref.watch(preferencesProvider).value?.connectLook;
+  if (stored != null) return stored;
+  return ref.watch(shellModeProvider).isTelevision
+      ? ConnectLookChoice.powerComet
+      : ConnectLookChoice.glitchDog;
+}

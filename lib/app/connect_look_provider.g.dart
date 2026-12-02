@@ -59,3 +59,61 @@ final class ConnectLookProvider
 }
 
 String _$connectLookHash() => r'80a8a063fbfa5a3532a964a7f14c9f7faf5806e7';
+
+/// The connect button's look in force (K43): the stored choice, else the
+/// platform's default, [ConnectLookChoice.powerComet] on the television and
+/// [ConnectLookChoice.glitchDog] elsewhere.
+
+@ProviderFor(connectLookChoice)
+final connectLookChoiceProvider = ConnectLookChoiceProvider._();
+
+/// The connect button's look in force (K43): the stored choice, else the
+/// platform's default, [ConnectLookChoice.powerComet] on the television and
+/// [ConnectLookChoice.glitchDog] elsewhere.
+
+final class ConnectLookChoiceProvider
+    extends
+        $FunctionalProvider<
+          ConnectLookChoice,
+          ConnectLookChoice,
+          ConnectLookChoice
+        >
+    with $Provider<ConnectLookChoice> {
+  /// The connect button's look in force (K43): the stored choice, else the
+  /// platform's default, [ConnectLookChoice.powerComet] on the television and
+  /// [ConnectLookChoice.glitchDog] elsewhere.
+  ConnectLookChoiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'connectLookChoiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$connectLookChoiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<ConnectLookChoice> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ConnectLookChoice create(Ref ref) {
+    return connectLookChoice(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectLookChoice value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectLookChoice>(value),
+    );
+  }
+}
+
+String _$connectLookChoiceHash() => r'4c629c884cbc6670f1aa3fda9a473a68e404b64e';
