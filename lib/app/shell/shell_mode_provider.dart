@@ -6,9 +6,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/layout/shell_mode.dart';
 import '../../data/db/tables.dart';
-import '../desktop_window.dart';
 import '../home_style.dart';
-import '../television.dart';
+import 'device_shell.dart';
 
 part 'shell_mode_provider.g.dart';
 
@@ -17,10 +16,8 @@ part 'shell_mode_provider.g.dart';
 /// window's width are never read.
 @Riverpod(keepAlive: true)
 ShellMode shellMode(Ref ref) {
-  if (ref.watch(isTelevisionProvider).value ?? false) {
-    return ShellMode.television;
-  }
-  if (!hasDesktopWindow) return ShellMode.mobile;
+  final device = ref.watch(deviceShellProvider);
+  if (device != ShellMode.desktopBeforeSettings) return device;
 
   return switch (ref.watch(homeStyleProvider)) {
     HomeStyle.table => ShellMode.desktopAdvanced,

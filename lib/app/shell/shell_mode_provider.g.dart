@@ -58,4 +58,4 @@ final class ShellModeProvider
   }
 }
 
-String _$shellModeHash() => r'133408d29e8fa2840de66174b36e9c2e054ed5e2';
+String _$shellModeHash() => r'ef2f45f7f35a42498c53a6f11c44bdca40627751';

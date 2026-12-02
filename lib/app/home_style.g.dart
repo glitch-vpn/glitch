@@ -10,24 +10,24 @@ part of 'home_style.dart';
 // ignore_for_file: type=lint, type=warning
 /// The Home in force (K43): the stored style, [HomeStyle.button] until chosen
 /// and while the preferences load. [HomeStyle.table] is the desktop's, and
-/// reads as [HomeStyle.button] on every other shell. The shell is chosen from
-/// this, so the device is read here, not the shell.
+/// reads as [HomeStyle.button] on every other device. The shell is chosen from
+/// this, so the device is read, not the shell.
 
 @ProviderFor(homeStyle)
 final homeStyleProvider = HomeStyleProvider._();
 
 /// The Home in force (K43): the stored style, [HomeStyle.button] until chosen
 /// and while the preferences load. [HomeStyle.table] is the desktop's, and
-/// reads as [HomeStyle.button] on every other shell. The shell is chosen from
-/// this, so the device is read here, not the shell.
+/// reads as [HomeStyle.button] on every other device. The shell is chosen from
+/// this, so the device is read, not the shell.
 
 final class HomeStyleProvider
     extends $FunctionalProvider<HomeStyle, HomeStyle, HomeStyle>
     with $Provider<HomeStyle> {
   /// The Home in force (K43): the stored style, [HomeStyle.button] until chosen
   /// and while the preferences load. [HomeStyle.table] is the desktop's, and
-  /// reads as [HomeStyle.button] on every other shell. The shell is chosen from
-  /// this, so the device is read here, not the shell.
+  /// reads as [HomeStyle.button] on every other device. The shell is chosen from
+  /// this, so the device is read, not the shell.
   HomeStyleProvider._()
     : super(
         from: null,
@@ -61,4 +61,4 @@ final class HomeStyleProvider
   }
 }
 
-String _$homeStyleHash() => r'08782571bc307ebcf4bd91fe1f3a5909fe474cca';
+String _$homeStyleHash() => r'4513b4c9e53850836a5134194972e14532533b0c';
