@@ -24,3 +24,15 @@ Done when: tests show each style's Home on each shell under both modes, Info on 
 window size and the empty Home per style; goldens that moved redrawn and looked at; `flutter analyze`
 clean; areas `--check` and the area tests pass; `docs/map/app-ui.md` and `data.md` say what is true.
 Base: oss at the merge of B-0625
+
+## Done
+5d86e0390 … 9527168e3 — `shellModeProvider` takes the desktop's Table shell from Home style, not from the
+usage mode; one `deviceShellProvider` (TV, else a desktop window, else mobile) feeds both it and
+`homeStyleProvider`; Info is on both desktop shells; the window's size, the empty Home and Home with
+Play's gate follow the shell; the Settings page and the advanced rows follow the usage mode. Goldens that
+moved (Info in the simple rail, among others) wait for the batch pass, and Info at the simple window's
+744 has not been looked at yet.
+
+## Cost
+- domain-dev, Sonnet: 194k tokens, 115 tool calls, 37 min with its review round (one device rule, docs).
+- The coordinator folded two commits that failed analyze on their own; merged by `tool/merge_task.dart`.
