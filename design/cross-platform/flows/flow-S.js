@@ -16,7 +16,7 @@ const RECONNECTING_LOOKS = ['маскот', 'маскот неподвижен (
 const reconnectingFrames = (prefix, first) => RECONNECTING_LOOKS.map((look, i) => ({ id: prefix + (first + i), label: 'Переподключение, главная — ' + look + ': вид подключения, K9 «Reconnecting»', status: 'approved 2026-12-02 B-0630' }));
 // Power Comet's comet outside Reduce motion (K40, flow S step 26, B-0620): the moments of a lap and of each outcome.
 const COMET_MOMENTS = ['подключение, 300 ms: круг начат с 12 часов, хвост вырастает', 'подключение, круг идёт: голова на 250°, хвост 120°', 'Connected пришёл на 250°: комета добегает до 12 и ускоряется, K9 уже Connected', 'Connected, Импульс: голова на 12, зелёный контур и знак вошли за 100 ms, кольцо 2 px уходит наружу', 'Error посреди круга: комета гаснет на месте, разорванный контур входит', 'Disconnect посреди круга: комета гаснет на месте, знак синеет'];
-const cometMotionFrames = (prefix, first) => COMET_MOMENTS.map((moment, i) => ({ id: prefix + (first + i), label: 'Power Comet в движении, главная — ' + moment, status: 'proposal B-0620' }));
+const cometMotionFrames = (prefix, first) => COMET_MOMENTS.map((moment, i) => ({ id: prefix + (first + i), label: 'Power Comet в движении, главная — ' + moment, status: 'approved 2026-12-02 B-0620' }));
 const serverSelection = {
   id: 'S',
   name: 'Выбор сервера',
