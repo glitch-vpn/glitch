@@ -153,8 +153,7 @@ Future<bool> refreshProvider(
   if (result case Ok(:final value) when value.isNotEmpty) {
     toasts?.show(
       type: GlitchToastType.warning,
-      // The toast cuts its tail, so what matters most comes first: how many
-      // entries were refused, then the profile, then as many entries as fit.
+      // The toast ends at its sixth line, so what matters most comes first.
       message: [
         if (value.refused.isNotEmpty)
           translations.addConfig.rejected(count: value.refused.length),
@@ -165,7 +164,7 @@ Future<bool> refreshProvider(
             entry: failure.entry,
             reason: failure.localized(translations),
           ),
-      ].join(' · '),
+      ].join('\n'),
     );
   }
   return switch (result) {

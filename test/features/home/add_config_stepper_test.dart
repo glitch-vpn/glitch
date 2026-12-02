@@ -17,6 +17,7 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
+import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
@@ -64,11 +65,18 @@ class _Run {
     Future<_Fetched> Function(String url)? fetch,
     this.mode = ShellMode.mobile,
     this.deletion = const Ok(null),
+    this.outcome = const AddConfigOutcome(
+      added: 1,
+      duplicates: 0,
+      rejected: [],
+      unstored: [],
+    ),
   }) : fetch = fetch ?? ((url) async => Ok(FirstFetchLanded(_summary)));
 
   final Future<_Fetched> Function(String url) fetch;
   final ShellMode mode;
   final Result<void, RepositoryFailure> deletion;
+  final AddConfigOutcome outcome;
   final deletedProviders = <int>[];
   bool Function()? cancelledProbe;
   final fetchedUrls = <String>[];
@@ -82,12 +90,7 @@ class _Run {
     },
     addConfigs: (blob) async {
       storedBlobs.add(blob);
-      return const AddConfigOutcome(
-        added: 1,
-        duplicates: 0,
-        rejected: [],
-        unstored: [],
-      );
+      return outcome;
     },
     deleteSubscription: (providerId) async {
       deletedProviders.add(providerId);
@@ -251,6 +254,34 @@ void main() {
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
       GlitchToastType.success,
+    );
+  });
+
+  testWidgets('a mixed outcome stands one part per line in its toast', (
+    tester,
+  ) async {
+    final run = _Run(
+      outcome: const AddConfigOutcome(
+        added: 2,
+        duplicates: 1,
+        rejected: [UnsupportedScheme('ssr://x', 'ssr')],
+        unstored: [],
+      ),
+    );
+    await run.open(tester);
+
+    await _enter(tester, _serverLink);
+    await _tapAdd(tester);
+
+    expect(
+      find.text(
+        [
+          _labels.added(count: 2),
+          _labels.duplicates(count: 1),
+          _labels.rejected(count: 1),
+        ].join('\n'),
+      ),
+      findsOneWidget,
     );
   });
 

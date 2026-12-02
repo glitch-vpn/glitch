@@ -274,7 +274,7 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
     if (outcome.unstored.isNotEmpty)
       translations.addConfig.unstored(count: outcome.unstored.length),
   ];
-  return parts.isEmpty ? null : parts.join(' · ');
+  return parts.isEmpty ? null : parts.join('\n');
 }
 
 /// Holds the stepper's [flow] for the life of its container, which is the life

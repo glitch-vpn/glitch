@@ -951,7 +951,7 @@ void main() {
       );
       expect(
         find.text(
-          '$expectedCount · $expectedProfile · $expectedEntry · $secondEntry',
+          '$expectedCount\n$expectedProfile\n$expectedEntry\n$secondEntry',
         ),
         findsOneWidget,
       );
