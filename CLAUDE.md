@@ -91,7 +91,8 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   named in its own answer (`autorouting`, held to that subscription's transport), geo databases from
   addresses the user can change or an enabled provider's routing profile named (held to the same
   origin rules as `autorouting`), and, inside the tunnel while connected, the echo naming the exit's
-  IPv4 and IPv6: one request per family when the session's exit is chosen, again when the server
+  IPv4, IPv6 and country, asked of Cloudflare's trace by address and of ipify only when the trace does
+  not answer: one request per family when the session's exit is chosen, again when the server
   changes or the link comes back, and IPv6 only until its answer is known
   (`docs/map/vpn.md`, *Reattach, and what the core owns*). A diagnostics run the user starts for a
   provider's support reaches that provider's servers and, through them only, check addresses the user
