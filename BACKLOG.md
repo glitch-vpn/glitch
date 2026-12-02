@@ -14,7 +14,7 @@ Streams:
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
+  - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6 — core in v0.2.37, the app's row next
   - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones

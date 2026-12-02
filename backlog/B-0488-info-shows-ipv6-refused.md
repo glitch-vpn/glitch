@@ -24,18 +24,20 @@ Needs the core's verdict in the event (libglitchcore and the plugin), the app's 
 string in six locales.
 
 ## Card
-Goal: Info › IPv6 says the exit has no IPv6 when the core has judged it so, and keeps «could not be
-determined» for an echo that failed for any other reason.
-Out of scope: how the core judges absence (vpn.md, *IPv6 through an exit without it*, unchanged).
-Domains: vpn — the core (`libglitchcore`): the external-IP event (`externalIPState`) carries the exit's
-IPv6 verdict as the core already holds it (absent, carried, unknown); the plugin's `VpnExternalIp`
-carries it. Then app-ui and copy on a card of their own after the release: `ExternalAddresses` keeps the
-verdict, Info's IPv6 row reads it, one string in six locales (the copywriter; the person approves EN/RU).
-Contract: `VpnExternalIp.ipv6Verdict` (or the name the core's event takes), released with B-0616's core.
-Design: Info's IPv6 row as drawn; none new.
-Copy: one string, later.
-Flows: the core's CI; Info on the phone.
-Done when: the core's gate passes with a test that the event carries «absent» exactly when the IPv6
-decision reads absent, and «unknown» otherwise; the plugin's tests pass with its parse; both are
-committed on their branches for the coordinator's release chain, beside B-0616's.
-Base: libglitchcore main at fa02395 (v0.2.36), plugin main at 2243f12 (v0.2.39)
+Goal: Info's IPv6 row says the exit has no IPv6 when the core judges it absent, in place of «Could not be
+checked», which stays for an echo that failed for any other reason.
+Out of scope: how the core judges absence (vpn.md, *IPv6 through an exit without it*); the TV's Info
+beyond the same row.
+Domains: app-ui and copy — `lib/data/vpn/vpn_service.dart`: `ExternalAddress` gains a state for an exit
+without IPv6 (one sealed case beside `ExternalAddressFailed`), set in `ExternalAddresses.from` when
+`VpnExternalIp.ipv6Verdict` is `VpnIpv6Verdict.absent` and no IPv6 is reported; `failure_text.dart` and
+Info's row read it; one string `connectionInfo.address.absent` in six locales, written by the copywriter
+(the person approves EN and RU).
+Contract: glitch_vpn_core v0.2.40's `VpnExternalIp.ipv6Verdict` (pinned, 60698a858).
+Design: Info's IPv6 row as drawn (K22); no new frame.
+Copy: one string, the copywriter's first.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: tests show «absent» only for the verdict with no address, «failed» otherwise, and the row's
+text in each; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
+`dart run tool/merge_task.dart <branch> --dry-run` passes.
+Base: oss at the commit this card lands on
