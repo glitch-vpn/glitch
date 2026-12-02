@@ -35,3 +35,15 @@ non-desktop shell; every reader of `playHome` moved to `homeStyle == list` in th
 app behaves as today; `flutter analyze` clean; areas `--check` and the area tests pass;
 `docs/map/data.md` names the two settings.
 Base: oss at 76cf34e49
+
+## Done
+aa016266e, 1da4dcdc2, 1f5e0de2b — schema 41: `app_settings.home_style` (Button by default) in place of
+`play_home`, and `connect_look` (null: Power Comet on the TV, Glitch Dog elsewhere);
+`homeStyleProvider` reads a stored Table as Button off the desktop; `connectLookChoiceProvider` beside
+`connectLookProvider`. Home with Play's gate and its Settings row read «is it List»; nothing else draws
+differently yet.
+
+## Cost
+- domain-dev, Sonnet, the type's effort: 178k tokens, 76 tool calls, 16 min with its review round.
+- domain-reviewer, Opus, xhigh: 165k tokens, 56 tool calls, 11 min; no blocking findings, two fixed.
+- Whole suite at the merge: 7519 passed.
