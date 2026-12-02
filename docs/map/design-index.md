@@ -78,7 +78,7 @@ and run `apply.py`, never the card's file.
 - **K37** `design/cross-platform/cards/K37-hotspot.jsx:10` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка; rules `design/cross-platform/cards/K37-hotspot.rules.md`; unmarked
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:321` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: адрес и код, ссылка в сканер, что отправить, отправлено, приём, сбои; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto без подписи стратегии; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
-- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:382` — Меньше анимации — неподвижный логотип и неподвижный маскот в каждом состоянии на каждой оболочке; Power Comet — свой вид Connect: состояния, размеры, фокус на TV, комета вне режима (предложение B-0620); rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-12-02 B-0618
+- **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:368` — Меньше анимации — неподвижный логотип и неподвижный маскот в каждом состоянии на каждой оболочке; Power Comet — свой вид Connect: состояния, размеры, фокус на TV, комета вне режима (предложение B-0620); rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-12-02 B-0618
 - **K42** `design/cross-platform/cards/K42-play-home.jsx:348` — Главная с Play — круглая кнопка Play у нижней панели, состояние и выбранный сервер вверху, страны полосой, поиск серверов, строка в Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; approved 2026-12-01 B-0605
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:266` — Стиль главной и кнопка подключения — Home style (Button, List, Table) и Connect button (Glitch Dog, Power Comet) миниатюрами, переключатель Advanced settings отдельно; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 
@@ -234,7 +234,7 @@ and run `apply.py`, never the card's file.
 - **SM39** `design/cross-platform/screens/S-phone-servers.jsx:116` — S Выбор сервера · Mobile · Power Comet в движении, главная — подключение, 300 ms: круг начат с 12 часов, хвост вырастает; proposal B-0620
 - **SM40** `design/cross-platform/screens/S-phone-servers.jsx:117` — S Выбор сервера · Mobile · Power Comet в движении, главная — подключение, круг идёт: голова на 250°, хвост 120°; proposal B-0620
 - **SM41** `design/cross-platform/screens/S-phone-servers.jsx:118` — S Выбор сервера · Mobile · Power Comet в движении, главная — Connected пришёл на 250°: комета добегает до 12 и ускоряется, K9 уже Connected; proposal B-0620
-- **SM42** `design/cross-platform/screens/S-phone-servers.jsx:119` — S Выбор сервера · Mobile · Power Comet в движении, главная — Connected: голова на 12, зелёный контур и знак входят за 200 ms; proposal B-0620
+- **SM42** `design/cross-platform/screens/S-phone-servers.jsx:119` — S Выбор сервера · Mobile · Power Comet в движении, главная — Connected, Импульс: голова на 12, зелёный контур и знак вошли за 100 ms, кольцо 2 px уходит наружу; proposal B-0620
 - **SM43** `design/cross-platform/screens/S-phone-servers.jsx:120` — S Выбор сервера · Mobile · Power Comet в движении, главная — Error посреди круга: комета гаснет на месте, разорванный контур входит; proposal B-0620
 - **SM44** `design/cross-platform/screens/S-phone-servers.jsx:121` — S Выбор сервера · Mobile · Power Comet в движении, главная — Disconnect посреди круга: комета гаснет на месте, знак синеет; proposal B-0620
 - **SM6** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено; built test/golden/goldens/home_select_server_mobile_idle_own_dark.png
@@ -1295,16 +1295,17 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K40-power-comet-motion.jsx`
 
-- `cometTimeline` :10 — The comet's moments as one timeline: `ms` from the start of connecting, the outcome arriving at `outcomeAt` ms. — used by K40, SM41, SM42, SM43, SM44
-- `VariantLive` :26 — used by K40
-- `variantMoments` :64 — A variant's key moments after Connected came with the head at 250° (Connected at VARIANT_AT). — used by K40
-- `ConnectedVariants` :89 — used by K40
-- `posedBtn` :110 — used by K40
-- `CometStrip` :117 — A row of moments: each a button with its time under it. — used by K40
-- `msText` :139 — used by K40
-- `cometStripMoments` :141 — used by K40
-- `CometLive` :169 — The live specimen: a scene plays on a loop — idle, connecting, the outcome, a pause — at the large and the medium size, K9 under the large. — used by K40
-- `CometMotionSpecimens` :214 — K40's section on the comet: the live specimen, a lap's moments, each outcome's moments, and Reduce motion beside them. — used by K40
+- `cometTimeline` :11 — The comet's moments as one timeline: `ms` from the start of connecting, the outcome arriving at `outcomeAt` ms. — used by K40, SM41, SM42, SM43, SM44
+- `posedBtn` :26 — used by K40
+- `CometStrip` :33 — A row of moments: each a button with its time under it, in a cell that holds Импульс's ring at its widest (12 px out). — used by K40
+- `msText` :55 — used by K40
+- `cometStripMoments` :57 — used by K40
+- `useSpecimenClock` :85 — A clock for a live specimen: `cycle` ms on a loop while the page's pause pill is live (or `always`), else held at `start`; `replay()` plays one cycle from `f… — used by K40
+- `CometLive` :111 — The live specimen: a scene plays on a loop — idle, connecting, the outcome, a pause — at the large and the medium size, K9 under the large. — used by K40
+- `CometMotionSpecimens` :141 — K40's section on the comet: the live specimen, a lap's moments, each outcome's moments, and Reduce motion beside them. — used by K40
+- `IdleLive` :175 — used by K40
+- `idleMoments` :195 — used by K40
+- `ConnectedIdles` :205 — used by K40
 
 ### `design/cross-platform/cards/K40-reduce-motion.jsx`
 
@@ -1317,24 +1318,21 @@ and run `apply.py`, never the card's file.
 - `cubicAt` :97 — A cubic-bezier's progress at time `x` (0–1), as CSS and Flutter's Cubic read it. — used by K40, SM41, SM42, SM43, SM44
 - `clamp01` :111 — used by K40, SM41, SM42, SM43, SM44
 - `cometLap` :114 — Where the comet stands `ms` into connecting: the head's angle from twelve and the tail's length. — used by K40, SM39, SM41, SM42, SM43, SM44
-- `closeCurve` :117 — The closing run after Connected came with the comet at `from` (cometLap's): `arc` degrees in closeMs × arc / 360, along a curve whose first slope is the lap'… — used by K40, SM41, SM42, SM43, SM44
-- `runMs` :118 — used by K40, SM41, SM42, SM43, SM44
-- `runAt` :119 — used by K40, SM41, SM42, SM43, SM44
-- `closingMs` :123 — used by K40, SM41, SM42, SM43, SM44
-- `cometClosing` :124 — used by K40, SM41, SM42, SM43, SM44
-- `CometArc` :218 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
-- `RunningComet` :232 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
-- `CometPoseOn` :244 — used by K40, SM39, SM41, SM42, SM43, SM44
-- `PowerBtn` :254 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
-- `HomeConnect` :320 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 204 more (1 cards, 215 frames)
-- `LogoStillSpecimen` :332 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
-- `powerCell` :347 — used by K40
-- `withStatus` :349 — used by K40
-- `mascotState` :360 — used by K40
-- `stillMascot` :362 — used by K40
-- `stillStatus` :363 — used by K40
-- `tvStillCell` :366 — used by K40
-- `tvCell` :374 — used by K40
+- `closingMs` :116 — The closing run after Connected came with the comet at `from` (cometLap's): the arc left to twelve in closeMs × arc / 360. — used by K40, SM41, SM42, SM43, SM44
+- `cometClosing` :117 — used by K40, SM41, SM42, SM43, SM44
+- `CometArc` :207 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
+- `RunningComet` :221 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
+- `CometPoseOn` :234 — used by K40, SM39, SM41, SM42, SM43, SM44
+- `PowerBtn` :244 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K32, K33, K40, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 206 more (3 cards, 215 frames)
+- `HomeConnect` :306 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K33, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15, AS21 and 204 more (1 cards, 215 frames)
+- `LogoStillSpecimen` :318 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
+- `powerCell` :333 — used by K40
+- `withStatus` :335 — used by K40
+- `mascotState` :346 — used by K40
+- `stillMascot` :348 — used by K40
+- `stillStatus` :349 — used by K40
+- `tvStillCell` :352 — used by K40
+- `tvCell` :360 — used by K40
 
 ### `design/cross-platform/cards/K42-play-button.jsx`
 

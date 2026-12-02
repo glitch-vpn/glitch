@@ -85,11 +85,11 @@ function OrbitRing({ inset = 0, width, background }) {
 // speed, clockwise, its head round and `length` degrees of tail behind it fading out (COMET_FADE: alpha t^1.5, t from the
 // tail's end to the head), the contour's width, in warning-mark, over the idle track. A lap starts with the head at
 // twelve and the tail grows out of it. On Connected the comet runs on to twelve in closeMs × (the arc left) / 360 along
-// `closeCurve`, whose first slope is the lap's own speed (0.125 / 0.4 = 1600 / 500 inverted: no jolt), so it speeds up
-// and lands at twelve; then the state's contour and sign come in over `fadeMs` (ease) as the comet fades. On an error
-// or a disconnect the comet stops where it is and fades over `fadeMs` while the new state comes in. `at` is the head's
-// place in a still frame of a running lap. Under Reduce motion none of this runs: the closed yellow contour stands.
-const COMET = { lapMs: 1600, length: 120, closeMs: 500, closeCurve: [0.4, 0.125, 0.2, 1], fadeMs: 200, at: 250 };
+// `closeCurve`, whose first slope is the lap's own speed (0.075 / 0.4 = 300 / 1600: no jolt), so it speeds up and lands
+// at twelve; there Импульс (ARRIVAL) plays. On an error or a disconnect the comet stops where it is and fades over
+// `fadeMs` while the new state comes in. `at` is the head's place in a still frame of a running lap. Under Reduce motion
+// none of this runs: the closed yellow contour stands.
+const COMET = { lapMs: 1600, length: 120, closeMs: 300, closeCurve: [0.4, 0.075, 0.2, 1], fadeMs: 200, at: 250 };
 const COMET_FADE = [0, 0.25, 0.5, 0.75, 1].map((t) => [t, Math.round(t ** 1.5 * 1000) / 1000]);
 const COMET_SPEED = 360 / COMET.lapMs;
 
@@ -112,112 +112,101 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 // Where the comet stands `ms` into connecting: the head's angle from twelve and the tail's length.
 const cometLap = (ms) => ({ head: (ms * COMET_SPEED) % 360, tail: Math.min(COMET.length, ms * COMET_SPEED) });
-// The closing run after Connected came with the comet at `from` (cometLap's): `arc` degrees in closeMs × arc / 360, along
-// a curve whose first slope is the lap's speed for that closeMs (y1 = 0.4 × closeMs / lapMs), landing softly.
-const closeCurve = (closeMs) => [0.4, (0.4 * closeMs) / COMET.lapMs, 0.2, 1];
-const runMs = (arc, closeMs = COMET.closeMs) => (closeMs * arc) / 360;
-const runAt = (arc, ms, closeMs = COMET.closeMs) => {
-  const run = runMs(arc, closeMs);
-  return arc * (run > 0 ? cubicAt(closeCurve(closeMs), Math.min(1, ms / run)) : 1);
-};
-const closingMs = (from, closeMs = COMET.closeMs) => runMs(360 - from.head, closeMs);
-function cometClosing(from, ms, closeMs = COMET.closeMs) {
-  const travelled = runAt(360 - from.head, ms, closeMs);
+// The closing run after Connected came with the comet at `from` (cometLap's): the arc left to twelve in closeMs × arc / 360.
+const closingMs = (from) => (COMET.closeMs * (360 - from.head)) / 360;
+function cometClosing(from, ms) {
+  const arc = 360 - from.head;
+  const run = closingMs(from);
+  const travelled = arc * (run > 0 ? cubicAt(COMET.closeCurve, Math.min(1, ms / run)) : 1);
   return { head: from.head + travelled, tail: Math.min(COMET.length, from.tail + travelled) };
 }
 
-// ── Connected, outside Reduce motion: the variants of q75 (B-0620, the person, 2026-12-02: «в анимированном режиме
-// коннектед можно как-то интереснее сделать, предложи несколько вариантов») ──
-// Each takes the comet from where Connected found it (`from`) to the still connected contour, within 700 ms of Connected;
-// K9 says Connected at once in every one. `moment(from, after)` is the pose `after` ms past Connected, null once still;
-// `total(from)` its length. «Затухание» is the first round's: the comet lands at twelve and the contour fades in.
+// Импульс, the moment of Connected (the person, 2026-12-02, q76): the comet lands at twelve, the green contour and sign
+// come in over `inMs` (ease) as it fades, and one flat 2 px ring in the contour's colour moves `grow` px out from the
+// contour, fading from `alpha` to 0 over `pulseMs` (ease-out). `moment(from, after)` is the pose `after` ms past
+// Connected, null once it is over; `total(from)` its length, at most 700 ms.
+const ARRIVAL = {
+  inMs: 100,
+  pulseMs: 400,
+  grow: 12,
+  alpha: 0.8,
+  total(from) {
+    return closingMs(from) + this.pulseMs;
+  },
+  moment(from, after) {
+    const run = closingMs(from);
+    if (after < run) return { ...cometClosing(from, after), mix: 0 };
+    const s = after - run;
+    if (s >= this.pulseMs) return null;
+    const mix = cubicAt(EASE, clamp01(s / this.inMs));
+    const p = s / this.pulseMs;
+    return { ...cometClosing(from, run), comet: 1 - mix, mix, pulse: { grow: this.grow * cubicAt(EASE_OUT, p), alpha: this.alpha * (1 - p) } };
+  },
+};
+
+// ── Connected at rest, outside Reduce motion: the idle variants (B-0620, the person, 2026-12-02, q76: «Но я еще просил
+// сделать интересный idle для connected стейта») ──
+// Each starts where Импульс ends, from the plain green contour, and runs while the state holds. `pose(ms)` is its pose
+// `ms` into the state at rest, with the contour in (mix 1); `show` the moment a still frame catches. Under Reduce motion
+// none runs: the plain green contour stands.
+// `swell` widens the contour inward by that part of its width; `contour` is the contour's opacity under a green comet;
+// `green` paints the comet in the state's contour colour.
 const GLITCH_STEPS = [
   { split: 3, bands: [[0, 22, 0], [22, 38, -5], [38, 62, 0], [62, 76, 4], [76, 100, 0]] },
   { split: 2, bands: [[0, 46, 0], [46, 60, 3], [60, 100, 0]] },
   { split: 1, bands: [[0, 70, 0], [70, 80, -1], [80, 100, 0]] },
 ];
-const CONNECTED_LOOKS = {
-  fade: {
-    name: 'Затухание (первый заход)',
-    total: (from) => closingMs(from) + COMET.fadeMs,
-    moment(from, after) {
-      const run = closingMs(from);
-      if (after < run) return { ...cometClosing(from, after), mix: 0 };
-      const f = (after - run) / COMET.fadeMs;
-      if (f >= 1) return null;
-      const mix = cubicAt(EASE, f);
-      return { ...cometClosing(from, run), comet: 1 - mix, mix };
+const CONNECTED_IDLES = {
+  breath: {
+    name: 'Дыхание',
+    periodMs: 4800,
+    swell: 0.75,
+    show: 2400,
+    pose(ms) {
+      return { mix: 1, swell: (this.swell * (1 - Math.cos((2 * Math.PI * ms) / this.periodMs))) / 2 };
     },
   },
-  seal: {
-    name: 'Замыкание',
-    closeMs: 350,
-    sweepMs: 300,
-    total(from) {
-      return closingMs(from, this.closeMs) + this.sweepMs;
-    },
-    moment(from, after) {
-      const run = closingMs(from, this.closeMs);
-      if (after < run) return { ...cometClosing(from, after, this.closeMs), mix: 0 };
-      const s = (after - run) / this.sweepMs;
-      if (s >= 1) return null;
-      const e = cubicAt(EASE_OUT, s);
-      return { ...cometClosing(from, run, this.closeMs), comet: 1 - clamp01(s * 2), mix: 1, arc: 360 * e, glyph: e };
+  orbit: {
+    name: 'Орбита',
+    lapMs: 12000,
+    length: 180,
+    contour: 0.4,
+    inMs: 1200,
+    show: 4000,
+    pose(ms) {
+      const k = cubicAt(EASE, clamp01(ms / this.inMs));
+      return { mix: 1, contour: 1 - (1 - this.contour) * k, head: (ms * 360) / this.lapMs, tail: this.length * k, comet: k, green: true };
     },
   },
   glitch: {
-    name: 'Глитч',
+    name: 'Сбой',
+    everyMs: 7000,
     stepMs: 60,
-    total(from) {
-      return closingMs(from) + this.stepMs * GLITCH_STEPS.length;
-    },
-    moment(from, after) {
-      const run = closingMs(from);
-      if (after < run) return { ...cometClosing(from, after), mix: 0 };
-      const step = Math.floor((after - run + 0.001) / this.stepMs);
-      if (step >= GLITCH_STEPS.length) return null;
-      return { head: 0, tail: 0, comet: 0, mix: 1, glitch: GLITCH_STEPS[step] };
+    show: 7000 - 180,
+    pose(ms) {
+      const burst = (ms % this.everyMs) - (this.everyMs - this.stepMs * GLITCH_STEPS.length);
+      const step = Math.floor(burst / this.stepMs);
+      return step >= 0 && step < GLITCH_STEPS.length ? { mix: 1, glitch: GLITCH_STEPS[step] } : { mix: 1 };
     },
   },
-  pulse: {
-    name: 'Импульс',
-    closeMs: 300,
-    inMs: 100,
-    pulseMs: 400,
+  echo: {
+    name: 'Эхо',
+    everyMs: 5000,
+    pulseMs: 1200,
     grow: 12,
-    total(from) {
-      return closingMs(from, this.closeMs) + this.pulseMs;
-    },
-    moment(from, after) {
-      const run = closingMs(from, this.closeMs);
-      if (after < run) return { ...cometClosing(from, after, this.closeMs), mix: 0 };
-      const s = after - run;
-      if (s >= this.pulseMs) return null;
-      const mix = cubicAt(EASE, clamp01(s / this.inMs));
-      const p = s / this.pulseMs;
-      return { ...cometClosing(from, run, this.closeMs), comet: 1 - mix, mix, pulse: { grow: this.grow * cubicAt(EASE_OUT, p), alpha: 0.8 * (1 - p) } };
-    },
-  },
-  drawIn: {
-    name: 'Хвост в контур',
-    glyphMs: 200,
-    total: (from) => runMs(360 - from.tail),
-    moment(from, after) {
-      const arc = 360 - from.tail;
-      const run = runMs(arc);
-      if (after >= run) return null;
-      const travelled = runAt(arc, after);
-      const k = travelled / arc;
-      return { head: from.head + travelled, tail: from.tail + travelled, solid: k, cometColor: k, mix: 0, glyph: clamp01((after - (run - this.glyphMs)) / this.glyphMs) };
+    alpha: 0.4,
+    show: 5000 - 1200 + 360,
+    pose(ms) {
+      const p = ((ms % this.everyMs) - (this.everyMs - this.pulseMs)) / this.pulseMs;
+      return p >= 0 ? { mix: 1, pulse: { grow: this.grow * cubicAt(EASE_OUT, p), alpha: this.alpha * (1 - p) } } : { mix: 1 };
     },
   },
 };
 
-// The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. `solid` (0–1) lifts the
-// tail's fade towards full strength, as the comet turns into the contour.
-function CometArc({ disc, ring, head, tail, alpha = 1, solid = 0, color = 'var(--warning-mark)' }) {
+// The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`.
+function CometArc({ disc, ring, head, tail, alpha = 1, color = 'var(--warning-mark)' }) {
   if (alpha <= 0) return null;
-  const stops = COMET_FADE.map(([t, a]) => `color-mix(in srgb, ${color} ${(a + (1 - a) * solid) * 100}%, transparent) ${t * tail}deg`).join(', ');
+  const stops = COMET_FADE.map(([t, a]) => `color-mix(in srgb, ${color} ${a * 100}%, transparent) ${t * tail}deg`).join(', ');
   const radius = disc / 2 - ring / 2;
   const rad = (head * Math.PI) / 180;
   return (
@@ -239,7 +228,8 @@ function RunningComet({ disc, ring }) {
 }
 
 // One moment of the comet's motion, for a still frame: the comet at `head` and `tail` at `comet` alpha, and, once the
-// state has moved on from `from`, the new state's contour and sign `mix` of the way in.
+// state has moved on from `from`, the new state's contour and sign `mix` of the way in; past Connected, Импульс's ring
+// (`pulse`) and a moment of an idle at rest (CONNECTED_IDLES: `swell`, `contour`, `green`, `pulse`, `glitch`).
 const CometPose = React.createContext(null);
 function CometPoseOn({ pose, children }) {
   return <CometPose.Provider value={pose}>{children}</CometPose.Provider>;
@@ -250,37 +240,33 @@ function CometPoseOn({ pose, children }) {
 // it by 1, and widens the contour by 2 inward. `dimmed` is Home before the core's first status and with no servers:
 // 60 %, not pressable.
 // Outside Reduce motion connecting and reconnecting draw the comet over the track instead of the closed contour: a lap
-// running on the page, or the moment a <CometPoseOn> names.
+// running on the page, or the moment a <CometPoseOn> names; under Reduce motion every pose is ignored.
 function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover = false, dimmed = false }) {
   const look = POWER_LOOK[state] || POWER_LOOK.disconnected;
   const m = POWER_SIZE[size];
-  const ring = m.ring + (hover ? 2 : 0);
-  const track = hover ? m.track + 1 : m.track;
-  const breakFrom = ORBIT_BREAK.at - ORBIT_BREAK.width / 2;
   const moving = !useReduceMotion();
   const pose = React.useContext(CometPose);
   const runs = moving && !!look.comet;
   const posed = moving && pose;
+  const ring = m.ring + (hover ? 2 : 0) + (posed && pose.swell ? pose.swell * m.ring : 0);
+  const track = hover ? m.track + 1 : m.track;
+  const breakFrom = ORBIT_BREAK.at - ORBIT_BREAK.width / 2;
   const mix = posed && !runs ? pose.mix || 0 : 1;
+  const contourAlpha = posed && pose.contour != null ? pose.contour : 1;
   const from = posed ? POWER_LOOK[pose.from || 'connecting'] : look;
-  const glyphMix = posed && !runs ? pose.glyph ?? mix : 1;
-  const glyph = glyphMix >= 1 ? look.glyph : `color-mix(in srgb, ${look.glyph} ${glyphMix * 100}%, ${from.glyph})`;
-  const cometColor = posed && pose.cometColor ? `color-mix(in srgb, ${look.contour} ${pose.cometColor * 100}%, ${from.contour})` : undefined;
-  // The state's contour (the arc of it `arc` degrees from twelve, while it is drawn round) and the sign; `tint` paints
-  // both one colour, for a glitch's channel copies.
+  const glyph = mix >= 1 ? look.glyph : `color-mix(in srgb, ${look.glyph} ${mix * 100}%, ${from.glyph})`;
+  const cometColor = posed && pose.green ? look.contour : undefined;
+  // The state's contour and the sign; `tint` paints both one colour, for a glitch's channel copies.
   const face = (tint) => {
     const contour = tint || look.contour;
     const background = look.ring === 'broken'
       ? `conic-gradient(from ${breakFrom}deg, transparent 0deg ${ORBIT_BREAK.width}deg, ${contour} ${ORBIT_BREAK.width}deg 360deg)`
-      : posed && pose.arc != null
-        ? `conic-gradient(from 0deg, ${contour} 0deg ${pose.arc}deg, transparent ${pose.arc}deg)`
-        : contour;
+      : contour;
     return (
       <>
         {!runs && mix > 0 && look.ring !== 'track' && (
-          <div style={{ position: 'absolute', inset: 0, opacity: mix }}>
+          <div style={{ position: 'absolute', inset: 0, opacity: mix * contourAlpha }}>
             <OrbitRing width={ring} background={background} />
-            {posed && pose.arc != null && <CometArc disc={m.disc} ring={ring} head={pose.arc} tail={0} color={contour} />}
           </div>
         )}
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -305,7 +291,7 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
         ) : (
           face()
         )}
-        {posed && <CometArc disc={m.disc} ring={m.ring} head={pose.head} tail={pose.tail ?? COMET.length} alpha={pose.comet ?? 1} solid={pose.solid || 0} color={cometColor} />}
+        {posed && pose.head != null && <CometArc disc={m.disc} ring={m.ring} head={pose.head} tail={pose.tail ?? COMET.length} alpha={pose.comet ?? 1} color={cometColor} />}
         {runs && !posed && <RunningComet disc={m.disc} ring={m.ring} />}
       </div>
     </div>
@@ -420,7 +406,7 @@ XP.specs.K40 = () => (
     />
     </ReduceMotionOn>
     <CometMotionSpecimens />
-    <ConnectedVariants />
+    <ConnectedIdles />
     <SpecRules columns={3} rules={rulesFrom('cards/K40-reduce-motion.rules.md')} />
   </Spec>
 );
@@ -444,7 +430,8 @@ Object.assign(window, {
   cubicAt,
   EASE,
   closingMs,
-  CONNECTED_LOOKS,
+  ARRIVAL,
+  CONNECTED_IDLES,
   powerCell,
   withStatus,
 });
