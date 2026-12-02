@@ -152,11 +152,13 @@ function XpSpec({ spec, theme }) {
 // cards radius 8); the phone keeps the defaults.
 const platformOf = (screen) => (/^[A-Z][SP]\d/.test(screen) ? 'desktop' : 'phone');
 
+// A frame is drawn with `{ theme }`, the theme it stands in, for a frame whose content names the theme in force (the
+// App theme row and its sheet: NM52–NM60, NS17, NS18, NS21, NP37).
 function XpScreen({ screen, theme }) {
   const render = XP.screens[screen];
   return (
     <div key={theme} data-platform={platformOf(screen)} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'var(--bg)', color: 'var(--fg)', fontFamily: FONT.tektur }}>
-      {render ? render() : <Missing what={screen} />}
+      {render ? render({ theme }) : <Missing what={screen} />}
     </div>
   );
 }

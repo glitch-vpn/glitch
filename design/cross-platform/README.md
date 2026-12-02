@@ -281,7 +281,7 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `system/settings-shared.jsx` | What the settings cards share: a setting row's text, the lead icon and the chevron, a list of field rows, the columns and stages, the routing rule helpers, and the small pieces of the lists and panels (a section, a chip, a choice row and list, a country's mark) |
 | `cards/K13-settings-page.jsx` | K13, the settings page: the desktop tab strip, the setting rows and card, the phone's section overline |
 | `cards/K14-interface.jsx` | K14, Interface: the segmented control, mode and engine, the selects, language, the balancer strategies, the General tab's rows |
-| `cards/K14-interface-appearance.jsx` | K14: the theme swatches, the scale slider, Mimic to app, the phone's INTERFACE group |
+| `cards/K14-interface-appearance.jsx` | K14: the theme swatches, the scale slider, Mimic to app, the picture picker's tile (Mimic's, K43's), the phone's INTERFACE group, and the phone's value rows for App theme, Interface scale and Mimic to app with their sheets and the desktop's scale select (B-0628) |
 | `cards/K15-connection.jsx` | K15, Connection: HWID, IPv6 and UDP, the phone's CONNECTION group with the kill switch, the Connection tab |
 | `cards/K15-connection-tls-ping.jsx` | K15: the TLS fingerprint and the ping address, their rows, choices, sheet and drawer |
 | `cards/K15-connection-updates.jsx` | K15: Download updates, the route's choices with the proxy field and the server |

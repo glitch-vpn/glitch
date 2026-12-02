@@ -444,6 +444,33 @@ XP.specs.K14 = () => (
         ))}
       </Specimen>
     </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон · B-0628 — App theme, Interface scale и Mimic to app строками со значением и › (NM52)">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ThemeValueRow /><ScaleValueRow /><MimicValueRow /></SettingsGroup>)}
+      </Specimen>
+      <Specimen caption="App theme · F6 без × — строки выбора K16 с образцом; выбор закрывает шторку (NM56)">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
+          <ThemeSheet />
+        </Stage>
+      </Specimen>
+      <Specimen caption="Interface scale · F6 без × — «Aa» размером при каждом масштабе; выбор закрывает шторку, потом масштаб (NM57)">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
+          <ScaleSheet />
+        </Stage>
+      </Specimen>
+      <Specimen caption="Mimic to app · F6 без × — строка и плитки 96 (NM59)">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 220, overflow: 'hidden' }}>
+          <MimicSheet />
+        </Stage>
+      </Specimen>
+      <Specimen caption="Interface scale · desktop — выпадающий список 160; выбор закрывает список, потом масштаб (NS17, NS21)">
+        {desktopStageFor(STAGE_SIMPLE, (
+          <div style={{ height: 200 }}>
+            <SettingsGroup style={{ overflow: 'visible' }}><ScaleSelectRow state="open" /></SettingsGroup>
+          </div>
+        ))}
+      </Specimen>
+    </div>
     <Specimen caption="Mimic to app · диалог F13 перед сменой облика — нажата плитка Fast Weather (NM35)">
       <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
         <MimicDialog />

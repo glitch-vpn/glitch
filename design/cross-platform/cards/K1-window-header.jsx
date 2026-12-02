@@ -239,6 +239,7 @@ Object.assign(window, {
   HeaderBell,
   WinHeader,
   PHONE_ACTION_GAP,
+  IosStatusBar,
   MobileHeader,
   ScreenHeader,
 });

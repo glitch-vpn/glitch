@@ -131,6 +131,9 @@ const UPDATES_CUT = { section: 'Connection', past: 688 };
 // The settings at ABOUT: the page runs out before ABOUT can reach the top, so the cut falls on the 24 above the
 // Routing row, the block before ABOUT.
 const ABOUT_CUT = { section: 'About', past: -96 };
+// The settings at INTERFACE: the cut falls in the 24 between General's block and the overline, so every row of the
+// group shows above a sheet raised from it.
+const INTERFACE_CUT = { section: 'Interface', past: -12 };
 
 // The same provider rules on the phone, where Android has no equivalent of the `process:` rule: it is left out.
 const PHONE_PROVIDER_RULES = PROVIDER_RULES.map((r) => (r.type === 'process' ? { ...r, unsupported: RULE_LEFT_OUT.android } : r));
@@ -265,6 +268,7 @@ Object.assign(window, {
   FINGERPRINT_CUT,
   UPDATES_CUT,
   ABOUT_CUT,
+  INTERFACE_CUT,
   PHONE_PROVIDER_RULES,
   WORK_RULES,
   PHONE_NAMED_RULES,
