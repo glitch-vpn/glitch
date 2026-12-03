@@ -1276,6 +1276,26 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `HomeController.addSubscription` answers `FirstFetchLanded` or `FirstFetchFailed`; what the wait
   under the loader is, is in `docs/map/data.md`, *A subscription's first fetch*.
 
+### The permission screens
+
+- K45 (`lib/core/ui/permission_screen.dart`): one component for the VPN disclosure (OM6, OB3, TV129) and the
+  notifications' rationale (OM10, OM12), a screen of its own whose route fades in over 200 ms and whose Back is
+  its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
+  television opens it as a `TvScreen` with the focus on Continue.
+- **The disclosure** (`connectThroughDisclosure`, `permission_flow.dart`) stands before Android's consent while
+  `vpnConsentGranted` is false, on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
+  look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Not now and Back return null
+  without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent` and records a grant
+  with `markVpnConsentGranted()` before the connect, so a connect that fails later does not bring the disclosure back,
+  and a declined dialog leaves the flag false, so the next Connect shows it again. A system start with no screen (always-on) never shows
+  it.
+- **The rationale** is offered by `HomeShell` at each transition to Connected, and `NotificationRationaleAsk.due`
+  decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way
+  out, then never; none on the television, before Android 13, once the notifications are allowed, or after Don't ask
+  again. Every answer counts the ask; Continue raises Android's prompt through `SystemConsents`.
+- Settings › Connection starts with `StatusNotificationRow` (OM13), in a group of its own above Kill switch's, on the phone and the tablet: On or Off from the
+  system's verdict, read again on resume, and a tap opens Android's notification settings.
+
 ### Dates and deadlines
 
 - A widget never reads the clock; the caller passes the moment or a flag, so goldens do not expire

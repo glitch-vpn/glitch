@@ -2455,6 +2455,41 @@
         "light": "test/golden/goldens/settings_language_simple_light.png"
       }
     },
+    "OB3": {
+      "status": "built test/golden/goldens/permission_vpn_disclosure_tablet_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/permission_vpn_disclosure_tablet_dark.png",
+        "light": "test/golden/goldens/permission_vpn_disclosure_tablet_light.png"
+      }
+    },
+    "OM10": {
+      "status": "built test/golden/goldens/permission_notifications_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/permission_notifications_mobile_dark.png",
+        "light": "test/golden/goldens/permission_notifications_mobile_light.png"
+      }
+    },
+    "OM12": {
+      "status": "built test/golden/goldens/permission_notifications_again_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/permission_notifications_again_mobile_dark.png",
+        "light": "test/golden/goldens/permission_notifications_again_mobile_light.png"
+      }
+    },
+    "OM13": {
+      "status": "built test/golden/goldens/settings_status_notification_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_status_notification_mobile_dark.png",
+        "light": "test/golden/goldens/settings_status_notification_mobile_light.png"
+      }
+    },
+    "OM6": {
+      "status": "built test/golden/goldens/permission_vpn_disclosure_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/permission_vpn_disclosure_mobile_dark.png",
+        "light": "test/golden/goldens/permission_vpn_disclosure_mobile_light.png"
+      }
+    },
     "SM1": {
       "status": "built test/golden/goldens/home_select_server_mobile_dark.png",
       "images": {
@@ -3328,6 +3363,13 @@
       "images": {
         "dark": "test/golden/goldens/link_lost_home_tv124_dark.png",
         "light": "test/golden/goldens/link_lost_home_tv124_neutral.png"
+      }
+    },
+    "TV129": {
+      "status": "built test/golden/goldens/permission_vpn_disclosure_tv_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/permission_vpn_disclosure_tv_dark.png",
+        "light": "test/golden/goldens/permission_vpn_disclosure_tv_neutral.png"
       }
     },
     "TV14": {

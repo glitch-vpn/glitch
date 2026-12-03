@@ -91,6 +91,13 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   keys (`notificationTexts`, `lib/core/l10n/notification_texts.dart`) in the language slang holds
   then; the title is also the session name in Android's VPN settings. A change of language while a
   tunnel runs goes through `updateNotification(texts:)`.
+- `connect()` does not ask for the notification permission. The plugin only raises Android's prompt
+  (`requestNotificationPermission` answers before the user has) and cannot say whether it is granted or open
+  the page that changes it, so the app's own channel `io.github.glitchvpn/notifications` (`MainActivity`,
+  `SystemConsents` in `lib/data/vpn/system_consents.dart`) answers `areAllowed`, `permissionIsAsked` (Android
+  13 and later) and `openSettings`. The prompt follows the rationale screen's Continue
+  (`docs/map/app-ui.md`, *The permission screens*); the plugin's `NOTIFICATIONS_DENIED` is no longer raised by
+  any path the app uses.
 - `GlitchVpnCore.registerSystemStartHandler(onVpnSystemStart)` runs at every launch once `initialize()`
   has answered (`lib/main.dart`). Android calls the handler when it starts the tunnel with no app
   session — always-on, or a restart after the process died — on the running UI's container when the

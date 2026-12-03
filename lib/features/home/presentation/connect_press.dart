@@ -10,10 +10,12 @@ import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
+import 'permission_flow.dart';
 import 'server_selection_panel.dart';
 
 /// What a press on Connect does: disconnects a live tunnel or ends a connect
-/// in progress, connects the selection, asks to choose a server where there is
+/// in progress, connects the selection (after the VPN disclosure while the
+/// system's consent has never been granted), asks to choose a server where there is
 /// none, and offers the add flow where there is nothing to choose from.
 Future<void> pressConnect(
   BuildContext context,
@@ -27,7 +29,6 @@ Future<void> pressConnect(
   if (await endLiveSession(ref) || !context.mounted) return;
 
   final home = ref.read(homeControllerProvider);
-  final controller = ref.read(homeControllerProvider.notifier);
   final hasServers = anyServers(
     ref.read(serverGroupsProvider()).value ?? const [],
   );
@@ -45,7 +46,8 @@ Future<void> pressConnect(
     return;
   }
   final report = connectFailureReporter(context);
-  report(await controller.connect());
+  final result = await connectThroughDisclosure(context, ref);
+  if (result != null) report(result);
 }
 
 /// Ends a connected tunnel or a connect in progress; false where there is

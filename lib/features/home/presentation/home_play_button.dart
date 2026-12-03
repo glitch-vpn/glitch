@@ -16,6 +16,7 @@ import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import 'connect_press.dart';
+import 'permission_flow.dart';
 
 /// Home with Play's button wired to the session: Play connects the selection
 /// (Auto where none is chosen), Stop ends the session or the attempt. It takes
@@ -40,6 +41,7 @@ class HomePlayButton extends ConsumerWidget {
     if (await endLiveSession(ref) || !context.mounted) return;
 
     final report = connectFailureReporter(context);
-    report(await ref.read(homeControllerProvider.notifier).connect());
+    final result = await connectThroughDisclosure(context, ref);
+    if (result != null) report(result);
   }
 }

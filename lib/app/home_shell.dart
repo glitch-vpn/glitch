@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +15,7 @@ import '../core/ui/glitch_toast.dart';
 import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
+import '../data/live_session.dart';
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
 import '../features/connection_info/presentation/tablet_info.dart';
@@ -26,6 +29,7 @@ import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/home/presentation/permission_flow.dart';
 import '../features/home/presentation/play_home.dart';
 import '../features/home/presentation/subscription_status_host.dart';
 import '../features/home/presentation/tablet/tablet_home.dart';
@@ -69,6 +73,15 @@ class HomeShell extends ConsumerWidget {
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
       if (result != null) connectFailureReporter(context)(result);
+    });
+
+    // The notifications' rationale stands at the first Connected, once the
+    // tunnel is there to notify about.
+    ref.listen(connectionPhaseProvider, (previous, next) {
+      if (next == ConnectionPhase.connected &&
+          previous != ConnectionPhase.connected) {
+        unawaited(offerNotificationRationale(context, ref));
+      }
     });
 
     // The core refuses a start after the connect has returned Ok, so no connect

@@ -96,6 +96,9 @@ class AppIcons {
   IconData get vpnLock => GlitchIcons.vpnLock;
   IconData get shieldLock => GlitchIcons.shieldLock;
 
+  /// The app's own mark, as it heads a notification (K45's sample).
+  IconData get appMark => GlitchIcons.glitchIcon;
+
   /// A value the user cannot change, at the end of a locked field.
   IconData get lock => GlitchIcons.lock;
   IconData get globe => GlitchIcons.public;
@@ -220,6 +223,7 @@ class AppIcons {
     notifications,
     vpnLock,
     shieldLock,
+    appMark,
     lock,
     globe,
     account,
