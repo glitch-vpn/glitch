@@ -44,20 +44,28 @@ class _DogThumbnail extends StatelessWidget {
 
   static const _dogWidth = 40.0;
 
-  /// The artwork's own proportions: the dog's box is 535.69 by 608.94, and the
-  /// visor, drawn on a 168 by 84 sheet over a dog of that width, sits
-  /// [_visorTop] of the dog's width below its top.
+  /// The artwork's own proportions: the dog's box is 535.69 by 608.94. The
+  /// headset's frame and lens are cut to their ink and K43 draws them at 1.2
+  /// of the dog's own scale, so each is a rectangle as a fraction of the dog's
+  /// width.
   static const _dogAspect = 535.69 / 608.94;
-  static const _visorWidthRatio = 1.2;
-  static const _visorHeightRatio = 0.6;
-  static const _visorTop = 0.2946;
-  static const _lensHeightRatio = 0.9;
+  static const _frame = _Placement(
+    left: 0.0658,
+    top: 0.3048,
+    width: 0.8640,
+    height: 0.4008,
+  );
+  static const _lens = _Placement(
+    left: 0.0815,
+    top: 0.3218,
+    width: 0.8328,
+    height: 0.3670,
+  );
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final width = _dogWidth * tokens.metrics.scale;
-    final visor = Size(width * _visorWidthRatio, width * _visorHeightRatio);
 
     return Center(
       child: SizedBox(
@@ -72,32 +80,18 @@ class _DogThumbnail extends StatelessWidget {
                 color: tokens.colors.mascotThumbnailDog,
               ),
             ),
-            Positioned(
-              left: (width - visor.width) / 2,
-              top: _visorTop * width,
-              width: visor.width,
-              height: visor.height,
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    right: 0,
-                    height: visor.height * _lensHeightRatio,
-                    child: BakedSvg(
-                      assetPath: MascotLook.headsetCoverAsset,
-                      color: tokens.colors.accentBgBlue,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: BakedSvg(
-                      assetPath: MascotLook.headsetOutlineAsset,
-                      color: tokens.colors.accentBlueFg,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ],
+            _lens.place(
+              width,
+              BakedSvg(
+                assetPath: MascotLook.headsetCoverAsset,
+                color: tokens.colors.accentBgBlue,
+              ),
+            ),
+            _frame.place(
+              width,
+              BakedSvg(
+                assetPath: MascotLook.headsetOutlineAsset,
+                color: tokens.colors.accentBlueFg,
               ),
             ),
           ],
@@ -105,6 +99,29 @@ class _DogThumbnail extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A rectangle as fractions of the dog's width.
+class _Placement {
+  const _Placement({
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+  });
+
+  final double left;
+  final double top;
+  final double width;
+  final double height;
+
+  Widget place(double dogWidth, Widget child) => Positioned(
+    left: left * dogWidth,
+    top: top * dogWidth,
+    width: width * dogWidth,
+    height: height * dogWidth,
+    child: child,
+  );
 }
 
 class _CometThumbnail extends StatelessWidget {
