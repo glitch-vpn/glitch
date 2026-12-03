@@ -155,6 +155,12 @@ final class ExternalAddressFailed extends ExternalAddress {
   const ExternalAddressFailed();
 }
 
+/// The core judged that the exit carries no IPv6 and reported none, as against
+/// an echo that failed for another reason.
+final class ExternalAddressAbsent extends ExternalAddress {
+  const ExternalAddressAbsent();
+}
+
 class ExternalAddresses {
   const ExternalAddresses({
     required this.ipv4,
@@ -164,7 +170,10 @@ class ExternalAddresses {
 
   factory ExternalAddresses.from(VpnExternalIp report) => ExternalAddresses(
     ipv4: _addressOf(report.ipv4, report.ipv4Error),
-    ipv6: _addressOf(report.ipv6, report.ipv6Error),
+    ipv6:
+        report.ipv6 == null && report.ipv6Verdict == VpnIpv6Verdict.absent
+            ? const ExternalAddressAbsent()
+            : _addressOf(report.ipv6, report.ipv6Error),
     country: (report.ipv4Country ?? report.ipv6Country)?.toLowerCase(),
   );
 

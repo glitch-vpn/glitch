@@ -202,6 +202,7 @@ extension ExternalAddressText on ExternalAddress {
     ExternalAddressReported(:final value) => value,
     ExternalAddressPending() => t.connectionInfo.address.pending,
     ExternalAddressDisabled() => t.connectionInfo.address.disabled,
+    ExternalAddressAbsent() => t.connectionInfo.address.absent,
     ExternalAddressFailed() => t.connectionInfo.address.failed,
   };
 }

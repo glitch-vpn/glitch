@@ -31,6 +31,7 @@ String addressPhrase(Translations translations, AddressPhrase phrase) {
   return switch (phrase) {
     AddressPhrase.pending => phrases.pending,
     AddressPhrase.disabled => phrases.disabled,
+    AddressPhrase.absent => phrases.absent,
     AddressPhrase.failed => phrases.failed,
   };
 }

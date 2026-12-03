@@ -153,6 +153,7 @@ class _Details extends ConsumerWidget {
         () => Clipboard.setData(ClipboardData(text: value)),
       ExternalAddressPending() ||
       ExternalAddressDisabled() ||
+      ExternalAddressAbsent() ||
       ExternalAddressFailed() ||
       null => null,
     };

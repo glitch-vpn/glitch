@@ -33,6 +33,7 @@ const _failures = <ConnectFailure>[
 const _addresses = <ExternalAddress>[
   ExternalAddressPending(),
   ExternalAddressDisabled(),
+  ExternalAddressAbsent(),
   ExternalAddressFailed(),
 ];
 

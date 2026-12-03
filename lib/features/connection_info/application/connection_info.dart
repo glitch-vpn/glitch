@@ -12,7 +12,7 @@ import '../../../data/vpn/vpn_service.dart';
 part 'connection_info.g.dart';
 
 /// What a family's address slot says when the core reports none.
-enum AddressPhrase { pending, disabled, failed }
+enum AddressPhrase { pending, disabled, absent, failed }
 
 sealed class AddressReading {
   const AddressReading();
@@ -34,6 +34,7 @@ AddressReading _readingOf(ExternalAddress address) => switch (address) {
   ExternalAddressReported(:final value) => AddressReported(value),
   ExternalAddressPending() => const AddressUnavailable(AddressPhrase.pending),
   ExternalAddressDisabled() => const AddressUnavailable(AddressPhrase.disabled),
+  ExternalAddressAbsent() => const AddressUnavailable(AddressPhrase.absent),
   ExternalAddressFailed() => const AddressUnavailable(AddressPhrase.failed),
 };
 

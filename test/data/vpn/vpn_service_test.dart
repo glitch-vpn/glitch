@@ -1381,12 +1381,14 @@ void main() {
       String? ipv6,
       String? ipv4Error,
       String? ipv6Error,
+      VpnIpv6Verdict ipv6Verdict = VpnIpv6Verdict.unknown,
     }) => ExternalAddresses.from(
       VpnExternalIp(
         ipv4: ipv4,
         ipv6: ipv6,
         ipv4Error: ipv4Error,
         ipv6Error: ipv6Error,
+        ipv6Verdict: ipv6Verdict,
         at: DateTime.utc(2026),
       ),
     );
@@ -1427,6 +1429,32 @@ void main() {
         isA<ExternalAddressFailed>(),
       );
     });
+
+    test(
+      'name an exit without IPv6 only for the absent verdict and no address',
+      () {
+        expect(
+          read(
+            ipv4: '203.0.113.7',
+            ipv6Error: 'refused',
+            ipv6Verdict: VpnIpv6Verdict.absent,
+          ).ipv6,
+          isA<ExternalAddressAbsent>(),
+        );
+        expect(
+          read(ipv4: '203.0.113.7', ipv6Error: 'refused').ipv6,
+          isA<ExternalAddressFailed>(),
+        );
+        expect(
+          read(
+            ipv4: '203.0.113.7',
+            ipv6: '2001:db8::1',
+            ipv6Verdict: VpnIpv6Verdict.absent,
+          ).ipv6,
+          isA<ExternalAddressReported>(),
+        );
+      },
+    );
 
     /// The fetch error names the echo host and can carry a whole URL, so the
     /// failure has to be the only thing that survives the translation.
