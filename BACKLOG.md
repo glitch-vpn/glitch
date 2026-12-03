@@ -20,6 +20,7 @@ Streams:
 
 ## Next
 
+- [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms
 - [B-0638](backlog/B-0638-header-logo-redraws-every-frame.md) `app-ui` With motion on, the app redraws at 60 frames a second while nothing changes
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside

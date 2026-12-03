@@ -83,3 +83,6 @@ d02eaddb3 (design), dd0409b87 (copy), dbc228068, d4d002e89 — Connect takes a p
 - designer, Opus: two rounds (the states and the answers), 317k and 211k tokens.
 - copywriter, Sonnet: 71k tokens, 10 tool calls, 1 min.
 - fullstack, Sonnet: 176k tokens, 76 tool calls, 31 min; no review findings (the coordinator read the 20-line code diff).
+
+## Walked
+2026-12-03, phone and stick: a tap (OK on the TV) while connecting stops the attempt on Glitch Dog, Power Comet and Play, no VPN left up; Back on the TV opens the exit dialog and the connect carries on. The dialog lacked «The VPN stays on.» while connecting, against TV127: 7caeb6437.

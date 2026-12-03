@@ -69,6 +69,8 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - Whether the tunnel is up: `adb shell dumpsys connectivity` shows «VPN CONNECTED» and the VPN network's
   `Uids:`; on MIUI the shell user reads neither `/sys/class/net/tun0/operstate` (permission denied) nor
   the tun in `ip link`.
+  Android 10 (the TV stick) prints the VPN as `Transports: WIFI|VPN` beside Wi-Fi, so count `type: VPN`
+  rather than grep for `Transports: VPN`.
 - Whether an app's traffic is in the tunnel: MIUI refuses `run-as <package> cat /proc/<pid>/net/tcp6`.
   `dumpsys connectivity` lists the apps the VPN network carries under `Uids:`, and
   `dumpsys netstats detail` shows a UID's bytes under an ident of `type=17` (the VPN) when they went
