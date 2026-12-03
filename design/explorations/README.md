@@ -4,7 +4,8 @@ Live pages of the variants a design round weighed and the person chose among: th
 here, playable, for a later card to reach for. Nothing here binds the code or the pages' frames; the
 cards' rules say what was chosen and why the rest was not. Each page is one self-contained HTML file
 (inline script and style, no request beyond itself), named `<card>-<subject>.html`, and the card's
-rules link to it. The coordinator adds each page to the explorations gallery artifact.
+rules link to it. `index.html` is the gallery the design's start view links to: each page has its entry there, with
+its key-moment strip in `img/`.
 
 | Page | Card | What it plays | Chosen |
 |---|---|---|---|
