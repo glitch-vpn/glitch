@@ -141,6 +141,15 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   report this switch. `SystemAnimationsDisabled` (`lib/app/reduce_motion.dart`) holds the channel's single
   Dart method-call handler, and nothing else sets one on it. A channel that carries pushes has exactly one
   Dart owner, since a second `setMethodCallHandler` silently replaces the first.
+- **A window nobody sees draws nothing.** The Windows embedder reports no `hidden` lifecycle for
+  `windowManager.hide()` (nothing at all) and only `inactive` for a minimise, so a hidden or minimised window kept
+  asking for frames, about 240 a second on a debug run. `windowSeenProvider` (`lib/app/window_seen.dart`) is false
+  between `window_manager`'s `hide` and `show` events, between `minimize` and `restore`, and while the lifecycle
+  says `hidden`, `paused` or `detached`; `WindowSeenTickers`, at the root of `GlitchApp`, wraps the app in a
+  `TickerMode` of it, which a debug run measured at no frames and no CPU while hidden or minimised. An animation
+  or a clock that ticks on a `Timer` reads `TickerMode.valuesOf(context)` (the comet's orbit timer, the
+  recording's countdown) rather than the provider, so nothing below the root asks whether the window is seen.
+  The VPN, the tray and the core do not read it.
 - The Windows runner's version resource supplies the company and product names for the database
   and secure storage folder (`docs/map/data.md`, *The encrypted database*).
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one

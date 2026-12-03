@@ -119,9 +119,13 @@ class _RecordingClockState extends ConsumerState<RecordingClock> {
   }
 
   @override
-  Widget build(BuildContext context) => RecordingTimeLeft(
-    left: widget.endsAt.difference(ref.read(clockProvider)()),
-  );
+  Widget build(BuildContext context) {
+    // Subscribed, so the clock redraws at once when tickers come back.
+    TickerMode.valuesOf(context);
+    return RecordingTimeLeft(
+      left: widget.endsAt.difference(ref.read(clockProvider)()),
+    );
+  }
 }
 
 /// The dot and the words of a time left, `left` ahead of a recording's end.

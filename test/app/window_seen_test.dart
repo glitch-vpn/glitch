@@ -1,0 +1,145 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/window_seen.dart';
+
+/// Counts the frames a ticker under it asks for, which stop while its
+/// [TickerMode] is off.
+class _Spinner extends StatefulWidget {
+  const _Spinner();
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+void main() {
+  /// The platform override is released before the test ends, where Flutter's
+  /// check for a changed debug variable looks.
+  void desktopTest(String name, Future<void> Function(WidgetTester) body) =>
+      testWidgets(name, (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        try {
+          await body(tester);
+          await tester.pumpWidget(const SizedBox());
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+
+  Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const Directionality(
+          textDirection: TextDirection.ltr,
+          child: WindowSeenTickers(child: _Spinner()),
+        ),
+      ),
+    );
+    return container;
+  }
+
+  bool animating(WidgetTester tester) =>
+      tester.state<_SpinnerState>(find.byType(_Spinner)).controller.isAnimating;
+
+  bool tickerActive(WidgetTester tester) =>
+      tester
+          .state<_SpinnerState>(find.byType(_Spinner))
+          .controller
+          .lastElapsedDuration !=
+      null;
+
+  desktopTest('tickers run while the window is seen', (tester) async {
+    await pumpApp(tester);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(animating(tester), isTrue);
+  });
+
+  for (final (hide, show) in [('hide', 'show'), ('minimize', 'restore')]) {
+    desktopTest('tickers stop on $hide and run again on $show', (tester) async {
+      final container = await pumpApp(tester);
+      final seen = container.read(windowSeenProvider.notifier);
+
+      seen.onWindowEvent(hide);
+      await tester.pump();
+      // The frame the mute itself asked for, after which none is asked for.
+      await tester.pump();
+      expect(container.read(windowSeenProvider), isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      seen.onWindowEvent(show);
+      await tester.pump();
+      expect(container.read(windowSeenProvider), isTrue);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      expect(tickerActive(tester), isTrue);
+    });
+  }
+
+  desktopTest('a hidden window that is also minimised stays unseen until both '
+      'end', (tester) async {
+    final container = await pumpApp(tester);
+    final seen = container.read(windowSeenProvider.notifier);
+
+    seen.onWindowEvent('minimize');
+    seen.onWindowEvent('hide');
+    seen.onWindowEvent('show');
+    expect(container.read(windowSeenProvider), isFalse);
+
+    seen.onWindowEvent('restore');
+    expect(container.read(windowSeenProvider), isTrue);
+  });
+
+  desktopTest('a lifecycle that says hidden stops the tickers too', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    expect(container.read(windowSeenProvider), isFalse);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(container.read(windowSeenProvider), isTrue);
+  });
+
+  desktopTest('a window event that means nothing leaves it seen', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+
+    container.read(windowSeenProvider.notifier).onWindowEvent('blur');
+    expect(container.read(windowSeenProvider), isTrue);
+  });
+}
