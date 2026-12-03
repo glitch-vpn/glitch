@@ -7,26 +7,21 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0639, B-0640, B-0641, B-0619, B-0610, B-0611, B-0635, B-0637, B-0638; the golden pass. The phone for walks.
-- **core** — B-0488's app part, and the core's release chain. The phone.
-- **tv** — B-0469's other children: B-0473, B-0621, B-0623. The stick.
+- **home** — B-0619, B-0610, B-0611, B-0635, B-0638; the golden pass. The phone for walks.
+- **core** — the core's release chain. The phone.
+- **tv** — B-0469's other children: B-0473, B-0623. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6 — core in v0.2.37, the app's row next
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
-- [B-0639](backlog/B-0639-play-home-does-not-scroll.md) `app-ui` Home with Play throws the list back to the top while it is scrolled (the person)
-- [B-0640](backlog/B-0640-look-sheet-mascot-thumbnail-off.md) `app-ui` The mascot's thumbnail in the Connect button sheet is out of proportion (the person)
-- [B-0641](backlog/B-0641-comet-two-tails.md) `app-ui` Power Comet's connected orbit sometimes draws two tails (the person)
 
 ## Next
 
 - [B-0638](backlog/B-0638-header-logo-redraws-every-frame.md) `app-ui` With motion on, the app redraws at 60 frames a second while nothing changes
-- [B-0637](backlog/B-0637-shared-temp-diagnostics-folder.md) `app-ui` `platform` On the desktop the app empties a `diagnostics` folder in the system's shared temp
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
@@ -164,7 +159,12 @@ Streams:
 
 ## Done
 
-  - [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it — f433a23a
+- [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info says when the exit has no IPv6 — 8510413d
+- [B-0639](backlog/B-0639-play-home-does-not-scroll.md) `app-ui` Home with Play throws the list back to the top while it is scrolled (the person)
+- [B-0640](backlog/B-0640-look-sheet-mascot-thumbnail-off.md) `app-ui` The mascot's thumbnail in the Connect button sheet is out of proportion (the person)
+- [B-0641](backlog/B-0641-comet-two-tails.md) `app-ui` Power Comet's connected orbit sometimes draws two tails (the person)
+- [B-0637](backlog/B-0637-shared-temp-diagnostics-folder.md) `app-ui` `platform` On the desktop the app empties a `diagnostics` folder in the system's shared temp
+- [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it — f433a23a
 - [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost — v0.2.37, 60698a85
 - [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window — d2f18d9a
 - [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — dcccfa31

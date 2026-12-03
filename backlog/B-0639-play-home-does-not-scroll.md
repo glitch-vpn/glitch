@@ -35,3 +35,9 @@ updates) and finds it still scrolled (it fails before the fix), the same with a 
 layout; named tests pass; `flutter analyze` clean;
 `tool/merge_task.dart <branch> --dry-run` passes.
 Base: oss at 5495363f0
+
+## Done
+bc9a3740d — the country strip brought the marked country into view with `Scrollable.ensureVisible`, which scrolls every ancestor, so Home's own list went back to the top; the strip now scrolls only itself. A test drags the list and lets the updates run.
+
+## Cost
+- fullstack, Sonnet: 133k tokens, 65 tool calls, 30 min; no review findings.

@@ -844,6 +844,10 @@ components and the containers, and this file does not repeat them.
 
 ### Widgets
 
+- A scrollable that brings its own child into view inside a scrolling page (a strip pinned in a page, a row of
+  chips) calls its own `ScrollPosition.ensureVisible`: `Scrollable.ensureVisible` scrolls every ancestor too,
+  and Home with Play's country strip took the page back to the top on each scroll that moved its mark. Focus
+  and the keyboard's reveal want every ancestor, and keep `Scrollable.ensureVisible`.
 - **Every `core/ui` widget supplies its own `Material`** ancestor — `Material` for a surface,
   `MaterialType.transparency` where only the ancestor is needed. One that leans on the caller's
   `Scaffold` draws its text with a yellow debug underline the moment it sits in a golden, a sheet or a

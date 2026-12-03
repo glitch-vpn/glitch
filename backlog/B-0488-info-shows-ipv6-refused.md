@@ -41,3 +41,10 @@ Done when: tests show «absent» only for the verdict with no address, «failed�
 text in each; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
 `dart run tool/merge_task.dart <branch> --dry-run` passes.
 Base: oss at the commit this card lands on
+
+## Done
+bfe342ec8 (copy, six locales), 8510413db — `ExternalAddressAbsent` beside `ExternalAddressFailed`, set when the core's verdict is absent and no IPv6 is reported; Info's IPv6 row reads «Not available» / «Недоступно».
+
+## Cost
+- copywriter, Sonnet: 73k tokens, 16 tool calls, 2 min.
+- fullstack, Sonnet: 93k tokens, 25 tool calls, 10 min; no review findings.

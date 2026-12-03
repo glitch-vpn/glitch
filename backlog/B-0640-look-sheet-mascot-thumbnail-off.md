@@ -32,3 +32,9 @@ Done when: `settings_connect_button_mobile_*` and the inline thumbnails' goldens
 measurements in the report); the goldens that move are redrawn and read; named tests pass; `flutter analyze`
 clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes.
 Base: oss at 5495363f0
+
+## Done
+3d03d1cc5, 9724b7539 — the visor was stretched across a box meant for the design's full-canvas art (1.2 dog widths, the nose hidden); the frame and lens now sit as K43's rectangles. The TV's choice list showed a clipped corner of the thumbnail and now draws it whole at 28. The coordinator redrew the announcement switches goldens the change moved.
+
+## Cost
+- fullstack, Sonnet: 160k tokens, 60 tool calls, 9 min; the coordinator redrew 4 goldens.
