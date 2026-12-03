@@ -54,3 +54,24 @@ Base: oss at the commit this card lands on
 
 ## Decisions
 The person, 2026-12-03: q80 — the mascot keeps its loader while connecting and a tap stops the attempt with no word on the visor (CANCEL not drawn); q81 — a screen reader hears «Cancel connection» / «Отменить подключение» while connecting on every look, «Disconnect» / «Отключить» while reconnecting; q82 — on the TV, OK on Connect stops the attempt and Back goes one level up as always (from the mascot, the exit dialog with «The VPN stays on.»).
+
+## Card (code)
+Goal: a tap (OK on the TV) on Connect while it connects stops the attempt on every look; a screen reader
+hears «Cancel connection» then; Back on the TV goes one level up as always.
+Out of scope: Play's glyph morph (B-0619's code card, built beside this one: it owns the glyph's painting in
+`play_button.dart`; this card owns the press and the label there).
+Domains: app-ui — `ConnectButton` stops dropping the press and zeroing hover and press while busy, and
+hands it to `HomeController.pressConnect`, which already takes a press while connecting to `disconnect()`;
+each look's semantics label while connecting is `semantics.cancelConnection` (reconnecting keeps
+`semantics.disconnect`); `tv_home.dart`: OK on Connect stops, Back unchanged. vpn: check that a stop
+mid-handshake leaves no half-up tunnel (`live_session.dart`, `docs/map/vpn.md`), with a test if one is missing.
+Contract: `HomeController.pressConnect`.
+Design: K9 (the grid and its screen-reader table), SS31/SM45 (mascot), SS32/SM46 (Power Comet), LS12/LM26
+(Play), TV3, TV88, TV115, TV126, TV127, F4's connecting row; K32's rule. Approved 2026-12-03.
+Copy: `semantics.cancelConnection` (merged).
+Flows: the connect flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: widget tests show a tap while connecting calls the stop on each look and on the TV's OK, the
+label while connecting and while reconnecting, Back on the TV unchanged; goldens the design moved redrawn
+and read; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes; walked on
+the phone and the stick (connect, tap or OK before it connects: it stops; no tunnel left up).
+Base: oss at the commit this card lands on

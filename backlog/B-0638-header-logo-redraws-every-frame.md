@@ -35,21 +35,25 @@ The cause is inferred from the code, not bisected: the logo's animator ticks eve
 painter) touches the same painting and may take this with it.
 
 ## Card
-Goal: with motion on, an idle screen draws no frames between the brand glitch's bursts; the glitch looks
-and times as it does now.
-Out of scope: one glitch painter for every look (B-0636); Power Comet's own orbit timer.
-Domains: app-ui — `lib/core/ui/glitch/glitch_animator.dart`, whose `Ticker` runs on every frame; the
-wordmark (`lib/app/shell/glitch_wordmark.dart`) and the mascot (`mascot_look.dart`) take it unchanged.
-Contract: none. The fix is inside `GlitchAnimator` (the ticker runs only during a burst, a timer waits
-between), not a second animator.
-Design: none; the glitch's steps and spacing stay as drawn.
+Goal: with motion on, the logo and the dog keep their continuous drift (the aberration and dance sines) and
+their glitches exactly as now, and an idle Home costs a small part of a core: each frame is made cheap, not
+skipped.
+Out of scope: freezing or thinning the drift (the person refused it, q84); one glitch painter for every look
+(B-0636); Power Comet's orbit.
+Domains: app-ui — `lib/core/ui/glitch/glitch_animator.dart` (a `saveLayer` per channel layer per frame, the
+channels blended with `plus`/`multiply` and erased with `dstOut`; a `RepaintBoundary` at line ~272) and
+whatever else an idle Home redraws or rebuilds each frame.
+Contract: none.
+Design: none; the logo looks as now.
 Copy: none.
-Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
-Done when: a widget test shows no frame scheduled between bursts and a burst still drawn when due; the
-named tests and goldens pass unredrawn; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run`
-passes; measured on the phone (profile build, `android-device` says how): an idle disconnected Home with
-motion on draws next to no frames between glitches and its CPU falls toward the Reduce motion figure.
-Base: oss at the commit this card lands on
+Flows: the sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: a profile build on the phone, before and after, from the app's frame timeline: UI and raster
+time per frame (p50/p90), what is repainted and rebuilt each frame, the number of save-layers per frame, and
+the process's CPU idle on Home with motion on, disconnected, Glitch Dog and Power Comet; the goldens pass
+unredrawn (the look does not change); `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run`
+passes.
+Base: oss at 76a64a023
 
 ## Decisions
 q84 (2026-12-03): freezing the logo's drift between bursts is a visible change; the person asked to see it on the phone before choosing.
+The person, 2026-12-03, after seeing it on the phone: no freezing between glitches; the drift stays, and the question is why plain sines cost half a core.

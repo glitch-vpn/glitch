@@ -37,3 +37,20 @@ Base: oss at a2fc84de5
 
 ## Decisions
 The person, 2026-12-03, q83: the morph takes 200 ms on `GlitchMotion.stateCurve`; colours follow; the error's break fades in; under Reduce motion the glyph changes at once.
+
+## Card (code)
+Goal: outside Reduce motion Play's glyph morphs between play and stop in 200 ms on
+`GlitchMotion.stateCurve`, its colours following and the error's break fading in; under Reduce motion it
+changes at once.
+Out of scope: Play's press and label while connecting (B-0610's code card, built beside this one).
+Domains: app-ui — `lib/core/ui/play_button.dart`: a small painter for the glyph (a triangle and a square of
+four points each), no package; the motion tokens from `GlitchMotion`.
+Contract: none.
+Design: K42 (the morph drawn every 40 ms for eight changes, the connecting states in four themes), LS12,
+LM26; the live page `design/explorations/B-0619-play-glyph-morph.html`. Approved 2026-12-03.
+Copy: none.
+Flows: the sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: widget tests step the morph through its frames and show it instant under Reduce motion; goldens
+the change moves redrawn and read; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens`
+passes.
+Base: oss at the commit this card lands on
