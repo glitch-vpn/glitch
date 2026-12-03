@@ -1366,6 +1366,37 @@ void main() {
       expect(await db.select(db.servers).get(), hasLength(1));
     });
 
+    test('permits it after a stop in the middle of the handshake', () async {
+      vpn.reportsSteps = true;
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await controller().selectServer(server.id);
+      final handshake = vpn.connectGate = Completer<void>();
+      final subscription = container.listen(connectionPhaseProvider, (_, _) {});
+      addTearDown(subscription.close);
+
+      final connect = controller().connect();
+      await pumpEventQueue();
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.connecting,
+      );
+
+      await controller().disconnect();
+      handshake.complete();
+      await connect;
+      await pumpEventQueue();
+
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.disconnected,
+      );
+      expect(
+        await controller().deleteServer(server.id),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+    });
+
     test('permits it once the tunnel drops on its own', () async {
       final servers = await connectedThroughFirstOfTwo();
 

@@ -42,6 +42,12 @@ class FakeVpnService extends VpnService {
   /// Holds every stop open until it completes.
   Completer<void>? stopGate;
 
+  /// Holds every start open, after the core was asked, until it completes. A
+  /// stop meanwhile abandons that start, as the core's does: it comes up with
+  /// nothing.
+  Completer<void>? connectGate;
+  var _startAbandoned = false;
+
   /// What the core would report about the live pool. Null is what the real one
   /// answers before the first report of a session lands.
   VpnServerSelection? reportedSelection;
@@ -129,6 +135,9 @@ class FakeVpnService extends VpnService {
     List<ProviderWithServers> providers = const [],
   }) async {
     if (reportsSteps) await _step(VpnStatus.connecting);
+    _startAbandoned = false;
+    await connectGate?.future;
+    if (_startAbandoned) return const Ok(null);
     connected = servers;
     xrayStrategy = xrayBalancerStrategy;
     mihomoStrategy = mihomoBalancerStrategy;
@@ -156,6 +165,9 @@ class FakeVpnService extends VpnService {
   Future<void> disconnect() async {
     await stopGate?.future;
     disconnects++;
+    if (connectGate case final gate? when !gate.isCompleted) {
+      _startAbandoned = true;
+    }
     if (reportsSteps) {
       await _step(VpnStatus.disconnecting);
       await _step(VpnStatus.disconnected);
