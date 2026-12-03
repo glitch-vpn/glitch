@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0619, B-0610, B-0611, B-0635; the golden pass. No device.
+- **home** — B-0639, B-0640, B-0641, B-0619, B-0610, B-0611, B-0635, B-0637, B-0638; the golden pass. The phone for walks.
 - **core** — B-0488's app part, and the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0621, B-0623. The stick.
 
@@ -19,6 +19,9 @@ Streams:
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
+- [B-0639](backlog/B-0639-play-home-does-not-scroll.md) `app-ui` Home with Play throws the list back to the top while it is scrolled (the person)
+- [B-0640](backlog/B-0640-look-sheet-mascot-thumbnail-off.md) `app-ui` The mascot's thumbnail in the Connect button sheet is out of proportion (the person)
+- [B-0641](backlog/B-0641-comet-two-tails.md) `app-ui` Power Comet's connected orbit sometimes draws two tails (the person)
 
 ## Next
 

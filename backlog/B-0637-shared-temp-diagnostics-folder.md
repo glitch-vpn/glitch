@@ -33,3 +33,20 @@ from `clearSharedReports`, `report_files.dart:36`.
 
 B-0528 touches the same file for a different change. `getApplicationCacheDirectory()` or a folder named
 for the app under temp are the obvious candidates; the share target must still be able to read the file.
+
+## Card
+Goal: a shared diagnostics report is written to, and cleared from, a folder only Glitch VPN owns on every
+platform, and clearing it never throws out of `main`.
+Out of scope: what B-0528 changes in the same file; Save, which writes where the user picks.
+Domains: app-ui (diagnostics) — `lib/features/diagnostics/application/report_files.dart`
+(`clearSharedReports`, `SystemReportFiles.share`) and the call in `lib/main.dart`.
+Contract: none. One folder for shared reports, named in one place, read by both the clear and the share.
+Design: none.
+Copy: none.
+Flows: the diagnostics share flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: a test shows the clear and the share use a folder the app owns (not `<temp>/diagnostics`), and
+that a folder it cannot delete leaves the start unharmed; the named tests pass; `flutter analyze` clean;
+`tool/merge_task.dart <branch> --dry-run` passes; walked on Windows (`%TEMP%\diagnostics\keep.txt`
+survives a start; Share of a report still hands a file to the target) and on the phone (Share still
+reaches a target).
+Base: oss at the commit this card lands on

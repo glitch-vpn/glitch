@@ -35,7 +35,7 @@ Info's row read it; one string `connectionInfo.address.absent` in six locales, w
 (the person approves EN and RU).
 Contract: glitch_vpn_core v0.2.40's `VpnExternalIp.ipv6Verdict` (pinned, 60698a858).
 Design: Info's IPv6 row as drawn (K22); no new frame.
-Copy: one string, the copywriter's first.
+Copy: one string, the copywriter's first: «Not available» / «Недоступно» (the person, q78, 2026-12-03).
 Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
 Done when: tests show «absent» only for the verdict with no address, «failed» otherwise, and the row's
 text in each; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;

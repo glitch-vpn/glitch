@@ -33,3 +33,21 @@ The TV's Back does not cancel a connect today, though K32 says it does: `tv_home
 the focus chain and asks to exit. The one path that stops an attempt is `HomeController.disconnect()`, which
 `pressConnect` now takes while connecting (B-0605's Play button). The mascot and the Orbit still drop the
 press while busy; this card opens them, and settles what Back does on the TV.
+
+## Card
+Goal: a tap on Connect while it connects stops the attempt, on every Connect look (Glitch Dog, Power
+Comet, Play), and OK does the same on the TV; the app behaves one way everywhere.
+Out of scope: Play's glyph morph (B-0619, drawn in the same design round); what the core does beyond the
+stop `HomeController.disconnect()` already sends.
+Domains: design first — K9 (the mascot's status), K40 (Power Comet) and K42 (Play) draw their connecting
+state taking hover, press and focus, and say what a screen reader hears; K32 settles what Back does on the
+TV while connecting. Then app-ui (`ConnectButton` stops dropping the press while busy; `tv_home.dart`
+Back) on a card of its own after the design is approved; vpn only to check a stop mid-handshake leaves no
+half-up tunnel (`live_session.dart`, `docs/map/vpn.md`).
+Contract: `HomeController.pressConnect`, which already takes a press while connecting to `disconnect()`.
+Design: K9, K40, K42, K32; the person approves the new states.
+Copy: a screen reader's label for Connect while connecting (the copywriter, after the design).
+Flows: the connect flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when (design): the frames exist with their rules, the design index regenerated, a live page if the
+states move.
+Base: oss at the commit this card lands on

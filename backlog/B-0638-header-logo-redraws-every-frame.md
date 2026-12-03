@@ -33,3 +33,20 @@ The walk's notes and recordings: session scratchpad, `B-0620-qa`.
 
 The cause is inferred from the code, not bisected: the logo's animator ticks every frame. B-0636 (one glitch
 painter) touches the same painting and may take this with it.
+
+## Card
+Goal: with motion on, an idle screen draws no frames between the brand glitch's bursts; the glitch looks
+and times as it does now.
+Out of scope: one glitch painter for every look (B-0636); Power Comet's own orbit timer.
+Domains: app-ui — `lib/core/ui/glitch/glitch_animator.dart`, whose `Ticker` runs on every frame; the
+wordmark (`lib/app/shell/glitch_wordmark.dart`) and the mascot (`mascot_look.dart`) take it unchanged.
+Contract: none. The fix is inside `GlitchAnimator` (the ticker runs only during a burst, a timer waits
+between), not a second animator.
+Design: none; the glitch's steps and spacing stay as drawn.
+Copy: none.
+Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: a widget test shows no frame scheduled between bursts and a burst still drawn when due; the
+named tests and goldens pass unredrawn; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run`
+passes; measured on the phone (profile build, `android-device` says how): an idle disconnected Home with
+motion on draws next to no frames between glitches and its CPU falls toward the Reduce motion figure.
+Base: oss at the commit this card lands on
