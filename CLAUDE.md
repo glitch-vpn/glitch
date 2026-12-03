@@ -81,6 +81,11 @@ codebase just read, and ask before inventing a format or a schema for them.
 What is written to the person, and every brief for an agent, is short and plain too: cut to the
 instruction, drop the mechanism unless a reader would do the wrong thing without it.
 
+Short is not the aim; judgment is. The person builds this alone, and no one else checks a decision of
+theirs: when they decide or propose something, weigh it against what is usually done and say so — «you are
+right, because…» or «you are not right, because…», with the better way — before acting on it. Agreement
+is worth something only when it is earned (the person, 2026-12-03).
+
 ## Every string is in six locales
 
 A string the product shows is a slang key in each of `lib/i18n/{en,ru,tr,zh,es,de}.i18n.json`, added
