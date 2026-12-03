@@ -112,6 +112,7 @@ areas:
       - test/features/home/home_screen_test.dart
       - test/features/home/phone_home_layout_test.dart
       - test/features/home/play_home_test.dart
+      - test/features/home/play_home_scroll_test.dart
       - test/support/play_home_harness.dart
       - test/golden/play_home_golden_test.dart
       - test/golden/goldens/play_home_*

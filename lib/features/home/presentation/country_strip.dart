@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -76,14 +78,18 @@ class _CountryStripState extends State<CountryStrip> {
 
   void _bringMarkedIntoView() {
     final code = widget.inView.value ?? widget.firstCode;
-    final marked = _keys[code]?.currentContext;
-    if (marked == null) return;
+    final marked = _keys[code]?.currentContext?.findRenderObject();
+    if (marked == null || !_scroll.hasClients) return;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    Scrollable.ensureVisible(
-      marked,
-      alignment: 0.5,
-      duration: reduced ? Duration.zero : TvLayout.focusScroll,
-      curve: TvLayout.focusScrollCurve,
+    // The strip's own scroll alone: the page that holds the strip scrolls
+    // under a finger, and an ancestor-wide ensureVisible would pull it back.
+    unawaited(
+      _scroll.position.ensureVisible(
+        marked,
+        alignment: 0.5,
+        duration: reduced ? Duration.zero : TvLayout.focusScroll,
+        curve: TvLayout.focusScrollCurve,
+      ),
     );
   }
 
