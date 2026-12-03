@@ -93,8 +93,13 @@ class TvThemeLevel extends ConsumerWidget {
 class TvConnectLookLevel extends ConsumerWidget {
   const TvConnectLookLevel({super.key});
 
+  /// K43's TV tile: half the 56 plate, wider than the 24 lead column it
+  /// centres in.
+  static const _thumbnailSize = 28.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scale = context.tokens.metrics.scale;
     final host = TvChoiceHost.of(context);
     final report = repositoryFailureReporter(context);
     final repository = ref.read(settingsRepositoryProvider);
@@ -108,7 +113,14 @@ class TvConnectLookLevel extends ConsumerWidget {
           TvChoiceOption(
             label: connectLookName(context.t, look),
             selected: look == current,
-            lead: ConnectLookThumbnail(look: look),
+            lead: OverflowBox(
+              maxWidth: _thumbnailSize * scale,
+              maxHeight: _thumbnailSize * scale,
+              child: SizedBox.square(
+                dimension: _thumbnailSize * scale,
+                child: FittedBox(child: ConnectLookThumbnail(look: look)),
+              ),
+            ),
             onSelect: () async {
               if (look != current) {
                 report(await repository.setConnectLook(look));
