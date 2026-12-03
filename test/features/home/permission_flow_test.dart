@@ -176,7 +176,7 @@ void main() {
       expect(await host.consentGranted(), isFalse);
     });
 
-    testWidgets('a declined system dialog shows it again next time', (
+    testWidgets('a declined system dialog ends there and shows it again next time', (
       tester,
     ) async {
       final consents = FakeSystemConsents(vpnConsentAnswer: false);
@@ -186,6 +186,7 @@ void main() {
       await _tapLabel(tester, _labels.common.kContinue);
 
       expect(consents.vpnConsentsRequested, 1);
+      expect(_RecordingHome.connects, 0);
       expect(await host.consentGranted(), isFalse);
 
       await host.connect();

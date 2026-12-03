@@ -66,10 +66,11 @@ class VpnDisclosureScreen extends StatelessWidget {
 }
 
 /// Connects the selection, after the VPN disclosure while Android's consent
-/// has never been granted. Null where the disclosure was declined, so nothing
-/// is connected and nothing is reported. Continue raises Android's dialog and
-/// records its answer before the connect, so a connect that fails later does not
-/// bring the disclosure back; a declined dialog leaves it to be shown again.
+/// has never been granted. Null where the disclosure or Android's dialog was
+/// declined, so nothing is connected, nothing is reported, and a declined
+/// dialog leaves the disclosure to be shown again. A granted dialog is recorded
+/// before the connect, so a connect that fails later does not bring the
+/// disclosure back.
 Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
   WidgetRef ref,
@@ -84,9 +85,8 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   if (!context.mounted) return null;
   if (due) {
     if (!await showVpnDisclosure(context)) return null;
-    if (await consents.requestVpnConsent()) {
-      await settings.markVpnConsentGranted();
-    }
+    if (!await consents.requestVpnConsent()) return null;
+    await settings.markVpnConsentGranted();
   }
   return ref.read(homeControllerProvider.notifier).connect();
 }

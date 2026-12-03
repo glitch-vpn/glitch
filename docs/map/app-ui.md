@@ -1287,7 +1287,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Not now and Back return null
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent` and records a grant
   with `markVpnConsentGranted()` before the connect, so a connect that fails later does not bring the disclosure back,
-  and a declined dialog leaves the flag false, so the next Connect shows it again. A system start with no screen (always-on) never shows
+  and a declined dialog returns null too, with the flag false, so nothing connects and the next Connect shows it again. A system start with no screen (always-on) never shows
   it.
 - **The rationale** is offered by `HomeShell` at each transition to Connected, and `NotificationRationaleAsk.due`
   decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way
