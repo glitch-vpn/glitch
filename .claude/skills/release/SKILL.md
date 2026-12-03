@@ -49,3 +49,8 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
   shipped build is*).
 - A step that still uploads to S3, reads a DNS manifest or initialises submodules is left over from the
   proprietary build: report it and file it (the `backlog` skill), rather than running it.
+- Before the first public release `oss` is cut over, its history is edited, not squashed whole: the
+  cards in `backlog/` cite commits by hash in their Done, Evidence and walk notes, and `git blame` carries
+  the why of a line. Rewrite only what must not go public (`git filter-repo` on the commits or paths that
+  hold it), or collapse an early stretch up to a point the cards do not reach, and map the old hashes the
+  cards cite to the new ones (the person, 2026-12-03).
