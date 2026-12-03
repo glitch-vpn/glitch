@@ -49,7 +49,8 @@
     "address": {
       "pending": "Noch nicht gemeldet",
       "disabled": "Für diese Sitzung deaktiviert",
-      "failed": "Konnte nicht ermittelt werden"
+      "failed": "Konnte nicht ermittelt werden",
+      "absent": "Nicht verfügbar"
     },
     "downloaded": "Heruntergeladen",
     "uploaded": "Hochgeladen",

@@ -816,6 +816,7 @@ class _Translations$connectionInfo$address$zh extends Translations$connectionInf
 	@override String get pending => '尚未获取';
 	@override String get disabled => '本次会话已关闭';
 	@override String get failed => '无法获取';
+	@override String get absent => '不可用';
 }
 
 // Path: connectionInfo.live
@@ -2086,6 +2087,7 @@ extension on TranslationsZh {
 			'connectionInfo.address.pending' => '尚未获取',
 			'connectionInfo.address.disabled' => '本次会话已关闭',
 			'connectionInfo.address.failed' => '无法获取',
+			'connectionInfo.address.absent' => '不可用',
 			'connectionInfo.downloaded' => '已下载',
 			'connectionInfo.uploaded' => '已上传',
 			'connectionInfo.duration' => '时长',
@@ -2556,9 +2558,9 @@ extension on TranslationsZh {
 			'settings.about.licences.groups.core' => '内核与引擎',
 			'settings.about.licences.groups.fonts' => '字体与图标',
 			'settings.about.licences.groups.packages' => 'Flutter 软件包',
-			'settings.killSwitch.title' => '断网保护',
 			_ => null,
 		} ?? switch (path) {
+			'settings.killSwitch.title' => '断网保护',
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',

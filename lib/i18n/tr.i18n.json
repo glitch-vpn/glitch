@@ -49,7 +49,8 @@
     "address": {
       "pending": "Henüz bildirilmedi",
       "disabled": "Bu oturum için kapalı",
-      "failed": "Belirlenemedi"
+      "failed": "Belirlenemedi",
+      "absent": "Mevcut değil"
     },
     "downloaded": "İndirilen",
     "uploaded": "Yüklenen",

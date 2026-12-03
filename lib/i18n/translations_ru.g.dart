@@ -856,6 +856,7 @@ class _Translations$connectionInfo$address$ru extends Translations$connectionInf
 	@override String get pending => 'Ещё не получен';
 	@override String get disabled => 'Отключено для этого сеанса';
 	@override String get failed => 'Не удалось определить';
+	@override String get absent => 'Недоступно';
 }
 
 // Path: connectionInfo.live
@@ -2158,6 +2159,7 @@ extension on TranslationsRu {
 			'connectionInfo.address.pending' => 'Ещё не получен',
 			'connectionInfo.address.disabled' => 'Отключено для этого сеанса',
 			'connectionInfo.address.failed' => 'Не удалось определить',
+			'connectionInfo.address.absent' => 'Недоступно',
 			'connectionInfo.downloaded' => 'Загружено',
 			'connectionInfo.uploaded' => 'Отправлено',
 			'connectionInfo.duration' => 'Длительность',
@@ -2628,9 +2630,9 @@ extension on TranslationsRu {
 			'settings.about.licences.groups.core' => 'Ядро и движки',
 			'settings.about.licences.groups.fonts' => 'Шрифты и значки',
 			'settings.about.licences.groups.packages' => 'Пакеты Flutter',
-			'settings.killSwitch.title' => 'Kill switch',
 			_ => null,
 		} ?? switch (path) {
+			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',

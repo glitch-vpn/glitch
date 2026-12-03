@@ -826,6 +826,7 @@ class _Translations$connectionInfo$address$de extends Translations$connectionInf
 	@override String get pending => 'Noch nicht gemeldet';
 	@override String get disabled => 'Für diese Sitzung deaktiviert';
 	@override String get failed => 'Konnte nicht ermittelt werden';
+	@override String get absent => 'Nicht verfügbar';
 }
 
 // Path: connectionInfo.live
@@ -2104,6 +2105,7 @@ extension on TranslationsDe {
 			'connectionInfo.address.pending' => 'Noch nicht gemeldet',
 			'connectionInfo.address.disabled' => 'Für diese Sitzung deaktiviert',
 			'connectionInfo.address.failed' => 'Konnte nicht ermittelt werden',
+			'connectionInfo.address.absent' => 'Nicht verfügbar',
 			'connectionInfo.downloaded' => 'Heruntergeladen',
 			'connectionInfo.uploaded' => 'Hochgeladen',
 			'connectionInfo.duration' => 'Dauer',
@@ -2574,9 +2576,9 @@ extension on TranslationsDe {
 			'settings.about.licences.groups.core' => 'Kern und Engines',
 			'settings.about.licences.groups.fonts' => 'Schriften und Symbole',
 			'settings.about.licences.groups.packages' => 'Flutter-Pakete',
-			'settings.killSwitch.title' => 'Kill Switch',
 			_ => null,
 		} ?? switch (path) {
+			'settings.killSwitch.title' => 'Kill Switch',
 			'settings.killSwitch.description' => 'In den Android-VPN-Einstellungen festgelegt',
 			'settings.killSwitch.on' => 'An',
 			'settings.killSwitch.off' => 'Aus',

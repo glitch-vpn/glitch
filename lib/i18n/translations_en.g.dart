@@ -1494,6 +1494,9 @@ class Translations$connectionInfo$address$en {
 
 	/// en: 'Could not be checked'
 	String get failed => 'Could not be checked';
+
+	/// en: 'Not available'
+	String get absent => 'Not available';
 }
 
 // Path: connectionInfo.live
@@ -3541,6 +3544,7 @@ extension on Translations {
 			'connectionInfo.address.pending' => 'Not reported yet',
 			'connectionInfo.address.disabled' => 'Off for this session',
 			'connectionInfo.address.failed' => 'Could not be checked',
+			'connectionInfo.address.absent' => 'Not available',
 			'connectionInfo.downloaded' => 'Downloaded',
 			'connectionInfo.uploaded' => 'Uploaded',
 			'connectionInfo.duration' => 'Duration',
@@ -4011,9 +4015,9 @@ extension on Translations {
 			'settings.about.licences.groups.core' => 'Core and engines',
 			'settings.about.licences.groups.fonts' => 'Fonts and icons',
 			'settings.about.licences.groups.packages' => 'Flutter packages',
-			'settings.killSwitch.title' => 'Kill switch',
 			_ => null,
 		} ?? switch (path) {
+			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',

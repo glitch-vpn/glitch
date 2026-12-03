@@ -816,6 +816,7 @@ class _Translations$connectionInfo$address$tr extends Translations$connectionInf
 	@override String get pending => 'Henüz bildirilmedi';
 	@override String get disabled => 'Bu oturum için kapalı';
 	@override String get failed => 'Belirlenemedi';
+	@override String get absent => 'Mevcut değil';
 }
 
 // Path: connectionInfo.live
@@ -2087,6 +2088,7 @@ extension on TranslationsTr {
 			'connectionInfo.address.pending' => 'Henüz bildirilmedi',
 			'connectionInfo.address.disabled' => 'Bu oturum için kapalı',
 			'connectionInfo.address.failed' => 'Belirlenemedi',
+			'connectionInfo.address.absent' => 'Mevcut değil',
 			'connectionInfo.downloaded' => 'İndirilen',
 			'connectionInfo.uploaded' => 'Yüklenen',
 			'connectionInfo.duration' => 'Süre',
@@ -2557,9 +2559,9 @@ extension on TranslationsTr {
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
 			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',
 			'settings.about.licences.groups.packages' => 'Flutter paketleri',
-			'settings.killSwitch.title' => 'Kill switch',
 			_ => null,
 		} ?? switch (path) {
+			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',

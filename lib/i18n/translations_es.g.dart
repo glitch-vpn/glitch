@@ -826,6 +826,7 @@ class _Translations$connectionInfo$address$es extends Translations$connectionInf
 	@override String get pending => 'Aún sin informar';
 	@override String get disabled => 'Desactivado en esta sesión';
 	@override String get failed => 'No se pudo determinar';
+	@override String get absent => 'No disponible';
 }
 
 // Path: connectionInfo.live
@@ -2104,6 +2105,7 @@ extension on TranslationsEs {
 			'connectionInfo.address.pending' => 'Aún sin informar',
 			'connectionInfo.address.disabled' => 'Desactivado en esta sesión',
 			'connectionInfo.address.failed' => 'No se pudo determinar',
+			'connectionInfo.address.absent' => 'No disponible',
 			'connectionInfo.downloaded' => 'Descargado',
 			'connectionInfo.uploaded' => 'Subido',
 			'connectionInfo.duration' => 'Duración',
@@ -2574,9 +2576,9 @@ extension on TranslationsEs {
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
 			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
 			'settings.about.licences.groups.packages' => 'Paquetes de Flutter',
-			'settings.killSwitch.title' => 'Kill switch',
 			_ => null,
 		} ?? switch (path) {
+			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
 			'settings.killSwitch.on' => 'Activado',
 			'settings.killSwitch.off' => 'Desactivado',
