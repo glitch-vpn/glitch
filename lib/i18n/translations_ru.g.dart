@@ -76,6 +76,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$hotspot$ru hotspot = _Translations$hotspot$ru._(_root);
 	@override late final _Translations$deviceLink$ru deviceLink = _Translations$deviceLink$ru._(_root);
 	@override late final _Translations$scanner$ru scanner = _Translations$scanner$ru._(_root);
+	@override late final _Translations$onboarding$ru onboarding = _Translations$onboarding$ru._(_root);
 }
 
 // Path: navigation
@@ -108,6 +109,11 @@ class _Translations$common$ru extends Translations$common$en {
 	@override String get search => 'Поиск';
 	@override String get fold => 'Свернуть';
 	@override String get unfold => 'Развернуть';
+	@override String get skip => 'Пропустить';
+	@override String get next => 'Далее';
+	@override String get back => 'Назад';
+	@override String get kContinue => 'Продолжить';
+	@override String get notNow => 'Не сейчас';
 }
 
 // Path: connect
@@ -561,6 +567,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Фоновые загрузки только по Wi-Fi';
 	@override late final _Translations$settings$about$ru about = _Translations$settings$about$ru._(_root);
 	@override late final _Translations$settings$killSwitch$ru killSwitch = _Translations$settings$killSwitch$ru._(_root);
+	@override late final _Translations$settings$statusNotification$ru statusNotification = _Translations$settings$statusNotification$ru._(_root);
 }
 
 // Path: routingImport
@@ -845,6 +852,22 @@ class _Translations$scanner$ru extends Translations$scanner$en {
 	@override String get title => 'Сканировать QR-код';
 	@override String get notGlitchCode => 'Это не код Glitch';
 	@override String get connecting => 'Подключение';
+}
+
+// Path: onboarding
+class _Translations$onboarding$ru extends Translations$onboarding$en {
+	_Translations$onboarding$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$onboarding$addServers$ru addServers = _Translations$onboarding$addServers$ru._(_root);
+	@override String get changeLater => 'Можно изменить позже в настройках';
+	@override late final _Translations$onboarding$homeStyle$ru homeStyle = _Translations$onboarding$homeStyle$ru._(_root);
+	@override late final _Translations$onboarding$mode$ru mode = _Translations$onboarding$mode$ru._(_root);
+	@override String get otherWays => 'Другие способы';
+	@override late final _Translations$onboarding$vpnDisclosure$ru vpnDisclosure = _Translations$onboarding$vpnDisclosure$ru._(_root);
+	@override late final _Translations$onboarding$notifications$ru notifications = _Translations$onboarding$notifications$ru._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1469,6 +1492,18 @@ class _Translations$settings$killSwitch$ru extends Translations$settings$killSwi
 	@override String get off => 'Выкл';
 }
 
+// Path: settings.statusNotification
+class _Translations$settings$statusNotification$ru extends Translations$settings$statusNotification$en {
+	_Translations$settings$statusNotification$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Уведомление о статусе';
+	@override String get on => 'Вкл';
+	@override String get off => 'Выкл';
+}
+
 // Path: routingLink.refused
 class _Translations$routingLink$refused$ru extends Translations$routingLink$refused$en {
 	_Translations$routingLink$refused$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1649,6 +1684,72 @@ class _Translations$hotspot$unavailable$ru extends Translations$hotspot$unavaila
 	@override String get noAdapter => 'Нет адаптера Wi-Fi';
 	@override String get hardware => 'Не поддерживается адаптером Wi-Fi';
 	@override String get noConnection => 'Нет подключения к интернету';
+}
+
+// Path: onboarding.addServers
+class _Translations$onboarding$addServers$ru extends Translations$onboarding$addServers$en {
+	_Translations$onboarding$addServers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Добавление серверов';
+	@override String get pasteLink => 'Вставить ссылку или конфиг';
+	@override String get scanDescription => 'От провайдера или с другого устройства';
+}
+
+// Path: onboarding.homeStyle
+class _Translations$onboarding$homeStyle$ru extends Translations$onboarding$homeStyle$en {
+	_Translations$onboarding$homeStyle$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get captionButton => 'Крупная кнопка подключения';
+	@override String get captionList => 'Серверы на главной';
+	@override String get captionTable => 'Серверы в таблице';
+}
+
+// Path: onboarding.mode
+class _Translations$onboarding$mode$ru extends Translations$onboarding$mode$en {
+	_Translations$onboarding$mode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Режим настроек';
+	@override String get standard => 'Стандартный';
+	@override String get standardDescription => 'Подключение и выбор серверов';
+	@override String get advanced => 'Расширенный';
+}
+
+// Path: onboarding.vpnDisclosure
+class _Translations$onboarding$vpnDisclosure$ru extends Translations$onboarding$vpnDisclosure$en {
+	_Translations$onboarding$vpnDisclosure$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'VPN-подключение';
+	@override String get line => 'Glitch VPN подключается через службу VPN Android.';
+	@override String get routeTitle => 'Трафик идёт через выбранный сервер';
+	@override String get routeDescription => 'Какой именно — решают правила маршрутизации.';
+	@override String get telemetryTitle => 'Без телеметрии';
+	@override String get telemetryDescription => 'Приложение ничего о вас не передаёт. Трафик виден тому, кто управляет сервером.';
+	@override String get next => 'Далее Android попросит разрешить подключение.';
+}
+
+// Path: onboarding.notifications
+class _Translations$onboarding$notifications$ru extends Translations$onboarding$notifications$en {
+	_Translations$onboarding$notifications$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Уведомление о статусе';
+	@override String get line => 'Показывает подключение и трафик, с кнопкой «Отключить».';
+	@override String get next => 'Далее Android попросит разрешить уведомления.';
+	@override String get dontAskAgain => 'Больше не спрашивать';
 }
 
 // Path: settings.routing.catchAll
@@ -2133,6 +2234,11 @@ extension on TranslationsRu {
 			'common.search' => 'Поиск',
 			'common.fold' => 'Свернуть',
 			'common.unfold' => 'Развернуть',
+			'common.skip' => 'Пропустить',
+			'common.next' => 'Далее',
+			'common.back' => 'Назад',
+			'common.kContinue' => 'Продолжить',
+			'common.notNow' => 'Не сейчас',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ПОВТОРИТЬ',
@@ -2626,17 +2732,20 @@ extension on TranslationsRu {
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
 			'settings.about.licences.groups.core' => 'Ядро и движки',
 			'settings.about.licences.groups.fonts' => 'Шрифты и значки',
 			'settings.about.licences.groups.packages' => 'Пакеты Flutter',
-			_ => null,
-		} ?? switch (path) {
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',
+			'settings.statusNotification.title' => 'Уведомление о статусе',
+			'settings.statusNotification.on' => 'Вкл',
+			'settings.statusNotification.off' => 'Выкл',
 			'routingImport.title' => 'Импорт профиля маршрутизации',
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',
@@ -2823,6 +2932,29 @@ extension on TranslationsRu {
 			'scanner.title' => 'Сканировать QR-код',
 			'scanner.notGlitchCode' => 'Это не код Glitch',
 			'scanner.connecting' => 'Подключение',
+			'onboarding.addServers.title' => 'Добавление серверов',
+			'onboarding.addServers.pasteLink' => 'Вставить ссылку или конфиг',
+			'onboarding.addServers.scanDescription' => 'От провайдера или с другого устройства',
+			'onboarding.changeLater' => 'Можно изменить позже в настройках',
+			'onboarding.homeStyle.captionButton' => 'Крупная кнопка подключения',
+			'onboarding.homeStyle.captionList' => 'Серверы на главной',
+			'onboarding.homeStyle.captionTable' => 'Серверы в таблице',
+			'onboarding.mode.title' => 'Режим настроек',
+			'onboarding.mode.standard' => 'Стандартный',
+			'onboarding.mode.standardDescription' => 'Подключение и выбор серверов',
+			'onboarding.mode.advanced' => 'Расширенный',
+			'onboarding.otherWays' => 'Другие способы',
+			'onboarding.vpnDisclosure.title' => 'VPN-подключение',
+			'onboarding.vpnDisclosure.line' => 'Glitch VPN подключается через службу VPN Android.',
+			'onboarding.vpnDisclosure.routeTitle' => 'Трафик идёт через выбранный сервер',
+			'onboarding.vpnDisclosure.routeDescription' => 'Какой именно — решают правила маршрутизации.',
+			'onboarding.vpnDisclosure.telemetryTitle' => 'Без телеметрии',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Приложение ничего о вас не передаёт. Трафик виден тому, кто управляет сервером.',
+			'onboarding.vpnDisclosure.next' => 'Далее Android попросит разрешить подключение.',
+			'onboarding.notifications.title' => 'Уведомление о статусе',
+			'onboarding.notifications.line' => 'Показывает подключение и трафик, с кнопкой «Отключить».',
+			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',
+			'onboarding.notifications.dontAskAgain' => 'Больше не спрашивать',
 			_ => null,
 		};
 	}

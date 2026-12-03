@@ -15,7 +15,12 @@
     "refresh": "Aktualisieren",
     "search": "Suchen",
     "fold": "Einklappen",
-    "unfold": "Ausklappen"
+    "unfold": "Ausklappen",
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "notNow": "Nicht jetzt"
   },
   "connect": {
     "connect": "VERBINDEN",
@@ -748,6 +753,11 @@
       "description": "In den Android-VPN-Einstellungen festgelegt",
       "on": "An",
       "off": "Aus"
+    },
+    "statusNotification": {
+      "title": "Statusbenachrichtigung",
+      "on": "An",
+      "off": "Aus"
     }
   },
   "routingImport": {
@@ -1006,5 +1016,40 @@
     "title": "QR-Code scannen",
     "notGlitchCode": "Kein Glitch-Code",
     "connecting": "Verbinde"
+  },
+  "onboarding": {
+    "addServers": {
+      "title": "Server hinzufügen",
+      "pasteLink": "Link oder Konfiguration einfügen",
+      "scanDescription": "Von einem Anbieter oder anderem Gerät"
+    },
+    "changeLater": "Kann später in den Einstellungen geändert werden",
+    "homeStyle": {
+      "captionButton": "Große Verbindungsschaltfläche",
+      "captionList": "Server auf der Startseite",
+      "captionTable": "Server in einer Tabelle"
+    },
+    "mode": {
+      "title": "Einstellungsmodus",
+      "standard": "Standard",
+      "standardDescription": "Verbinden und Server wählen",
+      "advanced": "Erweitert"
+    },
+    "otherWays": "Weitere Möglichkeiten",
+    "vpnDisclosure": {
+      "title": "VPN-Verbindung",
+      "line": "Glitch VPN verbindet über den VPN-Dienst von Android.",
+      "routeTitle": "Daten laufen über den gewählten Server",
+      "routeDescription": "Welcher Datenverkehr es ist, bestimmen die Routing-Regeln.",
+      "telemetryTitle": "Keine Telemetrie",
+      "telemetryDescription": "Glitch VPN sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.",
+      "next": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll."
+    },
+    "notifications": {
+      "title": "Statusbenachrichtigung",
+      "line": "Zeigt Verbindung und Datenverkehr, mit der Schaltfläche „Trennen“.",
+      "next": "Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.",
+      "dontAskAgain": "Nicht mehr fragen"
+    }
   }
 }

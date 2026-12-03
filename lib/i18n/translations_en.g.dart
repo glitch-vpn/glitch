@@ -77,6 +77,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$hotspot$en hotspot = Translations$hotspot$en.internal(_root);
 	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
 	late final Translations$scanner$en scanner = Translations$scanner$en.internal(_root);
+	late final Translations$onboarding$en onboarding = Translations$onboarding$en.internal(_root);
 }
 
 // Path: navigation
@@ -137,6 +138,21 @@ class Translations$common$en {
 
 	/// en: 'Unfold'
 	String get unfold => 'Unfold';
+
+	/// en: 'Skip'
+	String get skip => 'Skip';
+
+	/// en: 'Next'
+	String get next => 'Next';
+
+	/// en: 'Back'
+	String get back => 'Back';
+
+	/// en: 'Continue'
+	String get kContinue => 'Continue';
+
+	/// en: 'Not now'
+	String get notNow => 'Not now';
 }
 
 // Path: connect
@@ -953,6 +969,7 @@ class Translations$settings$en {
 
 	late final Translations$settings$about$en about = Translations$settings$about$en.internal(_root);
 	late final Translations$settings$killSwitch$en killSwitch = Translations$settings$killSwitch$en.internal(_root);
+	late final Translations$settings$statusNotification$en statusNotification = Translations$settings$statusNotification$en.internal(_root);
 }
 
 // Path: routingImport
@@ -1479,6 +1496,28 @@ class Translations$scanner$en {
 
 	/// en: 'Connecting'
 	String get connecting => 'Connecting';
+}
+
+// Path: onboarding
+class Translations$onboarding$en {
+	Translations$onboarding$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$onboarding$addServers$en addServers = Translations$onboarding$addServers$en.internal(_root);
+
+	/// en: 'Change it later in Settings'
+	String get changeLater => 'Change it later in Settings';
+
+	late final Translations$onboarding$homeStyle$en homeStyle = Translations$onboarding$homeStyle$en.internal(_root);
+	late final Translations$onboarding$mode$en mode = Translations$onboarding$mode$en.internal(_root);
+
+	/// en: 'Other ways'
+	String get otherWays => 'Other ways';
+
+	late final Translations$onboarding$vpnDisclosure$en vpnDisclosure = Translations$onboarding$vpnDisclosure$en.internal(_root);
+	late final Translations$onboarding$notifications$en notifications = Translations$onboarding$notifications$en.internal(_root);
 }
 
 // Path: connectionInfo.address
@@ -2434,6 +2473,24 @@ class Translations$settings$killSwitch$en {
 	String get off => 'Off';
 }
 
+// Path: settings.statusNotification
+class Translations$settings$statusNotification$en {
+	Translations$settings$statusNotification$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Status notification'
+	String get title => 'Status notification';
+
+	/// en: 'On'
+	String get on => 'On';
+
+	/// en: 'Off'
+	String get off => 'Off';
+}
+
 // Path: routingLink.refused
 class Translations$routingLink$refused$en {
 	Translations$routingLink$refused$en.internal(this._root);
@@ -2729,6 +2786,114 @@ class Translations$hotspot$unavailable$en {
 
 	/// en: 'No internet connection'
 	String get noConnection => 'No internet connection';
+}
+
+// Path: onboarding.addServers
+class Translations$onboarding$addServers$en {
+	Translations$onboarding$addServers$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add servers'
+	String get title => 'Add servers';
+
+	/// en: 'Paste link or config'
+	String get pasteLink => 'Paste link or config';
+
+	/// en: 'From a provider or another device'
+	String get scanDescription => 'From a provider or another device';
+}
+
+// Path: onboarding.homeStyle
+class Translations$onboarding$homeStyle$en {
+	Translations$onboarding$homeStyle$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Large Connect button'
+	String get captionButton => 'Large Connect button';
+
+	/// en: 'Servers on Home'
+	String get captionList => 'Servers on Home';
+
+	/// en: 'Servers in a table'
+	String get captionTable => 'Servers in a table';
+}
+
+// Path: onboarding.mode
+class Translations$onboarding$mode$en {
+	Translations$onboarding$mode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Settings mode'
+	String get title => 'Settings mode';
+
+	/// en: 'Standard'
+	String get standard => 'Standard';
+
+	/// en: 'Connect and choose servers'
+	String get standardDescription => 'Connect and choose servers';
+
+	/// en: 'Advanced'
+	String get advanced => 'Advanced';
+}
+
+// Path: onboarding.vpnDisclosure
+class Translations$onboarding$vpnDisclosure$en {
+	Translations$onboarding$vpnDisclosure$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'VPN connection'
+	String get title => 'VPN connection';
+
+	/// en: 'Glitch VPN connects through Android's VPN service.'
+	String get line => 'Glitch VPN connects through Android\'s VPN service.';
+
+	/// en: 'Traffic goes through the server you chose'
+	String get routeTitle => 'Traffic goes through the server you chose';
+
+	/// en: 'Your routing rules decide which traffic.'
+	String get routeDescription => 'Your routing rules decide which traffic.';
+
+	/// en: 'No telemetry'
+	String get telemetryTitle => 'No telemetry';
+
+	/// en: 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.'
+	String get telemetryDescription => 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.';
+
+	/// en: 'Android asks you to allow the connection next.'
+	String get next => 'Android asks you to allow the connection next.';
+}
+
+// Path: onboarding.notifications
+class Translations$onboarding$notifications$en {
+	Translations$onboarding$notifications$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Status notification'
+	String get title => 'Status notification';
+
+	/// en: 'It shows the connection and its traffic, with Disconnect.'
+	String get line => 'It shows the connection and its traffic, with Disconnect.';
+
+	/// en: 'Android asks you to allow notifications next.'
+	String get next => 'Android asks you to allow notifications next.';
+
+	/// en: 'Don't ask again'
+	String get dontAskAgain => 'Don\'t ask again';
 }
 
 // Path: settings.routing.catchAll
@@ -3520,6 +3685,11 @@ extension on Translations {
 			'common.search' => 'Search',
 			'common.fold' => 'Fold',
 			'common.unfold' => 'Unfold',
+			'common.skip' => 'Skip',
+			'common.next' => 'Next',
+			'common.back' => 'Back',
+			'common.kContinue' => 'Continue',
+			'common.notNow' => 'Not now',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'RETRY',
@@ -4013,17 +4183,20 @@ extension on Translations {
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Core and engines',
 			'settings.about.licences.groups.fonts' => 'Fonts and icons',
 			'settings.about.licences.groups.packages' => 'Flutter packages',
-			_ => null,
-		} ?? switch (path) {
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',
+			'settings.statusNotification.title' => 'Status notification',
+			'settings.statusNotification.on' => 'On',
+			'settings.statusNotification.off' => 'Off',
 			'routingImport.title' => 'Import routing profile',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',
@@ -4210,6 +4383,29 @@ extension on Translations {
 			'scanner.title' => 'Scan QR code',
 			'scanner.notGlitchCode' => 'Not a Glitch code',
 			'scanner.connecting' => 'Connecting',
+			'onboarding.addServers.title' => 'Add servers',
+			'onboarding.addServers.pasteLink' => 'Paste link or config',
+			'onboarding.addServers.scanDescription' => 'From a provider or another device',
+			'onboarding.changeLater' => 'Change it later in Settings',
+			'onboarding.homeStyle.captionButton' => 'Large Connect button',
+			'onboarding.homeStyle.captionList' => 'Servers on Home',
+			'onboarding.homeStyle.captionTable' => 'Servers in a table',
+			'onboarding.mode.title' => 'Settings mode',
+			'onboarding.mode.standard' => 'Standard',
+			'onboarding.mode.standardDescription' => 'Connect and choose servers',
+			'onboarding.mode.advanced' => 'Advanced',
+			'onboarding.otherWays' => 'Other ways',
+			'onboarding.vpnDisclosure.title' => 'VPN connection',
+			'onboarding.vpnDisclosure.line' => 'Glitch VPN connects through Android\'s VPN service.',
+			'onboarding.vpnDisclosure.routeTitle' => 'Traffic goes through the server you chose',
+			'onboarding.vpnDisclosure.routeDescription' => 'Your routing rules decide which traffic.',
+			'onboarding.vpnDisclosure.telemetryTitle' => 'No telemetry',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.',
+			'onboarding.vpnDisclosure.next' => 'Android asks you to allow the connection next.',
+			'onboarding.notifications.title' => 'Status notification',
+			'onboarding.notifications.line' => 'It shows the connection and its traffic, with Disconnect.',
+			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',
+			'onboarding.notifications.dontAskAgain' => 'Don\'t ask again',
 			_ => null,
 		};
 	}

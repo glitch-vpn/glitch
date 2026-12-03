@@ -76,6 +76,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$hotspot$zh hotspot = _Translations$hotspot$zh._(_root);
 	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
 	@override late final _Translations$scanner$zh scanner = _Translations$scanner$zh._(_root);
+	@override late final _Translations$onboarding$zh onboarding = _Translations$onboarding$zh._(_root);
 }
 
 // Path: navigation
@@ -108,6 +109,11 @@ class _Translations$common$zh extends Translations$common$en {
 	@override String get search => '搜索';
 	@override String get fold => '折叠';
 	@override String get unfold => '展开';
+	@override String get skip => '跳过';
+	@override String get next => '下一步';
+	@override String get back => '返回';
+	@override String get kContinue => '继续';
+	@override String get notNow => '以后再说';
 }
 
 // Path: connect
@@ -545,6 +551,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get backgroundWifiOnly => '仅在 Wi-Fi 下后台下载';
 	@override late final _Translations$settings$about$zh about = _Translations$settings$about$zh._(_root);
 	@override late final _Translations$settings$killSwitch$zh killSwitch = _Translations$settings$killSwitch$zh._(_root);
+	@override late final _Translations$settings$statusNotification$zh statusNotification = _Translations$settings$statusNotification$zh._(_root);
 }
 
 // Path: routingImport
@@ -805,6 +812,22 @@ class _Translations$scanner$zh extends Translations$scanner$en {
 	@override String get title => '扫描二维码';
 	@override String get notGlitchCode => '不是 Glitch 二维码';
 	@override String get connecting => '连接中';
+}
+
+// Path: onboarding
+class _Translations$onboarding$zh extends Translations$onboarding$en {
+	_Translations$onboarding$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$onboarding$addServers$zh addServers = _Translations$onboarding$addServers$zh._(_root);
+	@override String get changeLater => '之后可在设置中更改';
+	@override late final _Translations$onboarding$homeStyle$zh homeStyle = _Translations$onboarding$homeStyle$zh._(_root);
+	@override late final _Translations$onboarding$mode$zh mode = _Translations$onboarding$mode$zh._(_root);
+	@override String get otherWays => '其他方式';
+	@override late final _Translations$onboarding$vpnDisclosure$zh vpnDisclosure = _Translations$onboarding$vpnDisclosure$zh._(_root);
+	@override late final _Translations$onboarding$notifications$zh notifications = _Translations$onboarding$notifications$zh._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1405,6 +1428,18 @@ class _Translations$settings$killSwitch$zh extends Translations$settings$killSwi
 	@override String get off => '关闭';
 }
 
+// Path: settings.statusNotification
+class _Translations$settings$statusNotification$zh extends Translations$settings$statusNotification$en {
+	_Translations$settings$statusNotification$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '状态通知';
+	@override String get on => '开启';
+	@override String get off => '关闭';
+}
+
 // Path: routingLink.refused
 class _Translations$routingLink$refused$zh extends Translations$routingLink$refused$en {
 	_Translations$routingLink$refused$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1581,6 +1616,72 @@ class _Translations$hotspot$unavailable$zh extends Translations$hotspot$unavaila
 	@override String get noAdapter => '没有 Wi-Fi 适配器';
 	@override String get hardware => 'Wi-Fi 适配器不支持';
 	@override String get noConnection => '没有网络连接';
+}
+
+// Path: onboarding.addServers
+class _Translations$onboarding$addServers$zh extends Translations$onboarding$addServers$en {
+	_Translations$onboarding$addServers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '添加服务器';
+	@override String get pasteLink => '粘贴链接或配置';
+	@override String get scanDescription => '来自提供商或其他设备';
+}
+
+// Path: onboarding.homeStyle
+class _Translations$onboarding$homeStyle$zh extends Translations$onboarding$homeStyle$en {
+	_Translations$onboarding$homeStyle$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get captionButton => '大号连接按钮';
+	@override String get captionList => '主页上的服务器';
+	@override String get captionTable => '表格中的服务器';
+}
+
+// Path: onboarding.mode
+class _Translations$onboarding$mode$zh extends Translations$onboarding$mode$en {
+	_Translations$onboarding$mode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '设置模式';
+	@override String get standard => '标准';
+	@override String get standardDescription => '连接并选择服务器';
+	@override String get advanced => '高级';
+}
+
+// Path: onboarding.vpnDisclosure
+class _Translations$onboarding$vpnDisclosure$zh extends Translations$onboarding$vpnDisclosure$en {
+	_Translations$onboarding$vpnDisclosure$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'VPN 连接';
+	@override String get line => 'Glitch VPN 通过 Android 的 VPN 服务连接。';
+	@override String get routeTitle => '流量通过所选服务器';
+	@override String get routeDescription => '具体哪些流量，由路由规则决定。';
+	@override String get telemetryTitle => '无遥测';
+	@override String get telemetryDescription => 'Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。';
+	@override String get next => '接下来 Android 会请求你允许连接。';
+}
+
+// Path: onboarding.notifications
+class _Translations$onboarding$notifications$zh extends Translations$onboarding$notifications$en {
+	_Translations$onboarding$notifications$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '状态通知';
+	@override String get line => '显示连接状态和流量，带“断开”按钮。';
+	@override String get next => '接下来 Android 会请求你允许通知。';
+	@override String get dontAskAgain => '不再询问';
 }
 
 // Path: settings.routing.catchAll
@@ -2061,6 +2162,11 @@ extension on TranslationsZh {
 			'common.search' => '搜索',
 			'common.fold' => '折叠',
 			'common.unfold' => '展开',
+			'common.skip' => '跳过',
+			'common.next' => '下一步',
+			'common.back' => '返回',
+			'common.kContinue' => '继续',
+			'common.notNow' => '以后再说',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '重试',
@@ -2554,17 +2660,20 @@ extension on TranslationsZh {
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
 			'settings.about.licences.groups.core' => '内核与引擎',
 			'settings.about.licences.groups.fonts' => '字体与图标',
 			'settings.about.licences.groups.packages' => 'Flutter 软件包',
-			_ => null,
-		} ?? switch (path) {
 			'settings.killSwitch.title' => '断网保护',
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',
+			'settings.statusNotification.title' => '状态通知',
+			'settings.statusNotification.on' => '开启',
+			'settings.statusNotification.off' => '关闭',
 			'routingImport.title' => '导入路由配置',
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',
@@ -2751,6 +2860,29 @@ extension on TranslationsZh {
 			'scanner.title' => '扫描二维码',
 			'scanner.notGlitchCode' => '不是 Glitch 二维码',
 			'scanner.connecting' => '连接中',
+			'onboarding.addServers.title' => '添加服务器',
+			'onboarding.addServers.pasteLink' => '粘贴链接或配置',
+			'onboarding.addServers.scanDescription' => '来自提供商或其他设备',
+			'onboarding.changeLater' => '之后可在设置中更改',
+			'onboarding.homeStyle.captionButton' => '大号连接按钮',
+			'onboarding.homeStyle.captionList' => '主页上的服务器',
+			'onboarding.homeStyle.captionTable' => '表格中的服务器',
+			'onboarding.mode.title' => '设置模式',
+			'onboarding.mode.standard' => '标准',
+			'onboarding.mode.standardDescription' => '连接并选择服务器',
+			'onboarding.mode.advanced' => '高级',
+			'onboarding.otherWays' => '其他方式',
+			'onboarding.vpnDisclosure.title' => 'VPN 连接',
+			'onboarding.vpnDisclosure.line' => 'Glitch VPN 通过 Android 的 VPN 服务连接。',
+			'onboarding.vpnDisclosure.routeTitle' => '流量通过所选服务器',
+			'onboarding.vpnDisclosure.routeDescription' => '具体哪些流量，由路由规则决定。',
+			'onboarding.vpnDisclosure.telemetryTitle' => '无遥测',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。',
+			'onboarding.vpnDisclosure.next' => '接下来 Android 会请求你允许连接。',
+			'onboarding.notifications.title' => '状态通知',
+			'onboarding.notifications.line' => '显示连接状态和流量，带“断开”按钮。',
+			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',
+			'onboarding.notifications.dontAskAgain' => '不再询问',
 			_ => null,
 		};
 	}

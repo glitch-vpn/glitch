@@ -76,6 +76,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$hotspot$tr hotspot = _Translations$hotspot$tr._(_root);
 	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
 	@override late final _Translations$scanner$tr scanner = _Translations$scanner$tr._(_root);
+	@override late final _Translations$onboarding$tr onboarding = _Translations$onboarding$tr._(_root);
 }
 
 // Path: navigation
@@ -108,6 +109,11 @@ class _Translations$common$tr extends Translations$common$en {
 	@override String get search => 'Ara';
 	@override String get fold => 'Katla';
 	@override String get unfold => 'Katlamayı aç';
+	@override String get skip => 'Atla';
+	@override String get next => 'İleri';
+	@override String get back => 'Geri';
+	@override String get kContinue => 'Devam';
+	@override String get notNow => 'Şimdi değil';
 }
 
 // Path: connect
@@ -545,6 +551,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Arka plan indirmeleri yalnızca Wi-Fi\'de';
 	@override late final _Translations$settings$about$tr about = _Translations$settings$about$tr._(_root);
 	@override late final _Translations$settings$killSwitch$tr killSwitch = _Translations$settings$killSwitch$tr._(_root);
+	@override late final _Translations$settings$statusNotification$tr statusNotification = _Translations$settings$statusNotification$tr._(_root);
 }
 
 // Path: routingImport
@@ -805,6 +812,22 @@ class _Translations$scanner$tr extends Translations$scanner$en {
 	@override String get title => 'QR kodunu tara';
 	@override String get notGlitchCode => 'Glitch kodu değil';
 	@override String get connecting => 'Bağlanıyor';
+}
+
+// Path: onboarding
+class _Translations$onboarding$tr extends Translations$onboarding$en {
+	_Translations$onboarding$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$onboarding$addServers$tr addServers = _Translations$onboarding$addServers$tr._(_root);
+	@override String get changeLater => 'Daha sonra Ayarlar\'dan değiştirilebilir';
+	@override late final _Translations$onboarding$homeStyle$tr homeStyle = _Translations$onboarding$homeStyle$tr._(_root);
+	@override late final _Translations$onboarding$mode$tr mode = _Translations$onboarding$mode$tr._(_root);
+	@override String get otherWays => 'Diğer yollar';
+	@override late final _Translations$onboarding$vpnDisclosure$tr vpnDisclosure = _Translations$onboarding$vpnDisclosure$tr._(_root);
+	@override late final _Translations$onboarding$notifications$tr notifications = _Translations$onboarding$notifications$tr._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1406,6 +1429,18 @@ class _Translations$settings$killSwitch$tr extends Translations$settings$killSwi
 	@override String get off => 'Kapalı';
 }
 
+// Path: settings.statusNotification
+class _Translations$settings$statusNotification$tr extends Translations$settings$statusNotification$en {
+	_Translations$settings$statusNotification$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Durum bildirimi';
+	@override String get on => 'Açık';
+	@override String get off => 'Kapalı';
+}
+
 // Path: routingLink.refused
 class _Translations$routingLink$refused$tr extends Translations$routingLink$refused$en {
 	_Translations$routingLink$refused$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1582,6 +1617,72 @@ class _Translations$hotspot$unavailable$tr extends Translations$hotspot$unavaila
 	@override String get noAdapter => 'Wi-Fi bağdaştırıcısı yok';
 	@override String get hardware => 'Wi-Fi bağdaştırıcısı desteklemiyor';
 	@override String get noConnection => 'İnternet bağlantısı yok';
+}
+
+// Path: onboarding.addServers
+class _Translations$onboarding$addServers$tr extends Translations$onboarding$addServers$en {
+	_Translations$onboarding$addServers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Sunucu ekle';
+	@override String get pasteLink => 'Bağlantı veya yapılandırma yapıştır';
+	@override String get scanDescription => 'Sağlayıcıdan veya başka bir cihazdan';
+}
+
+// Path: onboarding.homeStyle
+class _Translations$onboarding$homeStyle$tr extends Translations$onboarding$homeStyle$en {
+	_Translations$onboarding$homeStyle$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get captionButton => 'Büyük bağlan düğmesi';
+	@override String get captionList => 'Ana sayfada sunucular';
+	@override String get captionTable => 'Tabloda sunucular';
+}
+
+// Path: onboarding.mode
+class _Translations$onboarding$mode$tr extends Translations$onboarding$mode$en {
+	_Translations$onboarding$mode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ayar modu';
+	@override String get standard => 'Standart';
+	@override String get standardDescription => 'Bağlanma ve sunucu seçimi';
+	@override String get advanced => 'Gelişmiş';
+}
+
+// Path: onboarding.vpnDisclosure
+class _Translations$onboarding$vpnDisclosure$tr extends Translations$onboarding$vpnDisclosure$en {
+	_Translations$onboarding$vpnDisclosure$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'VPN bağlantısı';
+	@override String get line => 'Glitch VPN, Android\'in VPN hizmeti üzerinden bağlanır.';
+	@override String get routeTitle => 'Trafik seçilen sunucu üzerinden geçer';
+	@override String get routeDescription => 'Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.';
+	@override String get telemetryTitle => 'Telemetri yok';
+	@override String get telemetryDescription => 'Glitch VPN hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.';
+	@override String get next => 'Ardından Android bağlantıya izin vermenizi isteyecek.';
+}
+
+// Path: onboarding.notifications
+class _Translations$onboarding$notifications$tr extends Translations$onboarding$notifications$en {
+	_Translations$onboarding$notifications$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Durum bildirimi';
+	@override String get line => 'Bağlantıyı ve trafiği, Bağlantıyı kes düğmesiyle birlikte gösterir.';
+	@override String get next => 'Ardından Android bildirimlere izin vermenizi isteyecek.';
+	@override String get dontAskAgain => 'Bir daha sorma';
 }
 
 // Path: settings.routing.catchAll
@@ -2062,6 +2163,11 @@ extension on TranslationsTr {
 			'common.search' => 'Ara',
 			'common.fold' => 'Katla',
 			'common.unfold' => 'Katlamayı aç',
+			'common.skip' => 'Atla',
+			'common.next' => 'İleri',
+			'common.back' => 'Geri',
+			'common.kContinue' => 'Devam',
+			'common.notNow' => 'Şimdi değil',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'TEKRAR DENE',
@@ -2555,17 +2661,20 @@ extension on TranslationsTr {
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
 			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',
 			'settings.about.licences.groups.packages' => 'Flutter paketleri',
-			_ => null,
-		} ?? switch (path) {
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',
+			'settings.statusNotification.title' => 'Durum bildirimi',
+			'settings.statusNotification.on' => 'Açık',
+			'settings.statusNotification.off' => 'Kapalı',
 			'routingImport.title' => 'Yönlendirme profilini içe aktar',
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',
@@ -2752,6 +2861,29 @@ extension on TranslationsTr {
 			'scanner.title' => 'QR kodunu tara',
 			'scanner.notGlitchCode' => 'Glitch kodu değil',
 			'scanner.connecting' => 'Bağlanıyor',
+			'onboarding.addServers.title' => 'Sunucu ekle',
+			'onboarding.addServers.pasteLink' => 'Bağlantı veya yapılandırma yapıştır',
+			'onboarding.addServers.scanDescription' => 'Sağlayıcıdan veya başka bir cihazdan',
+			'onboarding.changeLater' => 'Daha sonra Ayarlar\'dan değiştirilebilir',
+			'onboarding.homeStyle.captionButton' => 'Büyük bağlan düğmesi',
+			'onboarding.homeStyle.captionList' => 'Ana sayfada sunucular',
+			'onboarding.homeStyle.captionTable' => 'Tabloda sunucular',
+			'onboarding.mode.title' => 'Ayar modu',
+			'onboarding.mode.standard' => 'Standart',
+			'onboarding.mode.standardDescription' => 'Bağlanma ve sunucu seçimi',
+			'onboarding.mode.advanced' => 'Gelişmiş',
+			'onboarding.otherWays' => 'Diğer yollar',
+			'onboarding.vpnDisclosure.title' => 'VPN bağlantısı',
+			'onboarding.vpnDisclosure.line' => 'Glitch VPN, Android\'in VPN hizmeti üzerinden bağlanır.',
+			'onboarding.vpnDisclosure.routeTitle' => 'Trafik seçilen sunucu üzerinden geçer',
+			'onboarding.vpnDisclosure.routeDescription' => 'Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.',
+			'onboarding.vpnDisclosure.telemetryTitle' => 'Telemetri yok',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.',
+			'onboarding.vpnDisclosure.next' => 'Ardından Android bağlantıya izin vermenizi isteyecek.',
+			'onboarding.notifications.title' => 'Durum bildirimi',
+			'onboarding.notifications.line' => 'Bağlantıyı ve trafiği, Bağlantıyı kes düğmesiyle birlikte gösterir.',
+			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',
+			'onboarding.notifications.dontAskAgain' => 'Bir daha sorma',
 			_ => null,
 		};
 	}

@@ -15,7 +15,12 @@
     "refresh": "刷新",
     "search": "搜索",
     "fold": "折叠",
-    "unfold": "展开"
+    "unfold": "展开",
+    "skip": "跳过",
+    "next": "下一步",
+    "back": "返回",
+    "continue": "继续",
+    "notNow": "以后再说"
   },
   "connect": {
     "connect": "连接",
@@ -737,6 +742,11 @@
       "description": "在 Android VPN 设置中设置",
       "on": "开启",
       "off": "关闭"
+    },
+    "statusNotification": {
+      "title": "状态通知",
+      "on": "开启",
+      "off": "关闭"
     }
   },
   "routingImport": {
@@ -988,5 +998,40 @@
     "title": "扫描二维码",
     "notGlitchCode": "不是 Glitch 二维码",
     "connecting": "连接中"
+  },
+  "onboarding": {
+    "addServers": {
+      "title": "添加服务器",
+      "pasteLink": "粘贴链接或配置",
+      "scanDescription": "来自提供商或其他设备"
+    },
+    "changeLater": "之后可在设置中更改",
+    "homeStyle": {
+      "captionButton": "大号连接按钮",
+      "captionList": "主页上的服务器",
+      "captionTable": "表格中的服务器"
+    },
+    "mode": {
+      "title": "设置模式",
+      "standard": "标准",
+      "standardDescription": "连接并选择服务器",
+      "advanced": "高级"
+    },
+    "otherWays": "其他方式",
+    "vpnDisclosure": {
+      "title": "VPN 连接",
+      "line": "Glitch VPN 通过 Android 的 VPN 服务连接。",
+      "routeTitle": "流量通过所选服务器",
+      "routeDescription": "具体哪些流量，由路由规则决定。",
+      "telemetryTitle": "无遥测",
+      "telemetryDescription": "Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。",
+      "next": "接下来 Android 会请求你允许连接。"
+    },
+    "notifications": {
+      "title": "状态通知",
+      "line": "显示连接状态和流量，带“断开”按钮。",
+      "next": "接下来 Android 会请求你允许通知。",
+      "dontAskAgain": "不再询问"
+    }
   }
 }

@@ -15,7 +15,12 @@
     "refresh": "Actualizar",
     "search": "Buscar",
     "fold": "Plegar",
-    "unfold": "Desplegar"
+    "unfold": "Desplegar",
+    "skip": "Omitir",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "continue": "Continuar",
+    "notNow": "Ahora no"
   },
   "connect": {
     "connect": "CONECTAR",
@@ -748,6 +753,11 @@
       "description": "Se configura en los ajustes de VPN de Android",
       "on": "Activado",
       "off": "Desactivado"
+    },
+    "statusNotification": {
+      "title": "Notificación de estado",
+      "on": "Activado",
+      "off": "Desactivado"
     }
   },
   "routingImport": {
@@ -1006,5 +1016,40 @@
     "title": "Escanear código QR",
     "notGlitchCode": "No es un código de Glitch",
     "connecting": "Conectando"
+  },
+  "onboarding": {
+    "addServers": {
+      "title": "Añadir servidores",
+      "pasteLink": "Pegar enlace o configuración",
+      "scanDescription": "De un proveedor o de otro dispositivo"
+    },
+    "changeLater": "Se puede cambiar más tarde en Ajustes",
+    "homeStyle": {
+      "captionButton": "Botón de conexión grande",
+      "captionList": "Servidores en Inicio",
+      "captionTable": "Servidores en una tabla"
+    },
+    "mode": {
+      "title": "Modo de ajustes",
+      "standard": "Estándar",
+      "standardDescription": "Conexión y elección de servidores",
+      "advanced": "Avanzado"
+    },
+    "otherWays": "Otras formas",
+    "vpnDisclosure": {
+      "title": "Conexión VPN",
+      "line": "Glitch VPN se conecta mediante el servicio VPN de Android.",
+      "routeTitle": "El tráfico pasa por el servidor elegido",
+      "routeDescription": "Qué tráfico, lo deciden las reglas de enrutamiento.",
+      "telemetryTitle": "Sin telemetría",
+      "telemetryDescription": "Glitch VPN no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.",
+      "next": "A continuación, Android pedirá permiso para la conexión."
+    },
+    "notifications": {
+      "title": "Notificación de estado",
+      "line": "Muestra la conexión y su tráfico, con el botón «Desconectar».",
+      "next": "A continuación, Android pedirá permiso para las notificaciones.",
+      "dontAskAgain": "No volver a preguntar"
+    }
   }
 }

@@ -15,7 +15,12 @@
     "refresh": "Refresh",
     "search": "Search",
     "fold": "Fold",
-    "unfold": "Unfold"
+    "unfold": "Unfold",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "continue": "Continue",
+    "notNow": "Not now"
   },
   "connect": {
     "connect": "CONNECT",
@@ -748,6 +753,11 @@
       "description": "Set in Android VPN settings",
       "on": "On",
       "off": "Off"
+    },
+    "statusNotification": {
+      "title": "Status notification",
+      "on": "On",
+      "off": "Off"
     }
   },
   "routingImport": {
@@ -1006,5 +1016,40 @@
     "title": "Scan QR code",
     "notGlitchCode": "Not a Glitch code",
     "connecting": "Connecting"
+  },
+  "onboarding": {
+    "addServers": {
+      "title": "Add servers",
+      "pasteLink": "Paste link or config",
+      "scanDescription": "From a provider or another device"
+    },
+    "changeLater": "Change it later in Settings",
+    "homeStyle": {
+      "captionButton": "Large Connect button",
+      "captionList": "Servers on Home",
+      "captionTable": "Servers in a table"
+    },
+    "mode": {
+      "title": "Settings mode",
+      "standard": "Standard",
+      "standardDescription": "Connect and choose servers",
+      "advanced": "Advanced"
+    },
+    "otherWays": "Other ways",
+    "vpnDisclosure": {
+      "title": "VPN connection",
+      "line": "Glitch VPN connects through Android's VPN service.",
+      "routeTitle": "Traffic goes through the server you chose",
+      "routeDescription": "Your routing rules decide which traffic.",
+      "telemetryTitle": "No telemetry",
+      "telemetryDescription": "Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.",
+      "next": "Android asks you to allow the connection next."
+    },
+    "notifications": {
+      "title": "Status notification",
+      "line": "It shows the connection and its traffic, with Disconnect.",
+      "next": "Android asks you to allow notifications next.",
+      "dontAskAgain": "Don't ask again"
+    }
   }
 }

@@ -76,6 +76,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$hotspot$es hotspot = _Translations$hotspot$es._(_root);
 	@override late final _Translations$deviceLink$es deviceLink = _Translations$deviceLink$es._(_root);
 	@override late final _Translations$scanner$es scanner = _Translations$scanner$es._(_root);
+	@override late final _Translations$onboarding$es onboarding = _Translations$onboarding$es._(_root);
 }
 
 // Path: navigation
@@ -108,6 +109,11 @@ class _Translations$common$es extends Translations$common$en {
 	@override String get search => 'Buscar';
 	@override String get fold => 'Plegar';
 	@override String get unfold => 'Desplegar';
+	@override String get skip => 'Omitir';
+	@override String get next => 'Siguiente';
+	@override String get back => 'Atrás';
+	@override String get kContinue => 'Continuar';
+	@override String get notNow => 'Ahora no';
 }
 
 // Path: connect
@@ -549,6 +555,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Descargas de fondo solo con Wi-Fi';
 	@override late final _Translations$settings$about$es about = _Translations$settings$about$es._(_root);
 	@override late final _Translations$settings$killSwitch$es killSwitch = _Translations$settings$killSwitch$es._(_root);
+	@override late final _Translations$settings$statusNotification$es statusNotification = _Translations$settings$statusNotification$es._(_root);
 }
 
 // Path: routingImport
@@ -815,6 +822,22 @@ class _Translations$scanner$es extends Translations$scanner$en {
 	@override String get title => 'Escanear código QR';
 	@override String get notGlitchCode => 'No es un código de Glitch';
 	@override String get connecting => 'Conectando';
+}
+
+// Path: onboarding
+class _Translations$onboarding$es extends Translations$onboarding$en {
+	_Translations$onboarding$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$onboarding$addServers$es addServers = _Translations$onboarding$addServers$es._(_root);
+	@override String get changeLater => 'Se puede cambiar más tarde en Ajustes';
+	@override late final _Translations$onboarding$homeStyle$es homeStyle = _Translations$onboarding$homeStyle$es._(_root);
+	@override late final _Translations$onboarding$mode$es mode = _Translations$onboarding$mode$es._(_root);
+	@override String get otherWays => 'Otras formas';
+	@override late final _Translations$onboarding$vpnDisclosure$es vpnDisclosure = _Translations$onboarding$vpnDisclosure$es._(_root);
+	@override late final _Translations$onboarding$notifications$es notifications = _Translations$onboarding$notifications$es._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1421,6 +1444,18 @@ class _Translations$settings$killSwitch$es extends Translations$settings$killSwi
 	@override String get off => 'Desactivado';
 }
 
+// Path: settings.statusNotification
+class _Translations$settings$statusNotification$es extends Translations$settings$statusNotification$en {
+	_Translations$settings$statusNotification$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Notificación de estado';
+	@override String get on => 'Activado';
+	@override String get off => 'Desactivado';
+}
+
 // Path: routingLink.refused
 class _Translations$routingLink$refused$es extends Translations$routingLink$refused$en {
 	_Translations$routingLink$refused$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1598,6 +1633,72 @@ class _Translations$hotspot$unavailable$es extends Translations$hotspot$unavaila
 	@override String get noAdapter => 'Sin adaptador Wi-Fi';
 	@override String get hardware => 'No compatible con el adaptador Wi-Fi';
 	@override String get noConnection => 'Sin conexión a internet';
+}
+
+// Path: onboarding.addServers
+class _Translations$onboarding$addServers$es extends Translations$onboarding$addServers$en {
+	_Translations$onboarding$addServers$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Añadir servidores';
+	@override String get pasteLink => 'Pegar enlace o configuración';
+	@override String get scanDescription => 'De un proveedor o de otro dispositivo';
+}
+
+// Path: onboarding.homeStyle
+class _Translations$onboarding$homeStyle$es extends Translations$onboarding$homeStyle$en {
+	_Translations$onboarding$homeStyle$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get captionButton => 'Botón de conexión grande';
+	@override String get captionList => 'Servidores en Inicio';
+	@override String get captionTable => 'Servidores en una tabla';
+}
+
+// Path: onboarding.mode
+class _Translations$onboarding$mode$es extends Translations$onboarding$mode$en {
+	_Translations$onboarding$mode$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Modo de ajustes';
+	@override String get standard => 'Estándar';
+	@override String get standardDescription => 'Conexión y elección de servidores';
+	@override String get advanced => 'Avanzado';
+}
+
+// Path: onboarding.vpnDisclosure
+class _Translations$onboarding$vpnDisclosure$es extends Translations$onboarding$vpnDisclosure$en {
+	_Translations$onboarding$vpnDisclosure$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Conexión VPN';
+	@override String get line => 'Glitch VPN se conecta mediante el servicio VPN de Android.';
+	@override String get routeTitle => 'El tráfico pasa por el servidor elegido';
+	@override String get routeDescription => 'Qué tráfico, lo deciden las reglas de enrutamiento.';
+	@override String get telemetryTitle => 'Sin telemetría';
+	@override String get telemetryDescription => 'Glitch VPN no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.';
+	@override String get next => 'A continuación, Android pedirá permiso para la conexión.';
+}
+
+// Path: onboarding.notifications
+class _Translations$onboarding$notifications$es extends Translations$onboarding$notifications$en {
+	_Translations$onboarding$notifications$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Notificación de estado';
+	@override String get line => 'Muestra la conexión y su tráfico, con el botón «Desconectar».';
+	@override String get next => 'A continuación, Android pedirá permiso para las notificaciones.';
+	@override String get dontAskAgain => 'No volver a preguntar';
 }
 
 // Path: settings.routing.catchAll
@@ -2079,6 +2180,11 @@ extension on TranslationsEs {
 			'common.search' => 'Buscar',
 			'common.fold' => 'Plegar',
 			'common.unfold' => 'Desplegar',
+			'common.skip' => 'Omitir',
+			'common.next' => 'Siguiente',
+			'common.back' => 'Atrás',
+			'common.kContinue' => 'Continuar',
+			'common.notNow' => 'Ahora no',
 			'connect.connect' => 'CONECTAR',
 			'connect.disconnect' => 'DESCONECTAR',
 			'connect.error' => 'REINTENTAR',
@@ -2572,17 +2678,20 @@ extension on TranslationsEs {
 			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
+			_ => null,
+		} ?? switch (path) {
 			'settings.about.licences.goModules' => 'Módulos de Go',
 			'settings.about.licences.groups.app' => 'Aplicación',
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
 			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
 			'settings.about.licences.groups.packages' => 'Paquetes de Flutter',
-			_ => null,
-		} ?? switch (path) {
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
 			'settings.killSwitch.on' => 'Activado',
 			'settings.killSwitch.off' => 'Desactivado',
+			'settings.statusNotification.title' => 'Notificación de estado',
+			'settings.statusNotification.on' => 'Activado',
+			'settings.statusNotification.off' => 'Desactivado',
 			'routingImport.title' => 'Importar perfil de enrutamiento',
 			'routingImport.name' => 'Nombre',
 			'routingImport.rules' => 'Reglas',
@@ -2769,6 +2878,29 @@ extension on TranslationsEs {
 			'scanner.title' => 'Escanear código QR',
 			'scanner.notGlitchCode' => 'No es un código de Glitch',
 			'scanner.connecting' => 'Conectando',
+			'onboarding.addServers.title' => 'Añadir servidores',
+			'onboarding.addServers.pasteLink' => 'Pegar enlace o configuración',
+			'onboarding.addServers.scanDescription' => 'De un proveedor o de otro dispositivo',
+			'onboarding.changeLater' => 'Se puede cambiar más tarde en Ajustes',
+			'onboarding.homeStyle.captionButton' => 'Botón de conexión grande',
+			'onboarding.homeStyle.captionList' => 'Servidores en Inicio',
+			'onboarding.homeStyle.captionTable' => 'Servidores en una tabla',
+			'onboarding.mode.title' => 'Modo de ajustes',
+			'onboarding.mode.standard' => 'Estándar',
+			'onboarding.mode.standardDescription' => 'Conexión y elección de servidores',
+			'onboarding.mode.advanced' => 'Avanzado',
+			'onboarding.otherWays' => 'Otras formas',
+			'onboarding.vpnDisclosure.title' => 'Conexión VPN',
+			'onboarding.vpnDisclosure.line' => 'Glitch VPN se conecta mediante el servicio VPN de Android.',
+			'onboarding.vpnDisclosure.routeTitle' => 'El tráfico pasa por el servidor elegido',
+			'onboarding.vpnDisclosure.routeDescription' => 'Qué tráfico, lo deciden las reglas de enrutamiento.',
+			'onboarding.vpnDisclosure.telemetryTitle' => 'Sin telemetría',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.',
+			'onboarding.vpnDisclosure.next' => 'A continuación, Android pedirá permiso para la conexión.',
+			'onboarding.notifications.title' => 'Notificación de estado',
+			'onboarding.notifications.line' => 'Muestra la conexión y su tráfico, con el botón «Desconectar».',
+			'onboarding.notifications.next' => 'A continuación, Android pedirá permiso para las notificaciones.',
+			'onboarding.notifications.dontAskAgain' => 'No volver a preguntar',
 			_ => null,
 		};
 	}

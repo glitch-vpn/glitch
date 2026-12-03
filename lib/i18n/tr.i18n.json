@@ -15,7 +15,12 @@
     "refresh": "Yenile",
     "search": "Ara",
     "fold": "Katla",
-    "unfold": "Katlamayı aç"
+    "unfold": "Katlamayı aç",
+    "skip": "Atla",
+    "next": "İleri",
+    "back": "Geri",
+    "continue": "Devam",
+    "notNow": "Şimdi değil"
   },
   "connect": {
     "connect": "BAĞLAN",
@@ -738,6 +743,11 @@
       "description": "Android VPN ayarlarında belirlenir",
       "on": "Açık",
       "off": "Kapalı"
+    },
+    "statusNotification": {
+      "title": "Durum bildirimi",
+      "on": "Açık",
+      "off": "Kapalı"
     }
   },
   "routingImport": {
@@ -989,5 +999,40 @@
     "title": "QR kodunu tara",
     "notGlitchCode": "Glitch kodu değil",
     "connecting": "Bağlanıyor"
+  },
+  "onboarding": {
+    "addServers": {
+      "title": "Sunucu ekle",
+      "pasteLink": "Bağlantı veya yapılandırma yapıştır",
+      "scanDescription": "Sağlayıcıdan veya başka bir cihazdan"
+    },
+    "changeLater": "Daha sonra Ayarlar'dan değiştirilebilir",
+    "homeStyle": {
+      "captionButton": "Büyük bağlan düğmesi",
+      "captionList": "Ana sayfada sunucular",
+      "captionTable": "Tabloda sunucular"
+    },
+    "mode": {
+      "title": "Ayar modu",
+      "standard": "Standart",
+      "standardDescription": "Bağlanma ve sunucu seçimi",
+      "advanced": "Gelişmiş"
+    },
+    "otherWays": "Diğer yollar",
+    "vpnDisclosure": {
+      "title": "VPN bağlantısı",
+      "line": "Glitch VPN, Android'in VPN hizmeti üzerinden bağlanır.",
+      "routeTitle": "Trafik seçilen sunucu üzerinden geçer",
+      "routeDescription": "Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.",
+      "telemetryTitle": "Telemetri yok",
+      "telemetryDescription": "Glitch VPN hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.",
+      "next": "Ardından Android bağlantıya izin vermenizi isteyecek."
+    },
+    "notifications": {
+      "title": "Durum bildirimi",
+      "line": "Bağlantıyı ve trafiği, Bağlantıyı kes düğmesiyle birlikte gösterir.",
+      "next": "Ardından Android bildirimlere izin vermenizi isteyecek.",
+      "dontAskAgain": "Bir daha sorma"
+    }
   }
 }
