@@ -47,7 +47,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final expected = {
       ConnectionPhase.disconnected: words.connect,
-      ConnectionPhase.connecting: words.disconnect,
+      ConnectionPhase.connecting: words.cancelConnection,
       ConnectionPhase.connected: words.disconnect,
       ConnectionPhase.disconnecting: words.disconnecting,
       ConnectionPhase.error: words.retry,

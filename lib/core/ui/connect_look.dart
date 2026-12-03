@@ -18,7 +18,7 @@ enum ConnectFocus {
 }
 
 /// What `ConnectButton` tells its look about the moment being drawn. Hover and
-/// press are false while the phase is busy.
+/// press are false while the phase is disconnecting.
 @immutable
 class ConnectLookState {
   const ConnectLookState({

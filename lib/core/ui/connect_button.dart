@@ -31,14 +31,14 @@ class ConnectButton extends StatefulWidget {
   /// F4's `dimmed`, drawn on the no-servers home.
   static const dimmedOpacity = 0.6;
 
-  /// What a tap does while [busy]: nothing, except that a remote's focus (K32:
-  /// OK is blocked, Back cancels) needs a handler to keep it, since a control
-  /// with none would drop the focus.
+  /// What a tap does while [blocked] (disconnecting): nothing, except that a
+  /// remote's focus needs a handler to keep it, since a control with none
+  /// would drop the focus.
   static VoidCallback? tapWhile({
-    required bool busy,
+    required bool blocked,
     required bool hasRemote,
     required VoidCallback? onPressed,
-  }) => busy ? (hasRemote ? () {} : null) : onPressed;
+  }) => blocked ? (hasRemote ? () {} : null) : onPressed;
 
   final ConnectionPhase phase;
 
@@ -78,7 +78,7 @@ class _ConnectButtonState extends State<ConnectButton> {
   String _semanticLabel(Translations translations) => switch (widget.phase) {
     ConnectionPhase.connected => translations.accessibility.disconnect,
     ConnectionPhase.error => translations.accessibility.retry,
-    ConnectionPhase.connecting => translations.accessibility.connecting,
+    ConnectionPhase.connecting => translations.accessibility.cancelConnection,
     ConnectionPhase.disconnecting => translations.accessibility.disconnecting,
     ConnectionPhase.disconnected => translations.accessibility.connect,
   };
@@ -87,9 +87,9 @@ class _ConnectButtonState extends State<ConnectButton> {
   Widget build(BuildContext context) {
     final look = widget.look;
     final remote = widget.remoteFocus;
-    final busy = widget.phase.busy;
-    // A look that draws connecting shows no hover or press (B-0610).
-    final restsLook = busy || widget.reconnecting;
+    // A press ends a connect in progress, so connecting answers hover, press
+    // and focus like every state; only disconnecting takes none (K9).
+    final blocked = widget.phase == ConnectionPhase.disconnecting;
     final layout = look.layout(
       slotWidth: widget.slotWidth,
       scale: context.tokens.metrics.scale,
@@ -98,8 +98,8 @@ class _ConnectButtonState extends State<ConnectButton> {
       phase: widget.phase,
       reconnecting: widget.reconnecting,
       layout: layout,
-      hovered: _hovered && !restsLook,
-      pressed: _pressed && !restsLook,
+      hovered: _hovered && !blocked,
+      pressed: _pressed && !blocked,
       focus: focus,
       hasRemote: remote != null,
       animate: widget.animate,
@@ -124,7 +124,7 @@ class _ConnectButtonState extends State<ConnectButton> {
                     focusNode: remote,
                     customBorder: look.hitShape,
                     onTap: ConnectButton.tapWhile(
-                      busy: busy,
+                      blocked: blocked,
                       hasRemote: remote != null,
                       onPressed: widget.onPressed,
                     ),

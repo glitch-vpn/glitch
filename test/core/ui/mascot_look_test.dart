@@ -276,10 +276,23 @@ void main() {
       },
     );
 
-    testWidgets('it never plays while connecting', (tester) async {
+    testWidgets('it plays over the loader while connecting', (tester) async {
       final node = await pumpWithRemote(
         tester,
         phase: ConnectionPhase.connecting,
+      );
+      expect(frameLayers(tester), 1);
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(frameLayers(tester), greaterThan(1));
+    });
+
+    testWidgets('it never plays while disconnecting', (tester) async {
+      final node = await pumpWithRemote(
+        tester,
+        phase: ConnectionPhase.disconnecting,
       );
       node.requestFocus();
       await tester.pump();

@@ -75,9 +75,11 @@ void main() {
       expect(vpn.connected, isNull);
     });
 
-    /// The core returns without connecting and throws nothing, so the tap would
-    /// report success while recording the newly picked server as live.
-    testWidgets('takes no tap while the tunnel is coming up', (tester) async {
+    /// A tap while the tunnel is coming up ends the attempt (B-0610), and
+    /// connects nothing.
+    testWidgets('stops the attempt while the tunnel is coming up', (
+      tester,
+    ) async {
       final vpn = await _pumpShell(tester);
 
       vpn.emit(VpnStatus.connecting);
@@ -87,7 +89,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(vpn.connected, isNull);
-      expect(vpn.disconnects, 0);
+      expect(vpn.disconnects, 1);
     });
 
     testWidgets('stops the tunnel it offers to stop', (tester) async {

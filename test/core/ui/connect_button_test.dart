@@ -76,7 +76,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final expected = {
       ConnectionPhase.disconnected: words.connect,
-      ConnectionPhase.connecting: words.connecting,
+      ConnectionPhase.connecting: words.cancelConnection,
       ConnectionPhase.disconnecting: words.disconnecting,
       ConnectionPhase.connected: words.disconnect,
       ConnectionPhase.error: words.retry,
@@ -94,22 +94,57 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a tap calls back, and does nothing while busy', (tester) async {
+  testWidgets('a tap calls back, also while connecting, not while '
+      'disconnecting', (tester) async {
     var taps = 0;
     final look = RecordingConnectLook();
     await pump(tester, look, onPressed: () => taps++);
     await tester.tap(box);
     expect(taps, 1);
 
-    for (final phase in [
-      ConnectionPhase.connecting,
-      ConnectionPhase.disconnecting,
-    ]) {
-      await pump(tester, look, phase: phase, onPressed: () => taps++);
-      await tester.tap(box);
-    }
-    expect(taps, 1);
+    await pump(
+      tester,
+      look,
+      phase: ConnectionPhase.connecting,
+      onPressed: () => taps++,
+    );
+    await tester.tap(box);
+    expect(taps, 2);
+
+    await pump(
+      tester,
+      look,
+      phase: ConnectionPhase.disconnecting,
+      onPressed: () => taps++,
+    );
+    await tester.tap(box);
+    expect(taps, 2);
   });
+
+  testWidgets(
+    'a reconnecting session is named Disconnect, and a tap calls back',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      var taps = 0;
+      await pumpScreen(
+        tester,
+        Center(
+          child: ConnectButton(
+            phase: ConnectionPhase.connected,
+            reconnecting: true,
+            look: RecordingConnectLook(),
+            slotWidth: 200,
+            animate: false,
+            onPressed: () => taps++,
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel(words.disconnect), findsOneWidget);
+      await tester.tap(box);
+      expect(taps, 1);
+      handle.dispose();
+    },
+  );
 
   testWidgets('a dimmed control is drawn at the dimmed opacity', (
     tester,
@@ -151,16 +186,34 @@ void main() {
       expect(look.last.pressed, isFalse);
     });
 
-    testWidgets('neither hover nor press while busy', (tester) async {
-      // A remote's node keeps the control enabled while busy, so the pointer
-      // is still seen by it.
+    testWidgets('hover and press while connecting', (tester) async {
+      final look = RecordingConnectLook();
+      await pump(
+        tester,
+        look,
+        phase: ConnectionPhase.connecting,
+        onPressed: () {},
+      );
+      final center = tester.getCenter(box);
+
+      final pointer = await hoverAt(tester, center);
+      expect(look.last.hovered, isTrue);
+      await pointer.down(center);
+      await tester.pump();
+      expect(look.last.pressed, isTrue);
+      await pointer.up();
+    });
+
+    testWidgets('neither hover nor press while disconnecting', (tester) async {
+      // A remote's node keeps the control enabled while it is blocked, so the
+      // pointer is still seen by it.
       final focus = FocusNode();
       addTearDown(focus.dispose);
       final look = RecordingConnectLook();
       await pump(
         tester,
         look,
-        phase: ConnectionPhase.connecting,
+        phase: ConnectionPhase.disconnecting,
         remoteFocus: focus,
         onPressed: () {},
       );
@@ -206,27 +259,31 @@ void main() {
     });
   });
 
-  testWidgets('a remote keeps its focus while connecting and OK does nothing', (
-    tester,
-  ) async {
+  testWidgets('a remote keeps its focus and OK presses while connecting, '
+      'and presses nothing while disconnecting', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     var presses = 0;
-    await pump(
-      tester,
-      RecordingConnectLook(),
-      phase: ConnectionPhase.connecting,
-      remoteFocus: focus,
-      onPressed: () => presses++,
-    );
-    focus.requestFocus();
-    await tester.pump();
-    expect(focus.hasPrimaryFocus, isTrue);
+    for (final (phase, expected) in [
+      (ConnectionPhase.connecting, 1),
+      (ConnectionPhase.disconnecting, 1),
+    ]) {
+      await pump(
+        tester,
+        RecordingConnectLook(),
+        phase: phase,
+        remoteFocus: focus,
+        onPressed: () => presses++,
+      );
+      focus.requestFocus();
+      await tester.pump();
+      expect(focus.hasPrimaryFocus, isTrue);
 
-    await tester.tap(box);
-    await tester.pump();
-    expect(presses, 0);
-    expect(focus.hasPrimaryFocus, isTrue);
+      await tester.tap(box);
+      await tester.pump();
+      expect(presses, expected);
+      expect(focus.hasPrimaryFocus, isTrue);
+    }
   });
 
   testWidgets('F1\'s ring stands round a look that has no mark of its own', (

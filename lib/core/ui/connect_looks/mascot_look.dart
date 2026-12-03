@@ -151,14 +151,14 @@ class _MascotState extends State<_Mascot> with TickerProviderStateMixin {
   }
 
   // F4's hover plays under a pointer, and on the television under the remote's
-  // focus, which has no pointer; the loader leaves it nothing to play on. Still,
-  // it plays nothing: the frame keeps its state's colour and the label holds
+  // focus, which has no pointer, over the loader as over any state. Still, it
+  // plays nothing: the frame keeps its state's colour and the label holds
   // the glitch's first frame.
   void _syncHover() {
     final state = widget.state;
     final remoteFocused =
         state.focus == ConnectFocus.remote &&
-        !state.drawnPhase.busy &&
+        state.phase != ConnectionPhase.disconnecting &&
         context.tokens.metrics.density == GlitchDensity.television;
     final playing = state.hovered || remoteFocused;
     if (playing == _playingHover && state.still == _syncedStill) return;
@@ -250,7 +250,8 @@ class _HeadsetRing extends StatelessWidget {
           Positioned.fill(child: child),
           // Mounted only while the keyboard stands on it: most desktops
           // never Tab here, so nothing is baked for them.
-          if (state.focus == ConnectFocus.keyboard && !state.phase.busy)
+          if (state.focus == ConnectFocus.keyboard &&
+              state.phase != ConnectionPhase.disconnecting)
             Positioned.fill(child: visorRing),
         ],
       );
