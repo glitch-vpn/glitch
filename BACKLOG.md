@@ -75,6 +75,7 @@ Streams:
 
 ## Later
 
+- [B-0647](backlog/B-0647-first-public-release.md) `release` `repo` The first public release: what the cut-over from oss to main needs (the person)
 - [B-0645](backlog/B-0645-sweeps-stop-when-desktop-hidden.md) `data` `platform` On macOS and Linux a hidden window would stop the subscriptions' refresh
 - [B-0636](backlog/B-0636-one-glitch-painter.md) `app-ui` The brand glitch is drawn two ways
 - [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window
