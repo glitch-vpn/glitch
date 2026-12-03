@@ -284,11 +284,11 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
 // look, the power button of the same shell — large where the mascot is 200 or more, medium below. `reconnecting`, the
 // link lost under a running session (K9), takes connecting's look in both — the yellow dog and the loader, the running
 // comet (the closed yellow contour in Reduce motion) — and K9's word under it tells the two apart; a tap there
-// disconnects (K9's rules).
-function HomeConnect({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth, focusHover = false }) {
+// disconnects (K9's rules). `hover` is the pointer's, a press drawn the same.
+function HomeConnect({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth, focusHover = false, hover = false }) {
   const still = useReduceMotion();
-  if (useConnectLook() === 'comet') return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} />;
-  return <ConnectBtn state={state === 'reconnecting' ? 'connecting' : state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} still={still} />;
+  if (useConnectLook() === 'comet') return <PowerBtn state={state} size={width >= 200 ? 'large' : 'medium'} dimmed={dimmed} focus={focus} hover={hover} />;
+  return <ConnectBtn state={state} width={width} dimmed={dimmed} focus={focus} focusWidth={focusWidth} focusHover={focusHover} hover={hover} still={still} />;
 }
 
 // ── K40: the specimens ──

@@ -109,7 +109,8 @@ function VisorFocus({ scale, gap = 3, width = 2, halo = 2 }) {
 }
 
 // F4's hover, which the TV's focus takes too (K32): the frame cycles brand-blue → gold → pink → green over 3s
-// (`gl-visor-frame`, started part-way so a still shows it moving off the idle blue), and the label's glitch shadow
+// (`gl-visor-frame`, started part-way so a still shows it moving off the idle blue; connecting's further on, moving
+// off its gold), and the label's glitch shadow
 // — the brand's own, as the extension's logo wears it — drawn here as one still of its 0.3s.
 const LABEL_GLITCH = '1px 0 0 var(--brand-pink), -1px -1px 0 var(--brand-blue), -1px 1px 0 var(--brand-green)';
 
@@ -136,7 +137,7 @@ function MascotSpecimen({ c }) {
       )}
       <div style={{ marginTop: 64.4, width: 168, height: 84, transform: 'translateY(10px) scale(1.2)', position: 'relative', isolation: 'isolate', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         {c.focus && <VisorFocus scale={1.2} />}
-        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', background: c.frame, WebkitMask: VISOR, mask: VISOR, ...(c.hoverLook && !c.still ? { animation: 'gl-visor-frame 3s linear -0.6s infinite' } : null) }} />
+        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', background: c.frame, WebkitMask: VISOR, mask: VISOR, ...(c.hoverLook && !c.still ? { animation: `gl-visor-frame 3s linear ${c.loading ? '-1.2s' : '-0.6s'} infinite` } : null) }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', zIndex: -1, pointerEvents: 'none', background: c.lens, WebkitMask: LENS, mask: LENS }} />
         {c.notLoading && <span style={{ paddingTop: '10%', width: '100%', textAlign: 'center', textTransform: 'uppercase', font: "500 15.5px/24px 'JetBrains Mono',monospace", letterSpacing: '-0.02em', color: 'var(--strong-muted)', textShadow: c.hoverLook ? LABEL_GLITCH : 'none' }}>{c.text}</span>}
         {c.loading && (

@@ -257,7 +257,7 @@ focusWidth, focusHover, hover, still })`; the card's states are idle, connecting
 | state | dog | visor frame | lens | label |
 |---|---|---|---|---|
 | idle | `accent-bg-blue` | `brand-blue` | `accent-bg-blue` | CONNECT |
-| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-bg-yellow` | loader, clicks blocked |
+| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-bg-yellow` | loader; connecting takes a press that stops it (the app, K9), disconnecting none |
 | connected, light themes | `accent-bg-green`, live glitch-art layer in `accent-bg-green` over it | `brand-green` | `accent-bg-green` | DISCONNECT |
 | connected, dark | only the live glitch-art layer in `fg` | `brand-green` | `accent-bg-green` | DISCONNECT |
 | error / offline | `accent-bg-pink` | `danger` | `accent-bg-pink` | RETRY |
@@ -296,13 +296,14 @@ focusWidth, focusHover, hover, still })`; the card's states are idle, connecting
 - **focus · TV:** a remote has no hover, so the mascot's focus on the TV takes the hover's behaviour with the
   ring: the frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on the mascot, and the label
   gives a glitch shadow, 0.3s, once, as the focus arrives. The card's cell is a frame of that motion (replica
-  `focusHover`; connecting keeps its loader and its gold, OK is blocked there). Rejected: the label's glitch on
+  `focusHover`; connecting keeps its loader and its gold, the frame cycling). Rejected: the label's glitch on
   a loop while the focus stands (a twitching word on a screen watched for long pulls the eye, as the rejected bell
   sway did, K1); a still glitch shadow for the whole focus (no longer a hover, a new kind of label). On the desktop
   and on a tablet with a keyboard the focus is the ring alone: there the real hover exists under a mouse.
+- **Connecting under the pointer, a press and the focus** (approved 2026-12-03, q80, B-0610; K9's rules): a press while connecting or reconnecting stops the attempt. The mascot keeps its loader and takes its ordinary hover and focus — the frame cycles, on the TV the focus plays it; `still`: the frame in its gold, only the focus ring shows the aim. No word in the visor (CANCEL there was rejected, q80). Disconnecting takes no press. The kit's bottom row of cells; the replica's `ConnectBtn` takes `reconnecting` as connecting's look. The extension takes it when its connect can be cancelled.
 - Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
 - **`still` — the still mascot** (the app's Reduce motion, K40, B-0618; approved 2026-12-02, q66; `areas/shell.md`): the same mascot, the same size and place, the same colours, and nothing moves in any state. The extension has no such mode; the variant lives in the card so the app takes it from here, and Reduce motion only stops the mascot — it swaps nothing.
-  - Idle and error as always (nothing moved in them): CONNECT and RETRY in the visor. Connecting: the loader's four bars stand at full height 12, its first frame, before the bars began to shrink; a press is blocked.
+  - Idle and error as always (nothing moved in them): CONNECT and RETRY in the visor. Connecting: the loader's four bars stand at full height 12, its first frame, before the bars began to shrink; a press stops the attempt (K9).
   - Connected: one frame of the dog's own glitch, `MASCOT_STILL` in the replica (seed 3, step 595, 9.92 s), caught between bursts of slices: the channels a halo of about 3 px apart (aberration −1.37, −0.5; dance 1.05, −1.67; glitch 0.39, 0.14), no slices and no split — the dog stays whole and stays Glitch. Dark theme: the art in `fg`; light themes: the `accent-bg-green` mask under the art, as the running one. The app draws the frame from these numbers with the running dog's painter and no ticker; the offsets are in logical px, the same at any D.
   - Hover and the TV's focus: the frame stays in the state's colour (no cycle), and the label gets the glitch shadow held on its first frame (pink, blue, green at 1 px). Rejected: a cursor with no answer; a frame frozen on another brand colour. With a keyboard on the desktop only the ring, as without the mode.
   - The state reads without movement and without colour: CONNECT, four bars, DISCONNECT or RETRY in the visor, and K9 under the mascot.

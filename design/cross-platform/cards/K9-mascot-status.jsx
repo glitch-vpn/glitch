@@ -1,5 +1,7 @@
 // Area: shell | K9 · The status under the mascot, desktop simple and mobile: the states with the lost link's Reconnecting, the
-// server's name, the session on the phone, and in a proxy mode the mode's word and the proxy's address. Its rules: K9-mascot-status.rules.md.
+// server's name, the session on the phone, and in a proxy mode the mode's word and the proxy's address; Connect on every look
+// taking the pointer, a press and the focus while it connects, and what a screen reader hears (B-0610). Its rules:
+// K9-mascot-status.rules.md.
 
 const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', reconnecting: 'Reconnecting', error: 'Error' };
 
@@ -82,6 +84,121 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
 }
 
 const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'reconnecting', 'error'];
+
+// ── K9: Connect while it connects (B-0610) ──
+
+// Connect, on every look, taking the pointer, a press and the focus while it connects, with K9 under it: a tap there
+// stops the attempt. Each look answers as it does in its other states; the mascot keeps its loader under F4's hover.
+const STOP_COLUMNS = ['в покое', 'курсор · desktop', 'нажатие · телефон', 'фокус клавиатуры · desktop', 'фокус D-pad · TV'];
+const STOP_ROWS = [
+  { label: 'Glitch Dog', state: 'connecting' },
+  { label: 'Glitch Dog · Меньше анимации', state: 'connecting', still: true },
+  { label: 'Glitch Dog · переподключение', state: 'reconnecting' },
+  { label: 'Power Comet', state: 'connecting', comet: true },
+  { label: 'Power Comet · Меньше анимации', state: 'connecting', comet: true, still: true },
+];
+
+function StopLook({ row, children }) {
+  const looked = row.comet ? <ConnectLookOn>{children}</ConnectLookOn> : children;
+  return row.still ? <ReduceMotionOn>{looked}</ReduceMotionOn> : looked;
+}
+
+function StopCell({ row, column }) {
+  const status = (layout) => <ConnectionStatus layout={layout} state={row.state} location="Amsterdam 1" />;
+  const stack = (button, under, gap = 'var(--spacing-lg)') => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap }}>
+      {button}
+      {under}
+    </div>
+  );
+  if (column === 4) {
+    return (
+      <StopLook row={row}>
+        <TvZoom>
+          <div style={{ width: TV_LEAD, padding: '0 0 12px', background: 'var(--bg)', borderRadius: 8 }}>
+            {stack(<HomeConnect state={row.state} width={140} focus focusWidth={TV_FOCUS_PX} focusHover />, <TvHeroStatus state={row.state} />, 4)}
+          </div>
+        </TvZoom>
+      </StopLook>
+    );
+  }
+  const desktop = column !== 2;
+  const props = column === 1 || column === 2 ? { hover: true } : column === 3 ? { focus: true } : {};
+  return (
+    <StopLook row={row}>
+      <Stage platform={desktop ? 'desktop' : undefined} padding="8px 16px">
+        {stack(<HomeConnect state={row.state} {...props} />, status(desktop ? undefined : 'mobile'))}
+      </Stage>
+    </StopLook>
+  );
+}
+
+// Play (K42) on the same columns: it has no TV.
+function PlayStopRow() {
+  const cell = (props, platform) => (
+    <Stage platform={platform} padding="16px">
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <PlayBtn state="connecting" {...props} />
+      </div>
+    </Stage>
+  );
+  return [cell({}, 'desktop'), cell({ hover: true }, 'desktop'), cell({ pressed: true }), cell({ focus: true }, 'desktop'), null];
+}
+
+// What a screen reader hears for Connect while it connects, on every look, and what the visor or the glyph shows under
+// the pointer, a press or the focus. The label is the action, as in the other states; the status line, a polite live region, says the state.
+const STOP_SPEECH = [
+  ['Glitch Dog', 'connecting', 'лоадер, hover F4: рамка переливается', 'Cancel connection', 'Отменить подключение'],
+  ['Glitch Dog', 'reconnecting', 'лоадер, hover F4: рамка переливается', 'Disconnect', 'Отключить'],
+  ['Power Comet', 'connecting', 'знак питания, контур шире на 2', 'Cancel connection', 'Отменить подключение'],
+  ['Power Comet', 'reconnecting', 'знак питания, контур шире на 2', 'Disconnect', 'Отключить'],
+  ['Play', 'connecting', 'stop, контур шире на 1 (курсор) или 2 (нажатие)', 'Cancel connection', 'Отменить подключение'],
+  ['Play', 'reconnecting', 'stop', 'Disconnect', 'Отключить'],
+  ['все виды', 'disconnecting', 'не нажимается, ничего не меняется', 'Disconnecting, unavailable', 'Отключение, недоступна'],
+];
+
+function StopSpeechTable() {
+  const word = { font: "400 12px/16px 'JetBrains Mono', monospace", color: 'var(--fg)' };
+  const note = { font: "400 12px/16px 'Fira Sans', sans-serif", color: 'var(--strong-muted)' };
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '120px 112px 320px 224px 224px', gap: '8px 24px', alignItems: 'baseline' }}>
+      {['вид', 'состояние', 'под курсором, нажатием, фокусом', 'метка EN (и подсказка курсора)', 'метка RU'].map((h) => (
+        <span key={h} style={SPEC_HEAD}>
+          {h}
+        </span>
+      ))}
+      {STOP_SPEECH.map((r) => (
+        <React.Fragment key={r[0] + r[1]}>
+          <span style={SPEC_ROW}>{r[0]}</span>
+          <span style={word}>{r[1]}</span>
+          <span style={note}>{r[2]}</span>
+          <span style={word}>{r[3]}</span>
+          <span style={word}>{r[4]}</span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+function ConnectStopsSpecimens() {
+  return (
+    <>
+      <span style={SPEC_HEAD}>Connect во время подключения — курсор, нажатие и фокус на каждом виде; тап (OK на TV) останавливает попытку (B-0610, одобрено 2026-12-03)</span>
+      <SpecGrid
+        columns={STOP_COLUMNS}
+        labelWidth={128}
+        align="start"
+        gap="16px 16px"
+        rows={[
+          ...STOP_ROWS.map((row) => ({ label: row.label, cells: STOP_COLUMNS.map((_, i) => <StopCell row={row} column={i} />) })),
+          { label: 'Play (K42)', cells: PlayStopRow() },
+        ]}
+      />
+      <span style={SPEC_HEAD}>Что слышит экранный диктор — метка Connect во время подключения</span>
+      <StopSpeechTable />
+    </>
+  );
+}
 const BALANCING = 'Balancing across 30 servers';
 
 XP.specs.K9 = () => (
@@ -99,6 +216,7 @@ XP.specs.K9 = () => (
         { label: 'desktop, System proxy', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus state={s} mode="system" /></Stage>) },
       ]}
     />
+    <ConnectStopsSpecimens />
     <SpecRules columns={3} rules={rulesFrom('cards/K9-mascot-status.rules.md')} />
   </Spec>
 );

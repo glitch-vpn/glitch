@@ -15,7 +15,8 @@ const SELECT_BUTTON_WIDTH = 361;
 // by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
 // scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). With Power Comet as
 // Connect (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
-function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn', selection = SELECTION[state] }) {
+// connectHover: the pointer on Connect.
+function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
@@ -37,7 +38,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
             gap: 'var(--spacing-lg)',
           }}
         >
-          <HomeConnect state={state} />
+          <HomeConnect state={state} hover={connectHover} />
           <ConnectionStatus state={state} location={selection.title} mode={mode} />
           <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
@@ -99,8 +100,8 @@ const MOBILE_COLUMN = { width: 370 };
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
 // and not pressable, K9 «Collecting information». status: K9's own values (duration, down, up) where the frame's moment
-// needs them, such as the first second of a session.
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status }) {
+// needs them, such as the first second of a session. connectPressed: a finger on Connect.
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
@@ -108,7 +109,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
       <MobileHeader unread={unread} />
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
-          <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} />
+          <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} hover={connectPressed} />
           <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} {...status} />
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>

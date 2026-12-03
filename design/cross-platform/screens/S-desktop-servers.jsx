@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SS19–SS30, SP1–SP25 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS16, SS19–SS32, SP1–SP25 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -140,6 +140,10 @@ Object.assign(XP.screens, {
   SP23: () => <ReduceMotionOn><AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" /></ReduceMotionOn>,
   SP24: () => <ConnectLookOn><AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" /></ConnectLookOn>,
   SP25: () => cometStill(<AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" />),
+  // Connect taking the pointer while it connects (K9): a click stops the attempt. SS31 the mascot, F4's hover over its
+  // loader, the frame cycling; SS32 Power Comet, the track lifted under the running comet.
+  SS31: () => <SimpleServerHome state="connecting" selection={REDUCE_MOTION_SELECTION.connecting} connectHover />,
+  SS32: () => <ConnectLookOn><SimpleServerHome state="connecting" selection={REDUCE_MOTION_SELECTION.connecting} connectHover /></ConnectLookOn>,
 });
 
 Object.assign(window, {

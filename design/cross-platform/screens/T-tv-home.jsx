@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
@@ -26,7 +26,8 @@ XP.screens.TV2 = () => (
   </TvHome>
 );
 
-// TV3 connecting: the mascot keeps the ring, OK is blocked, Back cancels.
+// TV3 connecting: the mascot keeps its loader, and the focus plays F4's hover as in every state; OK stops the attempt,
+// Back climbs one level (TV127).
 XP.screens.TV3 = () => (
   <TvHome state="connecting" focus="mascot">
     <TvHomeList />
@@ -213,4 +214,26 @@ XP.screens.TV124 = () => (
       </TvHome>
     </ConnectLookOn>
   </ReduceMotionOn>
+);
+
+// Connect while it connects, with the D-pad on it (K9, K32): OK stops the attempt. The mascot is TV3, and TV115 with
+// Reduce motion; TV126 Power Comet, the comet running over the lifted track inside F1's ring; TV127 Back from the mascot
+// during a connect, which climbs as it always does and opens the exit dialog — the attempt goes on, as the tunnel stays
+// up when the app closes.
+XP.screens.TV126 = () => (
+  <ConnectLookOn>
+    <TvHome state="connecting" focus="mascot">
+      <TvHomeList />
+    </TvHome>
+  </ConnectLookOn>
+);
+
+XP.screens.TV127 = () => (
+  <TvHome
+    state="connecting"
+    focus="mascot"
+    overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch VPN?" body="The VPN stays on." verb="Exit" focus="cancel" />}
+  >
+    <TvHomeList />
+  </TvHome>
 );

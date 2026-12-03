@@ -114,7 +114,10 @@ named in the rules of K32–K35.
   from main to the section or lead row, from there to the navigation, from it Home on the mascot; from a
   screen to where it was opened, with focus on what opened it; the band's back button does the same. From
   the mascot on Home Back opens F13 «Exit Glitch VPN?»: Cancel (the default focus) and Exit, body «The VPN
-  stays on.» when the tunnel is up. A second Back in a row is Cancel (TV7). OK is the main action.
+  stays on.» when the tunnel is up. A second Back in a row is Cancel (TV7). OK is the main action. While connecting (approved
+  2026-12-03, q82, B-0610): OK on Connect stops the attempt; Back climbs as always — from the mascot the exit dialog, body
+  «The VPN stays on.», the attempt going on without the app (TV3, TV88, TV115, TV126, TV127). Rejected: Back as cancel (two
+  meanings for one key on one element, by state).
   Play/Pause is Ping all of the open tile; CH+ and CH− (⏩ ⏪) are the next and previous country. What is done to a
   row often stands in it as buttons (★, ping); the rest, which the phone does to its own server and to a provider,
   is in the menu that a long OK on the row or tile opens, and the remote's Menu key where it has one (K33,

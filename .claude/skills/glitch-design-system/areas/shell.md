@@ -93,7 +93,7 @@ chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode
   (`ConnectBtn still`): nothing moves in any state, colours as before.
   - Rest and error as always: nothing moved in them; CONNECT and RETRY in the visor. Connecting: the loader's four bars stand at full
     height 12, its first frame, before they began to shrink. The state is told by the bars instead of a word, the yellow dog with the
-    gold frame, and Connecting in K9; a press is blocked.
+    gold frame, and Connecting in K9; a press stops the attempt, the focus ring showing the aim, no word in the visor (q80, K9).
   - Connected: one frame of the dog's own glitch, seed 3, step 595 (9.92 s), between bursts of slices. The channels are a halo of about
     3 px apart (aberration −1.37, −0.5; dance 1.05, −1.67; glitch 0.39, 0.14); no slices and no split: the dog is whole and stays Glitch.
     Dark: the art in `fg`; light: the `accent-bg-green` mask under the art, as the running one. The app draws the frame from the numbers
@@ -120,7 +120,7 @@ chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode
   gradient, no glow.
   - **idle:** a dim contour — a thin neutral track (2, `border`) in the middle of the contour's band; the sign `accent-blue-fg`.
   - **connecting** (and disconnecting, where drawn): the contour closed and yellow, the sign yellow, both `warning-mark`;
-    pressing is blocked. The yellow and K9's word Connecting say it; the F1 loader is not on the button.
+    a press stops the attempt, the pointer and the press as in the other states (q80, K9); disconnecting takes no press. The yellow and K9's word Connecting say it; the F1 loader is not on the button.
   - **connected:** the contour closed in `accent-green-fg`, the sign `accent-green-fg`.
   - **error:** a `danger` contour with one 32° break at the top right (about 1–2 o'clock), the track visible in the break; the
     sign `danger-fg`. The break is the one form that tells the error from the other states without colour.
@@ -167,6 +167,7 @@ chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode
   mode removes. Rejected: a fill raised a step as on a tile (the button has no fill, and the focus would read as another state); a 1.05 scale (K32 rejected it). The
   D-pad starts on the button as on the mascot; ↓ — the server in force, → — the shelf, ↑ — the navigation. Without focus the
   button at rest has no ring (TV91, TV92).
+- **Connect while it connects (K9, B-0610; approved 2026-12-03, q80–q82).** A tap (OK on the TV) on Connect while it connects stops the attempt, on every look. Each look takes the pointer, the press and the focus as in its other states; the mascot keeps its loader under F4's ordinary hover and focus, no word in the visor. Screen reader: Cancel connection («Отменить подключение») while connecting, Disconnect («Отключить») while reconnecting, on all three looks; the status line says the state. Frames SS31, SS32 (pointer), SM45, SM46 (finger), TV3, TV88, TV115, TV126, TV127; Play LS12, LM26; flow S step 27. Rejected: CANCEL / DISCONNECT in the visor under aim (the person, q80), Disconnect as the connecting label, Stop, a bare Cancel.
 - **Frames.** Home in Reduce motion with the still mascot (approved 2026-12-02, q66, B-0618): SS23–SS26 (simple), SP18–SP21
   (advanced), SM31–SM34 (phone), TV114–TV118 (TV, one more without focus), TB26–TB29 (tablet), each at rest, connecting, connected and
   error. Power Comet with the still wordmark (approved 2026-11-30, B-0579): SS19–SS22, SP14–SP17, SM27–SM30, TV87–TV92, TB20–TB23. The

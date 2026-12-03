@@ -25,6 +25,7 @@ function maskOf(file, size = 'contain') {
 const CONNECT_LOOK = {
   disconnected: { dog: 'var(--accent-bg-blue)', frame: 'var(--brand-blue)', lens: 'var(--accent-bg-blue)', label: 'CONNECT' },
   connecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', lens: 'var(--accent-bg-yellow)', label: null },
+  reconnecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', lens: 'var(--accent-bg-yellow)', label: null },
   connected: { dog: null, frame: 'var(--brand-green)', lens: 'var(--accent-bg-green)', label: 'DISCONNECT' },
   error: { dog: 'var(--accent-bg-pink)', frame: 'var(--danger)', lens: 'var(--accent-bg-pink)', label: 'RETRY' },
 };
@@ -97,10 +98,12 @@ function VisorFocusRing({ scale, gap = 3, width = 2, halo = 2 }) {
 }
 
 // F4's hover: the frame cycles brand-blue → gold → pink → green over 3s, and the label glitches once, 0.3s, in
-// the brand's own shadow. A still starts the cycle part-way, so it shows the frame moving off the idle blue.
+// the brand's own shadow. A still starts the cycle part-way, so it shows the frame moving off the idle blue; for
+// connecting, whose frame is the gold, further on, moving off the gold to the pink (VISOR_HOVER_FRAME_OFF_GOLD).
 // The still mascot's hover keeps the frame in its state's colour and holds the label on the glitch's first frame, the
 // brand's shadow standing still (VISOR_STILL_LABEL).
 const VISOR_HOVER_FRAME = { animation: 'gl-visor-frame 3s linear -0.6s infinite' };
+const VISOR_HOVER_FRAME_OFF_GOLD = { animation: 'gl-visor-frame 3s linear -1.2s infinite' };
 const VISOR_HOVER_LABEL = { animation: 'gl-visor-label 0.3s steps(1) 1' };
 const VISOR_STILL_LABEL = { textShadow: '1px 0 0 var(--brand-pink), -1px -1px 0 var(--brand-blue), -1px 1px 0 var(--brand-green)' };
 
@@ -111,7 +114,7 @@ function Visor({ look, focus = null, hoverLook = false, still = false }) {
   return (
     <div style={{ position: 'relative', width: 168, height: 84, isolation: 'isolate' }}>
       {focus && <VisorFocusRing {...focus} />}
-      <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover'), ...(hoverLook && !still ? VISOR_HOVER_FRAME : null) }} />
+      <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover'), ...(hoverLook && !still ? (look.label ? VISOR_HOVER_FRAME : VISOR_HOVER_FRAME_OFF_GOLD) : null) }} />
       <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: look.lens, ...maskOf('vr_headset_inner.svg', 'cover') }} />
       {look.label ? (
         <div
@@ -149,8 +152,9 @@ function Visor({ look, focus = null, hoverLook = false, still = false }) {
 // label scale from it, the padding takes the spacing step: 24 at 217, 16 below. `dimmed` is the
 // no-servers home: 60 %. `focus` draws the keyboard and D-pad focus, the ring in the visor's shape;
 // `focusWidth` is its thickness, 2 as F1's, also on the TV (K32). `focusHover` adds F4's hover to the focus —
-// the TV's, since a remote has no hover (K32). Connecting keeps its loader and its gold: OK is blocked there, so
-// there is nothing to hover. `hover` is the pointer's (and a press). `still` is the still mascot (Reduce motion, K40):
+// the TV's, since a remote has no hover (K32). Connecting and reconnecting keep their loader and their gold and take
+// the hover, the press and the focus as every state does: the frame cycles, and a press stops the attempt (K9).
+// `hover` is the pointer's (and a press). `still` is the still mascot (Reduce motion, K40):
 // the connected dog on one frame of its glitch (MASCOT_STILL), the loader's four bars standing at full height, the hover
 // and the TV's focus with the frame in its state's colour and the label's glitch shadow held still.
 function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth = 2, focusHover = false, hover = false, still = false }) {
@@ -180,7 +184,7 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus
             transform: `translateX(-50%) scale(${visorScale})`,
           }}
         >
-          <Visor look={look} focus={focus ? { scale: visorScale, width: focusWidth } : null} hoverLook={(hover || (focus && focusHover)) && Boolean(look.label)} still={still} />
+          <Visor look={look} focus={focus ? { scale: visorScale, width: focusWidth } : null} hoverLook={hover || (focus && focusHover)} still={still} />
         </div>
       </div>
     </div>
