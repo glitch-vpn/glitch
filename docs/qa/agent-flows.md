@@ -169,6 +169,16 @@ on reopening. Nothing prints when the inspector is turned off, so the console is
 (Android 10 and older: `type: VPN[], state: CONNECTED`), the IPv4 on Info is the server's exit rather than the device's own, and logcat holds no exception from
 the app. The status bar's VPN mark differs by ROM: a key on stock Android, a «VPN» badge on MIUI.
 
+### AF-02/dead-server — A server that never answers
+
+1. Import a made-up AmneziaWG config whose endpoint is unroutable (`Endpoint = 192.0.2.10:51820`, a private
+   and a peer key of 32 random bytes in base64 each — no real credential); connect to it.
+2. Wait 30 s; then delete the made-up server.
+
+**Passed when** the status leaves Connected for Reconnecting within about 30 s and holds it, the tunnel stays
+up (nothing goes around it), and the counters read 0. A link the core reports down reads Reconnecting whether
+or not it was ever up (B-0642): a walk of the liveness checks both a link that drops and one that never comes up.
+
 ### AF-02/split-tunnel — An app outside the tunnel
 
 1. In Routing, mark one installed app to bypass the VPN; reconnect.
