@@ -78,8 +78,8 @@ class PermissionScreen extends StatelessWidget {
 class PermissionMark extends StatelessWidget {
   const PermissionMark({required this.icon, super.key});
 
-  static const plate = 56.0;
-  static const glyph = 32.0;
+  static const _plate = 56.0;
+  static const _glyph = 32.0;
 
   final IconData icon;
 
@@ -93,11 +93,11 @@ class PermissionMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
       ),
       child: SizedBox.square(
-        dimension: plate * scale,
+        dimension: _plate * scale,
         child: Center(
           child: GlyphSlot(
             icon: icon,
-            size: glyph,
+            size: _glyph,
             color: tokens.colors.accentBlueFg,
           ),
         ),

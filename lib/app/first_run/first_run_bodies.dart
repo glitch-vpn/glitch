@@ -11,6 +11,7 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/failure_reporter.dart';
 import '../../core/ui/glitch_settings_group.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/permission_screen.dart';
 import '../../core/ui/thumbnails/home_style_thumbnail.dart';
 import '../../core/ui/thumbnails/thumbnail_tile.dart';
 import '../../data/data_providers.dart';
@@ -131,37 +132,14 @@ class _FirstRunHead extends StatelessWidget {
   }
 }
 
-/// The mark over Settings mode: the step's glyph at 32 on a 56 plate of
-/// `accent-bg-blue`, the idle blue of Connect.
+/// The mark over Settings mode: the step's glyph on the permission screens'
+/// plate.
 class _ModeMark extends StatelessWidget {
   const _ModeMark();
 
-  static const _plate = 56.0;
-  static const _glyph = 32.0;
-
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final plate = _plate * tokens.metrics.scale;
-
-    return Center(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: tokens.colors.accentBgBlue,
-          borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-        ),
-        child: SizedBox.square(
-          dimension: plate,
-          child: Center(
-            child: GlyphSlot(
-              icon: tokens.icons.mode,
-              size: _glyph,
-              color: tokens.colors.accentBlueFg,
-            ),
-          ),
-        ),
-      ),
-    );
+    return Center(child: PermissionMark(icon: context.tokens.icons.mode));
   }
 }
 

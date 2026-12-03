@@ -14,6 +14,7 @@ import '../../core/ui/failure_reporter.dart';
 import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glitch_container_motion.dart';
 import '../../core/ui/glitch_step_bars.dart';
+import '../../core/ui/permission_screen.dart';
 import '../../data/data_providers.dart';
 import '../../features/home/presentation/add_config_panel.dart';
 import '../../features/home/presentation/tv/tv_add_config.dart';
@@ -358,8 +359,6 @@ class _TabletPage extends StatelessWidget {
     required this.onAdvancedChosen,
   });
 
-  static const _column = 480.0;
-
   final FirstRunStep step;
   final Widget stepBars;
   final VoidCallback? onBack;
@@ -374,7 +373,7 @@ class _TabletPage extends StatelessWidget {
     return SafeArea(
       child: _CenteredScroll(
         child: SizedBox(
-          width: _column * metrics.scale,
+          width: PermissionScreen.tabletColumn * metrics.scale,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
