@@ -107,18 +107,22 @@ function ScaleSlider({ selected = '1', focus = null, width = CONTROL_COLUMN }) {
 // the picture over its name in label-s; bare at rest, surface2 under the pointer, and only the chosen one carries a
 // cue — the picked ring, as the selected theme swatch does. The tiles stand from the column's left edge, 12 apart, and
 // wrap onto further lines.
+// The first run's Home style (K44) takes the large tile: `grow` shares the column's width among a fixed set of tiles,
+// padding 12, and `caption` puts one line under the name in body-s muted-fg, where a newcomer cannot yet read the
+// picture alone.
 const PICKER_TILE = 96;
 
-function PickerTile({ label, selected = false, hover = false, children }) {
+function PickerTile({ label, caption, selected = false, hover = false, grow = false, children }) {
   return (
     <div
       role="radio"
       aria-checked={selected}
       aria-label={label}
       style={{
-        width: PICKER_TILE,
+        width: grow ? undefined : PICKER_TILE,
+        flex: grow ? '1 1 0' : undefined,
         boxSizing: 'border-box',
-        padding: 8,
+        padding: grow ? 12 : 8,
         borderRadius: 8,
         background: hover && !selected ? 'var(--surface2)' : 'transparent',
         boxShadow: selected ? ring(PICKED.ring) : 'none',
@@ -131,7 +135,10 @@ function PickerTile({ label, selected = false, hover = false, children }) {
       }}
     >
       {children}
-      <span style={{ ...T.labelS, color: 'var(--fg)', ...ONE_LINE, maxWidth: '100%' }}>{label}</span>
+      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, maxWidth: '100%' }}>
+        <span style={{ ...T.labelS, color: 'var(--fg)', ...ONE_LINE, maxWidth: '100%' }}>{label}</span>
+        {caption && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', textAlign: 'center', textWrap: 'balance' }}>{caption}</span>}
+      </span>
     </div>
   );
 }

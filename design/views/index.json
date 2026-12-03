@@ -28,7 +28,8 @@
     "flows/flow-T-focus.js",
     "flows/flow-B.js",
     "flows/flow-H.js",
-    "flows/flow-L.js"
+    "flows/flow-L.js",
+    "flows/flow-O.js"
   ],
   "menu": [
     "system/F1-buttons.jsx",
@@ -682,6 +683,68 @@
         "cards/K43-home-style.jsx"
       ]
     },
+    "onboarding": {
+      "cards": [
+        "K44",
+        "K45"
+      ],
+      "files": [
+        "system/F1-buttons.jsx",
+        "system/F2-fields.jsx",
+        "system/F3-toggles.jsx",
+        "system/F4-connect-button.jsx",
+        "system/F5-cards.jsx",
+        "system/F18-menu.jsx",
+        "system/F19-settings-group.jsx",
+        "system/shell-layout.jsx",
+        "cards/K1-window-header.jsx",
+        "cards/K2-rail.jsx",
+        "cards/K4-status-bar.jsx",
+        "cards/K5-advanced-table.jsx",
+        "data/servers-samples.js",
+        "system/servers-shared.jsx",
+        "cards/K8-ping-protocol.jsx",
+        "cards/K9-mascot-status.jsx",
+        "cards/K40-reduce-motion.jsx",
+        "cards/K11-server-choice.jsx",
+        "cards/K29-share-server.jsx",
+        "data/settings-samples.js",
+        "system/settings-shared.jsx",
+        "cards/K13-settings-page.jsx",
+        "cards/K14-interface-appearance.jsx",
+        "cards/K14-interface.jsx",
+        "cards/K15-connection-tls-ping.jsx",
+        "cards/K15-connection-updates.jsx",
+        "cards/K15-connection-mode.jsx",
+        "cards/K15-connection.jsx",
+        "cards/K16-routing-outcomes.jsx",
+        "cards/K16-routing-add-rule.jsx",
+        "cards/K16-routing-rules.jsx",
+        "cards/K20-about.jsx",
+        "cards/K21-phone-routing.jsx",
+        "data/notify-samples.js",
+        "cards/K30-notifications.jsx",
+        "system/servers-homes.jsx",
+        "screens/S-desktop-servers.jsx",
+        "system/settings-pages.jsx",
+        "system/info-shared.jsx",
+        "data/diagnostics-samples.js",
+        "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K34-tv-link.jsx",
+        "cards/K36-tablet-stage.jsx",
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx",
+        "cards/K44-first-run.jsx",
+        "cards/K45-permissions.jsx",
+        "screens/O-phone-first-run.jsx",
+        "screens/O-desktop-first-run.jsx",
+        "screens/O-tablet-first-run.jsx",
+        "screens/O-tv-first-run.jsx"
+      ]
+    },
     "cards": {
       "cards": [
         "K1",
@@ -725,7 +788,9 @@
         "K39",
         "K40",
         "K42",
-        "K43"
+        "K43",
+        "K44",
+        "K45"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -817,7 +882,9 @@
         "cards/K39-auto-choice.jsx",
         "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "cards/K44-first-run.jsx",
+        "cards/K45-permissions.jsx"
       ]
     }
   },

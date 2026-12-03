@@ -124,8 +124,9 @@ function WinHeader({ blocked = false, unread = false }) {
 }
 
 // ── Mobile header: iOS status bar 44 + top-bar 56 ──
-// The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale.
-function IosStatusBar() {
+// The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. `plate` is the colour
+// under it: the top bar's surface, or the page's bg on a screen with no top bar (the first run, K44).
+function IosStatusBar({ plate = 'var(--surface)' }) {
   return (
     <div
       style={{
@@ -136,7 +137,7 @@ function IosStatusBar() {
         alignItems: 'center',
         justifyContent: 'space-between',
         overflow: 'hidden',
-        background: 'var(--surface)',
+        background: plate,
         flexShrink: 0,
       }}
     >

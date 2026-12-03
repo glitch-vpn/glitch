@@ -52,10 +52,12 @@ const THUMB_ART = {
   },
 };
 
-function HomeStyleThumb({ style, platform = 'phone' }) {
+// `scale` draws the same scheme larger, for the first run's Home style (K44, 2): the blocks grow with it, the screen's
+// ring stays 1.
+function HomeStyleThumb({ style, platform = 'phone', scale = 1 }) {
   const box = THUMB[platform];
   return (
-    <div aria-hidden="true" style={{ position: 'relative', width: box.width, height: box.height, borderRadius: box.radius, background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)', overflow: 'hidden', flexShrink: 0 }}>
+    <div aria-hidden="true" style={{ position: 'relative', zoom: scale, width: box.width, height: box.height, borderRadius: box.radius, background: 'var(--bg)', boxShadow: `0 0 0 ${1 / scale}px var(--border)`, overflow: 'hidden', flexShrink: 0 }}>
       {THUMB_ART[platform][style]()}
     </div>
   );
