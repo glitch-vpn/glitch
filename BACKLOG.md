@@ -9,12 +9,11 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 Streams:
 - **home** — B-0611, B-0646, B-0635; the golden pass. The phone for walks.
 - **core** — the core's release chain. The phone.
-- **tv** — B-0469's other children: B-0473, B-0642. The stick.
+- **tv** — B-0469's other children: B-0473. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 
 ## Next
@@ -158,6 +157,7 @@ Streams:
 
 ## Done
 
+- [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected — d3ac06e7
 - [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person) — 7c658c71
 - [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms — closed: debug only
 - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column — closed: not a defect, K33 draws it so

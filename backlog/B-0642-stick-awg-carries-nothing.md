@@ -77,3 +77,10 @@ Done when: a test shows a session whose first conclusive `linkUp` is false reads
 `linkUp` is null reads Connected; named tests pass; `flutter analyze` clean; `tool/merge_task.dart <branch>
 --dry-run` passes; walked on the phone with a made-up awg config to 192.0.2.10 (Reconnecting within ~15 s).
 Base: oss at the commit this card lands on
+
+## Done
+d3ac06e76 — a link the core reports down reads Reconnecting whether or not it was ever up; a null `linkUp` before the first conclusive probe still reads Connected. Walked on the phone with a made-up awg config to 192.0.2.10: Подключено at 2 s, Переподключение by 21 s. The stick still holds the dead 192.0.2.225 server in My servers; the person replaces it with the live config.
+
+## Cost
+- qa, Opus: two walks (stick 123k, phone 140k).
+- fullstack, Sonnet: 150k tokens, 58 tool calls, 14 min.
