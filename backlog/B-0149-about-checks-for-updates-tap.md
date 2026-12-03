@@ -1,11 +1,11 @@
-# B-0149: About checks for updates on a tap
+# B-0149: The app tells the user a new version is out, on every install
 
 Domain: platform, release
 Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
 Related: none
-Milestone: B-0075 (M11)
+Milestone: B-0649 (M13)
 Depends on: B-0058
 Size: S
 
@@ -21,3 +21,28 @@ About › Check for updates reads GitHub Releases, and nothing else, when the us
 
 Decided by the person on 2026-10-20 (D-2): the check runs only on a tap. It is not traffic the app
 starts on its own, so CLAUDE.md's list does not change.
+
+## Decision, 2026-12-03 (replaces D-2)
+The person: the app checks for a new version on its own, with a switch in Settings, on by default (D-2,
+2026-10-20, allowed a check only on a tap). Why: someone who installed the APK or the Windows installer would
+otherwise never learn of a security fix. The install's source decides what the window offers: a Play install
+(`getInstallSourceInfo`, `com.android.vending`) opens the app's Play page; an APK from GitHub or the Windows
+installer opens the release. Play's own in-app update library (Play Core) is not used: its terms are not
+GPL-compatible. CLAUDE.md's list of the traffic the app starts on its own gains this one request.
+
+## How a release describes itself
+One structured source in the repository per release (version, a security flag, short notes in the six
+locales), from which CI writes three things: the GitHub release's body for people, a `release.json` asset for
+the app, and Play Console's «What's new» per locale (fastlane's metadata layout). The app reads
+`https://github.com/glitch-vpn/glitch-client/releases/latest/download/release.json` — the asset's address, no
+GitHub API — at most once a day. The JSON carries whether the version is available on Play yet (set when
+Play's staged rollout reaches everyone), so a Play install is not told of a version Play does not offer.
+Nothing installs by itself: the window links out; the APK and the installer are signed.
+
+## Cards
+- design: the «new version» window (phone, tablet, TV, desktop), its security variant, the Settings switch,
+  About's row with the version and «Check now».
+- copy: the window's strings; the release notes' source format in six locales.
+- release: the notes' source, CI writing the body, `release.json` and Play's «What's new»
+  (`docs/map/release.md`, which says today an update check reads GitHub Releases though none is built).
+- code: the install's source, the daily check and its switch, the window, About's row; CLAUDE.md's traffic list.
