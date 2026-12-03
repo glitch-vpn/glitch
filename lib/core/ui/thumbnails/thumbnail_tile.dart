@@ -12,7 +12,9 @@ import '../selectable_button_semantics.dart';
 /// K43's tile of a thumbnail picker, which Mimic to app (K14) shares: the
 /// picture over its name, bare at rest, `surface2` under the pointer, and the
 /// chosen one alone carries a cue, the picked ring. A tile with no [onTap] is
-/// disabled and dims.
+/// disabled and dims. A [ThumbnailTile.captioned] tile takes the width its
+/// parent gives it and reads a line under the name, as the first run's picker
+/// does (K44).
 class ThumbnailTile extends StatelessWidget {
   const ThumbnailTile({
     required this.label,
@@ -20,7 +22,17 @@ class ThumbnailTile extends StatelessWidget {
     required this.onTap,
     required this.thumbnail,
     super.key,
-  });
+  }) : grow = false,
+       caption = null;
+
+  const ThumbnailTile.captioned({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.thumbnail,
+    required String this.caption,
+    super.key,
+  }) : grow = true;
 
   static const width = 96.0;
 
@@ -28,6 +40,8 @@ class ThumbnailTile extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final Widget thumbnail;
+  final bool grow;
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +52,7 @@ class ThumbnailTile extends StatelessWidget {
     final colors = tokens.colors;
 
     return SizedBox(
-      width: width * metrics.scale,
+      width: grow ? null : width * metrics.scale,
       child: SelectableButtonSemantics(
         label: label,
         selected: selected,
@@ -71,6 +85,14 @@ class ThumbnailTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.labelS.copyWith(color: colors.fg),
                   ),
+                  if (caption case final caption?)
+                    Text(
+                      caption,
+                      textAlign: TextAlign.center,
+                      style: tokens.typography.bodyS.copyWith(
+                        color: colors.mutedFg,
+                      ),
+                    ),
                 ],
               ),
             ),

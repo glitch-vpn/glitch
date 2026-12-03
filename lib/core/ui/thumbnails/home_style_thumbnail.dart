@@ -12,17 +12,25 @@ import 'thumbnail_plate.dart';
 /// A Home in miniature (K43): the screen as `bg` in a `border` ring, and in it
 /// only what tells one Home from another, in blocks of `surface3`. The
 /// phone's screen is 44 by 88, about its 390 by 844, and the desktop's window
-/// 80 by 56 with the rail's strip at its left.
+/// 80 by 56 with the rail's strip at its left. A [magnification] draws the same
+/// picture larger, as the first run's picker does (K44).
 class HomeStyleThumbnail extends StatelessWidget {
   /// The phone's screen, which draws Table as Button.
-  const HomeStyleThumbnail.phone({required this.style, super.key})
-    : _window = false;
+  const HomeStyleThumbnail.phone({
+    required this.style,
+    this.magnification = 1,
+    super.key,
+  }) : _window = false;
 
-  const HomeStyleThumbnail.window({required this.style, super.key})
-    : _window = true;
+  const HomeStyleThumbnail.window({
+    required this.style,
+    this.magnification = 1,
+    super.key,
+  }) : _window = true;
 
   final HomeStyle style;
   final bool _window;
+  final double magnification;
 
   static const _phoneSize = Size(44, 88);
   static const _windowSize = Size(80, 56);
@@ -30,7 +38,7 @@ class HomeStyleThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
+    final scale = tokens.metrics.scale * magnification;
     final art = _HomeArt(colors: tokens.colors, scale: scale);
     final shapes =
         _window
