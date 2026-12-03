@@ -860,6 +860,47 @@ final class NetworkMeterProvider
 
 String _$networkMeterHash() => r'2bcd70e0162d112d2eb4b2536da34d56d401b7ce';
 
+@ProviderFor(systemConsents)
+final systemConsentsProvider = SystemConsentsProvider._();
+
+final class SystemConsentsProvider
+    extends $FunctionalProvider<SystemConsents, SystemConsents, SystemConsents>
+    with $Provider<SystemConsents> {
+  SystemConsentsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'systemConsentsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemConsentsHash();
+
+  @$internal
+  @override
+  $ProviderElement<SystemConsents> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SystemConsents create(Ref ref) {
+    return systemConsents(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SystemConsents value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SystemConsents>(value),
+    );
+  }
+}
+
+String _$systemConsentsHash() => r'ed469f5476b0a086aaa031e7228f287e71e8c150';
+
 @ProviderFor(systemKillSwitch)
 final systemKillSwitchProvider = SystemKillSwitchProvider._();
 

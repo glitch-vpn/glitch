@@ -18,6 +18,8 @@ areas:
       - test/data/vpn_stored_records_test.dart
       - test/data/vpn/record_redaction_test.dart
       - lib/data/vpn/system_kill_switch.dart
+      - lib/data/vpn/system_consents.dart
+      - test/support/fake_system_consents.dart
       - test/data/vpn/system_kill_switch_test.dart
       - test/support/fake_vpn_service.dart
     tests:

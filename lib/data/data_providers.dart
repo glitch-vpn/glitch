@@ -38,6 +38,7 @@ import 'repositories/update_route_resetter.dart';
 import 'vpn/hotspot_service.dart';
 import 'vpn/installed_apps_source.dart';
 import 'vpn/running_processes.dart';
+import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
 import 'vpn/vpn_service.dart';
 
@@ -186,6 +187,9 @@ UpdateRoutes updateRoutes(Ref ref) => DownloadRoutes(
 
 @Riverpod(keepAlive: true)
 NetworkMeter networkMeter(Ref ref) => PlatformNetworkMeter();
+
+@Riverpod(keepAlive: true)
+SystemConsents systemConsents(Ref ref) => PlatformSystemConsents();
 
 @Riverpod(keepAlive: true)
 SystemKillSwitch systemKillSwitch(Ref ref) => PlatformSystemKillSwitch(

@@ -1,0 +1,48 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:glitch_vpn/data/vpn/system_consents.dart';
+
+/// Android's consents with fixed answers, counting what the app asked of the
+/// system.
+class FakeSystemConsents implements SystemConsents {
+  FakeSystemConsents({
+    this.asksVpnConsent = true,
+    this.offersStatusNotification = true,
+    this.allowed = false,
+    this.permissionIsAsked = true,
+    this.vpnConsentAnswer = true,
+  });
+
+  @override
+  bool asksVpnConsent;
+
+  @override
+  bool offersStatusNotification;
+
+  bool allowed;
+  bool permissionIsAsked;
+  bool vpnConsentAnswer;
+  int vpnConsentsRequested = 0;
+  int promptsRaised = 0;
+  int settingsOpened = 0;
+
+  @override
+  Future<bool> notificationsAllowed() async => allowed;
+
+  @override
+  Future<bool> notificationPermissionIsAsked() async => permissionIsAsked;
+
+  @override
+  Future<bool> requestVpnConsent() async {
+    vpnConsentsRequested++;
+    return vpnConsentAnswer;
+  }
+
+  @override
+  Future<void> askNotificationPermission() async => promptsRaised++;
+
+  @override
+  Future<void> openNotificationSettings() async => settingsOpened++;
+}

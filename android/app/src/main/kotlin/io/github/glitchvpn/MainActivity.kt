@@ -3,6 +3,7 @@ package io.github.glitchvpn
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.NotificationManager
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -33,7 +34,8 @@ import kotlin.concurrent.thread
  * Hands the `glitchvpn://` link an intent carries to Dart: once for the launch, then per new intent.
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
- * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
+ * a limit, which a background download waits on when the user asked it to. Says whether the system shows
+ * the app's notifications and opens the page that changes it. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over, and reads one it picks up to a limit
  * Dart names, refusing a larger one before it is read. Says whether the device is a television,
@@ -72,6 +74,8 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleCamera)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NETWORK_CHANNEL)
             .setMethodCallHandler(::handleNetwork)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIFICATIONS_CHANNEL)
+            .setMethodCallHandler(::handleNotifications)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_SETTINGS_CHANNEL)
             .setMethodCallHandler(::handleSystemSettings)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DOCUMENTS_CHANNEL)
@@ -390,6 +394,28 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun handleNotifications(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "areAllowed" -> {
+                val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                result.success(manager.areNotificationsEnabled())
+            }
+            // The permission exists from Android 13; earlier releases ask nothing.
+            "permissionIsAsked" -> result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            "openSettings" -> {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                } else {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                }
+                startActivity(intent)
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
     private fun handleNetwork(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "isMetered") {
             val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -428,6 +454,8 @@ class MainActivity : FlutterActivity() {
         const val CAMERA_CHANNEL = "io.github.glitchvpn/camera"
         // The same name is in `background_download_gate.dart`.
         const val NETWORK_CHANNEL = "io.github.glitchvpn/network"
+        // The same name is in `system_consents.dart`.
+        const val NOTIFICATIONS_CHANNEL = "io.github.glitchvpn/notifications"
         // The same name is `systemSettingsChannel` in `system_kill_switch.dart`.
         const val SYSTEM_SETTINGS_CHANNEL = "io.github.glitchvpn/system_settings"
         // The same name is `documentsChannel` in `platform_channels.dart`.
