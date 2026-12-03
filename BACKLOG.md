@@ -20,7 +20,6 @@ Streams:
 ## Next
 
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
-  - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap
   - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives
   - [B-0652](backlog/B-0652-background-refresh-android.md) `data` `platform` Subscriptions refresh in the background on Android, at their interval
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
@@ -162,6 +161,7 @@ Streams:
 
 ## Done
 
+  - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap — 270891cf
 - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected — d3ac06e7
 - [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person) — 7c658c71
 - [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms — closed: debug only
