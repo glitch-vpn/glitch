@@ -20,7 +20,6 @@ Streams:
 
 ## Next
 
-- [B-0644](backlog/B-0644-desktop-renders-while-hidden.md) `platform` `app-ui` The desktop app keeps drawing while its window is hidden or minimised (the person)
 - [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
@@ -159,6 +158,7 @@ Streams:
 
 ## Done
 
+- [B-0644](backlog/B-0644-desktop-renders-while-hidden.md) `platform` `app-ui` The desktop app keeps drawing while its window is hidden or minimised (the person) — eb926fd5
 - [B-0638](backlog/B-0638-header-logo-redraws-every-frame.md) `app-ui` With motion on, the app redraws at 60 frames a second while nothing changes — closed by the person: not the logo, B-0644
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph (the person)
