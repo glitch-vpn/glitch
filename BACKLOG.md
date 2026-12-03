@@ -76,6 +76,7 @@ Streams:
 
 ## Later
 
+- [B-0654](backlog/B-0654-primary-button-look.md) `design` The primary button sits poorly in the design system (the person)
 - [B-0653](backlog/B-0653-masked-notifications.md) `platform` `app-ui` `design` Notifications that do not give the app away while its launcher is disguised (the person)
 - [B-0647](backlog/B-0647-first-public-release.md) `release` `repo` The first public release: what the cut-over from oss to main needs (the person)
 - [B-0645](backlog/B-0645-sweeps-stop-when-desktop-hidden.md) `data` `platform` On macOS and Linux a hidden window would stop the subscriptions' refresh

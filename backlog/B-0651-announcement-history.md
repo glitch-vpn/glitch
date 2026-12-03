@@ -148,3 +148,11 @@ Open questions (the architect's recommendation; the coordinator's view where it 
   them (a group summary). Sound: Android lets only the user change a channel's sound after it is made, so no
   in-app sound switch; the announcement and ending channels are made silent, the security update with sound,
   and the Settings row opens the system's channel settings.
+
+## Review of the second round, 2026-12-03 (q102)
+The person: the security update's primary button does not fit the card (and the primary button sits poorly in
+the design system at large — B-0654); the announcements have no «turn all off»; the centre has no «Read all»,
+and «Clear all» should be less prominent (irreversible though it asks nothing); nothing shows how 400 and more
+items are paged (20 per provider × 20 providers, plus the app's notices). The coordinator's view on the last: a
+lazy list, no «Load more» and no pages; sticky date headers (Today, This week, Earlier) and a filter by provider
+(All or one) to find one's way; lowering the history to 10 per provider is the second lever if that is not enough.
