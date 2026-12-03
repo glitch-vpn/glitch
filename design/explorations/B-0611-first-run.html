@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First run and permissions</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--border:#3a3a3a;--fg:#fefef1;--strong:#d5d5c9;--muted-fg:#b4b2ab;--blue-fg:#27c8f7;--bg-blue:#2c3035;--green:#54fb43;--green-fg:#54fb43;--bg-green:#2e352c;--yellow:#ffc43d;--overlay:rgba(8,8,8,.5);--focus:#d5d5c9;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--border:#cfcfcf;--fg:#1c1c1c;--strong:#3d3d3d;--muted-fg:#616161;--blue-fg:#0e6093;--bg-blue:#d1f3ff;--green:#36b366;--green-fg:#20693c;--bg-green:#dbf5db;--yellow:#edb935;--overlay:rgba(8,8,8,.35);--focus:#3d3d3d;color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--border:#d2bfbe;--fg:#1c1212;--strong:#433535;--muted-fg:#685857;--blue-fg:#0e6093;--bg-blue:#d1f3ff;--green:#36b366;--green-fg:#20693c;--bg-green:#dbf5db;--yellow:#edb935;--overlay:rgba(8,8,8,.35);--focus:#433535;color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--border:#b7c7cc;--fg:#0b171b;--strong:#2e3c40;--muted-fg:#4f5f65;--blue-fg:#0e6093;--bg-blue:#d1f3ff;--green:#36b366;--green-fg:#20693c;--bg-green:#dbf5db;--yellow:#c98300;--overlay:rgba(8,8,8,.35);--focus:#2e3c40;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+h2.sec{font-size:16px;line-height:24px;font-weight:500;margin:32px 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+button.ctl{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button.ctl:hover{background:var(--surface)}
+button.ctl[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--fg)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.cell{background:var(--surface);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h3{font-size:14px;line-height:20px;font-weight:500;margin:0}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg);min-height:64px}
+.chosen{font-size:12px;line-height:16px;font-weight:500}
+.stage{display:flex;justify-content:center}
+.phone-box{width:195px;height:422px;position:relative;flex-shrink:0}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.5);transform-origin:0 0;background:var(--bg);border-radius:48px;box-shadow:0 0 0 2px var(--border);overflow:hidden;color:var(--fg)}
+.status{height:44px}
+.head{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.slot{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--fg);cursor:pointer}
+.segs{flex:1;display:flex;gap:8px}
+.segs span{flex:1;height:4px;border-radius:99px;background:var(--surface3);transition:background .2s ease}
+.segs span.on{background:var(--green)}
+.body{position:absolute;left:0;right:0;top:100px;bottom:80px}
+.layer{position:absolute;inset:0;padding:0 16px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.title{font-size:20px;line-height:28px;font-weight:500;text-align:center}
+.line{font-size:14px;line-height:20px;color:var(--muted-fg);text-align:center}
+.group{background:var(--surface);border-radius:12px;overflow:hidden}
+.row{min-height:56px;padding:8px 12px;display:flex;align-items:center;gap:12px;box-shadow:inset 0 -1px 0 var(--surface3)}
+.row:last-child{box-shadow:none}
+.row b{font-weight:500;font-size:14px;line-height:20px;display:block}
+.row small{font-size:12px;line-height:16px;color:var(--muted-fg);display:block}
+.row .g{width:16px;height:16px;border-radius:4px;background:var(--fg);opacity:.8;flex-shrink:0}
+.row .tx{flex:1;min-width:0}
+.row .ch{color:var(--muted-fg)}
+.radio{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted-fg);flex-shrink:0}
+.radio.on{box-shadow:inset 0 0 0 1.5px var(--green-fg),inset 0 0 0 4px var(--bg),inset 0 0 0 8px var(--green-fg)}
+.mascot{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--surface2);position:relative}
+.mascot i{position:absolute;left:14px;right:14px;top:56px;height:44px;border-radius:22px;background:var(--bg-blue);box-shadow:inset 0 0 0 3px var(--blue-fg)}
+.mark{align-self:center;width:56px;height:56px;border-radius:12px;background:var(--bg-blue);display:flex;align-items:center;justify-content:center}
+.mark i{width:28px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 3px var(--blue-fg)}
+.tiles{display:flex;gap:12px}
+.tile{flex:1;padding:12px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tile.sel{box-shadow:inset 0 0 0 1px var(--green-fg)}
+.scr{width:88px;height:176px;border-radius:16px;background:var(--bg);box-shadow:0 0 0 1px var(--border);position:relative}
+.scr i{position:absolute;background:var(--surface3);border-radius:2px}
+.tile b{font-size:12px;line-height:16px;font-weight:500}
+.tile small{font-size:12px;line-height:16px;color:var(--muted-fg)}
+.foot{position:absolute;left:16px;right:16px;bottom:24px;display:flex;flex-direction:column;gap:8px}
+.btn{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--border)}
+.btn.primary{box-shadow:inset 0 0 0 1px var(--fg),-2px 0 0 0 #f941a4,2px 0 0 0 #27c8f7,0 2px 0 0 #54fb43}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home{position:absolute;inset:0}
+.home .top{height:100px;background:var(--surface)}
+.home .connect{position:absolute;left:50%;top:260px;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:var(--surface2);transition:background .2s}
+.home .connect i{position:absolute;left:20px;right:20px;top:76px;height:56px;border-radius:28px;background:var(--bg-blue);box-shadow:inset 0 0 0 4px var(--blue-fg);transition:all .2s}
+.home.on .connect i{background:var(--bg-green);box-shadow:inset 0 0 0 4px var(--green-fg)}
+.home .state{position:absolute;left:0;right:0;top:486px;text-align:center;color:var(--muted-fg)}
+.scrim{position:absolute;inset:44px 0 0 0;background:var(--overlay)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 0 0 1px var(--border);padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sheet .handle{align-self:center;width:48px;height:4px;border-radius:99px;background:var(--muted-fg);opacity:.6}
+.sheet .st{font-size:16px;line-height:24px;font-weight:500}
+.page{position:absolute;inset:0;background:var(--bg)}
+.sys{position:absolute;left:39px;right:39px;top:300px;padding:24px;border-radius:28px;background:var(--surface2);display:flex;flex-direction:column;gap:16px}
+.sys .t{font-size:24px;line-height:32px}
+.sys .b{font-size:14px;line-height:20px;color:var(--strong)}
+.sys .a{display:flex;justify-content:flex-end;gap:24px;color:var(--blue-fg);font-weight:500}
+.notif{background:var(--surface2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.notif b{font-size:14px;font-weight:500}
+.notif span.d{color:var(--blue-fg);font-weight:500}
+.cap{font-size:12px;line-height:16px;color:var(--muted-fg);height:16px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<main>
+<h1>Первый запуск и разрешения</h1>
+<p class="lead">B-0611, решено 2026-12-03 (q85, q87, q88): наплыв между шагами, раскрытие VPN и объяснение уведомлений — свои экраны; сдвиг и шторка остаются здесь как отвергнутые. Шаги первого запуска (K44) на телефоне и экраны перед системными запросами (K45). Тап по Next, Skip, ← и Continue в макете ведёт его; без касания каждый макет идёт сам. Схема, а не кадр: слова и порядок — как на кадрах OM1–OM13, вид блоков упрощён.</p>
+<div class="bar">
+  <button class="ctl" id="replay" type="button">Replay all</button>
+  <button class="ctl" id="slow" type="button" aria-pressed="false">Медленно ×5</button>
+  <button class="ctl" id="theme" type="button">Тема: Dark</button>
+</div>
+
+<h2 class="sec">Переход между шагами</h2>
+<p class="lead">Содержимое шага меняется, ряд с ← и индикатором и кнопка внизу стоят. Индикатор заливает пройденный шаг 200 ms.</p>
+<div class="grid" id="steps"></div>
+
+<h2 class="sec">Раскрытие VPN и уведомления: где стоят</h2>
+<p class="lead">Первый Connect → раскрытие → Continue → диалог Android → OK → подключено → объяснение уведомлений. Варианты отличаются тем, где стоят раскрытие и объяснение уведомлений.</p>
+<div class="grid" id="disclosure"></div>
+</main>
+<script>
+(function () {
+  var slow = 1;
+  var THEMES = [['dark', 'Dark'], ['light-neutral', 'Light Neutral'], ['light-rose', 'Light Rose'], ['light-cyan', 'Light Cyan']];
+  var themeAt = 0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── The steps (K44, design/cross-platform/cards/K44-first-run.jsx) ──
+  var STEPS = [
+    { id: 'add', title: 'Add servers', line: "Use your provider's subscription link or your own config." },
+    { id: 'look', title: 'Home style', line: 'Change it any time in Settings.' },
+    { id: 'mode', title: 'Settings mode', line: 'Change it any time in Settings.' }
+  ];
+  var STEP_VARIANTS = [
+    { name: 'A · Наплыв 200 ms ease-out', meta: 'Как шаг степпера K7 (F14 «sheet step»): старое гаснет, новое проявляется на месте. Одна система с добавлением конфига.', chosen: 'Выбрано (q85)', run: crossfade(200, 'ease-out') },
+    { name: 'B · Сдвиг по оси 24 и наплыв', meta: '200 ms на кривой панелей (.32,.72,0,1): вперёд — справа налево, назад — обратно. Говорит о направлении, но это новое движение в системе.', run: slide(200, 'cubic-bezier(.32,.72,0,1)') },
+    { name: 'C · Меньше анимации', meta: 'Наплыв 150 ms без сдвига — правило F14 для режима. Индикатор меняется сразу.', chosen: 'Выбрано под «Меньше анимации» (q85)', run: crossfade(150, 'linear'), still: true }
+  ];
+
+  function crossfade(ms, easing) {
+    return function (from, to) {
+      from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * slow, easing: easing, fill: 'forwards' }).onfinish = function () { from.remove(); };
+      to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * slow, easing: easing, fill: 'backwards' });
+    };
+  }
+  function slide(ms, easing) {
+    return function (from, to, dir) {
+      from.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-24 * dir) + 'px)' }], { duration: ms * slow, easing: easing, fill: 'forwards' }).onfinish = function () { from.remove(); };
+      to.animate([{ opacity: 0, transform: 'translateX(' + (24 * dir) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: ms * slow, easing: easing, fill: 'backwards' });
+    };
+  }
+
+  function row(label, sub, trail) {
+    return '<div class="row"><span class="g"></span><span class="tx"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="ch">' + (trail === undefined ? '›' : trail) + '</span></div>';
+  }
+  function stepHtml(id) {
+    var s = STEPS.filter(function (x) { return x.id === id; })[0];
+    var head = '<div><div class="title">' + s.title + '</div><div class="line">' + s.line + '</div></div>';
+    if (id === 'add') return '<div class="mascot"><i></i></div>' + head + '<div class="group">' + row('Paste link or config') + row('Scan QR code', 'From a provider or another device') + '</div>';
+    if (id === 'look') {
+      var button = '<i style="left:20px;top:32px;width:48px;height:48px;border-radius:50%;background:var(--bg-blue);box-shadow:inset 0 0 0 2px var(--blue-fg)"></i><i style="left:28px;top:92px;width:32px;height:4px;background:var(--muted-fg)"></i><i style="left:12px;top:112px;width:64px;height:16px"></i><i style="left:24px;top:152px;width:40px;height:12px;border-radius:6px"></i>';
+      var list = '<i style="left:12px;top:16px;width:40px;height:4px;background:var(--muted-fg)"></i>' + [0, 1, 2, 3, 4, 5, 6].map(function (n) { return '<i style="left:12px;top:' + (32 + n * 14) + 'px;width:64px;height:8px"></i>'; }).join('') + '<i style="left:16px;top:152px;width:36px;height:12px;border-radius:6px"></i><i style="left:58px;top:150px;width:16px;height:16px;border-radius:50%;background:var(--blue-fg)"></i>';
+      return head + '<div class="tiles"><div class="tile sel"><div class="scr">' + button + '</div><b>Button</b><small>Large Connect button</small></div><div class="tile"><div class="scr">' + list + '</div><b>List</b><small>Servers on Home</small></div></div>';
+    }
+    return '<div class="mark"><i></i></div>' + head + '<div class="group"><div class="row"><span class="radio on"></span><span class="tx"><b>Standard</b><small>Connect and choose servers</small></span></div><div class="row"><span class="radio"></span><span class="tx"><b>Advanced</b><small>Routing, DNS and connection in full</small></span></div></div>';
+  }
+
+  function makeStepper(v) {
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.innerHTML = '<h3></h3><div class="meta"></div><div class="stage"><div class="phone-box"><div class="phone"><div class="status"></div><div class="head"><span class="slot back">‹</span><div class="segs"><span></span><span></span><span></span></div><span class="slot"></span></div><div class="body"></div><div class="foot"><div class="btn act"></div></div></div></div></div><div class="cap"></div>' + (v.chosen ? '<div class="chosen">' + v.chosen + '</div>' : '');
+    cell.querySelector('h3').textContent = v.name;
+    cell.querySelector('.meta').textContent = v.meta;
+    var body = cell.querySelector('.body'), back = cell.querySelector('.back'), act = cell.querySelector('.act'), segs = cell.querySelectorAll('.segs span'), cap = cell.querySelector('.cap');
+    var at = 0, timer = null;
+    function paint(dir) {
+      var layer = document.createElement('div');
+      layer.className = 'layer';
+      layer.innerHTML = stepHtml(STEPS[at].id);
+      var old = body.querySelector('.layer');
+      body.appendChild(layer);
+      if (old) { if (v.still || reduce) { old.remove(); layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 * slow }); } else v.run(old, layer, dir); }
+      back.style.visibility = at > 0 ? 'visible' : 'hidden';
+      segs.forEach(function (s, i) { s.style.transition = v.still ? 'none' : ''; s.classList.toggle('on', i <= at); });
+      var last = at === STEPS.length - 1;
+      act.textContent = at === 0 ? 'Skip' : last ? 'Done' : 'Next';
+      act.classList.toggle('primary', at > 0);
+      cap.textContent = 'Шаг ' + (at + 1) + ' из 3 · ' + STEPS[at].title;
+    }
+    function go(next, dir) { at = next; paint(dir); schedule(); }
+    function schedule() { clearTimeout(timer); timer = setTimeout(function () { go(at === STEPS.length - 1 ? 0 : at + 1, at === STEPS.length - 1 ? -1 : 1); }, 1800 * slow); }
+    act.addEventListener('click', function () { go(at === STEPS.length - 1 ? 0 : at + 1, at === STEPS.length - 1 ? -1 : 1); });
+    back.addEventListener('click', function () { if (at > 0) go(at - 1, -1); });
+    cell.replay = function () { body.innerHTML = ''; at = 0; paint(1); schedule(); };
+    cell.replay();
+    return cell;
+  }
+
+  // ── The disclosure (K45) ──
+  var FACTS = row('Traffic goes through your server', "The VPN service carries this device's traffic to the server you chose, as your routing rules say.", '') + row('No telemetry', 'Glitch VPN reports nothing about you. What the server sees is up to your provider.', '');
+  var DISCLOSURE_VARIANTS = [
+    { name: 'A · Свои экраны', meta: 'Раскрытие и объяснение уведомлений — экраны поверх Home одного вида, проявляются 200 ms ease-out, как шаг: это и есть «screen of its own» Google Play. Факты строками, действия внизу.', chosen: 'Выбрано (q87, q88)', kind: 'page' },
+    { name: 'B · Шторки над Home', meta: 'Шторка F6 въезжает 300 ms ease-out. Короче путь глазами, но рецензент может не счесть шторку отдельным экраном.', kind: 'sheet' }
+  ];
+
+  function makeDisclosure(v) {
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.innerHTML = '<h3></h3><div class="meta"></div><div class="stage"><div class="phone-box"><div class="phone"><div class="home"><div class="top"></div><div class="connect"><i></i></div><div class="state">Not connected</div></div><div class="over"></div></div></div></div><div class="cap"></div>' + (v.chosen ? '<div class="chosen">' + v.chosen + '</div>' : '');
+    cell.querySelector('h3').textContent = v.name;
+    cell.querySelector('.meta').textContent = v.meta;
+    var over = cell.querySelector('.over'), home = cell.querySelector('.home'), state = cell.querySelector('.state'), cap = cell.querySelector('.cap');
+    var timers = [];
+    function later(fn, ms) { timers.push(setTimeout(fn, ms * slow)); }
+    function clear() { timers.forEach(clearTimeout); timers = []; over.innerHTML = ''; home.classList.remove('on'); state.textContent = 'Not connected'; }
+    function fadeIn(el, ms, from) { el.animate([{ opacity: 0, transform: from || 'none' }, { opacity: 1, transform: 'none' }], { duration: (reduce ? 150 : ms) * slow, easing: 'ease-out' }); }
+    function fadeOut(el, ms) { var a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * slow, easing: 'ease-in', fill: 'forwards' }); a.onfinish = function () { el.remove(); }; }
+    function disclosure() {
+      cap.textContent = 'Первый Connect → раскрытие';
+      var el = document.createElement('div');
+      if (v.kind === 'page') {
+        el.className = 'page';
+        el.innerHTML = '<div class="status"></div><div class="layer" style="top:44px;bottom:128px"><div class="mark"><i></i></div><div><div class="title">VPN connection</div><div class="line">To connect, Glitch VPN uses Android\'s VPN service.</div></div><div class="group">' + FACTS + '</div><div class="line" style="font-size:12px">Android asks you to allow the connection next.</div></div><div class="foot"><div class="btn primary go">Continue</div><div class="btn no">Not now</div></div>';
+        over.appendChild(el);
+        fadeIn(el, 200);
+      } else {
+        el.innerHTML = '<div class="scrim"></div><div class="sheet"><div class="handle"></div><div class="st">VPN connection</div><div class="line" style="text-align:left">To connect, Glitch VPN uses Android\'s VPN service.</div><div class="group">' + FACTS + '</div><div class="line" style="text-align:left;font-size:12px">Android asks you to allow the connection next.</div><div class="btnrow"><div class="btn no">Not now</div><div class="btn primary go">Continue</div></div></div>';
+        over.appendChild(el);
+        el.querySelector('.scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 * slow, easing: 'ease-out' });
+        el.querySelector('.sheet').animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: (reduce ? 150 : 300) * slow, easing: 'ease-out' });
+      }
+      el.querySelector('.go').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; system(el); });
+      el.querySelector('.no').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; fadeOut(el, 150); cap.textContent = 'Not now — Home, ничего не спрошено'; later(start, 1600); });
+      later(function () { system(el); }, 2600);
+    }
+    function system(prev) {
+      fadeOut(prev, 150);
+      cap.textContent = 'Continue → диалог Android';
+      var el = document.createElement('div');
+      el.innerHTML = '<div class="scrim"></div><div class="sys"><div class="t">Connection request</div><div class="b">Glitch VPN wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source.</div><div class="a"><span>Cancel</span><span>OK</span></div></div>';
+      over.appendChild(el);
+      fadeIn(el.querySelector('.sys'), 200, 'scale(.96)');
+      later(function () { fadeOut(el, 150); home.classList.add('on'); state.textContent = 'Connected'; cap.textContent = 'OK → подключено'; later(rationale, 1200); }, 1800);
+    }
+    function rationale() {
+      cap.textContent = 'Первое Connected → уведомления';
+      var el = document.createElement('div');
+      var NOTIF = '<div class="notif"><span>Glitch VPN</span><b>Connected</b><span>↓ 12.4 MB  ↑ 1.1 MB</span><span class="d">Disconnect</span></div>';
+      if (v.kind === 'page') {
+        el.className = 'page';
+        el.innerHTML = '<div class="status"></div><div class="layer" style="top:44px;bottom:128px"><div class="mark"><i style="width:20px;height:22px;border-radius:10px 10px 4px 4px"></i></div><div><div class="title">Connection status</div><div class="line">A notification shows the connection and its traffic, with Disconnect.</div></div>' + NOTIF + '<div class="line" style="font-size:12px">Android asks you to allow notifications next.</div></div><div class="foot"><div class="btn primary">Continue</div><div class="btn">Not now</div></div>';
+        over.appendChild(el);
+        fadeIn(el, 200);
+      } else {
+        el.innerHTML = '<div class="scrim"></div><div class="sheet"><div class="handle"></div><div class="st">Connection status</div><div class="line" style="text-align:left">A notification shows the connection and its traffic, with Disconnect.</div>' + NOTIF + '<div class="btnrow"><div class="btn">Not now</div><div class="btn primary">Continue</div></div></div>';
+        over.appendChild(el);
+        el.querySelector('.scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 * slow, easing: 'ease-out' });
+        el.querySelector('.sheet').animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: (reduce ? 150 : 300) * slow, easing: 'ease-out' });
+      }
+      later(start, 2800);
+    }
+    function start() { clear(); cap.textContent = 'Home — тап по Connect'; later(disclosure, 1000); }
+    cell.querySelector('.connect').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; disclosure(); });
+    cell.replay = start;
+    start();
+    return cell;
+  }
+
+  var cells = [];
+  STEP_VARIANTS.forEach(function (v) { var c = makeStepper(v); cells.push(c); document.getElementById('steps').appendChild(c); });
+  DISCLOSURE_VARIANTS.forEach(function (v) { var c = makeDisclosure(v); cells.push(c); document.getElementById('disclosure').appendChild(c); });
+
+  document.getElementById('replay').addEventListener('click', function () { cells.forEach(function (c) { c.replay(); }); });
+  document.getElementById('slow').addEventListener('click', function (e) {
+    slow = slow === 1 ? 5 : 1;
+    e.currentTarget.setAttribute('aria-pressed', String(slow === 5));
+    cells.forEach(function (c) { c.replay(); });
+  });
+  document.getElementById('theme').addEventListener('click', function (e) {
+    themeAt = (themeAt + 1) % THEMES.length;
+    document.documentElement.setAttribute('data-theme', THEMES[themeAt][0]);
+    e.currentTarget.textContent = 'Тема: ' + THEMES[themeAt][1];
+  });
+})();
+</script>
+</body>
+</html>
