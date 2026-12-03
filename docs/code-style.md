@@ -893,6 +893,8 @@ A motion that only moves a still picture, turning it or fading it, is the other 
 `RepaintBoundary`, or an `Opacity` over a picture baked once, so each frame recomposites the picture
 and repaints nothing, and the painter draws once (`MascotLook`'s `_CyclingFrame`).
 
+A hand-drawn glyph that animates (the Play button's morph) is a painter driven by `repaint:`, not a rebuild.
+
 ### 3.10 A panel's body follows live state through the id it was opened with
 
 A sheet or drawer opened from a row is handed the id of what it edits, not the value the row held:

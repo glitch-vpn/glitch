@@ -1003,7 +1003,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   added to one Home is added there, and a layout differs only in how it places the parts (a countries column or a strip). The
   status at the top of a Home with Play is `PlayStatusHead`; the television's and the mascot Home's are `HomeHero`'s and
   `ConnectionStatus`.
-- **The button** is `PlayButton` (`core/ui/play_button.dart`), K42's Lens look, drawn from the phase and `linkLostProvider`.
+- **The button** is `PlayButton` (`core/ui/play_button.dart`), K42's Lens look, drawn from the phase and `linkLostProvider`. Its glyph is painted, not an icon: a triangle and a square of four points that morph over `GlitchMotion.stateDuration` on `stateCurve`, the colours following and the error's break fading in; `still` (Reduce motion) or the system's animations switch draws a change at once.
   `HomePlayButton` wires it: a tap disconnects a connected tunnel, **ends an attempt that is still connecting**
   (`HomeController.disconnect`), and otherwise connects, which settles Auto across every provider where nothing is chosen
   (`HomeController.connect`); it takes nothing while disconnecting. `pressConnect` ends a connect too, for the Homes that call it.

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/reduce_motion.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/play_button.dart';
 import '../../../data/data_providers.dart';
@@ -30,6 +31,7 @@ class HomePlayButton extends ConsumerWidget {
     return PlayButton(
       phase: ref.watch(connectionPhaseProvider),
       reconnecting: ref.watch(linkLostProvider),
+      still: ref.watch(reduceMotionProvider),
       onPressed: idle ? null : () => unawaited(_press(context, ref)),
     );
   }
