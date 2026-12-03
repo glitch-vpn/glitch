@@ -622,6 +622,7 @@ areas:
       - lib/app/connect_look_provider.g.dart
       - test/core/ui/power_comet_look_test.dart
       - test/core/ui/power_comet_motion_test.dart
+      - test/core/ui/power_comet_tail_test.dart
       - test/golden/power_comet_look_golden_test.dart
       - test/golden/goldens/power_comet_look_*
       - test/support/recording_connect_look.dart
@@ -649,7 +650,7 @@ areas:
       - test/golden/goldens/glitch_logo.png
       - test/golden/goldens/glitch_mascot.png
     tests:
-      - flutter test test/core/ui/baked_svg_test.dart test/core/ui/connect_button_test.dart test/core/ui/play_button_test.dart test/core/ui/mascot_look_test.dart test/core/ui/power_comet_look_test.dart test/core/ui/power_comet_motion_test.dart test/features/home/home_connect_test.dart test/app/connect_look_provider_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
+      - flutter test test/core/ui/baked_svg_test.dart test/core/ui/connect_button_test.dart test/core/ui/play_button_test.dart test/core/ui/mascot_look_test.dart test/core/ui/power_comet_look_test.dart test/core/ui/power_comet_motion_test.dart test/core/ui/power_comet_tail_test.dart test/features/home/home_connect_test.dart test/app/connect_look_provider_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
       - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart test/golden/visor_focus_golden_test.dart test/golden/power_comet_look_golden_test.dart test/golden/play_button_golden_test.dart test/golden/reduce_motion_home_golden_test.dart
     checks: [AF-01/connect, AF-02/connect]
     checklists: []

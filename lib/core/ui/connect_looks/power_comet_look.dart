@@ -636,7 +636,9 @@ class _PowerCometPainter extends CustomPainter {
 
   /// The comet: its tail as one arc under a sweep gradient fading out as
   /// `t^cometTailFade` towards the head, which is round. The contour's width,
-  /// not a hover's.
+  /// not a hover's. The gradient starts at zero and is turned to the tail's
+  /// start: a sweep that starts below zero clamps the part of it behind the
+  /// canvas's three o'clock to a solid arc.
   void _paintComet(
     Canvas canvas,
     Offset center,
@@ -662,8 +664,9 @@ class _PowerCometPainter extends CustomPainter {
           ..strokeWidth = width
           ..shader = SweepGradient(
             center: Alignment.center,
-            startAngle: head - tail,
-            endAngle: head,
+            startAngle: 0,
+            endAngle: tail,
+            transform: GradientRotation(head - tail),
             colors: [
               for (final stop in stops)
                 color.scaledAlpha(
