@@ -878,6 +878,7 @@
     "linkQr": "QR-код. Адрес $address, код $code",
     "connect": "Подключиться",
     "disconnect": "Отключиться",
+    "cancelConnection": "Отменить подключение",
     "retry": "Повторить",
     "connecting": "Подключение",
     "disconnecting": "Отключение"

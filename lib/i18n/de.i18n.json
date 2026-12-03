@@ -833,6 +833,7 @@
     "linkQr": "QR-Code. Adresse $address, Code $code",
     "connect": "Verbinden",
     "disconnect": "Trennen",
+    "cancelConnection": "Verbindung abbrechen",
     "retry": "Erneut versuchen",
     "connecting": "Verbinde",
     "disconnecting": "Trenne"

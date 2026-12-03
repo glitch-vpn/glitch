@@ -818,6 +818,7 @@
     "linkQr": "二维码。地址 $address，代码 $code",
     "connect": "连接",
     "disconnect": "断开",
+    "cancelConnection": "取消连接",
     "retry": "重试",
     "connecting": "正在连接",
     "disconnecting": "正在断开"

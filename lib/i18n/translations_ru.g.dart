@@ -667,6 +667,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String linkQr({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}';
 	@override String get connect => 'Подключиться';
 	@override String get disconnect => 'Отключиться';
+	@override String get cancelConnection => 'Отменить подключение';
 	@override String get retry => 'Повторить';
 	@override String get connecting => 'Подключение';
 	@override String get disconnecting => 'Отключение';
@@ -2694,6 +2695,7 @@ extension on TranslationsRu {
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}',
 			'accessibility.connect' => 'Подключиться',
 			'accessibility.disconnect' => 'Отключиться',
+			'accessibility.cancelConnection' => 'Отменить подключение',
 			'accessibility.retry' => 'Повторить',
 			'accessibility.connecting' => 'Подключение',
 			'accessibility.disconnecting' => 'Отключение',

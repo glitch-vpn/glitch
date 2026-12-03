@@ -635,6 +635,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String linkQr({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}';
 	@override String get connect => '连接';
 	@override String get disconnect => '断开';
+	@override String get cancelConnection => '取消连接';
 	@override String get retry => '重试';
 	@override String get connecting => '正在连接';
 	@override String get disconnecting => '正在断开';
@@ -2622,6 +2623,7 @@ extension on TranslationsZh {
 			'accessibility.linkQr' => ({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}',
 			'accessibility.connect' => '连接',
 			'accessibility.disconnect' => '断开',
+			'accessibility.cancelConnection' => '取消连接',
 			'accessibility.retry' => '重试',
 			'accessibility.connecting' => '正在连接',
 			'accessibility.disconnecting' => '正在断开',

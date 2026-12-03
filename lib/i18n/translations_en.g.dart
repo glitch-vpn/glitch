@@ -1135,6 +1135,9 @@ class Translations$accessibility$en {
 	/// en: 'Disconnect'
 	String get disconnect => 'Disconnect';
 
+	/// en: 'Cancel connection'
+	String get cancelConnection => 'Cancel connection';
+
 	/// en: 'Retry'
 	String get retry => 'Retry';
 
@@ -4079,6 +4082,7 @@ extension on Translations {
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}',
 			'accessibility.connect' => 'Connect',
 			'accessibility.disconnect' => 'Disconnect',
+			'accessibility.cancelConnection' => 'Cancel connection',
 			'accessibility.retry' => 'Retry',
 			'accessibility.connecting' => 'Connecting',
 			'accessibility.disconnecting' => 'Disconnecting',

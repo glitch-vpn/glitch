@@ -819,6 +819,7 @@
     "linkQr": "QR kodu. Adres $address, kod $code",
     "connect": "Bağlan",
     "disconnect": "Kes",
+    "cancelConnection": "Bağlanmayı iptal et",
     "retry": "Yeniden dene",
     "connecting": "Bağlanıyor",
     "disconnecting": "Kesiliyor"

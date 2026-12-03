@@ -643,6 +643,7 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String linkQr({required Object address, required Object code}) => 'QR-Code. Adresse ${address}, Code ${code}';
 	@override String get connect => 'Verbinden';
 	@override String get disconnect => 'Trennen';
+	@override String get cancelConnection => 'Verbindung abbrechen';
 	@override String get retry => 'Erneut versuchen';
 	@override String get connecting => 'Verbinde';
 	@override String get disconnecting => 'Trenne';
@@ -2640,6 +2641,7 @@ extension on TranslationsDe {
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-Code. Adresse ${address}, Code ${code}',
 			'accessibility.connect' => 'Verbinden',
 			'accessibility.disconnect' => 'Trennen',
+			'accessibility.cancelConnection' => 'Verbindung abbrechen',
 			'accessibility.retry' => 'Erneut versuchen',
 			'accessibility.connecting' => 'Verbinde',
 			'accessibility.disconnecting' => 'Trenne',
