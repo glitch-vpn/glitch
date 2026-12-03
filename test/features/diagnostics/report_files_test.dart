@@ -81,19 +81,19 @@ void main() {
   });
 
   group('share', () {
-    late Directory temporary;
+    late Directory cache;
     final sharedPaths = <String>[];
 
     setUp(() {
-      temporary = Directory.systemTemp.createTempSync('report_files_test');
+      cache = Directory.systemTemp.createTempSync('report_files_test');
       sharedPaths.clear();
     });
     tearDown(() {
-      temporary.deleteSync(recursive: true);
+      cache.deleteSync(recursive: true);
     });
 
     SystemReportFiles files() => SystemReportFiles(
-      temporaryDirectory: () async => temporary,
+      cacheDirectory: () async => cache,
       shareSheet: (params) async {
         sharedPaths.addAll(params.files!.map((file) => file.path));
         return const ShareResult('', ShareResultStatus.success);
@@ -106,7 +106,7 @@ void main() {
         await files().share('report.json', bytes);
 
         final path = sharedPaths.single;
-        expect(p.dirname(path), p.join(temporary.path, 'diagnostics'));
+        expect(p.dirname(path), p.join(cache.path, 'diagnostics'));
         expect(File(path).readAsBytesSync(), bytes);
       },
     );
@@ -124,20 +124,39 @@ void main() {
 
     test('clearSharedReports empties the folder and leaves the rest', () async {
       await files().share('report.json', bytes);
-      final other = File(p.join(temporary.path, 'other.txt'))
+      final other = File(p.join(cache.path, 'other.txt'))
         ..writeAsStringSync('x');
 
-      await clearSharedReports(temporaryDirectory: () async => temporary);
+      await clearSharedReports(cacheDirectory: () async => cache);
 
       expect(
-        Directory(p.join(temporary.path, 'diagnostics')).existsSync(),
+        Directory(p.join(cache.path, 'diagnostics')).existsSync(),
         isFalse,
       );
       expect(other.existsSync(), isTrue);
     });
 
     test('clearSharedReports with no folder does nothing', () async {
-      await clearSharedReports(temporaryDirectory: () async => temporary);
+      await clearSharedReports(cacheDirectory: () async => cache);
+    });
+
+    test('clearSharedReports does not throw when the folder is held', () async {
+      final held = File(p.join(cache.path, 'diagnostics', 'held.json'))
+        ..createSync(recursive: true);
+      final handle = held.openSync(mode: FileMode.write);
+      addTearDown(handle.closeSync);
+
+      await clearSharedReports(cacheDirectory: () async => cache);
+    });
+
+    test('clearSharedReports does not throw when no cache folder exists', () {
+      expect(
+        clearSharedReports(
+          cacheDirectory:
+              () async => throw const FileSystemException('no cache'),
+        ),
+        completes,
+      );
     });
   });
 }

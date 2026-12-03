@@ -18,22 +18,32 @@ part 'report_files.g.dart';
 const _jsonMimeType = 'application/json';
 const _sharedReportsFolder = 'diagnostics';
 
-typedef TemporaryDirectory = Future<Directory> Function();
+typedef CacheDirectory = Future<Directory> Function();
 typedef ShareSheet = Future<ShareResult> Function(ShareParams params);
 
 Future<ShareResult> _shareThroughSystem(ShareParams params) =>
     SharePlus.instance.share(params);
 
+/// The folder a shared report is written to: inside the app's own cache, never
+/// the system's shared temp, which another program may own.
+Future<Directory> _sharedReportsDirectory(
+  CacheDirectory cacheDirectory,
+) async =>
+    Directory(p.join((await cacheDirectory()).path, _sharedReportsFolder));
+
 /// Empties the folder a shared report is written to. A share target may read
 /// the file after the sheet has returned, so this runs before the next share
-/// and once at app start, never right after one.
+/// and once at app start, never right after one. A folder that cannot be
+/// emptied, a file held open by another program, is left for the next run.
 Future<void> clearSharedReports({
-  TemporaryDirectory temporaryDirectory = getTemporaryDirectory,
+  CacheDirectory cacheDirectory = getApplicationCacheDirectory,
 }) async {
-  final folder = Directory(
-    p.join((await temporaryDirectory()).path, _sharedReportsFolder),
-  );
-  if (await folder.exists()) await folder.delete(recursive: true);
+  try {
+    final folder = await _sharedReportsDirectory(cacheDirectory);
+    if (await folder.exists()) await folder.delete(recursive: true);
+  } on Exception {
+    return;
+  }
 }
 
 /// Where a diagnostics report leaves the app: a file the user picks or the
@@ -50,15 +60,15 @@ abstract interface class ReportFiles {
 class SystemReportFiles implements ReportFiles {
   const SystemReportFiles({
     bool? savesThroughSystemDocuments,
-    TemporaryDirectory temporaryDirectory = getTemporaryDirectory,
+    CacheDirectory cacheDirectory = getApplicationCacheDirectory,
     ShareSheet shareSheet = _shareThroughSystem,
   }) : _savesThroughSystemDocuments = savesThroughSystemDocuments,
-       _temporaryDirectory = temporaryDirectory,
+       _cacheDirectory = cacheDirectory,
        _shareSheet = shareSheet;
 
   /// Null reads the platform: Android saves through its document picker.
   final bool? _savesThroughSystemDocuments;
-  final TemporaryDirectory _temporaryDirectory;
+  final CacheDirectory _cacheDirectory;
   final ShareSheet _shareSheet;
 
   @override
@@ -91,10 +101,8 @@ class SystemReportFiles implements ReportFiles {
 
   @override
   Future<bool> share(String name, Uint8List bytes) async {
-    await clearSharedReports(temporaryDirectory: _temporaryDirectory);
-    final folder = Directory(
-      p.join((await _temporaryDirectory()).path, _sharedReportsFolder),
-    );
+    await clearSharedReports(cacheDirectory: _cacheDirectory);
+    final folder = await _sharedReportsDirectory(_cacheDirectory);
     await folder.create(recursive: true);
     final file = File(p.join(folder.path, name));
     await file.writeAsBytes(bytes, flush: true);
