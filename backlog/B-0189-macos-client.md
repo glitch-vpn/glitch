@@ -17,3 +17,6 @@ The plugin's macOS folder is a stub; the core has no Network Extension glue.
 ## What should happen
 
 A macOS client, after v1.
+
+## Moved to v1.1
+The person, 2026-12-03: v1 ships on Android, Android TV and Windows; this client follows in v1.1 (a new platform: the core's build, the tunnel's privileges, packaging, and on macOS the Network Extension with a paid developer account, notarisation and the user's approval of a system extension).

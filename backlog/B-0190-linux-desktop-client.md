@@ -37,3 +37,6 @@ This machine has WSL2 to build and try it.
   `GlitchVpnCore` does on Windows; the app drives it and hands it the servers ready to connect.
 - The app is the Flutter Linux build; packaging is an AppImage (B-0603).
 - The Steam Deck is the first device it is tried on, with the person's own Deck (B-0602).
+
+## Moved to v1.1
+The person, 2026-12-03: v1 ships on Android, Android TV and Windows; this client follows in v1.1 (a new platform: the core's build, the tunnel's privileges, packaging, and on macOS the Network Extension with a paid developer account, notarisation and the user's approval of a system extension).

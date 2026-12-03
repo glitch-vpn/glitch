@@ -34,10 +34,10 @@ Streams:
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
   - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
   - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
-- [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client — in v1 (the person)
+- [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client — v1.1 (the person, 2026-12-03)
   - [B-0603](backlog/B-0603-appimage.md) `release` `platform` The Linux client ships as an AppImage
   - [B-0602](backlog/B-0602-steam-deck.md) `platform` `app-ui` `release` The Linux client on the Steam Deck, from its game mode and later from the quick access menu
-- [B-0189](backlog/B-0189-macos-client.md) `vpn` `platform` A macOS client — in v1 (the person)
+- [B-0189](backlog/B-0189-macos-client.md) `vpn` `platform` A macOS client — v1.1 (the person, 2026-12-03)
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
