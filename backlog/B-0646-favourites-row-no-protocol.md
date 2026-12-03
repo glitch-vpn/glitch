@@ -32,3 +32,10 @@ Done when: a widget test shows a Favourites row with its protocol (it fails befo
 the desktop list; goldens that move redrawn and read; `flutter analyze` clean; `tool/merge_task.dart <branch>
 --dry-run --goldens` passes.
 Base: oss at 7c3c9cfe6
+
+## Done
+88cfcf457 (design: K11, K33, K42's search rows), c91391bfd, 7c658c71b — the design had put the provider in the protocol line's place; the person wanted both. A Favourites row (and the all-servers search) reads the provider, 8 px, then the protocol line; the provider gives way to an ellipsis, the protocol stays whole. Phone, desktop list and TV; the table keeps its protocol column.
+
+## Cost
+- fullstack, Sonnet: 132k tokens, 75 tool calls, 27 min.
+- designer, Opus: 197k tokens, 56 tool calls, 7 min.

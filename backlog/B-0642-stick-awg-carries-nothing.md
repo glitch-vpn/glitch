@@ -58,3 +58,22 @@ through the dead peer, only WireGuard handshake retries. Not a core defect.
 What the app shows when the server never answers: stay Connecting until the first successful probe and fail
 with «the server does not answer» after a timeout (Auto tries the next server), or read Reconnecting, or keep
 Connected. Asked as q89.
+
+## Decision, 2026-12-03 (q89)
+A link the core reports down reads Reconnecting whether or not it was ever up, and the tunnel holds; the
+person: it does not mislead — the app is still trying to reach the server.
+
+## Card
+Goal: a connected session whose link the core reports down reads Reconnecting even if the link was never up.
+Out of scope: a hint to change the server; the balancer's move off a dead server in Auto.
+Domains: app-ui — `lib/features/home/application/link_lost.dart` (drop the «was seen up» condition; a null
+`linkUp`, before the first conclusive probe, still reads Connected), its doc comment, and `docs/map/vpn.md`
+or `docs/map/app-ui.md` where they state the old rule.
+Contract: `VpnStats.linkUp`.
+Design: K9's Reconnecting, as drawn.
+Copy: none.
+Flows: the sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: a test shows a session whose first conclusive `linkUp` is false reads Reconnecting, and one whose
+`linkUp` is null reads Connected; named tests pass; `flutter analyze` clean; `tool/merge_task.dart <branch>
+--dry-run` passes; walked on the phone with a made-up awg config to 192.0.2.10 (Reconnecting within ~15 s).
+Base: oss at the commit this card lands on

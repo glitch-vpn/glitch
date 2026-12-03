@@ -60,3 +60,15 @@ Flows: none yet.
 Done when: the frames exist with their rules, marked proposals; a live page if the stepper moves; the design
 index regenerated; renders for the questions page.
 Base: oss at 7c3c9cfe6
+
+## Decisions, 2026-12-03
+- q85: the stepper as drawn (its own page, three steps, the 200 ms crossfade of K7).
+- q86: one step on the TV, receiving servers from the phone (K43 leaves the TV no Advanced and one Home).
+- q87: the VPN disclosure is a screen of its own (OM6) right before the system's consent at the first Connect;
+  «Not now» and Back leave without connecting and the next Connect shows it again. The copy speaks only for
+  the app, which is a client, not a provider: no «nothing is collected» and no «no account» (providers have
+  accounts and see the traffic their servers carry). It says the traffic goes through the server the user
+  chose, as the routing rules say, and that the app reports nothing about the user (no telemetry); what the
+  server sees is the provider's.
+- q88: notifications asked at the first Connected, once more after a refusal with «Don't ask again», then the
+  Settings row only; the rationale is a screen in the VPN disclosure's style, not a sheet.
