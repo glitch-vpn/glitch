@@ -49,5 +49,6 @@ void main() {
 
     expect(vpn.disconnects, 0);
     expect(find.text(_labels.home.exit.title), findsOneWidget);
+    expect(find.text(_labels.home.exit.body), findsOneWidget);
   });
 }

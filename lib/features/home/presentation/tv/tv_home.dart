@@ -906,12 +906,16 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   Future<void> _askToExit() async {
     final translations = context.t;
-    final connected =
-        ref.read(connectionPhaseProvider) == ConnectionPhase.connected;
+    // A connect under way carries on after the app leaves, as a session does
+    // (TV127).
+    final vpnStaysOn = switch (ref.read(connectionPhaseProvider)) {
+      ConnectionPhase.connected || ConnectionPhase.connecting => true,
+      _ => false,
+    };
     final exit = await showGlitchDialog(
       context,
       title: translations.home.exit.title,
-      body: connected ? translations.home.exit.body : null,
+      body: vpnStaysOn ? translations.home.exit.body : null,
       cancel: translations.common.cancel,
       verb: translations.home.exit.verb,
       icon: context.tokens.icons.exitApp,
