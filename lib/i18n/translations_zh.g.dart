@@ -138,7 +138,6 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get nothingSelected => '没有可连接的服务器';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}';
 	@override String get permissionDenied => 'VPN 权限被拒绝，请允许后再连接';
-	@override String get notificationPermissionDenied => '通知权限被拒绝，请允许后再连接';
 	@override String get tunnelSetupFailed => '无法创建隧道接口';
 	@override String engineStartFailed({required Object engine}) => '${engine} 内核未能启动';
 	@override String get coreUnavailable => '无法加载 VPN 内核';
@@ -2173,7 +2172,6 @@ extension on TranslationsZh {
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}',
 			'connectFailure.permissionDenied' => 'VPN 权限被拒绝，请允许后再连接',
-			'connectFailure.notificationPermissionDenied' => '通知权限被拒绝，请允许后再连接',
 			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 内核未能启动',
 			'connectFailure.coreUnavailable' => '无法加载 VPN 内核',
@@ -2660,9 +2658,9 @@ extension on TranslationsZh {
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
+			'settings.about.licences.goModules' => 'Go 模块',
 			_ => null,
 		} ?? switch (path) {
-			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
 			'settings.about.licences.groups.core' => '内核与引擎',
 			'settings.about.licences.groups.fonts' => '字体与图标',

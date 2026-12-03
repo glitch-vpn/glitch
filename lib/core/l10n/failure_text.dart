@@ -170,8 +170,6 @@ extension ConnectFailureText on ConnectFailure {
           engines: available.map((engine) => engine.name).join(', '),
         ),
     VpnPermissionDenied() => t.connectFailure.permissionDenied,
-    NotificationPermissionDenied() =>
-      t.connectFailure.notificationPermissionDenied,
     TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
     // No string of its own yet; the nearest says the tunnel did not come up.
     RouteRuleUnresolved(:final value) => t.routingRules.entryInvalid(

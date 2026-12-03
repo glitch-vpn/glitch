@@ -31,7 +31,6 @@
     "nothingSelected": "Не к чему подключаться",
     "noEngineCarriesGroup": "Ни один движок не поддерживает $protocols вместе. В этой сборке только $engines",
     "permissionDenied": "Разрешение на VPN отклонено. Разрешите его, чтобы подключиться",
-    "notificationPermissionDenied": "Разрешение на уведомления отклонено. Разрешите его, чтобы подключиться",
     "tunnelSetupFailed": "Не удалось создать туннельный интерфейс",
     "engineStartFailed": "Движок $engine не запустился",
     "coreUnavailable": "Не удалось загрузить ядро VPN",

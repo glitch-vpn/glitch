@@ -190,9 +190,6 @@ class Translations$connectFailure$en {
 	/// en: 'VPN permission was declined. Allow it to connect'
 	String get permissionDenied => 'VPN permission was declined. Allow it to connect';
 
-	/// en: 'Notification permission was declined. Allow it to connect'
-	String get notificationPermissionDenied => 'Notification permission was declined. Allow it to connect';
-
 	/// en: 'The tunnel interface could not be created'
 	String get tunnelSetupFailed => 'The tunnel interface could not be created';
 
@@ -3696,7 +3693,6 @@ extension on Translations {
 			'connectFailure.nothingSelected' => 'Nothing to connect to',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}',
 			'connectFailure.permissionDenied' => 'VPN permission was declined. Allow it to connect',
-			'connectFailure.notificationPermissionDenied' => 'Notification permission was declined. Allow it to connect',
 			'connectFailure.tunnelSetupFailed' => 'The tunnel interface could not be created',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'The ${engine} engine did not start',
 			'connectFailure.coreUnavailable' => 'The VPN core could not be loaded',
@@ -4183,9 +4179,9 @@ extension on Translations {
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
+			'settings.about.licences.goModules' => 'Go modules',
 			_ => null,
 		} ?? switch (path) {
-			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Core and engines',
 			'settings.about.licences.groups.fonts' => 'Fonts and icons',

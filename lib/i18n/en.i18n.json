@@ -31,7 +31,6 @@
     "nothingSelected": "Nothing to connect to",
     "noEngineCarriesGroup": "No single engine carries $protocols together. This build ships $engines",
     "permissionDenied": "VPN permission was declined. Allow it to connect",
-    "notificationPermissionDenied": "Notification permission was declined. Allow it to connect",
     "tunnelSetupFailed": "The tunnel interface could not be created",
     "engineStartFailed": "The $engine engine did not start",
     "coreUnavailable": "The VPN core could not be loaded",

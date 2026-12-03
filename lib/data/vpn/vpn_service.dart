@@ -55,12 +55,6 @@ final class VpnPermissionDenied extends ConnectFailure {
   const VpnPermissionDenied();
 }
 
-/// The plugin refuses the connection with `NOTIFICATIONS_DENIED` when Android
-/// declines the notification permission while the tunnel is prepared.
-final class NotificationPermissionDenied extends ConnectFailure {
-  const NotificationPermissionDenied();
-}
-
 final class TunnelSetupFailed extends ConnectFailure {
   const TunnelSetupFailed({this.cause});
 
@@ -715,7 +709,6 @@ final class PingRunFailed {
 ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
     switch (code) {
       'DENIED' => const VpnPermissionDenied(),
-      'NOTIFICATIONS_DENIED' => const NotificationPermissionDenied(),
       'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
       'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
       _ => const TunnelSetupFailed(),

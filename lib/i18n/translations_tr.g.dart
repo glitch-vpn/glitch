@@ -138,7 +138,6 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get nothingSelected => 'Bağlanılacak bir şey yok';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var';
 	@override String get permissionDenied => 'VPN izni reddedildi. Bağlanmak için izin verin';
-	@override String get notificationPermissionDenied => 'Bildirim izni reddedildi. Bağlanmak için izin verin';
 	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
 	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
 	@override String get coreUnavailable => 'VPN çekirdeği yüklenemedi';
@@ -2174,7 +2173,6 @@ extension on TranslationsTr {
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var',
 			'connectFailure.permissionDenied' => 'VPN izni reddedildi. Bağlanmak için izin verin',
-			'connectFailure.notificationPermissionDenied' => 'Bildirim izni reddedildi. Bağlanmak için izin verin',
 			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
 			'connectFailure.coreUnavailable' => 'VPN çekirdeği yüklenemedi',
@@ -2661,9 +2659,9 @@ extension on TranslationsTr {
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
+			'settings.about.licences.goModules' => 'Go modülleri',
 			_ => null,
 		} ?? switch (path) {
-			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
 			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',

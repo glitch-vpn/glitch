@@ -31,7 +31,6 @@
     "nothingSelected": "没有可连接的服务器",
     "noEngineCarriesGroup": "没有单个内核能同时支持 $protocols。此版本仅包含 $engines",
     "permissionDenied": "VPN 权限被拒绝，请允许后再连接",
-    "notificationPermissionDenied": "通知权限被拒绝，请允许后再连接",
     "tunnelSetupFailed": "无法创建隧道接口",
     "engineStartFailed": "$engine 内核未能启动",
     "coreUnavailable": "无法加载 VPN 内核",

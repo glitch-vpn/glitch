@@ -31,7 +31,6 @@
     "nothingSelected": "No hay nada a lo que conectarse",
     "noEngineCarriesGroup": "Ningún motor admite $protocols a la vez. Esta compilación solo incluye $engines",
     "permissionDenied": "Se denegó el permiso de VPN: concédelo para conectar",
-    "notificationPermissionDenied": "Se denegó el permiso de notificaciones: concédelo para conectar",
     "tunnelSetupFailed": "No se pudo crear la interfaz del túnel",
     "engineStartFailed": "El motor $engine no se inició",
     "coreUnavailable": "No se pudo cargar el núcleo de VPN",

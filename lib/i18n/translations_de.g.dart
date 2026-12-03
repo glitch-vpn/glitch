@@ -138,7 +138,6 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get nothingSelected => 'Nichts zum Verbinden';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}';
 	@override String get permissionDenied => 'Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden';
-	@override String get notificationPermissionDenied => 'Die Benachrichtigungsberechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden';
 	@override String get tunnelSetupFailed => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden';
 	@override String engineStartFailed({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet';
 	@override String get coreUnavailable => 'Der VPN-Kern konnte nicht geladen werden';
@@ -2191,7 +2190,6 @@ extension on TranslationsDe {
 			'connectFailure.nothingSelected' => 'Nichts zum Verbinden',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}',
 			'connectFailure.permissionDenied' => 'Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden',
-			'connectFailure.notificationPermissionDenied' => 'Die Benachrichtigungsberechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden',
 			'connectFailure.tunnelSetupFailed' => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet',
 			'connectFailure.coreUnavailable' => 'Der VPN-Kern konnte nicht geladen werden',
@@ -2678,9 +2676,9 @@ extension on TranslationsDe {
 			'settings.about.licences.backLabel' => 'Lizenzen',
 			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Quellcode',
+			'settings.about.licences.goModules' => 'Go-Module',
 			_ => null,
 		} ?? switch (path) {
-			'settings.about.licences.goModules' => 'Go-Module',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Kern und Engines',
 			'settings.about.licences.groups.fonts' => 'Schriften und Symbole',

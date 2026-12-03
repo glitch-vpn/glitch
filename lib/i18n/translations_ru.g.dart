@@ -138,7 +138,6 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get nothingSelected => 'Не к чему подключаться';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}';
 	@override String get permissionDenied => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться';
-	@override String get notificationPermissionDenied => 'Разрешение на уведомления отклонено. Разрешите его, чтобы подключиться';
 	@override String get tunnelSetupFailed => 'Не удалось создать туннельный интерфейс';
 	@override String engineStartFailed({required Object engine}) => 'Движок ${engine} не запустился';
 	@override String get coreUnavailable => 'Не удалось загрузить ядро VPN';
@@ -2245,7 +2244,6 @@ extension on TranslationsRu {
 			'connectFailure.nothingSelected' => 'Не к чему подключаться',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
 			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться',
-			'connectFailure.notificationPermissionDenied' => 'Разрешение на уведомления отклонено. Разрешите его, чтобы подключиться',
 			'connectFailure.tunnelSetupFailed' => 'Не удалось создать туннельный интерфейс',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Движок ${engine} не запустился',
 			'connectFailure.coreUnavailable' => 'Не удалось загрузить ядро VPN',
@@ -2732,9 +2730,9 @@ extension on TranslationsRu {
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
+			'settings.about.licences.goModules' => 'Модули Go',
 			_ => null,
 		} ?? switch (path) {
-			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
 			'settings.about.licences.groups.core' => 'Ядро и движки',
 			'settings.about.licences.groups.fonts' => 'Шрифты и значки',

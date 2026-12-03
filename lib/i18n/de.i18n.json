@@ -31,7 +31,6 @@
     "nothingSelected": "Nichts zum Verbinden",
     "noEngineCarriesGroup": "Keine einzelne Engine trägt $protocols zusammen. Dieser Build enthält nur $engines",
     "permissionDenied": "Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden",
-    "notificationPermissionDenied": "Die Benachrichtigungsberechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden",
     "tunnelSetupFailed": "Die Tunnel-Schnittstelle konnte nicht erstellt werden",
     "engineStartFailed": "Die Engine $engine ist nicht gestartet",
     "coreUnavailable": "Der VPN-Kern konnte nicht geladen werden",

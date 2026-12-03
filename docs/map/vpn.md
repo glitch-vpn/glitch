@@ -96,8 +96,7 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   the page that changes it, so the app's own channel `io.github.glitchvpn/notifications` (`MainActivity`,
   `SystemConsents` in `lib/data/vpn/system_consents.dart`) answers `areAllowed`, `permissionIsAsked` (Android
   13 and later) and `openSettings`. The prompt follows the rationale screen's Continue
-  (`docs/map/app-ui.md`, *The permission screens*); the plugin's `NOTIFICATIONS_DENIED` is no longer raised by
-  any path the app uses.
+  (`docs/map/app-ui.md`, *The permission screens*).
 - `GlitchVpnCore.registerSystemStartHandler(onVpnSystemStart)` runs at every launch once `initialize()`
   has answered (`lib/main.dart`). Android calls the handler when it starts the tunnel with no app
   session — always-on, or a restart after the process died — on the running UI's container when the
@@ -106,9 +105,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   the last selection from the app's own store and connects (`lib/app/system_start.dart`); returning with no engine running declines the start.
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
-  `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
-  `NOTIFICATIONS_DENIED`) and the engine start codes. The service maps `DENIED`, `NOTIFICATIONS_DENIED`
-  and the engine start codes, and the rest read as a tunnel that never came up.
+  `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`)
+  and the engine start codes. The service maps `DENIED` and the engine start codes, and the rest read as a tunnel that never came up.
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
   Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,
   `docs/map/app-ui.md`, *connection_info*), five minutes by the wall clock, and neither the app's hiding nor a

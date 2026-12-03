@@ -25,7 +25,6 @@ const _failures = <ConnectFailure>[
     available: {VpnEngine.xray},
   ),
   VpnPermissionDenied(),
-  NotificationPermissionDenied(),
   TunnelSetupFailed(),
   EngineStartFailed(VpnEngine.mihomo),
 ];

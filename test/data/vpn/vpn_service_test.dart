@@ -531,13 +531,6 @@ void main() {
       expect(await failureFor('DENIED'), isA<VpnPermissionDenied>());
     });
 
-    test('tells declined notifications apart from declined VPN', () async {
-      expect(
-        await failureFor('NOTIFICATIONS_DENIED'),
-        isA<NotificationPermissionDenied>(),
-      );
-    });
-
     test('names the engine that would not start', () async {
       expect(
         await failureFor('XRAY_START_FAILED'),

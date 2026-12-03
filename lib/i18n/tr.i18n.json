@@ -31,7 +31,6 @@
     "nothingSelected": "Bağlanılacak bir şey yok",
     "noEngineCarriesGroup": "Tek bir motor $protocols protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca $engines var",
     "permissionDenied": "VPN izni reddedildi. Bağlanmak için izin verin",
-    "notificationPermissionDenied": "Bildirim izni reddedildi. Bağlanmak için izin verin",
     "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
     "engineStartFailed": "$engine motoru başlamadı",
     "coreUnavailable": "VPN çekirdeği yüklenemedi",

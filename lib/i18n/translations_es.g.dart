@@ -138,7 +138,6 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get nothingSelected => 'No hay nada a lo que conectarse';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}';
 	@override String get permissionDenied => 'Se denegó el permiso de VPN: concédelo para conectar';
-	@override String get notificationPermissionDenied => 'Se denegó el permiso de notificaciones: concédelo para conectar';
 	@override String get tunnelSetupFailed => 'No se pudo crear la interfaz del túnel';
 	@override String engineStartFailed({required Object engine}) => 'El motor ${engine} no se inició';
 	@override String get coreUnavailable => 'No se pudo cargar el núcleo de VPN';
@@ -2191,7 +2190,6 @@ extension on TranslationsEs {
 			'connectFailure.nothingSelected' => 'No hay nada a lo que conectarse',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}',
 			'connectFailure.permissionDenied' => 'Se denegó el permiso de VPN: concédelo para conectar',
-			'connectFailure.notificationPermissionDenied' => 'Se denegó el permiso de notificaciones: concédelo para conectar',
 			'connectFailure.tunnelSetupFailed' => 'No se pudo crear la interfaz del túnel',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'El motor ${engine} no se inició',
 			'connectFailure.coreUnavailable' => 'No se pudo cargar el núcleo de VPN',
@@ -2678,9 +2676,9 @@ extension on TranslationsEs {
 			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
+			'settings.about.licences.goModules' => 'Módulos de Go',
 			_ => null,
 		} ?? switch (path) {
-			'settings.about.licences.goModules' => 'Módulos de Go',
 			'settings.about.licences.groups.app' => 'Aplicación',
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
 			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
