@@ -387,7 +387,8 @@ class HomeController extends _$HomeController {
     );
   }
 
-  /// A server just added shows a ping without a tap on the pulse. The run
+  /// A server just added, or a subscription whose first fetch brought servers,
+  /// shows a ping without a tap on the pulse. The run
   /// happens beside the add, so a refused or failed one leaves the badges as
   /// they are and the add unaffected.
   Future<void> _measureAfterAdd(int providerId) async {
@@ -458,7 +459,12 @@ class HomeController extends _$HomeController {
           providerId,
           const FetchFailure(FetchFailureKind.other),
         )
-        : FirstFetchLanded(added);
+        : _landed(added);
+  }
+
+  FirstFetchLanded _landed(AddedSubscription added) {
+    if (added.serverCount > 0) unawaited(_measureAfterAdd(added.providerId));
+    return FirstFetchLanded(added);
   }
 
   Future<AddedSubscription?> _addedSubscription(int providerId) async {

@@ -269,17 +269,19 @@ void main() {
 
   setUp(firstFetchWaits.clear);
 
-  ProviderContainer overTransport(FakeSubscriptionTransport transport) =>
-      makeContainer(
-        db,
-        overrides: [
-          vpnServiceProvider.overrideWithValue(FakeVpnService()),
-          subscriptionTransportProvider.overrideWithValue(transport),
-          firstFetchWaitProvider.overrideWithValue(
-            (delay) async => firstFetchWaits.add(delay),
-          ),
-        ],
-      );
+  ProviderContainer overTransport(
+    FakeSubscriptionTransport transport, {
+    FakeVpnService? vpnService,
+  }) => makeContainer(
+    db,
+    overrides: [
+      vpnServiceProvider.overrideWithValue(vpnService ?? FakeVpnService()),
+      subscriptionTransportProvider.overrideWithValue(transport),
+      firstFetchWaitProvider.overrideWithValue(
+        (delay) async => firstFetchWaits.add(delay),
+      ),
+    ],
+  );
 
   test(
     'a ping run the core refuses ends quietly and keeps the badges',
@@ -2072,6 +2074,41 @@ void main() {
         expect(firstFetchWaits, isEmpty);
       },
     );
+
+    test(
+      'measures the servers its first fetch brought, without a tap',
+      () async {
+        final measuring = FakeVpnService();
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(200, body: 'vless://uuid@a.example.com:443#A'),
+          ]),
+          vpnService: measuring,
+        );
+
+        await other
+            .read(homeControllerProvider.notifier)
+            .addSubscription('https://panel.example.com/sub');
+        await pumpEventQueue();
+
+        expect(measuring.pingedLinks, hasLength(1));
+      },
+    );
+
+    test('starts no ping when the first fetch fails', () async {
+      final measuring = FakeVpnService();
+      final other = overTransport(
+        FakeSubscriptionTransport([fetchResponse(404)]),
+        vpnService: measuring,
+      );
+
+      await other
+          .read(homeControllerProvider.notifier)
+          .addSubscription('https://panel.example.com/sub');
+      await pumpEventQueue();
+
+      expect(measuring.pingedLinks, isEmpty);
+    });
 
     test('retries a 503 under the loader and lands when it clears', () async {
       final transport = FakeSubscriptionTransport([
