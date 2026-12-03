@@ -4,6 +4,7 @@
 
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
@@ -42,4 +43,63 @@ void main() {
 
     expect(find.text('Rename'), findsOneWidget);
   });
+
+  testWidgets('a short provider line ellipsises the provider and keeps the '
+      'protocol whole', (tester) async {
+    await pumpScreen(
+      tester,
+      const Center(
+        child: SizedBox(
+          width: 288,
+          child: ProviderProtocolLine(
+            provider: 'A provider with a very long display name indeed',
+            protocol: ServerProtocol.vless,
+            rawLink: 'vless://alpha',
+            transport: 'xhttp',
+          ),
+        ),
+      ),
+      mode: ShellMode.mobile,
+    );
+
+    final provider = tester.renderObject<RenderParagraph>(
+      find.text('A provider with a very long display name indeed'),
+    );
+    expect(provider.didExceedMaxLines, isTrue);
+    final protocol = tester.renderObject<RenderParagraph>(
+      find.textContaining('vless', findRichText: true),
+    );
+    expect(protocol.didExceedMaxLines, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets('a Favourites row shows its protocol beside its provider on '
+        '${mode.name}', (tester) async {
+      await pumpScreen(
+        tester,
+        Center(
+          child: ServerChoiceRow(
+            name: 'Alpha',
+            provider: 'Acme VPN',
+            protocol: ServerProtocol.vless,
+            rawLink: 'vless://alpha',
+            transport: 'xhttp',
+            pingMilliseconds: 40,
+            onTap: () {},
+            end:
+                mode == ShellMode.mobile
+                    ? ServerRowEnd.touch
+                    : ServerRowEnd.pointer,
+            favourite: (on: true, onToggle: () {}),
+            onPing: () {},
+          ),
+        ),
+        mode: mode,
+      );
+
+      expect(find.text('Acme VPN'), findsOneWidget);
+      expect(find.textContaining('vless', findRichText: true), findsOneWidget);
+    });
+  }
 }

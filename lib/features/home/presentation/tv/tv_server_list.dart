@@ -178,11 +178,11 @@ class _TvServerRowState extends State<TvServerRow> {
         widget.live
             ? const ConnectedMark()
             : providerName != null
-            ? Text(
-              providerName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+            ? ProviderProtocolLine(
+              provider: providerName,
+              protocol: server.protocol,
+              rawLink: server.rawLink,
+              transport: server.transport,
             )
             : ProtocolLine(
               protocol: server.protocol,

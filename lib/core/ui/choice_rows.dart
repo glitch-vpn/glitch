@@ -237,6 +237,34 @@ class ChoiceCaption extends StatelessWidget {
   }
 }
 
+/// A Favourites row's second line: the provider the server comes from, then
+/// its protocol line, so the row reads as a provider's does with the provider
+/// added. A short line shrinks the provider to its ellipsis; the protocol line
+/// keeps its own width.
+class ProviderProtocolLine extends StatelessWidget {
+  const ProviderProtocolLine({
+    required this.provider,
+    required this.protocol,
+    this.rawLink,
+    this.transport,
+    super.key,
+  });
+
+  final String provider;
+  final ServerProtocol protocol;
+  final String? rawLink;
+  final String? transport;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: context.tokens.metrics.spacingXs,
+    children: [
+      Flexible(child: ChoiceCaption(text: provider)),
+      ProtocolLine(protocol: protocol, rawLink: rawLink, transport: transport),
+    ],
+  );
+}
+
 /// The ⋮ of a row, or an empty slot where the row has nothing to offer, so the
 /// columns beside it stay where they are.
 class MenuSlot extends StatelessWidget {
@@ -619,7 +647,12 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
             title: widget.name,
             subtitle: switch (widget.provider) {
               _ when widget.connected => const ConnectedMark(),
-              final provider? => ChoiceCaption(text: provider),
+              final provider? => ProviderProtocolLine(
+                provider: provider,
+                protocol: widget.protocol,
+                rawLink: widget.rawLink,
+                transport: widget.transport,
+              ),
               null => ProtocolLine(
                 protocol: widget.protocol,
                 rawLink: widget.rawLink,
