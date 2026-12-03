@@ -1,8 +1,8 @@
-# B-0642: On the TV stick an AmneziaWG connection carries no traffic
+# B-0642: On AmneziaWG a dead server stays Connected: the liveness never calls the link lost
 
 Domain: vpn, platform
 Kind: defect
-Weight: gets in the way
+Weight: blocks a release
 Found: 2026-12-03, the TV walk on the stick (`io.github.glitchvpn.debug`, a debug build of 76a64a023)
 Related: B-0468, B-0469, B-0616
 
@@ -33,3 +33,15 @@ traffic (the liveness probe should have called the link lost).
 
 ## The person, 2026-12-03
 The stick's AmneziaWG server is most likely 192.0.2.225, which the person deleted long ago; the live one is 192.0.2.42:585 (on the phone). That explains no traffic. It leaves the question of the card: the app held Connected on a server that does not answer, where the traffic-based liveness (B-0616) should call the link lost. Check that on the dead server before replacing it.
+
+## Measured on the stick, 2026-12-03
+`io.github.glitchvpn.debug` at d4d002e89, My servers › `192.0.2.225:585` (awg), a server that no longer exists.
+Connected at 21:51:53 and held Подключено for 5 minutes, checked every 10 s: 0 B down and 0 B up, Info's
+IPv4 and IPv6 «Ещё не получен». At 1m50s `ping -c 20 1.1.1.1` (100 % loss) put packets into the tun, and the
+upload counter still read 0 B; Подключено to the end. The idle probe (30 s idle, then two failures) should have
+called the link lost by about 60–70 s. A vless server on the same stick: Подключено within 10 s, 32.3 KB down,
+the exit's address arrived. The core writes nothing to logcat; the app's Logs level was Off.
+Suspected: the core does not read the awg engine's byte counters (sent stays 0 with packets going out), so the
+silence and stall paths cannot fire, and the idle probe's failure does not reach `linkUp` on awg. Not yet known:
+whether the phone (64-bit) behaves the same — check with a made-up awg config to an unroutable address
+(192.0.2.0/24) and a generated key — and what the core logs at Debug.
