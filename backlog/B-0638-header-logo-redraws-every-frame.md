@@ -69,3 +69,6 @@ mascot golden moved 1.1 %); layer-free slices cut with `clipRect` (2.40–2.74 m
 37.9 frames a second, raster thread about 10 %; it moves the live-wordmark goldens' logo pixels and
 `glitch_wordmark_test`). The 30 Hz patch: session scratchpad `B-0638-perf/drift30.patch`. The traffic counters
 were not stuck: they follow the core's stats stream (3.1 → 29 MB under a download); an idle tunnel holds them.
+
+## Closed
+2026-12-03, the person: no optimisation of the logo or the mascot. On the phone the system unloads the interface and draws nothing in the background, so the cost there is only while the app is on screen; the real cost is the desktop drawing while its window is hidden in the tray, which is B-0644. Nothing merged; the measurements above stay for reference.
