@@ -54,3 +54,9 @@ Done when: widget tests step the morph through its frames and show it instant un
 the change moves redrawn and read; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens`
 passes.
 Base: oss at the commit this card lands on
+
+## Done
+23ee3f6e5 (design), 76daf1940, ca1e4b07e — Play's glyph is painted from K42's points and morphs between play and stop over 200 ms on `stateCurve`, its colours following and the error's break fading in; still under Reduce motion; the painters repaint through `repaint:` with no rebuild a frame. 66 Play goldens moved by under a pixel.
+
+## Cost
+- fullstack, Sonnet: 174k tokens, 97 tool calls, 31 min; style review 4 divergent and 4 notes, all fixed.

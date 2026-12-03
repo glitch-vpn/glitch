@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0619, B-0610, B-0611, B-0635, B-0638; the golden pass. The phone for walks.
+- **home** — B-0611, B-0635, B-0638; the golden pass. The phone for walks.
 - **core** — the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0623, B-0642. The stick.
 
@@ -16,9 +16,7 @@ Streams:
     - B-0555 private
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
   - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` On the TV stick an AmneziaWG connection carries no traffic
-- [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt — beside the milestones
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
-- [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph — beside the milestones (the person)
 
 ## Next
 
@@ -160,6 +158,8 @@ Streams:
 
 ## Done
 
+- [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt
+- [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph (the person)
 - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info says when the exit has no IPv6 — 8510413d
 - [B-0639](backlog/B-0639-play-home-does-not-scroll.md) `app-ui` Home with Play throws the list back to the top while it is scrolled (the person)
 - [B-0640](backlog/B-0640-look-sheet-mascot-thumbnail-off.md) `app-ui` The mascot's thumbnail in the Connect button sheet is out of proportion (the person)

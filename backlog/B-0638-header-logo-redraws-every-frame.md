@@ -57,3 +57,15 @@ Base: oss at 76a64a023
 ## Decisions
 q84 (2026-12-03): freezing the logo's drift between bursts is a visible change; the person asked to see it on the phone before choosing.
 The person, 2026-12-03, after seeing it on the phone: no freezing between glitches; the drift stays, and the question is why plain sines cost half a core.
+
+## Measured, 2026-12-03
+Profile build on the phone, idle Home, disconnected, motion on, Power Comet, from the VM timeline: the
+process takes 22–24 % of a core (the 53–62 % above did not reproduce), the raster thread about 15 %. The logo's
+`RepaintBoundary` isolates it (one repaint a frame, UI p50 0.5–0.6 ms). Every frame re-rasters the whole scene
+under Impeller GLES: 2.18 ms raster when the logo draws nothing, 3.09 ms with it; `saveLayer` is used only on
+slice frames (about one in five). Tried: pre-tinted cached images (2.93 ms, no gain past the ±0.3 ms noise,
+mascot golden moved 1.1 %); layer-free slices cut with `clipRect` (2.40–2.74 ms, the same, mascot golden moved
+6.8 %); the drift stepped by a 33 ms timer between bursts, the ticker only during a slice or split (2.64 ms,
+37.9 frames a second, raster thread about 10 %; it moves the live-wordmark goldens' logo pixels and
+`glitch_wordmark_test`). The 30 Hz patch: session scratchpad `B-0638-perf/drift30.patch`. The traffic counters
+were not stuck: they follow the core's stats stream (3.1 → 29 MB under a download); an idle tunnel holds them.

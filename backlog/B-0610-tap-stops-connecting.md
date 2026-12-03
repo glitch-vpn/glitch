@@ -75,3 +75,11 @@ label while connecting and while reconnecting, Back on the TV unchanged; goldens
 and read; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes; walked on
 the phone and the stick (connect, tap or OK before it connects: it stops; no tunnel left up).
 Base: oss at the commit this card lands on
+
+## Done
+d02eaddb3 (design), dd0409b87 (copy), dbc228068, d4d002e89 — Connect takes a press while it connects on every look and hands it to `pressConnect`, which stops the attempt; only disconnecting takes no press; a screen reader hears «Cancel connection»; OK on the TV stops through the same button and Back is unchanged. A stop mid-handshake clears the recorded connection and a late return does not restore it (tested against a fake core that abandons a start).
+
+## Cost
+- designer, Opus: two rounds (the states and the answers), 317k and 211k tokens.
+- copywriter, Sonnet: 71k tokens, 10 tool calls, 1 min.
+- fullstack, Sonnet: 176k tokens, 76 tool calls, 31 min; no review findings (the coordinator read the 20-line code diff).
