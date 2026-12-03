@@ -15,8 +15,8 @@
 const PLAY_BAR_GAP = 12;
 const PLAY_FLOAT_GAP = 16;
 
-function PlayBar({ active = 'home', play = 'disconnected', disabled = false, narrow = false, floating = false }) {
-  const button = <PlayBtn state={play} disabled={disabled} />;
+function PlayBar({ active = 'home', play = 'disconnected', disabled = false, narrow = false, floating = false, pressed = false }) {
+  const button = <PlayBtn state={play} disabled={disabled} pressed={pressed} />;
   return (
     <div
       style={{

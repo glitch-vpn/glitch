@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play glyph morph</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--border:#3a3a3a;--fg:#fefef1;--muted-fg:#b4b2ab;--focus:#d5d5c9;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--border:#cfcfcf;--fg:#1c1c1c;--muted-fg:#616161;--focus:#3d3d3d;color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--border:#d2bfbe;--fg:#1c1212;--muted-fg:#685857;--focus:#433535;color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--border:#b7c7cc;--fg:#0b171b;--muted-fg:#4f5f65;--focus:#2e3c40;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+button.ctl{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button.ctl:hover{background:var(--surface)}
+button.ctl[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--fg)}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+@media (max-width:460px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.cell{background:var(--surface);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h2{font-size:14px;line-height:20px;font-weight:500;margin:0;min-height:40px}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg);min-height:48px}
+.stage{background:var(--bg);border-radius:12px;display:flex;justify-content:center;padding:16px 4px}
+canvas{width:112px;height:112px;display:block;cursor:pointer;border-radius:50%}
+.status{font-size:12px;line-height:16px;height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted-fg)}
+.chosen{font-size:12px;line-height:16px;color:var(--fg);font-weight:500}
+</style>
+</head>
+<body>
+<main>
+<h1>Play: морф знака play ↔ stop</h1>
+<p class="lead">B-0619 и B-0610; выбрано 200 ms ease (stateCurve), человек, 2026-12-03 (q83). Кнопка Play (K42) в виде «Линза», нарисованная вдвое. Тап по кнопке ведёт её по состояниям: покой → подключение (через 1.6 s — подключено, или ошибка, если включено «Следующее — ошибка») → тап во время подключения останавливает попытку (B-0610) → подключено → тап — отключение (0.5 s) → покой; после ошибки тап — Retry. Варианты отличаются только временем и кривой перехода. Под «Меньше анимации» ничего не движется: смена сразу.</p>
+<div class="bar">
+  <button class="ctl" id="replay" type="button">Replay all</button>
+  <button class="ctl" id="slow" type="button" aria-pressed="false">Медленно ×5</button>
+  <button class="ctl" id="fail" type="button" aria-pressed="false">Следующее — ошибка</button>
+  <button class="ctl" id="theme" type="button">Тема: Dark</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+(function () {
+  // design/cross-platform/cards/K42-play-button.jsx: PLAY, PLAY_CONTOUR, PLAY_BREAK, PLAY_SHAPE, PLAY_MORPH; ORBIT_BREAK.at (K40).
+  var PLAY = 56, CONTOUR = 2, BREAK = 56, BREAK_AT = 42, SCALE = 2;
+  var SHAPE = {
+    play: { r: 2, p: [[-7.84 + 2, -12 + 2], [11.84 - 2, 0], [11.84 - 2, 0], [-7.84 + 2, 12 - 2]] },
+    stop: { r: 8 / 3, p: [[-8 + 8 / 3, -8 + 8 / 3], [8 - 8 / 3, -8 + 8 / 3], [8 - 8 / 3, 8 - 8 / 3], [-8 + 8 / 3, 8 - 8 / 3]] }
+  };
+  // The tokens of each theme the button reads (the pages' token block).
+  var THEMES = {
+    dark: { name: 'Dark', bg: '#000000', border: '#3a3a3a', divider: '#818181', blue: '#27c8f7', yellow: '#ffc43d', green: '#54fb43', danger: '#d12e6f', dangerFg: '#ff5699', lensBlue: '#2c3035', lensYellow: '#32322d', lensGreen: '#2e352c', lensPink: '#352c34', shadow: 'rgba(60,60,60,0.25)' },
+    'light-neutral': { name: 'Light Neutral', bg: '#ffffff', border: '#cfcfcf', divider: '#9a9a9a', blue: '#0e6093', yellow: '#97700d', green: '#20693c', danger: '#b81e5a', dangerFg: '#b81e5a', lensBlue: '#d1f3ff', lensYellow: '#f8f3e8', lensGreen: '#dbf5db', lensPink: '#ffe1e9', shadow: 'rgba(8,8,8,0.35)' },
+    'light-rose': { name: 'Light Rose', bg: '#fffafa', border: '#d2bfbe', divider: '#9c8686', blue: '#0e6093', yellow: '#97700d', green: '#20693c', danger: '#bd0052', dangerFg: '#b80050', lensBlue: '#d1f3ff', lensYellow: '#f8f3e8', lensGreen: '#dbf5db', lensPink: '#ffe1e9', shadow: 'rgba(8,8,8,0.35)' },
+    'light-cyan': { name: 'Light Cyan', bg: '#f9fcfe', border: '#b7c7cc', divider: '#7c8e94', blue: '#0e6093', yellow: '#97700d', green: '#20693c', danger: '#bd0052', dangerFg: '#b80050', lensBlue: '#d1f3ff', lensYellow: '#f8f3e8', lensGreen: '#dbf5db', lensPink: '#ffe1e9', shadow: 'rgba(8,8,8,0.35)' }
+  };
+  var THEME_ORDER = ['dark', 'light-neutral', 'light-rose', 'light-cyan'];
+  var theme = 'dark';
+  // Each state: glyph, tone, the status line's word.
+  var STATE = {
+    idle: { glyph: 'play', tone: 'idle', word: 'Not connected' },
+    connecting: { glyph: 'stop', tone: 'moving', word: 'Connecting' },
+    connected: { glyph: 'stop', tone: 'connected', word: 'Connected' },
+    disconnecting: { glyph: 'play', tone: 'moving', word: 'Disconnecting', blocked: true },
+    error: { glyph: 'play', tone: 'error', word: 'Error' }
+  };
+  function tone(name) {
+    var t = THEMES[theme];
+    return {
+      idle: { glyph: t.blue, lens: t.lensBlue, contour: null },
+      moving: { glyph: t.yellow, lens: t.lensYellow, contour: t.yellow },
+      connected: { glyph: t.green, lens: t.lensGreen, contour: t.green },
+      error: { glyph: t.dangerFg, lens: t.lensPink, contour: t.danger, broken: true }
+    }[name];
+  }
+  var EASE = [0.25, 0.1, 0.25, 1], SHARED = [0.32, 0.72, 0, 1];
+  var VARIANTS = [
+    { id: 'a', title: 'A · 200 ms, ease (stateCurve)', meta: 'Предложение: токены смены состояния, как наплывы «Орбиты» в K40. Морф виден, но не тянется.', ms: 200, curve: EASE, chosen: true },
+    { id: 'b', title: 'B · 200 ms, sharedCurve', meta: 'Кривая шторки и дровера: к 80 ms пройдено 92 %, морф читается почти как скачок.', ms: 200, curve: SHARED },
+    { id: 'c', title: 'C · 300 ms, ease', meta: 'Время шторки: форма видна дольше, но знак отстаёт от тапа.', ms: 300, curve: EASE },
+    { id: 'd', title: 'D · наплыв 200 ms, без морфа', meta: 'Два знака накладываются: на полпути — пятно из треугольника и квадрата.', ms: 200, curve: EASE, crossfade: true },
+    { id: 'e', title: 'E · Меньше анимации', meta: 'Смена сразу, без промежуточных кадров: в кнопке ничего не движется.', ms: 0, curve: EASE }
+  ];
+  function cubic(c, x) {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    var at = function (a, b, s) { return 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s; };
+    var lo = 0, hi = 1;
+    for (var i = 0; i < 30; i++) { var s = (lo + hi) / 2; if (at(c[0], c[2], s) < x) lo = s; else hi = s; }
+    return at(c[1], c[3], (lo + hi) / 2);
+  }
+  function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mix(a, b, e) {
+    var x = rgb(a), y = rgb(b);
+    return 'rgb(' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * e); }).join(',') + ')';
+  }
+  function alpha(h, a) { var x = rgb(h); return 'rgba(' + x.join(',') + ',' + a + ')'; }
+  var slow = false, failNext = false;
+
+  function Cell(v) {
+    var el = document.createElement('div'); el.className = 'cell';
+    el.innerHTML = '<h2></h2><div class="meta"></div><div class="stage"><canvas tabindex="0" role="button"></canvas></div><div class="status"></div>' + (v.chosen ? '<div class="chosen">Предлагается</div>' : '');
+    el.querySelector('h2').textContent = v.title; el.querySelector('.meta').textContent = v.meta;
+    var canvas = el.querySelector('canvas'), status = el.querySelector('.status');
+    var dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = 112 * dpr; canvas.height = 112 * dpr;
+    var ctx = canvas.getContext('2d');
+    var self = { el: el, from: 'idle', to: 'idle', start: 0, hover: false, press: false, timer: 0 };
+    function duration() { return v.ms * (slow ? 5 : 1); }
+    function progress(now) { var d = duration(); return d ? Math.min(1, (now - self.start) / d) : 1; }
+    self.go = function (next) {
+      var now = performance.now(), e = cubic(v.curve, progress(now));
+      // A change mid-way starts from where the button stands: keep the drawn mix as the new "from" by restarting
+      // from the nearer state when the old change was not done. The page keeps it simple: a change past half-way
+      // starts from the target, before half-way from the source.
+      self.from = e >= 0.5 ? self.to : self.from;
+      self.to = next; self.start = now;
+      status.textContent = STATE[next].word;
+      canvas.setAttribute('aria-label', next === 'idle' ? 'Connect' : next === 'connecting' ? 'Cancel connection' : next === 'connected' ? 'Disconnect' : next === 'error' ? 'Retry' : 'Disconnecting');
+      clearTimeout(self.timer);
+      var hold = slow ? 5 : 1;
+      if (next === 'connecting') self.timer = setTimeout(function () { var f = failNext; failNext = false; setFail(false); self.go(f ? 'error' : 'connected'); }, 1600 * hold);
+      if (next === 'disconnecting') self.timer = setTimeout(function () { self.go('idle'); }, 500 * hold);
+    };
+    self.tap = function () {
+      var s = self.to;
+      if (STATE[s].blocked) return;
+      self.go(s === 'idle' || s === 'error' ? 'connecting' : s === 'connecting' ? 'idle' : 'disconnecting');
+    };
+    function ring(r0, w, color) { ctx.beginPath(); ctx.arc(0, 0, r0 - w / 2, 0, Math.PI * 2); ctx.lineWidth = w; ctx.strokeStyle = color; ctx.stroke(); }
+    function contour(t, w, a) {
+      if (!t.contour || a <= 0) return;
+      ctx.save(); ctx.globalAlpha = a; ctx.lineWidth = w; ctx.strokeStyle = t.contour; ctx.beginPath();
+      var r = PLAY / 2 - w / 2, top = -Math.PI / 2;
+      if (t.broken) {
+        var g0 = top + (BREAK_AT - BREAK / 2) * Math.PI / 180, g1 = g0 + BREAK * Math.PI / 180;
+        ctx.arc(0, 0, r, g1, g0 + Math.PI * 2);
+      } else ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke(); ctx.restore();
+    }
+    function glyph(shapeA, shapeB, e, color, a) {
+      var A = SHAPE[shapeA], B = SHAPE[shapeB], r = A.r + (B.r - A.r) * e;
+      ctx.save(); ctx.globalAlpha = a; ctx.beginPath();
+      A.p.forEach(function (p, i) { var x = p[0] + (B.p[i][0] - p[0]) * e, y = p[1] + (B.p[i][1] - p[1]) * e; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.closePath(); ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 2 * r; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    self.draw = function (now) {
+      var t = THEMES[theme], e = cubic(v.curve, progress(now));
+      var A = STATE[self.from], B = STATE[self.to], ta = tone(A.tone), tb = tone(B.tone);
+      ctx.setTransform(dpr * SCALE, 0, 0, dpr * SCALE, 56 * dpr, 56 * dpr);
+      ctx.clearRect(-28, -28, 56, 56);
+      ctx.beginPath(); ctx.arc(0, 0, PLAY / 2, 0, Math.PI * 2); ctx.fillStyle = mix(ta.lens, tb.lens, e); ctx.fill();
+      var lift = B.blocked ? 0 : self.press ? 2 : self.hover ? 1 : 0;
+      ring(PLAY / 2, lift ? 1 + lift : 1, lift ? t.divider : t.border);
+      var w = CONTOUR + lift;
+      if (ta.contour && tb.contour && !ta.broken && !tb.broken) contour({ contour: mix(ta.contour, tb.contour, e) }, w, 1);
+      else { contour(ta, w, 1 - e); contour(tb, w, e); }
+      var color = mix(ta.glyph, tb.glyph, e);
+      if (v.crossfade) { glyph(A.glyph, A.glyph, 0, ta.glyph, 1 - e); glyph(B.glyph, B.glyph, 0, tb.glyph, e); }
+      else glyph(A.glyph, B.glyph, e, color, 1);
+    };
+    canvas.addEventListener('click', self.tap);
+    canvas.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); self.tap(); } });
+    canvas.addEventListener('pointerenter', function () { self.hover = true; });
+    canvas.addEventListener('pointerleave', function () { self.hover = false; self.press = false; });
+    canvas.addEventListener('pointerdown', function () { self.press = true; });
+    canvas.addEventListener('pointerup', function () { self.press = false; });
+    status.textContent = STATE.idle.word; canvas.setAttribute('aria-label', 'Connect');
+    return self;
+  }
+
+  var cells = VARIANTS.map(Cell), grid = document.getElementById('grid');
+  cells.forEach(function (c) { grid.appendChild(c.el); });
+  function frame(now) { cells.forEach(function (c) { c.draw(now); }); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+
+  // Replay: the same script on every variant at once.
+  var script = [['connecting', 0], ['connected', 1600], ['disconnecting', 3000], ['idle', 3500], ['connecting', 4600], ['idle', 5400], ['connecting', 6400], ['error', 8000], ['connecting', 9400], ['connected', 11000], ['idle', 12400]];
+  var replayTimers = [];
+  function replay() {
+    replayTimers.forEach(clearTimeout); replayTimers = [];
+    cells.forEach(function (c) { clearTimeout(c.timer); c.from = c.to = 'idle'; c.start = 0; c.go('idle'); clearTimeout(c.timer); });
+    var k = slow ? 5 : 1;
+    script.forEach(function (step) {
+      replayTimers.push(setTimeout(function () { cells.forEach(function (c) { c.go(step[0]); clearTimeout(c.timer); }); }, step[1] * k + 300));
+    });
+  }
+  document.getElementById('replay').addEventListener('click', replay);
+  var slowBtn = document.getElementById('slow');
+  slowBtn.addEventListener('click', function () { slow = !slow; slowBtn.setAttribute('aria-pressed', String(slow)); });
+  var failBtn = document.getElementById('fail');
+  function setFail(v) { failNext = v; failBtn.setAttribute('aria-pressed', String(v)); }
+  failBtn.addEventListener('click', function () { setFail(!failNext); });
+  var themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', function () {
+    theme = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = 'Тема: ' + THEMES[theme].name;
+  });
+  replay();
+})();
+</script>
+</body>
+</html>

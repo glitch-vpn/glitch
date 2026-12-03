@@ -11,6 +11,7 @@
     "flows/flow-S-steps-reduce-motion.js",
     "flows/flow-S-steps-reconnecting.js",
     "flows/flow-S-steps-comet-motion.js",
+    "flows/flow-S-steps-connect-stops.js",
     "flows/flow-N.js",
     "flows/flow-N-steps-1-12.js",
     "flows/flow-N-steps-13-43.js",
@@ -96,6 +97,7 @@
         "cards/K32-tv-shell.jsx",
         "cards/K33-tv-home-servers.jsx",
         "cards/K33-tv-home.jsx",
+        "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx"
       ]

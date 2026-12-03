@@ -10,3 +10,4 @@ rules link to it. The coordinator adds each page to the explorations gallery art
 |---|---|---|---|
 | `B-0620-power-comet-connected-arrival.html` | B-0620 | Power Comet arriving at Connected: Замыкание, Глитч, Импульс, Хвост в контур | Импульс (q76, 2026-12-02) |
 | `B-0620-power-comet-connected-idle.html` | B-0620 | Power Comet while it stays connected: Эхо, Дыхание, Сбой, Орбита | Орбита with Сбой (q77, 2026-12-02) |
+| `B-0619-play-glyph-morph.html` | B-0619, B-0610 | Play's glyph morphing between play and stop, a tap stopping a connect: 200 ms ease, 200 ms sharedCurve, 300 ms ease, a crossfade, Reduce motion | 200 ms ease (stateCurve) (q83, 2026-12-03) |

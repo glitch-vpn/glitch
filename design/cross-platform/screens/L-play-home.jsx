@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM11, LM14, LM15, LM20–LM25, LS1–LS4, LS8–LS11, LB1 · Home with Play (flow L, approved 2026-12-01
+// Area: servers | LM1–LM11, LM14, LM15, LM20–LM26, LS1–LS4, LS8–LS12, LB1 · Home with Play (flow L, approved 2026-12-01
 // B-0605): the phone in each state of Play, the provider chosen in its head through a sheet, the search, the list scrolled
 // and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window with the
 // providers' tree, its search and its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
@@ -59,6 +59,11 @@ XP.screens.LS8 = () => <PlayHomeDesktop search="results" hover="London 4" />;
 XP.screens.LS9 = () => <PlayHomeDesktop search="none" />;
 XP.screens.LS10 = () => <PlayHomeDesktop state="connecting" />;
 XP.screens.LS11 = () => <PlayHomeDesktop state="error" playFocus />;
+
+// Play taking the pointer and a finger while it connects (B-0610): the contour widens as in every state, and the
+// stop glyph already says a tap stops the attempt. LS12 the desktop's pointer, LM26 the phone's finger.
+XP.screens.LS12 = () => <PlayHomeDesktop state="connecting" playHover />;
+XP.screens.LM26 = () => <PlayHomePhone state="connecting" playPressed />;
 
 // The tablet in portrait across its width: the countries as the tablet's column beside the servers (LB1).
 XP.screens.LB1 = () => <PlayHomePortrait state="connected" />;
