@@ -128,6 +128,7 @@ void main() {
               look: const PowerCometLook(),
               slotWidth: 217,
               phase: phase,
+              seed: 2,
             ),
           ),
         ),
