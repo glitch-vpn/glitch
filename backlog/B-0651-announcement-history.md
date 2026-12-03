@@ -43,3 +43,5 @@ subscription's refresh (which needs B-0652's background refresh on Android). And
 (status, providers' announcements, the app's notices) as the system-side switches the Settings mirror.
 Knock-on: the notifications' rationale approved in B-0611 (q88, q90) says the app notifies only of the
 tunnel's status; it changes once these notices exist.
+
+The person, 2026-12-03: the expiry notices are wanted — a subscription about to end and one that has ended.
