@@ -134,9 +134,11 @@ const SELECT_RING = { calm: ring('var(--strong-muted)'), hover: ring('var(--fg)'
 // 12 in muted-fg. Its height is the control's, 40 on the phone and 32 on the desktop (--control); a rule
 // row passes 32. Open, the F18 panel hangs 4 under it
 // at its width (at least 160): surface2, border ring, radius 12, padding 4, F18 items 48 with the current
-// one checked. state: calm | hover | open | disabled. options: [label…].
-function SettingsSelect({ value, options = [], state = 'calm', width = '100%', height = 'var(--control)', up = false, style }) {
+// one checked. state: calm | hover | open | disabled. options: [label…]. `maxHeight` holds a long list's panel (a
+// filter over twenty providers, K46): past it the panel scrolls inside under F6's 36 fade, here in surface2.
+function SettingsSelect({ value, options = [], state = 'calm', width = '100%', height = 'var(--control)', up = false, maxHeight, style }) {
   const open = state === 'open';
+  const { scroller, content, moreBelow, measure } = useMoreBelow();
   const panelOffset = typeof height === 'number' ? height + 4 : `calc(${height} + 4px)`;
   return (
     <div style={{ position: 'relative', width, flexShrink: 0, ...style }}>
@@ -178,11 +180,17 @@ function SettingsSelect({ value, options = [], state = 'calm', width = '100%', h
             boxShadow: ring('var(--border)'),
             display: 'flex',
             flexDirection: 'column',
+            overflow: 'hidden',
           }}
         >
-          {options.map((label) => (
-            <MenuItem key={label} label={label} checked={label === value} />
-          ))}
+          <div ref={scroller} onScroll={measure} style={{ maxHeight, overflowY: maxHeight ? 'auto' : 'visible', scrollbarWidth: 'thin' }}>
+            <div ref={content} style={{ display: 'flex', flexDirection: 'column' }}>
+              {options.map((label) => (
+                <MenuItem key={label} label={label} checked={label === value} />
+              ))}
+            </div>
+          </div>
+          {moreBelow && <div style={{ position: 'absolute', left: 4, right: 4, bottom: 4, height: 36, background: 'linear-gradient(to top, var(--surface2), transparent)', pointerEvents: 'none' }} />}
         </div>
       )}
     </div>

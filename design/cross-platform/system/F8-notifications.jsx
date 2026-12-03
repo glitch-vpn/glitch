@@ -1,4 +1,4 @@
-// Area: shared | F8 · Notifications: the app toast, its timer and stack, and the inbox card of the notification centre — replicas
+// Area: shared | F8 · Notifications: the app toast, its timer and stack, the inbox card of the notification centre and the push toast — replicas
 // of the UI-kit's F8.
 
 // ── F8 toast ──
@@ -132,7 +132,16 @@ function InboxText({ body }) {
 
 // F8's inbox card. An unread card's dot, 8 in a 12 ring of accent-pink at 50 %, pulses twice when its
 // container opens (F11: the ring scales 1 → 1.6 and fades .5 → .15 over 0.9s), then stands.
-function InboxCard({ title, body, time, action, unread = false, width = '100%', style }) {
+// `icon` marks a notice the app writes itself (a proposal, B-0651): a 16 glyph before the title, 8 from it, in
+// `iconColor`, the tone of the fact it states; a provider's announcement never carries one, so its text can never
+// pass for the app's. `remote` is the card on a TV (K46): no ×, which nothing on a remote reaches, and `focus` the
+// D-pad's ring flush on its edge. `tone` warning is a notice that asks to be acted on before anything else — an update
+// that fixes a security issue (K46): the content warning's accent-bg-yellow and a warning-mark ring, read or not, until
+// it is acted on; its action stays the F1 secondary compact every other item's is, since the fill already marks it.
+// `detail` is a line the app adds under the body, in body-s
+// muted-fg: a refusal's status code and the answer's text (K46).
+function InboxCard({ title, body, detail, time, action, unread = false, tone, icon, iconColor = 'var(--muted-fg)', remote = false, focus = false, width = '100%', style }) {
+  const warning = tone === 'warning';
   return (
     <div
       style={{
@@ -143,23 +152,26 @@ function InboxCard({ title, body, time, action, unread = false, width = '100%', 
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
-        background: unread ? 'var(--surface2)' : 'var(--surface)',
-        boxShadow: ring(unread ? 'var(--border)' : 'var(--surface3)'),
+        background: warning ? 'var(--accent-bg-yellow)' : unread ? 'var(--surface2)' : 'var(--surface)',
+        boxShadow: ring(warning ? 'var(--warning-mark)' : unread ? 'var(--border)' : 'var(--surface3)'),
         color: 'var(--fg)',
         flexShrink: 0,
+        ...(focus ? FOCUS_OUTLINE : null),
         ...style,
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8, boxShadow: 'inset 0 -1px 0 0 var(--surface3)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8, boxShadow: `inset 0 -1px 0 0 ${warning ? 'var(--border)' : 'var(--surface3)'}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, minHeight: remote ? 24 : undefined }}>
+          {icon && <Icon name={icon} size={16} color={iconColor} />}
           <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
           <span aria-hidden="true" style={{ position: 'relative', width: 16, height: 16, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {unread && <span style={{ position: 'absolute', width: 12, height: 12, borderRadius: 999, background: 'var(--accent-pink)', opacity: 0.5, animation: 'nt-pulse 0.9s ease-in-out 2' }} />}
             {unread && <span style={{ position: 'relative', width: 8, height: 8, borderRadius: 999, background: 'var(--accent-pink)' }} />}
           </span>
-          <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />
+          {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />}
         </div>
         {body && <InboxText body={body} />}
+        {detail && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>{detail}</span>}
       </div>
       <div style={{ minHeight: 'var(--control-compact)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{time}</span>
@@ -169,9 +181,59 @@ function InboxCard({ title, body, time, action, unread = false, width = '100%', 
   );
 }
 
+// ── F8 push toast ──
+
+// UI-kit F8 — the push toast, as the app raises it for a notice that arrives while the app is on screen (K46, a
+// proposal, B-0651): in place of a system notification. surface, a 1 px warning-mark ring with an 8 left edge, radius 8,
+// the toasts' shadow, padding 12, gap 8; the head — the kind's 16 glyph where the notice is the app's own, the title in
+// label 14/20 on one line with an ellipsis, the × as the app toast's; the body in body-s strong-muted, at most two
+// lines, «…» past them, links as plain text; the action under it at the left, an F1 secondary compact; the timer along the bottom. `width` is the phone's column (358); left out it is the desktop's,
+// hugging its text from 328 up to PUSH_TOAST_MAX. `remote` is the TV's: no × and no action — a remote does not reach
+// it and it does not take the D-pad from what the user is doing — and the timer runs.
+const PUSH_TOAST_MAX = 400;
+const PUSH_TOAST_LINES = 2;
+
+function PushToast({ title, body, action, icon, iconColor = 'var(--muted-fg)', progress = 60, width, remote = false, style }) {
+  return (
+    <div
+      role="status"
+      style={{
+        position: 'relative',
+        boxSizing: 'border-box',
+        width: width || 'max-content',
+        minWidth: width ? undefined : TOAST_MIN_WIDTH,
+        maxWidth: width ? '100%' : `min(100%, ${PUSH_TOAST_MAX}px)`,
+        background: 'var(--surface)',
+        border: '1px solid var(--warning-mark)',
+        borderLeftWidth: 8,
+        borderRadius: 8,
+        padding: remote ? '12px 12px 14px' : '12px 8px 14px 12px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        overflow: 'hidden',
+        boxShadow: '0 8px 20px var(--overlay-inv)',
+        ...style,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        {icon && <Icon name={icon} size={16} color={iconColor} />}
+        <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+        {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', margin: '-2px 0' }} />}
+      </div>
+      {body && (
+        <span style={{ ...T.bodyS, color: 'var(--strong-muted)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: PUSH_TOAST_LINES, overflow: 'hidden' }}>{body}</span>
+      )}
+      {action && !remote && <BtnSecondary label={action} size="compact" style={{ alignSelf: 'flex-start', flexShrink: 0 }} />}
+      <ToastTimer progress={progress} />
+    </div>
+  );
+}
+
 Object.assign(window, {
   Toast,
   ToastStack,
+  PushToast,
   TOAST_LINES,
   TOAST_MAX_WIDTH,
   InboxCard,

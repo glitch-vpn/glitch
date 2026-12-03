@@ -279,4 +279,5 @@ Object.assign(window, {
   SHEET_FOOTER,
   RightDrawer,
   Dialog,
+  useMoreBelow,
 });

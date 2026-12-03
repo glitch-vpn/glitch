@@ -461,7 +461,8 @@
     "notify": {
       "cards": [
         "K30",
-        "K37"
+        "K37",
+        "K46"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -484,6 +485,7 @@
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
+        "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K12-servers-table.jsx",
         "cards/K29-share-server.jsx",
@@ -517,12 +519,22 @@
         "system/tv-stage.jsx",
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-shelf.jsx",
         "cards/K33-tv-home-servers.jsx",
+        "cards/K33-tv-home-provider.jsx",
+        "cards/K33-tv-home.jsx",
         "cards/K35-tv-settings.jsx",
+        "screens/T-tv-home.jsx",
         "screens/U-tv-notifications.jsx",
         "screens/H-desktop-hotspot.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "cards/K45-permissions.jsx",
+        "data/notify-history-samples.js",
+        "cards/K46-notification-history.jsx",
+        "screens/U-phone-history.jsx",
+        "screens/U-desktop-history.jsx",
+        "screens/U-tv-history.jsx"
       ]
     },
     "tv": {
@@ -608,7 +620,10 @@
         "cards/K32-tv-focus.jsx",
         "screens/T-tv-focus.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "data/notify-history-samples.js",
+        "cards/K46-notification-history.jsx",
+        "screens/U-tv-history.jsx"
       ]
     },
     "tablet": {
@@ -790,7 +805,8 @@
         "K42",
         "K43",
         "K44",
-        "K45"
+        "K45",
+        "K46"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -884,7 +900,9 @@
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx",
         "cards/K44-first-run.jsx",
-        "cards/K45-permissions.jsx"
+        "cards/K45-permissions.jsx",
+        "data/notify-history-samples.js",
+        "cards/K46-notification-history.jsx"
       ]
     }
   },

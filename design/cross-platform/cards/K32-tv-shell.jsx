@@ -10,23 +10,23 @@
 // with the ring (F5's `focus`); the active one then keeps its blue fill and its glyph. ↑ from the shelf or from the
 // first row of a page's main column reaches the pill on its active item. The pill is F5's compact size, 40: under
 // the visor's height, so the navigation never outweighs the mascot, the screen's one main action.
-function TvLeadHead({ active = 'home', focus = null }) {
+function TvLeadHead({ active = 'home', focus = null, dot = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: TV_LEAD_LOGO_GAP, flexShrink: 0 }}>
       <LogoText />
-      <BottomNav active={active} focus={focus} labelFollowsFocus size="compact" />
+      <BottomNav active={active} focus={focus} dot={dot} labelFollowsFocus size="compact" />
     </div>
   );
 }
 
 // A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the
-// top. Home draws its own lead (the hero), Settings and Info use this one.
-function TvPage({ active, navFocus = null, lead, children, overlay }) {
+// top. Home draws its own lead (the hero), Settings and Info use this one. `navDot`: the item with the unread dot (K46).
+function TvPage({ active, navFocus = null, navDot = null, lead, children, overlay }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
         <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: TV_LEAD_HEAD_GAP, minHeight: 0 }}>
-          <TvLeadHead active={active} focus={navFocus} />
+          <TvLeadHead active={active} focus={navFocus} dot={navDot} />
           {lead}
         </div>
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>{children}</div>

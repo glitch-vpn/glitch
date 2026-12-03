@@ -212,7 +212,10 @@ function NavSpecimen({ c }) {
       <div style={{ height: size.height, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: size.gap, padding: size.padding, alignItems: 'center', alignSelf: 'center' }}>
         {c.tabs.map((t) => (
           <div key={t.icon} style={{ height: size.item, minWidth: size.item, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--focus)' : 'none', outlineOffset: 2 }}>
-            <glitch-icon name={t.icon} size={String(size.icon)} style={{ color: t.ic }} />
+            <span style={{ position: 'relative', display: 'inline-flex' }}>
+              <glitch-icon name={t.icon} size={String(size.icon)} style={{ color: t.ic }} />
+              {t.dot && <span aria-hidden="true" style={{ position: 'absolute', top: -2, right: -2, width: 8, height: 8, borderRadius: 999, background: 'var(--accent-pink)', boxShadow: `0 0 0 2px ${t.bg === 'transparent' ? 'var(--bg)' : t.bg}` }} />}
+            </span>
             {t.named && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: t.active ? 'var(--bg)' : 'var(--fg)' }}>{t.label}</span>}
           </div>
         ))}

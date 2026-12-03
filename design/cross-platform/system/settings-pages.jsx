@@ -182,8 +182,10 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // playHome: INTERFACE's row of Home with Play (K42), and `nav` the bottom bar that stands in the navigation's place.
 // `general` and `interfaceGroup` stand in place of the Interface section's group: K43's layout, the Advanced settings
 // switch in a General section of its own above Interface (B-0618, a proposal). `connectionLead` stands first in the
-// Connection section: the status notification's row (K45).
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead }) {
+// Connection section: the status notification's row (K45). `notices` stands before Announcements: the app's own
+// notices' section (K46, B-0651, a proposal), which holds the providers' announcements too: `announcements` false leaves out
+// the Announcements section.
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -196,7 +198,8 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
             <Section title="Interface">
               {interfaceGroup || <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} playHome={playHome} />}
             </Section>
-            <PhoneAnnouncementSwitches />
+            {notices}
+            {announcements && <PhoneAnnouncementSwitches />}
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} lead={connectionLead} />
             <Section title="About">
               <AboutPhone />

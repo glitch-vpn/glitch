@@ -19,8 +19,9 @@ const TV_SECTIONS = [
 
 // The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the
 // D-pad surface2 and the ring.
-// At touch density (K36) the rows are the phone's 48, 8 apart, radius 12, and `sections` are the phone's own.
-function TvSectionList({ active, focus = null, sections = TV_SECTIONS, density }) {
+// At touch density (K36) the rows are the phone's 48, 8 apart, radius 12, and `sections` are the phone's own. `dot`: the
+// section with something unread, F8's dot 8 in accent-pink after its label (K46).
+function TvSectionList({ active, focus = null, sections = TV_SECTIONS, density, dot = null }) {
   const d = useDensity(density);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: d.section.gap, padding: FOCUS_ROOM, margin: -FOCUS_ROOM }}>
@@ -44,6 +45,7 @@ function TvSectionList({ active, focus = null, sections = TV_SECTIONS, density }
           >
             <Icon name={s.icon} size={16} />
             <span style={{ ...T.rowTitle }}>{s.label}</span>
+            {s.id === dot && <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--accent-pink)', flexShrink: 0 }} />}
           </div>
         );
       })}
@@ -435,6 +437,8 @@ XP.specs.K35 = () => (
 );
 
 Object.assign(window, {
+  TV_SECTIONS,
+  tvRow,
   TvSectionList,
   TvSettingsPage,
   TvGroup,
@@ -444,6 +448,7 @@ Object.assign(window, {
   TvList,
   TvListRow,
   TvSettingsChoice,
+  MoreBelowIfTall,
   TvChoices,
   TV_LANGUAGE_CHOICES,
   TV_THEME_CHOICES,

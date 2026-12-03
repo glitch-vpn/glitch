@@ -23,7 +23,10 @@ const NAV_SIZE = {
   compact: { height: 40, padding: 4, gap: 8, item: 32, icon: 20 },
 };
 
-function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false, size = 'regular' }) {
+// `dot` is the item that carries the unread dot (a proposal, B-0651: Settings on the TV, where the notification
+// centre is a section of Settings, K46): F8's bell dot, 8 in accent-pink, ringed 2 in the colour under it, at the
+// glyph's top right corner.
+function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false, size = 'regular', dot = null }) {
   const geometry = NAV_SIZE[size];
   return (
     <div
@@ -61,7 +64,12 @@ function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false, s
               ...(focused ? FOCUS_OUTLINE : null),
             }}
           >
-            <Icon name={item.icon} size={geometry.icon} />
+            <span style={{ position: 'relative', display: 'inline-flex' }}>
+              <Icon name={item.icon} size={geometry.icon} />
+              {item.id === dot && (
+                <span aria-hidden="true" style={{ position: 'absolute', top: -2, right: -2, width: 8, height: 8, borderRadius: 999, background: 'var(--accent-pink)', boxShadow: `0 0 0 2px ${on ? 'var(--accent-blue-fg)' : focused ? 'var(--surface2)' : 'var(--bg)'}` }} />
+              )}
+            </span>
             {(labelFollowsFocus && focus ? focused : on || focused) && <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{item.label}</span>}
           </div>
         );

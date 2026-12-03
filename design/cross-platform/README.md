@@ -162,7 +162,7 @@ cards. A replica mirrors its kit card (`design/ui-kit/`): a variant goes into bo
 | `system/F19-settings-group.jsx` | F19: `SettingsGroup` and its rows, the value row and the facts row |
 | `system/F20-camera.jsx` | F20: `CameraView`, `QrScanner`, `QrScanSheet` |
 | `system/F6-F12-F13-containers.jsx` | F6, F12, F13: the containers' heading and fade, `Sheet`, `RightDrawer`, `Dialog` |
-| `system/F8-notifications.jsx` | F8: `Toast`, `ToastStack`, `InboxCard` |
+| `system/F8-notifications.jsx` | F8: `Toast`, `ToastStack`, `InboxCard`, `PushToast` |
 
 Each file runs in a scope of its own, so what another file reads it publishes at its end; the UI-kit page loads the
 same files before its own cards, since some of its specimens are drawn by these replicas.
@@ -332,11 +332,15 @@ flow of its own: every flow's frames show the shell.
 | `cards/K30-notifications.jsx` | K30, the notification centre: the announcement as an F8 inbox card, the centre and its drawer, the empty centre, the providers' switches in Settings |
 | `screens/U-desktop-notifications.jsx`, `screens/U-phone-notifications.jsx` | US1, US2, UP1 and UM1–UM4: the centre over the home, the switches in Settings; US3–US7, the app's toasts read whole over the home and a board per locale (approved 2026-12-01 B-0608) |
 | `screens/U-tv-notifications.jsx` | TV109–TV113, flow U's TV row: the toasts read whole over Settings › Routing and a board per locale on the stage (approved 2026-12-01 B-0608) |
+| `data/notify-history-samples.js` | The history's samples (B-0651, a proposal): the notices the app writes itself with their glyphs and tones, one history newest first and the same grouped by provider, the corner cases and the refusals, the notices' switches and the providers' list, Android's channels, the push toasts of a notice arriving in the app |
+| `cards/K46-notification-history.jsx` | K46, the centre with history: the notice on the F8 inbox card, the flat history with Clear all and the grouping not taken, the phone's centre under the top bar, the Notifications and System notifications sections of Settings and the providers' sheet and drawer, Android's notification, its group in the shade and its channels page, the TV's centre as a section of Settings with its levels |
+| `screens/U-phone-history.jsx`, `screens/U-desktop-history.jsx`, `screens/U-tv-history.jsx` | UM5–UM19, US8–US13, TV130–TV135: the history under the top bar with its head, a long history scrolled to its middle, the menu, the filter and one provider's history, the corner cases, the refusals, the grouping, the settings and the providers' list, the push toast, Android's shade and channels; the TV's Notifications section, its long history, its filter, its switches, its providers and its toast |
 | `data/hotspot-samples.js` | The hotspot's network as first started, a long name and an edited one, the devices on it |
 | `cards/K37-hotspot-page.jsx` | K37, what the hotspot's screen is built from: its words, its states and errors, the bands, the Share Wi-Fi code's text, the state's row, the network's row and panel, the block switch, Share Wi-Fi, the devices, the page |
 | `cards/K37-hotspot.jsx` | K37, the card's specimens |
 | `screens/H-desktop-hotspot.jsx` | HS1–HS7 and HP1, HP2: the hotspot's screen in the window, Windows only |
 
+K46 and its frames load at the end of every `from` list, after K45, whose Android chrome (`ANDROID_FONT`) they draw on.
 Each card's rules are in `.rules.md` beside it; K30's rules write the 300-character budget as a number, a second copy
 of `ANNOUNCE_BUDGET`, since Markdown cannot read the constant. The hotspot's files load among the settings cards,
 after K15, whose connection mode carries the hotspot's switch; the homes the frames stand on are the servers' and the

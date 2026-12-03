@@ -299,6 +299,7 @@ XP.specs.K45 = () => (
 );
 
 Object.assign(window, {
+  ANDROID_FONT,
   VPN_DISCLOSURE,
   NOTIFY_RATIONALE,
   PermissionBody,
