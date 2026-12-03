@@ -9,12 +9,11 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 Streams:
 - **home** — B-0611, B-0643, B-0646, B-0635; the golden pass. The phone for walks.
 - **core** — the core's release chain. The phone.
-- **tv** — B-0469's other children: B-0473, B-0623, B-0642. The stick.
+- **tv** — B-0469's other children: B-0473, B-0642. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
   - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` On the TV stick an AmneziaWG connection carries no traffic
 - [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
@@ -160,6 +159,7 @@ Streams:
 
 ## Done
 
+- [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column — closed: not a defect, K33 draws it so
 - [B-0644](backlog/B-0644-desktop-renders-while-hidden.md) `platform` `app-ui` The desktop app keeps drawing while its window is hidden or minimised (the person) — eb926fd5
 - [B-0638](backlog/B-0638-header-logo-redraws-every-frame.md) `app-ui` With motion on, the app redraws at 60 frames a second while nothing changes — closed by the person: not the logo, B-0644
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt

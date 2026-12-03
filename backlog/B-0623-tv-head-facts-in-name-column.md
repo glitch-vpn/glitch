@@ -20,3 +20,6 @@ The TV's head draws its facts as K33 does; `PoolPaneHead`'s `beside` slot (B-062
 
 The TV shell's Home with a provider open, at the TV's density; compare with K33. Not yet checked on the
 stick.
+
+## Closed
+2026-12-03, not a defect: K33's `TvPaneHead` draws Update and Ping only at touch density (`d.touch`); on the TV the head is the name over one line of facts, and the buttons stand in the Auto row below, as `_Pane` in `tv_home.dart` builds it (`PoolPaneHead` with `beside` null) and `tv_home_tv104` shows. The card read the code, not the frame.
