@@ -72,3 +72,46 @@ Base: oss at 7c3c9cfe6
   server sees is the provider's.
 - q88: notifications asked at the first Connected, once more after a refusal with «Don't ask again», then the
   Settings row only; the rationale is a screen in the VPN disclosure's style, not a sheet.
+
+## Card (code, the stepper)
+Goal: a first launch opens the stepper of K44 (OM1–OM5, OS1–OS3, OB1–OB2, TV128) once; every step can be
+skipped; a launch through a provider's import link starts after the add step.
+Out of scope: the permission screens (the next card); the theme.
+Domains: data — one stored fact «the first run is done» in `AppSettings` (schema bump, migration, the drift
+schema dump and steps as CLAUDE.md says); app-ui — the stepper as a route shown before Home while that fact is
+false, its three steps (add servers through the existing add entry points, K6/K7/K38; Home style through
+`homeStyleProvider` with K43's thumbnails; Standard or Advanced through the existing Advanced switch), the TV's
+one step (the receive-from-phone screen, K34/K38), the 200 ms crossfade of K7.
+Contract: none; the steps write through the providers that already own each choice.
+Design: K44 and flow O as approved 2026-12-03 (q85, q86).
+Copy: the keys merged from the table (q90).
+Flows: the sections `dart run tool/areas.dart --files <changed files>` names; a new flow section for the first
+run if none fits.
+Done when: tests: the stepper shows on a fresh database and never after Done or Skip; each step writes its
+choice; an import-link launch skips step 1; the migration test; goldens for its frames drawn and read;
+`flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes.
+Base: oss at the commit this card lands on
+
+## Card (code, the permission screens)
+Goal: on Android (phone, tablet, TV) the VPN disclosure (OM6, OB3, TV129) stands right before the system's VPN
+consent until that consent has been granted once; the notifications' rationale (OM10) comes at the first
+Connected, once more in a later session with «Don't ask again» (OM12), then only the Settings row «Status
+notification» (OM13), which opens Android's notification settings.
+Out of scope: the stepper; the desktop, which has no such consent; iOS.
+Domains: vpn — `VpnService` asks for the notification permission on every connect today
+(`lib/data/vpn/vpn_service.dart` ~578, `_askNotificationPermission`): that ask moves to the rationale's
+Continue; the consent stays the plugin's. data — stored facts: the VPN consent granted once, the
+notification asks made and «Don't ask again». app-ui — the two screens (one component, K45), Home's Connect
+going through the disclosure while the consent was never granted, the Settings › Connection row. platform —
+whether the notification permission is granted (read it; if the plugin lacks the call, say so: a plugin change
+is the coordinator's core chain, not this card's).
+Contract: none beyond the plugin's existing calls, unless the read above is missing.
+Design: K45 and flow O as approved 2026-12-03 (q87, q88).
+Copy: the keys merged from the table (q90).
+Flows: the connect flow sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: tests: the disclosure shows before the first connect and not once the consent was granted; Not now
+and Back do not connect; the rationale's schedule (first Connected, one more ask, then never) and Don't ask
+again; the notification ask no longer runs on every connect; goldens for the frames drawn and read; `flutter
+analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes; walked on the phone and the stick
+by the coordinator.
+Base: oss at the commit this card lands on
