@@ -50,3 +50,6 @@ named tests and goldens pass unredrawn; `flutter analyze` clean; `tool/merge_tas
 passes; measured on the phone (profile build, `android-device` says how): an idle disconnected Home with
 motion on draws next to no frames between glitches and its CPU falls toward the Reduce motion figure.
 Base: oss at the commit this card lands on
+
+## Decisions
+q84 (2026-12-03): freezing the logo's drift between bursts is a visible change; the person asked to see it on the phone before choosing.

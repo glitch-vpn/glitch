@@ -51,3 +51,6 @@ Flows: the connect flow sections `dart run tool/areas.dart --files <changed file
 Done when (design): the frames exist with their rules, the design index regenerated, a live page if the
 states move.
 Base: oss at the commit this card lands on
+
+## Decisions
+The person, 2026-12-03: q80 — the mascot keeps its loader while connecting and a tap stops the attempt with no word on the visor (CANCEL not drawn); q81 — a screen reader hears «Cancel connection» / «Отменить подключение» while connecting on every look, «Disconnect» / «Отключить» while reconnecting; q82 — on the TV, OK on Connect stops the attempt and Back goes one level up as always (from the mascot, the exit dialog with «The VPN stays on.»).

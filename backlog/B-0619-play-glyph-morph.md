@@ -34,3 +34,6 @@ Flows: none yet.
 Done when: K42 states the rule as the person gave it, the morph is drawn with its numbers, the digest
 says the same, and the design index is regenerated.
 Base: oss at a2fc84de5
+
+## Decisions
+The person, 2026-12-03, q83: the morph takes 200 ms on `GlitchMotion.stateCurve`; colours follow; the error's break fades in; under Reduce motion the glyph changes at once.
