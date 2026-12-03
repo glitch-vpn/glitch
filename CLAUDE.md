@@ -148,7 +148,7 @@ regeneration leaves `flutter analyze` misleading. The `codegen` skill runs them 
 
 | Changed | Run first |
 |---|---|
-| a Drift table or DAO, or an `@riverpod` provider — its doc comment too, which the generator copies and hashes | `dart run build_runner build --delete-conflicting-outputs` |
+| a Drift table or DAO, or any line of an `@riverpod` provider's class or function — a private method or its doc comment too, since the generator hashes the source | `dart run build_runner build --delete-conflicting-outputs` |
 | `lib/i18n/*.i18n.json` | `dart run slang` |
 | the schema (with `schemaVersion` bumped) | `dart run drift_dev schema dump lib/data/db/app_database.dart drift_schemas/`, then `schema generate drift_schemas/ test/data/db/schema/`, then `schema steps drift_schemas/ lib/data/db/schema_versions.dart` — in that order; `make-migrations` wants a `build.yaml` this repository does not have |
 | `assets/icons_src/*.svg` | the icon font command (the `icons-sync` skill) |

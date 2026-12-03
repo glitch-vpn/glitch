@@ -45,3 +45,81 @@ Knock-on: the notifications' rationale approved in B-0611 (q88, q90) says the ap
 tunnel's status; it changes once these notices exist.
 
 The person, 2026-12-03: the expiry notices are wanted — a subscription about to end and one that has ended.
+
+## Architecture (plan, 2026-12-03; with B-0652)
+Checked against oss and the plugin at v0.2.40. Decisions wait on the open questions below.
+
+Storage — one table `notices` for every kind (one order in the centre, one path for read, dismiss and push):
+`id`; `kind` textEnum `NoticeKind {announcement, subscriptionEnding, subscriptionEnded, newVersion}`;
+`provider_id` → providers ON DELETE CASCADE (null only for `newVersion`); `text` (≤ `announceLimit`); `ends_at`;
+`version`, `security`; `dedupe_key` NOT NULL (the text; `3d@ends_at`/`1d@ends_at`; `@ends_at`; the version);
+`arrived_at` NOT NULL, `withdrawn_at`, `read_at`, `dismissed_at`, `pushed_at`; a unique index on
+(kind, IFNULL(provider_id,0), dedupe_key) WHERE withdrawn_at IS NULL, inserts as insertOrIgnore, so a background
+run and the interface cannot add one item twice. `subscriptions` gains `expires_at_seen_at`; `announce`,
+`announce_received_at`, `announce_reading` and the `AnnouncementReading` enum go (delete rather than deprecate);
+`announce_enabled` stays. No call-to-action column: Renew opens the provider's current `profile-web-page-url`,
+else `support-url`; Update follows B-0149's install-source rule; an announcement's links stay inline.
+Announcements: a 200 with the standing text changes nothing; a different text withdraws the standing item and
+adds a new unread one; a missing `announce` withdraws it (history kept, push cancelled); 304 or a failure
+changes nothing; a text that returns after a withdrawal is a new item. Retention: the 20 newest announcements
+per provider, pruned in the inserting transaction, no age limit; ending/ended notices exist only for the
+current `expires_at`; one `newVersion` notice, replaced by a newer one, deleted once installed. A dismissed
+notice is hidden but kept (the same text is not new again); a provider switched off still records, hidden and
+never pushed. The migration (raw SQL before the drops) carries one announcement per subscription with its read
+state, sets `pushed_at = arrived_at` and `expires_at_seen_at = now` so the upgrade pushes nothing.
+
+When a notice is made: an announcement inside `applySuccess`'s transaction (`NoticeRepository.recordAnnouncement`);
+ending at 3 days and 1 day before `expires_at` and at the end, firing when `now ≥ expires_at − d` and
+`expires_at − d > expires_at_seen_at` (a daily-renewing plan, an add near the end and the upgrade fire nothing;
+several missed thresholds insert only the most severe), checked on every scheduler tick, every background run
+and after `applySuccess`, no network needed; a new version from B-0149's daily `release.json` check
+(`recordNewVersion`).
+
+Channels: Android's status channel (the plugin's `glitch_vpn_core`, LOW), `announcements` and `app_notices`
+(DEFAULT), created at launch and on a language change with names from slang; a notice posts with tag `notice`
+and id = `notices.id` (the plugin's foreground notification is id 1 untagged). Settings › Notifications mirrors
+the channels: one row each, its value the system's verdict, re-read on resume, a tap opens
+`ACTION_CHANNEL_NOTIFICATION_SETTINGS`; no stored push switch. Notices are `VISIBILITY_PRIVATE` with a neutral
+public version. Windows v1: the centre and the bell, no toasts until the tray (B-0042) and an AUMID.
+
+Background (B-0652): an own Kotlin worker on androidx.work (Apache-2.0), a periodic job every 1 h with 15 min
+flex needing a network, enqueued while a subscription exists. With MainActivity's engine attached it calls
+`runDue` on a channel `io.github.glitchvpn/background` in that engine (one database connection); otherwise it
+starts a headless FlutterEngine at `package:glitch_vpn/app/background_refresh.dart` `onBackgroundRefresh`,
+waits for `done` (≤ 9 min) and destroys it. Rejected: the `workmanager` plugin (always a second engine and
+database connection; broken on Flutter upgrades), the VPN service's process, exact alarms. The headless engine
+opens the database as the plugin's system-start engine does; `PRAGMA busy_timeout = 5000`; at the end it sends
+`refreshed` to an attached interface so its streams update. The headless container never touches the core
+(`initialize()` would reset the inspector, re-register the status port, clear the connected record): a
+read-only `CarriedServers` instead of `ActiveConnection`, direct fetches only — «Through a server» waits for the
+foreground, a no-answer is not written, geo files wait. The app's package is outside its tunnel, so a fetch
+uses the device's network; no new traffic. The push: after every sweep `NoticePusher` posts each unpushed
+notice and sets `pushed_at` (with the app on screen or the provider off it sets it without posting); texts in
+the stored locale; reading, dismissing or withdrawing cancels the push; a tap opens the centre. Posting is
+Kotlin (`Notices.kt`, androidx.core); rejected `flutter_local_notifications` (large for four calls).
+
+Tests: `NoticeRepository` on the in-memory database with a fake clock (texts, retention, cascade, thresholds,
+versions); the migration; `RefreshScheduler` start/stop/timer with `fake_async` on `clockProvider`; the
+background run with a fake transport and pusher and a throwing `vpnServiceProvider`. Walk over hours on the
+phone: a changed `announce` with the app swiped away pushes within about 1 h (`cmd jobscheduler run -f`), a
+cleared one keeps history, an `expire` 3 days + 1 h out pushes, connected all day with the UI gone, the UI
+opened mid-run, a channel switched off, after a reboot, Doze, MIUI's autostart, the stick.
+
+Build order: the design round and the contract in parallel (schema with migration, `NoticeRepository`,
+`NoticeKind`, `CarriedServers`, `NoticePusher`, `noticesProvider`, `hasUnreadNoticeProvider`, the channels in
+`platform.md`, `data.md`'s announce limit corrected to 300); then data (a), platform with the plugin's public
+status-channel id through the core chain (b), copy including B-0611's rationale (c), app-ui after the design (d);
+then integration and the walk. The schema number follows B-0611's contract, which bumps it first.
+
+Open questions (the architect's recommendation; the coordinator's view where it differs):
+1. History: 20 newest per provider, no age limit.
+2. A text that returns after replacement or withdrawal: a new unread item.
+3. Expiry: 3 days, 1 day, the end; on renewal the ending notices go.
+4. 410 (ended by the provider) and 402 (payment required): card states only — the coordinator: notices too
+   («subscription ended»), since a provider that hides its traffic sends no `expire` and the status is the only
+   signal.
+5. «Through a server» and the server fallback: left to the foreground in v1.
+6. Windows: no toasts until the tray.
+7. B-0149's daily check also in the Android background job, under its once-a-day rule and switch.
+8. A disguised launcher: pushes post, private on the lock screen — the coordinator: no announcement or app
+   notice pushes while disguised, since a notification carries the app's real name; the centre works as usual.
