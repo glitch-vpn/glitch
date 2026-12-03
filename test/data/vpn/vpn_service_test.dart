@@ -135,33 +135,6 @@ void main() {
     expect(reads, 0);
   });
 
-  test('asks for the notification permission before the core starts', () async {
-    final order = <String>[];
-    when(
-      () => core.connect(
-        engine: any(named: 'engine'),
-        config: any(named: 'config'),
-        notification: any(named: 'notification'),
-        balancerStrategy: any(named: 'balancerStrategy'),
-        fingerprint: any(named: 'fingerprint'),
-        probeUrl: any(named: 'probeUrl'),
-      ),
-    ).thenAnswer((_) async => order.add('connect'));
-    final service = VpnService(
-      core: core,
-      readLinkedEngines: () async => const {VpnEngine.xray},
-      requestNotificationPermission: () async => order.add('permission'),
-    );
-
-    final result = await service.connect(
-      notification: testNotificationTexts,
-      servers: [_server(ServerProtocol.vless)],
-    );
-
-    expect(result, isA<Ok<void, ConnectFailure>>());
-    expect(order, ['permission', 'connect']);
-  });
-
   test('an empty group never reaches the core', () async {
     final service = _Build(const {VpnEngine.mihomo}, core: core);
 
@@ -510,6 +483,37 @@ void main() {
       expect(reads, 2);
     });
   });
+
+  test(
+    'a connect does not ask the plugin for the notification permission',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final methods = <String>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('glitch_vpn_core'),
+        (call) async {
+          methods.add(call.method);
+          return true;
+        },
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(
+          const MethodChannel('glitch_vpn_core'),
+          null,
+        ),
+      );
+      final service = _Build(const {VpnEngine.xray}, core: core);
+
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+      );
+
+      expect(methods, isNot(contains('requestNotificationPermission')));
+    },
+  );
 
   group('a core that throws instead of connecting', () {
     Future<Object> failureFor(String code) async {

@@ -209,15 +209,6 @@ Future<Set<VpnEngine>> _linkedEngines() async =>
 
 typedef CoreVersionsReader = Future<CoreVersions> Function();
 
-typedef NotificationPermissionRequester = Future<void> Function();
-
-/// Android 13+ shows the prompt and answers at once, before the user has
-/// chosen, and the tunnel runs without notifications either way, so the answer
-/// is not read.
-Future<void> _askNotificationPermission() async {
-  await GlitchVpnCore.requestNotificationPermission();
-}
-
 class VpnService {
   /// How many log lines the plugin's ring keeps, and so how many Logs shows.
   static const logCapacity = 2000;
@@ -226,7 +217,6 @@ class VpnService {
     GlitchVpnCore? core,
     LinkedEngineReader? readLinkedEngines,
     CoreVersionsReader? readCoreVersions,
-    NotificationPermissionRequester? requestNotificationPermission,
     RoutingPlatform? platform,
     InstalledAppsSource? installedAppsSource,
     Future<void> Function()? initializeCore,
@@ -245,8 +235,6 @@ class VpnService {
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
-       _requestNotificationPermission =
-           requestNotificationPermission ?? _askNotificationPermission,
        _platform = platform ?? defaultRoutingPlatform(),
        _installedAppsSource =
            installedAppsSource ??
@@ -259,7 +247,6 @@ class VpnService {
   final Future<void> Function(bool on) _setConnectionInspector;
   final LinkedEngineReader _readLinkedEngines;
   final CoreVersionsReader _readCoreVersions;
-  final NotificationPermissionRequester _requestNotificationPermission;
   final RoutingPlatform _platform;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
@@ -574,8 +561,6 @@ class VpnService {
                 fingerprintsFor(engine).contains(wantedFingerprint)
             ? wantedFingerprint
             : '';
-
-    await _requestNotificationPermission();
 
     final config = servers.map((s) => s.rawLink).join('\n');
     final effectiveStrategy = servers.length > 1 ? strategy : '';
