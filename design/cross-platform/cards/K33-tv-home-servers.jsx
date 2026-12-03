@@ -2,8 +2,8 @@
 
 // ── K33: the server row ──
 
-// One server, a K11 list row at the desktop's 48: the flag, the name over its K8 protocol line (or, in Favourites,
-// its provider), the ping, then two F1 ghost icon-btns — favourite and ping this server (`pulse`). The favourite's
+// One server, a K11 list row at the desktop's 48: the flag, the name over its K8 protocol line (in Favourites, the
+// provider and then the protocol line, K11's ProviderProtocolLine), the ping, then two F1 ghost icon-btns — favourite and ping this server (`pulse`). The favourite's
 // glyph is its state: `star_outline` for a server that is not a favourite, `star` filled for one that is. A rest row
 // keeps their slots and shows only a favourite's filled star, `fg`; the row the D-pad is on shows both buttons, in
 // fg. → from the row walks to the star, then to ping; OK on the row picks the server. The choice in force is the selected row's surface3, as everywhere. The server
@@ -50,7 +50,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
         : { background: selected ? SELECTED_ROW : 'transparent' };
   const sub = (
     <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-      {connected ? null : provider ? <span style={ROW_META}>{provider}</span> : <ProtocolLine {...protocol} />}
+      {connected ? null : provider ? <ProviderProtocolLine provider={provider} protocol={protocol} /> : <ProtocolLine {...protocol} />}
       {connected && (
         <span style={{ display: 'flex', alignItems: 'center', gap: 4, ...T.bodyS, color: 'var(--accent-green-fg)', whiteSpace: 'nowrap' }}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-green)' }} />

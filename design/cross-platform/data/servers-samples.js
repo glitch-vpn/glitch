@@ -17,12 +17,12 @@ const SERVERS = [
 ];
 
 // Favourites (B-0471): the servers a user starred, from every provider and from My own servers, by ping like any
-// server list; `provider` names where each comes from, `own` marks a server of the user's own.
+// server list; `provider` names where each comes from, before its protocol, `own` marks a server of the user's own.
 const FAVOURITE_SERVERS = [
-  { flag: null, name: 'Home router', provider: 'My own servers', own: true, ping: 24 },
-  { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', ping: 87 },
-  { flag: 'tr', name: 'Mira Istanbul', provider: 'SecureNet VPN', ping: 410 },
-  { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Glitch VPN', ping: 720 },
+  { flag: null, name: 'Home router', provider: 'My own servers', protocol: { transport: 'awg' }, own: true, ping: 24 },
+  { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 87 },
+  { flag: 'tr', name: 'Mira Istanbul', provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' }, ping: 410 },
+  { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 720 },
 ];
 
 const LEFT_OUT = [

@@ -112,14 +112,14 @@ XP.screens.TV13 = () => (
 const TV_FAVOURITES_AUTO = { selected: false, ping: 61 };
 
 const TV_FAVOURITES = [
-  { flag: 'nl', name: 'Amsterdam 2', provider: 'Glitch VPN', ping: 94, favourite: true },
-  { flag: 'de', name: 'Frankfurt 1', provider: 'Glitch VPN', ping: 112, favourite: true },
-  { flag: 'gb', name: 'Kestrel London', provider: 'SecureNet VPN', ping: 131, favourite: true },
-  { flag: null, name: 'Home router', provider: 'My own servers', ping: 61, favourite: true },
+  { flag: 'nl', name: 'Amsterdam 2', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 94, favourite: true },
+  { flag: 'de', name: 'Frankfurt 1', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 112, favourite: true },
+  { flag: 'gb', name: 'Kestrel London', provider: 'SecureNet VPN', protocol: { transport: 'socks', unencrypted: true }, ping: 131, favourite: true },
+  { flag: null, name: 'Home router', provider: 'My own servers', protocol: { transport: 'awg' }, ping: 61, favourite: true },
 ];
 
 // TV14 Favourites, the D-pad on its second server: its Auto pinned under the head, as a provider's, then every starred
-// server, its provider as the second line.
+// server, its provider and its protocol as the second line.
 XP.screens.TV14 = () => (
   <TvHome state="connected" scrolled open="favourites">
     <TvPoolPane name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} held columns={false} auto={TV_FAVOURITES_AUTO}>

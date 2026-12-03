@@ -200,8 +200,9 @@ function ProviderChoiceSheet({ open = 'Glitch VPN', query = null }) {
 // the top of the providers' sheet. On the desktop it is the field at the top of the providers' column (the tree), across
 // every server: Ctrl+F puts the caret in it, Esc clears it; while it holds text the results take the servers' place on
 // the right and the open provider's branch folds, since the results are not one provider's. A result row is K33's as in
-// Favourites: the provider's name in the second line's place, and the country in the head over its rows (overline and
-// count), as the list already crosses countries — so every row names its country and its provider.
+// Favourites: the provider's name and then the protocol line in the second line (B-0646), and the country in the head
+// over its rows (overline and count), as the list already crosses countries — so every row names its country and its
+// provider.
 // `query` is the text; with no match the place shows K3's empty state with its title alone, as the TV's empty provider
 // does. The words are drafts until the copywriter.
 const PROVIDER_RESULTS = {
@@ -221,15 +222,15 @@ const PROVIDER_RESULTS = {
 const ALL_RESULTS_QUERY = 'United';
 const ALL_RESULTS = [
   { code: 'gb', name: 'United Kingdom', count: 4, rows: [
-    { name: 'London 1', ping: 64, provider: 'Glitch VPN' },
-    { name: 'London 4', ping: 71, provider: 'SecureNet VPN', favourite: true },
-    { name: 'London 2', ping: 83, provider: 'Glitch VPN' },
-    { name: 'Manchester 1', ping: 102, provider: 'SecureNet VPN' },
+    { name: 'London 1', ping: 64, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'London 4', ping: 71, provider: 'SecureNet VPN', protocol: { transport: 'trojan', network: 'ws' }, favourite: true },
+    { name: 'London 2', ping: 83, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'Manchester 1', ping: 102, provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' } },
   ] },
   { code: 'us', name: 'United States', count: 3, rows: [
-    { name: 'New York 1', ping: 142, provider: 'Glitch VPN' },
-    { name: 'New York 3', ping: 156, provider: 'SecureNet VPN' },
-    { name: 'Dallas 1', ping: 188, provider: 'Glitch VPN' },
+    { name: 'New York 1', ping: 142, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'New York 3', ping: 156, provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' } },
+    { name: 'Dallas 1', ping: 188, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
   ] },
 ];
 

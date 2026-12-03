@@ -33,4 +33,10 @@ const serverSelection = {
   ],
 };
 
+// The frames that draw Favourites' rows, their second line the provider and then the protocol (B-0646).
+const FAVOURITES_ROW_FRAMES = ['SS9', 'SS12', 'SM14', 'SM17', 'SM20', 'SM22'];
+serverSelection.rows.forEach((row) => row.frames.forEach((frame) => {
+  if (FAVOURITES_ROW_FRAMES.includes(frame.id)) frame.status = 'approved 2026-12-03 B-0646';
+}));
+
 XP.flows.S = serverSelection;

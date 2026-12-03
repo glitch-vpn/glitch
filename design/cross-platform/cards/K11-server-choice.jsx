@@ -26,11 +26,27 @@ function RowActions({ favourite = false, own = false, desktop = false, lit = fal
   );
 }
 
+const PROVIDER_PROTOCOL_GAP = 8;
+
+// K11 — the second line of a server in a list that gathers several providers' servers (Favourites; the search across
+// every server, K42): the provider in body-s muted-fg, then 8 after it the K8 protocol line with its unencrypted mark.
+// Where the line is short the provider gives way first, down to its ellipsis; the protocol line never shrinks
+// (B-0646, the person, 2026-12-03).
+function ProviderProtocolLine({ provider, protocol }) {
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: PROVIDER_PROTOCOL_GAP, minWidth: 0 }}>
+      <span style={ROW_META}>{provider}</span>
+      {protocol && <ProtocolLine {...protocol} style={{ flexShrink: 0 }} />}
+    </span>
+  );
+}
+
 // K11 — a server: flag 16, the name over its protocol line, the ping. Outside Home's choice (the Route to choice,
 // K16) ⋮ only on my own servers, and no trailing slot on a provider's, where no row has one; in Home's choice
 // (`home`) every row ends in its actions (RowActions).
 // On the phone (`touch`) a rename keeps the flag and takes the rest of the row: the ping and the actions step aside.
-// `provider` stands in the protocol line's place in Favourites, which gathers several providers' servers. `pinging`:
+// `provider`: the row stands in a list that gathers several providers' servers (Favourites, the search across every
+// server), and its second line names the provider before the protocol line (ProviderProtocolLine). `pinging`:
 // the one-server ping chosen from the options runs, and the F1 loader holds the ping's slot until its number comes.
 // `longPress`: the phone's long press, the row pressed and the server's options under it; `menuUp` opens the options
 // above the row where the container ends sooner (F18 place).
@@ -43,7 +59,7 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
       </ChoiceListRow>
     );
   }
-  const sub = provider ? <span style={ROW_META}>{provider}</span> : <ProtocolLine {...protocol} />;
+  const sub = provider ? <ProviderProtocolLine provider={provider} protocol={protocol} /> : <ProtocolLine {...protocol} />;
   return (
     <ChoiceListRow state={longPress ? 'pressed' : state} selected={selected}>
       <Flag code={flag} />
@@ -59,7 +75,9 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
   );
 }
 
-// The K11 card's specimens by what they show.
+// The K11 card's specimens by what they show. NARROW_SHEET_BODY is the sheet's body on a 320 phone, where a Favourites
+// row's provider gives way to its protocol line.
+const NARROW_SHEET_BODY = 288;
 const UNMEASURED_SERVER = SERVERS.find((s) => s.ping === null);
 const UNENCRYPTED_SERVER = SERVERS.find((s) => s.protocol.unencrypted);
 
@@ -222,6 +240,7 @@ XP.specs.K11 = () => (
           { label: 'Check ping', cells: [sheetStage(<ServerRow {...SERVERS[1]} home pinging />), drawerStage(<ServerRow {...SERVERS[1]} home desktop pinging />)] },
           { label: 'Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home favourite />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop favourite />)] },
           { label: 'снята в Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop state="hover" />)] },
+          { label: 'Favourites · узко', cells: [<Stage width={NARROW_SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...FAVOURITE_SERVERS[2]} home /></Stage>, null] },
         ]}
       />
     </div>
@@ -232,7 +251,7 @@ XP.specs.K11 = () => (
       <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, долгое нажатие на Sindre Germany`}>
         <Stage width={SHEET_BODY + 32} padding={16} height={608} style={SURFACE_STAGE}><ServerList provider="My own servers" mine longPress="Sindre Germany" home favourites={['Abred New York']} /></Stage>
       </Specimen>
-      <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · Auto избранного, провайдер вторым рядом`}>
+      <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · Auto избранного, вторым рядом провайдер и протокол`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList provider="Favourites" servers={FAVOURITE_SERVERS} home /></Stage>
       </Specimen>
       <Specimen caption={`шапка своих серверов и Favourites · тело drawer ${DRAWER_BODY} · вместо сводки`}>
@@ -245,6 +264,7 @@ XP.specs.K11 = () => (
 
 Object.assign(window, {
   MENU_ANCHOR_BOX,
+  ProviderProtocolLine,
   ServerRow,
   UNENCRYPTED_SERVER,
   SUMMARY_ACTION_GAP,
