@@ -33,3 +33,22 @@ visibility from `window_manager` (hide, show, minimize, restore events) driving 
 and stopping frame scheduling; whether the Windows embedder reports `AppLifecycleState.hidden` on hide and on
 minimise. Things that read the clock on a timer rather than a ticker (a recording's countdown, a
 subscription's time left) need the same pause or must not schedule frames while hidden.
+
+## Card
+Goal: while the desktop window is not seen (hidden to the tray, minimised), the interface schedules no
+frames and runs no animation; shown again it draws at once in the current state. The VPN, the tray, the
+notifications and the core are untouched.
+Out of scope: the logo's and the mascot's own drawing (B-0638, closed); the phone and the TV, whose systems
+already stop drawing in the background; what closing the window does (B-0147).
+Domains: platform — the window's visibility (`lib/app/desktop_window.dart`, `window_manager`'s events, what
+the Windows embedder reports as `AppLifecycleState`); app-ui — one place at the root that stops tickers and
+frame-driven timers while hidden (a `TickerMode` over the app, and the timers that tick a clock on screen).
+Contract: one provider or listenable of «the window is seen», read by the root; no check in each widget.
+Design: none.
+Copy: none.
+Flows: the desktop tray sections `dart run tool/areas.dart --files <changed files>` names.
+Done when: tests show tickers off while hidden or minimised and on after show or restore; the named tests
+pass; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run` passes; walked on Windows: hidden
+to the tray and minimised, the process's CPU falls to near idle and the frame timeline shows no frames;
+shown again, the window draws the current state at once (connected, a recording's clock, the logo moving).
+Base: oss at bcdf53aa0
