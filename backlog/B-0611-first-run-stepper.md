@@ -115,3 +115,16 @@ again; the notification ask no longer runs on every connect; goldens for the fra
 analyze` clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes; walked on the phone and the stick
 by the coordinator.
 Base: oss at the commit this card lands on
+
+## Merged and walked, 2026-12-04
+Merged at 166055af4 (10 commits: the permission screens, the stepper, one plate mark and tablet column, a
+declined consent ending the connect). Walked on the phone with a fresh package (`io.github.glitchvpn.firstrun.debug`):
+the disclosure, Not now and Back, a declined dialog with no second one, the rationale's schedule and «Don't ask
+again», the Settings row — passed. Open:
+- Defect: on a fresh database Add servers shows Next, not Skip, with no server added: `first_run_stepper.dart`
+  reads «added» from the groups, and a fresh database already holds the empty «My servers» group. It must read
+  servers.
+- An upgraded install that already held Android's VPN consent sees the disclosure once (the flag starts false;
+  Continue records it, Android asks nothing). Accepted: there are no current users.
+- Not walked yet: an import-link launch on a fresh first run; the stick (TV128, TV129; the fresh package is
+  installed there).
