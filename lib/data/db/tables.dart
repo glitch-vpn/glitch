@@ -317,6 +317,25 @@ class AppSettings extends Table {
   TextColumn get hotspotBand =>
       textEnum<HotspotBandChoice>().withDefault(const Constant('auto'))();
 
+  /// The first-run stepper was finished or skipped. A database that already
+  /// held servers when this column arrived starts true: an existing install
+  /// does not see the stepper.
+  BoolColumn get firstRunDone => boolean().withDefault(const Constant(false))();
+
+  /// The system's VPN consent has been granted at least once, so the
+  /// disclosure that precedes it is no longer shown.
+  BoolColumn get vpnConsentGranted =>
+      boolean().withDefault(const Constant(false))();
+
+  /// How many times the notifications' rationale was shown: the first
+  /// Connected, once more in a later session, then never.
+  IntColumn get notificationRationaleShownCount =>
+      integer().withDefault(const Constant(0))();
+
+  /// «Don't ask again» on the notifications' rationale.
+  BoolColumn get notificationRationaleDeclined =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 

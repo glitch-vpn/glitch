@@ -367,6 +367,12 @@ Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) => ref
 Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();
 
+/// Null while the preferences load, so a gate waits for the answer rather than
+/// reading it as a first run.
+@Riverpod(keepAlive: true)
+bool? firstRunDone(Ref ref) =>
+    ref.watch(preferencesProvider).value?.firstRunDone;
+
 @Riverpod(keepAlive: true)
 Stream<TableColumnWidths> tableColumnWidths(Ref ref, StoredTable table) =>
     ref.watch(settingsRepositoryProvider).watchTableColumnWidths(table);

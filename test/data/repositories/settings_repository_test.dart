@@ -37,6 +37,40 @@ void main() {
     expect(preferences.themeVariant, ThemeVariant.dark);
   });
 
+  test(
+    'starts with the first run open and no permission screen shown',
+    () async {
+      final preferences = await repository.read();
+
+      expect(preferences.firstRunDone, isFalse);
+      expect(preferences.vpnConsentGranted, isFalse);
+      expect(preferences.notificationRationaleShownCount, 0);
+      expect(preferences.notificationRationaleDeclined, isFalse);
+    },
+  );
+
+  test(
+    'remembers the first run is done, the consent and the refusal',
+    () async {
+      await repository.markFirstRunDone();
+      await repository.markVpnConsentGranted();
+      await repository.declineNotificationRationale();
+
+      final preferences = await repository.read();
+
+      expect(preferences.firstRunDone, isTrue);
+      expect(preferences.vpnConsentGranted, isTrue);
+      expect(preferences.notificationRationaleDeclined, isTrue);
+    },
+  );
+
+  test('counts each time the notifications rationale is shown', () async {
+    await repository.countNotificationRationaleShown();
+    await repository.countNotificationRationaleShown();
+
+    expect((await repository.read()).notificationRationaleShownCount, 2);
+  });
+
   test('returns the current preferences in one shot', () async {
     await repository.setThemeMode(AppThemeMode.light);
 

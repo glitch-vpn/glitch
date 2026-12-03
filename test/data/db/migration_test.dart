@@ -62,6 +62,7 @@ import 'schema/schema_v38.dart';
 import 'schema/schema_v39.dart';
 import 'schema/schema_v40.dart';
 import 'schema/schema_v41.dart';
+import 'schema/schema_v42.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -2637,5 +2638,71 @@ void main() {
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.inspectorColumnWidths, '{"host":200.0}');
     });
+  });
+
+  group('v43 stores the first run and the permission screens', () {
+    Future<Settings> migrateFrom42(
+      Future<void> Function(DatabaseAtV42 old) seed,
+    ) async {
+      final schema = await verifier.schemaAt(42);
+      final old = DatabaseAtV42(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      return db.select(db.appSettings).getSingle();
+    }
+
+    test(
+      'leaves the first run open on a database with nothing in it',
+      () async {
+        final settings = await migrateFrom42(
+          (old) =>
+              old.customStatement('INSERT INTO app_settings (id) VALUES (0)'),
+        );
+
+        expect(settings.firstRunDone, isFalse);
+        expect(settings.vpnConsentGranted, isFalse);
+        expect(settings.notificationRationaleShownCount, 0);
+        expect(settings.notificationRationaleDeclined, isFalse);
+      },
+    );
+
+    test('closes the first run for a database that holds a server', () async {
+      final settings = await migrateFrom42((old) async {
+        await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+        await old.customStatement(
+          "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'manual')",
+        );
+        await old.customStatement(
+          'INSERT INTO servers (id, provider_id, raw_link, protocol, name, '
+          "host, port, added_at) VALUES (7, 1, 'vless://a', 'vless', 'A', "
+          "'a.test', 443, 0)",
+        );
+      });
+
+      expect(settings.firstRunDone, isTrue);
+      expect(settings.vpnConsentGranted, isFalse);
+    });
+
+    test(
+      'closes the first run for a database that holds a subscription',
+      () async {
+        final settings = await migrateFrom42((old) async {
+          await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+          await old.customStatement(
+            "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+          );
+          await old.customStatement(
+            'INSERT INTO subscriptions (provider_id, url) '
+            "VALUES (1, 'https://sub.example/a')",
+          );
+        });
+
+        expect(settings.firstRunDone, isTrue);
+      },
+    );
   });
 }

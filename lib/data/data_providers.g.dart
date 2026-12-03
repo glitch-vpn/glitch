@@ -1756,6 +1756,55 @@ final class PreferencesProvider
 
 String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
 
+/// Null while the preferences load, so a gate waits for the answer rather than
+/// reading it as a first run.
+
+@ProviderFor(firstRunDone)
+final firstRunDoneProvider = FirstRunDoneProvider._();
+
+/// Null while the preferences load, so a gate waits for the answer rather than
+/// reading it as a first run.
+
+final class FirstRunDoneProvider
+    extends $FunctionalProvider<bool?, bool?, bool?>
+    with $Provider<bool?> {
+  /// Null while the preferences load, so a gate waits for the answer rather than
+  /// reading it as a first run.
+  FirstRunDoneProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'firstRunDoneProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$firstRunDoneHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool? create(Ref ref) {
+    return firstRunDone(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool?>(value),
+    );
+  }
+}
+
+String _$firstRunDoneHash() => r'ba8d86a62a47f713a35a1e599db23a03a724dd70';
+
 @ProviderFor(tableColumnWidths)
 final tableColumnWidthsProvider = TableColumnWidthsFamily._();
 

@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 42;
+  static const latestSchemaVersion = 43;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -552,6 +552,27 @@ class AppDatabase extends _$AppDatabase {
             m,
             appSettings,
             appSettings.inspectorColumnWidths,
+          );
+        });
+      }
+      if (from < 43) {
+        await _step('upgrade-to-43', () async {
+          await _addColumnOnce(m, appSettings, appSettings.firstRunDone);
+          await _addColumnOnce(m, appSettings, appSettings.vpnConsentGranted);
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.notificationRationaleShownCount,
+          );
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.notificationRationaleDeclined,
+          );
+          await customStatement(
+            'UPDATE app_settings SET first_run_done = 1 WHERE '
+            'EXISTS (SELECT 1 FROM servers) OR '
+            'EXISTS (SELECT 1 FROM subscriptions)',
           );
         });
       }

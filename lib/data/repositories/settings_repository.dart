@@ -35,6 +35,10 @@ class AppPreferences {
     required this.updateRoute,
     required this.backgroundWifiOnly,
     this.homeStyle = HomeStyle.button,
+    this.firstRunDone = false,
+    this.vpnConsentGranted = false,
+    this.notificationRationaleShownCount = 0,
+    this.notificationRationaleDeclined = false,
     this.connectLook,
     this.reduceMotion,
     this.localeCode,
@@ -53,6 +57,18 @@ class AppPreferences {
   final double interfaceScale;
   final bool? reduceMotion;
   final HomeStyle homeStyle;
+
+  /// The first-run stepper was finished or skipped.
+  final bool firstRunDone;
+
+  /// The system's VPN consent has been granted at least once.
+  final bool vpnConsentGranted;
+
+  /// How many times the notifications' rationale was shown.
+  final int notificationRationaleShownCount;
+
+  /// «Don't ask again» on the notifications' rationale.
+  final bool notificationRationaleDeclined;
 
   /// Null leaves the platform's default look.
   final ConnectLookChoice? connectLook;
@@ -339,6 +355,30 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setHomeStyle(HomeStyle style) =>
       _write(AppSettingsCompanion(homeStyle: Value(style)));
 
+  Future<Result<void, RepositoryFailure>> markFirstRunDone() =>
+      _write(const AppSettingsCompanion(firstRunDone: Value(true)));
+
+  Future<Result<void, RepositoryFailure>> markVpnConsentGranted() =>
+      _write(const AppSettingsCompanion(vpnConsentGranted: Value(true)));
+
+  /// Counted in the store rather than from a value the caller read, so two
+  /// asks cannot both write the same count.
+  Future<Result<void, RepositoryFailure>> countNotificationRationaleShown() =>
+      guardedWrite(() async {
+        await _db.customUpdate(
+          'UPDATE app_settings SET notification_rationale_shown_count = '
+          'notification_rationale_shown_count + 1 WHERE id = ?',
+          variables: [Variable<int>(settingsRowId)],
+          updates: {_db.appSettings},
+        );
+        return const Ok(null);
+      });
+
+  Future<Result<void, RepositoryFailure>> declineNotificationRationale() =>
+      _write(
+        const AppSettingsCompanion(notificationRationaleDeclined: Value(true)),
+      );
+
   Future<Result<void, RepositoryFailure>> setConnectLook(
     ConnectLookChoice look,
   ) => _write(AppSettingsCompanion(connectLook: Value(look)));
@@ -416,6 +456,10 @@ class SettingsRepository {
       interfaceScale: row.interfaceScale,
       reduceMotion: row.reduceMotion,
       homeStyle: row.homeStyle,
+      firstRunDone: row.firstRunDone,
+      vpnConsentGranted: row.vpnConsentGranted,
+      notificationRationaleShownCount: row.notificationRationaleShownCount,
+      notificationRationaleDeclined: row.notificationRationaleDeclined,
       connectLook: row.connectLook,
       engineMode: row.engineMode,
       catchAll: row.catchAll,
