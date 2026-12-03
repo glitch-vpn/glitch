@@ -14,7 +14,7 @@ Streams:
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
-  - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` On AmneziaWG a dead server stays Connected: the liveness never calls the link lost
+  - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
 - [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person)
 

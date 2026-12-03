@@ -1,4 +1,4 @@
-# B-0642: On AmneziaWG a dead server stays Connected: the liveness never calls the link lost
+# B-0642: A server that never answers reads Connected
 
 Domain: vpn, platform
 Kind: defect
@@ -45,3 +45,16 @@ Suspected: the core does not read the awg engine's byte counters (sent stays 0 w
 silence and stall paths cannot fire, and the idle probe's failure does not reach `linkUp` on awg. Not yet known:
 whether the phone (64-bit) behaves the same — check with a made-up awg config to an unroutable address
 (192.0.2.0/24) and a generated key — and what the core logs at Debug.
+
+## Cause, 2026-12-03
+The phone (64-bit), a made-up awg config to 192.0.2.10:51820: the same — Подключено for 3 minutes, 0 B both
+ways. The core knew within 11 s (`warn mihomo: internet through tunnel is DOWN`) and reported
+`"linkUp":false` every second after. The app ignores it by rule: `lib/features/home/application/link_lost.dart`
+counts a link lost only once it was seen up («a link that was never seen up is not lost, so a tunnel that is
+up on a dead network reads Connected»). The upload counter at 0 is the core's own (`tx=0`): nothing left
+through the dead peer, only WireGuard handshake retries. Not a core defect.
+
+## Decision needed
+What the app shows when the server never answers: stay Connecting until the first successful probe and fail
+with «the server does not answer» after a timeout (Auto tries the next server), or read Reconnecting, or keep
+Connected. Asked as q89.
