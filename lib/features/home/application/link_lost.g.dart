@@ -8,11 +8,12 @@ part of 'link_lost.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the session is connected and its link, which was up, now reads down:
-/// the core is bringing it back, and Home with Play says «Reconnecting». The
-/// core's stats carry the link's level every second (`VpnStats.linkUp`, null
-/// until its first conclusive probe); a link that was never seen up is not
-/// lost, so a tunnel that is up on a dead network reads Connected.
+/// Whether the session is connected and the core reports its link down: the
+/// core is bringing it back, and Home with Play says «Reconnecting». The core's
+/// stats carry the link's level every second (`VpnStats.linkUp`, null until its
+/// first conclusive probe, which reads Connected). A link that reads down is
+/// lost whether or not it was ever up, so a server that never answers reads
+/// Reconnecting while the tunnel holds.
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
@@ -20,20 +21,22 @@ part of 'link_lost.dart';
 @ProviderFor(LinkLost)
 final linkLostProvider = LinkLostProvider._();
 
-/// Whether the session is connected and its link, which was up, now reads down:
-/// the core is bringing it back, and Home with Play says «Reconnecting». The
-/// core's stats carry the link's level every second (`VpnStats.linkUp`, null
-/// until its first conclusive probe); a link that was never seen up is not
-/// lost, so a tunnel that is up on a dead network reads Connected.
+/// Whether the session is connected and the core reports its link down: the
+/// core is bringing it back, and Home with Play says «Reconnecting». The core's
+/// stats carry the link's level every second (`VpnStats.linkUp`, null until its
+/// first conclusive probe, which reads Connected). A link that reads down is
+/// lost whether or not it was ever up, so a server that never answers reads
+/// Reconnecting while the tunnel holds.
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
 final class LinkLostProvider extends $NotifierProvider<LinkLost, bool> {
-  /// Whether the session is connected and its link, which was up, now reads down:
-  /// the core is bringing it back, and Home with Play says «Reconnecting». The
-  /// core's stats carry the link's level every second (`VpnStats.linkUp`, null
-  /// until its first conclusive probe); a link that was never seen up is not
-  /// lost, so a tunnel that is up on a dead network reads Connected.
+  /// Whether the session is connected and the core reports its link down: the
+  /// core is bringing it back, and Home with Play says «Reconnecting». The core's
+  /// stats carry the link's level every second (`VpnStats.linkUp`, null until its
+  /// first conclusive probe, which reads Connected). A link that reads down is
+  /// lost whether or not it was ever up, so a server that never answers reads
+  /// Reconnecting while the tunnel holds.
   ///
   /// Only stats that arrive after the session was connected count: the last
   /// report of an earlier session says nothing of this one.
@@ -64,13 +67,14 @@ final class LinkLostProvider extends $NotifierProvider<LinkLost, bool> {
   }
 }
 
-String _$linkLostHash() => r'a844e232a9abfe7002f2213d4efdeb90b22d2fd0';
+String _$linkLostHash() => r'509c2c6891a7de068818ba208817ad04d43e6e9e';
 
-/// Whether the session is connected and its link, which was up, now reads down:
-/// the core is bringing it back, and Home with Play says «Reconnecting». The
-/// core's stats carry the link's level every second (`VpnStats.linkUp`, null
-/// until its first conclusive probe); a link that was never seen up is not
-/// lost, so a tunnel that is up on a dead network reads Connected.
+/// Whether the session is connected and the core reports its link down: the
+/// core is bringing it back, and Home with Play says «Reconnecting». The core's
+/// stats carry the link's level every second (`VpnStats.linkUp`, null until its
+/// first conclusive probe, which reads Connected). A link that reads down is
+/// lost whether or not it was ever up, so a server that never answers reads
+/// Reconnecting while the tunnel holds.
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.

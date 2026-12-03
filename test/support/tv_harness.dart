@@ -183,7 +183,7 @@ Future<FakeVpnService> pumpHomeOver(
   AppLocale locale = AppLocale.en,
   bool connected = false,
 
-  /// The connected tunnel's link drops after it was seen up.
+  /// The connected tunnel's link reads down.
   bool linkLost = false,
   bool reduceMotion = false,
   ConnectionPhase? phase,

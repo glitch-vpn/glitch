@@ -1010,8 +1010,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   The mascot's and Power Comet's `ConnectButton` still blocks a tap while busy (B-0610). Its label is the action
   (`accessibility.*`); the state is told by the status word, a polite live region of its own: the time and the traffic beside it
   change every second and are not announced.
-- **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp`, once
-  seen up in this session, reads false (B-0615). Stats that arrived before the session was connected do not count.
+- **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp` reads
+  false, whether or not it was ever up (B-0615, B-0642); null, before the core's first conclusive probe, reads Connected. Stats that arrived before the session was connected do not count.
 - **The bar.** `GlitchShell.play` puts the button beside the pill on every tab (`PlayBar`, 12 apart, centred together against the widest pill, so
   the button stays where it is while the open tab changes the pill's width), and over
   the bar's right end, 16 above the pill, where `PlayBar.fits` says the row does not fit between the 16 sides. The fit is measured

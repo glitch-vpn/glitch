@@ -55,14 +55,23 @@ void main() {
     },
   );
 
-  test('a link never seen up is not lost', () async {
+  test('a link that is not yet probed reads connected', () async {
+    final lost = await watchLinkLost();
+    vpn.emit(VpnStatus.connected);
+    await pumpEventQueue();
+
+    await report(null);
+    expect(lost(), isFalse);
+  });
+
+  test('a link whose first conclusive probe reads down is lost', () async {
     final lost = await watchLinkLost();
     vpn.emit(VpnStatus.connected);
     await pumpEventQueue();
 
     await report(null);
     await report(false);
-    expect(lost(), isFalse);
+    expect(lost(), isTrue);
   });
 
   test('nothing is lost outside a connected session', () async {
@@ -75,17 +84,16 @@ void main() {
     expect(lost(), isFalse);
   });
 
-  test('a new session forgets that the old one saw its link up', () async {
+  test('a new session does not inherit the last link level', () async {
     final lost = await watchLinkLost();
     vpn.emit(VpnStatus.connected);
     await pumpEventQueue();
-    await report(true);
+    await report(false);
     vpn.emit(VpnStatus.disconnected);
     await pumpEventQueue();
     vpn.emit(VpnStatus.connected);
     await pumpEventQueue();
 
-    await report(false);
     expect(lost(), isFalse);
   });
 }
