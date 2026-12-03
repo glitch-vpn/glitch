@@ -16,7 +16,6 @@ Streams:
     - B-0555 private
   - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
-- [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person)
 
 ## Next
 
@@ -159,6 +158,7 @@ Streams:
 
 ## Done
 
+- [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person) — 7c658c71
 - [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms — closed: debug only
 - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column — closed: not a defect, K33 draws it so
 - [B-0644](backlog/B-0644-desktop-renders-while-hidden.md) `platform` `app-ui` The desktop app keeps drawing while its window is hidden or minimised (the person) — eb926fd5
