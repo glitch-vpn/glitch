@@ -104,7 +104,9 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   IPv4, IPv6 and country, asked of Cloudflare's trace by address and of ipify only when the trace does
   not answer: one request per family when the session's exit is chosen, again when the server
   changes or the link comes back, and IPv6 only until its answer is known
-  (`docs/map/vpn.md`, *Reattach, and what the core owns*). A diagnostics run the user starts for a
+  (`docs/map/vpn.md`, *Reattach, and what the core owns*). At most once a day, unless the user turns it
+  off in Settings, the latest release's `release.json` from the public repository's GitHub releases, read
+  by its download address with no identifier (B-0149). A diagnostics run the user starts for a
   provider's support reaches that provider's servers and, through them only, check addresses the user
   can see and change; none of it leaves the device until the user saves or shares the report
   (`docs/map/vpn.md`, *Diagnostics for a provider's support*).

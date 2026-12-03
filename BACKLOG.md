@@ -19,6 +19,11 @@ Streams:
 
 ## Next
 
+- [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
+  - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap
+  - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives
+  - [B-0652](backlog/B-0652-background-refresh-android.md) `data` `platform` Subscriptions refresh in the background on Android, at their interval
+  - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
@@ -27,7 +32,6 @@ Streams:
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
   - [B-0148](backlog/B-0148-app-starts-at-sign.md) `platform` The app starts at sign-in
-  - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` About checks for updates on a tap
   - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
   - [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
   - [B-0034](backlog/B-0034-window-opens-simple.md) `platform` The desktop window opens at the simple frame and grows when the setting arrives
