@@ -123,3 +123,28 @@ Open questions (the architect's recommendation; the coordinator's view where it 
 7. B-0149's daily check also in the Android background job, under its once-a-day rule and switch.
 8. A disguised launcher: pushes post, private on the lock screen — the coordinator: no announcement or app
    notice pushes while disguised, since a notification carries the app's real name; the centre works as usual.
+
+## Decisions, 2026-12-03 (q91–q101)
+- q91: the 20 newest announcements per provider, no age limit; a deleted provider takes its announcements.
+- q92: a text that returns after being cleared or replaced is a new unread item.
+- q93: a notice is final: an ending notice stays in the history after a renewal (no tracking of renewals; the
+  designer's «app notices are a state» is not taken). Thresholds 3 days, 1 day, the end.
+- q94: 402 (payment required) is «the subscription has ended». 410 is not read as ended: it and the other
+  definitive refusals are «couldn't update the subscription», with the status code and the response's text, if
+  any, muted at the bottom — the text as plain text, cut to a length. One such notice per subscription while it
+  keeps failing (4xx but 408 and 429); network errors and temporary codes notify nothing; a success clears the
+  run, so a later failure is a new notice.
+- q95: «Through a server» and the server fallback stay in the foreground in v1 (the core is one native
+  instance per process, shared with a running tunnel; a headless engine starting it would reset its state).
+- q96: no Windows toasts until the tray, which v1 builds (B-0042, M11); then on Windows only the app's update
+  notice is on by default, announcements off — Windows notifications annoy.
+- q97: the daily release check also runs in the Android background job.
+- q98: no announcement or app notice pushes while the launcher is disguised; masked notifications are B-0653.
+- q99: the design's package, with: on the phone the centre's sheet does not cover the top bar; an update
+  carrying a security fix stands out; a notice arriving while the user is in the app shows as a toast, not a push.
+- q100: the per-provider announcement switches move to a screen or sheet of their own (10–20 providers make a
+  long list on Settings); otherwise as drawn.
+- q101: four Android channels (VPN status, announcements, subscription ending, app updates); the shade groups
+  them (a group summary). Sound: Android lets only the user change a channel's sound after it is made, so no
+  in-app sound switch; the announcement and ending channels are made silent, the security update with sound,
+  and the Settings row opens the system's channel settings.
