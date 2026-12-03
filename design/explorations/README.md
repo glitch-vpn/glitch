@@ -9,6 +9,7 @@ its key-moment strip in `img/`.
 
 | Page | Card | What it plays | Chosen |
 |---|---|---|---|
+| `B-0651-notification-centre.html` | B-0651 | The notification centre's history in three layouts (flat, by provider, New / Earlier) and long texts folded to three lines, under the phone's top bar; a new item arriving, closing the centre to read and ×; a notice arriving while the app is on screen as a push toast, an app toast or the bell's dot alone; a long history of 84 items under its date heads with the filter by provider, Mark all as read and Clear all with Undo in the ⋮ menu, at the list's end or in the head; the Announcements sheet's All providers switch beside a Turn all off / on button, in four themes | Flat with full texts (q99, 2026-12-03); the in-app push toast, Clear all in the menu and the All providers switch proposed (K46) |
 | `B-0611-first-run.html` | B-0611 | The first run's step change (crossfade, slide, Reduce motion) and where the VPN disclosure and the notifications' rationale stand (screens of their own, sheets), through Android's consent | Crossfade, screens of their own (q85, q87, q88, 2026-12-03) |
 | `B-0620-power-comet-connected-arrival.html` | B-0620 | Power Comet arriving at Connected: Замыкание, Глитч, Импульс, Хвост в контур | Импульс (q76, 2026-12-02) |
 | `B-0620-power-comet-connected-idle.html` | B-0620 | Power Comet while it stays connected: Эхо, Дыхание, Сбой, Орбита | Орбита with Сбой (q77, 2026-12-02) |

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification centre history</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--border:#3a3a3a;--fg:#fefef1;--strong:#d5d5c9;--muted-fg:#b4b2ab;--blue-fg:#27c8f7;--pink:#f941a4;--danger-fg:#ff5699;--warn-mark:#ffc43d;--warn-bg:#32322d;--green:#54fb43;--overlay:rgba(8,8,8,.5);--overlay-inv:rgba(60,60,60,.25);--focus:#d5d5c9;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--border:#cfcfcf;--fg:#1c1c1c;--strong:#3d3d3d;--muted-fg:#616161;--blue-fg:#0e6093;--pink:#c81e6f;--danger-fg:#b81e5a;--warn-mark:#97700d;--warn-bg:#f8f3e8;--green:#36b366;--overlay:rgba(8,8,8,.35);--overlay-inv:rgba(8,8,8,.35);--focus:#3d3d3d;color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--border:#d2bfbe;--fg:#1c1212;--strong:#433535;--muted-fg:#685857;--blue-fg:#0e6093;--pink:#cf0360;--danger-fg:#b80050;--warn-mark:#97700d;--warn-bg:#f8f3e8;--green:#36b366;--overlay:rgba(8,8,8,.35);--overlay-inv:rgba(8,8,8,.35);--focus:#433535;color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--border:#b7c7cc;--fg:#0b171b;--strong:#2e3c40;--muted-fg:#4f5f65;--blue-fg:#0e6093;--pink:#cf0360;--danger-fg:#b80050;--warn-mark:#97700d;--warn-bg:#f8f3e8;--green:#36b366;--overlay:rgba(8,8,8,.35);--overlay-inv:rgba(8,8,8,.35);--focus:#2e3c40;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+h2.part{font-size:16px;line-height:24px;font-weight:500;margin:32px 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:820px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.bar .lbl{font-size:12px;line-height:16px;color:var(--muted-fg);margin-right:4px}
+button.ctl{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button.ctl:hover{background:var(--surface)}
+button.ctl[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--fg)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h3{font-size:14px;line-height:20px;font-weight:500;margin:0}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg);min-height:48px}
+.chosen{font-size:12px;line-height:16px;font-weight:500;color:var(--green)}
+.phone-box{width:293px;height:633px;position:relative;flex-shrink:0}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.75);transform-origin:0 0;background:var(--bg);border-radius:40px;box-shadow:0 0 0 2px var(--border);overflow:hidden;color:var(--fg)}
+.top{position:relative;z-index:3;height:100px;display:flex;align-items:flex-end;padding:0 16px 12px;gap:8px;background:var(--surface)}
+.top b{font:500 20px/28px system-ui;flex:1;letter-spacing:.04em}
+.bell{width:32px;height:32px;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bell svg{width:18px;height:18px;fill:var(--fg)}
+.bell i{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:99px;background:var(--pink);box-shadow:0 0 0 2px var(--surface);transition:opacity .2s}
+.home{position:absolute;inset:100px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;color:var(--muted-fg)}
+.home .mascot{width:168px;height:120px;border-radius:40px;box-shadow:inset 0 0 0 3px var(--blue-fg);display:flex;align-items:center;justify-content:center;font:500 20px/28px ui-monospace,Consolas,monospace;color:var(--fg);letter-spacing:.06em}
+.drawer{position:absolute;inset:100px 0 0;z-index:2;background:var(--surface);box-shadow:inset 0 1px 0 var(--border);padding:12px 16px 16px;display:flex;flex-direction:column;transform:translateX(0);transition:transform .25s cubic-bezier(.2,0,0,1)}
+.drawer.closed{transform:translateX(100%)}
+.dh{height:48px;display:flex;align-items:center;gap:8px}
+.dh span{flex:1;font-size:16px;line-height:24px}
+.dh button{background:none;border:0;color:var(--fg);font-size:22px;cursor:pointer;width:32px;height:32px}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.ov{font:500 12px/16px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg);margin-top:12px}
+.ov:first-child{margin-top:0}
+.card{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--surface3);flex-shrink:0;overflow:hidden;transition:background .3s,box-shadow .3s}
+.card.unread{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--border)}
+.card.warn{background:var(--warn-bg);box-shadow:inset 0 0 0 1px var(--warn-mark)}
+.card.enter{animation:enter .26s cubic-bezier(.2,0,0,1)}
+@keyframes enter{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.card.leave{animation:leave .2s ease-in forwards}
+@keyframes leave{to{opacity:0;transform:translateX(24px)}}
+.hd{display:flex;align-items:center;gap:8px;min-width:0}
+.g{width:16px;height:16px;flex-shrink:0;font-size:15px;line-height:16px;text-align:center}
+.hd .t{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:16px;height:16px;position:relative;flex-shrink:0}
+.dot i,.dot b{position:absolute;border-radius:99px;background:var(--pink);transition:opacity .3s}
+.dot b{left:4px;top:4px;width:8px;height:8px}
+.dot i{left:2px;top:2px;width:12px;height:12px;opacity:.5}
+.card.pulse .dot i{animation:pulse .9s ease-in-out 2}
+@keyframes pulse{0%{transform:scale(1);opacity:.5}50%{transform:scale(1.6);opacity:.15}100%{transform:scale(1);opacity:.5}}
+.card:not(.unread) .dot i,.card:not(.unread) .dot b{opacity:0}
+.x{width:24px;height:24px;border:0;background:none;color:var(--muted-fg);cursor:pointer;font-size:14px;flex-shrink:0}
+.bd{color:var(--strong);padding-bottom:8px;box-shadow:inset 0 -1px 0 var(--surface3);overflow-wrap:break-word}
+.bd a{color:var(--blue-fg);text-decoration:underline;text-underline-offset:3px}
+.bd small{display:block;margin-top:8px;color:var(--muted-fg);font-size:12px;line-height:16px}
+.bd small code{display:block;font:12px/16px ui-monospace,Consolas,monospace;margin-bottom:4px}
+.bd.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;box-shadow:none;padding-bottom:0}
+.more{align-self:flex-start;background:none;border:0;padding:0;color:var(--blue-fg);font:500 12px/16px system-ui;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ft{min-height:32px;display:flex;align-items:center;justify-content:space-between}
+.ft time{font:12px/16px ui-monospace,Consolas,monospace;color:var(--muted-fg)}
+.btn{height:32px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--border);display:inline-flex;align-items:center;font-weight:500;font-size:14px;background:none;border:0;color:var(--fg);cursor:pointer}
+.btn.big{height:40px;padding:0 16px}
+.empty{color:var(--muted-fg)}
+.toast{position:absolute;z-index:4;left:16px;right:16px;bottom:24px;min-height:48px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--green),inset 8px 0 0 var(--green),0 8px 20px var(--overlay-inv);padding:12px 8px 12px 20px;display:flex;align-items:center;gap:8px;font-weight:500;transform:translateY(16px);opacity:0;pointer-events:none;transition:all .2s}
+.toast.on{transform:none;opacity:1;pointer-events:auto}
+.toast span{flex:1}
+.push{position:absolute;z-index:4;left:16px;right:16px;top:60px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge,var(--warn-mark)),inset 8px 0 0 var(--edge,var(--warn-mark)),0 8px 20px var(--overlay-inv);padding:12px 8px 14px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden;cursor:pointer;transform:translateY(-16px);opacity:0;pointer-events:none;transition:transform .2s cubic-bezier(.2,0,0,1),opacity .2s}
+.push.on{transform:none;opacity:1;pointer-events:auto}
+.push .pt{display:flex;align-items:center;gap:8px;font-weight:500}
+.push .pt span:not(.g){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.push p{margin:0;color:var(--strong);font-size:12px;line-height:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.push .timer{position:absolute;left:0;bottom:0;height:2px;background:var(--muted-fg);width:100%}
+.push.on .timer{animation:timer var(--dur,5s) linear forwards}
+.push:hover .timer{animation-play-state:paused}
+@keyframes timer{to{width:0}}
+.notes{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;font-size:12px;line-height:16px;color:var(--strong)}
+.notes h2{font-size:14px;line-height:20px;font-weight:500;margin:0 0 4px;color:var(--fg)}
+.list.dated{gap:0}
+.chead{position:sticky;top:0;z-index:3;background:var(--surface);padding-bottom:12px;display:flex;align-items:center;gap:8px}
+.sel{height:32px;width:200px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--strong);display:flex;align-items:center;padding:0 12px;gap:8px;cursor:pointer;border:0;color:var(--fg);font:14px/20px system-ui}
+.sel span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel:hover{box-shadow:inset 0 0 0 1px var(--fg)}
+.chead .sp{flex:1}
+.ib{width:28px;height:28px;border-radius:8px;border:0;background:none;color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ib:hover{background:var(--surface2)}
+.ib:disabled{opacity:.4;cursor:default;background:none}
+.tb{height:32px;padding:0 12px;border-radius:8px;border:0;background:none;color:var(--fg);font:500 14px/20px system-ui;cursor:pointer;box-shadow:inset 0 0 0 1px var(--border)}
+.mwrap{position:relative}
+.menu{position:absolute;right:0;top:36px;width:max-content;min-width:200px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--border);border-radius:12px;padding:4px;display:none;z-index:5}
+.menu.on{display:block}
+.menu button{display:flex;width:100%;height:32px;align-items:center;gap:12px;padding:0 12px;border:0;background:none;color:var(--fg);font:500 14px/20px system-ui;border-radius:8px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--surface3)}
+.daysec{display:flex;flex-direction:column}
+.daysec+.daysec{margin-top:24px}
+.dayh{position:sticky;top:44px;z-index:2;background:var(--surface);padding-bottom:12px;font:500 12px/16px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg)}
+.daysec .cards{display:flex;flex-direction:column;gap:12px}
+.quiet{align-self:flex-start;margin:24px 0 8px;background:none;border:0;padding:0;color:var(--muted-fg);font:500 14px/20px system-ui;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sheet{position:absolute;inset:0;z-index:6;background:var(--overlay);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{width:100%;max-height:675px;background:var(--surface);border-radius:24px 24px 0 0;box-shadow:inset 0 0 0 1px var(--border);padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.hdl{align-self:center;width:48px;height:4px;border-radius:99px;background:var(--muted-fg);opacity:.8;flex-shrink:0}
+.sheet h4{margin:0;font:400 16px/24px system-ui;min-height:32px;display:flex;align-items:center;gap:8px}
+.sheet h4 span{flex:1}
+.opts{overflow:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.opt{min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;background:none;color:var(--fg);font:500 14px/20px system-ui;border-radius:12px;cursor:pointer;text-align:left;flex-shrink:0}
+.opt i{width:16px;height:16px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--muted-fg);flex-shrink:0}
+.opt.on i{box-shadow:inset 0 0 0 1.5px var(--green),inset 0 0 0 4px var(--surface),inset 0 0 0 8px var(--green)}
+.settings{position:absolute;inset:100px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.settings .ov{margin:0}
+.grp{border-radius:12px;background:var(--surface);display:flex;flex-direction:column}
+.row{min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;font-weight:500;box-shadow:inset 0 -1px 0 var(--surface3);transition:opacity .2s}
+.row:last-child{box-shadow:none}
+.row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--muted-fg);font-size:12px;line-height:16px;font-weight:400}
+.dim .row{opacity:.4;pointer-events:none}
+.tg{width:36px;height:20px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--muted-fg);position:relative;flex-shrink:0;border:0;background:none;cursor:pointer;padding:0}
+.tg::after{content:'';position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:99px;background:var(--muted-fg);transition:left .15s}
+.tg.on{background:var(--fg);box-shadow:none}
+.tg.on::after{left:20px;background:var(--bg)}
+.ann{display:flex;flex-direction:column;gap:24px;overflow:auto;scrollbar-width:thin}
+</style>
+</head>
+<body>
+<main>
+  <h1>Notification centre: history</h1>
+  <p class="lead">B-0651 · K46. Три раскладки истории, длинный текст целиком или в три строки, приход нового пункта и закрытие центра (прочтение); ниже — что показывает приложение, когда пункт приходит, пока оно на экране; длинная история в 400 пунктов с головой центра и тремя местами для Clear all; переключатель всех провайдеров в Announcements. Центр на телефоне — под верхней панелью: колокольчик остаётся и закрывает его. Каждое уведомление окончательно: срок за 3 дня и за день — два пункта. Нажмите на колокольчик, чтобы открыть центр, × в шапке центра — закрыть.</p>
+  <div class="bar">
+    <span class="lbl">Тема</span>
+    <button class="ctl" data-theme-pick="dark" aria-pressed="true">Dark</button>
+    <button class="ctl" data-theme-pick="light-neutral" aria-pressed="false">Light</button>
+    <button class="ctl" data-theme-pick="light-rose" aria-pressed="false">Rose</button>
+    <button class="ctl" data-theme-pick="light-cyan" aria-pressed="false">Cyan</button>
+    <span class="lbl" style="margin-left:16px">Сценарий</span>
+    <button class="ctl" id="arrive">New announcement arrives</button>
+    <button class="ctl" id="replay">Replay</button>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <h2 class="part">Пришло, пока приложение на экране</h2>
+  <p class="lead">Центр закрыт, человек на главной. Выберите, что приходит, и нажмите «Arrive». Нажатие на push-тост открывает центр с пунктом сверху; действие делает своё; × и таймер (5s, под указателем стоит) только закрывают тост — пункт остаётся непрочитанным.</p>
+  <div class="bar">
+    <span class="lbl">Приходит</span>
+    <button class="ctl" data-incoming="announcement" aria-pressed="true">Announcement</button>
+    <button class="ctl" data-incoming="security" aria-pressed="false">Security update</button>
+    <button class="ctl" data-incoming="ending" aria-pressed="false">Ends in a day</button>
+    <button class="ctl" data-incoming="several" aria-pressed="false">Three at once</button>
+    <button class="ctl" id="arrive-in-app" style="margin-left:16px">Arrive</button>
+    <button class="ctl" id="replay-in-app">Replay</button>
+  </div>
+  <div class="grid" id="grid-in-app"></div>
+
+
+  <h2 class="part">Длинная история: голова центра и место Clear all</h2>
+  <p class="lead">Раунд 3 (q102). 20 провайдеров по 20 объявлений и уведомления приложения — здесь 84 пункта. Список ленивый, без Load more и страниц; заголовки дат (Today, This week, дальше по месяцу) закреплены под головой, пока их пункты едут под ними. Голова: фильтр по провайдеру (лист Provider), Mark all as read (✓✓) и меню ⋮. Три места для Clear all: в меню — выбрано; тихой ссылкой в конце списка; текстовой кнопкой в голове. Прокрутите список, выберите провайдера, нажмите ✓✓ и Clear all — Undo в тосте 5s.</p>
+  <div class="bar">
+    <button class="ctl" id="to-middle">Scroll to the middle</button>
+    <button class="ctl" id="replay-long">Replay</button>
+  </div>
+  <div class="grid" id="grid-long"></div>
+
+  <h2 class="part">Announcements: выключить всех провайдеров</h2>
+  <p class="lead">Лист Announcements из Settings, 15 провайдеров, 2 выключены. Главный переключатель All providers — выбран: выключен — молчат все, строки 0.4 и держат положения; включён — снова 13 из 15. Вариант: кнопка Turn all off / Turn all on, которая переставляет каждый переключатель — включив всё обратно, теряешь свои 13 из 15.</p>
+  <div class="bar">
+    <button class="ctl" id="replay-ann">Replay</button>
+  </div>
+  <div class="grid" id="grid-ann"></div>
+
+  <div class="notes">
+    <div><h2>Flat, newest first — выбрано</h2>Уведомления читают по времени. Новый пункт любого провайдера сверху, непрочитанное всегда наверху, прежний текст провайдера ниже обычным прочитанным пунктом; срок за 3 дня, за день и «кончилась» — отдельные пункты, остаются после продления.</div>
+    <div><h2>By provider — вариант</h2>Новый пункт второго провайдера встаёт под старой историей первого, или группы прыгают местами; уведомления приложения выпадают в свою группу; заголовок в карточке повторяет группу.</div>
+    <div><h2>New / Earlier — вариант</h2>Непрочитанное и так всегда сверху, точка уже говорит «новое»: секции добавляют два заголовка и ничего не сообщают. × одинаков во всех трёх.</div>
+    <div><h2>Три строки и More — вариант</h2>Включите «3 lines + More»: прочитанные пункты свёрнуты. Прячет слова провайдера и добавляет кнопку ради 80 px; бюджет 300 знаков и так держит карточку в 7 строках.</div>
+    <div><h2>Push-тост — предложение</h2>Тост F8 с заголовком, текстом в две строки, значком вида и действием пункта — обычной кнопкой, у исправления безопасности тоже (q102). Несколько сразу — один тост с именами провайдеров. Системного уведомления нет.</div>
+    <div><h2>Тост приложения «New announcement» — вариант</h2>Слов провайдера не видно — только что что-то пришло; кромка «внимание» говорит о проблеме, которой нет.</div>
+    <div><h2>Только точка — вариант</h2>Тише всего, но срок или исправление безопасности легко пропустить, пока человек в приложении.</div>
+    <div><h2>Clear all в меню ⋮ — выбрано</h2>Два нажатия вместо одного и последним пунктом меню, далеко от пунктов и их ×: необратим, хотя ничего не спрашивает. Тост с Undo 5s остаётся, диалога нет. Mark all as read — значок в голове: частое действие в одно нажатие, подпись по-немецки отняла бы место у фильтра.</div>
+    <div><h2>Clear all ссылкой в конце — вариант</h2>Тихо, но у ленивого списка в 400 пунктов конца не достать: чтобы очистить, надо пролистать всё.</div>
+    <div><h2>Clear all в голове — вариант</h2>На виду и в одно нажатие, рядом с частым Mark all as read — легко нажать не то.</div>
+    <div><h2>All providers — выбрано</h2>Главный переключатель над списком, как у уведомлений приложения в самом Android: выключил и включил — выбор из 13 из 15 на месте.</div>
+    <div><h2>Turn all off / on — вариант</h2>Кнопка переставляет каждый переключатель: «включить всё» включает и тех двух, которых человек выключил нарочно.</div>
+  </div>
+</main>
+<script>
+{
+const KINDS = {
+  ending: { glyph: '◷', color: 'var(--danger-fg)', action: 'Renew' },
+  version: { glyph: '↓', color: 'var(--strong)', title: 'New version', action: 'Update' },
+  security: { glyph: '⛨', color: 'var(--warn-mark)', title: 'Security update', action: 'Update', warn: true },
+  refused: { glyph: '⊘', color: 'var(--danger-fg)' },
+};
+const SEED = [
+  { id: 1, provider: 'SecureNet VPN', time: '12 min ago', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: <a>securenet.example/status</a>.', unread: true },
+  { id: 2, kind: 'ending', provider: 'Glitch VPN', time: '2 h ago', body: 'This subscription ends in a day, on 4 December.', unread: true },
+  { id: 3, kind: 'security', time: 'Yesterday', body: 'Glitch VPN 1.4.1 fixes a security issue.' },
+  { id: 4, kind: 'ending', provider: 'Glitch VPN', time: '2 days ago', body: 'This subscription ends in 3 days, on 4 December.' },
+  { id: 5, provider: 'Glitch VPN', time: '3 days ago', body: 'Maintenance on our servers in Germany and the Netherlands runs on Saturday night from 02:00 to 04:00 UTC. Connections might drop for a few minutes during this window. If a server doesn’t answer, pick Auto or another. New servers in Turkey and Kazakhstan are in the list.' },
+  { id: 6, kind: 'refused', provider: 'VPN Cloud', time: '28 Nov', body: 'Couldn’t update the subscription.<small><code>HTTP 410</code></small>' },
+  { id: 7, provider: 'Glitch VPN', time: '24 Nov', body: 'A year for the price of six months until 1 December: <a>glitchvpn.net/offer</a>' },
+];
+const ARRIVING = { id: 8, provider: 'Glitch VPN', time: 'Just now', body: 'New servers in Istanbul and Warsaw are in the list.', unread: true };
+const VARIANTS = [
+  { id: 'flat', name: 'Flat, newest first', meta: 'Один список, новые сверху, все виды вместе.', chosen: true },
+  { id: 'provider', name: 'By provider', meta: 'Группа на провайдера, группы по свежему пункту; уведомления приложения — в группе App.' },
+  { id: 'sections', name: 'New / Earlier', meta: 'Непрочитанное в секции New, прочитанное — в Earlier.' },
+  { id: 'clamp', name: 'Flat, 3 lines + More', meta: 'Как Flat, но прочитанные тексты свёрнуты в три строки, More разворачивает.' },
+];
+const state = {};
+const titleOf = (n) => (n.kind && KINDS[n.kind].title) || n.provider;
+const groupOf = (n) => (n.kind === 'version' || n.kind === 'security' ? 'App' : n.provider);
+const BELL = '<span class="bell" data-bell><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg><i></i></span>';
+function cardHtml(n, v, fresh) {
+  const k = n.kind ? KINDS[n.kind] : null;
+  const glyph = k ? `<span class="g" style="color:${k.color}">${k.glyph}</span>` : '';
+  const clamp = v === 'clamp' && !n.unread && !n.open;
+  const action = k && k.action ? `<button class="btn">${k.action}</button>` : '';
+  const cls = `card${n.unread ? ' unread' : ''}${k && k.warn ? ' warn' : ''}${fresh ? ' enter pulse' : ''}`;
+  return `<div class="${cls}" data-id="${n.id}">
+    <div class="hd">${glyph}<span class="t">${titleOf(n)}</span><span class="dot"><i></i><b></b></span><button class="x" data-x="${n.id}" aria-label="Dismiss">✕</button></div>
+    <div class="bd${clamp ? ' clamp' : ''}">${n.body}</div>${clamp && n.body.length > 120 ? `<button class="more" data-more="${n.id}">More</button>` : ''}
+    <div class="ft"><time>${n.time}</time>${action}</div></div>`;
+}
+function listHtml(s, v, freshId) {
+  if (!s.items.length) return '<span class="empty">No notifications</span>';
+  let out = '';
+  if (v === 'provider') {
+    const groups = [];
+    s.items.forEach((n) => { const g = groupOf(n); let e = groups.find((x) => x.g === g); if (!e) groups.push((e = { g, items: [] })); e.items.push(n); });
+    out = groups.map((e) => `<div class="ov">${e.g}</div>` + e.items.map((n) => cardHtml(n, v, n.id === freshId)).join('')).join('');
+  } else if (v === 'sections') {
+    const nw = s.items.filter((n) => n.unread), old = s.items.filter((n) => !n.unread);
+    if (nw.length) out += '<div class="ov">New</div>' + nw.map((n) => cardHtml(n, v, n.id === freshId)).join('');
+    if (old.length) out += '<div class="ov">Earlier</div>' + old.map((n) => cardHtml(n, v, false)).join('');
+  } else {
+    out = s.items.map((n) => cardHtml(n, v, n.id === freshId)).join('');
+  }
+  return out;
+}
+function render(v, freshId) {
+  const s = state[v], root = document.querySelector(`[data-v="${v}"]`);
+  root.querySelector('.list').innerHTML = listHtml(s, v, freshId);
+  root.querySelector('.bell i').style.opacity = s.items.some((n) => n.unread) ? 1 : 0;
+  root.querySelector('.drawer').classList.toggle('closed', !s.open);
+}
+function reset() {
+  VARIANTS.forEach((v) => { state[v.id] = { items: SEED.map((n) => ({ ...n })), open: true }; render(v.id); });
+}
+document.getElementById('grid').innerHTML = VARIANTS.map((v) => `
+  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Выбрано</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+    <div class="phone-box"><div class="phone" data-v="${v.id}">
+      <div class="top"><b>GLITCH</b>${BELL}</div>
+      <div class="home"><div class="mascot">CONNECT</div>Not connected</div>
+      <div class="drawer"><div class="dh"><span>Notifications</span><button data-close aria-label="Close">✕</button></div><div class="list"></div></div>
+    </div></div></div>`).join('');
+function toggleCentre(phone, v, s) {
+  if (s.open) { s.open = false; s.items.forEach((n) => (n.unread = false)); phone.querySelector('.drawer').classList.add('closed'); setTimeout(() => render(v), 260); return; }
+  s.open = true; render(v); phone.querySelectorAll('.card.unread').forEach((c) => c.classList.add('pulse'));
+}
+document.getElementById('grid').addEventListener('click', (e) => {
+  const phone = e.target.closest('.phone'); if (!phone) return;
+  const v = phone.dataset.v, s = state[v];
+  if (e.target.closest('[data-bell]')) { toggleCentre(phone, v, s); return; }
+  if (e.target.closest('[data-close]')) { s.open = true; toggleCentre(phone, v, s); return; }
+  const x = e.target.closest('[data-x]');
+  if (x) { const id = +x.dataset.x; const c = phone.querySelector(`.card[data-id="${id}"]`); c.classList.add('leave'); setTimeout(() => { s.items = s.items.filter((n) => n.id !== id); render(v); }, 200); return; }
+  const more = e.target.closest('[data-more]');
+  if (more) { s.items.find((n) => n.id === +more.dataset.more).open = true; render(v); return; }
+});
+document.getElementById('arrive').addEventListener('click', () => {
+  VARIANTS.forEach((v) => { const s = state[v.id]; s.items = [{ ...ARRIVING, id: Date.now() }, ...s.items.filter((n) => n.id !== ARRIVING.id)]; render(v.id, s.items[0].id); });
+});
+document.getElementById('replay').addEventListener('click', reset);
+
+// ── Arriving while the app is on screen ──
+const INCOMING = {
+  announcement: [{ provider: 'SecureNet VPN', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: <a>securenet.example/status</a>.' }],
+  security: [{ kind: 'security', body: 'Glitch VPN 1.4.1 fixes a security issue.' }],
+  ending: [{ kind: 'ending', provider: 'Glitch VPN', body: 'This subscription ends in a day, on 4 December.' }],
+  several: [
+    { provider: 'SecureNet VPN', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC.' },
+    { kind: 'ending', provider: 'Glitch VPN', body: 'This subscription ends in a day, on 4 December.' },
+    { kind: 'refused', provider: 'VPN Cloud', body: 'Couldn’t update the subscription.<small><code>HTTP 403</code></small>' },
+  ],
+};
+const IN_APP = [
+  { id: 'push', name: 'Push toast', meta: 'Push-тост F8: заголовок, текст в две строки, значок и действие пункта. Нажатие — центр.', chosen: true },
+  { id: 'app', name: 'App toast «New announcement»', meta: 'Тост приложения F8 в тоне «внимание» с View: слов провайдера не видно.' },
+  { id: 'dot', name: 'Bell dot only', meta: 'Ничего не всплывает: только точка на колокольчике.' },
+];
+const inApp = {};
+let incoming = 'announcement';
+const strip = (html) => html.replace(/<small>.*<\/small>/, '').replace(/<[^>]+>/g, '');
+function pushHtml(list, variant) {
+  if (variant === 'app') {
+    const title = list.length > 1 ? `${list.length} new notifications` : list[0].kind === 'security' ? 'Security update available' : list[0].kind === 'ending' ? 'Subscription ends soon' : 'New announcement';
+    return `<div class="pt"><span>${title}</span><button class="x" data-push-x>✕</button></div><div><button class="btn" data-open>View</button></div><div class="timer"></div>`;
+  }
+  if (list.length > 1) {
+    const names = list.map((n) => titleOf(n));
+    return `<div class="pt"><span>${list.length} new notifications</span><button class="x" data-push-x>✕</button></div><p>${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}</p><div class="timer"></div>`;
+  }
+  const n = list[0], k = n.kind ? KINDS[n.kind] : null;
+  const glyph = k ? `<span class="g" style="color:${k.color}">${k.glyph}</span>` : '';
+  const action = k && k.action ? `<div><button class="btn" data-act>${k.action}</button></div>` : '';
+  return `<div class="pt">${glyph}<span>${titleOf(n)}</span><button class="x" data-push-x>✕</button></div><p>${strip(n.body)}</p>${action}<div class="timer"></div>`;
+}
+function renderInApp(v, freshIds = []) {
+  const s = inApp[v], root = document.querySelector(`[data-in-app="${v}"]`);
+  root.querySelector('.list').innerHTML = s.items.length ? s.items.map((n) => cardHtml(n, 'flat', freshIds.includes(n.id))).join('') : '<span class="empty">No notifications</span>';
+  root.querySelector('.bell i').style.opacity = s.items.some((n) => n.unread) ? 1 : 0;
+  root.querySelector('.drawer').classList.toggle('closed', !s.open);
+}
+function resetInApp() {
+  IN_APP.forEach((v) => {
+    inApp[v.id] = { items: SEED.slice(3).map((n) => ({ ...n, unread: false })), open: false };
+    const root = document.querySelector(`[data-in-app="${v.id}"]`);
+    root.querySelector('.push').classList.remove('on');
+    renderInApp(v.id);
+  });
+}
+document.getElementById('grid-in-app').innerHTML = IN_APP.map((v) => `
+  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Предложение</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+    <div class="phone-box"><div class="phone" data-in-app="${v.id}">
+      <div class="top"><b>GLITCH</b>${BELL}</div>
+      <div class="home"><div class="mascot">CONNECT</div>Not connected</div>
+      <div class="drawer closed"><div class="dh"><span>Notifications</span><button data-close aria-label="Close">✕</button></div><div class="list"></div></div>
+      <div class="push" style="${v.id === 'app' ? '--edge:var(--warn-mark)' : ''}"></div>
+    </div></div></div>`).join('');
+function openInApp(phone, v) {
+  const s = inApp[v];
+  phone.querySelector('.push').classList.remove('on');
+  s.open = true; renderInApp(v); phone.querySelectorAll('.card.unread').forEach((c) => c.classList.add('pulse'));
+}
+document.getElementById('grid-in-app').addEventListener('click', (e) => {
+  const phone = e.target.closest('.phone'); if (!phone) return;
+  const v = phone.dataset.inApp, s = inApp[v];
+  if (e.target.closest('[data-push-x]') || e.target.closest('[data-act]')) { phone.querySelector('.push').classList.remove('on'); return; }
+  if (e.target.closest('.push') && (v === 'push' || e.target.closest('[data-open]'))) { openInApp(phone, v); return; }
+  if (e.target.closest('[data-bell]')) { if (s.open) { s.open = false; s.items.forEach((n) => (n.unread = false)); phone.querySelector('.drawer').classList.add('closed'); setTimeout(() => renderInApp(v), 260); } else openInApp(phone, v); return; }
+  if (e.target.closest('[data-close]')) { s.open = false; s.items.forEach((n) => (n.unread = false)); phone.querySelector('.drawer').classList.add('closed'); setTimeout(() => renderInApp(v), 260); }
+});
+document.getElementById('arrive-in-app').addEventListener('click', () => {
+  IN_APP.forEach((v) => {
+    const s = inApp[v.id], root = document.querySelector(`[data-in-app="${v.id}"]`);
+    const stamp = Date.now();
+    const fresh = INCOMING[incoming].map((n, i) => ({ ...n, id: stamp + i, time: 'Just now', unread: true }));
+    s.items = [...fresh, ...s.items];
+    renderInApp(v.id, s.open ? fresh.map((n) => n.id) : []);
+    if (s.open || v.id === 'dot') return;
+    const push = root.querySelector('.push');
+    push.classList.remove('on'); void push.offsetWidth;
+    push.innerHTML = pushHtml(fresh, v.id);
+    push.classList.add('on');
+    clearTimeout(s.timer);
+    const watch = () => { s.timer = setTimeout(() => (push.matches(':hover') ? watch() : push.classList.remove('on')), 5000); };
+    watch();
+  });
+});
+document.getElementById('replay-in-app').addEventListener('click', resetInApp);
+document.querySelectorAll('[data-incoming]').forEach((b) => b.addEventListener('click', () => {
+  incoming = b.dataset.incoming;
+  document.querySelectorAll('[data-incoming]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+}));
+document.querySelectorAll('[data-theme-pick]').forEach((b) => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.themePick;
+  document.querySelectorAll('[data-theme-pick]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+}));
+
+// ── A long history: the centre's head and where Clear all goes ──
+const LONG_PROVIDERS = ['Glitch VPN', 'SecureNet VPN', 'SpeedyVPN', 'VPN Cloud', 'Northwind', 'Northern Lights Secure Network Premium', 'Aurora Proxy', 'Blue Harbor', 'Kestrel', 'Lantern Net', 'Mosaic VPN', 'Orbit Link', 'Quiet Route', 'Tundra', 'Zephyr VPN'];
+const LONG_TEXTS = [
+  'Maintenance tonight from 01:00 to 03:00 UTC. Connections may drop for a few minutes.',
+  'New servers in Warsaw and Vilnius are in the list.',
+  'Maintenance is over. All servers are back.',
+  'Servers in Amsterdam move to a new data centre this week.',
+  'Hysteria2 servers in Finland are in the list.',
+  'The Frankfurt servers are slow tonight. Auto picks another one.',
+];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const TODAY = new Date(2026, 11, 3);
+function longSeed() {
+  const out = [];
+  for (let i = 0; i < 84; i++) {
+    const daysAgo = i < 3 ? 0 : Math.floor((i - 3) * 0.75) + 1;
+    const d = new Date(TODAY); d.setDate(d.getDate() - daysAgo);
+    const day = daysAgo === 0 ? 'Today' : daysAgo < 7 ? 'This week' : MONTHS[d.getMonth()] + (d.getFullYear() === TODAY.getFullYear() ? '' : ' ' + d.getFullYear());
+    const time = daysAgo === 0 ? `${i * 3 + 1} h ago` : daysAgo === 1 ? 'Yesterday' : daysAgo < 7 ? `${daysAgo} days ago` : `${d.getDate()} ${SHORT[d.getMonth()]}`;
+    const n = { id: i + 1, provider: LONG_PROVIDERS[(i * 7) % LONG_PROVIDERS.length], body: LONG_TEXTS[(i * 5) % LONG_TEXTS.length], time, day, unread: i < 4 };
+    if (i === 1) Object.assign(n, { kind: 'ending', provider: 'Glitch VPN', body: 'This subscription ends in a day, on 4 December.' });
+    if (i === 9) Object.assign(n, { kind: 'version', body: 'Glitch VPN 1.4.0 is available.' });
+    if (i === 30) Object.assign(n, { kind: 'refused', provider: 'Orbit Link', body: 'Couldn’t update the subscription.<small><code>HTTP 403</code></small>' });
+    out.push(n);
+  }
+  return out;
+}
+const PLACES = [
+  { id: 'menu', name: 'Clear all in the ⋮ menu', meta: 'Голова: фильтр, ✓✓, ⋮ — Notification settings и Clear all последним.', chosen: true },
+  { id: 'end', name: 'Clear all at the end', meta: 'Тихая ссылка после последнего пункта: пролистайте все 84.' },
+  { id: 'head', name: 'Clear all in the head', meta: 'Текстовая кнопка рядом с ✓✓ — на виду, в одно нажатие.' },
+];
+const long = {};
+const FILTERS = ['All providers', ...[...LONG_PROVIDERS].sort((a, b) => a.localeCompare(b))];
+function visibleOf(s) { return s.filter === 'All providers' ? s.items : s.items.filter((n) => n.provider === s.filter && n.kind !== 'version'); }
+function longHtml(v) {
+  const s = long[v], shown = visibleOf(s);
+  const unread = shown.some((n) => n.unread);
+  let head = `<div class="chead"><button class="sel" data-filter><span>${s.filter}</span>▾</button><span class="sp"></span>`;
+  if (v === 'head') head += `<button class="tb" data-clear-long>Clear all</button>`;
+  head += `<button class="ib" data-read title="Mark all as read" ${unread ? '' : 'disabled'}>✓✓</button>`;
+  if (v !== 'head') head += `<span class="mwrap"><button class="ib" data-more-menu title="More">⋮</button><span class="menu"><button data-settings>☰ Notification settings</button><button data-clear-long>⌫ Clear all</button></span></span>`;
+  head += '</div>';
+  if (!shown.length) return head + '<span class="empty">No notifications</span>';
+  const groups = [];
+  shown.forEach((n) => { const g = groups[groups.length - 1]; if (g && g.day === n.day) g.items.push(n); else groups.push({ day: n.day, items: [n] }); });
+  let out = head + groups.map((g) => `<section class="daysec"><div class="dayh">${g.day}</div><div class="cards">${g.items.map((n) => cardHtml(n, 'flat', false)).join('')}</div></section>`).join('');
+  if (v === 'end') out += '<button class="quiet" data-clear-long>Clear all</button>';
+  return out;
+}
+function renderLong(v) {
+  const s = long[v], root = document.querySelector(`[data-long="${v}"]`);
+  root.querySelector('.list').innerHTML = longHtml(v);
+  root.querySelector('.bell i').style.opacity = s.items.some((n) => n.unread) ? 1 : 0;
+  root.querySelector('.sheet .opts').innerHTML = FILTERS.map((f) => `<button class="opt${f === s.filter ? ' on' : ''}" data-pick="${f}"><i></i>${f}</button>`).join('');
+}
+function resetLong() {
+  PLACES.forEach((v) => {
+    long[v.id] = { items: longSeed(), filter: 'All providers', undo: null };
+    const root = document.querySelector(`[data-long="${v.id}"]`);
+    root.querySelector('.toast').classList.remove('on');
+    root.querySelector('.sheet').classList.remove('on');
+    renderLong(v.id);
+    root.querySelector('.list').scrollTop = 0;
+  });
+}
+document.getElementById('grid-long').innerHTML = PLACES.map((v) => `
+  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Выбрано</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+    <div class="phone-box"><div class="phone" data-long="${v.id}">
+      <div class="top"><b>GLITCH</b>${BELL}</div>
+      <div class="drawer"><div class="dh"><span>Notifications</span><button aria-label="Close">✕</button></div><div class="list dated"></div></div>
+      <div class="toast"><span>Notifications cleared</span><button class="btn" data-undo-long>Undo</button></div>
+      <div class="sheet"><div><span class="hdl"></span><h4><span>Provider</span></h4><div class="opts"></div></div></div>
+    </div></div></div>`).join('');
+document.getElementById('grid-long').addEventListener('click', (e) => {
+  const phone = e.target.closest('.phone'); if (!phone) return;
+  const v = phone.dataset.long, s = long[v];
+  const menu = phone.querySelector('.menu');
+  if (e.target.closest('[data-more-menu]')) { menu.classList.toggle('on'); return; }
+  if (menu && !e.target.closest('.menu')) menu.classList.remove('on');
+  if (e.target.closest('[data-filter]')) { phone.querySelector('.sheet').classList.add('on'); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { s.filter = pick.dataset.pick; phone.querySelector('.sheet').classList.remove('on'); renderLong(v); phone.querySelector('.list').scrollTop = 0; return; }
+  if (e.target.classList.contains('sheet')) { e.target.classList.remove('on'); return; }
+  if (e.target.closest('[data-read]')) { visibleOf(s).forEach((n) => (n.unread = false)); renderLong(v); return; }
+  if (e.target.closest('[data-clear-long]')) {
+    const gone = new Set(visibleOf(s).map((n) => n.id));
+    s.undo = s.items; s.items = s.items.filter((n) => !gone.has(n.id)); renderLong(v);
+    const t = phone.querySelector('.toast'); t.classList.add('on'); clearTimeout(s.timer); s.timer = setTimeout(() => t.classList.remove('on'), 5000); return;
+  }
+  if (e.target.closest('[data-undo-long]')) { if (s.undo) { s.items = s.undo; s.undo = null; renderLong(v); } phone.querySelector('.toast').classList.remove('on'); return; }
+  const x = e.target.closest('[data-x]');
+  if (x) { s.items = s.items.filter((n) => n.id !== +x.dataset.x); renderLong(v); }
+});
+document.getElementById('to-middle').addEventListener('click', () => {
+  document.querySelectorAll('[data-long] .list').forEach((l) => l.scrollTo({ top: (l.scrollHeight - l.clientHeight) / 2, behavior: 'smooth' }));
+});
+document.getElementById('replay-long').addEventListener('click', resetLong);
+
+// ── Announcements: all providers off and on ──
+const ANN = LONG_PROVIDERS.map((name) => ({ name, on: name !== 'SpeedyVPN' && name !== 'Orbit Link' }));
+const ANN_WAYS = [
+  { id: 'master', name: 'All providers switch', meta: 'Главный переключатель над списком; выключен — строки 0.4 и держат положения.', chosen: true },
+  { id: 'bulk', name: 'Turn all off / on', meta: 'Кнопка переставляет каждый переключатель.' },
+];
+const ann = {};
+function annValue(s) { if (s.id === 'master' && !s.all) return 'Off'; const on = s.list.filter((p) => p.on).length; return on ? `${on} of ${s.list.length} on` : 'Off'; }
+function annHtml(s) {
+  const rows = s.list.map((p, i) => `<div class="row"><span>${p.name}</span><button class="tg${p.on ? ' on' : ''}" data-p="${i}" aria-label="${p.name}"></button></div>`).join('');
+  const head = s.id === 'master'
+    ? `<div class="grp"><div class="row"><span>All providers</span><button class="tg${s.all ? ' on' : ''}" data-all aria-label="All providers"></button></div></div>`
+    : '';
+  const action = s.id === 'bulk' ? `<button class="tb" data-bulk>${s.list.some((p) => p.on) ? 'Turn all off' : 'Turn all on'}</button>` : '';
+  return { head: action, body: `${head}<div class="grp${s.id === 'master' && !s.all ? ' dim' : ''}">${rows}</div>` };
+}
+function renderAnn(id) {
+  const s = ann[id], root = document.querySelector(`[data-ann="${id}"]`), h = annHtml(s);
+  root.querySelector('.ann').innerHTML = h.body;
+  root.querySelector('.act').innerHTML = h.head;
+  root.querySelector('.val').textContent = annValue(s);
+}
+function resetAnn() { ANN_WAYS.forEach((w) => { ann[w.id] = { id: w.id, all: true, list: ANN.map((p) => ({ ...p })) }; renderAnn(w.id); }); }
+document.getElementById('grid-ann').innerHTML = ANN_WAYS.map((w) => `
+  <div class="cell"><h3>${w.name}</h3><div class="meta">${w.meta}</div>${w.chosen ? '<span class="chosen">Выбрано</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+    <div class="phone-box"><div class="phone" data-ann="${w.id}">
+      <div class="top"><b>GLITCH</b>${BELL}</div>
+      <div class="settings"><div class="ov">Notifications</div><div class="grp"><div class="row"><span>App updates</span><span class="tg on"></span></div><div class="row"><span>Announcements<br><small class="val"></small></span>›</div></div></div>
+      <div class="sheet on"><div><span class="hdl"></span><h4><span>Announcements</span><span class="act"></span></h4><div class="ann"></div></div></div>
+    </div></div></div>`).join('');
+document.getElementById('grid-ann').addEventListener('click', (e) => {
+  const phone = e.target.closest('.phone'); if (!phone) return;
+  const s = ann[phone.dataset.ann];
+  if (e.target.closest('[data-all]')) s.all = !s.all;
+  else if (e.target.closest('[data-bulk]')) { const to = !s.list.some((p) => p.on); s.list.forEach((p) => (p.on = to)); }
+  else if (e.target.closest('[data-p]')) { const p = s.list[+e.target.closest('[data-p]').dataset.p]; p.on = !p.on; }
+  else return;
+  renderAnn(phone.dataset.ann);
+});
+document.getElementById('replay-ann').addEventListener('click', resetAnn);
+reset();
+resetInApp();
+resetLong();
+resetAnn();
+}
+</script>
+</body>
+</html>
