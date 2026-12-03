@@ -10,11 +10,13 @@ import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'balancer_strategy_panel.dart';
 import 'kill_switch_row.dart';
+import 'status_notification_row.dart';
 import 'ping_address_panel.dart';
 import 'home_style_rows.dart';
 import 'reduce_motion_row.dart';
@@ -137,7 +139,7 @@ class ConnectionBlock extends ConsumerWidget {
     final labels = translations.settings;
     final icons = tokens.icons;
 
-    return GlitchSettingsGroup(
+    final group = GlitchSettingsGroup(
       children: [
         const KillSwitchRow(),
         // Advanced's settings keep their values in Standard.
@@ -243,6 +245,18 @@ class ConnectionBlock extends ConsumerWidget {
             trail: GlitchRowTrail.link,
             onTap: () => showUpdatesPanel(context),
           ),
+      ],
+    );
+
+    if (!ref.watch(systemConsentsProvider).offersStatusNotification) {
+      return group;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingLg,
+      children: [
+        const GlitchSettingsGroup(children: [StatusNotificationRow()]),
+        group,
       ],
     );
   }

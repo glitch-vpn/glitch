@@ -27,6 +27,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/advanced_routing_host.dart';
+import '../support/fake_system_consents.dart';
 import '../support/fake_system_kill_switch.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
@@ -75,6 +76,7 @@ List<Override> _overrides(
   bool? reduceMotionChoice,
   HomeStyle homeStyle = HomeStyle.button,
   ConnectLookChoice? connectLook,
+  FakeSystemConsents? consents,
 }) => [
   // The Home in force follows the shell the frame stands for.
   shellModeProvider.overrideWithValue(shell),
@@ -82,6 +84,7 @@ List<Override> _overrides(
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
   ),
+  if (consents != null) systemConsentsProvider.overrideWithValue(consents),
   // A drift stream outlives the tree; the section it feeds is not under test.
   subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   configGroupsProvider.overrideWith((ref) => Stream.value(sampleProviders())),
@@ -158,6 +161,7 @@ void main() {
     HomeStyle? homeStyle,
     ConnectLookChoice? connectLook,
     bool mimic = false,
+    FakeSystemConsents? consents,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -194,6 +198,7 @@ void main() {
                 ? HomeStyle.table
                 : HomeStyle.button),
         connectLook: connectLook,
+        consents: consents,
       ),
       // The look follows the stored choice the overrides carry.
       reduceMotion: null,
@@ -233,6 +238,29 @@ void main() {
 
         await expectFrame(tester, 'settings_$suffix');
       });
+
+      // OM13: Settings › Connection with the row that stays, Off: the phone is
+      // the one shell that has it, scrolled to its section.
+      // Design golden: OM13 goldens/settings_status_notification_mobile
+      if (shell.value == ShellMode.mobile) {
+        testWidgets('settings status notification ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            mimic: true,
+            consents: FakeSystemConsents(),
+          );
+          await tester.ensureVisible(
+            find.text(_labels.settings.statusNotification.title),
+          );
+          await pumpFrames(tester);
+
+          await expectFrame(tester, 'settings_status_notification_$suffix');
+        });
+      }
 
       // NM53 and NS18: List chosen, so Connect button's row is not shown. The
       // advanced window draws Table's frame, NP37, instead.

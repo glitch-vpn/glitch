@@ -302,6 +302,8 @@ areas:
       - lib/features/settings/presentation/phone_settings.dart
       - lib/features/settings/presentation/kill_switch_row.dart
       - test/features/settings/kill_switch_row_test.dart
+      - lib/features/settings/presentation/status_notification_row.dart
+      - test/features/settings/status_notification_row_test.dart
       - test/support/fake_system_kill_switch.dart
       - lib/features/settings/presentation/routing_settings_body.dart
       - lib/features/settings/presentation/updates_panel.dart
@@ -313,6 +315,7 @@ areas:
       - test/features/settings/home_style_rows_test.dart
       - test/support/stored_toggle_settings.dart
       - test/golden/goldens/settings_reduce_motion_*
+      - test/golden/goldens/settings_status_notification_*
       - lib/features/settings/application/announcement_switches*
       - test/features/settings/announcement_switches_test.dart
       - test/golden/announcement_switches_golden_test.dart
@@ -356,7 +359,7 @@ areas:
       - test/golden/goldens/settings_updates_*
     tests:
       - flutter test test/features/settings/settings_mimic_test.dart test/golden/settings_mimic_golden_test.dart
-      - flutter test test/golden/settings_golden_test.dart test/golden/announcement_switches_golden_test.dart test/features/settings/announcement_switches_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/ping_address_setting_test.dart test/golden/ping_address_golden_test.dart
+      - flutter test test/golden/settings_golden_test.dart test/golden/announcement_switches_golden_test.dart test/features/settings/announcement_switches_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/status_notification_row_test.dart test/features/settings/ping_address_setting_test.dart test/golden/ping_address_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-01, UC-02]
 
