@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0644, B-0611, B-0635; the golden pass. The phone for walks.
+- **home** — B-0611, B-0635; the golden pass. The phone for walks.
 - **core** — the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0623, B-0642. The stick.
 
@@ -75,6 +75,7 @@ Streams:
 
 ## Later
 
+- [B-0645](backlog/B-0645-sweeps-stop-when-desktop-hidden.md) `data` `platform` On macOS and Linux a hidden window would stop the subscriptions' refresh
 - [B-0636](backlog/B-0636-one-glitch-painter.md) `app-ui` The brand glitch is drawn two ways
 - [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window
 - [B-0633](backlog/B-0633-language-golden-chinese-tofu.md) `app-ui` The Language goldens draw Chinese as boxes
