@@ -52,6 +52,10 @@ List<Override> homeOverrides({
   ActiveConnection? active,
   TableColumnWidths columnWidths = const TableColumnWidths(),
   AppPreferences? preferences,
+
+  /// Preferences that change as the test writes them, in place of the fixed
+  /// [preferences].
+  Stream<AppPreferences>? preferencesStream,
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
@@ -63,7 +67,9 @@ List<Override> homeOverrides({
   // Like the groups, a plain stream: the settings row's query stream would
   // outlive the tree.
   preferencesProvider.overrideWith(
-    (ref) => Stream.value(preferences ?? fixtures.preferences()),
+    (ref) =>
+        preferencesStream ??
+        Stream.value(preferences ?? fixtures.preferences()),
   ),
   configGroupsProvider.overrideWith(
     (ref) => groupsStream ?? Stream.value(groups),

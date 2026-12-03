@@ -18,6 +18,7 @@ import '../data/data_providers.dart';
 import '../data/exit_country_learning.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
+import 'first_run/first_run_gate.dart';
 import 'home_shell.dart';
 import 'hotspot_lifecycle.dart';
 import 'os_link_listener.dart';
@@ -111,7 +112,9 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
                           ),
                         ),
                     home: const OsLinkListener(
-                      child: UpdateRouteResetListener(child: HomeShell()),
+                      child: UpdateRouteResetListener(
+                        child: FirstRunGate(child: HomeShell()),
+                      ),
                     ),
                   ),
                 ),

@@ -1398,6 +1398,25 @@ peer has taken is not handed over: Back or «Settings» from the result asks «D
 and a delivered send marks the report handed over (`DiagnosticsController.markHandedOver`), so the result
 closes without asking after it.
 
+### The first run
+
+`FirstRunGate` (`app/first_run/`) stands between the link listener and `HomeShell` and shows
+`FirstRunStepper` (K44, OM1 to OM5, OS1 to OS3, OB1, OB2, TV128) while `firstRunDoneProvider` is false, and only
+the page's `bg` while it is null; the fact is read from the stored preferences, so a finished first run never
+shows again. `firstRunStepsFor` is the steps' one list: Add servers, Home style and Settings mode, the television
+only the first, a launch through an import link without the first (`FirstRunImportLaunch`, which `OsLinkListener`
+marks when a provider's import or several servers arrive from outside; a link the person scans does not).
+- Add servers reaches the top bar's own entry points (`showAddConfig`, `showQrScanner`), so what it adds is stored as
+  anywhere else, and the block above its rows is the stored groups. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
+  first run; once something is stored the action is Next. Home style and Settings mode write as the choice is made
+  (`setHomeStyle`, `setDesktopAdvanced`), and Done on the last step calls `markFirstRunDone`.
+- The Home style tiles are `ThumbnailTile(grow:, caption:)` over `HomeStyleThumbnail(magnification:)`: twice on a touch
+  shell, 1.75 times on the desktop, whose window thumbnails also offer Table.
+- The television's one step is `TvFirstRunAdd` (`features/home/presentation/tv/tv_add_config.dart`): TV19's
+  `TvLinkScreen` with `lead` (the logo) and `actions` (Skip, then Done once something is stored) in its band and «Other
+  ways» as its `extra`. It makes a flow of its own that the open-flow registry never sees, and while TV18 is open over
+  it its listener is closed, so two never wait at once.
+
 ### Its tests
 
 UI work ships with goldens: the `goldens` skill. Widget tests pump through `test/support/pump_screen.dart`

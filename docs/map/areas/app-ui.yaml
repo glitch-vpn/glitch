@@ -60,6 +60,20 @@ areas:
     checks: [AF-01/launch, AF-01/shells]
     checklists: [UC-02]
 
+  - id: app-ui/first-run
+    what: The first run — the gate before Home and its steps on every shell
+    paths:
+      - lib/app/first_run/**
+      - test/app/first_run_test.dart
+      - test/support/first_run_host.dart
+      - test/golden/first_run_golden_test.dart
+      - test/golden/goldens/first_run_*
+    tests:
+      - flutter test test/app/first_run_test.dart
+      - flutter test test/golden/first_run_golden_test.dart
+    checks: [AF-01/first-run]
+    checklists: []
+
   - id: app-ui/refresh-lifecycle
     what: When the subscriptions refresh — on the app's foreground lifecycle
     paths:

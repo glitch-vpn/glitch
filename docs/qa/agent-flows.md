@@ -16,7 +16,7 @@ the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-01 | The Windows app, from this commit | launch, shells, window, connect, disconnect, reattach, inspector | app-ui, platform, vpn, data | 20 min |
+| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, disconnect, reattach, inspector | app-ui, platform, vpn, data | 20 min |
 | AF-02 | The Android app on the phone or the emulator | install, consent, connect, split-tunnel, disconnect, reattach | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
@@ -84,6 +84,16 @@ holds no `RenderFlex overflowed` and no exception.
 
 **Passed when** the client area is the simple frame, 744×730, or the advanced, 1180×730, matching the
 stored setting, and the screenshot holds as Setup says.
+
+### AF-01/first-run — The steps show once
+
+1. On a fresh profile (no app data), launch and screenshot each step: Add servers, Home style, Settings mode. Choose
+   List in Home style and Advanced in Settings mode, then Done; screenshot.
+2. Close and launch again.
+
+**Passed when** the first launch opens the steps in a 560 column under the window header, with no rail; Skip stands
+on Add servers until something is added, then Next, and Skip goes on to Home style; Done lands on Home in the chosen style and the advanced shell; and
+the second launch opens Home with no step, and the screenshots hold as Setup says.
 
 ### AF-01/shells — Simple and advanced
 

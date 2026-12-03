@@ -17,6 +17,7 @@ import '../features/home/application/qr_scanner.dart';
 import '../features/home/application/send_to_tv_flow.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/settings/presentation/routing_import_panel.dart';
+import 'first_run/first_run_import_launch.dart';
 import 'incoming_link_router.dart';
 import 'os_link_source.dart';
 import 'receive_from_tv/receive_from_tv_flow.dart';
@@ -78,6 +79,15 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
   Future<void> _open(String link) async {
     final incoming = await widget.readLink(link);
     if (!mounted) return;
+    // The first run leaves its add step out once an import is under way.
+    switch (incoming) {
+      case IncomingImport() || IncomingConfigs():
+        ref.read(firstRunImportLaunchProvider.notifier).mark();
+      case IncomingRoutingProfile() ||
+          IncomingDeviceLink() ||
+          IncomingRefused():
+        break;
+    }
     await openIncomingLink(context, ref, incoming);
   }
 
