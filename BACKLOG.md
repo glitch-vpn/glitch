@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0611, B-0635; the golden pass. The phone for walks.
+- **home** — B-0611, B-0643, B-0646, B-0635; the golden pass. The phone for walks.
 - **core** — the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473, B-0623, B-0642. The stick.
 
@@ -16,11 +16,12 @@ Streams:
     - B-0555 private
   - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column
   - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` On the TV stick an AmneziaWG connection carries no traffic
+- [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
+- [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person)
 
 ## Next
 
-- [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials

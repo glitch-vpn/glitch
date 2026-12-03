@@ -30,3 +30,6 @@ On 19 Nov 2026 the stick's AmneziaWG server connected and carried traffic. Since
 v0.2.37 (traffic-based liveness, B-0616). Not yet known: whether the stick's server is the phone's
 192.0.2.42 or another one, whether it answers from another device, and why Connected held with no
 traffic (the liveness probe should have called the link lost).
+
+## The person, 2026-12-03
+The stick's AmneziaWG server is most likely 192.0.2.225, which the person deleted long ago; the live one is 192.0.2.42:585 (on the phone). That explains no traffic. It leaves the question of the card: the app held Connected on a server that does not answer, where the traffic-based liveness (B-0616) should call the link lost. Check that on the dead server before replacing it.
