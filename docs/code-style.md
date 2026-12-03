@@ -1105,6 +1105,10 @@ is false, puts the caret back, since the tap that clears lands outside the field
 Where it lives: `PlayHomeDesktop` in `play_home_desktop.dart`, `GlitchSearchController` in
 `glitch_search_field.dart`.
 
+### 3.26 A TV screen takes a `lead` only as a first screen
+
+`TvScreen.lead` stands where the way back would, so only a screen with no page below it, the first run's, passes one; every other TV screen keeps its Back.
+
 ## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`

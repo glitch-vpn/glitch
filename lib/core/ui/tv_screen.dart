@@ -46,11 +46,17 @@ class TvScreen extends StatefulWidget {
     this.actions = const [],
     this.main = true,
     this.backFocusNode,
+    this.lead,
     super.key,
   });
 
   /// The short name of the page Back leads to.
   final String backLabel;
+
+  /// What stands where the way back does, for a first screen with no page
+  /// below it (the first run's logo): the band's stops are then its [actions]
+  /// alone, and ↑ from the content goes to the first of them.
+  final Widget? lead;
   final String title;
   final Widget child;
   final List<Widget> actions;
@@ -101,7 +107,7 @@ class _TvScreenState extends State<TvScreen> {
         if (!mounted || _content.hasFocus || _band.hasFocus) return;
         final first = _stops.firstOrNull;
         if (first == null) {
-          _back.requestFocus();
+          _focusBand();
         } else {
           _focusStop(first);
         }
@@ -133,6 +139,16 @@ class _TvScreenState extends State<TvScreen> {
                 node is TvLazyRowNode &&
                 stop.walk == node.walk),
       );
+
+  /// The band's first stop: the way back, or with a [TvScreen.lead] the first
+  /// action.
+  void _focusBand() {
+    if (widget.lead == null) {
+      _back.requestFocus();
+    } else {
+      _inTreeOrder(_band).firstOrNull?.requestFocus();
+    }
+  }
 
   /// Moves the focus to [stop]; into a lazy list, to the row it enters at.
   static void _focusStop(FocusNode stop) {
@@ -167,7 +183,7 @@ class _TvScreenState extends State<TvScreen> {
       case TvDirection.up when index > 0:
         _focusStop(stops[index - 1]);
       case TvDirection.up when index == 0:
-        _back.requestFocus();
+        _focusBand();
       case TvDirection.down when index >= 0 && index < stops.length - 1:
         _focusStop(stops[index + 1]);
       case TvDirection.up ||
@@ -222,12 +238,14 @@ class _TvScreenState extends State<TvScreen> {
                       width: TvLayout.leadWidth * scale,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: GlitchButton.secondary(
-                          label: widget.backLabel,
-                          icon: tokens.icons.back,
-                          focusNode: _back,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
+                        child:
+                            widget.lead ??
+                            GlitchButton.secondary(
+                              label: widget.backLabel,
+                              icon: tokens.icons.back,
+                              focusNode: _back,
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
                       ),
                     ),
                     Expanded(

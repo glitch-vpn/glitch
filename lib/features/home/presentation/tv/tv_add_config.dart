@@ -105,6 +105,63 @@ Future<void> pushTvIncomingConfig(
   );
 }
 
+/// Puts what arrived in the flow and answers what TV19 does next.
+Future<LinkHandOff> _receivedConfig(
+  BuildContext context,
+  AddConfigFlow flow,
+  LinkReceived received, {
+  required Future<void> Function(BuildContext context) pushReadStep,
+}) async {
+  LinkHandOff unreadable(LinkReason reason) {
+    flow.input.clear();
+    return Refuse(reason);
+  }
+
+  final String text;
+  try {
+    text = utf8.decode(received.payload);
+  } on FormatException {
+    return unreadable((t) => t.configImport.malformedLink);
+  }
+  if (text.trim().isEmpty) {
+    return unreadable((t) => t.configImport.malformedLink);
+  }
+
+  final loaded = await flow.load(text, holdRoutingProfile: true);
+  switch (loaded) {
+    case LoadedText.reads:
+      return GoOn(
+        go: () {
+          if (context.mounted) unawaited(pushReadStep(context));
+        },
+        discard: flow.input.clear,
+      );
+    case LoadedText.unreadable:
+      final encrypted = flow.fieldError == AddConfigFieldError.encrypted;
+      return unreadable(
+        (t) =>
+            encrypted
+                ? t.addConfig.cryptUnsupported
+                : t.configImport.malformedLink,
+      );
+    case LoadedText.nothing:
+      // A routing link: the import asks for itself, once TV19 still stands.
+      flow.input.clear();
+      final profile = flow.takeHeldRoutingProfile();
+      return profile == null
+          ? const LeaveScreen()
+          : GoOn(
+            go: () {
+              if (!context.mounted) return;
+              // TV19 goes back to TV18, and the import asks for itself.
+              unawaited(Navigator.of(context).maybePop());
+              flow.onRoutingProfile?.call(profile);
+            },
+            discard: () {},
+          );
+  }
+}
+
 /// Registers a new flow in `openAddConfigProvider` for as long as the screen
 /// [start] builds, and the screens above it, are open.
 Future<void> _runTvAddFlow(
@@ -268,65 +325,16 @@ class _TvAddWaysState extends State<_TvAddWays> {
                     ? context.t.deviceLink.receivingFromAnotherDevice
                     : context.t.deviceLink.receivingFrom(name: name),
         open: widget.openReceiver,
-        onOutcome: (received) => _arrived(context, received),
+        onOutcome:
+            (received) => _receivedConfig(
+              context,
+              _flow,
+              received,
+              pushReadStep: _pushReadStep,
+            ),
       ),
     ),
   );
-
-  /// Puts what arrived in the flow and answers what TV19 does next.
-  Future<LinkHandOff> _arrived(
-    BuildContext context,
-    LinkReceived received,
-  ) async {
-    LinkHandOff unreadable(LinkReason reason) {
-      _flow.input.clear();
-      return Refuse(reason);
-    }
-
-    final String text;
-    try {
-      text = utf8.decode(received.payload);
-    } on FormatException {
-      return unreadable((t) => t.configImport.malformedLink);
-    }
-    if (text.trim().isEmpty) {
-      return unreadable((t) => t.configImport.malformedLink);
-    }
-
-    final loaded = await _flow.load(text, holdRoutingProfile: true);
-    switch (loaded) {
-      case LoadedText.reads:
-        return GoOn(
-          go: () {
-            if (context.mounted) unawaited(_pushReadStep(context));
-          },
-          discard: _flow.input.clear,
-        );
-      case LoadedText.unreadable:
-        final encrypted = _flow.fieldError == AddConfigFieldError.encrypted;
-        return unreadable(
-          (t) =>
-              encrypted
-                  ? t.addConfig.cryptUnsupported
-                  : t.configImport.malformedLink,
-        );
-      case LoadedText.nothing:
-        // A routing link: the import asks for itself, once TV19 still stands.
-        _flow.input.clear();
-        final profile = _flow.takeHeldRoutingProfile();
-        return profile == null
-            ? const LeaveScreen()
-            : GoOn(
-              go: () {
-                if (!context.mounted) return;
-                // TV19 goes back to TV18, and the import asks for itself.
-                unawaited(Navigator.of(context).maybePop());
-                _flow.onRoutingProfile?.call(profile);
-              },
-              discard: () {},
-            );
-    }
-  }
 
   /// TV20: the link is typed in the overlay; one that reads goes on to step
   /// 2.2.
@@ -604,4 +612,164 @@ class _TvInputHold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// TV128: the first run's one step. TV19's screen already listening for a
+/// phone's code, standing with no page below it, so the band carries the
+/// [lead] where the way back would be and the finishing action at its end:
+/// Skip until a config is [added], then Done. The D-pad opens on «Other ways»,
+/// which opens TV18; the phone in someone's hand scans and presses nothing.
+/// What arrives goes through the same steps as TV19's.
+class TvFirstRunAdd extends ConsumerStatefulWidget {
+  const TvFirstRunAdd({
+    required this.lead,
+    required this.added,
+    required this.onFinish,
+    super.key,
+  });
+
+  final Widget lead;
+  final bool added;
+  final VoidCallback onFinish;
+
+  @override
+  ConsumerState<TvFirstRunAdd> createState() => _TvFirstRunAddState();
+}
+
+class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
+  /// A flow of its own, which the open-flow registry never sees: TV18, which
+  /// «Other ways» opens, makes the registered one.
+  AddConfigFlow? _flow;
+
+  /// A new key starts a new listener once the screens pushed over this one
+  /// are gone.
+  int _listenerRound = 0;
+  bool _waysOpen = false;
+
+  @override
+  void dispose() {
+    _flow?.dispose();
+    super.dispose();
+  }
+
+  AddConfigFlow get _receivingFlow => _flow ??= newAddConfigFlow(ref);
+
+  AddConfigActions _actionsFor(BuildContext context) {
+    final navigator = Navigator.of(context);
+    final opener = ModalRoute.of(context);
+    return AddConfigActions(
+      flow: _receivingFlow,
+      close: () => navigator.popUntil((route) => route == opener),
+      toasts: GlitchToastMessenger.maybeOf(context),
+      translations: context.t,
+      report: repositoryFailureReporter(context),
+    );
+  }
+
+  Future<void> _pushReadStep(BuildContext context) async {
+    final actions = _actionsFor(context);
+    await pushTvScreen<void>(
+      context,
+      (_) => _TvAddConfigReadStep(flow: _receivingFlow, actions: actions),
+    );
+    if (mounted) setState(() => _listenerRound++);
+  }
+
+  Future<void> _openWays(BuildContext context) async {
+    // The listener closes with its screen, so two never wait at once.
+    setState(() => _waysOpen = true);
+    await pushTvAddConfig(context, ref);
+    if (mounted) {
+      setState(() {
+        _waysOpen = false;
+        _listenerRound++;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final tokens = context.tokens;
+    final reach = TvLayout.focusRoom * tokens.metrics.scale;
+    final finish = _TvStop(
+      label: widget.added ? t.common.done : t.common.skip,
+      onSelect: widget.onFinish,
+    );
+
+    if (_waysOpen) {
+      return TvScreen(
+        backLabel: t.common.back,
+        title: t.onboarding.addServers.title,
+        lead: widget.lead,
+        actions: [finish],
+        child: const SizedBox.shrink(),
+      );
+    }
+
+    return TvLinkScreen<LinkReceived>(
+      key: ValueKey(_listenerRound),
+      backLabel: t.common.back,
+      title: t.onboarding.addServers.title,
+      lead: widget.lead,
+      actions: [finish],
+      lines: [t.deviceLink.chooseSendToTv, t.deviceLink.sameNetwork],
+      qrCaption: t.deviceLink.scanWithCamera,
+      servingLine:
+          (name) =>
+              name == null
+                  ? t.deviceLink.receivingFromAnotherDevice
+                  : t.deviceLink.receivingFrom(name: name),
+      open: ref.read(configReceiverOpenerProvider),
+      onOutcome:
+          (received) => _receivedConfig(
+            context,
+            _receivingFlow,
+            received,
+            pushReadStep: _pushReadStep,
+          ),
+      extra: Padding(
+        padding: EdgeInsets.all(reach),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: _TvStop(
+            label: t.onboarding.otherWays,
+            icon: tokens.icons.add,
+            autofocus: true,
+            onSelect: () => unawaited(_openWays(context)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A secondary button the D-pad stops on, in the first run's band and under
+/// its lines.
+class _TvStop extends StatelessWidget {
+  const _TvStop({
+    required this.label,
+    required this.onSelect,
+    this.icon,
+    this.autofocus = false,
+  });
+
+  final String label;
+  final VoidCallback onSelect;
+  final IconData? icon;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) => _remote.stop(
+    label: label,
+    radius: context.tokens.metrics.roundControl,
+    autofocus: autofocus,
+    onSelect: onSelect,
+    builder:
+        (focused) => GlitchButton.secondary(
+          label: label,
+          icon: icon,
+          onPressed: onSelect,
+        ),
+  );
 }

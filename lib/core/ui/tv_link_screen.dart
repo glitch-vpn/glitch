@@ -103,9 +103,11 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.servingLine,
     required this.open,
     required this.onOutcome,
+    this.extra,
+    this.lead,
+    this.actions = const [],
     super.key,
-  }) : item = null,
-       extra = null;
+  }) : item = null;
 
   const TvLinkScreen.sending({
     required this.backLabel,
@@ -118,7 +120,8 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required OutgoingItem this.item,
     this.extra,
     super.key,
-  });
+  }) : lead = null,
+       actions = const [];
 
   final String backLabel;
   final String title;
@@ -139,8 +142,14 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
 
   final OutgoingItem? item;
 
-  /// A control under the lines (TV33's «Hide app names»).
+  /// A control under the lines (TV33's «Hide app names», the first run's
+  /// «Other ways»).
   final Widget? extra;
+
+  /// A first screen's own band (`TvScreen.lead`, `TvScreen.actions`): the
+  /// receiving screen of the first run stands with no page below it.
+  final Widget? lead;
+  final List<Widget> actions;
 
   @override
   State<TvLinkScreen<Outcome>> createState() => _TvLinkScreenState<Outcome>();
@@ -374,6 +383,8 @@ class _TvLinkScreenState<Outcome extends Object>
       backLabel: widget.backLabel,
       title: widget.title,
       main: false,
+      lead: widget.lead,
+      actions: widget.actions,
       backFocusNode: _back,
       child: switch (phase) {
         _Delivered(:final headline, :final itemName) => _DeliveredCard(
