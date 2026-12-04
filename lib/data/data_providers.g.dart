@@ -1223,7 +1223,7 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'f110bf3dc5d31288e0ff8653acf5e460b0ccb837';
+    r'3a58e207633b90059f6db20abf3faf9df8f406bc';
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
@@ -1280,7 +1280,7 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'50dabf70ee79545dc8427d72a5d90b8ed922f4a5';
+String _$refreshSchedulerHash() => r'6d4604230fbdf94b66308705882e95f7a69a4274';
 
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();
