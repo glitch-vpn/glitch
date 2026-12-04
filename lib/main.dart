@@ -9,6 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app_container.dart';
+// Android's background job starts `onBackgroundRefresh` by name, so the build
+// keeps it only while a library the app imports holds it.
+// ignore: unused_import
+import 'app/background_refresh.dart' show onBackgroundRefresh;
 import 'app/desktop_window.dart';
 import 'app/reduce_motion.dart';
 import 'app/glitch_app.dart';

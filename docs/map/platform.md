@@ -130,6 +130,43 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   draws 24 dp inside the screen on every edge. Launcher artwork
   comes from `design/assets/images/mimic/`: five legacy densities and adaptive foregrounds on matching
   solid backgrounds, with the source's 32 canvas centred in 72 of the 108 dp adaptive canvas.
+- **Notices are posted by `Notices.kt`, over `MainActivity`'s channel `io.github.glitchvpn/notices`.** Dart decides
+  what is posted and in which words (`PlatformNoticePusher`, `lib/data/notices/`, with the texts a
+  `NoticePushTexts` supplies); Kotlin draws it. `createChannels` makes the three channels of the app's own
+  (`announcements`, `subscription_ending`, `app_updates`, importance default; the first two silent) at launch and
+  again after a language change, which renames them; the VPN status channel is the plugin's
+  (`glitch_vpn_core`, named once in `Notices.VPN_STATUS_CHANNEL`, a copy until the plugin exports it). A notice
+  is posted with tag `notice` and id `notices.id`, so a second post replaces the first (the plugin's foreground
+  notification is id 1 with no tag), under a group summary with id 0. It is `VISIBILITY_PRIVATE` with a neutral
+  public version. `post` answers `declined` and posts nothing while the launcher is disguised
+  (`LauncherDisguise.isDisguised`, since a notification carries the app's real name) and while the system shows
+  none, and Dart records the notice as pushed; `noChannel` leaves it undecided for the next push, which makes
+  the channels first. Pushes run one at a time. The headless engine registers `Notices` too, since the push
+  posts through it once the interface is gone. An update's sound is the channel's and only a security
+  update uses it; any other posts silent. Reading, dismissing or withdrawing a notice cancels its push: the
+  interface calls `NoticePusher.cancel`, and every `push` takes down what is posted but no longer unread and
+  standing. A tap opens `MainActivity` with the extra `noticeId`; Dart reads it from `takeLaunchNotice` at launch and
+  the host calls `opened` while running. The centre's navigation is the interface's. Text in the shade is plain:
+  links as their text, emphasis without its marks (`plainNoticeText`).
+- **The background refresh is `BackgroundRefreshWorker` on androidx.work** (Apache-2.0, as the rest of androidx
+  in the app; the library adds `RECEIVE_BOOT_COMPLETED` to the merged manifest, and its jobs survive a reboot):
+  a periodic job, every hour within a 15-minute flex, that needs a network, enqueued with policy UPDATE while a
+  subscription exists and cancelled when none does (`backgroundRefreshHost`, over `io.github.glitchvpn/background`
+  `schedule` and `cancel`). A run asks the activity's engine, while `MainActivity` has one attached
+  (`BackgroundRefresh.attachedEngine`), to `runDue` on its own database connection; with none, or when its Dart has
+  no handler yet, it starts a headless `FlutterEngine` at `package:glitch_vpn/app/background_refresh.dart`
+  `onBackgroundRefresh`, waits for `done` (nine minutes at most) and destroys it, then tells an attached interface
+  `refreshed`, which marks every table updated since another connection's write reaches no stream. The headless
+  container never touches the core: `initialize()` would reset the inspector, register the status port again and
+  clear the record of the connected servers. `vpnServiceProvider` is overridden to throw, the tunnel's servers come
+  from the stored record (`StoredCarriedServers`, read-only, read again at each ask so a session the interface
+  starts mid-run is seen), a fetch goes the way the stored choice says (`BackgroundUpdateRoutes`: directly with
+  no fallback, through the user's proxy, and through a server not at all: that subscription waits for the
+  foreground, since an explicit choice never falls back to direct), and the geo files and the server fallback wait.
+  A fetch that reaches no server is not written to the subscription (`recordsNoAnswer`). Before the push the run
+  notes each subscription's ending (`recordEnding`). `onBackgroundRefresh` is kept in the build only by
+  `main.dart` importing its library. The database opens with
+  `PRAGMA busy_timeout = 5000`, since two connections share the file.
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 
@@ -242,6 +279,8 @@ Areas: `docs/map/areas/platform.yaml`.
 
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
+- `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
+  `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
 - `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `Runner.rc`;
   `windows/CMakeLists.txt`.

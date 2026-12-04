@@ -54,8 +54,9 @@ bool refreshDue(
 }
 
 /// Drives [SubscriptionRefresher] on the subscription's own schedule: once when
-/// started and then on a timer, for as long as the app holds it. There is no OS
-/// background worker behind this — it runs only while something keeps it alive.
+/// started and then on a timer, for as long as the app holds it. On Android the
+/// periodic job runs [refreshDueNow] in the interface's engine, or a sweep of
+/// its own in a headless one, while the app is not on screen.
 class RefreshScheduler {
   RefreshScheduler({
     required SubscriptionRepository subscriptions,

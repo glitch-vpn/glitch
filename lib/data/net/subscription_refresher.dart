@@ -73,7 +73,9 @@ class SubscriptionRefresher {
     required DateTime Function() nowUtc,
     GeoGroupFetcher? geoFetcher,
     MoveOffers? moveOffers,
-  }) : _geoFetcher = geoFetcher,
+    bool recordsNoAnswer = true,
+  }) : _recordsNoAnswer = recordsNoAnswer,
+       _geoFetcher = geoFetcher,
        _moveOffers = moveOffers,
        _transport = transport,
        _subscriptions = subscriptions,
@@ -91,6 +93,11 @@ class SubscriptionRefresher {
   final RuleRepository _rules;
   final DateTime Function() _nowUtc;
   final GeoGroupFetcher? _geoFetcher;
+
+  /// Whether a fetch that reached no server is written to the subscription as a
+  /// transient failure. The background run leaves the row alone then: a device
+  /// with no network at that moment says nothing about the subscription.
+  final bool _recordsNoAnswer;
 
   /// Where a response's `new-url` or `new-domain` is offered to the user.
   final MoveOffers? _moveOffers;
@@ -270,6 +277,14 @@ class SubscriptionRefresher {
         );
 
       case Transient(:final retryAfter):
+        if (!_recordsNoAnswer && response.status is TransportFailed) {
+          return Ok(
+            RefreshOutcome(
+              retryAfter: retryAfter,
+              failure: fetchFailureOf(response.status),
+            ),
+          );
+        }
         return _then(
           await _subscriptions.applyFailure(
             providerId,

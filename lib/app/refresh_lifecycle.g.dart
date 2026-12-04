@@ -9,22 +9,25 @@ part of 'refresh_lifecycle.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Runs the subscription scheduler while the app is foregrounded and cancels its
-/// timer in the background, so no sweep starts there — there is no OS worker
-/// behind it. Watched from the composition root; nothing else reads it.
+/// timer in the background, so no sweep of this timer starts there; on Android
+/// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
+/// Watched from the composition root; nothing else reads it.
 
 @ProviderFor(refreshLifecycle)
 final refreshLifecycleProvider = RefreshLifecycleProvider._();
 
 /// Runs the subscription scheduler while the app is foregrounded and cancels its
-/// timer in the background, so no sweep starts there — there is no OS worker
-/// behind it. Watched from the composition root; nothing else reads it.
+/// timer in the background, so no sweep of this timer starts there; on Android
+/// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
+/// Watched from the composition root; nothing else reads it.
 
 final class RefreshLifecycleProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
   /// Runs the subscription scheduler while the app is foregrounded and cancels its
-  /// timer in the background, so no sweep starts there — there is no OS worker
-  /// behind it. Watched from the composition root; nothing else reads it.
+  /// timer in the background, so no sweep of this timer starts there; on Android
+  /// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
+  /// Watched from the composition root; nothing else reads it.
   RefreshLifecycleProvider._()
     : super(
         from: null,

@@ -42,10 +42,12 @@ import kotlin.concurrent.thread
  * and the name its user gave it, which the device link shows the other end. Reports whether
  * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. On a television,
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
- * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait.
+ * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait. Hands over the
+ * notice a tap on the shade opened, and lends the background refresh its engine while it is attached.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
+    private val notices by lazy { Notices(this) }
     private var initialLink: String? = null
     private var pendingDocument: MethodChannel.Result? = null
     private var pendingDocumentBytes: ByteArray? = null
@@ -59,6 +61,9 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LauncherDisguise(this).register(flutterEngine)
+        notices.register(flutterEngine.dartExecutor.binaryMessenger, intent)
+        BackgroundRefresh.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        BackgroundRefresh.attachedEngine = flutterEngine
         initialLink = linkOf(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler { call, result ->
@@ -85,6 +90,11 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL)
             .setMethodCallHandler(::handleDevice)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        if (BackgroundRefresh.attachedEngine === flutterEngine) BackgroundRefresh.attachedEngine = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun handleDevice(call: MethodCall, result: MethodChannel.Result) {
@@ -442,6 +452,7 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         linkOf(intent)?.let { channel?.invokeMethod("link", it) }
+        notices.opened(intent)
     }
 
     private fun linkOf(intent: Intent?): String? =

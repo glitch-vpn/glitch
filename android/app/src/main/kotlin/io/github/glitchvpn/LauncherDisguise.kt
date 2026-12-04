@@ -47,6 +47,8 @@ class LauncherDisguise(private val context: Context) {
             else -> false
         }
 
+    fun isDisguised(): Boolean = currentIdentity() != "glitch"
+
     private fun currentIdentity(): String {
         val saved = preferences.getString("identity", "glitch")
         return identities.keys.firstOrNull { it == saved && enabled(it) }

@@ -18,6 +18,7 @@ import '../data/data_providers.dart';
 import '../data/exit_country_learning.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
+import 'background_refresh_host.dart';
 import 'first_run/first_run_gate.dart';
 import 'home_shell.dart';
 import 'hotspot_lifecycle.dart';
@@ -62,6 +63,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     // Watched, not read: a read never rebuilds, so a store retry that replaces
     // the database would leave both running against the closed one.
     ref.watch(refreshLifecycleProvider);
+    ref.watch(backgroundRefreshHostProvider);
     ref.watch(pendingRemovalSweeperProvider);
     ref.watch(vpnStoredRecordsProvider);
     ref.watch(geoSourceSweeperProvider);

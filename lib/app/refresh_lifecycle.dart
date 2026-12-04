@@ -10,8 +10,9 @@ import '../data/data_providers.dart';
 part 'refresh_lifecycle.g.dart';
 
 /// Runs the subscription scheduler while the app is foregrounded and cancels its
-/// timer in the background, so no sweep starts there — there is no OS worker
-/// behind it. Watched from the composition root; nothing else reads it.
+/// timer in the background, so no sweep of this timer starts there; on Android
+/// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
+/// Watched from the composition root; nothing else reads it.
 @Riverpod(keepAlive: true)
 void refreshLifecycle(Ref ref) {
   final scheduler = ref.watch(refreshSchedulerProvider);
