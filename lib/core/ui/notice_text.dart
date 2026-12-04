@@ -369,10 +369,14 @@ class _NoticeTextState extends State<NoticeText> {
 
   /// A link's stop for Tab or the D-pad: a node over its lines, with the ring
   /// round each of them while it holds the focus. Enter and OK open the link.
+  /// Mounted from the first build so a lazy walk landing on the card sees its
+  /// links before the paragraph's lines are measured after the frame.
   Widget _focusStop(int index, GlitchMetrics metrics) {
     final lines = _boxes[index];
-    if (lines.isEmpty) return const SizedBox.shrink();
-    final bounds = lines.reduce((a, b) => a.expandToInclude(b));
+    final bounds =
+        lines.isEmpty
+            ? Rect.zero
+            : lines.reduce((a, b) => a.expandToInclude(b));
     final reach = GlitchFocusRing.reach(metrics);
 
     return Positioned.fromRect(

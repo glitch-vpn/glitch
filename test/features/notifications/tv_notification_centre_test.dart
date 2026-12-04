@@ -302,6 +302,39 @@ void main() {
     );
   });
 
+  testWidgets('walking ↑ onto a freshly built card lands on its last link', (
+    tester,
+  ) async {
+    await _open(tester, [
+      for (var id = 1; id <= 40; id++)
+        _notice(
+          id,
+          body:
+              id == 5
+                  ? 'Try [News](https://example.com/news) or [Help](https://example.com/help).'
+                  : null,
+        ),
+    ]);
+    await pressKeys(tester, [_right]);
+    await downTo(tester, 'notice 40');
+    await settleTv(tester);
+    expect(find.textContaining('Help', findRichText: true), findsNothing);
+
+    await tester.sendKeyDownEvent(_up);
+    for (var step = 0; step < 34; step++) {
+      await tester.sendKeyRepeatEvent(_up);
+    }
+    await tester.sendKeyUpEvent(_up);
+    await settleTv(tester);
+
+    expect(focusedSpot(), 'notice link');
+    await pressKeys(tester, [_select]);
+    expect(
+      tester.widget<TvLinkWarning>(find.byType(TvLinkWarning)).link.address,
+      'https://example.com/help',
+    );
+  });
+
   testWidgets('the provider choice applies on OK and Back keeps the choice', (
     tester,
   ) async {

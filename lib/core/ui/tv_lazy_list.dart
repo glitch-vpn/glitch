@@ -150,7 +150,7 @@ class TvLazyWalk {
   KeyEventResult _onAnchorKey(FocusNode node, KeyEvent event) {
     if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
     return switch (tvDirectionOf(event)) {
-      TvDirection.up => move(-1),
+      TvDirection.up => move(-1, toLastChild: true),
       TvDirection.down => move(1),
       TvDirection.left || TvDirection.right || null =>
         isTvSelect(event) ? KeyEventResult.handled : KeyEventResult.ignored,
