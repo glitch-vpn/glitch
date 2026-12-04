@@ -52,3 +52,13 @@ A version that fixes a security issue says so — «fixes a security issue» —
 GitHub body, `release.json` and Play's «What's new» name no vulnerability, its place or its trigger until most
 users have updated, since a description is a recipe against those still on the old version. The details go in
 a later release's notes or an advisory. (The coordinator, 2026-12-04, from the design round's sample text.)
+
+## Design approved, and self-update, 2026-12-04 (q104)
+The person approved K47 (the window, About's row, the corner cases) and chose self-update for the GitHub build:
+installing an APK by hand on a TV is not something a user does. So: two Android build flavours — Play (never
+installs; opens Play) and GitHub (downloads the release's APK on «Update», checks its SHA-256 from
+`release.json`, hands it to Android's installer; declares `REQUEST_INSTALL_PACKAGES`, which the Play flavour must
+not). Self-update on every Android form factor of the GitHub flavour, not only the TV. Android refuses an update
+signed with another key, which is the main guard; the hash catches a broken download. The first update asks the
+user to allow installs from the app (a settings path to draw for the TV). Windows keeps opening the release
+until the tray (B-0042). The download starts on the user's tap, so CLAUDE.md's traffic list does not change.

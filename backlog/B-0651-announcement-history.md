@@ -173,3 +173,6 @@ Added by the coordinator (to confirm with the design round):
 - the 300-character limit counts the raw text, markup included.
 No HTML, no images, no autolinks beyond the markdown link syntax. Links in the app's own notices are actions
 (Update, Renew), not links in text, and carry no warning.
+
+## Design approved, 2026-12-04
+The person approved the third round (q103): K46 and its frames on branch `worktree-agent-a572b2af3a26877ff`. The simple markdown and guarded links (above) are drawn in the next round.
