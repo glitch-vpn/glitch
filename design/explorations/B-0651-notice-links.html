@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice links</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--border:#3a3a3a;--divider:#818181;--fg:#fefef1;--strong:#d5d5c9;--muted-fg:#b4b2ab;--blue-fg:#27c8f7;--bg-blue:#2c3035;--green-fg:#54fb43;--pink:#f941a4;--overlay:rgba(8,8,8,.5);--focus:#d5d5c9;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--border:#cfcfcf;--divider:#9a9a9a;--fg:#1c1c1c;--strong:#3d3d3d;--muted-fg:#616161;--blue-fg:#0e6093;--bg-blue:#d1f3ff;--green-fg:#20693c;--pink:#c81e6f;--overlay:rgba(8,8,8,.35);--focus:#3d3d3d;color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--border:#d2bfbe;--divider:#9c8686;--fg:#1c1212;--strong:#433535;--muted-fg:#685857;--blue-fg:#0e6093;--bg-blue:#d1f3ff;--green-fg:#20693c;--pink:#cf0360;--overlay:rgba(8,8,8,.35);--focus:#433535;color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--border:#b7c7cc;--divider:#7c8e94;--fg:#0b171b;--strong:#2e3c40;--muted-fg:#4f5f65;--blue-fg:#0e6093;--bg-blue:#d1f3ff;--green-fg:#20693c;--pink:#cf0360;--overlay:rgba(8,8,8,.35);--focus:#2e3c40;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+h2.sec{font-size:16px;line-height:24px;font-weight:500;margin:32px 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+button.ctl{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button.ctl:hover{background:var(--surface)}
+button.ctl[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--fg)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.cell{background:var(--surface);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h3{font-size:14px;line-height:20px;font-weight:500;margin:0}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg)}
+.chosen{font-size:12px;line-height:16px;font-weight:500;color:var(--green-fg)}
+.rejected{font-size:12px;line-height:16px;font-weight:500;color:var(--muted-fg)}
+.stage{position:relative;background:var(--bg);border-radius:8px;padding:96px 16px 16px;min-height:300px;overflow:hidden}
+.card{position:relative;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card .head{display:flex;align-items:center;gap:8px;font-weight:500}
+.card .head span{flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.card .text{color:var(--strong)}
+.card .text b{font-weight:500;color:var(--fg)}
+.card .foot{font:12px/16px ui-monospace,monospace;color:var(--muted-fg);padding-top:8px;box-shadow:inset 0 1px 0 var(--surface3)}
+a.lk{color:var(--blue-fg);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+a.lk.pressed{background:var(--surface3);box-shadow:0 0 0 2px var(--surface3)}
+a.lk.hover{text-decoration-thickness:2px}
+a.lk:focus-visible,a.lk.focus{outline:2px solid var(--focus);outline-offset:2px}
+.peek{position:absolute;left:12px;right:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;opacity:0;transform:scale(.96);transition:opacity .15s ease-out,transform .15s ease-out;pointer-events:none;z-index:5}
+.peek.on{opacity:1;transform:none}
+.host{font-weight:500;color:var(--fg);overflow-wrap:anywhere}
+.addr{font:12px/16px ui-monospace,"JetBrains Mono",monospace;color:var(--strong);overflow-wrap:anywhere}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);box-shadow:inset 0 1px 0 var(--border);border-radius:24px 24px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;transform:translateY(100%);transition:transform .2s ease-out;z-index:6}
+.sheet.on{transform:none}
+.scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;transition:opacity .2s ease-out;pointer-events:none;z-index:5}
+.scrim.on{opacity:1}
+.handle{width:32px;height:4px;border-radius:99px;background:var(--divider);align-self:center}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;background:var(--surface2)}
+.scope{background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.scope.focus{outline:2px solid var(--focus);outline-offset:0}
+.line{position:relative;min-width:0}
+.line .vp{overflow-x:auto;scrollbar-width:none;white-space:nowrap;font:12px/16px ui-monospace,"JetBrains Mono",monospace;color:var(--strong)}
+.line .vp::-webkit-scrollbar{display:none}
+.fade{position:absolute;top:0;bottom:0;width:24px;pointer-events:none;transition:opacity .15s}
+.fade.l{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+.fade.r{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+.wrapbox{position:relative}
+.wrapbox .vp{max-height:40px;overflow-y:auto;scrollbar-width:none;padding-right:12px;font:12px/16px ui-monospace,"JetBrains Mono",monospace;color:var(--strong);overflow-wrap:anywhere}
+.wrapbox .vp::-webkit-scrollbar{display:none}
+.thumb{position:absolute;right:0;width:4px;border-radius:99px;background:var(--divider)}
+.dialog{background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.dialog .t{font-size:16px;line-height:24px}
+.dialog .b{color:var(--muted-fg)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:500;box-shadow:inset 0 0 0 1px var(--border)}
+.btn.p{background:var(--fg);color:var(--bg);box-shadow:none}
+.btn.f{outline:2px solid var(--focus);outline-offset:0}
+.kbd{font:12px/16px ui-monospace,monospace;color:var(--muted-fg)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Notice links: the address before it opens</h1>
+  <p class="lead">B-0651 · K48. Ссылки в тексте провайдера: полный адрес по долгому нажатию (пузырь или маленький лист), по указателю на desktop, по фокусу на TV; адрес в предупреждении — везде как на desktop: 1, 2, затем 2.5 строки вниз, на TV ↑ ↓; строка вбок и ← → отвергнуты (2026-12-04). Нажмите и держите ссылку; Replay проигрывает всё.</p>
+  <div class="bar">
+    <button class="ctl" data-theme-pick="dark" aria-pressed="true">Dark</button>
+    <button class="ctl" data-theme-pick="light-neutral">Light</button>
+    <button class="ctl" data-theme-pick="light-rose">Rose</button>
+    <button class="ctl" data-theme-pick="light-cyan">Cyan</button>
+    <button class="ctl" id="replay">Replay</button>
+  </div>
+
+  <h2 class="sec">Долгое нажатие на ссылку (телефон, планшет)</h2>
+  <p class="lead">Ссылка «glitch-vpn.github.io» ведёт на другой хост — долгое нажатие это показывает.</p>
+  <div class="grid">
+    <div class="cell" data-variant="bubble">
+      <h3>Пузырь над ссылкой</h3>
+      <p class="meta">Бокс scope: хост и адрес; стоит до следующего касания. Ничего не уводит из текста.</p>
+      <p class="chosen">Выбрано 2026-12-04</p>
+      <div class="stage"></div>
+    </div>
+    <div class="cell" data-variant="sheet">
+      <h3>Маленький лист</h3>
+      <p class="meta">F6 с адресом, Open и Copy link. Второй контейнер и новые слова ради того, что предупреждение покажет и так.</p>
+      <div class="stage"></div>
+    </div>
+  </div>
+
+  <h2 class="sec">Указатель (desktop) и фокус D-pad (TV)</h2>
+  <div class="grid">
+    <div class="cell" data-variant="hover">
+      <h3>Desktop — указатель 500 ms</h3>
+      <p class="meta">Подчёркивание 2, пузырь под ссылкой, как подсказка.</p>
+      <div class="stage" style="padding-top:16px"></div>
+    </div>
+    <div class="cell" data-variant="tv">
+      <h3>TV — ссылка как остановка D-pad</h3>
+      <p class="meta">↓ с карточки — на её ссылку, кольцо вплотную, пузырь под ней; ↓ ещё — дальше. Стрелки ↑ ↓ на клавиатуре.</p>
+      <div class="stage" style="padding-top:16px" tabindex="0"></div>
+    </div>
+  </div>
+
+  <h2 class="sec">Адрес в предупреждении</h2>
+  <p class="lead">«Open this link?», Cancel и Open — обе обычные кнопки: Open уводит из приложения и не тяжелее Cancel.</p>
+  <div class="grid">
+    <div class="cell">
+      <h3>Везде — 1, 2, затем 2.5 строки</h3>
+      <p class="meta">Телефон, планшет и desktop: половина строки говорит, что есть ещё; палец или колесо прокручивают адрес, ползунок 4.</p>
+      <p class="chosen">Выбрано 2026-12-04</p>
+      <div class="stage" style="padding:16px"><div class="dialog" id="deskDialog"></div></div>
+    </div>
+    <div class="cell">
+      <h3>TV — ↑ ↓ прокручивают адрес</h3>
+      <p class="meta">Щёлкните по блоку и нажимайте ↑ ↓: строка за строкой; ↓ с конца — на Close. Кнопка одна — Close.</p>
+      <p class="chosen">Выбрано 2026-12-04</p>
+      <div class="stage" style="padding:16px"><div class="dialog" id="tvWrapDialog"></div></div>
+    </div>
+    <div class="cell">
+      <h3>Телефон — одна строка вбок</h3>
+      <p class="meta">Прокрутите пальцем или колесом с Shift; затухание у скрытого края. Середину адреса видно только по кусочку.</p>
+      <p class="rejected">Отвергнуто 2026-12-04</p>
+      <div class="stage" style="padding:16px"><div class="dialog" id="phoneDialog"></div></div>
+    </div>
+    <div class="cell">
+      <h3>TV — ← → сдвигают на половину</h3>
+      <p class="meta">Щёлкните по блоку и нажимайте ← →. Та же строка вбок, что на телефоне.</p>
+      <p class="rejected">Отвергнуто 2026-12-04</p>
+      <div class="stage" style="padding:16px"><div class="dialog" id="tvDialog"></div></div>
+    </div>
+  </div>
+</main>
+<script>
+(() => {
+  const HOST = 'glitch-vpn.github.io.example-login.net';
+  const ADDR = 'https://glitch-vpn.github.io.example-login.net/account/renew?session=8f2c1d9e4b7a5c3f&plan=year&utm_source=app&utm_medium=notice&utm_campaign=december';
+  const SHORT = { host: 'status.securenet.example', addr: 'https://status.securenet.example/frankfurt' };
+  const cardHtml = (link) => `<div class="card"><div class="head"><span>SecureNet VPN</span><i class="dot"></i></div>
+    <div class="text">Servers in Frankfurt restart <i>tonight</i> from 02:00 to 03:00 UTC. <b>Connections drop for a few minutes.</b> Renew at ${link} before 4 December.</div>
+    <div class="foot">12 min ago</div></div>`;
+  const peekHtml = (host, addr) => `<div class="peek"><span class="host">${host}</span><span class="addr">${addr}</span></div>`;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const place = (card, link, peek, below) => {
+    const c = card.getBoundingClientRect();
+    const rects = link.getClientRects();
+    const r = below ? rects[rects.length - 1] : rects[0];
+    peek.style.top = (below ? r.bottom - c.top + 8 : r.top - c.top - 8 - peek.offsetHeight) + 'px';
+  };
+  const controllers = [];
+
+  // Long press: bubble or sheet.
+  document.querySelectorAll('[data-variant="bubble"],[data-variant="sheet"]').forEach((cell) => {
+    const sheet = cell.dataset.variant === 'sheet';
+    const stage = cell.querySelector('.stage');
+    stage.innerHTML = cardHtml('<a class="lk">glitch-vpn.github.io</a>') + (sheet ? `<div class="scrim"></div><div class="sheet"><span class="handle"></span><div class="scope"><span class="host">${HOST}</span><span class="addr">${ADDR}</span></div><div class="row">Open</div><div class="row">Copy link</div></div>` : '');
+    const card = stage.querySelector('.card');
+    const link = stage.querySelector('.lk');
+    if (!sheet) card.insertAdjacentHTML('beforeend', peekHtml(HOST, ADDR));
+    const peek = card.querySelector('.peek');
+    let timer = null;
+    const show = () => {
+      link.classList.add('pressed');
+      if (sheet) { stage.querySelector('.sheet').classList.add('on'); stage.querySelector('.scrim').classList.add('on'); }
+      else { place(card, link, peek, false); peek.classList.add('on'); }
+    };
+    const hide = () => {
+      link.classList.remove('pressed');
+      if (sheet) { stage.querySelector('.sheet').classList.remove('on'); stage.querySelector('.scrim').classList.remove('on'); }
+      else peek.classList.remove('on');
+    };
+    link.addEventListener('pointerdown', (e) => { e.preventDefault(); timer = setTimeout(show, 500); });
+    link.addEventListener('pointerup', () => { clearTimeout(timer); if (sheet) {} else link.classList.remove('pressed'); });
+    link.addEventListener('contextmenu', (e) => e.preventDefault());
+    stage.addEventListener('pointerdown', (e) => { if (!link.contains(e.target)) hide(); });
+    controllers.push(async () => { hide(); await sleep(600); show(); await sleep(2600); hide(); });
+  });
+
+  // Desktop hover.
+  {
+    const stage = document.querySelector('[data-variant="hover"] .stage');
+    stage.innerHTML = cardHtml('<a class="lk">our site</a>');
+    const card = stage.querySelector('.card');
+    const link = stage.querySelector('.lk');
+    card.insertAdjacentHTML('beforeend', peekHtml(SHORT.host, SHORT.addr));
+    const peek = card.querySelector('.peek');
+    let timer = null;
+    const show = () => { place(card, link, peek, true); peek.classList.add('on'); };
+    link.addEventListener('mouseenter', () => { link.classList.add('hover'); timer = setTimeout(show, 500); });
+    link.addEventListener('mouseleave', () => { link.classList.remove('hover'); clearTimeout(timer); peek.classList.remove('on'); });
+    controllers.push(async () => { peek.classList.remove('on'); link.classList.add('hover'); await sleep(500); show(); await sleep(2400); link.classList.remove('hover'); peek.classList.remove('on'); });
+  }
+
+  // TV: the card, then its link, then the next card.
+  {
+    const stage = document.querySelector('[data-variant="tv"] .stage');
+    stage.innerHTML = cardHtml('<a class="lk">our site</a>') + '<div style="height:12px"></div>' + cardHtml('our site').replace('SecureNet VPN', 'Glitch VPN');
+    const cards = stage.querySelectorAll('.card');
+    const link = stage.querySelector('.lk');
+    cards[0].insertAdjacentHTML('beforeend', peekHtml(SHORT.host, SHORT.addr));
+    const peek = cards[0].querySelector('.peek');
+    const stops = ['card0', 'link', 'card1'];
+    let at = 0;
+    const draw = () => {
+      cards[0].style.outline = stops[at] === 'card0' ? '2px solid var(--focus)' : 'none';
+      cards[1].style.outline = stops[at] === 'card1' ? '2px solid var(--focus)' : 'none';
+      link.classList.toggle('focus', stops[at] === 'link');
+      if (stops[at] === 'link') { place(cards[0], link, peek, true); peek.classList.add('on'); } else peek.classList.remove('on');
+    };
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { at = Math.min(stops.length - 1, at + 1); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { at = Math.max(0, at - 1); e.preventDefault(); }
+      draw();
+    });
+    draw();
+    controllers.push(async () => { at = 0; draw(); for (const s of [1, 2, 1, 0]) { await sleep(900); at = s; draw(); } });
+  }
+
+  // The warning's address.
+  const scopeLine = (focusable) => `<div class="scope${focusable ? '' : ''}" ${focusable ? 'tabindex="0"' : ''}><span class="host">${HOST}</span><div class="line"><div class="vp">${ADDR}</div><span class="fade l"></span><span class="fade r"></span></div></div>`;
+  // `chosen` draws the approved warning: the question for a title and both buttons ordinary; the rejected ways keep
+  // the label and the primary Open they were drawn with.
+  const dialog = (el, scope, tv, chosen) => {
+    el.innerHTML = `<span class="t">${chosen ? 'Open this link?' : 'External link'}</span><span class="b">Not a Glitch VPN link. Open at your own risk.</span>${scope}` +
+      (tv ? '<div style="display:flex"><span class="btn f" style="padding:0 16px">Close</span></div>' : `<div class="btns"><span class="btn">Cancel</span><span class="btn${chosen ? '' : ' p'}">Open</span></div>`);
+  };
+  const scopeWrap = (focusable) => `<div class="scope" ${focusable ? 'tabindex="0"' : ''}><span class="host">${HOST}</span><div class="wrapbox"><div class="vp">${ADDR.replace(/([/.?&=])/g, '$1<wbr>')}</div><span class="thumb"></span></div></div>`;
+  const wireWrap = (root) => {
+    const vp = root.querySelector('.wrapbox .vp');
+    const th = root.querySelector('.thumb');
+    const upd = () => { const h = Math.max(12, vp.clientHeight * vp.clientHeight / vp.scrollHeight); th.style.height = h + 'px'; th.style.top = (vp.clientHeight - h) * (vp.scrollTop / Math.max(1, vp.scrollHeight - vp.clientHeight)) + 'px'; th.style.display = vp.scrollHeight > vp.clientHeight + 1 ? '' : 'none'; };
+    vp.addEventListener('scroll', upd); upd();
+    return vp;
+  };
+  const wireLine = (root) => {
+    const vp = root.querySelector('.vp');
+    const l = root.querySelector('.fade.l');
+    const r = root.querySelector('.fade.r');
+    const upd = () => { l.style.opacity = vp.scrollLeft > 0 ? 1 : 0; r.style.opacity = vp.scrollLeft < vp.scrollWidth - vp.clientWidth - 1 ? 1 : 0; };
+    vp.addEventListener('scroll', upd); upd();
+    return vp;
+  };
+  const phone = document.getElementById('phoneDialog');
+  dialog(phone, scopeLine(false));
+  const phoneVp = wireLine(phone);
+  controllers.push(async () => { phoneVp.scrollTo({ left: 0 }); await sleep(500); phoneVp.scrollTo({ left: phoneVp.scrollWidth, behavior: 'smooth' }); await sleep(1800); phoneVp.scrollTo({ left: 0, behavior: 'smooth' }); });
+
+  const desk = document.getElementById('deskDialog');
+  dialog(desk, scopeWrap(false), false, true);
+  {
+    const vp = wireWrap(desk);
+    controllers.push(async () => { vp.scrollTo({ top: 0 }); await sleep(500); vp.scrollTo({ top: vp.scrollHeight, behavior: 'smooth' }); await sleep(1500); vp.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+
+  const tvWrap = document.getElementById('tvWrapDialog');
+  dialog(tvWrap, scopeWrap(true), true, true);
+  {
+    const vp = wireWrap(tvWrap);
+    const scope = tvWrap.querySelector('.scope');
+    const close = tvWrap.querySelector('.btn');
+    const atEnd = () => vp.scrollTop >= vp.scrollHeight - vp.clientHeight - 1;
+    scope.addEventListener('focus', () => { scope.classList.add('focus'); close.classList.remove('f'); });
+    scope.addEventListener('blur', () => { scope.classList.remove('focus'); close.classList.add('f'); });
+    scope.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { if (atEnd()) scope.blur(); else vp.scrollBy({ top: 16, behavior: 'smooth' }); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { vp.scrollBy({ top: -16, behavior: 'smooth' }); e.preventDefault(); }
+    });
+    controllers.push(async () => {
+      vp.scrollTo({ top: 0 }); await sleep(500); scope.classList.add('focus'); close.classList.remove('f');
+      for (let i = 0; i < 3; i++) { await sleep(700); vp.scrollBy({ top: 16, behavior: 'smooth' }); }
+      await sleep(900); vp.scrollTo({ top: 0, behavior: 'smooth' }); scope.classList.remove('focus'); close.classList.add('f');
+    });
+  }
+
+  const tv = document.getElementById('tvDialog');
+  dialog(tv, scopeLine(true), true);
+  {
+    const vp = wireLine(tv);
+    const scope = tv.querySelector('.scope');
+    const close = tv.querySelector('.btn');
+    scope.addEventListener('focus', () => { scope.classList.add('focus'); close.classList.remove('f'); });
+    scope.addEventListener('blur', () => { scope.classList.remove('focus'); close.classList.add('f'); });
+    scope.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { vp.scrollBy({ left: vp.clientWidth / 2, behavior: 'smooth' }); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { vp.scrollBy({ left: -vp.clientWidth / 2, behavior: 'smooth' }); e.preventDefault(); }
+    });
+    controllers.push(async () => {
+      vp.scrollTo({ left: 0 }); await sleep(500); scope.classList.add('focus'); close.classList.remove('f');
+      for (let i = 0; i < 4; i++) { await sleep(700); vp.scrollBy({ left: vp.clientWidth / 2, behavior: 'smooth' }); }
+      await sleep(900); vp.scrollTo({ left: 0, behavior: 'smooth' }); scope.classList.remove('focus'); close.classList.add('f');
+    });
+  }
+
+  const replay = () => controllers.forEach((c) => c());
+  document.getElementById('replay').addEventListener('click', replay);
+  document.querySelectorAll('[data-theme-pick]').forEach((b) => b.addEventListener('click', () => {
+    document.documentElement.dataset.theme = b.dataset.themePick;
+    document.querySelectorAll('[data-theme-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  setTimeout(replay, 400);
+})();
+</script>
+</body>
+</html>

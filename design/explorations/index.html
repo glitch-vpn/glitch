@@ -53,6 +53,22 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 Tektur,system-ui,sans-serif;letter-spacing
 {
 const studies = [
   {
+    title: 'Notice links: the address before it opens',
+    card: 'B-0651 · K48',
+    page: 'B-0651-notice-links.html',
+    img: 'img/notice-links.png',
+    alt: 'A long press on a link that names another site showing its real host in a bubble, the same in a small sheet with Open and Copy link, the desktop pointer and the TV focus on a link with the address under it',
+    options: [
+      ['Long press: a bubble over the link', 'the warning’s scope box, host and address; stays until the next touch', true],
+      ['Long press: a small sheet', 'the address with Open and Copy link', false],
+      ['Desktop: the pointer’s rest, 500 ms', 'the bubble under the link, as a tooltip', true],
+      ['TV: a link is a D-pad stop', '↓ from the card to its link, the ring on the link, the bubble under it', true],
+      ['Warning address: one, two, then 2.5 lines scrolling down on every shell, ↑ ↓ on the TV', 'the host on its own line above it; Open this link? with both buttons ordinary', true],
+      ['Warning address: one line sideways on the phone, ← → on the TV', 'a fade at the hidden edge', false],
+    ],
+    chosen: 'the bubble, and the address as on the desktop everywhere (q107, 4 Dec 2026)',
+  },
+  {
     title: 'Notification centre: history',
     card: 'B-0651 · K46',
     page: 'B-0651-notification-centre.html',
