@@ -130,7 +130,8 @@ void main() {
       await mouse.moveTo(_linkOnScreen(tester));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
-      await pumpFrames(tester, frames: 2);
+      await tester.pump();
+      await tester.pump(NoticeText.bubbleEntry);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(
@@ -221,7 +222,8 @@ void main() {
         tickersEnabled: true,
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await pumpFrames(tester, frames: 3);
+      await tester.pump();
+      await tester.pump(NoticeText.bubbleEntry);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(
