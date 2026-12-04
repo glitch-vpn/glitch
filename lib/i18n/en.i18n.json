@@ -20,7 +20,9 @@
     "next": "Next",
     "back": "Back",
     "continue": "Continue",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "scanWithPhone": "Scan with your phone's camera",
+    "close": "Close"
   },
   "connect": {
     "connect": "CONNECT",
@@ -745,6 +747,17 @@
           "fonts": "Fonts and icons",
           "packages": "Flutter packages"
         }
+      },
+      "update": {
+        "checkNow": "Check now",
+        "check": "Check for updates",
+        "upToDate": "Up to date",
+        "checking": "Checking…",
+        "available": "$version is available",
+        "securityFix": "$version fixes a security issue",
+        "whatsNew": "What's new",
+        "failed": "Couldn't reach GitHub",
+        "off": "Automatic checks off"
       }
     },
     "killSwitch": {
@@ -757,6 +770,12 @@
       "title": "Status notification",
       "on": "On",
       "off": "Off"
+    },
+    "notifications": {
+      "announcementsOn": "$on of $total on",
+      "systemSection": "System notifications",
+      "sound": "Sound",
+      "silent": "Silent"
     }
   },
   "routingImport": {
@@ -860,7 +879,10 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
-    }
+    },
+    "channelUpdates": "App updates",
+    "channelEnding": "Subscription ending",
+    "channelAnnouncements": "Announcements"
   },
   "notificationCentre": {
     "title": "Notifications",
@@ -872,7 +894,46 @@
       "days": {
         "one": "$n day ago",
         "other": "$n days ago"
+      },
+      "yesterday": "Yesterday"
+    },
+    "markAllRead": "Mark all as read",
+    "settings": "Notification settings",
+    "clearAll": "Clear all",
+    "cleared": "Notifications cleared",
+    "dismiss": "Dismiss",
+    "unread": "Unread",
+    "group": {
+      "today": "Today",
+      "thisWeek": "This week"
+    },
+    "kind": {
+      "version": {
+        "title": "New version",
+        "text": "Glitch VPN $version is available"
+      },
+      "security": {
+        "title": "Security update",
+        "text": "Glitch VPN $version fixes a security issue"
+      },
+      "ending": {
+        "text": {
+          "one": "This subscription ends in a day, on $date",
+          "other": "This subscription ends in $n days, on $date"
+        }
+      },
+      "refused": {
+        "text": "Couldn't update the subscription",
+        "code": "HTTP $code"
       }
+    },
+    "several": {
+      "one": "$n new notification",
+      "other": "$n new notifications"
+    },
+    "private": "New notification",
+    "action": {
+      "renew": "Renew"
     }
   },
   "subscriptionDetails": {
@@ -1045,10 +1106,47 @@
       "next": "Android asks you to allow the connection next."
     },
     "notifications": {
-      "title": "Status notification",
-      "line": "It shows the connection and its traffic, with Disconnect.",
+      "title": "Notifications",
+      "line": "Connection status, announcements, subscription endings and app updates.",
       "next": "Android asks you to allow notifications next.",
       "dontAskAgain": "Don't ask again"
+    }
+  },
+  "linkWarning": {
+    "title": "External link",
+    "line": "Not a Glitch VPN link. Open at your own risk.",
+    "open": "Open"
+  },
+  "appUpdate": {
+    "title": "Glitch VPN $version",
+    "installed": "Installed",
+    "securityNote": "This version fixes a security issue.",
+    "later": "Later",
+    "update": "Update",
+    "opens": {
+      "play": "Opens Google Play.",
+      "release": "Opens the release on GitHub.",
+      "download": "Downloads $size MB, then Android asks to install it."
+    },
+    "install": "Install",
+    "disconnects": "The VPN pauses during the install and reconnects by itself.",
+    "failed": {
+      "network": "No connection. The download stopped.",
+      "damaged": "The file arrived damaged and was deleted.",
+      "refused": "Android didn't install the update."
+    },
+    "tryAgain": "Try again",
+    "openRelease": "Open release",
+    "allow": {
+      "title": "Allow installs from Glitch VPN",
+      "line": "Android asks once. Turn on Allow from this source, then come back."
+    },
+    "openSettings": "Open settings",
+    "tvAllow": {
+      "line": "Android installs updates only from apps you allow.",
+      "steps": "Open settings, turn on Glitch VPN, then press Back.",
+      "where": "If settings do not open",
+      "path": "Settings › Device Preferences › Security & restrictions › Unknown sources"
     }
   }
 }

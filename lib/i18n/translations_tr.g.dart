@@ -77,6 +77,8 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
 	@override late final _Translations$scanner$tr scanner = _Translations$scanner$tr._(_root);
 	@override late final _Translations$onboarding$tr onboarding = _Translations$onboarding$tr._(_root);
+	@override late final _Translations$linkWarning$tr linkWarning = _Translations$linkWarning$tr._(_root);
+	@override late final _Translations$appUpdate$tr appUpdate = _Translations$appUpdate$tr._(_root);
 }
 
 // Path: navigation
@@ -114,6 +116,8 @@ class _Translations$common$tr extends Translations$common$en {
 	@override String get back => 'Geri';
 	@override String get kContinue => 'Devam';
 	@override String get notNow => 'Şimdi değil';
+	@override String get scanWithPhone => 'Telefonunuzun kamerasıyla tarayın';
+	@override String get close => 'Kapat';
 }
 
 // Path: connect
@@ -551,6 +555,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$about$tr about = _Translations$settings$about$tr._(_root);
 	@override late final _Translations$settings$killSwitch$tr killSwitch = _Translations$settings$killSwitch$tr._(_root);
 	@override late final _Translations$settings$statusNotification$tr statusNotification = _Translations$settings$statusNotification$tr._(_root);
+	@override late final _Translations$settings$notifications$tr notifications = _Translations$settings$notifications$tr._(_root);
 }
 
 // Path: routingImport
@@ -661,6 +666,9 @@ class _Translations$notification$tr extends Translations$notification$en {
 	@override String get disconnecting => 'Bağlantı kesiliyor…';
 	@override String get disconnectAction => 'Bağlantıyı kes';
 	@override late final _Translations$notification$units$tr units = _Translations$notification$units$tr._(_root);
+	@override String get channelUpdates => 'Uygulama güncellemeleri';
+	@override String get channelEnding => 'Abonelik bitişi';
+	@override String get channelAnnouncements => 'Duyurular';
 }
 
 // Path: notificationCentre
@@ -673,6 +681,19 @@ class _Translations$notificationCentre$tr extends Translations$notificationCentr
 	@override String get title => 'Bildirimler';
 	@override String get empty => 'Bildirim yok';
 	@override late final _Translations$notificationCentre$time$tr time = _Translations$notificationCentre$time$tr._(_root);
+	@override String get markAllRead => 'Tümünü okundu işaretle';
+	@override String get settings => 'Bildirim ayarları';
+	@override String get clearAll => 'Tümünü temizle';
+	@override String get cleared => 'Bildirimler silindi';
+	@override String get dismiss => 'Kaldır';
+	@override String get unread => 'Okunmadı';
+	@override late final _Translations$notificationCentre$group$tr group = _Translations$notificationCentre$group$tr._(_root);
+	@override late final _Translations$notificationCentre$kind$tr kind = _Translations$notificationCentre$kind$tr._(_root);
+	@override String several({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} yeni bildirim',
+	);
+	@override String get private => 'Yeni bildirim';
+	@override late final _Translations$notificationCentre$action$tr action = _Translations$notificationCentre$action$tr._(_root);
 }
 
 // Path: subscriptionDetails
@@ -827,6 +848,41 @@ class _Translations$onboarding$tr extends Translations$onboarding$en {
 	@override String get otherWays => 'Diğer yollar';
 	@override late final _Translations$onboarding$vpnDisclosure$tr vpnDisclosure = _Translations$onboarding$vpnDisclosure$tr._(_root);
 	@override late final _Translations$onboarding$notifications$tr notifications = _Translations$onboarding$notifications$tr._(_root);
+}
+
+// Path: linkWarning
+class _Translations$linkWarning$tr extends Translations$linkWarning$en {
+	_Translations$linkWarning$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Harici bağlantı';
+	@override String get line => 'Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.';
+	@override String get open => 'Aç';
+}
+
+// Path: appUpdate
+class _Translations$appUpdate$tr extends Translations$appUpdate$en {
+	_Translations$appUpdate$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object version}) => 'Glitch VPN ${version}';
+	@override String get installed => 'Yüklü';
+	@override String get securityNote => 'Bu sürüm bir güvenlik açığını kapatıyor.';
+	@override String get later => 'Sonra';
+	@override String get update => 'Güncelle';
+	@override late final _Translations$appUpdate$opens$tr opens = _Translations$appUpdate$opens$tr._(_root);
+	@override String get install => 'Yükle';
+	@override String get disconnects => 'VPN kurulum sırasında kesilir, sonra kendiliğinden yeniden bağlanır.';
+	@override late final _Translations$appUpdate$failed$tr failed = _Translations$appUpdate$failed$tr._(_root);
+	@override String get tryAgain => 'Yeniden dene';
+	@override String get openRelease => 'Sürümü aç';
+	@override late final _Translations$appUpdate$allow$tr allow = _Translations$appUpdate$allow$tr._(_root);
+	@override String get openSettings => 'Ayarları aç';
+	@override late final _Translations$appUpdate$tvAllow$tr tvAllow = _Translations$appUpdate$tvAllow$tr._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1413,6 +1469,7 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
 	@override late final _Translations$settings$about$licences$tr licences = _Translations$settings$about$licences$tr._(_root);
+	@override late final _Translations$settings$about$update$tr update = _Translations$settings$about$update$tr._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1438,6 +1495,19 @@ class _Translations$settings$statusNotification$tr extends Translations$settings
 	@override String get title => 'Durum bildirimi';
 	@override String get on => 'Açık';
 	@override String get off => 'Kapalı';
+}
+
+// Path: settings.notifications
+class _Translations$settings$notifications$tr extends Translations$settings$notifications$en {
+	_Translations$settings$notifications$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String announcementsOn({required Object on, required Object total}) => '${on} / ${total} açık';
+	@override String get systemSection => 'Sistem bildirimleri';
+	@override String get sound => 'Sesli';
+	@override String get silent => 'Sessiz';
 }
 
 // Path: routingLink.refused
@@ -1509,6 +1579,41 @@ class _Translations$notificationCentre$time$tr extends Translations$notification
 	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} gün önce',
 	);
+	@override String get yesterday => 'Dün';
+}
+
+// Path: notificationCentre.group
+class _Translations$notificationCentre$group$tr extends Translations$notificationCentre$group$en {
+	_Translations$notificationCentre$group$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get today => 'Bugün';
+	@override String get thisWeek => 'Bu hafta';
+}
+
+// Path: notificationCentre.kind
+class _Translations$notificationCentre$kind$tr extends Translations$notificationCentre$kind$en {
+	_Translations$notificationCentre$kind$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$notificationCentre$kind$version$tr version = _Translations$notificationCentre$kind$version$tr._(_root);
+	@override late final _Translations$notificationCentre$kind$security$tr security = _Translations$notificationCentre$kind$security$tr._(_root);
+	@override late final _Translations$notificationCentre$kind$ending$tr ending = _Translations$notificationCentre$kind$ending$tr._(_root);
+	@override late final _Translations$notificationCentre$kind$refused$tr refused = _Translations$notificationCentre$kind$refused$tr._(_root);
+}
+
+// Path: notificationCentre.action
+class _Translations$notificationCentre$action$tr extends Translations$notificationCentre$action$en {
+	_Translations$notificationCentre$action$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get renew => 'Uzat';
 }
 
 // Path: subscriptionDetails.section
@@ -1678,10 +1783,58 @@ class _Translations$onboarding$notifications$tr extends Translations$onboarding$
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Durum bildirimi';
-	@override String get line => 'Bağlantıyı ve trafiği, Bağlantıyı kes düğmesiyle birlikte gösterir.';
+	@override String get title => 'Bildirimler';
+	@override String get line => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.';
 	@override String get next => 'Ardından Android bildirimlere izin vermenizi isteyecek.';
 	@override String get dontAskAgain => 'Bir daha sorma';
+}
+
+// Path: appUpdate.opens
+class _Translations$appUpdate$opens$tr extends Translations$appUpdate$opens$en {
+	_Translations$appUpdate$opens$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get play => 'Google Play açılır.';
+	@override String get release => 'GitHub\'daki sürüm sayfası açılır.';
+	@override String download({required Object size}) => '${size} MB indirilir, ardından Android yüklemeyi önerir.';
+}
+
+// Path: appUpdate.failed
+class _Translations$appUpdate$failed$tr extends Translations$appUpdate$failed$en {
+	_Translations$appUpdate$failed$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get network => 'Bağlantı yok. İndirme durdu.';
+	@override String get damaged => 'Dosya bozuk geldi ve silindi.';
+	@override String get refused => 'Android güncellemeyi yüklemedi.';
+}
+
+// Path: appUpdate.allow
+class _Translations$appUpdate$allow$tr extends Translations$appUpdate$allow$en {
+	_Translations$appUpdate$allow$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN\'den yüklemeye izin ver';
+	@override String get line => 'Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün.';
+}
+
+// Path: appUpdate.tvAllow
+class _Translations$appUpdate$tvAllow$tr extends Translations$appUpdate$tvAllow$en {
+	_Translations$appUpdate$tvAllow$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get line => 'Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.';
+	@override String get steps => 'Ayarları açın, Glitch VPN\'i etkinleştirin ve Geri\'ye basın.';
+	@override String get where => 'Ayarlar açılmıyorsa';
+	@override String get path => 'Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar';
 }
 
 // Path: settings.routing.catchAll
@@ -2092,6 +2245,69 @@ class _Translations$settings$about$licences$tr extends Translations$settings$abo
 	@override late final _Translations$settings$about$licences$groups$tr groups = _Translations$settings$about$licences$groups$tr._(_root);
 }
 
+// Path: settings.about.update
+class _Translations$settings$about$update$tr extends Translations$settings$about$update$en {
+	_Translations$settings$about$update$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get checkNow => 'Şimdi denetle';
+	@override String get check => 'Güncellemeleri denetle';
+	@override String get upToDate => 'Güncel';
+	@override String get checking => 'Denetleniyor…';
+	@override String available({required Object version}) => '${version} sürümü hazır';
+	@override String securityFix({required Object version}) => '${version} güvenlik açığını kapatıyor';
+	@override String get whatsNew => 'Yenilikler';
+	@override String get failed => 'GitHub\'a ulaşılamadı';
+	@override String get off => 'Otomatik denetim kapalı';
+}
+
+// Path: notificationCentre.kind.version
+class _Translations$notificationCentre$kind$version$tr extends Translations$notificationCentre$kind$version$en {
+	_Translations$notificationCentre$kind$version$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yeni sürüm';
+	@override String text({required Object version}) => 'Glitch VPN ${version} sürümü kullanıma hazır';
+}
+
+// Path: notificationCentre.kind.security
+class _Translations$notificationCentre$kind$security$tr extends Translations$notificationCentre$kind$security$en {
+	_Translations$notificationCentre$kind$security$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Güvenlik güncellemesi';
+	@override String text({required Object version}) => 'Glitch VPN ${version} bir güvenlik açığını kapatıyor';
+}
+
+// Path: notificationCentre.kind.ending
+class _Translations$notificationCentre$kind$ending$tr extends Translations$notificationCentre$kind$ending$en {
+	_Translations$notificationCentre$kind$ending$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: 'Bu abonelik ${n} gün sonra, ${date} tarihinde sona erecek',
+	);
+}
+
+// Path: notificationCentre.kind.refused
+class _Translations$notificationCentre$kind$refused$tr extends Translations$notificationCentre$kind$refused$en {
+	_Translations$notificationCentre$kind$refused$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get text => 'Abonelik güncellenemedi';
+	@override String code({required Object code}) => 'HTTP ${code}';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2167,6 +2383,8 @@ extension on TranslationsTr {
 			'common.back' => 'Geri',
 			'common.kContinue' => 'Devam',
 			'common.notNow' => 'Şimdi değil',
+			'common.scanWithPhone' => 'Telefonunuzun kamerasıyla tarayın',
+			'common.close' => 'Kapat',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'TEKRAR DENE',
@@ -2658,14 +2876,23 @@ extension on TranslationsTr {
 			'settings.about.licences.title' => 'Açık kaynak lisansları',
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
-			'settings.about.licences.sourceCode' => 'Kaynak kodu',
-			'settings.about.licences.goModules' => 'Go modülleri',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.sourceCode' => 'Kaynak kodu',
+			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
 			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',
 			'settings.about.licences.groups.packages' => 'Flutter paketleri',
+			'settings.about.update.checkNow' => 'Şimdi denetle',
+			'settings.about.update.check' => 'Güncellemeleri denetle',
+			'settings.about.update.upToDate' => 'Güncel',
+			'settings.about.update.checking' => 'Denetleniyor…',
+			'settings.about.update.available' => ({required Object version}) => '${version} sürümü hazır',
+			'settings.about.update.securityFix' => ({required Object version}) => '${version} güvenlik açığını kapatıyor',
+			'settings.about.update.whatsNew' => 'Yenilikler',
+			'settings.about.update.failed' => 'GitHub\'a ulaşılamadı',
+			'settings.about.update.off' => 'Otomatik denetim kapalı',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
@@ -2673,6 +2900,10 @@ extension on TranslationsTr {
 			'settings.statusNotification.title' => 'Durum bildirimi',
 			'settings.statusNotification.on' => 'Açık',
 			'settings.statusNotification.off' => 'Kapalı',
+			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} / ${total} açık',
+			'settings.notifications.systemSection' => 'Sistem bildirimleri',
+			'settings.notifications.sound' => 'Sesli',
+			'settings.notifications.silent' => 'Sessiz',
 			'routingImport.title' => 'Yönlendirme profilini içe aktar',
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',
@@ -2746,12 +2977,34 @@ extension on TranslationsTr {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notification.channelUpdates' => 'Uygulama güncellemeleri',
+			'notification.channelEnding' => 'Abonelik bitişi',
+			'notification.channelAnnouncements' => 'Duyurular',
 			'notificationCentre.title' => 'Bildirimler',
 			'notificationCentre.empty' => 'Bildirim yok',
 			'notificationCentre.time.now' => 'Az önce',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} dk önce',
 			'notificationCentre.time.hours' => ({required Object n}) => '${n} sa önce',
 			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün önce', ), 
+			'notificationCentre.time.yesterday' => 'Dün',
+			'notificationCentre.markAllRead' => 'Tümünü okundu işaretle',
+			'notificationCentre.settings' => 'Bildirim ayarları',
+			'notificationCentre.clearAll' => 'Tümünü temizle',
+			'notificationCentre.cleared' => 'Bildirimler silindi',
+			'notificationCentre.dismiss' => 'Kaldır',
+			'notificationCentre.unread' => 'Okunmadı',
+			'notificationCentre.group.today' => 'Bugün',
+			'notificationCentre.group.thisWeek' => 'Bu hafta',
+			'notificationCentre.kind.version.title' => 'Yeni sürüm',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch VPN ${version} sürümü kullanıma hazır',
+			'notificationCentre.kind.security.title' => 'Güvenlik güncellemesi',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} bir güvenlik açığını kapatıyor',
+			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Bu abonelik ${n} gün sonra, ${date} tarihinde sona erecek', ), 
+			'notificationCentre.kind.refused.text' => 'Abonelik güncellenemedi',
+			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
+			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} yeni bildirim', ), 
+			'notificationCentre.private' => 'Yeni bildirim',
+			'notificationCentre.action.renew' => 'Uzat',
 			'subscriptionDetails.title' => 'Abonelik ayrıntıları',
 			'subscriptionDetails.section.subscription' => 'Abonelik',
 			'subscriptionDetails.section.updates' => 'Güncellemeler',
@@ -2878,10 +3131,35 @@ extension on TranslationsTr {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Telemetri yok',
 			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.',
 			'onboarding.vpnDisclosure.next' => 'Ardından Android bağlantıya izin vermenizi isteyecek.',
-			'onboarding.notifications.title' => 'Durum bildirimi',
-			'onboarding.notifications.line' => 'Bağlantıyı ve trafiği, Bağlantıyı kes düğmesiyle birlikte gösterir.',
+			'onboarding.notifications.title' => 'Bildirimler',
+			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.',
 			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',
 			'onboarding.notifications.dontAskAgain' => 'Bir daha sorma',
+			'linkWarning.title' => 'Harici bağlantı',
+			'linkWarning.line' => 'Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.',
+			'linkWarning.open' => 'Aç',
+			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.installed' => 'Yüklü',
+			'appUpdate.securityNote' => 'Bu sürüm bir güvenlik açığını kapatıyor.',
+			'appUpdate.later' => 'Sonra',
+			'appUpdate.update' => 'Güncelle',
+			'appUpdate.opens.play' => 'Google Play açılır.',
+			'appUpdate.opens.release' => 'GitHub\'daki sürüm sayfası açılır.',
+			'appUpdate.opens.download' => ({required Object size}) => '${size} MB indirilir, ardından Android yüklemeyi önerir.',
+			'appUpdate.install' => 'Yükle',
+			'appUpdate.disconnects' => 'VPN kurulum sırasında kesilir, sonra kendiliğinden yeniden bağlanır.',
+			'appUpdate.failed.network' => 'Bağlantı yok. İndirme durdu.',
+			'appUpdate.failed.damaged' => 'Dosya bozuk geldi ve silindi.',
+			'appUpdate.failed.refused' => 'Android güncellemeyi yüklemedi.',
+			'appUpdate.tryAgain' => 'Yeniden dene',
+			'appUpdate.openRelease' => 'Sürümü aç',
+			'appUpdate.allow.title' => 'Glitch VPN\'den yüklemeye izin ver',
+			'appUpdate.allow.line' => 'Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün.',
+			'appUpdate.openSettings' => 'Ayarları aç',
+			'appUpdate.tvAllow.line' => 'Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.',
+			'appUpdate.tvAllow.steps' => 'Ayarları açın, Glitch VPN\'i etkinleştirin ve Geri\'ye basın.',
+			'appUpdate.tvAllow.where' => 'Ayarlar açılmıyorsa',
+			'appUpdate.tvAllow.path' => 'Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar',
 			_ => null,
 		};
 	}

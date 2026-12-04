@@ -77,6 +77,8 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$es deviceLink = _Translations$deviceLink$es._(_root);
 	@override late final _Translations$scanner$es scanner = _Translations$scanner$es._(_root);
 	@override late final _Translations$onboarding$es onboarding = _Translations$onboarding$es._(_root);
+	@override late final _Translations$linkWarning$es linkWarning = _Translations$linkWarning$es._(_root);
+	@override late final _Translations$appUpdate$es appUpdate = _Translations$appUpdate$es._(_root);
 }
 
 // Path: navigation
@@ -114,6 +116,8 @@ class _Translations$common$es extends Translations$common$en {
 	@override String get back => 'Atrás';
 	@override String get kContinue => 'Continuar';
 	@override String get notNow => 'Ahora no';
+	@override String get scanWithPhone => 'Escanear con la cámara del teléfono';
+	@override String get close => 'Cerrar';
 }
 
 // Path: connect
@@ -555,6 +559,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override late final _Translations$settings$about$es about = _Translations$settings$about$es._(_root);
 	@override late final _Translations$settings$killSwitch$es killSwitch = _Translations$settings$killSwitch$es._(_root);
 	@override late final _Translations$settings$statusNotification$es statusNotification = _Translations$settings$statusNotification$es._(_root);
+	@override late final _Translations$settings$notifications$es notifications = _Translations$settings$notifications$es._(_root);
 }
 
 // Path: routingImport
@@ -669,6 +674,9 @@ class _Translations$notification$es extends Translations$notification$en {
 	@override String get disconnecting => 'Desconectando…';
 	@override String get disconnectAction => 'Desconectar';
 	@override late final _Translations$notification$units$es units = _Translations$notification$units$es._(_root);
+	@override String get channelUpdates => 'Actualizaciones de la app';
+	@override String get channelEnding => 'Fin de suscripción';
+	@override String get channelAnnouncements => 'Anuncios';
 }
 
 // Path: notificationCentre
@@ -681,6 +689,20 @@ class _Translations$notificationCentre$es extends Translations$notificationCentr
 	@override String get title => 'Notificaciones';
 	@override String get empty => 'Sin notificaciones';
 	@override late final _Translations$notificationCentre$time$es time = _Translations$notificationCentre$time$es._(_root);
+	@override String get markAllRead => 'Marcar todo como leído';
+	@override String get settings => 'Ajustes de notificaciones';
+	@override String get clearAll => 'Borrar todo';
+	@override String get cleared => 'Notificaciones borradas';
+	@override String get dismiss => 'Descartar';
+	@override String get unread => 'No leída';
+	@override late final _Translations$notificationCentre$group$es group = _Translations$notificationCentre$group$es._(_root);
+	@override late final _Translations$notificationCentre$kind$es kind = _Translations$notificationCentre$kind$es._(_root);
+	@override String several({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} notificación nueva',
+		other: '${n} notificaciones nuevas',
+	);
+	@override String get private => 'Nueva notificación';
+	@override late final _Translations$notificationCentre$action$es action = _Translations$notificationCentre$action$es._(_root);
 }
 
 // Path: subscriptionDetails
@@ -837,6 +859,41 @@ class _Translations$onboarding$es extends Translations$onboarding$en {
 	@override String get otherWays => 'Otras formas';
 	@override late final _Translations$onboarding$vpnDisclosure$es vpnDisclosure = _Translations$onboarding$vpnDisclosure$es._(_root);
 	@override late final _Translations$onboarding$notifications$es notifications = _Translations$onboarding$notifications$es._(_root);
+}
+
+// Path: linkWarning
+class _Translations$linkWarning$es extends Translations$linkWarning$en {
+	_Translations$linkWarning$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Enlace externo';
+	@override String get line => 'No es un enlace de Glitch VPN. Ábrelo bajo tu responsabilidad.';
+	@override String get open => 'Abrir';
+}
+
+// Path: appUpdate
+class _Translations$appUpdate$es extends Translations$appUpdate$en {
+	_Translations$appUpdate$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object version}) => 'Glitch VPN ${version}';
+	@override String get installed => 'Instalada';
+	@override String get securityNote => 'Esta versión corrige una vulnerabilidad.';
+	@override String get later => 'Más tarde';
+	@override String get update => 'Actualizar';
+	@override late final _Translations$appUpdate$opens$es opens = _Translations$appUpdate$opens$es._(_root);
+	@override String get install => 'Instalar';
+	@override String get disconnects => 'La VPN se desconecta durante la instalación y se reconecta sola.';
+	@override late final _Translations$appUpdate$failed$es failed = _Translations$appUpdate$failed$es._(_root);
+	@override String get tryAgain => 'Reintentar';
+	@override String get openRelease => 'Abrir versión';
+	@override late final _Translations$appUpdate$allow$es allow = _Translations$appUpdate$allow$es._(_root);
+	@override String get openSettings => 'Abrir ajustes';
+	@override late final _Translations$appUpdate$tvAllow$es tvAllow = _Translations$appUpdate$tvAllow$es._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1428,6 +1485,7 @@ class _Translations$settings$about$es extends Translations$settings$about$en {
 	@override String get support => 'Soporte';
 	@override String get collectDiagnostics => 'Recopilar diagnóstico';
 	@override late final _Translations$settings$about$licences$es licences = _Translations$settings$about$licences$es._(_root);
+	@override late final _Translations$settings$about$update$es update = _Translations$settings$about$update$es._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1453,6 +1511,19 @@ class _Translations$settings$statusNotification$es extends Translations$settings
 	@override String get title => 'Notificación de estado';
 	@override String get on => 'Activado';
 	@override String get off => 'Desactivado';
+}
+
+// Path: settings.notifications
+class _Translations$settings$notifications$es extends Translations$settings$notifications$en {
+	_Translations$settings$notifications$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String announcementsOn({required Object on, required Object total}) => '${on} de ${total} activados';
+	@override String get systemSection => 'Notificaciones del sistema';
+	@override String get sound => 'Con sonido';
+	@override String get silent => 'Silencioso';
 }
 
 // Path: routingLink.refused
@@ -1525,6 +1596,41 @@ class _Translations$notificationCentre$time$es extends Translations$notification
 		one: 'hace ${n} día',
 		other: 'hace ${n} días',
 	);
+	@override String get yesterday => 'Ayer';
+}
+
+// Path: notificationCentre.group
+class _Translations$notificationCentre$group$es extends Translations$notificationCentre$group$en {
+	_Translations$notificationCentre$group$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get today => 'Hoy';
+	@override String get thisWeek => 'Esta semana';
+}
+
+// Path: notificationCentre.kind
+class _Translations$notificationCentre$kind$es extends Translations$notificationCentre$kind$en {
+	_Translations$notificationCentre$kind$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$notificationCentre$kind$version$es version = _Translations$notificationCentre$kind$version$es._(_root);
+	@override late final _Translations$notificationCentre$kind$security$es security = _Translations$notificationCentre$kind$security$es._(_root);
+	@override late final _Translations$notificationCentre$kind$ending$es ending = _Translations$notificationCentre$kind$ending$es._(_root);
+	@override late final _Translations$notificationCentre$kind$refused$es refused = _Translations$notificationCentre$kind$refused$es._(_root);
+}
+
+// Path: notificationCentre.action
+class _Translations$notificationCentre$action$es extends Translations$notificationCentre$action$en {
+	_Translations$notificationCentre$action$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get renew => 'Renovar';
 }
 
 // Path: subscriptionDetails.section
@@ -1694,10 +1800,58 @@ class _Translations$onboarding$notifications$es extends Translations$onboarding$
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Notificación de estado';
-	@override String get line => 'Muestra la conexión y su tráfico, con el botón «Desconectar».';
+	@override String get title => 'Notificaciones';
+	@override String get line => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.';
 	@override String get next => 'A continuación, Android pedirá permiso para las notificaciones.';
 	@override String get dontAskAgain => 'No volver a preguntar';
+}
+
+// Path: appUpdate.opens
+class _Translations$appUpdate$opens$es extends Translations$appUpdate$opens$en {
+	_Translations$appUpdate$opens$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get play => 'Se abre Google Play.';
+	@override String get release => 'Se abre la versión en GitHub.';
+	@override String download({required Object size}) => 'Descarga ${size} MB y después Android ofrece instalarla.';
+}
+
+// Path: appUpdate.failed
+class _Translations$appUpdate$failed$es extends Translations$appUpdate$failed$en {
+	_Translations$appUpdate$failed$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get network => 'Sin conexión. La descarga se interrumpió.';
+	@override String get damaged => 'El archivo llegó dañado y se eliminó.';
+	@override String get refused => 'Android no instaló la actualización.';
+}
+
+// Path: appUpdate.allow
+class _Translations$appUpdate$allow$es extends Translations$appUpdate$allow$en {
+	_Translations$appUpdate$allow$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Permitir instalaciones desde Glitch VPN';
+	@override String get line => 'Android lo pregunta una sola vez. Activa «Permitir desde esta fuente» y vuelve.';
+}
+
+// Path: appUpdate.tvAllow
+class _Translations$appUpdate$tvAllow$es extends Translations$appUpdate$tvAllow$en {
+	_Translations$appUpdate$tvAllow$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get line => 'Android solo instala actualizaciones de las apps permitidas.';
+	@override String get steps => 'Abrir ajustes, activar Glitch VPN y pulsar Atrás.';
+	@override String get where => 'Si no se abren los ajustes';
+	@override String get path => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Orígenes desconocidos';
 }
 
 // Path: settings.routing.catchAll
@@ -2109,6 +2263,70 @@ class _Translations$settings$about$licences$es extends Translations$settings$abo
 	@override late final _Translations$settings$about$licences$groups$es groups = _Translations$settings$about$licences$groups$es._(_root);
 }
 
+// Path: settings.about.update
+class _Translations$settings$about$update$es extends Translations$settings$about$update$en {
+	_Translations$settings$about$update$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get checkNow => 'Comprobar';
+	@override String get check => 'Buscar actualizaciones';
+	@override String get upToDate => 'Al día';
+	@override String get checking => 'Comprobando…';
+	@override String available({required Object version}) => '${version} disponible';
+	@override String securityFix({required Object version}) => '${version} corrige una vulnerabilidad';
+	@override String get whatsNew => 'Novedades';
+	@override String get failed => 'No se pudo conectar con GitHub';
+	@override String get off => 'Sin comprobación automática';
+}
+
+// Path: notificationCentre.kind.version
+class _Translations$notificationCentre$kind$version$es extends Translations$notificationCentre$kind$version$en {
+	_Translations$notificationCentre$kind$version$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Nueva versión';
+	@override String text({required Object version}) => 'Glitch VPN ${version} ya está disponible';
+}
+
+// Path: notificationCentre.kind.security
+class _Translations$notificationCentre$kind$security$es extends Translations$notificationCentre$kind$security$en {
+	_Translations$notificationCentre$kind$security$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Actualización de seguridad';
+	@override String text({required Object version}) => 'Glitch VPN ${version} corrige una vulnerabilidad';
+}
+
+// Path: notificationCentre.kind.ending
+class _Translations$notificationCentre$kind$ending$es extends Translations$notificationCentre$kind$ending$en {
+	_Translations$notificationCentre$kind$ending$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Esta suscripción finaliza en un día, el ${date}',
+		other: 'Esta suscripción finaliza en ${n} días, el ${date}',
+	);
+}
+
+// Path: notificationCentre.kind.refused
+class _Translations$notificationCentre$kind$refused$es extends Translations$notificationCentre$kind$refused$en {
+	_Translations$notificationCentre$kind$refused$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get text => 'No se pudo actualizar la suscripción';
+	@override String code({required Object code}) => 'HTTP ${code}';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$es extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -2184,6 +2402,8 @@ extension on TranslationsEs {
 			'common.back' => 'Atrás',
 			'common.kContinue' => 'Continuar',
 			'common.notNow' => 'Ahora no',
+			'common.scanWithPhone' => 'Escanear con la cámara del teléfono',
+			'common.close' => 'Cerrar',
 			'connect.connect' => 'CONECTAR',
 			'connect.disconnect' => 'DESCONECTAR',
 			'connect.error' => 'REINTENTAR',
@@ -2675,14 +2895,23 @@ extension on TranslationsEs {
 			'settings.about.licences.title' => 'Licencias de código abierto',
 			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
-			'settings.about.licences.sourceCode' => 'Código fuente',
-			'settings.about.licences.goModules' => 'Módulos de Go',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.sourceCode' => 'Código fuente',
+			'settings.about.licences.goModules' => 'Módulos de Go',
 			'settings.about.licences.groups.app' => 'Aplicación',
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
 			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
 			'settings.about.licences.groups.packages' => 'Paquetes de Flutter',
+			'settings.about.update.checkNow' => 'Comprobar',
+			'settings.about.update.check' => 'Buscar actualizaciones',
+			'settings.about.update.upToDate' => 'Al día',
+			'settings.about.update.checking' => 'Comprobando…',
+			'settings.about.update.available' => ({required Object version}) => '${version} disponible',
+			'settings.about.update.securityFix' => ({required Object version}) => '${version} corrige una vulnerabilidad',
+			'settings.about.update.whatsNew' => 'Novedades',
+			'settings.about.update.failed' => 'No se pudo conectar con GitHub',
+			'settings.about.update.off' => 'Sin comprobación automática',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
 			'settings.killSwitch.on' => 'Activado',
@@ -2690,6 +2919,10 @@ extension on TranslationsEs {
 			'settings.statusNotification.title' => 'Notificación de estado',
 			'settings.statusNotification.on' => 'Activado',
 			'settings.statusNotification.off' => 'Desactivado',
+			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} de ${total} activados',
+			'settings.notifications.systemSection' => 'Notificaciones del sistema',
+			'settings.notifications.sound' => 'Con sonido',
+			'settings.notifications.silent' => 'Silencioso',
 			'routingImport.title' => 'Importar perfil de enrutamiento',
 			'routingImport.name' => 'Nombre',
 			'routingImport.rules' => 'Reglas',
@@ -2763,12 +2996,34 @@ extension on TranslationsEs {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notification.channelUpdates' => 'Actualizaciones de la app',
+			'notification.channelEnding' => 'Fin de suscripción',
+			'notification.channelAnnouncements' => 'Anuncios',
 			'notificationCentre.title' => 'Notificaciones',
 			'notificationCentre.empty' => 'Sin notificaciones',
 			'notificationCentre.time.now' => 'Ahora mismo',
 			'notificationCentre.time.minutes' => ({required Object n}) => 'hace ${n} min',
 			'notificationCentre.time.hours' => ({required Object n}) => 'hace ${n} h',
 			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'hace ${n} día', other: 'hace ${n} días', ), 
+			'notificationCentre.time.yesterday' => 'Ayer',
+			'notificationCentre.markAllRead' => 'Marcar todo como leído',
+			'notificationCentre.settings' => 'Ajustes de notificaciones',
+			'notificationCentre.clearAll' => 'Borrar todo',
+			'notificationCentre.cleared' => 'Notificaciones borradas',
+			'notificationCentre.dismiss' => 'Descartar',
+			'notificationCentre.unread' => 'No leída',
+			'notificationCentre.group.today' => 'Hoy',
+			'notificationCentre.group.thisWeek' => 'Esta semana',
+			'notificationCentre.kind.version.title' => 'Nueva versión',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch VPN ${version} ya está disponible',
+			'notificationCentre.kind.security.title' => 'Actualización de seguridad',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} corrige una vulnerabilidad',
+			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Esta suscripción finaliza en un día, el ${date}', other: 'Esta suscripción finaliza en ${n} días, el ${date}', ), 
+			'notificationCentre.kind.refused.text' => 'No se pudo actualizar la suscripción',
+			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
+			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} notificación nueva', other: '${n} notificaciones nuevas', ), 
+			'notificationCentre.private' => 'Nueva notificación',
+			'notificationCentre.action.renew' => 'Renovar',
 			'subscriptionDetails.title' => 'Detalles de la suscripción',
 			'subscriptionDetails.section.subscription' => 'Suscripción',
 			'subscriptionDetails.section.updates' => 'Actualizaciones',
@@ -2895,10 +3150,35 @@ extension on TranslationsEs {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Sin telemetría',
 			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.',
 			'onboarding.vpnDisclosure.next' => 'A continuación, Android pedirá permiso para la conexión.',
-			'onboarding.notifications.title' => 'Notificación de estado',
-			'onboarding.notifications.line' => 'Muestra la conexión y su tráfico, con el botón «Desconectar».',
+			'onboarding.notifications.title' => 'Notificaciones',
+			'onboarding.notifications.line' => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.',
 			'onboarding.notifications.next' => 'A continuación, Android pedirá permiso para las notificaciones.',
 			'onboarding.notifications.dontAskAgain' => 'No volver a preguntar',
+			'linkWarning.title' => 'Enlace externo',
+			'linkWarning.line' => 'No es un enlace de Glitch VPN. Ábrelo bajo tu responsabilidad.',
+			'linkWarning.open' => 'Abrir',
+			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.installed' => 'Instalada',
+			'appUpdate.securityNote' => 'Esta versión corrige una vulnerabilidad.',
+			'appUpdate.later' => 'Más tarde',
+			'appUpdate.update' => 'Actualizar',
+			'appUpdate.opens.play' => 'Se abre Google Play.',
+			'appUpdate.opens.release' => 'Se abre la versión en GitHub.',
+			'appUpdate.opens.download' => ({required Object size}) => 'Descarga ${size} MB y después Android ofrece instalarla.',
+			'appUpdate.install' => 'Instalar',
+			'appUpdate.disconnects' => 'La VPN se desconecta durante la instalación y se reconecta sola.',
+			'appUpdate.failed.network' => 'Sin conexión. La descarga se interrumpió.',
+			'appUpdate.failed.damaged' => 'El archivo llegó dañado y se eliminó.',
+			'appUpdate.failed.refused' => 'Android no instaló la actualización.',
+			'appUpdate.tryAgain' => 'Reintentar',
+			'appUpdate.openRelease' => 'Abrir versión',
+			'appUpdate.allow.title' => 'Permitir instalaciones desde Glitch VPN',
+			'appUpdate.allow.line' => 'Android lo pregunta una sola vez. Activa «Permitir desde esta fuente» y vuelve.',
+			'appUpdate.openSettings' => 'Abrir ajustes',
+			'appUpdate.tvAllow.line' => 'Android solo instala actualizaciones de las apps permitidas.',
+			'appUpdate.tvAllow.steps' => 'Abrir ajustes, activar Glitch VPN y pulsar Atrás.',
+			'appUpdate.tvAllow.where' => 'Si no se abren los ajustes',
+			'appUpdate.tvAllow.path' => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Orígenes desconocidos',
 			_ => null,
 		};
 	}

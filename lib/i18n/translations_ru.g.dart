@@ -77,6 +77,8 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$ru deviceLink = _Translations$deviceLink$ru._(_root);
 	@override late final _Translations$scanner$ru scanner = _Translations$scanner$ru._(_root);
 	@override late final _Translations$onboarding$ru onboarding = _Translations$onboarding$ru._(_root);
+	@override late final _Translations$linkWarning$ru linkWarning = _Translations$linkWarning$ru._(_root);
+	@override late final _Translations$appUpdate$ru appUpdate = _Translations$appUpdate$ru._(_root);
 }
 
 // Path: navigation
@@ -114,6 +116,8 @@ class _Translations$common$ru extends Translations$common$en {
 	@override String get back => 'Назад';
 	@override String get kContinue => 'Продолжить';
 	@override String get notNow => 'Не сейчас';
+	@override String get scanWithPhone => 'Наведите камеру телефона';
+	@override String get close => 'Закрыть';
 }
 
 // Path: connect
@@ -567,6 +571,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$about$ru about = _Translations$settings$about$ru._(_root);
 	@override late final _Translations$settings$killSwitch$ru killSwitch = _Translations$settings$killSwitch$ru._(_root);
 	@override late final _Translations$settings$statusNotification$ru statusNotification = _Translations$settings$statusNotification$ru._(_root);
+	@override late final _Translations$settings$notifications$ru notifications = _Translations$settings$notifications$ru._(_root);
 }
 
 // Path: routingImport
@@ -693,6 +698,9 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get disconnecting => 'Отключение…';
 	@override String get disconnectAction => 'Отключить';
 	@override late final _Translations$notification$units$ru units = _Translations$notification$units$ru._(_root);
+	@override String get channelUpdates => 'Обновления приложения';
+	@override String get channelEnding => 'Окончание подписки';
+	@override String get channelAnnouncements => 'Объявления';
 }
 
 // Path: notificationCentre
@@ -705,6 +713,23 @@ class _Translations$notificationCentre$ru extends Translations$notificationCentr
 	@override String get title => 'Уведомления';
 	@override String get empty => 'Нет уведомлений';
 	@override late final _Translations$notificationCentre$time$ru time = _Translations$notificationCentre$time$ru._(_root);
+	@override String get markAllRead => 'Прочитать все';
+	@override String get settings => 'Настройки уведомлений';
+	@override String get clearAll => 'Очистить все';
+	@override String get cleared => 'Уведомления удалены';
+	@override String get dismiss => 'Убрать';
+	@override String get unread => 'Не прочитано';
+	@override late final _Translations$notificationCentre$group$ru group = _Translations$notificationCentre$group$ru._(_root);
+	@override late final _Translations$notificationCentre$kind$ru kind = _Translations$notificationCentre$kind$ru._(_root);
+	@override String several({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} новых уведомлений',
+		one: '${n} новое уведомление',
+		few: '${n} новых уведомления',
+		many: '${n} новых уведомлений',
+		other: '${n} новых уведомления',
+	);
+	@override String get private => 'Новое уведомление';
+	@override late final _Translations$notificationCentre$action$ru action = _Translations$notificationCentre$action$ru._(_root);
 }
 
 // Path: subscriptionDetails
@@ -867,6 +892,41 @@ class _Translations$onboarding$ru extends Translations$onboarding$en {
 	@override String get otherWays => 'Другие способы';
 	@override late final _Translations$onboarding$vpnDisclosure$ru vpnDisclosure = _Translations$onboarding$vpnDisclosure$ru._(_root);
 	@override late final _Translations$onboarding$notifications$ru notifications = _Translations$onboarding$notifications$ru._(_root);
+}
+
+// Path: linkWarning
+class _Translations$linkWarning$ru extends Translations$linkWarning$en {
+	_Translations$linkWarning$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Внешняя ссылка';
+	@override String get line => 'Это не ссылка Glitch VPN. Открывайте на свой страх и риск.';
+	@override String get open => 'Открыть';
+}
+
+// Path: appUpdate
+class _Translations$appUpdate$ru extends Translations$appUpdate$en {
+	_Translations$appUpdate$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object version}) => 'Glitch VPN ${version}';
+	@override String get installed => 'Установлена';
+	@override String get securityNote => 'Эта версия исправляет уязвимость.';
+	@override String get later => 'Позже';
+	@override String get update => 'Обновить';
+	@override late final _Translations$appUpdate$opens$ru opens = _Translations$appUpdate$opens$ru._(_root);
+	@override String get install => 'Установить';
+	@override String get disconnects => 'VPN отключится на время установки и снова подключится сам.';
+	@override late final _Translations$appUpdate$failed$ru failed = _Translations$appUpdate$failed$ru._(_root);
+	@override String get tryAgain => 'Повторить';
+	@override String get openRelease => 'Открыть релиз';
+	@override late final _Translations$appUpdate$allow$ru allow = _Translations$appUpdate$allow$ru._(_root);
+	@override String get openSettings => 'Открыть настройки';
+	@override late final _Translations$appUpdate$tvAllow$ru tvAllow = _Translations$appUpdate$tvAllow$ru._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1476,6 +1536,7 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
 	@override late final _Translations$settings$about$licences$ru licences = _Translations$settings$about$licences$ru._(_root);
+	@override late final _Translations$settings$about$update$ru update = _Translations$settings$about$update$ru._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1501,6 +1562,19 @@ class _Translations$settings$statusNotification$ru extends Translations$settings
 	@override String get title => 'Уведомление о статусе';
 	@override String get on => 'Вкл';
 	@override String get off => 'Выкл';
+}
+
+// Path: settings.notifications
+class _Translations$settings$notifications$ru extends Translations$settings$notifications$en {
+	_Translations$settings$notifications$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String announcementsOn({required Object on, required Object total}) => '${on} из ${total} включено';
+	@override String get systemSection => 'Системные уведомления';
+	@override String get sound => 'Со звуком';
+	@override String get silent => 'Без звука';
 }
 
 // Path: routingLink.refused
@@ -1576,6 +1650,41 @@ class _Translations$notificationCentre$time$ru extends Translations$notification
 		many: '${n} дней назад',
 		other: '${n} дня назад',
 	);
+	@override String get yesterday => 'Вчера';
+}
+
+// Path: notificationCentre.group
+class _Translations$notificationCentre$group$ru extends Translations$notificationCentre$group$en {
+	_Translations$notificationCentre$group$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get today => 'Сегодня';
+	@override String get thisWeek => 'На этой неделе';
+}
+
+// Path: notificationCentre.kind
+class _Translations$notificationCentre$kind$ru extends Translations$notificationCentre$kind$en {
+	_Translations$notificationCentre$kind$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$notificationCentre$kind$version$ru version = _Translations$notificationCentre$kind$version$ru._(_root);
+	@override late final _Translations$notificationCentre$kind$security$ru security = _Translations$notificationCentre$kind$security$ru._(_root);
+	@override late final _Translations$notificationCentre$kind$ending$ru ending = _Translations$notificationCentre$kind$ending$ru._(_root);
+	@override late final _Translations$notificationCentre$kind$refused$ru refused = _Translations$notificationCentre$kind$refused$ru._(_root);
+}
+
+// Path: notificationCentre.action
+class _Translations$notificationCentre$action$ru extends Translations$notificationCentre$action$en {
+	_Translations$notificationCentre$action$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get renew => 'Продлить';
 }
 
 // Path: subscriptionDetails.section
@@ -1745,10 +1854,58 @@ class _Translations$onboarding$notifications$ru extends Translations$onboarding$
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Уведомление о статусе';
-	@override String get line => 'Показывает подключение и трафик, с кнопкой «Отключить».';
+	@override String get title => 'Уведомления';
+	@override String get line => 'Состояние подключения, объявления, окончание подписки и обновления приложения.';
 	@override String get next => 'Далее Android попросит разрешить уведомления.';
 	@override String get dontAskAgain => 'Больше не спрашивать';
+}
+
+// Path: appUpdate.opens
+class _Translations$appUpdate$opens$ru extends Translations$appUpdate$opens$en {
+	_Translations$appUpdate$opens$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get play => 'Откроется Google Play.';
+	@override String get release => 'Откроется релиз на GitHub.';
+	@override String download({required Object size}) => 'Скачает ${size} МБ, затем Android предложит установить.';
+}
+
+// Path: appUpdate.failed
+class _Translations$appUpdate$failed$ru extends Translations$appUpdate$failed$en {
+	_Translations$appUpdate$failed$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get network => 'Нет соединения. Загрузка прервана.';
+	@override String get damaged => 'Файл повреждён и удалён.';
+	@override String get refused => 'Android не установил обновление.';
+}
+
+// Path: appUpdate.allow
+class _Translations$appUpdate$allow$ru extends Translations$appUpdate$allow$en {
+	_Translations$appUpdate$allow$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Разрешить установку из Glitch VPN';
+	@override String get line => 'Android спросит один раз. Включите «Разрешить установку из этого источника» и вернитесь.';
+}
+
+// Path: appUpdate.tvAllow
+class _Translations$appUpdate$tvAllow$ru extends Translations$appUpdate$tvAllow$en {
+	_Translations$appUpdate$tvAllow$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get line => 'Android устанавливает обновления только из разрешённых приложений.';
+	@override String get steps => 'Откройте настройки, включите Glitch VPN и нажмите «Назад».';
+	@override String get where => 'Если настройки не открываются';
+	@override String get path => 'Настройки › Настройки устройства › Безопасность и ограничения › Неизвестные источники';
 }
 
 // Path: settings.routing.catchAll
@@ -2163,6 +2320,73 @@ class _Translations$settings$about$licences$ru extends Translations$settings$abo
 	@override late final _Translations$settings$about$licences$groups$ru groups = _Translations$settings$about$licences$groups$ru._(_root);
 }
 
+// Path: settings.about.update
+class _Translations$settings$about$update$ru extends Translations$settings$about$update$en {
+	_Translations$settings$about$update$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get checkNow => 'Проверить';
+	@override String get check => 'Проверить обновления';
+	@override String get upToDate => 'Обновлений нет';
+	@override String get checking => 'Проверка…';
+	@override String available({required Object version}) => 'Доступна версия ${version}';
+	@override String securityFix({required Object version}) => '${version} исправляет уязвимость';
+	@override String get whatsNew => 'Что нового';
+	@override String get failed => 'GitHub недоступен';
+	@override String get off => 'Автопроверка выключена';
+}
+
+// Path: notificationCentre.kind.version
+class _Translations$notificationCentre$kind$version$ru extends Translations$notificationCentre$kind$version$en {
+	_Translations$notificationCentre$kind$version$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Новая версия';
+	@override String text({required Object version}) => 'Доступна версия Glitch VPN ${version}';
+}
+
+// Path: notificationCentre.kind.security
+class _Translations$notificationCentre$kind$security$ru extends Translations$notificationCentre$kind$security$en {
+	_Translations$notificationCentre$kind$security$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Обновление безопасности';
+	@override String text({required Object version}) => 'Glitch VPN ${version} исправляет уязвимость';
+}
+
+// Path: notificationCentre.kind.ending
+class _Translations$notificationCentre$kind$ending$ru extends Translations$notificationCentre$kind$ending$en {
+	_Translations$notificationCentre$kind$ending$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Подписка закончится через ${n} дней, ${date}',
+		one: 'Подписка закончится через день, ${date}',
+		few: 'Подписка закончится через ${n} дня, ${date}',
+		many: 'Подписка закончится через ${n} дней, ${date}',
+		other: 'Подписка закончится через ${n} дня, ${date}',
+	);
+}
+
+// Path: notificationCentre.kind.refused
+class _Translations$notificationCentre$kind$refused$ru extends Translations$notificationCentre$kind$refused$en {
+	_Translations$notificationCentre$kind$refused$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get text => 'Не удалось обновить подписку';
+	@override String code({required Object code}) => 'HTTP ${code}';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2238,6 +2462,8 @@ extension on TranslationsRu {
 			'common.back' => 'Назад',
 			'common.kContinue' => 'Продолжить',
 			'common.notNow' => 'Не сейчас',
+			'common.scanWithPhone' => 'Наведите камеру телефона',
+			'common.close' => 'Закрыть',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ПОВТОРИТЬ',
@@ -2729,14 +2955,23 @@ extension on TranslationsRu {
 			'settings.about.licences.title' => 'Лицензии открытого ПО',
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
-			'settings.about.licences.sourceCode' => 'Исходный код',
-			'settings.about.licences.goModules' => 'Модули Go',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.sourceCode' => 'Исходный код',
+			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
 			'settings.about.licences.groups.core' => 'Ядро и движки',
 			'settings.about.licences.groups.fonts' => 'Шрифты и значки',
 			'settings.about.licences.groups.packages' => 'Пакеты Flutter',
+			'settings.about.update.checkNow' => 'Проверить',
+			'settings.about.update.check' => 'Проверить обновления',
+			'settings.about.update.upToDate' => 'Обновлений нет',
+			'settings.about.update.checking' => 'Проверка…',
+			'settings.about.update.available' => ({required Object version}) => 'Доступна версия ${version}',
+			'settings.about.update.securityFix' => ({required Object version}) => '${version} исправляет уязвимость',
+			'settings.about.update.whatsNew' => 'Что нового',
+			'settings.about.update.failed' => 'GitHub недоступен',
+			'settings.about.update.off' => 'Автопроверка выключена',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
@@ -2744,6 +2979,10 @@ extension on TranslationsRu {
 			'settings.statusNotification.title' => 'Уведомление о статусе',
 			'settings.statusNotification.on' => 'Вкл',
 			'settings.statusNotification.off' => 'Выкл',
+			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} из ${total} включено',
+			'settings.notifications.systemSection' => 'Системные уведомления',
+			'settings.notifications.sound' => 'Со звуком',
+			'settings.notifications.silent' => 'Без звука',
 			'routingImport.title' => 'Импорт профиля маршрутизации',
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',
@@ -2817,12 +3056,34 @@ extension on TranslationsRu {
 			'notification.units.megabytes' => 'МБ',
 			'notification.units.gigabytes' => 'ГБ',
 			'notification.units.terabytes' => 'ТБ',
+			'notification.channelUpdates' => 'Обновления приложения',
+			'notification.channelEnding' => 'Окончание подписки',
+			'notification.channelAnnouncements' => 'Объявления',
 			'notificationCentre.title' => 'Уведомления',
 			'notificationCentre.empty' => 'Нет уведомлений',
 			'notificationCentre.time.now' => 'Только что',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} мин назад',
 			'notificationCentre.time.hours' => ({required Object n}) => '${n} ч назад',
 			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} дней назад', one: '${n} день назад', few: '${n} дня назад', many: '${n} дней назад', other: '${n} дня назад', ), 
+			'notificationCentre.time.yesterday' => 'Вчера',
+			'notificationCentre.markAllRead' => 'Прочитать все',
+			'notificationCentre.settings' => 'Настройки уведомлений',
+			'notificationCentre.clearAll' => 'Очистить все',
+			'notificationCentre.cleared' => 'Уведомления удалены',
+			'notificationCentre.dismiss' => 'Убрать',
+			'notificationCentre.unread' => 'Не прочитано',
+			'notificationCentre.group.today' => 'Сегодня',
+			'notificationCentre.group.thisWeek' => 'На этой неделе',
+			'notificationCentre.kind.version.title' => 'Новая версия',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Доступна версия Glitch VPN ${version}',
+			'notificationCentre.kind.security.title' => 'Обновление безопасности',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} исправляет уязвимость',
+			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Подписка закончится через ${n} дней, ${date}', one: 'Подписка закончится через день, ${date}', few: 'Подписка закончится через ${n} дня, ${date}', many: 'Подписка закончится через ${n} дней, ${date}', other: 'Подписка закончится через ${n} дня, ${date}', ), 
+			'notificationCentre.kind.refused.text' => 'Не удалось обновить подписку',
+			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
+			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} новых уведомлений', one: '${n} новое уведомление', few: '${n} новых уведомления', many: '${n} новых уведомлений', other: '${n} новых уведомления', ), 
+			'notificationCentre.private' => 'Новое уведомление',
+			'notificationCentre.action.renew' => 'Продлить',
 			'subscriptionDetails.title' => 'Подробности подписки',
 			'subscriptionDetails.section.subscription' => 'Подписка',
 			'subscriptionDetails.section.updates' => 'Обновления',
@@ -2949,10 +3210,35 @@ extension on TranslationsRu {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Без телеметрии',
 			'onboarding.vpnDisclosure.telemetryDescription' => 'Приложение ничего о вас не передаёт. Трафик виден тому, кто управляет сервером.',
 			'onboarding.vpnDisclosure.next' => 'Далее Android попросит разрешить подключение.',
-			'onboarding.notifications.title' => 'Уведомление о статусе',
-			'onboarding.notifications.line' => 'Показывает подключение и трафик, с кнопкой «Отключить».',
+			'onboarding.notifications.title' => 'Уведомления',
+			'onboarding.notifications.line' => 'Состояние подключения, объявления, окончание подписки и обновления приложения.',
 			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',
 			'onboarding.notifications.dontAskAgain' => 'Больше не спрашивать',
+			'linkWarning.title' => 'Внешняя ссылка',
+			'linkWarning.line' => 'Это не ссылка Glitch VPN. Открывайте на свой страх и риск.',
+			'linkWarning.open' => 'Открыть',
+			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.installed' => 'Установлена',
+			'appUpdate.securityNote' => 'Эта версия исправляет уязвимость.',
+			'appUpdate.later' => 'Позже',
+			'appUpdate.update' => 'Обновить',
+			'appUpdate.opens.play' => 'Откроется Google Play.',
+			'appUpdate.opens.release' => 'Откроется релиз на GitHub.',
+			'appUpdate.opens.download' => ({required Object size}) => 'Скачает ${size} МБ, затем Android предложит установить.',
+			'appUpdate.install' => 'Установить',
+			'appUpdate.disconnects' => 'VPN отключится на время установки и снова подключится сам.',
+			'appUpdate.failed.network' => 'Нет соединения. Загрузка прервана.',
+			'appUpdate.failed.damaged' => 'Файл повреждён и удалён.',
+			'appUpdate.failed.refused' => 'Android не установил обновление.',
+			'appUpdate.tryAgain' => 'Повторить',
+			'appUpdate.openRelease' => 'Открыть релиз',
+			'appUpdate.allow.title' => 'Разрешить установку из Glitch VPN',
+			'appUpdate.allow.line' => 'Android спросит один раз. Включите «Разрешить установку из этого источника» и вернитесь.',
+			'appUpdate.openSettings' => 'Открыть настройки',
+			'appUpdate.tvAllow.line' => 'Android устанавливает обновления только из разрешённых приложений.',
+			'appUpdate.tvAllow.steps' => 'Откройте настройки, включите Glitch VPN и нажмите «Назад».',
+			'appUpdate.tvAllow.where' => 'Если настройки не открываются',
+			'appUpdate.tvAllow.path' => 'Настройки › Настройки устройства › Безопасность и ограничения › Неизвестные источники',
 			_ => null,
 		};
 	}

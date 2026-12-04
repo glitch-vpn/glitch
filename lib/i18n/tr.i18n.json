@@ -20,7 +20,9 @@
     "next": "İleri",
     "back": "Geri",
     "continue": "Devam",
-    "notNow": "Şimdi değil"
+    "notNow": "Şimdi değil",
+    "scanWithPhone": "Telefonunuzun kamerasıyla tarayın",
+    "close": "Kapat"
   },
   "connect": {
     "connect": "BAĞLAN",
@@ -735,6 +737,17 @@
           "fonts": "Yazı tipleri ve simgeler",
           "packages": "Flutter paketleri"
         }
+      },
+      "update": {
+        "checkNow": "Şimdi denetle",
+        "check": "Güncellemeleri denetle",
+        "upToDate": "Güncel",
+        "checking": "Denetleniyor…",
+        "available": "$version sürümü hazır",
+        "securityFix": "$version güvenlik açığını kapatıyor",
+        "whatsNew": "Yenilikler",
+        "failed": "GitHub'a ulaşılamadı",
+        "off": "Otomatik denetim kapalı"
       }
     },
     "killSwitch": {
@@ -747,6 +760,12 @@
       "title": "Durum bildirimi",
       "on": "Açık",
       "off": "Kapalı"
+    },
+    "notifications": {
+      "announcementsOn": "$on / $total açık",
+      "systemSection": "Sistem bildirimleri",
+      "sound": "Sesli",
+      "silent": "Sessiz"
     }
   },
   "routingImport": {
@@ -846,7 +865,10 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
-    }
+    },
+    "channelUpdates": "Uygulama güncellemeleri",
+    "channelEnding": "Abonelik bitişi",
+    "channelAnnouncements": "Duyurular"
   },
   "notificationCentre": {
     "title": "Bildirimler",
@@ -857,7 +879,44 @@
       "hours": "$n sa önce",
       "days": {
         "other": "$n gün önce"
+      },
+      "yesterday": "Dün"
+    },
+    "markAllRead": "Tümünü okundu işaretle",
+    "settings": "Bildirim ayarları",
+    "clearAll": "Tümünü temizle",
+    "cleared": "Bildirimler silindi",
+    "dismiss": "Kaldır",
+    "unread": "Okunmadı",
+    "group": {
+      "today": "Bugün",
+      "thisWeek": "Bu hafta"
+    },
+    "kind": {
+      "version": {
+        "title": "Yeni sürüm",
+        "text": "Glitch VPN $version sürümü kullanıma hazır"
+      },
+      "security": {
+        "title": "Güvenlik güncellemesi",
+        "text": "Glitch VPN $version bir güvenlik açığını kapatıyor"
+      },
+      "ending": {
+        "text": {
+          "other": "Bu abonelik $n gün sonra, $date tarihinde sona erecek"
+        }
+      },
+      "refused": {
+        "text": "Abonelik güncellenemedi",
+        "code": "HTTP $code"
       }
+    },
+    "several": {
+      "other": "$n yeni bildirim"
+    },
+    "private": "Yeni bildirim",
+    "action": {
+      "renew": "Uzat"
     }
   },
   "subscriptionDetails": {
@@ -1028,10 +1087,47 @@
       "next": "Ardından Android bağlantıya izin vermenizi isteyecek."
     },
     "notifications": {
-      "title": "Durum bildirimi",
-      "line": "Bağlantıyı ve trafiği, Bağlantıyı kes düğmesiyle birlikte gösterir.",
+      "title": "Bildirimler",
+      "line": "Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.",
       "next": "Ardından Android bildirimlere izin vermenizi isteyecek.",
       "dontAskAgain": "Bir daha sorma"
+    }
+  },
+  "linkWarning": {
+    "title": "Harici bağlantı",
+    "line": "Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.",
+    "open": "Aç"
+  },
+  "appUpdate": {
+    "title": "Glitch VPN $version",
+    "installed": "Yüklü",
+    "securityNote": "Bu sürüm bir güvenlik açığını kapatıyor.",
+    "later": "Sonra",
+    "update": "Güncelle",
+    "opens": {
+      "play": "Google Play açılır.",
+      "release": "GitHub'daki sürüm sayfası açılır.",
+      "download": "$size MB indirilir, ardından Android yüklemeyi önerir."
+    },
+    "install": "Yükle",
+    "disconnects": "VPN kurulum sırasında kesilir, sonra kendiliğinden yeniden bağlanır.",
+    "failed": {
+      "network": "Bağlantı yok. İndirme durdu.",
+      "damaged": "Dosya bozuk geldi ve silindi.",
+      "refused": "Android güncellemeyi yüklemedi."
+    },
+    "tryAgain": "Yeniden dene",
+    "openRelease": "Sürümü aç",
+    "allow": {
+      "title": "Glitch VPN'den yüklemeye izin ver",
+      "line": "Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün."
+    },
+    "openSettings": "Ayarları aç",
+    "tvAllow": {
+      "line": "Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.",
+      "steps": "Ayarları açın, Glitch VPN'i etkinleştirin ve Geri'ye basın.",
+      "where": "Ayarlar açılmıyorsa",
+      "path": "Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar"
     }
   }
 }

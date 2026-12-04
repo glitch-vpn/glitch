@@ -20,7 +20,9 @@
     "next": "Siguiente",
     "back": "Atrás",
     "continue": "Continuar",
-    "notNow": "Ahora no"
+    "notNow": "Ahora no",
+    "scanWithPhone": "Escanear con la cámara del teléfono",
+    "close": "Cerrar"
   },
   "connect": {
     "connect": "CONECTAR",
@@ -745,6 +747,17 @@
           "fonts": "Fuentes e iconos",
           "packages": "Paquetes de Flutter"
         }
+      },
+      "update": {
+        "checkNow": "Comprobar",
+        "check": "Buscar actualizaciones",
+        "upToDate": "Al día",
+        "checking": "Comprobando…",
+        "available": "$version disponible",
+        "securityFix": "$version corrige una vulnerabilidad",
+        "whatsNew": "Novedades",
+        "failed": "No se pudo conectar con GitHub",
+        "off": "Sin comprobación automática"
       }
     },
     "killSwitch": {
@@ -757,6 +770,12 @@
       "title": "Notificación de estado",
       "on": "Activado",
       "off": "Desactivado"
+    },
+    "notifications": {
+      "announcementsOn": "$on de $total activados",
+      "systemSection": "Notificaciones del sistema",
+      "sound": "Con sonido",
+      "silent": "Silencioso"
     }
   },
   "routingImport": {
@@ -860,7 +879,10 @@
       "megabytes": "MB",
       "gigabytes": "GB",
       "terabytes": "TB"
-    }
+    },
+    "channelUpdates": "Actualizaciones de la app",
+    "channelEnding": "Fin de suscripción",
+    "channelAnnouncements": "Anuncios"
   },
   "notificationCentre": {
     "title": "Notificaciones",
@@ -872,7 +894,46 @@
       "days": {
         "one": "hace $n día",
         "other": "hace $n días"
+      },
+      "yesterday": "Ayer"
+    },
+    "markAllRead": "Marcar todo como leído",
+    "settings": "Ajustes de notificaciones",
+    "clearAll": "Borrar todo",
+    "cleared": "Notificaciones borradas",
+    "dismiss": "Descartar",
+    "unread": "No leída",
+    "group": {
+      "today": "Hoy",
+      "thisWeek": "Esta semana"
+    },
+    "kind": {
+      "version": {
+        "title": "Nueva versión",
+        "text": "Glitch VPN $version ya está disponible"
+      },
+      "security": {
+        "title": "Actualización de seguridad",
+        "text": "Glitch VPN $version corrige una vulnerabilidad"
+      },
+      "ending": {
+        "text": {
+          "one": "Esta suscripción finaliza en un día, el $date",
+          "other": "Esta suscripción finaliza en $n días, el $date"
+        }
+      },
+      "refused": {
+        "text": "No se pudo actualizar la suscripción",
+        "code": "HTTP $code"
       }
+    },
+    "several": {
+      "one": "$n notificación nueva",
+      "other": "$n notificaciones nuevas"
+    },
+    "private": "Nueva notificación",
+    "action": {
+      "renew": "Renovar"
     }
   },
   "subscriptionDetails": {
@@ -1045,10 +1106,47 @@
       "next": "A continuación, Android pedirá permiso para la conexión."
     },
     "notifications": {
-      "title": "Notificación de estado",
-      "line": "Muestra la conexión y su tráfico, con el botón «Desconectar».",
+      "title": "Notificaciones",
+      "line": "Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.",
       "next": "A continuación, Android pedirá permiso para las notificaciones.",
       "dontAskAgain": "No volver a preguntar"
+    }
+  },
+  "linkWarning": {
+    "title": "Enlace externo",
+    "line": "No es un enlace de Glitch VPN. Ábrelo bajo tu responsabilidad.",
+    "open": "Abrir"
+  },
+  "appUpdate": {
+    "title": "Glitch VPN $version",
+    "installed": "Instalada",
+    "securityNote": "Esta versión corrige una vulnerabilidad.",
+    "later": "Más tarde",
+    "update": "Actualizar",
+    "opens": {
+      "play": "Se abre Google Play.",
+      "release": "Se abre la versión en GitHub.",
+      "download": "Descarga $size MB y después Android ofrece instalarla."
+    },
+    "install": "Instalar",
+    "disconnects": "La VPN se desconecta durante la instalación y se reconecta sola.",
+    "failed": {
+      "network": "Sin conexión. La descarga se interrumpió.",
+      "damaged": "El archivo llegó dañado y se eliminó.",
+      "refused": "Android no instaló la actualización."
+    },
+    "tryAgain": "Reintentar",
+    "openRelease": "Abrir versión",
+    "allow": {
+      "title": "Permitir instalaciones desde Glitch VPN",
+      "line": "Android lo pregunta una sola vez. Activa «Permitir desde esta fuente» y vuelve."
+    },
+    "openSettings": "Abrir ajustes",
+    "tvAllow": {
+      "line": "Android solo instala actualizaciones de las apps permitidas.",
+      "steps": "Abrir ajustes, activar Glitch VPN y pulsar Atrás.",
+      "where": "Si no se abren los ajustes",
+      "path": "Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Orígenes desconocidos"
     }
   }
 }

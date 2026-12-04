@@ -77,6 +77,8 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
 	@override late final _Translations$scanner$zh scanner = _Translations$scanner$zh._(_root);
 	@override late final _Translations$onboarding$zh onboarding = _Translations$onboarding$zh._(_root);
+	@override late final _Translations$linkWarning$zh linkWarning = _Translations$linkWarning$zh._(_root);
+	@override late final _Translations$appUpdate$zh appUpdate = _Translations$appUpdate$zh._(_root);
 }
 
 // Path: navigation
@@ -114,6 +116,8 @@ class _Translations$common$zh extends Translations$common$en {
 	@override String get back => '返回';
 	@override String get kContinue => '继续';
 	@override String get notNow => '以后再说';
+	@override String get scanWithPhone => '用手机相机扫描';
+	@override String get close => '关闭';
 }
 
 // Path: connect
@@ -551,6 +555,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$about$zh about = _Translations$settings$about$zh._(_root);
 	@override late final _Translations$settings$killSwitch$zh killSwitch = _Translations$settings$killSwitch$zh._(_root);
 	@override late final _Translations$settings$statusNotification$zh statusNotification = _Translations$settings$statusNotification$zh._(_root);
+	@override late final _Translations$settings$notifications$zh notifications = _Translations$settings$notifications$zh._(_root);
 }
 
 // Path: routingImport
@@ -661,6 +666,9 @@ class _Translations$notification$zh extends Translations$notification$en {
 	@override String get disconnecting => '正在断开…';
 	@override String get disconnectAction => '断开';
 	@override late final _Translations$notification$units$zh units = _Translations$notification$units$zh._(_root);
+	@override String get channelUpdates => '应用更新';
+	@override String get channelEnding => '订阅到期';
+	@override String get channelAnnouncements => '公告';
 }
 
 // Path: notificationCentre
@@ -673,6 +681,19 @@ class _Translations$notificationCentre$zh extends Translations$notificationCentr
 	@override String get title => '通知';
 	@override String get empty => '没有通知';
 	@override late final _Translations$notificationCentre$time$zh time = _Translations$notificationCentre$time$zh._(_root);
+	@override String get markAllRead => '全部标为已读';
+	@override String get settings => '通知设置';
+	@override String get clearAll => '全部清除';
+	@override String get cleared => '通知已清除';
+	@override String get dismiss => '移除';
+	@override String get unread => '未读';
+	@override late final _Translations$notificationCentre$group$zh group = _Translations$notificationCentre$group$zh._(_root);
+	@override late final _Translations$notificationCentre$kind$zh kind = _Translations$notificationCentre$kind$zh._(_root);
+	@override String several({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 条新通知',
+	);
+	@override String get private => '新通知';
+	@override late final _Translations$notificationCentre$action$zh action = _Translations$notificationCentre$action$zh._(_root);
 }
 
 // Path: subscriptionDetails
@@ -827,6 +848,41 @@ class _Translations$onboarding$zh extends Translations$onboarding$en {
 	@override String get otherWays => '其他方式';
 	@override late final _Translations$onboarding$vpnDisclosure$zh vpnDisclosure = _Translations$onboarding$vpnDisclosure$zh._(_root);
 	@override late final _Translations$onboarding$notifications$zh notifications = _Translations$onboarding$notifications$zh._(_root);
+}
+
+// Path: linkWarning
+class _Translations$linkWarning$zh extends Translations$linkWarning$en {
+	_Translations$linkWarning$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '外部链接';
+	@override String get line => '这不是 Glitch VPN 的链接。打开风险自负。';
+	@override String get open => '打开';
+}
+
+// Path: appUpdate
+class _Translations$appUpdate$zh extends Translations$appUpdate$en {
+	_Translations$appUpdate$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object version}) => 'Glitch VPN ${version}';
+	@override String get installed => '已安装';
+	@override String get securityNote => '此版本修复了一个安全漏洞。';
+	@override String get later => '稍后';
+	@override String get update => '更新';
+	@override late final _Translations$appUpdate$opens$zh opens = _Translations$appUpdate$opens$zh._(_root);
+	@override String get install => '安装';
+	@override String get disconnects => '安装期间 VPN 会断开，之后自动重新连接。';
+	@override late final _Translations$appUpdate$failed$zh failed = _Translations$appUpdate$failed$zh._(_root);
+	@override String get tryAgain => '重试';
+	@override String get openRelease => '打开发布页';
+	@override late final _Translations$appUpdate$allow$zh allow = _Translations$appUpdate$allow$zh._(_root);
+	@override String get openSettings => '打开设置';
+	@override late final _Translations$appUpdate$tvAllow$zh tvAllow = _Translations$appUpdate$tvAllow$zh._(_root);
 }
 
 // Path: connectionInfo.address
@@ -1412,6 +1468,7 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
 	@override late final _Translations$settings$about$licences$zh licences = _Translations$settings$about$licences$zh._(_root);
+	@override late final _Translations$settings$about$update$zh update = _Translations$settings$about$update$zh._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1437,6 +1494,19 @@ class _Translations$settings$statusNotification$zh extends Translations$settings
 	@override String get title => '状态通知';
 	@override String get on => '开启';
 	@override String get off => '关闭';
+}
+
+// Path: settings.notifications
+class _Translations$settings$notifications$zh extends Translations$settings$notifications$en {
+	_Translations$settings$notifications$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String announcementsOn({required Object on, required Object total}) => '已开启 ${on} / ${total}';
+	@override String get systemSection => '系统通知';
+	@override String get sound => '有声音';
+	@override String get silent => '静音';
 }
 
 // Path: routingLink.refused
@@ -1508,6 +1578,41 @@ class _Translations$notificationCentre$time$zh extends Translations$notification
 	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 天前',
 	);
+	@override String get yesterday => '昨天';
+}
+
+// Path: notificationCentre.group
+class _Translations$notificationCentre$group$zh extends Translations$notificationCentre$group$en {
+	_Translations$notificationCentre$group$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get today => '今天';
+	@override String get thisWeek => '本周';
+}
+
+// Path: notificationCentre.kind
+class _Translations$notificationCentre$kind$zh extends Translations$notificationCentre$kind$en {
+	_Translations$notificationCentre$kind$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$notificationCentre$kind$version$zh version = _Translations$notificationCentre$kind$version$zh._(_root);
+	@override late final _Translations$notificationCentre$kind$security$zh security = _Translations$notificationCentre$kind$security$zh._(_root);
+	@override late final _Translations$notificationCentre$kind$ending$zh ending = _Translations$notificationCentre$kind$ending$zh._(_root);
+	@override late final _Translations$notificationCentre$kind$refused$zh refused = _Translations$notificationCentre$kind$refused$zh._(_root);
+}
+
+// Path: notificationCentre.action
+class _Translations$notificationCentre$action$zh extends Translations$notificationCentre$action$en {
+	_Translations$notificationCentre$action$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get renew => '续订';
 }
 
 // Path: subscriptionDetails.section
@@ -1677,10 +1782,58 @@ class _Translations$onboarding$notifications$zh extends Translations$onboarding$
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '状态通知';
-	@override String get line => '显示连接状态和流量，带“断开”按钮。';
+	@override String get title => '通知';
+	@override String get line => '连接状态、公告、订阅到期和应用更新。';
 	@override String get next => '接下来 Android 会请求你允许通知。';
 	@override String get dontAskAgain => '不再询问';
+}
+
+// Path: appUpdate.opens
+class _Translations$appUpdate$opens$zh extends Translations$appUpdate$opens$en {
+	_Translations$appUpdate$opens$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get play => '将打开 Google Play。';
+	@override String get release => '将打开 GitHub 上的发布页。';
+	@override String download({required Object size}) => '将下载 ${size} MB，随后 Android 会提示安装。';
+}
+
+// Path: appUpdate.failed
+class _Translations$appUpdate$failed$zh extends Translations$appUpdate$failed$en {
+	_Translations$appUpdate$failed$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get network => '无网络连接。下载已中断。';
+	@override String get damaged => '文件已损坏，已删除。';
+	@override String get refused => 'Android 未安装此更新。';
+}
+
+// Path: appUpdate.allow
+class _Translations$appUpdate$allow$zh extends Translations$appUpdate$allow$en {
+	_Translations$appUpdate$allow$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '允许从 Glitch VPN 安装';
+	@override String get line => 'Android 只会询问一次。打开“允许来自此来源的应用”后返回即可。';
+}
+
+// Path: appUpdate.tvAllow
+class _Translations$appUpdate$tvAllow$zh extends Translations$appUpdate$tvAllow$en {
+	_Translations$appUpdate$tvAllow$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get line => 'Android 只会安装来自已允许应用的更新。';
+	@override String get steps => '打开设置，开启 Glitch VPN，然后按“返回”键。';
+	@override String get where => '如果设置未打开';
+	@override String get path => '设置 › 设备偏好设置 › 安全性和限制 › 未知来源';
 }
 
 // Path: settings.routing.catchAll
@@ -2091,6 +2244,69 @@ class _Translations$settings$about$licences$zh extends Translations$settings$abo
 	@override late final _Translations$settings$about$licences$groups$zh groups = _Translations$settings$about$licences$groups$zh._(_root);
 }
 
+// Path: settings.about.update
+class _Translations$settings$about$update$zh extends Translations$settings$about$update$en {
+	_Translations$settings$about$update$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get checkNow => '立即检查';
+	@override String get check => '检查更新';
+	@override String get upToDate => '已是最新';
+	@override String get checking => '检查中…';
+	@override String available({required Object version}) => '${version} 可用';
+	@override String securityFix({required Object version}) => '${version} 修复了安全漏洞';
+	@override String get whatsNew => '更新内容';
+	@override String get failed => '无法连接 GitHub';
+	@override String get off => '自动检查已关闭';
+}
+
+// Path: notificationCentre.kind.version
+class _Translations$notificationCentre$kind$version$zh extends Translations$notificationCentre$kind$version$en {
+	_Translations$notificationCentre$kind$version$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '新版本';
+	@override String text({required Object version}) => 'Glitch VPN ${version} 已推出';
+}
+
+// Path: notificationCentre.kind.security
+class _Translations$notificationCentre$kind$security$zh extends Translations$notificationCentre$kind$security$en {
+	_Translations$notificationCentre$kind$security$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '安全更新';
+	@override String text({required Object version}) => 'Glitch VPN ${version} 修复了一个安全漏洞';
+}
+
+// Path: notificationCentre.kind.ending
+class _Translations$notificationCentre$kind$ending$zh extends Translations$notificationCentre$kind$ending$en {
+	_Translations$notificationCentre$kind$ending$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '此订阅将在 ${n} 天后（${date}）到期',
+	);
+}
+
+// Path: notificationCentre.kind.refused
+class _Translations$notificationCentre$kind$refused$zh extends Translations$notificationCentre$kind$refused$en {
+	_Translations$notificationCentre$kind$refused$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get text => '无法更新订阅';
+	@override String code({required Object code}) => 'HTTP ${code}';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2166,6 +2382,8 @@ extension on TranslationsZh {
 			'common.back' => '返回',
 			'common.kContinue' => '继续',
 			'common.notNow' => '以后再说',
+			'common.scanWithPhone' => '用手机相机扫描',
+			'common.close' => '关闭',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '重试',
@@ -2657,14 +2875,23 @@ extension on TranslationsZh {
 			'settings.about.licences.title' => '开源许可',
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
-			'settings.about.licences.sourceCode' => '源代码',
-			'settings.about.licences.goModules' => 'Go 模块',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.sourceCode' => '源代码',
+			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
 			'settings.about.licences.groups.core' => '内核与引擎',
 			'settings.about.licences.groups.fonts' => '字体与图标',
 			'settings.about.licences.groups.packages' => 'Flutter 软件包',
+			'settings.about.update.checkNow' => '立即检查',
+			'settings.about.update.check' => '检查更新',
+			'settings.about.update.upToDate' => '已是最新',
+			'settings.about.update.checking' => '检查中…',
+			'settings.about.update.available' => ({required Object version}) => '${version} 可用',
+			'settings.about.update.securityFix' => ({required Object version}) => '${version} 修复了安全漏洞',
+			'settings.about.update.whatsNew' => '更新内容',
+			'settings.about.update.failed' => '无法连接 GitHub',
+			'settings.about.update.off' => '自动检查已关闭',
 			'settings.killSwitch.title' => '断网保护',
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
@@ -2672,6 +2899,10 @@ extension on TranslationsZh {
 			'settings.statusNotification.title' => '状态通知',
 			'settings.statusNotification.on' => '开启',
 			'settings.statusNotification.off' => '关闭',
+			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '已开启 ${on} / ${total}',
+			'settings.notifications.systemSection' => '系统通知',
+			'settings.notifications.sound' => '有声音',
+			'settings.notifications.silent' => '静音',
 			'routingImport.title' => '导入路由配置',
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',
@@ -2745,12 +2976,34 @@ extension on TranslationsZh {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notification.channelUpdates' => '应用更新',
+			'notification.channelEnding' => '订阅到期',
+			'notification.channelAnnouncements' => '公告',
 			'notificationCentre.title' => '通知',
 			'notificationCentre.empty' => '没有通知',
 			'notificationCentre.time.now' => '刚刚',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} 分钟前',
 			'notificationCentre.time.hours' => ({required Object n}) => '${n} 小时前',
 			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天前', ), 
+			'notificationCentre.time.yesterday' => '昨天',
+			'notificationCentre.markAllRead' => '全部标为已读',
+			'notificationCentre.settings' => '通知设置',
+			'notificationCentre.clearAll' => '全部清除',
+			'notificationCentre.cleared' => '通知已清除',
+			'notificationCentre.dismiss' => '移除',
+			'notificationCentre.unread' => '未读',
+			'notificationCentre.group.today' => '今天',
+			'notificationCentre.group.thisWeek' => '本周',
+			'notificationCentre.kind.version.title' => '新版本',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch VPN ${version} 已推出',
+			'notificationCentre.kind.security.title' => '安全更新',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} 修复了一个安全漏洞',
+			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '此订阅将在 ${n} 天后（${date}）到期', ), 
+			'notificationCentre.kind.refused.text' => '无法更新订阅',
+			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
+			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条新通知', ), 
+			'notificationCentre.private' => '新通知',
+			'notificationCentre.action.renew' => '续订',
 			'subscriptionDetails.title' => '订阅详情',
 			'subscriptionDetails.section.subscription' => '订阅',
 			'subscriptionDetails.section.updates' => '更新',
@@ -2877,10 +3130,35 @@ extension on TranslationsZh {
 			'onboarding.vpnDisclosure.telemetryTitle' => '无遥测',
 			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。',
 			'onboarding.vpnDisclosure.next' => '接下来 Android 会请求你允许连接。',
-			'onboarding.notifications.title' => '状态通知',
-			'onboarding.notifications.line' => '显示连接状态和流量，带“断开”按钮。',
+			'onboarding.notifications.title' => '通知',
+			'onboarding.notifications.line' => '连接状态、公告、订阅到期和应用更新。',
 			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',
 			'onboarding.notifications.dontAskAgain' => '不再询问',
+			'linkWarning.title' => '外部链接',
+			'linkWarning.line' => '这不是 Glitch VPN 的链接。打开风险自负。',
+			'linkWarning.open' => '打开',
+			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.installed' => '已安装',
+			'appUpdate.securityNote' => '此版本修复了一个安全漏洞。',
+			'appUpdate.later' => '稍后',
+			'appUpdate.update' => '更新',
+			'appUpdate.opens.play' => '将打开 Google Play。',
+			'appUpdate.opens.release' => '将打开 GitHub 上的发布页。',
+			'appUpdate.opens.download' => ({required Object size}) => '将下载 ${size} MB，随后 Android 会提示安装。',
+			'appUpdate.install' => '安装',
+			'appUpdate.disconnects' => '安装期间 VPN 会断开，之后自动重新连接。',
+			'appUpdate.failed.network' => '无网络连接。下载已中断。',
+			'appUpdate.failed.damaged' => '文件已损坏，已删除。',
+			'appUpdate.failed.refused' => 'Android 未安装此更新。',
+			'appUpdate.tryAgain' => '重试',
+			'appUpdate.openRelease' => '打开发布页',
+			'appUpdate.allow.title' => '允许从 Glitch VPN 安装',
+			'appUpdate.allow.line' => 'Android 只会询问一次。打开“允许来自此来源的应用”后返回即可。',
+			'appUpdate.openSettings' => '打开设置',
+			'appUpdate.tvAllow.line' => 'Android 只会安装来自已允许应用的更新。',
+			'appUpdate.tvAllow.steps' => '打开设置，开启 Glitch VPN，然后按“返回”键。',
+			'appUpdate.tvAllow.where' => '如果设置未打开',
+			'appUpdate.tvAllow.path' => '设置 › 设备偏好设置 › 安全性和限制 › 未知来源',
 			_ => null,
 		};
 	}

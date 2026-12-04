@@ -78,6 +78,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
 	late final Translations$scanner$en scanner = Translations$scanner$en.internal(_root);
 	late final Translations$onboarding$en onboarding = Translations$onboarding$en.internal(_root);
+	late final Translations$linkWarning$en linkWarning = Translations$linkWarning$en.internal(_root);
+	late final Translations$appUpdate$en appUpdate = Translations$appUpdate$en.internal(_root);
 }
 
 // Path: navigation
@@ -153,6 +155,12 @@ class Translations$common$en {
 
 	/// en: 'Not now'
 	String get notNow => 'Not now';
+
+	/// en: 'Scan with your phone's camera'
+	String get scanWithPhone => 'Scan with your phone\'s camera';
+
+	/// en: 'Close'
+	String get close => 'Close';
 }
 
 // Path: connect
@@ -967,6 +975,7 @@ class Translations$settings$en {
 	late final Translations$settings$about$en about = Translations$settings$about$en.internal(_root);
 	late final Translations$settings$killSwitch$en killSwitch = Translations$settings$killSwitch$en.internal(_root);
 	late final Translations$settings$statusNotification$en statusNotification = Translations$settings$statusNotification$en.internal(_root);
+	late final Translations$settings$notifications$en notifications = Translations$settings$notifications$en.internal(_root);
 }
 
 // Path: routingImport
@@ -1189,6 +1198,15 @@ class Translations$notification$en {
 	String get disconnectAction => 'Disconnect';
 
 	late final Translations$notification$units$en units = Translations$notification$units$en.internal(_root);
+
+	/// en: 'App updates'
+	String get channelUpdates => 'App updates';
+
+	/// en: 'Subscription ending'
+	String get channelEnding => 'Subscription ending';
+
+	/// en: 'Announcements'
+	String get channelAnnouncements => 'Announcements';
 }
 
 // Path: notificationCentre
@@ -1206,6 +1224,38 @@ class Translations$notificationCentre$en {
 	String get empty => 'No notifications';
 
 	late final Translations$notificationCentre$time$en time = Translations$notificationCentre$time$en.internal(_root);
+
+	/// en: 'Mark all as read'
+	String get markAllRead => 'Mark all as read';
+
+	/// en: 'Notification settings'
+	String get settings => 'Notification settings';
+
+	/// en: 'Clear all'
+	String get clearAll => 'Clear all';
+
+	/// en: 'Notifications cleared'
+	String get cleared => 'Notifications cleared';
+
+	/// en: 'Dismiss'
+	String get dismiss => 'Dismiss';
+
+	/// en: 'Unread'
+	String get unread => 'Unread';
+
+	late final Translations$notificationCentre$group$en group = Translations$notificationCentre$group$en.internal(_root);
+	late final Translations$notificationCentre$kind$en kind = Translations$notificationCentre$kind$en.internal(_root);
+
+	/// en: '(one) {$n new notification} (other) {$n new notifications}'
+	String several({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} new notification',
+		other: '${n} new notifications',
+	);
+
+	/// en: 'New notification'
+	String get private => 'New notification';
+
+	late final Translations$notificationCentre$action$en action = Translations$notificationCentre$action$en.internal(_root);
 }
 
 // Path: subscriptionDetails
@@ -1515,6 +1565,71 @@ class Translations$onboarding$en {
 
 	late final Translations$onboarding$vpnDisclosure$en vpnDisclosure = Translations$onboarding$vpnDisclosure$en.internal(_root);
 	late final Translations$onboarding$notifications$en notifications = Translations$onboarding$notifications$en.internal(_root);
+}
+
+// Path: linkWarning
+class Translations$linkWarning$en {
+	Translations$linkWarning$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'External link'
+	String get title => 'External link';
+
+	/// en: 'Not a Glitch VPN link. Open at your own risk.'
+	String get line => 'Not a Glitch VPN link. Open at your own risk.';
+
+	/// en: 'Open'
+	String get open => 'Open';
+}
+
+// Path: appUpdate
+class Translations$appUpdate$en {
+	Translations$appUpdate$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Glitch VPN $version'
+	String title({required Object version}) => 'Glitch VPN ${version}';
+
+	/// en: 'Installed'
+	String get installed => 'Installed';
+
+	/// en: 'This version fixes a security issue.'
+	String get securityNote => 'This version fixes a security issue.';
+
+	/// en: 'Later'
+	String get later => 'Later';
+
+	/// en: 'Update'
+	String get update => 'Update';
+
+	late final Translations$appUpdate$opens$en opens = Translations$appUpdate$opens$en.internal(_root);
+
+	/// en: 'Install'
+	String get install => 'Install';
+
+	/// en: 'The VPN pauses during the install and reconnects by itself.'
+	String get disconnects => 'The VPN pauses during the install and reconnects by itself.';
+
+	late final Translations$appUpdate$failed$en failed = Translations$appUpdate$failed$en.internal(_root);
+
+	/// en: 'Try again'
+	String get tryAgain => 'Try again';
+
+	/// en: 'Open release'
+	String get openRelease => 'Open release';
+
+	late final Translations$appUpdate$allow$en allow = Translations$appUpdate$allow$en.internal(_root);
+
+	/// en: 'Open settings'
+	String get openSettings => 'Open settings';
+
+	late final Translations$appUpdate$tvAllow$en tvAllow = Translations$appUpdate$tvAllow$en.internal(_root);
 }
 
 // Path: connectionInfo.address
@@ -2447,6 +2562,7 @@ class Translations$settings$about$en {
 	String get collectDiagnostics => 'Collect diagnostics';
 
 	late final Translations$settings$about$licences$en licences = Translations$settings$about$licences$en.internal(_root);
+	late final Translations$settings$about$update$en update = Translations$settings$about$update$en.internal(_root);
 }
 
 // Path: settings.killSwitch
@@ -2486,6 +2602,27 @@ class Translations$settings$statusNotification$en {
 
 	/// en: 'Off'
 	String get off => 'Off';
+}
+
+// Path: settings.notifications
+class Translations$settings$notifications$en {
+	Translations$settings$notifications$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '$on of $total on'
+	String announcementsOn({required Object on, required Object total}) => '${on} of ${total} on';
+
+	/// en: 'System notifications'
+	String get systemSection => 'System notifications';
+
+	/// en: 'Sound'
+	String get sound => 'Sound';
+
+	/// en: 'Silent'
+	String get silent => 'Silent';
 }
 
 // Path: routingLink.refused
@@ -2606,6 +2743,49 @@ class Translations$notificationCentre$time$en {
 		one: '${n} day ago',
 		other: '${n} days ago',
 	);
+
+	/// en: 'Yesterday'
+	String get yesterday => 'Yesterday';
+}
+
+// Path: notificationCentre.group
+class Translations$notificationCentre$group$en {
+	Translations$notificationCentre$group$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Today'
+	String get today => 'Today';
+
+	/// en: 'This week'
+	String get thisWeek => 'This week';
+}
+
+// Path: notificationCentre.kind
+class Translations$notificationCentre$kind$en {
+	Translations$notificationCentre$kind$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$notificationCentre$kind$version$en version = Translations$notificationCentre$kind$version$en.internal(_root);
+	late final Translations$notificationCentre$kind$security$en security = Translations$notificationCentre$kind$security$en.internal(_root);
+	late final Translations$notificationCentre$kind$ending$en ending = Translations$notificationCentre$kind$ending$en.internal(_root);
+	late final Translations$notificationCentre$kind$refused$en refused = Translations$notificationCentre$kind$refused$en.internal(_root);
+}
+
+// Path: notificationCentre.action
+class Translations$notificationCentre$action$en {
+	Translations$notificationCentre$action$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Renew'
+	String get renew => 'Renew';
 }
 
 // Path: subscriptionDetails.section
@@ -2880,17 +3060,89 @@ class Translations$onboarding$notifications$en {
 
 	// Translations
 
-	/// en: 'Status notification'
-	String get title => 'Status notification';
+	/// en: 'Notifications'
+	String get title => 'Notifications';
 
-	/// en: 'It shows the connection and its traffic, with Disconnect.'
-	String get line => 'It shows the connection and its traffic, with Disconnect.';
+	/// en: 'Connection status, announcements, subscription endings and app updates.'
+	String get line => 'Connection status, announcements, subscription endings and app updates.';
 
 	/// en: 'Android asks you to allow notifications next.'
 	String get next => 'Android asks you to allow notifications next.';
 
 	/// en: 'Don't ask again'
 	String get dontAskAgain => 'Don\'t ask again';
+}
+
+// Path: appUpdate.opens
+class Translations$appUpdate$opens$en {
+	Translations$appUpdate$opens$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Opens Google Play.'
+	String get play => 'Opens Google Play.';
+
+	/// en: 'Opens the release on GitHub.'
+	String get release => 'Opens the release on GitHub.';
+
+	/// en: 'Downloads $size MB, then Android asks to install it.'
+	String download({required Object size}) => 'Downloads ${size} MB, then Android asks to install it.';
+}
+
+// Path: appUpdate.failed
+class Translations$appUpdate$failed$en {
+	Translations$appUpdate$failed$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No connection. The download stopped.'
+	String get network => 'No connection. The download stopped.';
+
+	/// en: 'The file arrived damaged and was deleted.'
+	String get damaged => 'The file arrived damaged and was deleted.';
+
+	/// en: 'Android didn't install the update.'
+	String get refused => 'Android didn\'t install the update.';
+}
+
+// Path: appUpdate.allow
+class Translations$appUpdate$allow$en {
+	Translations$appUpdate$allow$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Allow installs from Glitch VPN'
+	String get title => 'Allow installs from Glitch VPN';
+
+	/// en: 'Android asks once. Turn on Allow from this source, then come back.'
+	String get line => 'Android asks once. Turn on Allow from this source, then come back.';
+}
+
+// Path: appUpdate.tvAllow
+class Translations$appUpdate$tvAllow$en {
+	Translations$appUpdate$tvAllow$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Android installs updates only from apps you allow.'
+	String get line => 'Android installs updates only from apps you allow.';
+
+	/// en: 'Open settings, turn on Glitch VPN, then press Back.'
+	String get steps => 'Open settings, turn on Glitch VPN, then press Back.';
+
+	/// en: 'If settings do not open'
+	String get where => 'If settings do not open';
+
+	/// en: 'Settings › Device Preferences › Security & restrictions › Unknown sources'
+	String get path => 'Settings › Device Preferences › Security & restrictions › Unknown sources';
 }
 
 // Path: settings.routing.catchAll
@@ -3588,6 +3840,102 @@ class Translations$settings$about$licences$en {
 	late final Translations$settings$about$licences$groups$en groups = Translations$settings$about$licences$groups$en.internal(_root);
 }
 
+// Path: settings.about.update
+class Translations$settings$about$update$en {
+	Translations$settings$about$update$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Check now'
+	String get checkNow => 'Check now';
+
+	/// en: 'Check for updates'
+	String get check => 'Check for updates';
+
+	/// en: 'Up to date'
+	String get upToDate => 'Up to date';
+
+	/// en: 'Checking…'
+	String get checking => 'Checking…';
+
+	/// en: '$version is available'
+	String available({required Object version}) => '${version} is available';
+
+	/// en: '$version fixes a security issue'
+	String securityFix({required Object version}) => '${version} fixes a security issue';
+
+	/// en: 'What's new'
+	String get whatsNew => 'What\'s new';
+
+	/// en: 'Couldn't reach GitHub'
+	String get failed => 'Couldn\'t reach GitHub';
+
+	/// en: 'Automatic checks off'
+	String get off => 'Automatic checks off';
+}
+
+// Path: notificationCentre.kind.version
+class Translations$notificationCentre$kind$version$en {
+	Translations$notificationCentre$kind$version$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'New version'
+	String get title => 'New version';
+
+	/// en: 'Glitch VPN $version is available'
+	String text({required Object version}) => 'Glitch VPN ${version} is available';
+}
+
+// Path: notificationCentre.kind.security
+class Translations$notificationCentre$kind$security$en {
+	Translations$notificationCentre$kind$security$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Security update'
+	String get title => 'Security update';
+
+	/// en: 'Glitch VPN $version fixes a security issue'
+	String text({required Object version}) => 'Glitch VPN ${version} fixes a security issue';
+}
+
+// Path: notificationCentre.kind.ending
+class Translations$notificationCentre$kind$ending$en {
+	Translations$notificationCentre$kind$ending$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {This subscription ends in a day, on $date} (other) {This subscription ends in $n days, on $date}'
+	String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'This subscription ends in a day, on ${date}',
+		other: 'This subscription ends in ${n} days, on ${date}',
+	);
+}
+
+// Path: notificationCentre.kind.refused
+class Translations$notificationCentre$kind$refused$en {
+	Translations$notificationCentre$kind$refused$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Couldn't update the subscription'
+	String get text => 'Couldn\'t update the subscription';
+
+	/// en: 'HTTP $code'
+	String code({required Object code}) => 'HTTP ${code}';
+}
+
 // Path: settings.routing.dns.hosts
 class Translations$settings$routing$dns$hosts$en {
 	Translations$settings$routing$dns$hosts$en.internal(this._root);
@@ -3687,6 +4035,8 @@ extension on Translations {
 			'common.back' => 'Back',
 			'common.kContinue' => 'Continue',
 			'common.notNow' => 'Not now',
+			'common.scanWithPhone' => 'Scan with your phone\'s camera',
+			'common.close' => 'Close',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'RETRY',
@@ -4178,14 +4528,23 @@ extension on Translations {
 			'settings.about.licences.title' => 'Open-source licences',
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
-			'settings.about.licences.sourceCode' => 'Source code',
-			'settings.about.licences.goModules' => 'Go modules',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.sourceCode' => 'Source code',
+			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Core and engines',
 			'settings.about.licences.groups.fonts' => 'Fonts and icons',
 			'settings.about.licences.groups.packages' => 'Flutter packages',
+			'settings.about.update.checkNow' => 'Check now',
+			'settings.about.update.check' => 'Check for updates',
+			'settings.about.update.upToDate' => 'Up to date',
+			'settings.about.update.checking' => 'Checking…',
+			'settings.about.update.available' => ({required Object version}) => '${version} is available',
+			'settings.about.update.securityFix' => ({required Object version}) => '${version} fixes a security issue',
+			'settings.about.update.whatsNew' => 'What\'s new',
+			'settings.about.update.failed' => 'Couldn\'t reach GitHub',
+			'settings.about.update.off' => 'Automatic checks off',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
@@ -4193,6 +4552,10 @@ extension on Translations {
 			'settings.statusNotification.title' => 'Status notification',
 			'settings.statusNotification.on' => 'On',
 			'settings.statusNotification.off' => 'Off',
+			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} of ${total} on',
+			'settings.notifications.systemSection' => 'System notifications',
+			'settings.notifications.sound' => 'Sound',
+			'settings.notifications.silent' => 'Silent',
 			'routingImport.title' => 'Import routing profile',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',
@@ -4266,12 +4629,34 @@ extension on Translations {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			'notification.channelUpdates' => 'App updates',
+			'notification.channelEnding' => 'Subscription ending',
+			'notification.channelAnnouncements' => 'Announcements',
 			'notificationCentre.title' => 'Notifications',
 			'notificationCentre.empty' => 'No notifications',
 			'notificationCentre.time.now' => 'Just now',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} min ago',
 			'notificationCentre.time.hours' => ({required Object n}) => '${n} h ago',
 			'notificationCentre.time.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
+			'notificationCentre.time.yesterday' => 'Yesterday',
+			'notificationCentre.markAllRead' => 'Mark all as read',
+			'notificationCentre.settings' => 'Notification settings',
+			'notificationCentre.clearAll' => 'Clear all',
+			'notificationCentre.cleared' => 'Notifications cleared',
+			'notificationCentre.dismiss' => 'Dismiss',
+			'notificationCentre.unread' => 'Unread',
+			'notificationCentre.group.today' => 'Today',
+			'notificationCentre.group.thisWeek' => 'This week',
+			'notificationCentre.kind.version.title' => 'New version',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch VPN ${version} is available',
+			'notificationCentre.kind.security.title' => 'Security update',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} fixes a security issue',
+			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This subscription ends in a day, on ${date}', other: 'This subscription ends in ${n} days, on ${date}', ), 
+			'notificationCentre.kind.refused.text' => 'Couldn\'t update the subscription',
+			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
+			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} new notification', other: '${n} new notifications', ), 
+			'notificationCentre.private' => 'New notification',
+			'notificationCentre.action.renew' => 'Renew',
 			'subscriptionDetails.title' => 'Subscription details',
 			'subscriptionDetails.section.subscription' => 'Subscription',
 			'subscriptionDetails.section.updates' => 'Updates',
@@ -4398,10 +4783,35 @@ extension on Translations {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'No telemetry',
 			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.',
 			'onboarding.vpnDisclosure.next' => 'Android asks you to allow the connection next.',
-			'onboarding.notifications.title' => 'Status notification',
-			'onboarding.notifications.line' => 'It shows the connection and its traffic, with Disconnect.',
+			'onboarding.notifications.title' => 'Notifications',
+			'onboarding.notifications.line' => 'Connection status, announcements, subscription endings and app updates.',
 			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',
 			'onboarding.notifications.dontAskAgain' => 'Don\'t ask again',
+			'linkWarning.title' => 'External link',
+			'linkWarning.line' => 'Not a Glitch VPN link. Open at your own risk.',
+			'linkWarning.open' => 'Open',
+			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.installed' => 'Installed',
+			'appUpdate.securityNote' => 'This version fixes a security issue.',
+			'appUpdate.later' => 'Later',
+			'appUpdate.update' => 'Update',
+			'appUpdate.opens.play' => 'Opens Google Play.',
+			'appUpdate.opens.release' => 'Opens the release on GitHub.',
+			'appUpdate.opens.download' => ({required Object size}) => 'Downloads ${size} MB, then Android asks to install it.',
+			'appUpdate.install' => 'Install',
+			'appUpdate.disconnects' => 'The VPN pauses during the install and reconnects by itself.',
+			'appUpdate.failed.network' => 'No connection. The download stopped.',
+			'appUpdate.failed.damaged' => 'The file arrived damaged and was deleted.',
+			'appUpdate.failed.refused' => 'Android didn\'t install the update.',
+			'appUpdate.tryAgain' => 'Try again',
+			'appUpdate.openRelease' => 'Open release',
+			'appUpdate.allow.title' => 'Allow installs from Glitch VPN',
+			'appUpdate.allow.line' => 'Android asks once. Turn on Allow from this source, then come back.',
+			'appUpdate.openSettings' => 'Open settings',
+			'appUpdate.tvAllow.line' => 'Android installs updates only from apps you allow.',
+			'appUpdate.tvAllow.steps' => 'Open settings, turn on Glitch VPN, then press Back.',
+			'appUpdate.tvAllow.where' => 'If settings do not open',
+			'appUpdate.tvAllow.path' => 'Settings › Device Preferences › Security & restrictions › Unknown sources',
 			_ => null,
 		};
 	}
