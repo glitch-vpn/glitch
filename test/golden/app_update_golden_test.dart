@@ -329,7 +329,7 @@ class _NoopSelfUpdatePlatform implements SelfUpdatePlatform {
 
   @override
   Future<ApkInstallOutcome> installApk(String filePath) async =>
-      ApkInstallOutcome.launched;
+      ApkInstallOutcome.installed;
 
   @override
   Future<void> setWasConnected(bool wasConnected) async {}

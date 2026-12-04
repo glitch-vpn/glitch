@@ -246,5 +246,45 @@ void main() {
         expect(plainHttp, isA<ApkDownloadNetworkFailed>());
       },
     );
+
+    test(
+      'clears older versions from cache/self_update at the start of a download',
+      () async {
+        final staleDir = Directory(p.join(tempDir.path, 'self_update'))
+          ..createSync(recursive: true);
+        final staleApk = File(
+          p.join(staleDir.path, 'GlitchVPN-1.3.0-arm64-v8a.apk'),
+        )..writeAsBytesSync([1, 2, 3]);
+
+        final payload = Uint8List.fromList(utf8.encode('fresh apk bytes'));
+        final expectedHash = sha256.convert(payload).toString();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(server.close);
+        server.listen((request) async {
+          request.response
+            ..statusCode = HttpStatus.ok
+            ..contentLength = payload.length
+            ..add(payload);
+          await request.response.close();
+        });
+
+        final result = await downloadVerifiedApk(
+          uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
+          fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+          expectedSha256: expectedHash,
+          onProgress: (_, _) {},
+          cancellation: DownloadCancellation(),
+          cacheDirectory: tempDir,
+          allowHttpForTesting: true,
+        );
+
+        expect(result, isA<ApkDownloadReady>());
+        expect(staleApk.existsSync(), isFalse);
+        expect(
+          File((result as ApkDownloadReady).filePath).existsSync(),
+          isTrue,
+        );
+      },
+    );
   });
 }

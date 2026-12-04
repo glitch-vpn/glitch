@@ -13,7 +13,7 @@ import 'release_manifest.dart';
 /// The one address the app asks about its own releases: the asset of the
 /// latest GitHub release, no API and no identifier.
 const releaseManifestUrl =
-    'https://github.com/glitch-vpn/glitch-client/releases/latest/download/release.json';
+    'https://$releaseRepositoryHost$releaseRepositoryPath/releases/latest/download/release.json';
 
 /// How long the check waits for the answer.
 const releaseCheckTimeout = Duration(seconds: 10);

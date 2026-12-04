@@ -13,9 +13,9 @@ part 'self_update_platform.g.dart';
 
 /// What Android's installer answered for an APK handed to it.
 enum ApkInstallOutcome {
-  /// The install succeeded (in practice Android stops the process before this
-  /// arrives).
-  launched,
+  /// The install went through (in practice Android stops the process before
+  /// this arrives).
+  installed,
 
   /// The user dismissed Android's installer dialog.
   aborted,
@@ -96,7 +96,7 @@ class MethodChannelSelfUpdatePlatform implements SelfUpdatePlatform {
         'path': filePath,
       });
       return switch (raw) {
-        'launched' => ApkInstallOutcome.launched,
+        'installed' => ApkInstallOutcome.installed,
         'aborted' => ApkInstallOutcome.aborted,
         _ => ApkInstallOutcome.refused,
       };

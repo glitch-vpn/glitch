@@ -214,8 +214,8 @@ class _SelfUpdateDialogState extends State<SelfUpdateDialog> {
           SelfUpdateStep.install => (
             words.later,
             words.install,
-            true,
-            widget.controller.installDownloaded,
+            !state.installing,
+            state.installing ? null : widget.controller.installDownloaded,
           ),
           SelfUpdateStep.network || SelfUpdateStep.damaged => (
             words.later,

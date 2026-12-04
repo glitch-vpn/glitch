@@ -228,6 +228,9 @@ class _TvSelfUpdateScreenState extends State<TvSelfUpdateScreen> {
 
         final isRefused = state.step == SelfUpdateStep.refused;
         final isDownloading = state.step == SelfUpdateStep.downloading;
+        final verbEnabled =
+            !isDownloading &&
+            !(state.step == SelfUpdateStep.install && state.installing);
         final (verbLabel, cancelLabel, onVerb) = switch (state.step) {
           SelfUpdateStep.offer => (
             words.update,
@@ -242,7 +245,7 @@ class _TvSelfUpdateScreenState extends State<TvSelfUpdateScreen> {
           SelfUpdateStep.install => (
             words.install,
             words.later,
-            widget.controller.installDownloaded,
+            state.installing ? null : widget.controller.installDownloaded,
           ),
           SelfUpdateStep.network || SelfUpdateStep.damaged => (
             words.tryAgain,
@@ -306,23 +309,21 @@ class _TvSelfUpdateScreenState extends State<TvSelfUpdateScreen> {
                         else
                           TvKeyRelay(
                             onKeyEvent:
-                                (event) => _walkWays(
-                                  event,
-                                  verbEnabled: !isDownloading,
-                                ),
+                                (event) =>
+                                    _walkWays(event, verbEnabled: verbEnabled),
                             child: Row(
                               spacing: metrics.spacingSm,
                               children: [
                                 GlitchButton.secondary(
                                   label: verbLabel,
                                   focusNode: _verb,
-                                  autofocus: !isDownloading,
+                                  autofocus: verbEnabled,
                                   onPressed: onVerb,
                                 ),
                                 GlitchButton.secondary(
                                   label: cancelLabel,
                                   focusNode: _cancel,
-                                  autofocus: isDownloading,
+                                  autofocus: !verbEnabled,
                                   onPressed: _closeScreen,
                                 ),
                               ],

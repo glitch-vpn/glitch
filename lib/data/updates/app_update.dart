@@ -84,10 +84,10 @@ const playPageUrl =
 String releasePageUrl(String version) =>
     isReleaseVersion(version)
         ? Uri.https(
-          'github.com',
-          '/glitch-vpn/glitch-client/releases/tag/v$version',
+          releaseRepositoryHost,
+          '$releaseRepositoryPath/releases/tag/v$version',
         ).toString()
-        : 'https://github.com/glitch-vpn/glitch-client/releases';
+        : 'https://$releaseRepositoryHost$releaseRepositoryPath/releases';
 
 /// The one entry the Android background job calls: the daily check, with no
 /// window, which records a newer version's notice when one is out.

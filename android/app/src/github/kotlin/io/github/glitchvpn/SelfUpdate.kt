@@ -101,7 +101,7 @@ object SelfUpdate {
                             finishInstall("refused")
                         }
                     }
-                    PackageInstaller.STATUS_SUCCESS -> finishInstall("launched")
+                    PackageInstaller.STATUS_SUCCESS -> finishInstall("installed")
                     PackageInstaller.STATUS_FAILURE_ABORTED -> finishInstall("aborted")
                     else -> finishInstall("refused")
                 }
@@ -172,12 +172,15 @@ object SelfUpdate {
         }
 
         private fun installApk(path: String, result: MethodChannel.Result) {
+            if (pendingInstall != null) {
+                result.success("busy")
+                return
+            }
             val file = File(path)
             if (!file.isFile || !file.canRead()) {
                 result.success("refused")
                 return
             }
-            finishInstall("aborted")
             pendingInstall = result
             ensureReceiver()
             thread {

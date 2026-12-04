@@ -46,6 +46,7 @@ class SelfUpdateState {
     this.apkSizeMb,
     this.apkPath,
     this.vpnConnected = false,
+    this.installing = false,
   });
 
   final SelfUpdateStep step;
@@ -55,6 +56,9 @@ class SelfUpdateState {
   final String? apkPath;
   final bool vpnConnected;
 
+  /// True while an Android `PackageInstaller` session is in flight.
+  final bool installing;
+
   SelfUpdateState copyWith({
     SelfUpdateStep? step,
     int? receivedBytes,
@@ -62,6 +66,7 @@ class SelfUpdateState {
     Object? apkSizeMb = _keep,
     Object? apkPath = _keep,
     bool? vpnConnected,
+    bool? installing,
   }) => SelfUpdateState(
     step: step ?? this.step,
     receivedBytes: receivedBytes ?? this.receivedBytes,
@@ -70,6 +75,7 @@ class SelfUpdateState {
     apkSizeMb: identical(apkSizeMb, _keep) ? this.apkSizeMb : apkSizeMb as int?,
     apkPath: identical(apkPath, _keep) ? this.apkPath : apkPath as String?,
     vpnConnected: vpnConnected ?? this.vpnConnected,
+    installing: installing ?? this.installing,
   );
 
   static const _keep = Object();
@@ -103,6 +109,7 @@ class SelfUpdateController extends ChangeNotifier {
 
   DownloadCancellation? _cancellation;
   bool _waitingForInstallPermission = false;
+  bool _installing = false;
   bool _disposed = false;
   int _lastReportedBytes = 0;
 
@@ -235,39 +242,72 @@ class SelfUpdateController extends ChangeNotifier {
   }
 
   /// Persists whether the VPN is currently on and hands the verified APK to
-  /// Android's installer.
+  /// Android's installer. Allows at most one install session in flight.
   Future<void> installDownloaded() async {
+    if (_disposed || _installing) return;
     final path = _state.apkPath;
-    if (_disposed || path == null) {
+    if (path == null) {
       _emit(_state.copyWith(step: SelfUpdateStep.refused));
       return;
     }
 
+    _installing = true;
     final wasOn = _isVpnConnected();
-    _emit(_state.copyWith(vpnConnected: wasOn));
+    _emit(_state.copyWith(vpnConnected: wasOn, installing: true));
     await _platform.setWasConnected(wasOn);
-    if (_disposed) return;
+    if (_disposed) {
+      _installing = false;
+      await _platform.setWasConnected(false);
+      await _deleteApk(path);
+      return;
+    }
 
     final outcome = await _platform.installApk(path);
-    if (_disposed) return;
+    _installing = false;
 
+    // Clear the reconnect flag and delete the APK on settled outcomes even if
+    // the window was closed while Android's installer was open.
     switch (outcome) {
-      case ApkInstallOutcome.launched:
-        break;
+      case ApkInstallOutcome.installed:
+        await _deleteApk(path);
+        if (!_disposed) {
+          _emit(_state.copyWith(installing: false, apkPath: null));
+        }
       case ApkInstallOutcome.aborted:
         await _platform.setWasConnected(false);
+        if (_disposed) {
+          await _deleteApk(path);
+        } else {
+          _emit(_state.copyWith(installing: false));
+        }
       case ApkInstallOutcome.refused:
         await _platform.setWasConnected(false);
         await _deleteApk(path);
-        _emit(_state.copyWith(step: SelfUpdateStep.refused, apkPath: null));
+        if (!_disposed) {
+          _emit(
+            _state.copyWith(
+              step: SelfUpdateStep.refused,
+              apkPath: null,
+              installing: false,
+            ),
+          );
+        }
     }
   }
 
-  /// Cancels any in-flight download.
+  /// Cancels any in-flight download and deletes a downloaded APK when no
+  /// installer session is currently reading it.
   void cancel() {
     _waitingForInstallPermission = false;
     _cancellation?.cancel();
     _cancellation = null;
+    if (!_installing) {
+      final path = _state.apkPath;
+      if (path != null) {
+        _state = _state.copyWith(apkPath: null);
+        _deleteApkSync(path);
+      }
+    }
   }
 
   @override
@@ -278,6 +318,15 @@ class SelfUpdateController extends ChangeNotifier {
   }
 
   static const _progressStepBytes = 64 * 1024;
+
+  static void _deleteApkSync(String path) {
+    try {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+    } on Object {
+      // Best-effort cleanup.
+    }
+  }
 
   static Future<void> _deleteApk(String path) async {
     try {

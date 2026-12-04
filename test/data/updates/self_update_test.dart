@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/post_update_reconnect.dart';
@@ -16,7 +19,8 @@ class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   List<String> abis = const ['arm64-v8a'];
   bool canInstall = true;
   bool openedSettings = false;
-  ApkInstallOutcome installOutcome = ApkInstallOutcome.launched;
+  ApkInstallOutcome installOutcome = ApkInstallOutcome.installed;
+  Completer<ApkInstallOutcome>? pendingInstall;
   final List<String> installedPaths = [];
   bool _wasConnected = false;
 
@@ -37,6 +41,7 @@ class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   @override
   Future<ApkInstallOutcome> installApk(String filePath) async {
     installedPaths.add(filePath);
+    if (pendingInstall case final pending?) return pending.future;
     return installOutcome;
   }
 
@@ -172,6 +177,22 @@ void main() {
       expect(ran, isFalse);
       expect(connectCalls, 0);
     });
+
+    test('skips connect when tunnel is already up (always-on VPN)', () async {
+      final store = _FakeSelfUpdatePlatform();
+      await store.setWasConnected(true);
+      var connectCalls = 0;
+
+      final ran = await runPostUpdateReconnect(
+        store: store,
+        isAlreadyOn: () async => true,
+        connect: () async => connectCalls++,
+      );
+
+      expect(ran, isFalse);
+      expect(connectCalls, 0);
+      expect(store.storedWasConnected, isFalse);
+    });
   });
 
   group('SelfUpdateController', () {
@@ -300,5 +321,108 @@ void main() {
       await controller.start();
       expect(controller.state.step, SelfUpdateStep.network);
     });
+
+    test(
+      'ignores a second install call while one is pending and keeps was-on true',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync('self_update_1_');
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+        final apk = File('${tempDir.path}/update.apk')
+          ..writeAsBytesSync([1, 2]);
+
+        final pending = Completer<ApkInstallOutcome>();
+        final platform = _FakeSelfUpdatePlatform()..pendingInstall = pending;
+        final controller = SelfUpdateController(
+          release: _releaseWithApk(),
+          platform: platform,
+          isVpnConnected: () => true,
+          initialState: SelfUpdateState(
+            step: SelfUpdateStep.install,
+            apkPath: apk.path,
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        final first = controller.installDownloaded();
+        final second = controller.installDownloaded();
+        await second;
+
+        expect(controller.state.installing, isTrue);
+        expect(platform.installedPaths, [apk.path]);
+        expect(platform.storedWasConnected, isTrue);
+
+        pending.complete(ApkInstallOutcome.installed);
+        await first;
+
+        expect(controller.state.installing, isFalse);
+        expect(apk.existsSync(), isFalse);
+        expect(platform.storedWasConnected, isTrue);
+      },
+    );
+
+    test('deletes APK after dismissed installer followed by Later', () async {
+      final tempDir = Directory.systemTemp.createTempSync('self_update_2_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final apk = File('${tempDir.path}/update.apk')..writeAsBytesSync([1, 2]);
+
+      final platform =
+          _FakeSelfUpdatePlatform()..installOutcome = ApkInstallOutcome.aborted;
+      final controller = SelfUpdateController(
+        release: _releaseWithApk(),
+        platform: platform,
+        isVpnConnected: () => true,
+        initialState: SelfUpdateState(
+          step: SelfUpdateStep.install,
+          apkPath: apk.path,
+        ),
+      );
+
+      await controller.installDownloaded();
+      expect(apk.existsSync(), isTrue);
+      expect(platform.storedWasConnected, isFalse);
+
+      // User taps Later, which cancels and disposes the controller.
+      controller.dispose();
+      expect(apk.existsSync(), isFalse);
+    });
+
+    test(
+      'clears was-on and deletes APK if aborted or refused arrives after dispose',
+      () async {
+        for (final outcome in [
+          ApkInstallOutcome.aborted,
+          ApkInstallOutcome.refused,
+        ]) {
+          final tempDir = Directory.systemTemp.createTempSync('self_update_3_');
+          addTearDown(() => tempDir.deleteSync(recursive: true));
+          final apk = File('${tempDir.path}/update.apk')
+            ..writeAsBytesSync([1, 2]);
+
+          final pending = Completer<ApkInstallOutcome>();
+          final platform = _FakeSelfUpdatePlatform()..pendingInstall = pending;
+          final controller = SelfUpdateController(
+            release: _releaseWithApk(),
+            platform: platform,
+            isVpnConnected: () => true,
+            initialState: SelfUpdateState(
+              step: SelfUpdateStep.install,
+              apkPath: apk.path,
+            ),
+          );
+
+          final call = controller.installDownloaded();
+          await Future<void>.delayed(Duration.zero);
+          expect(platform.storedWasConnected, isTrue);
+
+          // Window closes before Android's installer returns.
+          controller.dispose();
+          pending.complete(outcome);
+          await call;
+
+          expect(platform.storedWasConnected, isFalse);
+          expect(apk.existsSync(), isFalse);
+        }
+      },
+    );
   });
 }

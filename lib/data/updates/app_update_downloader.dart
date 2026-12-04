@@ -107,6 +107,9 @@ Future<ApkDownloadResult> downloadVerifiedApk({
   final dir = Directory(p.join(root.path, 'self_update'));
   if (!dir.existsSync()) {
     await dir.create(recursive: true);
+  } else {
+    // Clear older versions' APKs before downloading a new one.
+    await _clearDirectory(dir);
   }
   final target = File(p.join(dir.path, fileName));
   await _deleteIfExists(target);
@@ -239,6 +242,20 @@ bool _isRedirect(int status) =>
     status == HttpStatus.seeOther ||
     status == HttpStatus.temporaryRedirect ||
     status == HttpStatus.permanentRedirect;
+
+Future<void> _clearDirectory(Directory dir) async {
+  try {
+    await for (final entity in dir.list()) {
+      try {
+        await entity.delete(recursive: true);
+      } on Object {
+        // Best-effort cleanup of stale update files.
+      }
+    }
+  } on Object {
+    // Best-effort listing.
+  }
+}
 
 Future<void> _deleteIfExists(File file) async {
   try {
