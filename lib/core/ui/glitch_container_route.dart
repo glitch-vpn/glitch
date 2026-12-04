@@ -231,6 +231,7 @@ Future<bool> showGlitchDialog(
   IconData? icon,
   String? body,
   GlitchDialogScope? scope,
+  Widget? content,
   GlitchDialogTone tone = GlitchDialogTone.destructive,
 }) async {
   final confirmed = await Navigator.of(context).push<bool>(
@@ -242,8 +243,10 @@ Future<bool> showGlitchDialog(
         icon: icon,
         body: body,
         scope: scope,
+        content: content,
         tone: tone,
         desktop: mode.isDesktopScope,
+        tablet: mode == ShellMode.tablet,
         cancelHoldsFocus: mode.isTelevision,
       ),
       desktop: mode.isDesktopScope,

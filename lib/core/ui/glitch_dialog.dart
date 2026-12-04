@@ -29,6 +29,14 @@ enum GlitchDialogTone {
   /// A confirmation of a step that destroys nothing but has a consequence to
   /// accept first: the icon `fg` on `surface2`, the verb an F1 primary.
   neutral,
+
+  /// News with a way out: the title says what came, the icon `fg` on
+  /// `surface2` and the verb an F1 secondary, since nothing is being asked.
+  news,
+
+  /// [news] that must not be missed: the icon `warning-mark` on
+  /// `accent-bg-yellow`.
+  newsWarning,
 }
 
 /// F13, the card of a dialog: the destructive, or a neutral confirmation of a
@@ -42,8 +50,10 @@ class GlitchDialog extends StatelessWidget {
     this.icon,
     this.body,
     this.scope,
+    this.content,
     this.tone = GlitchDialogTone.destructive,
     this.desktop = false,
+    this.tablet = false,
     this.cancelHoldsFocus = false,
     super.key,
   });
@@ -51,6 +61,9 @@ class GlitchDialog extends StatelessWidget {
   /// The desktop card is this wide at any window width; elsewhere it fills the
   /// column the route leaves it.
   static const desktopWidth = 400.0;
+
+  /// The tablet's card is the phone's, centred on its screen.
+  static const tabletWidth = 358.0;
   static const iconBox = 40.0;
   static const iconGlyph = 24.0;
   static const scopeIconGlyph = 16.0;
@@ -67,8 +80,12 @@ class GlitchDialog extends StatelessWidget {
   /// Names the consequence, never «Are you sure?».
   final String? body;
   final GlitchDialogScope? scope;
+
+  /// What a news dialog carries under its title, in place of [body].
+  final Widget? content;
   final GlitchDialogTone tone;
   final bool desktop;
+  final bool tablet;
 
   /// Cancel takes the focus when the card opens, for a remote that has no
   /// pointer to reach it with (the television's exit, K32).
@@ -79,7 +96,10 @@ class GlitchDialog extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final neutral = tone == GlitchDialogTone.neutral;
+    final news =
+        tone == GlitchDialogTone.news || tone == GlitchDialogTone.newsWarning;
+    final neutral = tone == GlitchDialogTone.neutral || news;
+    final warning = tone == GlitchDialogTone.newsWarning;
 
     final card = Semantics(
       scopesRoute: true,
@@ -100,14 +120,24 @@ class GlitchDialog extends StatelessWidget {
                     width: iconBox * metrics.scale,
                     height: iconBox * metrics.scale,
                     decoration: BoxDecoration(
-                      color: neutral ? colors.surface2 : colors.accentBgPink,
+                      color:
+                          warning
+                              ? colors.accentBgYellow
+                              : neutral
+                              ? colors.surface2
+                              : colors.accentBgPink,
                       borderRadius: BorderRadius.circular(metrics.roundControl),
                     ),
                     child: Center(
                       child: GlyphSlot(
                         icon: icon!,
                         size: iconGlyph,
-                        color: neutral ? colors.fg : colors.accentPink,
+                        color:
+                            warning
+                                ? colors.warningMark
+                                : neutral
+                                ? colors.fg
+                                : colors.accentPink,
                       ),
                     ),
                   ),
@@ -124,6 +154,7 @@ class GlitchDialog extends StatelessWidget {
                   style: tokens.typography.body.copyWith(color: colors.mutedFg),
                 ),
               if (scope != null) _Scope(scope: scope!),
+              if (content != null) content!,
               Row(
                 spacing: metrics.spacingSm,
                 children: [
@@ -137,7 +168,13 @@ class GlitchDialog extends StatelessWidget {
                   ),
                   Expanded(
                     child:
-                        neutral
+                        news
+                            ? GlitchButton.secondary(
+                              label: verb,
+                              block: true,
+                              onPressed: () => Navigator.of(context).pop(true),
+                            )
+                            : neutral
                             ? GlitchButton.primary(
                               label: verb,
                               block: true,
@@ -157,8 +194,11 @@ class GlitchDialog extends StatelessWidget {
       ),
     );
 
-    return desktop
-        ? SizedBox(width: desktopWidth * metrics.scale, child: card)
+    return desktop || tablet
+        ? SizedBox(
+          width: (desktop ? desktopWidth : tabletWidth) * metrics.scale,
+          child: card,
+        )
         : card;
   }
 }
