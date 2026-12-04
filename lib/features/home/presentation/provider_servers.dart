@@ -507,6 +507,17 @@ class ProviderPaneHead extends ConsumerWidget {
     final spacing =
         labelled ? tokens.metrics.spacingSm : tokens.metrics.spacingMd;
 
+    // The buttons stand in a `control` slot, the one the name line centres in:
+    // a head button is smaller, and left at the top it sits above the name.
+    final buttonRow = SizedBox(
+      height: tokens.metrics.control,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: spacing,
+        children: buttons,
+      ),
+    );
+
     // K42, LM9: the facts run under the buttons, the head's whole width. The
     // desktop and the landscape tablet keep them in the name's column.
     if (onPick != null) {
@@ -515,11 +526,7 @@ class ProviderPaneHead extends ConsumerWidget {
         facts: facts,
         onPick: onPick,
         pickOpen: pickOpen,
-        beside: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: spacing,
-          children: buttons,
-        ),
+        beside: buttonRow,
       );
     }
     return Row(
@@ -529,7 +536,7 @@ class ProviderPaneHead extends ConsumerWidget {
         Expanded(
           child: PoolPaneHead(name: model.open?.name ?? '', facts: facts),
         ),
-        ...buttons,
+        buttonRow,
       ],
     );
   }

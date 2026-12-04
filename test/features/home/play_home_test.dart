@@ -18,6 +18,7 @@ import 'package:glitch_vpn/core/layout/tablet_layout.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glyph_slot.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/ui/play_button.dart';
 import 'package:glitch_vpn/core/ui/server_row_actions.dart';
@@ -232,6 +233,29 @@ void main() {
       await pumpPlayHome(tester, size: playPhoneNarrow);
       expect(shown(' / '), isTrue);
       expect(shown('Expires'), isFalse);
+    },
+  );
+
+  testWidgets(
+    'the head puts the name, its arrow and the buttons on one centre',
+    (tester) async {
+      await pumpPlayHome(tester);
+
+      final centres = [
+        for (final slot
+            in find
+                .descendant(
+                  of: find.byType(ProviderPaneHead),
+                  matching: find.byType(GlyphSlot),
+                )
+                .evaluate())
+          tester.getCenter(find.byWidget(slot.widget)).dy,
+      ];
+      // The arrow after the name, then Update, Ping all and Options.
+      expect(centres, hasLength(4));
+      for (final centre in centres) {
+        expect(centre, closeTo(centres.first, 0.5));
+      }
     },
   );
 
