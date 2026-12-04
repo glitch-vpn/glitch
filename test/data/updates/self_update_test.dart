@@ -295,6 +295,58 @@ void main() {
       expect(platform.storedWasConnected, isFalse);
     });
 
+    test(
+      'refuses a fetched release whose version differs and installs nothing',
+      () async {
+        final platform = _FakeSelfUpdatePlatform();
+        var downloaded = false;
+        final controller = SelfUpdateController(
+          release: const ReleaseManifest(
+            version: '1.4.0',
+            security: false,
+            play: false,
+            notes: {'en': 'Notes'},
+          ),
+          platform: platform,
+          isVpnConnected: () => true,
+          refreshManifest:
+              () async => const ReleaseManifest(
+                version: '1.5.0',
+                security: false,
+                play: false,
+                notes: {'en': 'Newer'},
+                apks: {
+                  'arm64-v8a': ReleaseApk(
+                    file: 'GlitchVPN-1.5.0-arm64-v8a.apk',
+                    sha256:
+                        '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+                    sizeBytes: 34 * 1024 * 1024,
+                  ),
+                },
+              ),
+          download: ({
+            required uri,
+            required fileName,
+            required expectedSha256,
+            int? expectedSizeBytes,
+            required onProgress,
+            required cancellation,
+          }) async {
+            downloaded = true;
+            return const ApkDownloadReady('/tmp/update.apk');
+          },
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start();
+
+        expect(controller.state.step, SelfUpdateStep.refused);
+        expect(downloaded, isFalse);
+        expect(platform.installedPaths, isEmpty);
+        expect(platform.storedWasConnected, isFalse);
+      },
+    );
+
     test('maps damaged and network failures to their steps', () async {
       final platform = _FakeSelfUpdatePlatform();
       ApkDownloadResult nextResult = const ApkDownloadHashMismatch();

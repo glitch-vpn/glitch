@@ -242,6 +242,36 @@ void main() {
     },
   );
 
+  testWidgets('OK opens the new version once the update destination resolves', (
+    tester,
+  ) async {
+    final installedFromPlay = Completer<bool>();
+    await _open(
+      tester,
+      [
+        NoticeItem(
+          id: 1,
+          kind: NoticeKind.newVersion,
+          arrivedAt: _moment,
+          version: '1.4.0',
+        ),
+      ],
+      overrides: [
+        installedFromPlayProvider.overrideWith((_) => installedFromPlay.future),
+        selfUpdateSupportedProvider.overrideWithValue(false),
+      ],
+    );
+    await pressKeys(tester, [_right]);
+    await downTo(tester, 'notice 1');
+    await pressKeys(tester, [_select]);
+    await settleTv(tester);
+    expect(find.text('Opens the release on GitHub.'), findsNothing);
+    installedFromPlay.complete(false);
+    await settleTv(tester);
+    expect(find.text('Glitch VPN 1.4.0'), findsWidgets);
+    expect(find.text('Opens the release on GitHub.'), findsOneWidget);
+  });
+
   testWidgets(
     'OK on a new version opens the TV self-update window with its notes',
     (tester) async {
@@ -280,6 +310,37 @@ void main() {
       expect(find.text('Faster reconnect on Wi-Fi.'), findsOneWidget);
     },
   );
+
+  testWidgets('an installed version card on TV has no Update and ignores OK', (
+    tester,
+  ) async {
+    // pumpScreen runs at appVersion 1.0.1.
+    await _open(
+      tester,
+      [
+        NoticeItem(
+          id: 1,
+          kind: NoticeKind.newVersion,
+          arrivedAt: _moment,
+          version: '1.0.1',
+        ),
+      ],
+      overrides: [
+        installedFromPlayProvider.overrideWith((_) async => false),
+        selfUpdateSupportedProvider.overrideWithValue(true),
+        selfUpdatePlatformProvider.overrideWithValue(_FakeSelfUpdatePlatform()),
+      ],
+    );
+    await pressKeys(tester, [_right]);
+    await downTo(tester, 'notice 1');
+    final card = tester.widget<GlitchInboxCard>(find.byType(GlitchInboxCard));
+    expect(card.action, isNull);
+
+    await pressKeys(tester, [_select]);
+    await settleTv(tester);
+    expect(find.byType(TvSelfUpdateScreen), findsNothing);
+    expect(find.text('Glitch VPN 1.0.1'), findsNothing);
+  });
 
   testWidgets('the links inside a notice are stops and OK opens the QR screen', (
     tester,

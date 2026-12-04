@@ -158,7 +158,7 @@ final class AppUpdateTargetProvider
         argument: null,
         retry: null,
         name: r'appUpdateTargetProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -178,7 +178,7 @@ final class AppUpdateTargetProvider
   }
 }
 
-String _$appUpdateTargetHash() => r'544df1cb49b26910e2ff5ea396cf318efb9f5c04';
+String _$appUpdateTargetHash() => r'673f272ae6e71d82a7a439de4e0043ae4f2565b5';
 
 @ProviderFor(AppUpdate)
 final appUpdateProvider = AppUpdateProvider._();

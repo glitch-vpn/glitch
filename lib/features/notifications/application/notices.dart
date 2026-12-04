@@ -10,6 +10,8 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/updates/app_update.dart';
+import '../../../data/updates/release_manifest.dart';
 
 part 'notices.g.dart';
 
@@ -30,6 +32,7 @@ class NoticeEntry {
     this.endingDays = 1,
     this.version,
     this.releaseNotes,
+    this.canUpdate = false,
     this.security = false,
     this.statusCode,
     this.renewUrl,
@@ -51,6 +54,10 @@ class NoticeEntry {
   final int endingDays;
   final String? version;
   final String? releaseNotes;
+
+  /// Whether a new-version card offers Update: only the newest known version
+  /// when it is newer than the one running.
+  final bool canUpdate;
   final bool security;
   final int? statusCode;
 
@@ -83,6 +90,17 @@ String? renewAddress(SubscriptionWithProvider? subscription) {
 List<NoticeEntry> notices(Ref ref) {
   final items = ref.watch(noticeItemsProvider).value ?? const [];
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
+  final runningVersion = ref.watch(appVersionProvider);
+  final liveRelease = ref.watch(appUpdateProvider).release?.version;
+
+  var newestKnown = liveRelease;
+  for (final item in items) {
+    final version = item.version;
+    if (item.kind != NoticeKind.newVersion || version == null) continue;
+    if (newestKnown == null || isNewerVersion(version, newestKnown)) {
+      newestKnown = version;
+    }
+  }
 
   return [
     for (final item in items)
@@ -101,6 +119,12 @@ List<NoticeEntry> notices(Ref ref) {
         endingDays: item.endingDays,
         version: item.version,
         releaseNotes: item.releaseNotes,
+        canUpdate:
+            item.kind == NoticeKind.newVersion &&
+            item.withdrawnAt == null &&
+            item.version != null &&
+            item.version == newestKnown &&
+            isNewerVersion(item.version!, runningVersion),
         security: item.security,
         statusCode: item.statusCode,
         arrivedAt: item.arrivedAt,

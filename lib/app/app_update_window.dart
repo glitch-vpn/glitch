@@ -26,14 +26,18 @@ import 'tv_app_update.dart';
 
 /// Opens K47's update window for a version notice, reusing the live manifest
 /// in memory when it is for the same version (carrying its APK list and size)
-/// and otherwise reading the notes stored on the notice.
+/// and otherwise reading the notes stored on the notice. Records the version as
+/// shown so the daily listener does not reopen the window once the drawer closes.
 Future<bool> showAppUpdateWindowForNotice(
   BuildContext context,
   WidgetRef ref, {
   required String version,
   required bool security,
   String? storedNotes,
-}) {
+}) async {
+  if (!isNewerVersion(version, ref.read(appVersionProvider))) {
+    return false;
+  }
   final known = ref.read(appUpdateProvider).release;
   final release =
       known != null && known.version == version
@@ -43,6 +47,8 @@ Future<bool> showAppUpdateWindowForNotice(
             security: security,
             stored: storedNotes,
           );
+  await ref.read(appUpdateProvider.notifier).windowShown(version);
+  if (!context.mounted) return false;
   return showAppUpdateWindow(context, ref, release);
 }
 

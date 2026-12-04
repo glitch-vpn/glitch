@@ -3,15 +3,18 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/app_update_listener.dart';
 import 'package:glitch_vpn/app/app_update_window.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
@@ -259,6 +262,162 @@ void main() {
       expect(find.text('Faster reconnect on Wi-Fi.'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'opening the update window from the centre marks the version shown and '
+    'does not reopen when the drawer closes',
+    (tester) async {
+      await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
+      final db = inMemoryStore();
+      await tester.runAsync(
+        () => NoticeRepository(db).recordNewVersion(
+          '1.4.0',
+          storedNotes:
+              const ReleaseManifest(
+                version: '1.4.0',
+                security: false,
+                play: false,
+                notes: {'en': 'Faster reconnect on Wi-Fi.'},
+              ).storedNotes,
+          at: DateTime(2026, 12, 4, 12),
+        ),
+      );
+      await pumpHome(
+        tester,
+        mode: ShellMode.mobile,
+        root: const AppUpdateListener(child: HomeShell(animate: false)),
+        overrides: [
+          ...homeOverrides(
+            db: db,
+            vpn: FakeVpnService(),
+            groups: [
+              ProviderWithServers(
+                provider: manualProvider,
+                servers: [savedServer(1, 'A')],
+              ),
+            ],
+            notices: [
+              NoticeItem(
+                id: 1,
+                kind: NoticeKind.newVersion,
+                arrivedAt: DateTime(2026, 12, 4, 12),
+                version: '1.4.0',
+                releaseNotes:
+                    const ReleaseManifest(
+                      version: '1.4.0',
+                      security: false,
+                      play: false,
+                      notes: {'en': 'Faster reconnect on Wi-Fi.'},
+                    ).storedNotes,
+              ),
+            ],
+          ),
+          installedFromPlayProvider.overrideWith((_) async => false),
+          selfUpdateSupportedProvider.overrideWithValue(true),
+          selfUpdatePlatformProvider.overrideWithValue(
+            _FakeSelfUpdatePlatform(),
+          ),
+        ],
+      );
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      final icons = tester.element(find.byType(HomeShell)).tokens.icons;
+      await tester.tap(find.byIcon(icons.notifications));
+      await pumpFrames(tester);
+
+      // Queue an offer while the centre is open; opening the window from the
+      // card marks it shown so closing the drawer does not reopen it.
+      await tester.runAsync(
+        () => container.read(appUpdateProvider.notifier).offerWaiting(),
+      );
+      expect(container.read(appUpdateProvider).offer?.version, '1.4.0');
+
+      await tester.tap(find.text('Update'));
+      await pumpFrames(tester);
+      expect(find.byType(SelfUpdateDialog), findsOneWidget);
+
+      await tester.tap(find.text('Later'));
+      await pumpFrames(tester);
+      expect(find.byType(SelfUpdateDialog), findsNothing);
+
+      // Closing the centre must not reopen the window.
+      await tester.tap(find.byIcon(icons.close).first);
+      await pumpFrames(tester);
+      expect(find.byType(SelfUpdateDialog), findsNothing);
+      final prefs = await tester.runAsync(
+        () => container.read(settingsRepositoryProvider).read(),
+      );
+      expect(prefs!.appUpdateShownVersion, '1.4.0');
+    },
+  );
+
+  for (final mode in [ShellMode.tablet, ShellMode.desktopSimple]) {
+    testWidgets(
+      'Update in the ${mode.name} notification centre opens the release window',
+      (tester) async {
+        await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
+        final launches = <String>[];
+        const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(launcher, (call) async {
+          launches.add((call.arguments as Map)['url'] as String);
+          return true;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+
+        await pumpHome(
+          tester,
+          mode: mode,
+          overrides: [
+            ...homeOverrides(
+              db: inMemoryStore(),
+              vpn: FakeVpnService(),
+              groups: [
+                ProviderWithServers(
+                  provider: manualProvider,
+                  servers: [savedServer(1, 'A')],
+                ),
+              ],
+              notices: [
+                NoticeItem(
+                  id: 1,
+                  kind: NoticeKind.newVersion,
+                  arrivedAt: DateTime(2026, 12, 4, 12),
+                  version: '1.4.0',
+                  releaseNotes:
+                      const ReleaseManifest(
+                        version: '1.4.0',
+                        security: false,
+                        play: false,
+                        notes: {'en': 'Faster reconnect on Wi-Fi.'},
+                      ).storedNotes,
+                ),
+              ],
+            ),
+            installedFromPlayProvider.overrideWith((_) async => false),
+            selfUpdateSupportedProvider.overrideWithValue(false),
+          ],
+        );
+
+        final icons = tester.element(find.byType(HomeShell)).tokens.icons;
+        await tester.tap(find.byIcon(icons.notifications));
+        await pumpFrames(tester);
+
+        await tester.tap(find.text('Update'));
+        await pumpFrames(tester);
+
+        expect(find.text('Glitch VPN 1.4.0'), findsOneWidget);
+        expect(find.text('Opens the release on GitHub.'), findsOneWidget);
+
+        await tester.tap(find.text('Update').last);
+        await pumpFrames(tester);
+        expect(launches, [releasePageUrl('1.4.0')]);
+      },
+    );
+  }
 }
 
 class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {

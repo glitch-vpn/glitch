@@ -133,6 +133,10 @@ class SelfUpdateController extends ChangeNotifier {
         _emit(_state.copyWith(step: SelfUpdateStep.network));
         return;
       }
+      if (fetched.version != _release.version) {
+        _emit(_state.copyWith(step: SelfUpdateStep.refused));
+        return;
+      }
       manifest = fetched;
       _release = fetched;
     }

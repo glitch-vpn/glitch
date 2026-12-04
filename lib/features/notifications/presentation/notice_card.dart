@@ -77,10 +77,13 @@ class NoticeCard extends ConsumerWidget {
               : centre.kind.version.text(version: version),
         ),
         detail: null,
-        action: InboxAction(
-          label: translations.appUpdate.update,
-          onPressed: onUpdate,
-        ),
+        action:
+            entry.canUpdate
+                ? InboxAction(
+                  label: translations.appUpdate.update,
+                  onPressed: onUpdate,
+                )
+                : null,
       ),
       NoticeKind.subscriptionEnding => (
         title: entry.providerName,

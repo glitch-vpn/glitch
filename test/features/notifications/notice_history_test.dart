@@ -50,6 +50,7 @@ NoticeItem _item(
   bool security = false,
   int? statusCode,
   bool unread = true,
+  DateTime? withdrawnAt,
 }) => NoticeItem(
   id: id,
   kind: kind,
@@ -62,6 +63,7 @@ NoticeItem _item(
   statusCode: statusCode,
   arrivedAt: _now.subtract(age),
   readAt: unread ? null : _now.subtract(age),
+  withdrawnAt: withdrawnAt,
 );
 
 final _history = [
@@ -343,11 +345,9 @@ void main() {
     });
 
     testWidgets('a version notice is an ordinary card', (tester) async {
-      await _openStatic(tester);
-      await tester.scrollUntilVisible(
-        find.text(_centre.kind.version.title),
-        200,
-        scrollable: find.byType(Scrollable).last,
+      await _openStatic(
+        tester,
+        items: [_item(1, NoticeKind.newVersion, version: '1.4.0')],
       );
 
       final card = tester.widget<GlitchInboxCard>(
@@ -355,6 +355,58 @@ void main() {
       );
       expect(card.warning, isFalse);
       expect(card.action!.label, _translations.appUpdate.update);
+    });
+
+    testWidgets('an older version card has no Update', (tester) async {
+      await _openStatic(tester, onUpdate: (_) {});
+      await tester.scrollUntilVisible(
+        find.text(_centre.kind.version.title),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      final newer = tester.widget<GlitchInboxCard>(
+        _card('Glitch VPN 1.4.1 fixes a security issue'),
+      );
+      final older = tester.widget<GlitchInboxCard>(
+        _card('Glitch VPN 1.4.0 is available'),
+      );
+      expect(newer.action!.label, _translations.appUpdate.update);
+      expect(older.action, isNull);
+    });
+
+    testWidgets('a withdrawn version card has no Update', (tester) async {
+      await _openStatic(
+        tester,
+        items: [
+          _item(
+            1,
+            NoticeKind.newVersion,
+            version: '1.3.0',
+            withdrawnAt: _now.subtract(const Duration(minutes: 5)),
+          ),
+        ],
+        onUpdate: (_) {},
+      );
+
+      final card = tester.widget<GlitchInboxCard>(
+        _card('Glitch VPN 1.3.0 is available'),
+      );
+      expect(card.action, isNull);
+    });
+
+    testWidgets('the installed version card has no Update', (tester) async {
+      // pumpScreen runs at appVersion 1.0.1.
+      await _openStatic(
+        tester,
+        items: [_item(1, NoticeKind.newVersion, version: '1.0.1')],
+        onUpdate: (_) {},
+      );
+
+      final card = tester.widget<GlitchInboxCard>(
+        _card('Glitch VPN 1.0.1 is available'),
+      );
+      expect(card.action, isNull);
     });
 
     testWidgets('a refusal shows the code and the answer muted at the bottom', (

@@ -166,10 +166,11 @@ class _NoticeListState extends State<NoticeList> {
                                           key: ValueKey(entry.noticeId),
                                           entry: entry,
                                           onUpdate:
-                                              widget.onUpdate == null
-                                                  ? null
-                                                  : () =>
-                                                      widget.onUpdate!(entry),
+                                              entry.canUpdate &&
+                                                      widget.onUpdate != null
+                                                  ? () =>
+                                                      widget.onUpdate!(entry)
+                                                  : null,
                                           pulses: _built.add(entry.noticeId),
                                         ),
                                       );

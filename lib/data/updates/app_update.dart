@@ -64,7 +64,7 @@ AppUpdateChecker appUpdateChecker(Ref ref) => AppUpdateChecker(
 /// Where «Update» leads: Google Play's page for an install from Play, in-app
 /// self-update for the GitHub Android flavour, and the release's page for
 /// everything else.
-@Riverpod(keepAlive: true)
+@riverpod
 Future<AppUpdateTarget> appUpdateTarget(Ref ref) async {
   final canSelfUpdate = ref.watch(selfUpdateSupportedProvider);
   if (await ref.watch(installedFromPlayProvider.future)) {

@@ -257,6 +257,7 @@ class TvNoticeHistoryState extends State<TvNoticeHistory> {
                                 final entry = group.entries[index];
                                 final update =
                                     entry.kind == NoticeKind.newVersion &&
+                                            entry.canUpdate &&
                                             entry.version != null &&
                                             widget.onUpdate != null
                                         ? () => widget.onUpdate!(entry)
