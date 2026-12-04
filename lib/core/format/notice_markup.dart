@@ -48,6 +48,69 @@ List<NoticeSpan> parseNoticeMarkup(String raw) =>
 String plainNoticeText(String raw) =>
     parseNoticeMarkup(raw).map((span) => span.text).join();
 
+/// A stretch of a notice's plain text a platform draws in bold, italic or both,
+/// counted in UTF-16 code units from the start of the text.
+class NoticeStyleRange {
+  const NoticeStyleRange(
+    this.start,
+    this.end, {
+    this.bold = false,
+    this.italic = false,
+  });
+
+  final int start;
+  final int end;
+  final bool bold;
+  final bool italic;
+
+  Map<String, Object> toMap() => {
+    'start': start,
+    'end': end,
+    'bold': bold,
+    'italic': italic,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is NoticeStyleRange &&
+      start == other.start &&
+      end == other.end &&
+      bold == other.bold &&
+      italic == other.italic;
+
+  @override
+  int get hashCode => Object.hash(start, end, bold, italic);
+
+  @override
+  String toString() => 'NoticeStyleRange($start, $end, $bold, $italic)';
+}
+
+/// [raw] as plain text with the ranges that were bold or italic, for a platform
+/// that draws styled text itself and takes no markup, since the provider's text
+/// is untrusted (Android's shade makes spans from them). A link is its text,
+/// unstyled.
+({String text, List<NoticeStyleRange> ranges}) styledPlainNoticeText(
+  String raw,
+) {
+  final text = StringBuffer();
+  final ranges = <NoticeStyleRange>[];
+  for (final span in parseNoticeMarkup(raw)) {
+    final start = text.length;
+    text.write(span.text);
+    if (span.bold || span.italic) {
+      ranges.add(
+        NoticeStyleRange(
+          start,
+          text.length,
+          bold: span.bold,
+          italic: span.italic,
+        ),
+      );
+    }
+  }
+  return (text: text.toString(), ranges: ranges);
+}
+
 /// Whether [address] is one the browser may be handed: http or https, with a
 /// host.
 bool isOpenableNoticeAddress(String address) {

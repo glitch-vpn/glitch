@@ -10,9 +10,13 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.StyleSpan
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.flutter.plugin.common.BinaryMessenger
@@ -155,6 +159,8 @@ class Notices(private val context: Context) {
         // channels leave the sound to what the user set for them in Android.
         val sound = call.argument<Boolean>("sound") ?: false
 
+        val text = styledText(call)
+
         val publicVersion = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(publicTitle)
@@ -162,8 +168,8 @@ class Notices(private val context: Context) {
         val notice = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
-            .setContentText(call.argument<String>("text"))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(call.argument<String>("text")))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion)
             .setGroup(GROUP)
@@ -210,6 +216,30 @@ class Notices(private val context: Context) {
         return system.activeNotifications
             .filter { it.tag == TAG && it.id != SUMMARY_ID }
             .map { it.id }
+    }
+
+    /**
+     * The notice's text with the bold and italic ranges Dart read from the provider's markup: `text` is
+     * plain, and `spans` lists `start`, `end`, `bold` and `italic`. Only StyleSpans are made, never HTML,
+     * since the provider's text is untrusted; a range outside the text is skipped.
+     */
+    private fun styledText(call: MethodCall): CharSequence {
+        val text = call.argument<String>("text") ?: ""
+        val styled = SpannableString(text)
+        val spans = call.argument<List<Map<String, Any?>>>("spans") ?: return styled
+        for (span in spans) {
+            val start = span["start"] as? Int ?: continue
+            val end = span["end"] as? Int ?: continue
+            if (start < 0 || end > text.length || start >= end) continue
+            val style = when {
+                span["bold"] == true && span["italic"] == true -> Typeface.BOLD_ITALIC
+                span["bold"] == true -> Typeface.BOLD
+                span["italic"] == true -> Typeface.ITALIC
+                else -> continue
+            }
+            styled.setSpan(StyleSpan(style), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return styled
     }
 
     companion object {

@@ -16,19 +16,32 @@ import '../i18n/translations.g.dart';
 
 part 'background_refresh_host.g.dart';
 
-/// The interface's side of Android's background job, in the engine the activity
-/// owns: the job is enqueued while a subscription exists and cancelled when none
-/// does; a run the job asks for (`runDue`) is done here on the one database
-/// connection, and `refreshed` says a headless run wrote behind it. Every
-/// notice a refresh here records is pushed as it arrives. Watched from the
-/// composition root; nothing else reads it, and the channel has this one
-/// handler.
+/// The interface's side of the notices' push, on every platform: every notice
+/// a refresh here records is pushed as it arrives, which on a desktop is only
+/// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+///
+/// On Android it is also the interface's side of the background job, in the
+/// engine the activity owns: the job is enqueued while a subscription exists
+/// and cancelled when none does; a run the job asks for (`runDue`) is done here
+/// on the one database connection, and `refreshed` says a headless run wrote
+/// behind it. Watched from the composition root; nothing else reads it, and the
+/// channel has this one handler.
 @Riverpod(keepAlive: true)
 void backgroundRefreshHost(Ref ref) {
+  final notices = ref.watch(noticeRepositoryProvider);
+  final unpushed = notices
+      .watchVisible()
+      .where(
+        (all) => all.any(
+          (n) => n.pushedAt == null && n.unread && n.withdrawnAt == null,
+        ),
+      )
+      .listen((_) => unawaited(_push(ref)), onError: (_) {});
+  ref.onDispose(unpushed.cancel);
+
   if (!Platform.isAndroid) return;
   final subscriptions = ref.watch(subscriptionRepositoryProvider);
   final database = ref.watch(appDatabaseProvider);
-  final notices = ref.watch(noticeRepositoryProvider);
 
   backgroundChannel.setMethodCallHandler((call) async {
     switch (call.method) {
@@ -45,14 +58,6 @@ void backgroundRefreshHost(Ref ref) {
       .map((all) => all.isNotEmpty)
       .distinct()
       .listen((exists) => unawaited(_enable(exists)), onError: (_) {});
-  final unpushed = notices
-      .watchVisible()
-      .where(
-        (all) => all.any(
-          (n) => n.pushedAt == null && n.unread && n.withdrawnAt == null,
-        ),
-      )
-      .listen((_) => unawaited(_push(ref)), onError: (_) {});
 
   // The channels' names follow the language: made at launch, renamed on a change.
   unawaited(_syncChannels(ref));
@@ -64,7 +69,6 @@ void backgroundRefreshHost(Ref ref) {
     language.cancel();
     backgroundChannel.setMethodCallHandler(null);
     enabled.cancel();
-    unpushed.cancel();
   });
 }
 

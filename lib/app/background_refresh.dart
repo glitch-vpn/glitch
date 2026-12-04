@@ -75,6 +75,8 @@ Future<ProviderContainer> backgroundContainer({
         (ref) => BackgroundUpdateRoutes(ref.watch(settingsRepositoryProvider)),
       ),
       appOnScreenProvider.overrideWithValue(() => false),
+      // Only Android runs this container, and it has a shade to post to.
+      postsNoticesToSystemProvider.overrideWithValue(true),
       ...overrides,
     ],
   );

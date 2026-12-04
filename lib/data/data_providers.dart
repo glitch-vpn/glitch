@@ -186,6 +186,11 @@ StreamController<List<NoticeItem>> noticeArrivals(Ref ref) {
   return controller;
 }
 
+/// Whether the platform has a system shade to post notices to, which is
+/// Android's. Elsewhere the pusher only hands the interface what arrives.
+@Riverpod(keepAlive: true)
+bool postsNoticesToSystem(Ref ref) => Platform.isAndroid;
+
 /// Posts what the sweeps record to the shade.
 @Riverpod(keepAlive: true)
 NoticePusher noticePusher(Ref ref) {
@@ -194,6 +199,7 @@ NoticePusher noticePusher(Ref ref) {
     notices: ref.watch(noticeRepositoryProvider),
     texts: ref.watch(noticePushTextsProvider),
     appOnScreen: ref.watch(appOnScreenProvider),
+    postsToSystem: ref.watch(postsNoticesToSystemProvider),
     onArrivedOnScreen: (arrived) {
       if (!arrivals.isClosed) arrivals.add(arrived);
     },

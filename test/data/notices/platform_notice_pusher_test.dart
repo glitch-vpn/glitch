@@ -75,6 +75,9 @@ void main() {
     final post = posts().single.arguments as Map<Object?, Object?>;
     expect(post['channel'], 'announcements');
     expect(post['text'], 'See the page now');
+    expect(post['spans'], [
+      {'start': 13, 'end': 16, 'bold': true, 'italic': false},
+    ]);
     expect(post['sound'], false);
     expect(await notices.unpushed(), isEmpty);
   });
@@ -134,6 +137,57 @@ void main() {
     ).push();
 
     expect(arrived, isEmpty);
+  });
+
+  group('where the system has no shade', () {
+    PlatformNoticePusher desktop(List<List<NoticeItem>> arrived) =>
+        PlatformNoticePusher(
+          notices: notices,
+          texts: FakeNoticePushTexts(),
+          appOnScreen: () => onScreen,
+          postsToSystem: false,
+          onArrivedOnScreen: arrived.add,
+          channel: channel,
+        );
+
+    test(
+      'hands the interface a notice while the window is on screen',
+      () async {
+        onScreen = true;
+        await notices.recordAnnouncement(
+          providerId,
+          'Maintenance',
+          at: DateTime(2026, 8, 1),
+        );
+        final arrived = <List<NoticeItem>>[];
+
+        await desktop(arrived).push();
+
+        expect(arrived.single.single.text, 'Maintenance');
+        expect(await notices.unpushed(), isEmpty);
+        expect(calls, isEmpty);
+      },
+    );
+
+    test(
+      'leaves it undecided while the window is away, and never posts',
+      () async {
+        await notices.recordAnnouncement(
+          providerId,
+          'Maintenance',
+          at: DateTime(2026, 8, 1),
+        );
+        final arrived = <List<NoticeItem>>[];
+
+        await desktop(arrived).push();
+        await desktop(arrived).syncChannels();
+        await desktop(arrived).cancel([1]);
+
+        expect(arrived, isEmpty);
+        expect(await notices.unpushed(), hasLength(1));
+        expect(calls, isEmpty);
+      },
+    );
   });
 
   test('records a notice the host declined to post', () async {

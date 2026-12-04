@@ -95,6 +95,32 @@ void main() {
     });
   });
 
+  group('styledPlainNoticeText', () {
+    test('gives the plain text and where it is bold or italic', () {
+      final styled = styledPlainNoticeText(
+        '**New** plan: _read_ [***now***](https://a.example)!',
+      );
+
+      expect(styled.text, 'New plan: read now!');
+      expect(styled.ranges, const [
+        NoticeStyleRange(0, 3, bold: true),
+        NoticeStyleRange(10, 14, italic: true),
+        NoticeStyleRange(15, 18, bold: true, italic: true),
+      ]);
+    });
+
+    test('counts in UTF-16 units, so Kotlin reads the same offsets', () {
+      final styled = styledPlainNoticeText('🙂 **b**');
+
+      expect(styled.text, '🙂 b');
+      expect(styled.ranges, const [NoticeStyleRange(3, 4, bold: true)]);
+    });
+
+    test('has no ranges for a text with no styling', () {
+      expect(styledPlainNoticeText('plain [x](tg://y)').ranges, isEmpty);
+    });
+  });
+
   group('plainNoticeText', () {
     test('drops the marks and keeps a link as its text', () {
       expect(

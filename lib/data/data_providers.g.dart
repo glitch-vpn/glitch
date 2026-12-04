@@ -834,6 +834,56 @@ final class NoticeArrivalsProvider
 
 String _$noticeArrivalsHash() => r'3852561f70234ab865de75dad5d9c2e5ba275986';
 
+/// Whether the platform has a system shade to post notices to, which is
+/// Android's. Elsewhere the pusher only hands the interface what arrives.
+
+@ProviderFor(postsNoticesToSystem)
+final postsNoticesToSystemProvider = PostsNoticesToSystemProvider._();
+
+/// Whether the platform has a system shade to post notices to, which is
+/// Android's. Elsewhere the pusher only hands the interface what arrives.
+
+final class PostsNoticesToSystemProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the platform has a system shade to post notices to, which is
+  /// Android's. Elsewhere the pusher only hands the interface what arrives.
+  PostsNoticesToSystemProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'postsNoticesToSystemProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$postsNoticesToSystemHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return postsNoticesToSystem(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$postsNoticesToSystemHash() =>
+    r'60ff124a7043588dea5b9c15ceaf56f5f44a4089';
+
 /// Posts what the sweeps record to the shade.
 
 @ProviderFor(noticePusher)
@@ -878,7 +928,7 @@ final class NoticePusherProvider
   }
 }
 
-String _$noticePusherHash() => r'3dbd06dee2c635b0ff973d281cd63dc420e1ac76';
+String _$noticePusherHash() => r'0f1f7f7525431290117c11eb3dc6d123e336f0b8';
 
 @ProviderFor(appVersion)
 final appVersionProvider = AppVersionProvider._();

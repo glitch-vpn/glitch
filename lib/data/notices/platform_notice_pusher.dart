@@ -22,6 +22,7 @@ class PlatformNoticePusher implements NoticePusher {
     required NoticeRepository notices,
     required NoticePushTexts texts,
     required bool Function() appOnScreen,
+    this.postsToSystem = true,
     void Function(List<NoticeItem> arrived)? onArrivedOnScreen,
     MethodChannel channel = noticesChannel,
   }) : _notices = notices,
@@ -35,10 +36,15 @@ class PlatformNoticePusher implements NoticePusher {
   final bool Function() _appOnScreen;
   final void Function(List<NoticeItem> arrived)? _onArrivedOnScreen;
   final MethodChannel _channel;
+
+  /// Whether this platform has a system shade to post to. Without one the
+  /// pusher only hands the interface what arrives while it is on screen.
+  final bool postsToSystem;
   Future<void> _running = Future.value();
 
   @override
   Future<void> syncChannels() {
+    if (!postsToSystem) return Future.value();
     final names = _texts.channelNames;
     return _channel.invokeMethod<void>('createChannels', {
       'announcements': names.announcements,
@@ -57,7 +63,7 @@ class PlatformNoticePusher implements NoticePusher {
   }
 
   Future<void> _push() async {
-    await _cancelStale();
+    if (postsToSystem) await _cancelStale();
     final pending = await _notices.unpushed();
     if (pending.isEmpty) return;
     if (_appOnScreen()) {
@@ -65,15 +71,19 @@ class PlatformNoticePusher implements NoticePusher {
       _onArrivedOnScreen?.call(pending);
       return;
     }
+    // Left undecided: the interface shows it when it is next on screen.
+    if (!postsToSystem) return;
     await syncChannels();
     var shown = (await _activeIds()).length;
     for (final notice in pending) {
       final texts = _texts.of(notice);
+      final body = styledPlainNoticeText(texts.body);
       final answer = await _channel.invokeMethod<String>('post', {
         'id': notice.id,
         'channel': _channelOf(notice.kind),
         'title': texts.title,
-        'text': plainNoticeText(texts.body),
+        'text': body.text,
+        'spans': [for (final range in body.ranges) range.toMap()],
         'publicTitle': _texts.lockScreenTitle,
         'summary': _texts.summary(shown + 1),
         'sound': notice.security,
@@ -87,7 +97,9 @@ class PlatformNoticePusher implements NoticePusher {
 
   @override
   Future<void> cancel(Iterable<int> noticeIds) =>
-      _channel.invokeMethod<void>('cancel', {'ids': noticeIds.toList()});
+      !postsToSystem
+          ? Future.value()
+          : _channel.invokeMethod<void>('cancel', {'ids': noticeIds.toList()});
 
   /// Takes down what the user read, dismissed or the provider withdrew since it
   /// was posted, whoever did it.
