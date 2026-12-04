@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App update window</title>
+<link rel="icon" href="data:,">
+<style>
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--border:#3a3a3a;--divider:#818181;--fg:#fefef1;--strong-muted:#d5d5c9;--muted-fg:#b4b2ab;--focus:#d5d5c9;--accent-bg-yellow:#32322d;--warning-mark:#ffc43d;--warning-fg:#ffc43d;--danger-fg:#ff5699;--overlay:rgba(8,8,8,.5);color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--border:#cfcfcf;--divider:#9a9a9a;--fg:#1c1c1c;--strong-muted:#3d3d3d;--muted-fg:#616161;--focus:#3d3d3d;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#77580b;--danger-fg:#b81e5a;--overlay:rgba(8,8,8,.35);color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--border:#d2bfbe;--divider:#9c8686;--fg:#1c1212;--strong-muted:#433535;--muted-fg:#685857;--focus:#433535;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#77580b;--danger-fg:#b80050;--overlay:rgba(8,8,8,.35);color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--border:#b7c7cc;--divider:#7c8e94;--fg:#0b171b;--strong-muted:#2e3c40;--muted-fg:#4f5f65;--focus:#2e3c40;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#825400;--danger-fg:#b80050;--overlay:rgba(8,8,8,.35);color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+button{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button:hover{background:var(--surface)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cell{background:var(--surface2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h2{font-size:14px;line-height:20px;font-weight:500;margin:0}
+.cell .meta{font-size:12px;line-height:16px;color:var(--muted-fg);min-height:32px}
+.chosen{font-size:12px;line-height:16px;font-weight:500}
+.phone{position:relative;width:100%;max-width:330px;aspect-ratio:390/700;margin:0 auto;background:var(--bg);border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--border)}
+.home{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ph{height:24px;border-radius:6px;background:var(--surface)}
+.mascot{margin:48px auto 0;width:120px;height:120px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--border)}
+.scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;transition:opacity 200ms ease-out;pointer-events:none}
+.open .scrim{opacity:1;pointer-events:auto}
+.dialog{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%) scale(.96);opacity:0;transition:transform 200ms ease-out,opacity 200ms ease-out;background:var(--surface);border-radius:16px;box-shadow:inset 0 0 0 1px var(--border);padding:20px;display:flex;flex-direction:column;gap:12px}
+.open .dialog{transform:translateY(-50%) scale(1);opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:80%;transform:translateY(100%);transition:transform 320ms cubic-bezier(.32,.72,0,1);background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 0 0 1px var(--border),inset 0 1px 0 0 var(--divider);padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.open .sheet{transform:translateY(0)}
+.handle{align-self:center;width:48px;height:4px;border-radius:999px;background:var(--divider);opacity:.8}
+.notes-scroll{overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.plate{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--fg);font-size:20px}
+.sec .plate{background:var(--accent-bg-yellow);color:var(--warning-mark)}
+.title{font-size:16px;line-height:24px}
+.warn{display:none;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-bg-yellow);box-shadow:inset 0 0 0 1px var(--warning-mark);color:var(--warning-fg);font-size:12px;line-height:16px}
+.sec .warn{display:flex}
+.installed{font-size:12px;line-height:16px;color:var(--muted-fg)}
+.installed code{color:var(--strong-muted);margin-left:8px}
+.notes{display:flex;flex-direction:column;gap:8px;color:var(--strong-muted)}
+.opens{font-size:12px;line-height:16px;color:var(--muted-fg)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions button{height:36px}
+.about{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.over{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg)}
+.row{background:var(--surface);border-radius:12px;padding:8px 12px;min-height:56px;display:flex;align-items:center;gap:12px}
+.row .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row .t b{font-weight:500}
+.row .t span{font-size:12px;line-height:16px;color:var(--muted-fg)}
+.row button{height:32px;padding:0 12px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Окно «новая версия» и строка About</h1>
+<p class="lead">B-0149, K47. Окно, которое ежедневная проверка открывает один раз: выбран диалог F13 (вид «новость со ссылкой наружу»); шторка F6 — отвергнутый вариант, тот же текст. Справа — строка About: Check now проверяет, нашлась новее — окно открывается сразу. Переключатели ниже меняют источник установки, выпуск и итог проверки; Replay проигрывает появление.</p>
+<div class="bar">
+  <button id="replay" type="button">Replay</button>
+  <button id="source" type="button">Источник: APK с GitHub</button>
+  <button id="release" type="button">Выпуск: обычный</button>
+  <button id="result" type="button">Итог проверки: новее</button>
+  <button id="theme" type="button">Тема: Dark</button>
+</div>
+<div class="grid">
+  <div class="cell"><h2>Диалог F13 — выбрано</h2><div class="meta">По центру, высота по содержимому; Later и Update — F1 secondary. Появление F14: скрим и карточка .96 → 1, 200 ms ease-out.</div><div class="chosen">Предложено, B-0149</div><div class="phone" id="dialogPhone"></div></div>
+  <div class="cell"><h2>Шторка F6 — отвергнуто</h2><div class="meta">Длинные заметки прокручивались бы, но на desktop пришлось бы брать дровер во всю высоту ради трёх строк, а его футер не держит Later.</div><div class="chosen">&nbsp;</div><div class="phone" id="sheetPhone"></div></div>
+  <div class="cell"><h2>About: Check now</h2><div class="meta">Нажмите Check now: Checking… — затем итог. Новее — окно сразу; после Later кнопка What's new открывает его снова.</div><div class="chosen">&nbsp;</div><div class="phone" id="aboutPhone"></div></div>
+</div>
+</main>
+<script>
+(function () {
+  // design/cross-platform/cards/K47-app-update.jsx: RELEASES, UPDATE_WORDS, UPDATE_ROW.
+  var RELEASES = {
+    plain: { name: 'обычный', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.'] },
+    security: { name: 'безопасность', version: '1.4.1', security: true, notes: ['Subscriptions are read with stricter limits, so a crafted answer cannot reach files outside the app.', 'Auto picks the fastest server sooner after a network change.'] },
+    empty: { name: 'без заметок', version: '1.4.0', security: false, notes: [] },
+    long: { name: 'у бюджета 400', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.', 'The Routing Inspector shows the rule that steered a connection.', 'Fixed: after sleep the app sometimes did not reconnect.'] }
+  };
+  var RELEASE_ORDER = ['plain', 'security', 'empty', 'long'];
+  var SOURCES = { apk: { name: 'APK с GitHub', opens: 'Opens the release on GitHub.' }, play: { name: 'Google Play', opens: 'Opens Google Play.' } };
+  var RESULTS = { newer: 'новее', current: 'актуальна', failed: 'отказ' };
+  var THEMES = [['dark', 'Dark'], ['light-neutral', 'Light Neutral'], ['light-rose', 'Light Rose'], ['light-cyan', 'Light Cyan']];
+  var state = { release: 'plain', source: 'apk', result: 'newer', theme: 0, row: 'current' };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function content(r) {
+    var notes = r.notes.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('');
+    return '<div class="warn">⚠ This version fixes a security issue.</div>' +
+      '<div class="installed">Installed<code>1.0.1</code></div>' +
+      (notes ? '<div class="notes">' + notes + '</div>' : '') +
+      '<div class="opens">' + SOURCES[state.source].opens + '</div>';
+  }
+  function head(r) { return '<div class="plate">' + (r.security ? '⛨' : '⤓') + '</div><div class="title">Glitch VPN ' + r.version + '</div>'; }
+  var homeHtml = '<div class="home"><div class="ph" style="width:40%"></div><div class="mascot"></div><div class="ph" style="width:60%;margin:0 auto"></div><div class="ph" style="height:56px"></div></div>';
+
+  function drawDialog(phone, r) {
+    phone.innerHTML = homeHtml + '<div class="scrim"></div><div class="dialog ' + (r.security ? 'sec' : '') + '">' + head(r) + content(r) +
+      '<div class="actions"><button type="button" data-later>Later</button><button type="button">Update</button></div></div>';
+    var d = phone.querySelector('.dialog'); if (r.security) d.classList.add('sec');
+    phone.querySelector('[data-later]').onclick = function () { phone.classList.remove('open'); if (phone.id === 'aboutPhone') { state.row = 'available'; setTimeout(drawAbout, 220); } };
+  }
+  function drawSheet(phone, r) {
+    phone.innerHTML = homeHtml + '<div class="scrim"></div><div class="sheet ' + (r.security ? 'sec' : '') + '"><div class="handle"></div>' +
+      '<div style="display:flex;align-items:center;gap:8px">' + head(r).replace('class="plate"', 'class="plate" style="width:32px;height:32px;background:none"') + '</div>' +
+      '<div class="notes-scroll">' + content(r) + '</div>' +
+      '<div class="actions"><button type="button" data-later>Later</button><button type="button">Update</button></div></div>';
+    phone.querySelector('[data-later]').onclick = function () { phone.classList.remove('open'); };
+  }
+  var ROW = {
+    current: ['Up to date', 'Check now', ''],
+    checking: ['Checking…', 'Check now', ''],
+    available: ['1.4.0 is available', "What's new", 'var(--fg)'],
+    security: ['1.4.1 fixes a security issue', "What's new", 'var(--warning-fg)'],
+    failed: ["Couldn't reach GitHub", 'Check now', 'var(--danger-fg)']
+  };
+  function drawAbout() {
+    var phone = document.getElementById('aboutPhone');
+    var r = RELEASES[state.release];
+    var row = ROW[state.row];
+    phone.classList.remove('open');
+    phone.innerHTML = '<div class="about"><div style="font-size:20px;line-height:28px;font-weight:500">Settings</div><div class="over">About</div>' +
+      '<div class="row"><span>⤓</span><div class="t"><b>App updates</b><span style="' + (row[2] ? 'color:' + row[2] : '') + '">' + row[0] + '</span></div><button type="button" id="check"' + (state.row === 'checking' ? ' disabled' : '') + '>' + row[1] + '</button></div>' +
+      '<div class="row" style="flex-direction:column;align-items:flex-start;justify-content:center"><span class="over" style="text-transform:none;letter-spacing:0">Glitch VPN</span><code>1.0.1</code></div></div>' +
+      '<div class="scrim"></div><div class="dialog"></div>';
+    var wrap = document.createElement('div');
+    drawDialog(wrap, r);
+    phone.querySelector('.dialog').replaceWith(wrap.querySelector('.dialog'));
+    phone.querySelector('[data-later]').onclick = function () { phone.classList.remove('open'); state.row = r.security ? 'security' : 'available'; setTimeout(drawAbout, 220); };
+    phone.querySelector('#check').onclick = function () {
+      if (row[1] === "What's new") { requestAnimationFrame(function () { phone.classList.add('open'); }); return; }
+      state.row = 'checking'; drawAbout();
+      setTimeout(function () {
+        if (state.result === 'newer') { state.row = r.security ? 'security' : 'available'; drawAbout(); requestAnimationFrame(function () { requestAnimationFrame(function () { phone.classList.add('open'); }); }); }
+        else { state.row = state.result; drawAbout(); }
+      }, 1200);
+    };
+  }
+  function openAll() {
+    ['dialogPhone', 'sheetPhone'].forEach(function (id) {
+      var p = document.getElementById(id); p.classList.remove('open');
+      void p.offsetWidth;
+      setTimeout(function () { p.classList.add('open'); }, 300);
+    });
+  }
+  function draw() {
+    var r = RELEASES[state.release];
+    drawDialog(document.getElementById('dialogPhone'), r);
+    drawSheet(document.getElementById('sheetPhone'), r);
+    state.row = 'current';
+    drawAbout();
+    document.getElementById('source').textContent = 'Источник: ' + SOURCES[state.source].name;
+    document.getElementById('release').textContent = 'Выпуск: ' + r.name;
+    document.getElementById('result').textContent = 'Итог проверки: ' + RESULTS[state.result];
+    document.getElementById('theme').textContent = 'Тема: ' + THEMES[state.theme][1];
+    openAll();
+  }
+  document.getElementById('replay').onclick = draw;
+  document.getElementById('source').onclick = function () { state.source = state.source === 'apk' ? 'play' : 'apk'; draw(); };
+  document.getElementById('release').onclick = function () { state.release = RELEASE_ORDER[(RELEASE_ORDER.indexOf(state.release) + 1) % RELEASE_ORDER.length]; draw(); };
+  document.getElementById('result').onclick = function () { var k = Object.keys(RESULTS); state.result = k[(k.indexOf(state.result) + 1) % k.length]; draw(); };
+  document.getElementById('theme').onclick = function () { state.theme = (state.theme + 1) % THEMES.length; document.documentElement.setAttribute('data-theme', THEMES[state.theme][0]); draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>

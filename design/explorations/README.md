@@ -14,3 +14,4 @@ its key-moment strip in `img/`.
 | `B-0620-power-comet-connected-arrival.html` | B-0620 | Power Comet arriving at Connected: Замыкание, Глитч, Импульс, Хвост в контур | Импульс (q76, 2026-12-02) |
 | `B-0620-power-comet-connected-idle.html` | B-0620 | Power Comet while it stays connected: Эхо, Дыхание, Сбой, Орбита | Орбита with Сбой (q77, 2026-12-02) |
 | `B-0619-play-glyph-morph.html` | B-0619, B-0610 | Play's glyph morphing between play and stop, a tap stopping a connect: 200 ms ease, 200 ms sharedCurve, 300 ms ease, a crossfade, Reduce motion | 200 ms ease (stateCurve) (q83, 2026-12-03) |
+| `B-0149-app-update.html` | B-0149 | The new-version window as an F13 dialog (proposed) and as an F6 sheet (rejected), by the install's source and the release (ordinary, security fix, no notes, at the budget), and About's Check now through Checking… to its result | Not yet: proposal B-0149 |

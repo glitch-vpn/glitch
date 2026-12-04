@@ -128,6 +128,19 @@ const studies = [
     ],
     chosen: 'q83, 3 Dec 2026',
   },
+  {
+    title: 'The new-version window and About’s Check now',
+    card: 'B-0149 · K47',
+    page: 'B-0149-app-update.html',
+    img: 'img/app-update.png',
+    alt: 'The new-version window as a dialog and as a sheet over Home, and About’s App updates row with Check now',
+    options: [
+      ['F13 dialog', 'centred, as tall as its notes, Later and Update both secondary — the one proposed', false],
+      ['F6 sheet', 'long notes scroll, but the desktop would need a full-height drawer for three lines', false],
+      ['Check now', 'Checking…, then up to date, a failure, or the window at once', false],
+    ],
+    chosen: 'not yet, proposal B-0149',
+  },
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('count').textContent = studies.length + (studies.length === 1 ? ' study' : ' studies') + '.';
