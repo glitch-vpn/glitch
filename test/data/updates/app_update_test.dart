@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/updates/app_update.dart';
 import 'package:glitch_vpn/data/updates/app_update_checker.dart';
@@ -43,6 +45,8 @@ void main() {
     container = ProviderContainer(
       overrides: [
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+        noticeRepositoryProvider.overrideWithValue(NoticeRepository(db)),
+        appVersionProvider.overrideWithValue('1.0.0'),
         appUpdateCheckerProvider.overrideWithValue(checker),
       ],
     );
@@ -106,5 +110,50 @@ void main() {
 
     expect(state().offer?.version, '1.4.0');
     expect(state().failed, isFalse);
+  });
+
+  group('the version waiting', () {
+    Future<WaitingVersion?> waiting() async {
+      final sub = container.listen(waitingVersionProvider, (_, _) {});
+      addTearDown(sub.close);
+      await container.read(newestVersionNoticeProvider.future);
+      return container.read(waitingVersionProvider);
+    }
+
+    test('stays known after the centre dismissed its notice', () async {
+      final notices = NoticeRepository(db);
+      await notices.recordNewVersion(
+        '1.4.0',
+        security: true,
+        at: DateTime(2026, 12, 4),
+      );
+      final id = (await db.select(db.notices).getSingle()).id;
+      await notices.dismiss([id]);
+
+      final version = await waiting();
+
+      expect(version?.version, '1.4.0');
+      expect(version?.security, isTrue);
+    });
+
+    test('is nothing once the running version is that one', () async {
+      await NoticeRepository(
+        db,
+      ).recordNewVersion('1.0.0', at: DateTime(2026, 12, 4));
+
+      expect(await waiting(), isNull);
+    });
+
+    test('marks the notice read when its window was shown', () async {
+      await NoticeRepository(
+        db,
+      ).recordNewVersion('1.4.0', at: DateTime(2026, 12, 4));
+
+      await notifier().windowShown('1.4.0');
+
+      final notice = await db.select(db.notices).getSingle();
+      expect(notice.readAt, isNotNull);
+      expect(notice.kind, NoticeKind.newVersion);
+    });
   });
 }

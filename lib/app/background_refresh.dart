@@ -19,6 +19,7 @@ import '../data/net/background_update_routes.dart';
 import '../data/net/refresh_scheduler.dart';
 import '../data/net/subscription_refresher.dart';
 import '../data/repositories/carried_servers.dart';
+import '../data/updates/app_update.dart';
 import '../i18n/translations.g.dart';
 import 'slang_notice_push_texts.dart';
 
@@ -79,8 +80,8 @@ Future<ProviderContainer> backgroundContainer({
   );
 }
 
-/// Refreshes what is due, notes the subscriptions near their end, and pushes
-/// what that recorded. «Through a server» and the geo files wait for the
+/// Refreshes what is due, notes the subscriptions near their end, asks whether
+/// a newer version of the app is out, and pushes what that recorded. «Through a server» and the geo files wait for the
 /// foreground: the first needs the core, and the second a network the user
 /// allowed for it.
 Future<void> runBackgroundRefresh(ProviderContainer container) async {
@@ -106,5 +107,6 @@ Future<void> runBackgroundRefresh(ProviderContainer container) async {
     notices: container.read(noticeRepositoryProvider),
     nowUtc: () => DateTime.now().toUtc(),
   ).refreshDueNow();
+  await runDailyUpdateCheck(container);
   await container.read(noticePusherProvider).push();
 }

@@ -11,7 +11,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/time/clock.dart';
 import '../data_providers.dart';
-import '../db/tables.dart' show NoticeKind;
 import '../repositories/notice_repository.dart';
 import 'app_update_checker.dart';
 import 'release_manifest.dart';
@@ -177,6 +176,7 @@ class AppUpdate extends _$AppUpdate {
   Future<void> windowShown(String version) async {
     state = state.copyWith(offer: null);
     await ref.read(settingsRepositoryProvider).markAppUpdateShown(version);
+    await ref.read(noticeRepositoryProvider).readNewVersion(version);
   }
 }
 
@@ -189,24 +189,22 @@ class WaitingVersion {
   final bool security;
 }
 
-/// The release notice standing now, whichever check recorded it.
+/// The newer release the last check found, whether or not the centre still
+/// lists its notice; null once the running version is that one or later.
 @riverpod
 WaitingVersion? waitingVersion(Ref ref) {
-  final items = ref.watch(noticeItemsStreamProvider).value ?? const [];
-  for (final item in items) {
-    if (item.kind == NoticeKind.newVersion &&
-        item.withdrawnAt == null &&
-        item.version != null) {
-      return WaitingVersion(item.version!, security: item.security);
-    }
+  final newest = ref.watch(newestVersionNoticeProvider).value;
+  final version = newest?.version;
+  if (version == null ||
+      !isNewerVersion(version, ref.watch(appVersionProvider))) {
+    return null;
   }
-  return null;
+  return WaitingVersion(version, security: newest!.security);
 }
 
-/// Every notice the repository lists, for what is watched by kind here.
 @riverpod
-Stream<List<NoticeItem>> noticeItemsStream(Ref ref) =>
-    ref.watch(noticeRepositoryProvider).watchVisible();
+Stream<NoticeItem?> newestVersionNotice(Ref ref) =>
+    ref.watch(noticeRepositoryProvider).watchNewestVersion();
 
 /// What About's row draws from: the check's state, the release waiting, and
 /// whether the daily check is on.

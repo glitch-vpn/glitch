@@ -167,7 +167,7 @@ final class AppUpdateProvider
   }
 }
 
-String _$appUpdateHash() => r'3d010d13e15125235de8280949562a6822d6b902';
+String _$appUpdateHash() => r'e1d21057ee8edc9630f5be5b965d71b02921b3f4';
 
 abstract class _$AppUpdate extends $Notifier<AppUpdateState> {
   AppUpdateState build();
@@ -187,18 +187,21 @@ abstract class _$AppUpdate extends $Notifier<AppUpdateState> {
   }
 }
 
-/// The release notice standing now, whichever check recorded it.
+/// The newer release the last check found, whether or not the centre still
+/// lists its notice; null once the running version is that one or later.
 
 @ProviderFor(waitingVersion)
 final waitingVersionProvider = WaitingVersionProvider._();
 
-/// The release notice standing now, whichever check recorded it.
+/// The newer release the last check found, whether or not the centre still
+/// lists its notice; null once the running version is that one or later.
 
 final class WaitingVersionProvider
     extends
         $FunctionalProvider<WaitingVersion?, WaitingVersion?, WaitingVersion?>
     with $Provider<WaitingVersion?> {
-  /// The release notice standing now, whichever check recorded it.
+  /// The newer release the last check found, whether or not the centre still
+  /// lists its notice; null once the running version is that one or later.
   WaitingVersionProvider._()
     : super(
         from: null,
@@ -232,51 +235,47 @@ final class WaitingVersionProvider
   }
 }
 
-String _$waitingVersionHash() => r'13736212f54a9a853b1f9484a9f83e4672a4ad87';
+String _$waitingVersionHash() => r'9dde3c6b0f2b803ee5f8767f9fe4506057e8698b';
 
-/// Every notice the repository lists, for what is watched by kind here.
+@ProviderFor(newestVersionNotice)
+final newestVersionNoticeProvider = NewestVersionNoticeProvider._();
 
-@ProviderFor(noticeItemsStream)
-final noticeItemsStreamProvider = NoticeItemsStreamProvider._();
-
-/// Every notice the repository lists, for what is watched by kind here.
-
-final class NoticeItemsStreamProvider
+final class NewestVersionNoticeProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<NoticeItem>>,
-          List<NoticeItem>,
-          Stream<List<NoticeItem>>
+          AsyncValue<NoticeItem?>,
+          NoticeItem?,
+          Stream<NoticeItem?>
         >
-    with $FutureModifier<List<NoticeItem>>, $StreamProvider<List<NoticeItem>> {
-  /// Every notice the repository lists, for what is watched by kind here.
-  NoticeItemsStreamProvider._()
+    with $FutureModifier<NoticeItem?>, $StreamProvider<NoticeItem?> {
+  NewestVersionNoticeProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'noticeItemsStreamProvider',
+        name: r'newestVersionNoticeProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$noticeItemsStreamHash();
+  String debugGetCreateSourceHash() => _$newestVersionNoticeHash();
 
   @$internal
   @override
-  $StreamProviderElement<List<NoticeItem>> $createElement(
+  $StreamProviderElement<NoticeItem?> $createElement(
     $ProviderPointer pointer,
   ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<List<NoticeItem>> create(Ref ref) {
-    return noticeItemsStream(ref);
+  Stream<NoticeItem?> create(Ref ref) {
+    return newestVersionNotice(ref);
   }
 }
 
-String _$noticeItemsStreamHash() => r'96c8369cdf9446fd325ee4bde4b93056c2558a16';
+String _$newestVersionNoticeHash() =>
+    r'9dfcd2db9e1621b167946b3a2e44376229909da0';
 
 @ProviderFor(appUpdateView)
 final appUpdateViewProvider = AppUpdateViewProvider._();

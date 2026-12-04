@@ -11,6 +11,8 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
+import 'package:glitch_vpn/data/updates/app_update.dart';
+import 'package:glitch_vpn/data/updates/app_update_checker.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:intl/intl.dart';
@@ -28,12 +30,29 @@ void main() {
     late FakeSubscriptionTransport transport;
     late List<MethodCall> calls;
     late int providerId;
+    late String releaseAnswer;
+    late int releaseReads;
 
     Future<ProviderContainer> start() async {
       final container = await backgroundContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           subscriptionTransportProvider.overrideWithValue(transport),
+          // The release description is read through this answer, never the
+          // network.
+          appUpdateCheckerProvider.overrideWith(
+            (ref) => AppUpdateChecker(
+              runningVersion: '0.0.0-test',
+              installedFromPlay: () async => false,
+              settings: ref.watch(settingsRepositoryProvider),
+              notices: ref.watch(noticeRepositoryProvider),
+              clock: DateTime.now,
+              fetch: () async {
+                releaseReads++;
+                return releaseAnswer;
+              },
+            ),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -63,6 +82,8 @@ void main() {
           headers: {'announce': 'Maintenance tonight'},
         ),
       ]);
+      releaseAnswer = '{"version":"0.0.0-test","notes":{}}';
+      releaseReads = 0;
       calls = [];
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -95,6 +116,24 @@ void main() {
     );
 
     test(
+      'asks once a day whether a newer version is out and pushes it',
+      () async {
+        releaseAnswer = '{"version":"9.9.9","security":true,"notes":{}}';
+        final container = await start();
+
+        await runBackgroundRefresh(container);
+        await runBackgroundRefresh(container);
+
+        expect(releaseReads, 1);
+        final posts = calls.where((call) => call.method == 'post');
+        expect(
+          posts.map((call) => (call.arguments as Map)['channel']),
+          contains('updates'),
+        );
+      },
+    );
+
+    test(
       'leaves the subscription alone when the fetch reached no server',
       () async {
         transport = FakeSubscriptionTransport([
@@ -122,6 +161,7 @@ void main() {
       });
 
       test('words a pushed notice', () async {
+        releaseAnswer = '{"version":"9.9.9","notes":{}}';
         await container
             .read(noticeRepositoryProvider)
             .recordNewVersion('9.9.9', at: DateTime.utc(2026, 12, 4));

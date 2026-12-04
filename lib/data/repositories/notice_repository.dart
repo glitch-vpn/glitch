@@ -97,6 +97,16 @@ class NoticeRepository {
           )
           .reportingReadFailures();
 
+  /// The newest release notice, dismissed or not: the centre may hide it, and
+  /// the fact that a newer version is out stays.
+  Stream<NoticeItem?> watchNewestVersion() =>
+      (_joined(includeDismissed: true)
+            ..where(_db.notices.kind.equals(NoticeKind.newVersion.name))
+            ..limit(1))
+          .watch()
+          .map((rows) => rows.isEmpty ? null : _item(rows.first))
+          .reportingReadFailures();
+
   /// Notices no push has been decided for: not dismissed, read or withdrawn.
   /// A provider's announcements while its switch is off are decided here, as
   /// not pushed, so an old text does not push when the switch comes back on.
@@ -140,6 +150,18 @@ class NoticeRepository {
       guardedWrite(() async {
         await (_db.update(_db.notices)..where(
           (n) => n.id.equals(id) & n.readAt.isNull(),
+        )).write(NoticesCompanion(readAt: Value(_clock())));
+        return const Ok(null);
+      });
+
+  /// Marks the notice of [version] read: its window was shown, so it was seen.
+  Future<Result<void, RepositoryFailure>> readNewVersion(String version) =>
+      guardedWrite(() async {
+        await (_db.update(_db.notices)..where(
+          (n) =>
+              n.kind.equals(NoticeKind.newVersion.name) &
+              n.version.equals(version) &
+              n.readAt.isNull(),
         )).write(NoticesCompanion(readAt: Value(_clock())));
         return const Ok(null);
       });
@@ -479,20 +501,23 @@ class NoticeRepository {
     )).go();
   }
 
-  JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
-      (_db.select(_db.notices)..orderBy([
-        (n) => OrderingTerm.desc(n.arrivedAt),
-        (n) => OrderingTerm.desc(n.id),
-      ])).join([
-        leftOuterJoin(
-          _db.providers,
-          _db.providers.id.equalsExp(_db.notices.providerId),
-        ),
-        leftOuterJoin(
-          _db.subscriptions,
-          _db.subscriptions.providerId.equalsExp(_db.notices.providerId),
-        ),
-      ])..where(_db.notices.dismissedAt.isNull());
+  JoinedSelectStatement<HasResultSet, dynamic> _joined({
+    bool includeDismissed = false,
+  }) => (_db.select(_db.notices)..orderBy([
+    (n) => OrderingTerm.desc(n.arrivedAt),
+    (n) => OrderingTerm.desc(n.id),
+  ])).join([
+    leftOuterJoin(
+      _db.providers,
+      _db.providers.id.equalsExp(_db.notices.providerId),
+    ),
+    leftOuterJoin(
+      _db.subscriptions,
+      _db.subscriptions.providerId.equalsExp(_db.notices.providerId),
+    ),
+  ])..where(
+    includeDismissed ? const Constant(true) : _db.notices.dismissedAt.isNull(),
+  );
 
   bool _isVisible(TypedResult row) =>
       row.readTable(_db.notices).kind != NoticeKind.announcement ||
