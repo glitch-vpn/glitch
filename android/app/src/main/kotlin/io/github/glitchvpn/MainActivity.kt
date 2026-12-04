@@ -58,6 +58,7 @@ class MainActivity : FlutterActivity() {
     private var television: MethodChannel? = null
     private var watchingKeyboard = false
     private var keyboardUp = false
+    private var selfUpdate: AutoCloseable? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -65,6 +66,8 @@ class MainActivity : FlutterActivity() {
         notices.register(flutterEngine.dartExecutor.binaryMessenger, intent)
         BackgroundRefresh.register(this, flutterEngine.dartExecutor.binaryMessenger)
         BackgroundRefresh.attachedEngine = flutterEngine
+        selfUpdate?.close()
+        selfUpdate = SelfUpdate.register(this, flutterEngine.dartExecutor.binaryMessenger)
         initialLink = linkOf(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler { call, result ->
@@ -95,6 +98,8 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         if (BackgroundRefresh.attachedEngine === flutterEngine) BackgroundRefresh.attachedEngine = null
+        selfUpdate?.close()
+        selfUpdate = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

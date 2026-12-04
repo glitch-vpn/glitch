@@ -2,4 +2,15 @@
     <!-- The GitHub build downloads an update and hands it to Android's installer. Google Play's build
          never declares this (Play's policy), so it lives in this flavour alone. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- Reconnects the tunnel if it was on before an in-app update replaced the package. -->
+        <receiver
+            android:name=".PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

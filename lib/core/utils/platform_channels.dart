@@ -34,3 +34,9 @@ const noticesChannel = MethodChannel('io.github.glitchvpn/notices');
 /// Dart calls `schedule` and `cancel` and the host calls `runDue` and
 /// `refreshed`; in the headless engine Dart calls `done`.
 const backgroundChannel = MethodChannel('io.github.glitchvpn/background');
+
+/// `SelfUpdate.CHANNEL`: the GitHub flavour's self-update bridge on Android.
+/// Reports `supportedAbis`, checks and opens unknown-sources settings, installs
+/// a verified APK through `PackageInstaller`, and stores whether the VPN was on
+/// before the install so `PackageReplacedReceiver` reconnects it.
+const selfUpdateChannel = MethodChannel('io.github.glitchvpn/self_update');

@@ -178,6 +178,18 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `PRAGMA busy_timeout = 5000`, since two connections share the file.
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
+- **Self-update lives in the `github` flavour only** (`android/app/src/github/AndroidManifest.xml`,
+  `android/app/src/github/kotlin/io/github/glitchvpn/SelfUpdate.kt` and `PackageReplacedReceiver.kt`,
+  with a no-op stub in `android/app/src/play/`). The `github` flavour alone declares
+  `REQUEST_INSTALL_PACKAGES` and the non-exported `MY_PACKAGE_REPLACED` receiver; the `play`
+  flavour carries neither (Google Play's policy). Over `io.github.glitchvpn/self_update`
+  (`selfUpdateChannel`), Kotlin answers `supportedAbis`, `canRequestPackageInstalls`, opens
+  `ACTION_MANAGE_UNKNOWN_APP_SOURCES` (falling back to app details), streams the verified APK into
+  `PackageInstaller` with a non-exported result receiver, and persists `reconnect_after_update`
+  synchronously before handing over to Android's installer. When `MY_PACKAGE_REPLACED` arrives with
+  that flag set, `PackageReplacedReceiver` enqueues `PostUpdateReconnectWorker`, which starts a
+  headless `FlutterEngine` at `package:glitch_vpn/app/post_update_reconnect.dart` `onPackageReplaced`
+  to clear the flag and reconnect the stored VPN selection through `HomeController.connectStoredSelection`.
 
 ### Windows
 

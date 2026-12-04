@@ -11,6 +11,7 @@ areas:
       - lib/app/background_refresh_host.dart
       - lib/app/background_refresh_host.g.dart
       - lib/app/launcher_disguise.dart
+      - lib/app/post_update_reconnect.dart
       - lib/app/reduce_motion.dart
       - lib/app/reduce_motion.g.dart
       - lib/app/slang_notice_push_texts.dart
