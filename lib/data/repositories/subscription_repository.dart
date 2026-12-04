@@ -202,16 +202,20 @@ class SubscriptionRepository {
           expiresAt: Value(expiresAt),
           refillAt: Value(refillAt),
           hideTraffic: Value(hideTraffic),
-          // A moved expiry starts the notices' thresholds over: the new date's
-          // thresholds that already lie behind are not news.
-          expiresAtSeenAt:
-              expiresAt != existing.expiresAt ||
-                      existing.expiresAtSeenAt == null
-                  ? Value(at)
-                  : const Value.absent(),
         ),
       );
 
+      // A moved expiry starts the notices' thresholds over: the new date's
+      // thresholds that already lie behind are not news.
+      // The parser's instant is UTC and the column reads back local: `==` on
+      // DateTime compares the zone too.
+      final previousExpiry = existing.expiresAt;
+      final expiryMoved =
+          (expiresAt == null) != (previousExpiry == null) ||
+          (expiresAt != null && !expiresAt.isAtSameMomentAs(previousExpiry!));
+      if (expiryMoved || existing.expiresAtSeenAt == null) {
+        await _notices.restartEnding(providerId, now: at);
+      }
       await _notices.recordAnnouncement(providerId, announce, at: at);
       await _notices.clearUpdateRefused(providerId, at: at);
       if (paymentRequired) {

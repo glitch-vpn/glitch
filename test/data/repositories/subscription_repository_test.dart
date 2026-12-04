@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
 import '../../support/console.dart';
 import '../../support/results.dart';
+import '../../support/stored_notices.dart';
 
 const _url = 'https://panel.example.com/sub/token';
 
@@ -202,10 +203,7 @@ void main() {
     });
 
     Future<List<Notice>> notices(int providerId) =>
-        (db.select(db.notices)
-              ..where((n) => n.providerId.equals(providerId))
-              ..orderBy([(n) => OrderingTerm.asc(n.id)]))
-            .get();
+        storedNotices(db, providerId: providerId);
 
     test(
       'records the announcement as a notice, the next one after it',
@@ -359,7 +357,7 @@ void main() {
         await repository.applySuccess(
           providerId,
           at: DateTime(2026, 8, 5),
-          expiresAt: DateTime(2026, 8, 6),
+          expiresAt: DateTime.utc(2026, 8, 6),
         );
 
         expect(await seen(providerId), DateTime(2026, 8, 5));
@@ -372,19 +370,19 @@ void main() {
           await repository.applySuccess(
             providerId,
             at: DateTime(2026, 8, 5),
-            expiresAt: DateTime(2026, 9, 1),
+            expiresAt: DateTime.utc(2026, 9, 1),
           );
           await repository.applySuccess(
             providerId,
             at: DateTime(2026, 8, 6),
-            expiresAt: DateTime(2026, 9, 1),
+            expiresAt: DateTime.utc(2026, 9, 1),
           );
           expect(await seen(providerId), DateTime(2026, 8, 5));
 
           await repository.applySuccess(
             providerId,
             at: DateTime(2026, 8, 7),
-            expiresAt: DateTime(2026, 10, 1),
+            expiresAt: DateTime.utc(2026, 10, 1),
           );
           expect(await seen(providerId), DateTime(2026, 8, 7));
         },

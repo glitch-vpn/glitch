@@ -86,7 +86,7 @@ Stream<List<NoticeItem>> noticeItems(Ref ref) =>
     ref.watch(noticeRepositoryProvider).watchVisible();
 
 /// What the centre lists: the announcements among the notices, with the links
-/// each provider's subscription lets open. The other kinds have no card yet.
+/// each provider's subscription lets open. The other kinds are not drawn.
 @riverpod
 List<Announcement> notices(Ref ref) {
   final items = ref.watch(noticeItemsProvider).value ?? const [];

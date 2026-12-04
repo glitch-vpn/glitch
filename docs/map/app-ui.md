@@ -1316,8 +1316,8 @@ or system notification. `noticesProvider` lists the announcements among the noti
 first; a link in a text is live only where `SubscriptionWithProvider.announceLinkOpens` says so, and the card
 draws any other as plain text. The dots stay on the cards while the centre is open and the bell's dot
 (`hasUnreadNoticeProvider`, drawn by the top bar) goes out when it closes, which reads everything the centre
-listed (`NoticeRepository.readAll`); × dismisses (`NoticeRepository.dismiss`). The other notice kinds have no
-card yet. A Settings switch per provider with a subscription is in General's Notifications section on the
+listed (`NoticeRepository.readAll`); × dismisses (`NoticeRepository.dismiss`). The other notice kinds are not
+drawn. A Settings switch per provider with a subscription is in General's Notifications section on the
 desktop and in a block after INTERFACE on the phone and the Announcements section on the television, and
 writes `announceEnabled`. The cards' times are counted from `noticeMomentProvider`, which a test overrides.
 
