@@ -186,10 +186,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   (`selfUpdateChannel`), Kotlin answers `supportedAbis`, `canRequestPackageInstalls`, opens
   `ACTION_MANAGE_UNKNOWN_APP_SOURCES` (falling back to app details), streams the verified APK into
   `PackageInstaller` with a non-exported result receiver, and persists `reconnect_after_update`
-  synchronously before handing over to Android's installer. When `MY_PACKAGE_REPLACED` arrives with
-  that flag set, `PackageReplacedReceiver` enqueues `PostUpdateReconnectWorker`, which starts a
-  headless `FlutterEngine` at `package:glitch_vpn/app/post_update_reconnect.dart` `onPackageReplaced`
-  to clear the flag and reconnect the stored VPN selection through `HomeController.connectStoredSelection`.
+  synchronously before handing over to Android's installer. When `MY_PACKAGE_REPLACED` arrives,
+  `PackageReplacedReceiver` reads and clears that flag synchronously; when it was set, it enqueues
+  `PostUpdateReconnectWorker`, which starts a headless `FlutterEngine` at
+  `package:glitch_vpn/app/post_update_reconnect.dart` `onPackageReplaced` to reconnect the stored VPN
+  selection through `HomeController.connectStoredSelection`, signals success over the channel's `done`
+  method so the worker can retry once on failure or timeout, then destroys the engine.
 
 ### Windows
 

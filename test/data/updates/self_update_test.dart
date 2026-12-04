@@ -51,14 +51,7 @@ class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   }
 
   @override
-  Future<bool> takeWasConnected() async {
-    final current = _wasConnected;
-    _wasConnected = false;
-    return current;
-  }
-
-  @override
-  Future<void> markReconnectDone() async {}
+  Future<void> markReconnectDone({required bool succeeded}) async {}
 }
 
 ReleaseManifest _releaseWithApk() => ReleaseManifest(
@@ -143,55 +136,63 @@ void main() {
     });
 
     test(
-      'reconnects once when store says VPN was on and clears the flag',
+      'reconnects when input says VPN was on and reports connect outcome',
       () async {
-        final store = _FakeSelfUpdatePlatform();
-        await store.setWasConnected(true);
         var connectCalls = 0;
 
-        final first = await runPostUpdateReconnect(
-          store: store,
-          connect: () async => connectCalls++,
+        final succeeded = await runPostUpdateReconnect(
+          wasConnected: true,
+          connect: () async {
+            connectCalls++;
+            return true;
+          },
         );
-        final second = await runPostUpdateReconnect(
-          store: store,
-          connect: () async => connectCalls++,
+        final failed = await runPostUpdateReconnect(
+          wasConnected: true,
+          connect: () async {
+            connectCalls++;
+            return false;
+          },
         );
 
-        expect(first, isTrue);
-        expect(second, isFalse);
-        expect(connectCalls, 1);
-        expect(store.storedWasConnected, isFalse);
+        expect(succeeded, isTrue);
+        expect(failed, isFalse);
+        expect(connectCalls, 2);
       },
     );
 
-    test('does nothing when VPN was off before update', () async {
-      final store = _FakeSelfUpdatePlatform();
-      var connectCalls = 0;
+    test(
+      'does nothing and needs no retry when input says VPN was off',
+      () async {
+        var connectCalls = 0;
 
-      final ran = await runPostUpdateReconnect(
-        store: store,
-        connect: () async => connectCalls++,
-      );
+        final succeeded = await runPostUpdateReconnect(
+          wasConnected: false,
+          connect: () async {
+            connectCalls++;
+            return true;
+          },
+        );
 
-      expect(ran, isFalse);
-      expect(connectCalls, 0);
-    });
+        expect(succeeded, isTrue);
+        expect(connectCalls, 0);
+      },
+    );
 
     test('skips connect when tunnel is already up (always-on VPN)', () async {
-      final store = _FakeSelfUpdatePlatform();
-      await store.setWasConnected(true);
       var connectCalls = 0;
 
-      final ran = await runPostUpdateReconnect(
-        store: store,
+      final succeeded = await runPostUpdateReconnect(
+        wasConnected: true,
         isAlreadyOn: () async => true,
-        connect: () async => connectCalls++,
+        connect: () async {
+          connectCalls++;
+          return true;
+        },
       );
 
-      expect(ran, isFalse);
+      expect(succeeded, isTrue);
       expect(connectCalls, 0);
-      expect(store.storedWasConnected, isFalse);
     });
   });
 
@@ -294,6 +295,47 @@ void main() {
       expect(controller.state.step, SelfUpdateStep.refused);
       expect(platform.storedWasConnected, isFalse);
     });
+
+    test(
+      'treats busy as a no-op without clearing was-on, deleting the APK, or refusing',
+      () async {
+        expect(parseApkInstallOutcome('busy'), ApkInstallOutcome.busy);
+        expect(
+          parseApkInstallOutcome('installed'),
+          ApkInstallOutcome.installed,
+        );
+        expect(parseApkInstallOutcome('aborted'), ApkInstallOutcome.aborted);
+        expect(parseApkInstallOutcome('other'), ApkInstallOutcome.refused);
+
+        final tempDir = Directory.systemTemp.createTempSync(
+          'self_update_busy_',
+        );
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+        final apk = File('${tempDir.path}/update.apk')
+          ..writeAsBytesSync([1, 2]);
+
+        final platform =
+            _FakeSelfUpdatePlatform()..installOutcome = ApkInstallOutcome.busy;
+        final controller = SelfUpdateController(
+          release: _releaseWithApk(),
+          platform: platform,
+          isVpnConnected: () => true,
+          initialState: SelfUpdateState(
+            step: SelfUpdateStep.install,
+            apkPath: apk.path,
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        await controller.installDownloaded();
+
+        expect(controller.state.step, SelfUpdateStep.install);
+        expect(controller.state.installing, isFalse);
+        expect(controller.state.apkPath, apk.path);
+        expect(apk.existsSync(), isTrue);
+        expect(platform.storedWasConnected, isTrue);
+      },
+    );
 
     test(
       'refuses a fetched release whose version differs and installs nothing',

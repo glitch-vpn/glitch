@@ -284,6 +284,10 @@ class SelfUpdateController extends ChangeNotifier {
         } else {
           _emit(_state.copyWith(installing: false));
         }
+      case ApkInstallOutcome.busy:
+        if (!_disposed) {
+          _emit(_state.copyWith(installing: false));
+        }
       case ApkInstallOutcome.refused:
         await _platform.setWasConnected(false);
         await _deleteApk(path);

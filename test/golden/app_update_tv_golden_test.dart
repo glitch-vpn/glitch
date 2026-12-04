@@ -244,8 +244,5 @@ class _NoopSelfUpdatePlatform implements SelfUpdatePlatform {
   Future<void> setWasConnected(bool wasConnected) async {}
 
   @override
-  Future<bool> takeWasConnected() async => false;
-
-  @override
-  Future<void> markReconnectDone() async {}
+  Future<void> markReconnectDone({required bool succeeded}) async {}
 }

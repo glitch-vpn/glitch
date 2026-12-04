@@ -43,22 +43,18 @@ object SelfUpdate {
         return AutoCloseable { bridge.dispose() }
     }
 
-    fun registerHeadless(context: Context, messenger: BinaryMessenger, onDone: () -> Unit) {
-        val appContext = context.applicationContext
+    fun registerHeadless(messenger: BinaryMessenger, onDone: (Boolean) -> Unit) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
-                "takeReconnectAfterUpdate" -> result.success(takeReconnectAfterUpdate(appContext))
                 "done" -> {
-                    onDone()
+                    val succeeded = call.argument<Boolean>("succeeded") ?: false
+                    onDone(succeeded)
                     result.success(null)
                 }
                 else -> result.notImplemented()
             }
         }
     }
-
-    fun shouldReconnectAfterUpdate(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_RECONNECT, false)
 
     fun setReconnectAfterUpdate(context: Context, reconnect: Boolean) {
         // Synchronous commit so the flag reaches disk before Android stops the process to install.
@@ -133,9 +129,6 @@ object SelfUpdate {
                     val reconnect = call.argument<Boolean>("reconnect") ?: false
                     setReconnectAfterUpdate(activity, reconnect)
                     result.success(null)
-                }
-                "takeReconnectAfterUpdate" -> {
-                    result.success(takeReconnectAfterUpdate(activity))
                 }
                 else -> result.notImplemented()
             }

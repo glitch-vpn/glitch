@@ -4,6 +4,7 @@
 
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,15 +23,15 @@ enum ApkInstallOutcome {
 
   /// Android refused the APK (signature mismatch, storage, invalid package).
   refused,
+
+  /// Another installer session is already in flight; the caller does nothing.
+  busy,
 }
 
 /// Persists whether the VPN was on before an in-app update so the package
 /// replacement broadcast can reconnect it.
 abstract interface class PostUpdateReconnectStore {
   Future<void> setWasConnected(bool wasConnected);
-
-  /// Reads and clears the stored flag.
-  Future<bool> takeWasConnected();
 }
 
 /// Platform capabilities for the GitHub flavour's Android self-update.
@@ -40,8 +41,17 @@ abstract interface class SelfUpdatePlatform
   Future<bool> canRequestPackageInstalls();
   Future<bool> openInstallSettings();
   Future<ApkInstallOutcome> installApk(String filePath);
-  Future<void> markReconnectDone();
+  Future<void> markReconnectDone({required bool succeeded});
 }
+
+/// Maps `SelfUpdate.kt`'s `installApk` result string to [ApkInstallOutcome].
+@visibleForTesting
+ApkInstallOutcome parseApkInstallOutcome(String? raw) => switch (raw) {
+  'installed' => ApkInstallOutcome.installed,
+  'aborted' => ApkInstallOutcome.aborted,
+  'busy' => ApkInstallOutcome.busy,
+  _ => ApkInstallOutcome.refused,
+};
 
 /// Talks to `SelfUpdate.kt` over [selfUpdateChannel]. Safe to construct on any
 /// platform; returns empty/false when the channel is absent.
@@ -95,11 +105,7 @@ class MethodChannelSelfUpdatePlatform implements SelfUpdatePlatform {
       final raw = await _channel.invokeMethod<String>('installApk', {
         'path': filePath,
       });
-      return switch (raw) {
-        'installed' => ApkInstallOutcome.installed,
-        'aborted' => ApkInstallOutcome.aborted,
-        _ => ApkInstallOutcome.refused,
-      };
+      return parseApkInstallOutcome(raw);
     } on PlatformException {
       return ApkInstallOutcome.refused;
     } on MissingPluginException {
@@ -122,23 +128,10 @@ class MethodChannelSelfUpdatePlatform implements SelfUpdatePlatform {
   }
 
   @override
-  Future<bool> takeWasConnected() async {
-    if (!Platform.isAndroid) return false;
-    try {
-      return await _channel.invokeMethod<bool>('takeReconnectAfterUpdate') ??
-          false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
-
-  @override
-  Future<void> markReconnectDone() async {
+  Future<void> markReconnectDone({required bool succeeded}) async {
     if (!Platform.isAndroid) return;
     try {
-      await _channel.invokeMethod<void>('done');
+      await _channel.invokeMethod<void>('done', {'succeeded': succeeded});
     } on PlatformException {
       // Best-effort completion signal.
     } on MissingPluginException {

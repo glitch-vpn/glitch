@@ -18,38 +18,48 @@ import 'app_container.dart';
 bool vpnWasOnForUpdate(VpnStatus status) =>
     status == VpnStatus.connected || status == VpnStatus.connecting;
 
-/// Reads and clears whether the VPN was on before the update, and reconnects
-/// when it was and no tunnel is already coming up (such as Android's always-on
-/// VPN system start). Returns true when a reconnect was attempted.
+/// Reconnects when [wasConnected] is true and no tunnel is already coming up
+/// (such as Android's always-on VPN system start). Returns true when no retry
+/// is needed (nothing to do, already connected, or connect started), and false
+/// when the connect attempt failed and the worker should retry.
 Future<bool> runPostUpdateReconnect({
-  required PostUpdateReconnectStore store,
-  required Future<void> Function() connect,
+  required bool wasConnected,
+  required Future<bool> Function() connect,
   Future<bool> Function()? isAlreadyOn,
 }) async {
-  final wasConnected = await store.takeWasConnected();
-  if (!wasConnected) return false;
-  if (isAlreadyOn != null && await isAlreadyOn()) return false;
-  await connect();
-  return true;
+  if (!wasConnected) return true;
+  if (isAlreadyOn != null && await isAlreadyOn()) return true;
+  return connect();
 }
 
 /// Android's `PostUpdateReconnectWorker` runs this headless entry point after
-/// `MY_PACKAGE_REPLACED` when the VPN was on before an in-app update.
+/// `MY_PACKAGE_REPLACED` when the receiver's persisted flag said the VPN was on
+/// before the update. The receiver already cleared the flag synchronously.
 @pragma('vm:entry-point')
-Future<void> onPackageReplaced() async {
+Future<void> onPackageReplaced(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   const platform = MethodChannelSelfUpdatePlatform();
+  final wasConnected = args.isNotEmpty && args.first == 'true';
+  var succeeded = false;
   try {
-    await runPostUpdateReconnect(
-      store: platform,
+    succeeded = await runPostUpdateReconnect(
+      wasConnected: wasConnected,
       connect:
           () => withSystemStartContainer((container) async {
             final initialized = await container.read(
               vpnInitializationProvider.future,
             );
-            if (initialized case Err()) return;
+            if (initialized case Err(:final failure)) {
+              debugPrint(
+                'Post-update reconnect init failed: ${failure.runtimeType}',
+              );
+              return false;
+            }
             final current = container.read(reportedStatusProvider)?.status;
-            if (current != null && vpnWasOnForUpdate(current)) return;
+            if (current != null && vpnWasOnForUpdate(current)) {
+              debugPrint('Post-update reconnect skipped: already on');
+              return true;
+            }
 
             final preferences =
                 await container.read(settingsRepositoryProvider).read();
@@ -62,12 +72,15 @@ Future<void> onPackageReplaced() async {
               debugPrint(
                 'Post-update reconnect failed: ${failure.runtimeType}',
               );
+              return false;
             }
+            debugPrint('Post-update reconnect started');
+            return true;
           }),
     );
   } on Object catch (error) {
     debugPrint('Post-update reconnect error: ${error.runtimeType}');
   } finally {
-    await platform.markReconnectDone();
+    await platform.markReconnectDone(succeeded: succeeded);
   }
 }
