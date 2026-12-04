@@ -1113,7 +1113,7 @@
     }
   },
   "linkWarning": {
-    "title": "External link",
+    "title": "Open this link?",
     "line": "Not a Glitch VPN link. Open at your own risk.",
     "open": "Open"
   },

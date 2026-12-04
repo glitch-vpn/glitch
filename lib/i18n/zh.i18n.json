@@ -1093,7 +1093,7 @@
     }
   },
   "linkWarning": {
-    "title": "外部链接",
+    "title": "打开此链接？",
     "line": "这不是 Glitch VPN 的链接。打开风险自负。",
     "open": "打开"
   },

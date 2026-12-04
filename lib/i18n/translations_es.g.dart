@@ -868,7 +868,7 @@ class _Translations$linkWarning$es extends Translations$linkWarning$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Enlace externo';
+	@override String get title => '¿Abrir este enlace?';
 	@override String get line => 'No es un enlace de Glitch VPN. Ábrelo bajo tu responsabilidad.';
 	@override String get open => 'Abrir';
 }
@@ -3154,7 +3154,7 @@ extension on TranslationsEs {
 			'onboarding.notifications.line' => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.',
 			'onboarding.notifications.next' => 'A continuación, Android pedirá permiso para las notificaciones.',
 			'onboarding.notifications.dontAskAgain' => 'No volver a preguntar',
-			'linkWarning.title' => 'Enlace externo',
+			'linkWarning.title' => '¿Abrir este enlace?',
 			'linkWarning.line' => 'No es un enlace de Glitch VPN. Ábrelo bajo tu responsabilidad.',
 			'linkWarning.open' => 'Abrir',
 			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',

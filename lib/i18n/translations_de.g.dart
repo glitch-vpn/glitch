@@ -868,7 +868,7 @@ class _Translations$linkWarning$de extends Translations$linkWarning$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Externer Link';
+	@override String get title => 'Link öffnen?';
 	@override String get line => 'Das ist kein Glitch-VPN-Link. Öffnen auf eigene Gefahr.';
 	@override String get open => 'Öffnen';
 }
@@ -3154,7 +3154,7 @@ extension on TranslationsDe {
 			'onboarding.notifications.line' => 'Verbindungsstatus, Ankündigungen, Ablauf von Abos und App-Updates.',
 			'onboarding.notifications.next' => 'Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.',
 			'onboarding.notifications.dontAskAgain' => 'Nicht mehr fragen',
-			'linkWarning.title' => 'Externer Link',
+			'linkWarning.title' => 'Link öffnen?',
 			'linkWarning.line' => 'Das ist kein Glitch-VPN-Link. Öffnen auf eigene Gefahr.',
 			'linkWarning.open' => 'Öffnen',
 			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',

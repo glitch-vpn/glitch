@@ -1113,7 +1113,7 @@
     }
   },
   "linkWarning": {
-    "title": "Enlace externo",
+    "title": "¿Abrir este enlace?",
     "line": "No es un enlace de Glitch VPN. Ábrelo bajo tu responsabilidad.",
     "open": "Abrir"
   },

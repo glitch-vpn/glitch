@@ -1094,7 +1094,7 @@
     }
   },
   "linkWarning": {
-    "title": "Harici bağlantı",
+    "title": "Bu bağlantı açılsın mı?",
     "line": "Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.",
     "open": "Aç"
   },

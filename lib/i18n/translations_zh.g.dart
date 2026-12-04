@@ -857,7 +857,7 @@ class _Translations$linkWarning$zh extends Translations$linkWarning$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '外部链接';
+	@override String get title => '打开此链接？';
 	@override String get line => '这不是 Glitch VPN 的链接。打开风险自负。';
 	@override String get open => '打开';
 }
@@ -3134,7 +3134,7 @@ extension on TranslationsZh {
 			'onboarding.notifications.line' => '连接状态、公告、订阅到期和应用更新。',
 			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',
 			'onboarding.notifications.dontAskAgain' => '不再询问',
-			'linkWarning.title' => '外部链接',
+			'linkWarning.title' => '打开此链接？',
 			'linkWarning.line' => '这不是 Glitch VPN 的链接。打开风险自负。',
 			'linkWarning.open' => '打开',
 			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',

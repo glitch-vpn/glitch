@@ -901,7 +901,7 @@ class _Translations$linkWarning$ru extends Translations$linkWarning$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Внешняя ссылка';
+	@override String get title => 'Открыть ссылку?';
 	@override String get line => 'Это не ссылка Glitch VPN. Открывайте на свой страх и риск.';
 	@override String get open => 'Открыть';
 }
@@ -3214,7 +3214,7 @@ extension on TranslationsRu {
 			'onboarding.notifications.line' => 'Состояние подключения, объявления, окончание подписки и обновления приложения.',
 			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',
 			'onboarding.notifications.dontAskAgain' => 'Больше не спрашивать',
-			'linkWarning.title' => 'Внешняя ссылка',
+			'linkWarning.title' => 'Открыть ссылку?',
 			'linkWarning.line' => 'Это не ссылка Glitch VPN. Открывайте на свой страх и риск.',
 			'linkWarning.open' => 'Открыть',
 			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',

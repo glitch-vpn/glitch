@@ -857,7 +857,7 @@ class _Translations$linkWarning$tr extends Translations$linkWarning$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Harici bağlantı';
+	@override String get title => 'Bu bağlantı açılsın mı?';
 	@override String get line => 'Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.';
 	@override String get open => 'Aç';
 }
@@ -3135,7 +3135,7 @@ extension on TranslationsTr {
 			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.',
 			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',
 			'onboarding.notifications.dontAskAgain' => 'Bir daha sorma',
-			'linkWarning.title' => 'Harici bağlantı',
+			'linkWarning.title' => 'Bu bağlantı açılsın mı?',
 			'linkWarning.line' => 'Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.',
 			'linkWarning.open' => 'Aç',
 			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',

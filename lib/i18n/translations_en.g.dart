@@ -1575,8 +1575,8 @@ class Translations$linkWarning$en {
 
 	// Translations
 
-	/// en: 'External link'
-	String get title => 'External link';
+	/// en: 'Open this link?'
+	String get title => 'Open this link?';
 
 	/// en: 'Not a Glitch VPN link. Open at your own risk.'
 	String get line => 'Not a Glitch VPN link. Open at your own risk.';
@@ -4787,7 +4787,7 @@ extension on Translations {
 			'onboarding.notifications.line' => 'Connection status, announcements, subscription endings and app updates.',
 			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',
 			'onboarding.notifications.dontAskAgain' => 'Don\'t ask again',
-			'linkWarning.title' => 'External link',
+			'linkWarning.title' => 'Open this link?',
 			'linkWarning.line' => 'Not a Glitch VPN link. Open at your own risk.',
 			'linkWarning.open' => 'Open',
 			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
