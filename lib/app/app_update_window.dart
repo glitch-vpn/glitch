@@ -54,6 +54,7 @@ Future<bool> showAppUpdateWindow(
                     ? GlitchDialogTone.newsWarning
                     : GlitchDialogTone.news,
             content: content,
+            scrimCancels: true,
           );
   if (update) {
     await openExternalUrl(

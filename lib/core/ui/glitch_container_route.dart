@@ -221,7 +221,8 @@ Future<T?> showGlitchDrawer<T>(
 );
 
 /// F13: resolves true when the verb was chosen, false for Cancel, Esc and back.
-/// A tap on the scrim does nothing.
+/// A tap on the scrim does nothing, except for a dialog that [scrimCancels]:
+/// news that asks nothing, where leaving is the same as Later.
 Future<bool> showGlitchDialog(
   BuildContext context, {
   required String title,
@@ -232,6 +233,7 @@ Future<bool> showGlitchDialog(
   String? body,
   GlitchDialogScope? scope,
   Widget? content,
+  bool scrimCancels = false,
   GlitchDialogTone tone = GlitchDialogTone.destructive,
 }) async {
   final confirmed = await Navigator.of(context).push<bool>(
@@ -250,6 +252,7 @@ Future<bool> showGlitchDialog(
         cancelHoldsFocus: mode.isTelevision,
       ),
       desktop: mode.isDesktopScope,
+      scrimCancels: scrimCancels,
       regions: ContainerRegions.maybeOf(context),
       reducedMotion: MediaQuery.disableAnimationsOf(context),
     ),
@@ -806,12 +809,14 @@ class _DialogRoute extends _ContainerRoute<bool> {
   _DialogRoute({
     required this.card,
     required this.desktop,
+    required this.scrimCancels,
     required this.regions,
     required super.reducedMotion,
   });
 
   final Widget card;
   final bool desktop;
+  final bool scrimCancels;
   final ContainerRegionsState? regions;
 
   @override
@@ -858,9 +863,17 @@ class _DialogRoute extends _ContainerRoute<bool> {
         child: Stack(
           children: [
             // A tap on the scrim does nothing: a dialog is answered, not
-            // dismissed by a stray touch.
+            // dismissed by a stray touch, unless it only tells the news.
             Positioned.fill(
-              child: FadeTransition(opacity: curved, child: const _Scrim()),
+              child: FadeTransition(
+                opacity: curved,
+                child: _Scrim(
+                  onTap:
+                      scrimCancels
+                          ? () => Navigator.of(context).pop(false)
+                          : null,
+                ),
+              ),
             ),
             Center(
               child: Padding(

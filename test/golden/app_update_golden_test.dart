@@ -145,6 +145,13 @@ void main() {
     });
   }
 
+  testWidgets('a tap on the scrim is Later', (tester) async {
+    await pumpWindow(tester, ShellMode.mobile, ThemeVariant.dark, _release());
+    await tester.tapAt(const Offset(195, 40));
+    await tester.pumpAndSettle();
+    expect(find.text('Glitch VPN 1.4.0'), findsNothing);
+  });
+
   testWidgets('Later closes the window', (tester) async {
     await pumpWindow(tester, ShellMode.mobile, ThemeVariant.dark, _release());
     await tester.tap(find.text('Later'));
