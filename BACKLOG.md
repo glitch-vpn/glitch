@@ -77,6 +77,7 @@ Streams:
 
 ## Later
 
+- [B-0656](backlog/B-0656-tv-unclipped-groups-corners.md) `app-ui` TV groups built unclipped may draw square corners
 - [B-0654](backlog/B-0654-primary-button-look.md) `design` The primary button sits poorly in the design system (the person)
 - [B-0653](backlog/B-0653-masked-notifications.md) `platform` `app-ui` `design` Notifications that do not give the app away while its launcher is disguised (the person)
 - [B-0647](backlog/B-0647-first-public-release.md) `release` `repo` The first public release: what the cut-over from oss to main needs (the person)

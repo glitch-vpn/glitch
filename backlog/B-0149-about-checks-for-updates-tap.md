@@ -62,3 +62,9 @@ not). Self-update on every Android form factor of the GitHub flavour, not only t
 signed with another key, which is the main guard; the hash catches a broken download. The first update asks the
 user to allow installs from the app (a settings path to draw for the TV). Windows keeps opening the release
 until the tray (B-0042). The download starts on the user's tap, so CLAUDE.md's traffic list does not change.
+
+## Self-update approved, 2026-12-04 (q105)
+The person approved the self-update frames (VM1, VM13–VM19, TV141, TV144–TV147) and the coordinator's addition:
+an Android update kills the app's process and with it the tunnel, so if the VPN was on before the update, the
+app connects again after the install by itself (Android's «package replaced» broadcast) — a TV updated at night
+is not left without the VPN until morning.
