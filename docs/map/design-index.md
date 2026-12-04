@@ -82,7 +82,7 @@ and run `apply.py`, never the card's file.
 - **K42** `design/cross-platform/cards/K42-play-home.jsx:349` — Главная с Play — круглая кнопка Play у нижней панели, состояние и выбранный сервер вверху, страны полосой, поиск серверов, строка в Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; approved 2026-12-01 B-0605
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:268` — Стиль главной и кнопка подключения — Home style (Button, List, Table) и Connect button (Glitch Dog, Power Comet) миниатюрами, переключатель Advanced settings отдельно; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 - **K44** `design/cross-platform/cards/K44-first-run.jsx:250` — Первый запуск — не больше трёх шагов, каждый пропускается: Add servers, Home style миниатюрами K43, Settings mode; телефон, планшет, desktop, TV; rules `design/cross-platform/cards/K44-first-run.rules.md`; approved 2026-12-03 B-0611
-- **K45** `design/cross-platform/cards/K45-permissions.jsx:283` — Экраны разрешений — раскрытие VPN перед системным согласием, объяснение уведомлений перед запросом Android, после отказа и строка в Settings; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-03 B-0611
+- **K45** `design/cross-platform/cards/K45-permissions.jsx:328` — Экраны разрешений — раскрытие VPN перед системным согласием, объяснение уведомлений перед запросом Android, после отказа и строка в Settings; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-03 B-0611
 - **K46** `design/cross-platform/cards/K46-notification-history.jsx:549` — Центр уведомлений с историей — объявления провайдеров и уведомления приложения (версия, срок подписки), Clear all, настройки уведомлений, каналы и уведомление Android, центр на TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:490` — Обновления приложения — окно «новая версия» по источнику установки и его вариант для исправления безопасности, строка About с Check now, один переключатель в Notifications, самообновление сборки GitHub на Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Простая разметка и ссылки в тексте уведомления — курсив, полужирный, ссылки https и http, полный адрес до открытия, предупреждение с хостом и адресом, QR на TV, простой текст в шторке; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
@@ -680,9 +680,9 @@ and run `apply.py`, never the card's file.
 - **OM5** `design/cross-platform/screens/O-phone-first-run.jsx:11` — O Первый запуск и разрешения · Первый запуск · телефон · Запуск по ссылке импорта провайдера — после Done в K7 шаги начинаются с Home style, один из двух; built test/golden/goldens/first_run_om5_dark.png
 - **OM6** `design/cross-platform/screens/O-phone-first-run.jsx:14` — O Первый запуск и разрешения · Раскрытие VPN · телефон · Раскрытие VPN при первом Connect — свой экран, два факта строками: трафик через выбранный сервер, никакой телеметрии; Continue — системный диалог, Not now — назад на Home; built test/golden/goldens/permission_vpn_disclosure_mobile_dark.png
 - **OM9** `design/cross-platform/screens/O-phone-first-run.jsx:15` — O Первый запуск и разрешения · Раскрытие VPN · телефон · Системный диалог Android после Continue — «Connection request», Cancel и OK; это экран системы, не приложения; approved 2026-12-03 B-0611
-- **OM10** `design/cross-platform/screens/O-phone-first-run.jsx:27` — O Первый запуск и разрешения · Уведомления · телефон · Первое Connected — экран «Connection status» того же вида, что раскрытие, с образцом уведомления; Continue — запрос Android, Not now закрывает; built test/golden/goldens/permission_notifications_mobile_dark.png
+- **OM10** `design/cross-platform/screens/O-phone-first-run.jsx:27` — O Первый запуск и разрешения · Уведомления · телефон · Первое Connected — экран «Notifications» того же вида, что раскрытие: статус подключения, объявления, окончание подписки и обновления; миниатюра — статус и группа уведомлений приложения; Continue — запрос Android, Not now закрывает; built test/golden/goldens/permission_notifications_mobile_dark.png
 - **OM11** `design/cross-platform/screens/O-phone-first-run.jsx:28` — O Первый запуск и разрешения · Уведомления · телефон · Системный запрос Android 13+ после Continue — Allow и Don't allow; approved 2026-12-03 B-0611
-- **OM12** `design/cross-platform/screens/O-phone-first-run.jsx:36` — O Первый запуск и разрешения · Уведомления · телефон · После отказа, первое Connected следующей сессии — тот же экран, выход Don't ask again; больше приложение само не спросит; built test/golden/goldens/permission_notifications_again_mobile_dark.png
+- **OM12** `design/cross-platform/screens/O-phone-first-run.jsx:36` — O Первый запуск и разрешения · Уведомления · телефон · После отказа, первое Connected следующей сессии — тот же экран «Notifications», выход Don't ask again; больше приложение само не спросит; built test/golden/goldens/permission_notifications_again_mobile_dark.png
 - **OM13** `design/cross-platform/screens/O-phone-first-run.jsx:37` — O Первый запуск и разрешения · Уведомления · телефон · Settings › Connection — первой строкой Status notification: Off, ↗ открывает настройки уведомлений приложения в Android; built test/golden/goldens/settings_status_notification_mobile_dark.png
 - **OS1** `design/cross-platform/screens/O-desktop-first-run.jsx:4` — O Первый запуск и разрешения · Первый запуск · desktop · Desktop, Add servers — в окне без rail, колонка 560; без камеры одна строка Paste link or config; действие Skip справа; built test/golden/goldens/first_run_os1_dark.png
 - **OS2** `design/cross-platform/screens/O-desktop-first-run.jsx:5` — O Первый запуск и разрешения · Первый запуск · desktop · Desktop, Home style — Button, List и Table, курсор над List (surface2); Back слева, Next справа; built test/golden/goldens/first_run_os2_dark.png
@@ -690,7 +690,7 @@ and run `apply.py`, never the card's file.
 - **OB1** `design/cross-platform/screens/O-tablet-first-run.jsx:5` — O Первый запуск и разрешения · Первый запуск и разрешения · планшет · Планшет, Add servers — колонка 480 по центру экрана, плотность касания; built test/golden/goldens/first_run_ob1_dark.png
 - **OB2** `design/cross-platform/screens/O-tablet-first-run.jsx:6` — O Первый запуск и разрешения · Первый запуск и разрешения · планшет · Планшет, Home style — List выбран; миниатюры телефона, как в Settings планшета (K43); built test/golden/goldens/first_run_ob2_dark.png
 - **OB3** `design/cross-platform/screens/O-tablet-first-run.jsx:7` — O Первый запуск и разрешения · Первый запуск и разрешения · планшет · Планшет, раскрытие VPN — экран телефона в колонке 480; built test/golden/goldens/permission_vpn_disclosure_tablet_dark.png
-- **OB4** `design/cross-platform/screens/O-tablet-first-run.jsx:8` — O Первый запуск и разрешения · Первый запуск и разрешения · планшет · Планшет, первое Connected — объяснение уведомлений, экран телефона в колонке 480; approved 2026-12-03 B-0611
+- **OB4** `design/cross-platform/screens/O-tablet-first-run.jsx:8` — O Первый запуск и разрешения · Первый запуск и разрешения · планшет · Планшет, первое Connected — экран «Notifications», экран телефона в колонке 480; approved 2026-12-04 B-0651
 - **TV128** `design/cross-platform/screens/O-tv-first-run.jsx:5` — O Первый запуск и разрешения · Первый запуск и раскрытие VPN · Android TV · TV, первый запуск — один шаг Add servers: экран связи K34 уже слушает; фокус на Other ways (TV18); ↑ — Skip на пустой Home; built test/golden/goldens/first_run_tv128_dark.png
 - **TV129** `design/cross-platform/screens/O-tv-first-run.jsx:6` — O Первый запуск и разрешения · Первый запуск и раскрытие VPN · Android TV · TV, раскрытие VPN при первом Connect — фокус на Continue; Back и Not now — назад на Home без согласия; built test/golden/goldens/permission_vpn_disclosure_tv_dark.png
 - **VM1** `design/cross-platform/screens/V-phone-update.jsx:21` — V Обновления приложения · Окно · телефон · Окно над Home — сборка GitHub: Update скачивает 31 MB, затем установщик Android; approved 2026-12-04 B-0149
@@ -1536,14 +1536,17 @@ and run `apply.py`, never the card's file.
 - `AndroidDialog` :143 — used by K45, OM9, OM11, VM16
 - `AndroidVpnConsent` :170 — VpnService.prepare's dialog, as Android 10–15 words it. — used by K45, OM9
 - `AndroidNotificationPrompt` :187 — POST_NOTIFICATIONS's prompt, Android 13 and later. — used by K45, OM11
-- `StatusNotificationPreview` :204 — The notification as Android draws it, in miniature on the screen: the app's mark and name, Connected, the traffic down and up in their own slots, the Disconn… — used by K45, OM10, OM12, OB4
-- `notifyWayOut` :231 — used by K45, OM10, OM12, OB4
-- `NotifyRationaleBody` :233 — used by K45
-- `PhoneNotifyRationale` :241 — used by OM10, OM12
-- `TabletNotifyRationale` :249 — used by OB4
-- `StatusNotificationGroup` :259 — The row that stays, first in Settings › Connection: Status notification, the state Android holds as its value, and ↗ — the permission is Android's, so the ro… — used by K45, OM13
-- `permissionStage` :269 — used by K45
-- `permissionSpecimen` :275 — used by K45
+- `PreviewHead` :204 — The app's mark and name, the head of every notification in the miniature; `count` is a group's number of notices. — used by K45, OM10, OM12, OB4
+- `StatusNotificationPreview` :218 — The notification as Android draws it, in miniature on the screen: the app's mark and name, Connected, the traffic down and up in their own slots, the Disconn… — used by K45, OM10, OM12, OB4
+- `NoticeGroupPreview` :246 — used by K45, OM10, OM12, OB4
+- `NotificationsPreview` :263 — The miniature of the shade: the status first, then the app's group, 8 apart. — used by K45, OM10, OM12, OB4
+- `notifyWayOut` :276 — used by K45, OM10, OM12, OB4
+- `NotifyRationaleBody` :278 — used by K45
+- `PhoneNotifyRationale` :286 — used by OM10, OM12
+- `TabletNotifyRationale` :294 — used by OB4
+- `StatusNotificationGroup` :304 — The row that stays, first in Settings › Connection: Status notification, the state Android holds as its value, and ↗ — the permission is Android's, so the ro… — used by K45, OM13
+- `permissionStage` :314 — used by K45
+- `permissionSpecimen` :320 — used by K45
 
 ### `design/cross-platform/cards/K46-notification-history.jsx`
 

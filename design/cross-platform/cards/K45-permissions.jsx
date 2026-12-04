@@ -190,26 +190,35 @@ function AndroidNotificationPrompt() {
 
 // ── The notifications' rationale ──
 
-// What the app notifies about, and the only thing: the tunnel's own notification — its state, the traffic, and
-// Disconnect. Providers' announcements stay in the notification centre (K30) and give no system notification.
+// What the app notifies about (approved 2026-12-04 B-0651): the tunnel's status and K46's notices — providers'
+// announcements, a subscription about to end or ended, an app update. The words are the copywriter's draft
+// (onboarding.notifications.title, .line).
 const NOTIFY_RATIONALE = {
   icon: 'notifications',
-  title: 'Connection status',
-  line: 'A notification shows the connection and its traffic, with Disconnect.',
+  title: 'Notifications',
+  line: 'Connection status, announcements, subscription endings and app updates.',
   next: 'Android asks you to allow notifications next.',
 };
+
+// The app's mark and name, the head of every notification in the miniature; `count` is a group's number of notices.
+function PreviewHead({ count }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="glitch_icon" size={12} color="var(--accent-blue-fg)" />
+      </span>
+      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flex: 1 }}>Glitch VPN</span>
+      {count && <span style={{ ...T.micro, minWidth: 20, height: 16, padding: '0 4px', boxSizing: 'border-box', borderRadius: 999, background: 'var(--surface3)', color: 'var(--fg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{count}</span>}
+    </div>
+  );
+}
 
 // The notification as Android draws it, in miniature on the screen: the app's mark and name, Connected, the traffic
 // down and up in their own slots, the Disconnect action. It shows what is asked for better than a sentence does.
 function StatusNotificationPreview() {
   return (
     <div aria-hidden="true" style={{ boxSizing: 'border-box', padding: 16, borderRadius: 16, background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="glitch_icon" size={12} color="var(--accent-blue-fg)" />
-        </span>
-        <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Glitch VPN</span>
-      </div>
+      <PreviewHead />
       <span style={{ ...T.rowTitle, color: 'var(--fg)' }}>Connected</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {[['arrow_downward', '12.4 MB'], ['arrow_upward', '1.1 MB']].map(([glyph, value]) => (
@@ -224,6 +233,42 @@ function StatusNotificationPreview() {
   );
 }
 
+// K46's group of the app's notices under the status (approved 2026-12-04 B-0651), as the shade draws it collapsed (UM10): the
+// count, then a line per notice — its title, then its text cut to the line —, one of each kind the line names: a
+// provider's announcement, a subscription ending, an app update. The status and one group show the four kinds in
+// two miniatures, where four notifications would push the actions off a small screen.
+const PREVIEW_NOTICES = [
+  ['SecureNet VPN', 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC.'],
+  ['SpeedyVPN', 'This subscription ends in a day, on 4 December'],
+  ['New version', 'Glitch VPN 1.4.0 is available'],
+];
+
+function NoticeGroupPreview() {
+  return (
+    <div aria-hidden="true" style={{ boxSizing: 'border-box', padding: 16, borderRadius: 16, background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <PreviewHead count={PREVIEW_NOTICES.length} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+        {PREVIEW_NOTICES.map(([title, text]) => (
+          <span key={title} style={{ display: 'flex', gap: 8, minWidth: 0 }}>
+            <span style={{ ...T.rowTitle, color: 'var(--fg)', flexShrink: 0 }}>{title}</span>
+            <span style={{ ...T.body, color: 'var(--strong-muted)', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// The miniature of the shade: the status first, then the app's group, 8 apart.
+function NotificationsPreview() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <StatusNotificationPreview />
+      <NoticeGroupPreview />
+    </div>
+  );
+}
+
 // The rationale as a screen of its own in the VPN disclosure's shape, at the first Connected. Continue leads to
 // Android's prompt; Not now closes. Asked again once, at the first Connected of a later session, if it was refused:
 // then the way out is Don't ask again, and after it the app never asks on its own — the Settings row stays.
@@ -233,7 +278,7 @@ const notifyWayOut = (again) => (again ? "Don't ask again" : 'Not now');
 function NotifyRationaleBody() {
   return (
     <PermissionBody {...notifyRationaleWords}>
-      <StatusNotificationPreview />
+      <NotificationsPreview />
     </PermissionBody>
   );
 }
@@ -241,7 +286,7 @@ function NotifyRationaleBody() {
 function PhoneNotifyRationale({ again = false }) {
   return (
     <PhonePermissionScreen {...notifyRationaleWords} out={notifyWayOut(again)}>
-      <StatusNotificationPreview />
+      <NotificationsPreview />
     </PhonePermissionScreen>
   );
 }
@@ -249,7 +294,7 @@ function PhoneNotifyRationale({ again = false }) {
 function TabletNotifyRationale({ again = false }) {
   return (
     <TabletPermissionScreen {...notifyRationaleWords} out={notifyWayOut(again)}>
-      <StatusNotificationPreview />
+      <NotificationsPreview />
     </TabletPermissionScreen>
   );
 }
@@ -316,6 +361,8 @@ Object.assign(window, {
   AndroidVpnConsent,
   AndroidNotificationPrompt,
   StatusNotificationPreview,
+  NoticeGroupPreview,
+  NotificationsPreview,
   NotifyRationaleBody,
   PhoneNotifyRationale,
   TabletNotifyRationale,
