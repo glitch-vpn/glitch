@@ -68,3 +68,17 @@ The person approved the self-update frames (VM1, VM13–VM19, TV141, TV144–TV1
 an Android update kills the app's process and with it the tunnel, so if the VPN was on before the update, the
 app connects again after the install by itself (Android's «package replaced» broadcast) — a TV updated at night
 is not left without the VPN until morning.
+
+## Cards (code), 2026-12-04
+The design is approved (K47, flow V). Build order:
+- release — the notes' source in the repository (per version: the version, the security flag, short notes in
+  six locales, whether Play has the version); CI writing the GitHub release's body, the `release.json` asset
+  (with each APK's SHA-256) and Play's «What's new» per locale (fastlane's metadata layout); two Android flavours,
+  `play` and `github`, the `github` one alone declaring `REQUEST_INSTALL_PACKAGES`; `docs/map/release.md` and the
+  `release` skill.
+- app — the daily check (once a day, the K46 «App updates» switch, the release asset's download address, no
+  identifier; the Android background job runs it too, q97) recording `newVersion` through `NoticeRepository`; the
+  window (K47) once per version, by install source; About's row with «Check now» and its states.
+- platform — the GitHub flavour's self-update: download with progress and Cancel, the SHA-256 check, the first
+  «allow installs» step, Android's installer, the failures; after the install, if the VPN was on, connect again
+  (MY_PACKAGE_REPLACED) — after B-0651 (b), which also touches MainActivity and Gradle.

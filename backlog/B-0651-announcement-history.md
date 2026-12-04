@@ -176,3 +176,29 @@ No HTML, no images, no autolinks beyond the markdown link syntax. Links in the a
 
 ## Design approved, 2026-12-04
 The person approved the third round (q103): K46 and its frames on branch `worktree-agent-a572b2af3a26877ff`. The simple markdown and guarded links (above) are drawn in the next round.
+
+## Cards (code), 2026-12-04
+The contract is merged (d9de5f0c8: `notices`, `NoticeRepository`, schema 44, `NoticePusher` and `CarriedServers`
+interfaces). The design is approved (K46, flow U). Build order:
+- (a) data — the ending check on every scheduler tick and after `applySuccess` (`recordEnding` with its
+  `Result`); `applyFailure` carries the status code and the response's text so a definitive refusal records
+  `updateRefused` (4xx but 408 and 429; one per subscription while it fails; cleared by a success); the
+  scheduler's `start`/`stop`/timer tested with `fake_async` on `clockProvider`.
+- (b) platform — Android: `Notices.kt` (the four channels of q101 — VPN status is the plugin's, announcements,
+  subscription ending, app updates — created at launch and on a language change; posting with tag `notice` and
+  id = `notices.id`; the group summary; `VISIBILITY_PRIVATE` with a neutral public version; no posting while the
+  launcher is disguised, q98), `BackgroundRefreshWorker.kt` on androidx.work (B-0652), the `NoticePusher`
+  implementation (marks without posting while the app is on screen — the in-app toast is (d)'s), MainActivity's
+  `notices` and `background` channels, the headless entry point `background_refresh.dart` with its container
+  (direct fetches only, the core untouched). The status channel's id is the plugin's: name it once, with a
+  comment at the copy, until the plugin exports it.
+- (c) copy — the channel names, the push texts, every K46 string (the centre, the menu, the filter, the date
+  headers, the kinds' texts with the end date, the refusal with its code, the settings, the providers' sheet,
+  «All providers»), the markdown link warning (its title, «not the app's link», the host line), the toast, and
+  the notifications' rationale of B-0611 (now status, announcements, endings, updates); together with B-0149's
+  strings.
+- (d) app-ui, after (c) — split by screen: the centre on phone, tablet and desktop (lazy list, date headers by
+  month, filter, ⋮ menu with Clear all and Undo, Read all, the kinds' items, the security update); the TV's
+  centre (TV130–TV135); Settings › Notifications with the channel rows and the providers' sheet; the in-app toast,
+  the simple markdown and the link warning (host emphasised, the address in its scroll; QR on the TV).
+Walk over hours on the phone (the plan's list) once (a), (b) and (d) are in.
