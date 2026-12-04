@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/features/notifications/application/notice_centre.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notice_toast_listener.dart';
 
 import '../../support/fake_notice_push_texts.dart';
@@ -68,5 +69,27 @@ void main() {
 
     expect(find.text('2 new notifications'), findsOneWidget);
     expect(find.text('Alpha, Beta'), findsOneWidget);
+  });
+
+  testWidgets('no toast while the centre is open', (tester) async {
+    final container = await pump(tester);
+    container.read(noticeCentreOpenProvider.notifier).opened();
+
+    container.read(noticeArrivalsProvider).add([
+      _announcement(1, 'SecureNet VPN', 'Maintenance'),
+    ]);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('SecureNet VPN'), findsNothing);
+
+    container.read(noticeCentreOpenProvider.notifier).closed();
+    container.read(noticeArrivalsProvider).add([
+      _announcement(2, 'SecureNet VPN', 'Maintenance'),
+    ]);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('SecureNet VPN'), findsOneWidget);
   });
 }

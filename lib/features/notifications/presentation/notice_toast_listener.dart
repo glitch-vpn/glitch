@@ -11,6 +11,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
+import '../application/notice_centre.dart';
 import 'notice_toast.dart';
 import 'notification_centre.dart';
 
@@ -43,7 +44,7 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
   }
 
   void _raise(List<NoticeItem> arrived) {
-    if (!mounted || arrived.isEmpty) return;
+    if (!mounted || arrived.isEmpty || ref.read(noticeCentreOpenProvider)) return;
     void openCentre() => showNotificationCentre(context, ref);
 
     if (arrived.length > 1) {
