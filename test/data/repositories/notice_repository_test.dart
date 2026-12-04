@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
 import '../../support/results.dart';
@@ -251,6 +252,73 @@ void main() {
         NoticeKind.subscriptionEnded,
       ]);
       expect((await stored()).every((n) => n.endsAt == end), isTrue);
+    });
+
+    group('with Subscription ending off', () {
+      Future<int> judgedOff() async {
+        final id = await provider();
+        await expiry(id, expiresAt: end, seen: _start);
+        await SettingsRepository(db).setEndingNotices(false);
+        return id;
+      }
+
+      Future<DateTime?> seenAt(int id) async =>
+          (await (db.select(db.subscriptions)
+                ..where((s) => s.providerId.equals(id))).getSingle())
+              .expiresAtSeenAt;
+
+      test('records no notice, and a threshold that passed is not announced '
+          'when it is switched on', () async {
+        final id = await judgedOff();
+
+        await notices.recordEnding(
+          id,
+          now: end.subtract(const Duration(days: 3)),
+        );
+        await notices.recordEnded(id, at: end);
+        expect(await stored(), isEmpty);
+
+        await SettingsRepository(db).setEndingNotices(true);
+        await notices.recordEnding(
+          id,
+          now: end.subtract(const Duration(days: 2)),
+        );
+
+        expect(await stored(), isEmpty);
+      });
+
+      test('still notes a later threshold once it is switched on', () async {
+        final id = await judgedOff();
+        await notices.recordEnding(
+          id,
+          now: end.subtract(const Duration(days: 3)),
+        );
+
+        await SettingsRepository(db).setEndingNotices(true);
+        await notices.recordEnding(
+          id,
+          now: end.subtract(const Duration(days: 1, hours: 6)),
+        );
+        expect(await stored(), isEmpty);
+        await notices.recordEnding(
+          id,
+          now: end.subtract(const Duration(days: 1)),
+        );
+
+        expect((await stored()).single.dedupeKey, startsWith('1d@'));
+      });
+
+      test('writes nothing on a tick that crosses nothing', () async {
+        final id = await judgedOff();
+
+        await notices.recordEnding(
+          id,
+          now: end.subtract(const Duration(days: 4)),
+        );
+
+        expect(await seenAt(id), _start);
+        expect(await stored(), isEmpty);
+      });
     });
 
     test('inserts only the most severe of several missed thresholds', () async {
@@ -530,6 +598,111 @@ void main() {
       await notices.clearNewVersion();
 
       expect(await stored(), isEmpty);
+    });
+  });
+
+  test('All providers off hides every announcement, and on brings back the '
+      'ones whose own switch is on', () async {
+    final first = await provider();
+    final second = await provider('https://other.example.com/sub');
+    await notices.recordAnnouncement(first, 'One', at: now);
+    await notices.recordAnnouncement(second, 'Two', at: now);
+    await SubscriptionRepository(db).setAnnounceEnabled(second, enabled: false);
+    final settings = SettingsRepository(db);
+
+    await settings.setAnnouncementsEnabled(false);
+    expect(await notices.watchVisible().first, isEmpty);
+
+    await settings.setAnnouncementsEnabled(true);
+    expect((await notices.watchVisible().first).map((i) => i.text), ['One']);
+  });
+
+  group('an announcement recorded while it is hidden', () {
+    Future<int> providerOff({required bool allProviders}) async {
+      final id = await provider();
+      if (allProviders) {
+        await SettingsRepository(db).setAnnouncementsEnabled(false);
+      } else {
+        await SubscriptionRepository(db).setAnnounceEnabled(id, enabled: false);
+      }
+      return id;
+    }
+
+    Future<void> switchOn(int id) async {
+      await SettingsRepository(db).setAnnouncementsEnabled(true);
+      await SubscriptionRepository(db).setAnnounceEnabled(id, enabled: true);
+    }
+
+    for (final allProviders in [true, false]) {
+      test(
+        'is never pushed once ${allProviders ? 'All providers' : 'its provider'} '
+        'is switched on',
+        () async {
+          final id = await providerOff(allProviders: allProviders);
+          await notices.recordAnnouncement(id, 'Hello', at: now);
+
+          expect(await notices.unpushed(), isEmpty);
+          await switchOn(id);
+
+          expect(await notices.unpushed(), isEmpty);
+          final listed = await notices.watchVisible().first;
+          expect(listed.single.pushedAt, isNotNull);
+        },
+      );
+    }
+
+    test('without anyone asking for the pushes in between', () async {
+      final id = await providerOff(allProviders: true);
+      await notices.recordAnnouncement(id, 'Hello', at: now);
+      await switchOn(id);
+
+      expect(await notices.unpushed(), isEmpty);
+    });
+  });
+
+  group('the centre under All providers off', () {
+    late int id;
+
+    setUp(() async {
+      id = await provider();
+      await notices.recordAnnouncement(id, 'One', at: now);
+      await notices.recordNewVersion('1.2.0', at: now);
+      await SettingsRepository(db).setAnnouncementsEnabled(false);
+    });
+
+    test('lists only the apps own notices', () async {
+      expect((await notices.watchVisible().first).map((i) => i.version), [
+        '1.2.0',
+      ]);
+    });
+
+    test('decides a hidden announcement as not pushed and leaves the apps own '
+        'to push', () async {
+      final pending = await notices.unpushed();
+
+      expect(pending.map((i) => i.version), ['1.2.0']);
+      await SettingsRepository(db).setAnnouncementsEnabled(true);
+      expect(await notices.unpushed(), [isA<NoticeItem>()]);
+    });
+
+    test('read all leaves a hidden announcement unread', () async {
+      await notices.readAll();
+      await SettingsRepository(db).setAnnouncementsEnabled(true);
+
+      final items = await notices.watchVisible().first;
+      expect(items.firstWhere((i) => i.text == 'One').unread, isTrue);
+      expect(items.firstWhere((i) => i.version == '1.2.0').unread, isFalse);
+    });
+
+    test('Clear all dismisses what was shown and leaves a hidden announcement '
+        'for when it is back', () async {
+      final shown = [
+        for (final item in await notices.watchVisible().first) item.id,
+      ];
+      await notices.dismiss(shown);
+      await SettingsRepository(db).setAnnouncementsEnabled(true);
+
+      expect((await notices.watchVisible().first).map((i) => i.text), ['One']);
     });
   });
 

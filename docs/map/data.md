@@ -691,6 +691,14 @@ refresh added afterwards is not in the tunnel.
   says (`checkNow`). A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
   an install from Google Play (`package_info_plus`' `installerStore`, `com.android.vending`) is told only when the file's
   `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes; a version found there keeps its notes in the notice's `body` (`ReleaseManifest.storedNotes`), which `NoticeItem.releaseNotes` carries and `text` does not.
+- Schema 46 adds `app_settings.ending_notices` (default on: Settings › Notifications › Subscription ending) and
+  `announcements_enabled` (default on: All providers in the Announcements list). `NoticeRepository.recordEnding` runs
+  its threshold judgement whether `ending_notices` is on or not and leaves only the insert out while it is off, so
+  `expires_at_seen_at` moves only when a threshold is crossed, as when on: one that passes while off is not announced
+  late, a later one still is, and a tick that crosses nothing writes nothing. `recordEnded` (a 402) makes no notice while
+  it is off. With `announcements_enabled` off `watchVisible`, the listed count and `unpushed` treat every announcement
+  as hidden, and a hidden notice is decided as not pushed; each provider's own `announce_enabled` is untouched, so on
+  again the list is as the user left it.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

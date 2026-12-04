@@ -40,6 +40,8 @@ class AppPreferences {
     this.notificationRationaleShownCount = 0,
     this.notificationRationaleDeclined = false,
     this.appUpdateChecks = true,
+    this.endingNotices = true,
+    this.announcementsEnabled = true,
     this.lastAppUpdateCheckAt,
     this.appUpdateShownVersion,
     this.connectLook,
@@ -76,6 +78,12 @@ class AppPreferences {
   /// The daily check of the app's release, and its notice (Settings ›
   /// Notifications › App updates).
   final bool appUpdateChecks;
+
+  /// Settings › Notifications › Subscription ending.
+  final bool endingNotices;
+
+  /// Settings › Notifications › Announcements › All providers.
+  final bool announcementsEnabled;
 
   /// When the release was last reached; null before the first time.
   final DateTime? lastAppUpdateCheckAt;
@@ -395,6 +403,12 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setAppUpdateChecks(bool enabled) =>
       _write(AppSettingsCompanion(appUpdateChecks: Value(enabled)));
 
+  Future<Result<void, RepositoryFailure>> setEndingNotices(bool on) =>
+      _write(AppSettingsCompanion(endingNotices: Value(on)));
+
+  Future<Result<void, RepositoryFailure>> setAnnouncementsEnabled(bool on) =>
+      _write(AppSettingsCompanion(announcementsEnabled: Value(on)));
+
   Future<Result<void, RepositoryFailure>> markAppUpdateChecked(DateTime at) =>
       _write(AppSettingsCompanion(lastAppUpdateCheckAt: Value(at)));
 
@@ -483,6 +497,8 @@ class SettingsRepository {
       notificationRationaleShownCount: row.notificationRationaleShownCount,
       notificationRationaleDeclined: row.notificationRationaleDeclined,
       appUpdateChecks: row.appUpdateChecks,
+      endingNotices: row.endingNotices,
+      announcementsEnabled: row.announcementsEnabled,
       lastAppUpdateCheckAt: row.lastAppUpdateCheckAt,
       appUpdateShownVersion: row.appUpdateShownVersion,
       connectLook: row.connectLook,

@@ -91,16 +91,15 @@ class NoticeRepository {
 
   /// What the centre lists, newest first: every notice not dismissed, leaving
   /// out a provider's announcements while the user has them switched off.
-  Stream<List<NoticeItem>> watchVisible() =>
-      _joined()
-          .watch()
-          .map(
-            (rows) => [
-              for (final row in rows)
-                if (_isVisible(row)) _item(row),
-            ],
-          )
-          .reportingReadFailures();
+  Stream<List<NoticeItem>> watchVisible() => _joined()
+      .watch()
+      .map(
+        (rows) => [
+          for (final row in rows)
+            if (_isVisible(row)) _item(row),
+        ],
+      )
+      .reportingReadFailures();
 
   /// The newest release notice once, as [watchNewestVersion] gives it.
   Future<NoticeItem?> newestVersion() => watchNewestVersion().first;
@@ -148,17 +147,17 @@ class NoticeRepository {
       });
 
   Future<void> _decidePush(Iterable<int> ids) async {
-    await (_db.update(_db.notices)..where(
-      (n) => n.id.isIn(ids) & n.pushedAt.isNull(),
-    )).write(NoticesCompanion(pushedAt: Value(_clock())));
+    await (_db.update(_db.notices)
+          ..where((n) => n.id.isIn(ids) & n.pushedAt.isNull()))
+        .write(NoticesCompanion(pushedAt: Value(_clock())));
   }
 
   /// Marks one notice read; one already read keeps its time.
   Future<Result<void, RepositoryFailure>> read(int id) =>
       guardedWrite(() async {
-        await (_db.update(_db.notices)..where(
-          (n) => n.id.equals(id) & n.readAt.isNull(),
-        )).write(NoticesCompanion(readAt: Value(_clock())));
+        await (_db.update(_db.notices)
+              ..where((n) => n.id.equals(id) & n.readAt.isNull()))
+            .write(NoticesCompanion(readAt: Value(_clock())));
         return const Ok(null);
       });
 
@@ -166,19 +165,21 @@ class NoticeRepository {
   Future<Result<void, RepositoryFailure>> readNewVersion(String version) =>
       guardedWrite(() async {
         await (_db.update(_db.notices)..where(
-          (n) =>
-              n.kind.equals(NoticeKind.newVersion.name) &
-              n.version.equals(version) &
-              n.readAt.isNull(),
-        )).write(NoticesCompanion(readAt: Value(_clock())));
+              (n) =>
+                  n.kind.equals(NoticeKind.newVersion.name) &
+                  n.version.equals(version) &
+                  n.readAt.isNull(),
+            ))
+            .write(NoticesCompanion(readAt: Value(_clock())));
         return const Ok(null);
       });
 
   /// Marks every notice the centre lists as read.
   Future<Result<void, RepositoryFailure>> readAll() => guardedWrite(() async {
     await (_db.update(_db.notices)..where(
-      (n) => n.readAt.isNull() & n.dismissedAt.isNull() & _listed(n),
-    )).write(NoticesCompanion(readAt: Value(_clock())));
+          (n) => n.readAt.isNull() & n.dismissedAt.isNull() & _listed(n),
+        ))
+        .write(NoticesCompanion(readAt: Value(_clock())));
     return const Ok(null);
   });
 
@@ -190,12 +191,12 @@ class NoticeRepository {
     return guardedWrite(
       () => _db.transaction<Result<void, RepositoryFailure>>(() async {
         final at = _clock();
-        await (_db.update(_db.notices)..where(
-          (n) => n.id.isIn(targets) & n.dismissedAt.isNull(),
-        )).write(NoticesCompanion(dismissedAt: Value(at)));
-        await (_db.update(_db.notices)..where(
-          (n) => n.id.isIn(targets) & n.readAt.isNull(),
-        )).write(NoticesCompanion(readAt: Value(at)));
+        await (_db.update(_db.notices)
+              ..where((n) => n.id.isIn(targets) & n.dismissedAt.isNull()))
+            .write(NoticesCompanion(dismissedAt: Value(at)));
+        await (_db.update(_db.notices)
+              ..where((n) => n.id.isIn(targets) & n.readAt.isNull()))
+            .write(NoticesCompanion(readAt: Value(at)));
         return const Ok(null);
       }),
     );
@@ -205,9 +206,9 @@ class NoticeRepository {
   /// does. They return read, as the dismissal left them.
   Future<Result<void, RepositoryFailure>> restore(Iterable<int> ids) =>
       guardedWrite(() async {
-        await (_db.update(_db.notices)..where(
-          (n) => n.id.isIn(ids) & n.dismissedAt.isNotNull(),
-        )).write(const NoticesCompanion(dismissedAt: Value(null)));
+        await (_db.update(_db.notices)
+              ..where((n) => n.id.isIn(ids) & n.dismissedAt.isNotNull()))
+            .write(const NoticesCompanion(dismissedAt: Value(null)));
         return const Ok(null);
       });
 
@@ -247,15 +248,18 @@ class NoticeRepository {
   /// says 1 day and the end. Several missed thresholds make one notice, and a
   /// subscription never judged before only records the moment. The end itself
   /// adds no notice beside the one a 402 made ([recordEnded]). No network is
-  /// involved, and a call that notes nothing writes nothing.
+  /// involved, and a call that notes nothing writes nothing. With Subscription
+  /// ending off the same judgement runs and only the notice is left out, so a
+  /// threshold that passes meanwhile is not announced late when the switch comes
+  /// on, and a later one still is.
   Future<Result<void, RepositoryFailure>> recordEnding(
     int providerId, {
     required DateTime now,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final row =
-          await (_db.select(_db.subscriptions)
-            ..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
+      final row = await (_db.select(
+        _db.subscriptions,
+      )..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
       if (row == null) return const Ok(null);
 
       final seen = row.expiresAtSeenAt;
@@ -269,17 +273,17 @@ class NoticeRepository {
       final earliest = seen.add(
         refreshIntervalOf(row, fallback: defaultRefreshInterval),
       );
+      final making = await _endingNoticesOn();
       for (final threshold in endingThresholds.reversed) {
         final due = end.subtract(threshold);
         if (now.isBefore(due) || !due.isAfter(earliest)) continue;
 
         final ended = threshold == Duration.zero;
-        if (!ended || !await _hasStandingRefusalToPay(providerId)) {
+        if (making && (!ended || !await _hasStandingRefusalToPay(providerId))) {
           await _insert(
-            kind:
-                ended
-                    ? NoticeKind.subscriptionEnded
-                    : NoticeKind.subscriptionEnding,
+            kind: ended
+                ? NoticeKind.subscriptionEnded
+                : NoticeKind.subscriptionEnding,
             providerId: providerId,
             dedupeKey: '${threshold.inDays}d@${end.toUtc().toIso8601String()}',
             at: now,
@@ -293,6 +297,27 @@ class NoticeRepository {
     }),
   );
 
+  /// Whether the provider's announcements are listed: its own switch and All
+  /// providers are both on.
+  Future<bool> _announcementsShown(int? providerId) async {
+    final settings = await (_db.select(
+      _db.appSettings,
+    )..where((s) => s.id.equals(settingsRowId))).getSingleOrNull();
+    if (settings?.announcementsEnabled == false) return false;
+    if (providerId == null) return true;
+    final subscription = await (_db.select(
+      _db.subscriptions,
+    )..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
+    return subscription?.announceEnabled == true;
+  }
+
+  Future<bool> _endingNoticesOn() async =>
+      (await (_db.select(
+            _db.appSettings,
+          )..where((s) => s.id.equals(settingsRowId))).getSingleOrNull())
+          ?.endingNotices ??
+      true;
+
   /// Starts judging from [now] again: the expiry moved, so thresholds that lie
   /// behind it are not news.
   Future<void> restartEnding(int providerId, {required DateTime now}) =>
@@ -303,10 +328,11 @@ class NoticeRepository {
   /// is added when the expiry date already made the notice of this end.
   Future<void> recordEnded(int providerId, {required DateTime at}) =>
       _db.transaction(() async {
+        if (!await _endingNoticesOn()) return;
         final expiresAt =
-            (await (_db.select(_db.subscriptions)..where(
-                  (s) => s.providerId.equals(providerId),
-                )).getSingleOrNull())
+            (await (_db.select(_db.subscriptions)
+                      ..where((s) => s.providerId.equals(providerId)))
+                    .getSingleOrNull())
                 ?.expiresAt;
         final standing = await _standing(
           providerId,
@@ -344,13 +370,12 @@ class NoticeRepository {
     String? responseText,
     required DateTime at,
   }) => _db.transaction(() {
-    final text =
-        responseText == null
-            ? ''
-            : clampedForDisplay(
-              _withoutMarkup(responseText),
-              maximum: Notices.refusedTextLimit,
-            );
+    final text = responseText == null
+        ? ''
+        : clampedForDisplay(
+            _withoutMarkup(responseText),
+            maximum: Notices.refusedTextLimit,
+          );
     return _insert(
       kind: NoticeKind.updateRefused,
       providerId: providerId,
@@ -398,8 +423,9 @@ class NoticeRepository {
   /// Removes the release notice, once the version it names is installed.
   Future<Result<void, RepositoryFailure>> clearNewVersion() =>
       guardedWrite(() async {
-        await (_db.delete(_db.notices)
-          ..where((n) => n.kind.equals(NoticeKind.newVersion.name))).go();
+        await (_db.delete(
+          _db.notices,
+        )..where((n) => n.kind.equals(NoticeKind.newVersion.name))).go();
         return const Ok(null);
       });
 
@@ -422,30 +448,32 @@ class NoticeRepository {
       )).any((notice) => notice.dedupeKey == _paymentRequiredKey);
 
   Future<void> _setExpiryJudged(int providerId, DateTime at) async {
-    await (_db.update(_db.subscriptions)..where(
-      (s) => s.providerId.equals(providerId),
-    )).write(SubscriptionsCompanion(expiresAtSeenAt: Value(at)));
+    await (_db.update(_db.subscriptions)
+          ..where((s) => s.providerId.equals(providerId)))
+        .write(SubscriptionsCompanion(expiresAtSeenAt: Value(at)));
   }
 
   Future<List<Notice>> _standing(int? providerId, NoticeKind kind) =>
       (_db.select(_db.notices)..where(
-        (n) =>
-            n.kind.equals(kind.name) &
-            n.withdrawnAt.isNull() &
-            (providerId == null
-                ? n.providerId.isNull()
-                : n.providerId.equals(providerId)),
-      )).get();
+            (n) =>
+                n.kind.equals(kind.name) &
+                n.withdrawnAt.isNull() &
+                (providerId == null
+                    ? n.providerId.isNull()
+                    : n.providerId.equals(providerId)),
+          ))
+          .get();
 
   Future<void> _withdraw(int? providerId, NoticeKind kind, DateTime at) async {
     await (_db.update(_db.notices)..where(
-      (n) =>
-          n.kind.equals(kind.name) &
-          n.withdrawnAt.isNull() &
-          (providerId == null
-              ? n.providerId.isNull()
-              : n.providerId.equals(providerId)),
-    )).write(NoticesCompanion(withdrawnAt: Value(at)));
+          (n) =>
+              n.kind.equals(kind.name) &
+              n.withdrawnAt.isNull() &
+              (providerId == null
+                  ? n.providerId.isNull()
+                  : n.providerId.equals(providerId)),
+        ))
+        .write(NoticesCompanion(withdrawnAt: Value(at)));
   }
 
   Future<void> _withdrawKey(
@@ -455,12 +483,13 @@ class NoticeRepository {
     DateTime at,
   ) async {
     await (_db.update(_db.notices)..where(
-      (n) =>
-          n.kind.equals(kind.name) &
-          n.providerId.equals(providerId) &
-          n.dedupeKey.equals(dedupeKey) &
-          n.withdrawnAt.isNull(),
-    )).write(NoticesCompanion(withdrawnAt: Value(at)));
+          (n) =>
+              n.kind.equals(kind.name) &
+              n.providerId.equals(providerId) &
+              n.dedupeKey.equals(dedupeKey) &
+              n.withdrawnAt.isNull(),
+        ))
+        .write(NoticesCompanion(withdrawnAt: Value(at)));
   }
 
   /// Insert or ignore: the unique index holds one standing notice per key, so
@@ -477,6 +506,11 @@ class NoticeRepository {
     int? statusCode,
     DateTime? readAt,
   }) async {
+    // An announcement that arrives hidden is decided as not pushed now: nothing
+    // listens to hidden notices, so it would push when the switch comes back on.
+    final hidden =
+        kind == NoticeKind.announcement &&
+        !await _announcementsShown(providerId);
     await _db
         .into(_db.notices)
         .insert(
@@ -485,6 +519,7 @@ class NoticeRepository {
             providerId: Value(providerId),
             dedupeKey: dedupeKey,
             arrivedAt: at,
+            pushedAt: Value(hidden ? at : null),
             body: Value(text),
             endsAt: Value(endsAt),
             version: Value(version),
@@ -497,45 +532,55 @@ class NoticeRepository {
   }
 
   Future<void> _pruneAnnouncements(int providerId) async {
-    final newest =
-        _db.selectOnly(_db.notices)
-          ..addColumns([_db.notices.id])
-          ..where(
-            _db.notices.kind.equals(NoticeKind.announcement.name) &
-                _db.notices.providerId.equals(providerId),
-          )
-          ..orderBy([OrderingTerm.desc(_db.notices.id)])
-          ..limit(Notices.announcementsPerProvider);
+    final newest = _db.selectOnly(_db.notices)
+      ..addColumns([_db.notices.id])
+      ..where(
+        _db.notices.kind.equals(NoticeKind.announcement.name) &
+            _db.notices.providerId.equals(providerId),
+      )
+      ..orderBy([OrderingTerm.desc(_db.notices.id)])
+      ..limit(Notices.announcementsPerProvider);
     await (_db.delete(_db.notices)..where(
-      (n) =>
-          n.kind.equals(NoticeKind.announcement.name) &
-          n.providerId.equals(providerId) &
-          n.withdrawnAt.isNotNull() &
-          n.id.isNotInQuery(newest),
-    )).go();
+          (n) =>
+              n.kind.equals(NoticeKind.announcement.name) &
+              n.providerId.equals(providerId) &
+              n.withdrawnAt.isNotNull() &
+              n.id.isNotInQuery(newest),
+        ))
+        .go();
   }
 
   JoinedSelectStatement<HasResultSet, dynamic> _joined({
     bool includeDismissed = false,
-  }) => (_db.select(_db.notices)..orderBy([
-    (n) => OrderingTerm.desc(n.arrivedAt),
-    (n) => OrderingTerm.desc(n.id),
-  ])).join([
-    leftOuterJoin(
-      _db.providers,
-      _db.providers.id.equalsExp(_db.notices.providerId),
-    ),
-    leftOuterJoin(
-      _db.subscriptions,
-      _db.subscriptions.providerId.equalsExp(_db.notices.providerId),
-    ),
-  ])..where(
-    includeDismissed ? const Constant(true) : _db.notices.dismissedAt.isNull(),
-  );
+  }) =>
+      (_db.select(_db.notices)..orderBy([
+            (n) => OrderingTerm.desc(n.arrivedAt),
+            (n) => OrderingTerm.desc(n.id),
+          ]))
+          .join([
+            leftOuterJoin(
+              _db.providers,
+              _db.providers.id.equalsExp(_db.notices.providerId),
+            ),
+            leftOuterJoin(
+              _db.subscriptions,
+              _db.subscriptions.providerId.equalsExp(_db.notices.providerId),
+            ),
+            leftOuterJoin(
+              _db.appSettings,
+              _db.appSettings.id.equals(settingsRowId),
+            ),
+          ])
+        ..where(
+          includeDismissed
+              ? const Constant(true)
+              : _db.notices.dismissedAt.isNull(),
+        );
 
   bool _isVisible(TypedResult row) =>
       row.readTable(_db.notices).kind != NoticeKind.announcement ||
-      row.readTableOrNull(_db.subscriptions)?.announceEnabled == true;
+      (row.readTableOrNull(_db.subscriptions)?.announceEnabled == true &&
+          row.readTableOrNull(_db.appSettings)?.announcementsEnabled == true);
 
   NoticeItem _item(TypedResult row) {
     final notice = row.readTable(_db.notices);
@@ -558,12 +603,17 @@ class NoticeRepository {
   }
 
   /// A notice the centre lists: any kind, except the announcements of a
-  /// provider whose switch is off.
+  /// provider whose switch is off, and all of them while All providers is off.
   Expression<bool> _listed($NoticesTable n) =>
       n.kind.equals(NoticeKind.announcement.name).not() |
-      n.providerId.isInQuery(
-        _db.selectOnly(_db.subscriptions)
-          ..addColumns([_db.subscriptions.providerId])
-          ..where(_db.subscriptions.announceEnabled.equals(true)),
-      );
+      (n.providerId.isInQuery(
+            _db.selectOnly(_db.subscriptions)
+              ..addColumns([_db.subscriptions.providerId])
+              ..where(_db.subscriptions.announceEnabled.equals(true)),
+          ) &
+          existsQuery(
+            _db.selectOnly(_db.appSettings)
+              ..addColumns([_db.appSettings.id])
+              ..where(_db.appSettings.announcementsEnabled.equals(true)),
+          ));
 }

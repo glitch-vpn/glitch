@@ -351,6 +351,15 @@ class AppSettings extends Table {
   BoolColumn get appUpdateChecks =>
       boolean().withDefault(const Constant(true))();
 
+  /// Settings › Notifications › Subscription ending: whether ending notices are
+  /// made at all.
+  BoolColumn get endingNotices => boolean().withDefault(const Constant(true))();
+
+  /// Settings › Notifications › Announcements › All providers: off silences every
+  /// provider without touching their own switches.
+  BoolColumn get announcementsEnabled =>
+      boolean().withDefault(const Constant(true))();
+
   /// When the daily check last reached the release; null before the first.
   DateTimeColumn get lastAppUpdateCheckAt => dateTime().nullable()();
 

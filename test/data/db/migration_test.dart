@@ -65,6 +65,7 @@ import 'schema/schema_v41.dart';
 import 'schema/schema_v42.dart';
 import 'schema/schema_v43.dart';
 import 'schema/schema_v44.dart';
+import 'schema/schema_v45.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -2979,6 +2980,49 @@ void main() {
       final settings = await db.select(db.appSettings).getSingle();
 
       expect(settings.appUpdateShownVersion, '1.4.0');
+    });
+  });
+
+  group('v46 adds the notification switches', () {
+    test('leaves ending notices and every provider on', () async {
+      final schema = await verifier.schemaAt(45);
+      final old = DatabaseAtV45(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.endingNotices, isTrue);
+      expect(settings.announcementsEnabled, isTrue);
+    });
+
+    test('opens a database a killed run left with the columns added', () async {
+      final schema = await verifier.schemaAt(45);
+      final old = DatabaseAtV45(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN ending_notices INTEGER NOT NULL '
+        'DEFAULT 1 CHECK (ending_notices IN (0, 1))',
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN announcements_enabled INTEGER NOT NULL '
+        'DEFAULT 1 CHECK (announcements_enabled IN (0, 1))',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, ending_notices, announcements_enabled) '
+        'VALUES (0, 0, 0)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.endingNotices, isFalse);
+      expect(settings.announcementsEnabled, isFalse);
     });
   });
 }
