@@ -222,3 +222,14 @@ without the closing full stop (q106); K46's frames still show it, and the code f
 pass brings K46 in line.
 Part (a) merged at 7fae86a8b with the refined threshold rule (a threshold fires only if it falls later than
 when the expiry was first seen plus the subscription's refresh interval).
+
+## Decisions in the build, 2026-12-04 (the coordinator)
+- The foreground's push runs on every platform. A desktop pusher never posts to the system (no system toasts
+  until the tray, q-decision above); while the window is on screen it hands what arrived to the in-app toast and
+  marks it pushed, as Android does.
+- The shade keeps a provider's bold and italic, as UM24 draws it: the text goes to Android as plain text with style
+  ranges and becomes a `SpannableString`, never HTML, since the text is the provider's.
+- Clear all dismisses at once and Undo restores exactly the ids it cleared (`NoticeRepository.restore`), so a notice
+  arriving inside the Undo window is never dismissed unseen and a clear survives the app being closed.
+- An ending notice counts the whole days left when it arrived, rounded up, and names its date as the design writes
+  it (`formatDayAndMonthName`), in the shade and in the centre alike.
