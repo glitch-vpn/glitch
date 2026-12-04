@@ -1321,14 +1321,14 @@ reset on every opening; a select on the wide shells, the Provider sheet over the
 as read and the ⋮ menu. A card (`NoticeCard`, `GlitchInboxCard`) carries a glyph only for the app's own notices;
 a provider's text is drawn from `announcementBody`, the place markdown and the guarded links replace. Renew opens
 the subscription's `webPageUrl`, else its `supportUrl`, else the card has no action; Update is the `onUpdate` the
-caller gives (disabled without one). Clear all hides the shown notices through `NoticeClearing` and dismisses
-them once its 5 s Undo window ends, since the store has no way back from a dismissal. Closing the centre reads
+caller gives (disabled without one). Clear all dismisses the shown notices at once (`dismissAll`, or `dismiss` per id under a filter) and its toast's Undo
+puts those ids back (`NoticeRepository.restore`). Closing the centre reads
 what it showed. The bell's dot (`hasUnreadNoticeProvider`) goes out then; × dismisses. A Settings switch per
 provider with a subscription is in General's Notifications section on the desktop and in a block after
 INTERFACE on the phone and the Announcements section on the television, and writes `announceEnabled`. The
 cards' times are counted from `noticeMomentProvider`, which a test overrides. Month heads and the ending's
 date read `intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them
-calls `initializeDateFormatting()`.
+loads `GlobalMaterialLocalizations.delegate`.
 
 ### Open-source licences
 

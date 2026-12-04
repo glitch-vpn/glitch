@@ -6,8 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
@@ -20,7 +20,6 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/notifications/application/notice_centre.dart';
-import 'package:glitch_vpn/features/notifications/application/notice_clearing.dart';
 import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -189,7 +188,7 @@ void main() {
   setUpAll(() async {
     await loadAppFonts();
     // The app's material delegates load the date symbols the heads read.
-    await initializeDateFormatting();
+    await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
   });
 
   group('the history', () {
@@ -534,6 +533,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text(_centre.clearAll));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await sync(tester);
       // Not settled: the toast's own timer runs the Undo window out.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -584,8 +585,7 @@ void main() {
       expect(stored.singleWhere((n) => n.providerId == glitch).readAt, isNull);
     });
 
-    testWidgets('Clear all empties the list at once and dismisses once the '
-        'Undo window passes', (tester) async {
+    testWidgets('Clear all dismisses every notice at once', (tester) async {
       await open(tester);
 
       await chooseClearAll(tester);
@@ -595,42 +595,28 @@ void main() {
       expect(
         (await tester.runAsync(
           () => storedNotices(db),
-        ))!.every((n) => n.dismissedAt == null),
-        isTrue,
-        reason: 'nothing is dismissed while Undo is on offer',
-      );
-
-      await tester.pump(NoticeClearing.undoWindow);
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-
-      expect(
-        (await tester.runAsync(
-          () => storedNotices(db),
         ))!.every((n) => n.dismissedAt != null),
         isTrue,
       );
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Undo brings the notices back and dismisses nothing', (
-      tester,
-    ) async {
+    testWidgets('Undo restores the notices that were shown', (tester) async {
       await open(tester);
 
       await chooseClearAll(tester);
       await tester.tap(find.text(_translations.common.undo));
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await sync(tester);
 
       expect(find.byType(GlitchInboxCard), findsNWidgets(2));
-
-      await tester.pump(NoticeClearing.undoWindow * 2);
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       expect(
         (await tester.runAsync(
           () => storedNotices(db),
         ))!.every((n) => n.dismissedAt == null),
         isTrue,
       );
+      await tester.pumpAndSettle();
     });
 
     testWidgets('× dismisses one notice and leaves the rest', (tester) async {

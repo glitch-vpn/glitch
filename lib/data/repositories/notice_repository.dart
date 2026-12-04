@@ -180,6 +180,16 @@ class NoticeRepository {
     }),
   );
 
+  /// Brings back exactly the dismissed notices in [ids], as Undo after a clear
+  /// does. They return read, as the dismissal left them.
+  Future<Result<void, RepositoryFailure>> restore(Iterable<int> ids) =>
+      guardedWrite(() async {
+        await (_db.update(_db.notices)..where(
+          (n) => n.id.isIn(ids) & n.dismissedAt.isNotNull(),
+        )).write(const NoticesCompanion(dismissedAt: Value(null)));
+        return const Ok(null);
+      });
+
   /// Takes the provider's announcement of a response: the standing text again
   /// changes nothing, another text withdraws the standing one and adds a new
   /// unread notice, and none withdraws it. Runs in the caller's transaction

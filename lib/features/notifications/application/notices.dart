@@ -9,7 +9,6 @@ import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
-import 'notice_clearing.dart';
 
 part 'notices.g.dart';
 
@@ -116,46 +115,44 @@ List<AnnouncementRun> announcementRuns(
 Stream<List<NoticeItem>> noticeItems(Ref ref) =>
     ref.watch(noticeRepositoryProvider).watchVisible();
 
-/// What the centre lists before the filter: every notice not dismissed and not
-/// being cleared, newest first.
+/// What the centre lists before the filter: every notice not dismissed, newest
+/// first.
 @riverpod
 List<NoticeEntry> notices(Ref ref) {
   final items = ref.watch(noticeItemsProvider).value ?? const [];
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
-  final clearing = ref.watch(noticeClearingProvider);
 
   return [
     for (final item in items)
-      if (!clearing.contains(item.id))
-        NoticeEntry(
-          noticeId: item.id,
-          kind: item.kind,
-          providerId: item.providerId,
-          providerName: displayedText(item.providerName ?? ''),
-          runs:
-              item.kind == NoticeKind.announcement && item.text != null
-                  ? announcementRuns(
-                    item.text!,
-                    opens:
-                        (link) =>
-                            subscriptions[item.providerId]?.announceLinkOpens(
-                              link,
-                            ) ??
-                            false,
-                  )
-                  : const [],
-          text: item.text == null ? null : displayedText(item.text!),
-          endsAt: item.endsAt,
-          endingDays: item.endingDays,
-          version: item.version,
-          security: item.security,
-          statusCode: item.statusCode,
-          arrivedAt: item.arrivedAt,
-          unread: item.unread,
-          renewUrl:
-              subscriptions[item.providerId]?.webPageUrl ??
-              subscriptions[item.providerId]?.supportUrl,
-        ),
+      NoticeEntry(
+        noticeId: item.id,
+        kind: item.kind,
+        providerId: item.providerId,
+        providerName: displayedText(item.providerName ?? ''),
+        runs:
+            item.kind == NoticeKind.announcement && item.text != null
+                ? announcementRuns(
+                  item.text!,
+                  opens:
+                      (link) =>
+                          subscriptions[item.providerId]?.announceLinkOpens(
+                            link,
+                          ) ??
+                          false,
+                )
+                : const [],
+        text: item.text == null ? null : displayedText(item.text!),
+        endsAt: item.endsAt,
+        endingDays: item.endingDays,
+        version: item.version,
+        security: item.security,
+        statusCode: item.statusCode,
+        arrivedAt: item.arrivedAt,
+        unread: item.unread,
+        renewUrl:
+            subscriptions[item.providerId]?.webPageUrl ??
+            subscriptions[item.providerId]?.supportUrl,
+      ),
   ];
 }
 

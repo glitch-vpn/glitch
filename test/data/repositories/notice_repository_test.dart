@@ -597,6 +597,19 @@ void main() {
       expect((await stored()).every((n) => n.dismissedAt != null), isTrue);
     });
 
+    test('restore brings back exactly the ids it is given', () async {
+      final both = await listed();
+      await notices.dismissAll();
+
+      await notices.restore([both.first.id]);
+
+      expect((await listed()).map((i) => i.id), [both.first.id]);
+      expect(
+        (await stored()).singleWhere((n) => n.id == both.last.id).dismissedAt,
+        isNotNull,
+      );
+    });
+
     test('a provider switched off still records, hidden', () async {
       await SubscriptionRepository(db).setAnnounceEnabled(id, enabled: false);
       await notices.recordAnnouncement(id, 'Two', at: now);

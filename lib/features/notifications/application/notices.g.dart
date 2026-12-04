@@ -52,14 +52,14 @@ final class NoticeItemsProvider
 
 String _$noticeItemsHash() => r'b8f1661a2476f7f9ea853f8f774ae6ab2964936c';
 
-/// What the centre lists before the filter: every notice not dismissed and not
-/// being cleared, newest first.
+/// What the centre lists before the filter: every notice not dismissed, newest
+/// first.
 
 @ProviderFor(notices)
 final noticesProvider = NoticesProvider._();
 
-/// What the centre lists before the filter: every notice not dismissed and not
-/// being cleared, newest first.
+/// What the centre lists before the filter: every notice not dismissed, newest
+/// first.
 
 final class NoticesProvider
     extends
@@ -69,8 +69,8 @@ final class NoticesProvider
           List<NoticeEntry>
         >
     with $Provider<List<NoticeEntry>> {
-  /// What the centre lists before the filter: every notice not dismissed and not
-  /// being cleared, newest first.
+  /// What the centre lists before the filter: every notice not dismissed, newest
+  /// first.
   NoticesProvider._()
     : super(
         from: null,
@@ -105,7 +105,7 @@ final class NoticesProvider
   }
 }
 
-String _$noticesHash() => r'd3879a2a8b44f9333c85b7b8344bd4caa5fec9a3';
+String _$noticesHash() => r'420a2edea9e2d73dfce2ade7234f62ade3be70b0';
 
 /// Whether the header's bell carries its dot: a listed notice not read.
 

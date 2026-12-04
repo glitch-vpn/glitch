@@ -14,7 +14,6 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
-import '../application/notice_clearing.dart';
 import '../application/notices.dart';
 import 'centre_head.dart';
 import 'notice_list.dart';
@@ -155,25 +154,21 @@ class NotificationCentreBody extends ConsumerWidget {
     final toasts = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
     final repository = ref.read(noticeRepositoryProvider);
-    final clearing = ref.read(noticeClearingProvider.notifier);
     final all = ref.read(activeNoticeFilterProvider) == null;
     final ids = {for (final entry in shown) entry.noticeId};
 
-    await clearing.hide(ids, () async {
-      if (all) {
-        report(await repository.dismissAll());
-      } else {
-        for (final id in ids) {
-          report(await repository.dismiss(id));
-        }
+    if (all) {
+      report(await repository.dismissAll());
+    } else {
+      for (final id in ids) {
+        report(await repository.dismiss(id));
       }
-    });
+    }
     toasts?.show(
       type: GlitchToastType.success,
       message: translations.notificationCentre.cleared,
       actionLabel: translations.common.undo,
-      onAction: clearing.undo,
-      duration: NoticeClearing.undoWindow,
+      onAction: () async => report(await repository.restore(ids)),
     );
   }
 }
