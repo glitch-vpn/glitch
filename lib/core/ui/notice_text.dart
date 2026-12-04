@@ -7,7 +7,9 @@ import 'dart:ui' show BoxHeightStyle;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart'
+    show RenderParagraph, SliverMultiBoxAdaptorParentData;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 
 import '../format/notice_markup.dart';
@@ -84,8 +86,11 @@ class _NoticeTextState extends State<NoticeText> {
   /// A touch that only removed the bubble must not also open the link.
   var _swallowTap = false;
 
-  /// Where each link's lines lie in the paragraph, measured after layout.
+  /// Where each link's lines lie in the paragraph, and the paragraph's own
+  /// size and vertical screen position, measured after layout.
   var _boxes = <List<Rect>>[];
+  Size? _paragraphSize;
+  double? _paragraphTop;
 
   @override
   void initState() {
@@ -164,6 +169,9 @@ class _NoticeTextState extends State<NoticeText> {
   void _show(int index, _Reveal reveal) {
     if (!mounted) return;
     _rest?.cancel();
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      _readLayout();
+    }
     setState(() {
       _shown = index;
       _reveal = reveal;
@@ -244,22 +252,54 @@ class _NoticeTextState extends State<NoticeText> {
     });
   }
 
-  /// Takes the lines of each link off the laid-out paragraph, once a frame has.
+  static bool _isLaidOutInViewport(RenderObject box) {
+    if (!box.attached) return false;
+    for (RenderObject? at = box; at != null; at = at.parent) {
+      if (at.parentData case final SliverMultiBoxAdaptorParentData data) {
+        if (data.layoutOffset == null) return false;
+      }
+    }
+    return true;
+  }
+
+  /// Reads the paragraph's size, vertical screen position, and link boxes from
+  /// the laid-out render tree. Returns true when any measured value changed.
+  bool _readLayout() {
+    final render = _paragraph.currentContext?.findRenderObject();
+    if (!mounted ||
+        render is! RenderParagraph ||
+        !render.hasSize ||
+        !_isLaidOutInViewport(render)) {
+      return false;
+    }
+    final size = render.size;
+    final top = render.localToGlobal(Offset.zero).dy;
+    final measured = [
+      for (final link in _links)
+        [
+          for (final box in render.getBoxesForSelection(
+            TextSelection(baseOffset: link.start, extentOffset: link.end),
+            boxHeightStyle: BoxHeightStyle.max,
+          ))
+            box.toRect(),
+        ],
+    ];
+    if (size == _paragraphSize &&
+        top == _paragraphTop &&
+        _sameBoxes(measured, _boxes)) {
+      return false;
+    }
+    _paragraphSize = size;
+    _paragraphTop = top;
+    _boxes = measured;
+    return true;
+  }
+
+  /// Takes the paragraph's size, position, and each link's lines off the
+  /// laid-out paragraph, once a frame has.
   void _measure() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final render = _paragraph.currentContext?.findRenderObject();
-      if (!mounted || render is! RenderParagraph || !render.hasSize) return;
-      final measured = [
-        for (final link in _links)
-          [
-            for (final box in render.getBoxesForSelection(
-              TextSelection(baseOffset: link.start, extentOffset: link.end),
-              boxHeightStyle: BoxHeightStyle.max,
-            ))
-              box.toRect(),
-          ],
-      ];
-      if (!_sameBoxes(measured, _boxes)) setState(() => _boxes = measured);
+      if (_readLayout() && mounted) setState(() {});
     });
   }
 
@@ -416,8 +456,9 @@ class _NoticeTextState extends State<NoticeText> {
 
   Widget _buildBubble(BuildContext context) {
     final index = _shown;
-    final render = _paragraph.currentContext?.findRenderObject();
-    if (index == null || render is! RenderBox || !render.hasSize) {
+    final size = _paragraphSize;
+    final paragraphTop = _paragraphTop;
+    if (index == null || size == null || paragraphTop == null) {
       return const SizedBox.shrink();
     }
     final lines = _boxes[index];
@@ -429,7 +470,8 @@ class _NoticeTextState extends State<NoticeText> {
     // television, as a hint stands.
     final above =
         !context.shellMode.isDesktopScope &&
-        render.localToGlobal(Offset(0, lines.first.top)).dy -
+        paragraphTop +
+                lines.first.top -
                 gap -
                 NoticeText.bubbleReserve * context.tokens.metrics.scale >=
             MediaQuery.viewPaddingOf(context).top;
@@ -447,7 +489,7 @@ class _NoticeTextState extends State<NoticeText> {
         offset:
             above
                 ? Offset(0, first.top - gap)
-                : Offset(0, last.bottom - render.size.height + gap),
+                : Offset(0, last.bottom - size.height + gap),
         child: IgnorePointer(
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
@@ -462,7 +504,7 @@ class _NoticeTextState extends State<NoticeText> {
             child: Material(
               type: MaterialType.transparency,
               child: SizedBox(
-                width: render.size.width,
+                width: size.width,
                 child: LinkAddressBubble(
                   link: LinkAddress.of(_links[index].address),
                 ),

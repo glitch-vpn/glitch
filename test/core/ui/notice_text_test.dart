@@ -212,4 +212,67 @@ void main() {
     await tester.pump();
     expect(opened, ['https://two.example/b']);
   });
+
+  testWidgets(
+    'a sliver relayout while the bubble is open on the phone does not throw',
+    (tester) async {
+      final items = ValueNotifier<List<int>>([1]);
+      addTearDown(items.dispose);
+
+      await pumpScreen(
+        tester,
+        framed(
+          ValueListenableBuilder<List<int>>(
+            valueListenable: items,
+            builder:
+                (context, list, _) => CustomScrollView(
+                  slivers: [
+                    SliverList.builder(
+                      itemCount: list.length,
+                      findChildIndexCallback: (key) {
+                        final index = list.indexWhere(
+                          (id) => ValueKey(id) == key,
+                        );
+                        return index < 0 ? null : index;
+                      },
+                      itemBuilder: (context, index) {
+                        final id = list[index];
+                        return Padding(
+                          key: ValueKey(id),
+                          padding: const EdgeInsets.fromLTRB(16, 120, 16, 16),
+                          child: NoticeText(
+                            id == 1
+                                ? '[status page]($_address) after'
+                                : 'Newer notice $id',
+                            onOpenLink: opened.add,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+          ),
+        ),
+        mode: ShellMode.mobile,
+        // A long press waits on a timer.
+        tickersEnabled: true,
+      );
+
+      await tester.longPressAt(linkPoint(tester));
+      await tester.pump();
+      expect(find.byType(LinkAddressBubble), findsOneWidget);
+
+      // Inserting a card above triggers a sliver relayout while the bubble is
+      // still shown, before any touch hides it.
+      items.value = [0, 1];
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(LinkAddressBubble), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.byType(LinkAddressBubble)).dy,
+        lessThan(tester.getTopLeft(find.byType(NoticeText).last).dy),
+      );
+    },
+  );
 }
