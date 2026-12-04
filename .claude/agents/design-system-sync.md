@@ -2,6 +2,8 @@
 name: design-system-sync
 model: claude-sonnet-5-5
 effort: high
+codex-model: gpt-6.2-sol
+agy-model: gemini-4-neon-high
 description: Rebuild the glitch-design-system skill from the Claude Design pages in design/ — tokens, geometry, typography, icons, components, containers, motion — and report what changed or contradicts
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---

@@ -2,6 +2,8 @@
 name: test-writer
 model: claude-opus-5-5
 effort: medium
+codex-model: gpt-6.2-sol
+agy-model: gemini-4-neon-medium
 description: Write tests to Glitch VPN conventions — Riverpod ProviderContainer, Drift in-memory + migration tests, parser fixtures, and golden tests across the three shells and the themes
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---

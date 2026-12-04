@@ -54,6 +54,17 @@ per-test results, the images looked at and the options rejected go into `report.
 scratch folder, and the report names that file. Before reporting, an agent stops every background
 command it started: one still running delivers the report again when it ends.
 
+A role names its Claude model in its frontmatter (`model`, `effort`) and its model in each other tool
+(`codex-model`, `agy-model`). The coordinator runs a role in Codex or Antigravity when Claude's limits
+run short, or to have a diff read by another model as well, from the role's worktree:
+`codex exec -C <worktree> -m <codex-model> -o <report file> "<brief>"`, or
+`agy -p "<brief>" --model <agy-model> --output-format stream-json` with the worktree as the working
+directory. The brief names the role's file to read first, as Claude Code would have loaded it. Every
+run stays on this machine: no remote or cloud agents (the person, 2026-12-04). agy's headless mode
+refuses any command its user settings do not allow, and the refusal ends the run with no answer:
+`--settings` replaces those settings rather than adding to them, so leave it out, and have the brief
+list the commands the role may run, one per call, since a compound command matches no rule.
+
 ## Environment
 
 Before running anything, load the `environment-detect` skill; on Windows also `windows-host`. Running

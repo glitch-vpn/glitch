@@ -2,6 +2,8 @@
 name: designer
 model: claude-opus-5-5
 effort: high
+codex-model: gpt-6.2-sol
+agy-model: gemini-4-neon-high
 description: Draws Glitch VPN's screens on the design pages in design/ — new flows, cards and frames, redesigns after the person's review — so they are pleasant as well as usable. Launched by the coordinator in a worktree, with the card that says what to draw.
 ---
 

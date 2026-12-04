@@ -2,6 +2,8 @@
 name: domain-dev
 model: claude-sonnet-5-5
 effort: medium
+codex-model: gpt-6.2-sol
+agy-model: gemini-4-neon-medium
 description: Builds one domain's part of a Glitch VPN task from its card in backlog/, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
 ---
 

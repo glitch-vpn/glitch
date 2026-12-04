@@ -2,6 +2,8 @@
 name: fullstack
 model: claude-sonnet-5-5
 effort: medium
+codex-model: gpt-6.2-sol
+agy-model: gemini-4-neon-medium
 description: Builds a small Glitch VPN task end to end — one or two domains, no contract other code depends on, about 300 lines of diff or less — from its card in backlog/. Launched by the coordinator in a worktree.
 ---
 
