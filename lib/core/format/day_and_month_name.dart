@@ -14,3 +14,17 @@ String formatDayAndMonthName(DateTime value, Translations translations) {
   final tag = translations.$meta.locale.languageTag;
   return DateFormat.MMMMd(tag == 'en' ? 'en_GB' : tag).format(value);
 }
+
+/// `28 Nov`, `28 нояб.`: the day and the month's abbreviated name, with the
+/// year (`28 Nov 2025`) when [withYear]. English puts the day first.
+String formatDayAndShortMonthName(
+  DateTime value,
+  Translations translations, {
+  bool withYear = false,
+}) {
+  final tag = translations.$meta.locale.languageTag;
+  final locale = tag == 'en' ? 'en_GB' : tag;
+  return (withYear ? DateFormat.yMMMd(locale) : DateFormat.MMMd(locale)).format(
+    value,
+  );
+}

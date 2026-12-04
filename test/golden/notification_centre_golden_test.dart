@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -19,7 +20,6 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
@@ -138,7 +138,7 @@ final _history = [
     NoticeKind.subscriptionEnding,
     providerId: 1,
     provider: 'Glitch VPN',
-    endsAt: DateTime(2026, 8, 6, 12),
+    endsAt: DateTime(2026, 8, 6, 9),
     age: const Duration(hours: 2),
   ),
   _notice(
@@ -153,7 +153,7 @@ final _history = [
     NoticeKind.subscriptionEnding,
     providerId: 1,
     provider: 'Glitch VPN',
-    endsAt: DateTime(2026, 8, 8, 12),
+    endsAt: DateTime(2026, 8, 6, 12),
     age: const Duration(days: 2),
     unread: false,
   ),
@@ -321,7 +321,7 @@ typedef _Scene =
 void main() {
   setUpAll(() async {
     await loadAppFonts();
-    await initializeDateFormatting();
+    await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
   });
 
   // Design golden: US1 goldens/notification_centre_announcements_simple
