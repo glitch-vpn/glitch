@@ -8,13 +8,12 @@ import 'dart:io';
 import 'server.dart';
 
 const _usage = '''
-usage: dart run tool/fake_provider/main.dart [--port 18580] [--host 127.0.0.1]
+usage: dart run tool/fake_provider/main.dart [--port 18580]
 
-Starts a local fake subscription provider for manual and agent QA walks.''';
+Starts a loopback-only fake subscription provider for manual and agent QA walks.''';
 
 Future<void> main(List<String> arguments) async {
   var port = defaultFakeProviderPort;
-  var host = '127.0.0.1';
 
   for (var i = 0; i < arguments.length; i++) {
     final argument = arguments[i];
@@ -37,13 +36,6 @@ Future<void> main(List<String> arguments) async {
           return;
         }
         port = parsed;
-      case '--host':
-        if (i + 1 >= arguments.length) {
-          stderr.writeln('Missing value after $argument');
-          exitCode = 64;
-          return;
-        }
-        host = arguments[++i];
       default:
         if (argument.startsWith('--port=')) {
           final raw = argument.substring('--port='.length);
@@ -54,8 +46,6 @@ Future<void> main(List<String> arguments) async {
             return;
           }
           port = parsed;
-        } else if (argument.startsWith('--host=')) {
-          host = argument.substring('--host='.length);
         } else {
           stderr.writeln('Unknown argument: $argument');
           stderr.writeln(_usage);
@@ -66,7 +56,6 @@ Future<void> main(List<String> arguments) async {
   }
 
   final server = await FakeProviderServer.start(
-    host: host,
     port: port,
     onLog: stdout.writeln,
   );

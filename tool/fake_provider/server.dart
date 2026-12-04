@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'scenarios.dart';
 
@@ -14,8 +15,9 @@ const int defaultFakeProviderPort = 18580;
 /// Longer than `HttpSubscriptionTransport`'s 10-second stall timeout.
 const Duration defaultSlowResponseDelay = Duration(seconds: 15);
 
-const String _cachedEtag = '"fake-provider-v1"';
-const String _cachedLastModified = 'Wed, 02 Dec 2026 12:00:00 GMT';
+/// Cap on `POST /control` request bodies so a stray or hostile caller cannot
+/// exhaust memory.
+const int maximumControlBodyBytes = 16 * 1024;
 
 class FakeProviderServer {
   FakeProviderServer._(
@@ -27,19 +29,19 @@ class FakeProviderServer {
   }) : _fixtures = fixtures,
        _nowUtc = nowUtc,
        _slowDelay = slowDelay,
-       _onLog = onLog {
+       _onLog = onLog,
+       _lastModifiedAt = _truncateToSeconds(nowUtc()) {
     _server.listen(_handleRequest);
   }
 
   static Future<FakeProviderServer> start({
-    String host = '127.0.0.1',
     int port = defaultFakeProviderPort,
     Random? random,
     DateTime Function()? nowUtc,
     Duration slowDelay = defaultSlowResponseDelay,
     void Function(String line)? onLog,
   }) async {
-    final server = await HttpServer.bind(host, port);
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
     return FakeProviderServer._(
       server,
       fixtures: FakeServerFixtures(random ?? Random.secure()),
@@ -56,6 +58,8 @@ class FakeProviderServer {
   final void Function(String line)? _onLog;
 
   final LiveControlState control = LiveControlState();
+  int _revision = 1;
+  DateTime _lastModifiedAt;
 
   int get port => _server.port;
 
@@ -122,6 +126,19 @@ class FakeProviderServer {
       // Client closed the connection mid-response.
     } on HttpException {
       // Client aborted while headers or body were still flushing.
+    } on Object catch (error) {
+      _log(
+        request,
+        HttpStatus.internalServerError,
+        detail: 'handler error: ${error.runtimeType}',
+        hasHwid: hasHwid,
+      );
+      try {
+        request.response.statusCode = HttpStatus.internalServerError;
+        await request.response.close();
+      } on Object {
+        // Response was already committed or the socket is gone.
+      }
     }
   }
 
@@ -131,15 +148,15 @@ class FakeProviderServer {
       'Glitch VPN fake subscription provider ($origin)',
       '',
       'Subscriptions: $origin/sub/<scenario>',
-      '  Working:   plain, base64, clash, hash-meta',
-      '  Traffic:   traffic, expiring-3d, expiring-1d, expired, traffic-hidden',
+      '  Working:   plain, base64, clash, wireguard, hash-meta',
+      '  Traffic:   traffic, traffic-ms, expiring-3d, expiring-1d, expired, traffic-hidden',
       '  Announce:  announce, announce/markdown, announce/lookalike,',
       '             announce/long, announce/one-word, announce/base64, announce/none',
       '  Links:     links, links-non-http, aliases, disposition, interval',
-      '  Routing:   routing, routing-inline, routing-off, routing-disable, per-app',
+      '  Routing:   routing, autorouting, routing-inline, routing-off, routing-disable, per-app',
       '  Move:      move, move-domain, fallback, cached, redirect',
       '  Providers: provider-a, provider-b, provider-c',
-      '  Failures:  402, 403, 404, 408, 410, 429, 500, slow, truncated, empty, 204',
+      '  Failures:  402, 403, 404, 408, 410, 429, 429-date, 500, slow, truncated, empty, 204, 204-unsigned',
       '',
       'Routing JSON: $origin/routing/profile, $origin/routing/legacy',
       'Live control: GET/POST $origin/control',
@@ -179,7 +196,36 @@ class FakeProviderServer {
       return;
     }
 
-    final rawBody = await utf8.decoder.bind(request).join();
+    final bodyBytes = await _readBoundedBody(
+      request,
+      limit: maximumControlBodyBytes,
+    );
+    if (bodyBytes == null) {
+      request.response.persistentConnection = false;
+      await _sendText(
+        request,
+        HttpStatus.requestEntityTooLarge,
+        'Control payload exceeds $maximumControlBodyBytes bytes.\n',
+        detail: 'payload too large',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    final String rawBody;
+    try {
+      rawBody = utf8.decode(bodyBytes);
+    } on FormatException {
+      await _sendText(
+        request,
+        HttpStatus.badRequest,
+        'Control payload must be valid UTF-8.\n',
+        detail: 'invalid utf-8',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
     final Object? decoded;
     try {
       decoded =
@@ -206,23 +252,44 @@ class FakeProviderServer {
       return;
     }
 
-    final scenario = _optionalString(decoded['scenario']);
-    final reset = decoded['reset'] == true;
-    if (reset) {
-      if (scenario == null) {
-        control.resetAll();
-      } else {
-        control.byScenario.remove(scenario);
-      }
+    final rawScenario = decoded['scenario'];
+    if (rawScenario != null && rawScenario is! String) {
+      await _sendText(
+        request,
+        HttpStatus.badRequest,
+        'scenario must be a string or null.\n',
+        detail: 'invalid control field',
+        hasHwid: hasHwid,
+      );
+      return;
     }
+    final scenario = _optionalString(rawScenario);
+
+    final rawReset = decoded['reset'];
+    if (rawReset != null && rawReset is! bool) {
+      await _sendText(
+        request,
+        HttpStatus.badRequest,
+        'reset must be a boolean.\n',
+        detail: 'invalid control field',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+    final reset = rawReset == true;
 
     final hasUpdates = decoded.keys.any(
       (key) => key != 'scenario' && key != 'reset',
     );
+    final staged =
+        reset
+            ? ControlOverrides()
+            : (scenario == null
+                ? control.global.copy()
+                : (control.byScenario[scenario]?.copy() ?? ControlOverrides()));
+
     if (hasUpdates) {
-      final target =
-          scenario == null ? control.global : control.forScenario(scenario);
-      final error = _applyControlUpdate(target, decoded);
+      final error = _applyControlUpdate(staged, decoded);
       if (error != null) {
         await _sendText(
           request,
@@ -235,6 +302,24 @@ class FakeProviderServer {
       }
     }
 
+    if (reset) {
+      if (scenario == null) {
+        control.resetAll();
+      } else {
+        control.byScenario.remove(scenario);
+      }
+    }
+    if (hasUpdates) {
+      if (scenario == null) {
+        control.global = staged;
+      } else {
+        control.byScenario[scenario] = staged;
+      }
+    }
+    if (reset || hasUpdates) {
+      _advanceValidators();
+    }
+
     final scopeLabel = scenario == null ? 'global' : 'scenario=$scenario';
     await _sendJson(
       request,
@@ -243,6 +328,21 @@ class FakeProviderServer {
       detail: reset ? 'reset $scopeLabel' : 'updated $scopeLabel',
       hasHwid: hasHwid,
     );
+  }
+
+  Future<Uint8List?> _readBoundedBody(
+    HttpRequest request, {
+    required int limit,
+  }) async {
+    final declared = request.headers.contentLength;
+    if (declared > limit) return null;
+
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in request) {
+      if (bytes.length + chunk.length > limit) return null;
+      bytes.add(chunk);
+    }
+    return bytes.takeBytes();
   }
 
   String? _applyControlUpdate(
@@ -265,6 +365,13 @@ class FakeProviderServer {
         target.announceBase64 = preset == 'base64';
       } else {
         return 'Unknown announcePreset: $preset';
+      }
+    }
+
+    if (payload.containsKey('announceBase64')) {
+      final value = payload['announceBase64'];
+      if (value != null && value is! bool) {
+        return 'announceBase64 must be a boolean or null';
       }
     }
 
@@ -407,6 +514,19 @@ class FakeProviderServer {
       }
     }
 
+    if (payload.containsKey('retryAfterFormat')) {
+      final value = payload['retryAfterFormat'];
+      if (value == null) {
+        target.hasRetryAfterDate = false;
+        target.retryAfterAsHttpDate = false;
+      } else if (value == 'date' || value == 'seconds') {
+        target.hasRetryAfterDate = true;
+        target.retryAfterAsHttpDate = value == 'date';
+      } else {
+        return 'retryAfterFormat must be "seconds", "date" or null';
+      }
+    }
+
     if (payload.containsKey('title')) {
       final value = payload['title'];
       if (value == null) {
@@ -475,6 +595,22 @@ class FakeProviderServer {
     return null;
   }
 
+  void _advanceValidators() {
+    _revision++;
+    final nowSeconds = _truncateToSeconds(_nowUtc());
+    _lastModifiedAt =
+        nowSeconds.isAfter(_lastModifiedAt)
+            ? nowSeconds
+            : _lastModifiedAt.add(const Duration(seconds: 1));
+  }
+
+  String _cachedEtagFor(String query) =>
+      query.isEmpty
+          ? '"fake-provider-v$_revision"'
+          : '"fake-provider-v$_revision-${query.hashCode.toRadixString(16)}"';
+
+  String get _cachedLastModified => HttpDate.format(_lastModifiedAt);
+
   Future<void> _handleSubscription(
     HttpRequest request,
     String rawScenario, {
@@ -521,17 +657,18 @@ class FakeProviderServer {
     }
 
     if (scenario == 'cached' && statusOverride == null) {
+      final etag = _cachedEtagFor(request.uri.query);
+      final lastModified = _cachedLastModified;
       final ifNoneMatch = request.headers.value(HttpHeaders.ifNoneMatchHeader);
       final ifModifiedSince = request.headers.value(
         HttpHeaders.ifModifiedSinceHeader,
       );
-      if (ifNoneMatch == _cachedEtag ||
-          ifModifiedSince == _cachedLastModified) {
+      if (ifNoneMatch == etag || ifModifiedSince == lastModified) {
         request.response.statusCode = HttpStatus.notModified;
-        request.response.headers.set(HttpHeaders.etagHeader, _cachedEtag);
+        request.response.headers.set(HttpHeaders.etagHeader, etag);
         request.response.headers.set(
           HttpHeaders.lastModifiedHeader,
-          _cachedLastModified,
+          lastModified,
         );
         _log(
           request,
@@ -572,6 +709,7 @@ class FakeProviderServer {
         query: query,
         scenarioOverride: scenarioOverride,
         globalOverride: globalOverride,
+        inMilliseconds: _useMilliseconds(scenario, query),
       );
       await _sendSubscriptionResponse(
         request,
@@ -588,6 +726,7 @@ class FakeProviderServer {
       scenario: scenario,
       origin: origin,
       now: now,
+      rawQuery: request.uri.query,
       query: query,
       scenarioOverride: scenarioOverride,
       globalOverride: globalOverride,
@@ -617,14 +756,16 @@ class FakeProviderServer {
     required String scenario,
     required String origin,
     required DateTime now,
+    required String rawQuery,
     required Map<String, String> query,
     required ControlOverrides? scenarioOverride,
     required ControlOverrides globalOverride,
   }) {
     final headers = <String, String>{};
-    var links = _fixtures.allFormatLinks;
+    var fixtureSet = _fixtures.defaultSet;
     var encoding = query['encoding']?.toLowerCase() ?? 'plain';
     var useHashMetadata = false;
+    final inMilliseconds = _useMilliseconds(scenario, query);
 
     switch (scenario) {
       case 'plain':
@@ -636,30 +777,40 @@ class FakeProviderServer {
       case 'clash':
         headers['profile-title'] = 'Fake Provider (Clash)';
         encoding = query['encoding']?.toLowerCase() ?? 'clash';
+      case 'wireguard':
+        headers['profile-title'] = 'Fake Provider (WireGuard)';
+        encoding = query['encoding']?.toLowerCase() ?? 'wireguard';
       case 'hash-meta':
         useHashMetadata = true;
       case 'traffic':
-        headers['profile-title'] = 'Fake Traffic';
+      case 'traffic-ms':
+        headers['profile-title'] =
+            scenario == 'traffic-ms' ? 'Fake Traffic (ms)' : 'Fake Traffic';
         headers['subscription-userinfo'] = _userinfoHeader(
           expire: now.add(const Duration(days: 30)),
+          inMilliseconds: inMilliseconds,
         );
-        headers['subscription-refill-date'] = _epochSeconds(
+        headers['subscription-refill-date'] = _epochValue(
           now.add(const Duration(days: 14)),
+          inMilliseconds: inMilliseconds,
         );
       case 'expiring-3d':
         headers['profile-title'] = 'Fake Expiring 3d';
         headers['subscription-userinfo'] = _userinfoHeader(
           expire: now.add(const Duration(hours: 71)),
+          inMilliseconds: inMilliseconds,
         );
       case 'expiring-1d':
         headers['profile-title'] = 'Fake Expiring 1d';
         headers['subscription-userinfo'] = _userinfoHeader(
           expire: now.add(const Duration(hours: 23)),
+          inMilliseconds: inMilliseconds,
         );
       case 'expired':
         headers['profile-title'] = 'Fake Expired';
         headers['subscription-userinfo'] = _userinfoHeader(
           expire: now.subtract(const Duration(hours: 2)),
+          inMilliseconds: inMilliseconds,
         );
       case 'traffic-hidden':
         headers['profile-title'] = 'Fake Hidden Traffic';
@@ -691,21 +842,22 @@ class FakeProviderServer {
         headers['support-url'] = 'https://support.example.invalid/help';
       case 'links-non-http':
         headers['profile-title'] = 'Fake Non-HTTP Links';
-        headers['profile-web-page-url'] = 'javascript:alert(1)';
-        headers['support-url'] = 'tg://resolve?domain=fake_provider';
+        headers['profile-web-page-url'] =
+            'ftp://portal.example.invalid/account';
+        headers['support-url'] = 'custom://support.example.invalid/help';
       case 'aliases':
         headers['subscription-name'] = 'Fake Alias Provider';
         headers['homepage'] = 'https://home.example.invalid/';
       case 'disposition':
         headers['content-disposition'] =
-            'attachment; filename="Disposition Fake.txt"; '
-            "filename*=UTF-8''Disposition%20Fake.txt";
+            'attachment; filename="Fallback Disposition.txt"; '
+            "filename*=UTF-8''Disposition%20Fake%20UTF8.txt";
       case 'interval':
         headers['profile-title'] = 'Fake Interval';
         headers['profile-update-interval'] = '6';
       case 'cached':
         headers['profile-title'] = 'Fake Cached';
-        headers['etag'] = _cachedEtag;
+        headers['etag'] = _cachedEtagFor(rawQuery);
         headers['last-modified'] = _cachedLastModified;
       case 'routing':
       case 'autorouting':
@@ -748,8 +900,9 @@ class FakeProviderServer {
           download: 18 * 1024 * 1024 * 1024,
           total: 100 * 1024 * 1024 * 1024,
           expire: now.add(const Duration(days: 20)),
+          inMilliseconds: inMilliseconds,
         );
-        links = _fixtures.providerALinks;
+        fixtureSet = _fixtures.providerA;
       case 'provider-b':
         headers['profile-title'] = 'Southstar Fake';
         headers['profile-update-interval'] = '24';
@@ -760,8 +913,9 @@ class FakeProviderServer {
           download: 45 * 1024 * 1024 * 1024,
           total: 100 * 1024 * 1024 * 1024,
           expire: now.add(const Duration(days: 5)),
+          inMilliseconds: inMilliseconds,
         );
-        links = _fixtures.providerBLinks;
+        fixtureSet = _fixtures.providerB;
       case 'provider-c':
         headers['profile-title'] = 'Westgate Fake';
         headers['profile-update-interval'] = '6';
@@ -772,8 +926,9 @@ class FakeProviderServer {
           download: 7 * 1024 * 1024 * 1024,
           total: 0,
           expire: now.add(const Duration(days: 60)),
+          inMilliseconds: inMilliseconds,
         );
-        links = _fixtures.providerCLinks;
+        fixtureSet = _fixtures.providerC;
       default:
         return null;
     }
@@ -785,22 +940,31 @@ class FakeProviderServer {
       query: query,
       scenarioOverride: scenarioOverride,
       globalOverride: globalOverride,
+      inMilliseconds: inMilliseconds,
     );
 
+    final links = fixtureSet.links;
     if (useHashMetadata) {
       final expire = now.add(const Duration(days: 30));
       final metadataLines = [
         '#profile-title: Fake Body Metadata',
-        '#subscription-userinfo: ${_userinfoHeader(expire: expire)}',
+        '#subscription-userinfo: ${_userinfoHeader(expire: expire, inMilliseconds: inMilliseconds)}',
         '#profile-update-interval: 4',
         '#profile-web-page-url: https://portal.example.invalid/',
         '#support-url: https://support.example.invalid/help',
         '#announce: Delivered in *body* **metadata** lines.',
       ];
-      final body = [...metadataLines, ...links].join('\n');
+      final rawText = '${[...metadataLines, ...links].join('\n')}\n';
+      if (encoding == 'base64') {
+        return _BuiltResponse(
+          headers: headers,
+          body: base64.encode(utf8.encode(rawText)),
+          detail: '${links.length} servers, hash-meta base64',
+        );
+      }
       return _BuiltResponse(
         headers: headers,
-        body: '$body\n',
+        body: rawText,
         detail: '${links.length} servers, hash-meta',
       );
     }
@@ -812,8 +976,12 @@ class FakeProviderServer {
         body = base64.encode(utf8.encode('${links.join('\n')}\n'));
         formatLabel = '${links.length} servers, base64';
       case 'clash':
-        body = _fixtures.clashYaml;
+        body = fixtureSet.clashYaml;
         formatLabel = 'clash yaml';
+      case 'wireguard':
+      case 'ini':
+        body = fixtureSet.wireguardIni;
+        formatLabel = 'wireguard ini';
       default:
         body = '${links.join('\n')}\n';
         formatLabel = '${links.length} servers, plain';
@@ -829,6 +997,7 @@ class FakeProviderServer {
     required Map<String, String> query,
     required ControlOverrides? scenarioOverride,
     required ControlOverrides globalOverride,
+    required bool inMilliseconds,
   }) {
     final queryTitle = query['title'];
     if (queryTitle != null && queryTitle.isNotEmpty) {
@@ -920,8 +1089,18 @@ class FakeProviderServer {
       }
     }
 
-    _applyTrafficQuery(headers, now: now, query: query);
-    _applyRefillQuery(headers, now: now, query: query);
+    _applyTrafficQuery(
+      headers,
+      now: now,
+      query: query,
+      inMilliseconds: inMilliseconds,
+    );
+    _applyRefillQuery(
+      headers,
+      now: now,
+      query: query,
+      inMilliseconds: inMilliseconds,
+    );
 
     for (final override in [
       globalOverride,
@@ -964,6 +1143,7 @@ class FakeProviderServer {
           headers['subscription-userinfo'] = _userinfoWithExpire(
             headers['subscription-userinfo'],
             expire: expire,
+            inMilliseconds: inMilliseconds,
           );
         }
       }
@@ -988,6 +1168,7 @@ class FakeProviderServer {
     Map<String, String> headers, {
     required DateTime now,
     required Map<String, String> query,
+    required bool inMilliseconds,
   }) {
     if (query['hide_traffic'] == '1' || query['hide_traffic'] == 'true') {
       headers['subscription-userinfo'] = '0';
@@ -1009,6 +1190,7 @@ class FakeProviderServer {
       download: download,
       total: total,
       expire: expire,
+      inMilliseconds: inMilliseconds,
     );
   }
 
@@ -1016,18 +1198,21 @@ class FakeProviderServer {
     Map<String, String> headers, {
     required DateTime now,
     required Map<String, String> query,
+    required bool inMilliseconds,
   }) {
     final days = double.tryParse(query['refill_days'] ?? '');
     if (days != null) {
-      headers['subscription-refill-date'] = _epochSeconds(
+      headers['subscription-refill-date'] = _epochValue(
         now.add(Duration(seconds: (days * Duration.secondsPerDay).round())),
+        inMilliseconds: inMilliseconds,
       );
       return;
     }
     final hours = double.tryParse(query['refill_hours'] ?? '');
     if (hours != null) {
-      headers['subscription-refill-date'] = _epochSeconds(
+      headers['subscription-refill-date'] = _epochValue(
         now.add(Duration(seconds: (hours * Duration.secondsPerHour).round())),
+        inMilliseconds: inMilliseconds,
       );
     }
   }
@@ -1069,6 +1254,7 @@ class FakeProviderServer {
   }) async {
     final headers = <String, String>{};
     String body = '';
+    final inMilliseconds = _useMilliseconds(scenario, query);
 
     final customText =
         scenarioOverride?.hasResponseText == true
@@ -1084,13 +1270,32 @@ class FakeProviderServer {
             ? globalOverride.retryAfterSeconds
             : int.tryParse(query['retry_after'] ?? '');
 
+    final retryAfterAsDate =
+        scenarioOverride?.hasRetryAfterDate == true
+            ? scenarioOverride!.retryAfterAsHttpDate
+            : globalOverride.hasRetryAfterDate
+            ? globalOverride.retryAfterAsHttpDate
+            : scenario == '429-date' || query['retry_after_format'] == 'date';
+
+    String formatRetryAfter(int seconds) =>
+        retryAfterAsDate
+            ? HttpDate.format(now.add(Duration(seconds: seconds)))
+            : '$seconds';
+
     switch (status) {
       case HttpStatus.noContent:
-        headers['profile-title'] = 'Fake Empty 204';
+        final unsigned =
+            scenario == '204-unsigned' ||
+            query['signed'] == '0' ||
+            query['signed'] == 'false';
+        if (!unsigned) {
+          headers['profile-title'] = 'Fake Empty 204';
+        }
       case HttpStatus.paymentRequired:
         headers['profile-title'] = 'Fake Ended';
         headers['subscription-userinfo'] = _userinfoHeader(
           expire: now.subtract(const Duration(hours: 1)),
+          inMilliseconds: inMilliseconds,
         );
         _applyHeaderOverrides(
           headers,
@@ -1099,6 +1304,7 @@ class FakeProviderServer {
           query: query,
           scenarioOverride: scenarioOverride,
           globalOverride: globalOverride,
+          inMilliseconds: inMilliseconds,
         );
         body = customText ?? '';
       case HttpStatus.forbidden:
@@ -1113,13 +1319,15 @@ class FakeProviderServer {
         body =
             customText ?? 'Subscription permanently removed by fake provider.';
       case HttpStatus.tooManyRequests:
-        headers['retry-after'] = '${retryAfter ?? 3}';
+        headers['retry-after'] = formatRetryAfter(retryAfter ?? 3);
         body = customText ?? 'Too many requests; retry later.';
       case HttpStatus.internalServerError:
         body =
             customText ?? 'Internal server error simulated by fake provider.';
       default:
-        if (retryAfter != null) headers['retry-after'] = '$retryAfter';
+        if (retryAfter != null) {
+          headers['retry-after'] = formatRetryAfter(retryAfter);
+        }
         body = customText ?? 'HTTP $status from fake provider ($scenario).';
     }
 
@@ -1137,7 +1345,7 @@ class FakeProviderServer {
     HttpRequest request, {
     required bool hasHwid,
   }) async {
-    final partial = _fixtures.allFormatLinks.first.substring(0, 48);
+    final partial = _fixtures.defaultSet.links.first.substring(0, 48);
     final bytes = utf8.encode(partial);
     final declaredLength = bytes.length + 4096;
 
@@ -1255,16 +1463,19 @@ class FakeProviderServer {
   }
 
   int? _fixedFailureStatus(String scenario) => switch (scenario) {
-    '204' => HttpStatus.noContent,
+    '204' || '204-unsigned' => HttpStatus.noContent,
     '402' => HttpStatus.paymentRequired,
     '403' => HttpStatus.forbidden,
     '404' => HttpStatus.notFound,
     '408' => HttpStatus.requestTimeout,
     '410' => HttpStatus.gone,
-    '429' => HttpStatus.tooManyRequests,
+    '429' || '429-date' => HttpStatus.tooManyRequests,
     '500' => HttpStatus.internalServerError,
     _ => null,
   };
+
+  bool _useMilliseconds(String scenario, Map<String, String> query) =>
+      scenario == 'traffic-ms' || query['epoch_unit']?.toLowerCase() == 'ms';
 
   String _originOf(HttpRequest request) {
     final hostHeader = request.headers.value(HttpHeaders.hostHeader)?.trim();
@@ -1279,16 +1490,22 @@ class FakeProviderServer {
     int download = defaultTrafficDownload,
     int total = defaultTrafficTotal,
     DateTime? expire,
+    bool inMilliseconds = false,
   }) => [
     'upload=$upload',
     'download=$download',
     'total=$total',
-    if (expire != null) 'expire=${_epochSeconds(expire)}',
+    if (expire != null)
+      'expire=${_epochValue(expire, inMilliseconds: inMilliseconds)}',
   ].join('; ');
 
-  String _userinfoWithExpire(String? existing, {required DateTime expire}) {
+  String _userinfoWithExpire(
+    String? existing, {
+    required DateTime expire,
+    bool inMilliseconds = false,
+  }) {
     if (existing == null || existing == '0') {
-      return _userinfoHeader(expire: expire);
+      return _userinfoHeader(expire: expire, inMilliseconds: inMilliseconds);
     }
     final pairs = <String, String>{};
     for (final entry in existing.split(';')) {
@@ -1297,14 +1514,22 @@ class FakeProviderServer {
       pairs[entry.substring(0, equals).trim().toLowerCase()] =
           entry.substring(equals + 1).trim();
     }
-    pairs['expire'] = _epochSeconds(expire);
+    pairs['expire'] = _epochValue(expire, inMilliseconds: inMilliseconds);
     return [
       for (final entry in pairs.entries) '${entry.key}=${entry.value}',
     ].join('; ');
   }
 
-  String _epochSeconds(DateTime instant) =>
-      '${instant.toUtc().millisecondsSinceEpoch ~/ 1000}';
+  String _epochValue(DateTime instant, {required bool inMilliseconds}) {
+    final seconds = instant.toUtc().millisecondsSinceEpoch ~/ 1000;
+    return inMilliseconds ? '${seconds * 1000}' : '$seconds';
+  }
+
+  static DateTime _truncateToSeconds(DateTime instant) =>
+      DateTime.fromMillisecondsSinceEpoch(
+        (instant.toUtc().millisecondsSinceEpoch ~/ 1000) * 1000,
+        isUtc: true,
+      );
 
   String? _optionalString(Object? value) {
     if (value is! String) return null;

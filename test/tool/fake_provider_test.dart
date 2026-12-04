@@ -24,6 +24,7 @@ import 'package:glitch_vpn/data/sources/rule_content.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
 import 'package:glitch_vpn/data/sources/subscription_metadata.dart';
 
+import '../../tool/fake_provider/scenarios.dart';
 import '../../tool/fake_provider/server.dart';
 
 final _fixedNow = DateTime.utc(2026, 12, 4, 12, 0, 0);
@@ -71,12 +72,13 @@ void main() {
     hwid: hwid,
   );
 
-  Future<({int status, String body})> postControl(Object payload) async {
+  Future<({int status, String body})> postControlBytes(List<int> bytes) async {
     final client = HttpClient();
     try {
       final request = await client.postUrl(server.baseUri.resolve('/control'));
       request.headers.contentType = ContentType.json;
-      request.write(payload is String ? payload : jsonEncode(payload));
+      request.contentLength = bytes.length;
+      request.add(bytes);
       final response = await request.close();
       final body = await utf8.decoder.bind(response).join();
       return (status: response.statusCode, body: body);
@@ -84,6 +86,28 @@ void main() {
       client.close(force: true);
     }
   }
+
+  Future<({int status, String body})> postControl(Object payload) =>
+      postControlBytes(
+        utf8.encode(payload is String ? payload : jsonEncode(payload)),
+      );
+
+  group('server binding and index', () {
+    test(
+      'binds to loopback and lists scenarios including autorouting',
+      () async {
+        expect(server.host, InternetAddress.loopbackIPv4.address);
+
+        final response = await fetch('/');
+        expect((response.status as StatusCode).value, 200);
+        expect(response.text, contains('autorouting'));
+        expect(response.text, contains('wireguard'));
+        expect(response.text, contains('traffic-ms'));
+        expect(response.text, contains('429-date'));
+        expect(response.text, contains('204-unsigned'));
+      },
+    );
+  });
 
   group('working subscription formats', () {
     test(
@@ -141,31 +165,59 @@ void main() {
       );
     });
 
-    test('hash-meta delivers metadata through body hash lines', () async {
-      final response = await fetch('/sub/hash-meta');
+    test(
+      'wireguard serves a raw INI body accepted by the body parser',
+      () async {
+        final response = await fetch('/sub/wireguard');
 
-      expect((response.status as StatusCode).value, 200);
-      expect(
-        parseMetadataHeaders(response.headers),
-        SubscriptionMetadata.empty,
-      );
+        expect((response.status as StatusCode).value, 200);
+        expect(response.text, contains('[Interface]'));
+        expect(response.text, contains('[Peer]'));
 
-      final parsed = parseSubscriptionBody(response.text);
-      final metadata = mergeMetadata(
-        parseMetadataHeaders(response.headers),
-        parsed.metadata,
-      );
-      expect(parsed.failures, isEmpty);
-      expect(metadata.title, 'Fake Body Metadata');
-      expect(metadata.updateIntervalHours, 4);
-      expect(metadata.webPageUrl, 'https://portal.example.invalid/');
-      expect(metadata.supportUrl, 'https://support.example.invalid/help');
-      expect(metadata.announce, 'Delivered in *body* **metadata** lines.');
-      expect(
-        metadata.userinfo?.expiresAt,
-        _fixedNow.add(const Duration(days: 30)),
-      );
-    });
+        final parsed = parseSubscriptionBody(response.text);
+        expect(parsed.failures, isEmpty);
+        expect(parsed.servers, hasLength(1));
+        expect(parsed.servers.single.protocol, ServerProtocol.amneziaWg);
+        expect(_isTestNetHost(parsed.servers.single.host), isTrue);
+      },
+    );
+
+    test(
+      'hash-meta delivers metadata through plain and base64 body lines',
+      () async {
+        for (final path in const [
+          '/sub/hash-meta',
+          '/sub/hash-meta?encoding=base64',
+        ]) {
+          final response = await fetch(path);
+
+          expect((response.status as StatusCode).value, 200);
+          expect(
+            parseMetadataHeaders(response.headers),
+            SubscriptionMetadata.empty,
+          );
+          if (path.contains('base64')) {
+            expect(response.text.contains('://'), isFalse);
+          }
+
+          final parsed = parseSubscriptionBody(response.text);
+          final metadata = mergeMetadata(
+            parseMetadataHeaders(response.headers),
+            parsed.metadata,
+          );
+          expect(parsed.failures, isEmpty);
+          expect(metadata.title, 'Fake Body Metadata');
+          expect(metadata.updateIntervalHours, 4);
+          expect(metadata.webPageUrl, 'https://portal.example.invalid/');
+          expect(metadata.supportUrl, 'https://support.example.invalid/help');
+          expect(metadata.announce, 'Delivered in *body* **metadata** lines.');
+          expect(
+            metadata.userinfo?.expiresAt,
+            _fixedNow.add(const Duration(days: 30)),
+          );
+        }
+      },
+    );
   });
 
   group('traffic and expiry', () {
@@ -174,15 +226,51 @@ void main() {
       final metadata = parseMetadataHeaders(response.headers);
 
       expect((response.status as StatusCode).value, 200);
-      expect(metadata.userinfo?.up, greaterThan(0));
-      expect(metadata.userinfo?.down, greaterThan(0));
-      expect(metadata.userinfo?.total, greaterThan(0));
+      expect(metadata.userinfo?.up, defaultTrafficUpload);
+      expect(metadata.userinfo?.down, defaultTrafficDownload);
+      expect(metadata.userinfo?.total, defaultTrafficTotal);
       expect(
         metadata.userinfo?.expiresAt,
         _fixedNow.add(const Duration(days: 30)),
       );
       expect(metadata.refillAt, _fixedNow.add(const Duration(days: 14)));
     });
+
+    test(
+      'traffic-ms and epoch_unit=ms encode expiry and refill in milliseconds',
+      () async {
+        final response = await fetch('/sub/traffic-ms');
+        final expectedExpire = _fixedNow.add(const Duration(days: 30));
+        final expectedRefill = _fixedNow.add(const Duration(days: 14));
+
+        expect(
+          response.headers['subscription-userinfo'],
+          contains('expire=${expectedExpire.millisecondsSinceEpoch}'),
+        );
+        expect(
+          response.headers['subscription-refill-date'],
+          '${expectedRefill.millisecondsSinceEpoch}',
+        );
+
+        final metadata = parseMetadataHeaders(response.headers);
+        expect(metadata.userinfo?.expiresAt, expectedExpire);
+        expect(metadata.refillAt, expectedRefill);
+
+        final viaQuery = await fetch(
+          '/sub/plain?expire_days=5&refill_days=2&epoch_unit=ms',
+        );
+        final queryMetadata = parseMetadataHeaders(viaQuery.headers);
+        expect(
+          viaQuery.headers['subscription-refill-date'],
+          '${_fixedNow.add(const Duration(days: 2)).millisecondsSinceEpoch}',
+        );
+        expect(
+          queryMetadata.userinfo?.expiresAt,
+          _fixedNow.add(const Duration(days: 5)),
+        );
+        expect(queryMetadata.refillAt, _fixedNow.add(const Duration(days: 2)));
+      },
+    );
 
     test(
       'threshold scenarios land inside 3-day, 1-day and expired windows',
@@ -253,7 +341,7 @@ void main() {
       );
     });
 
-    test('lookalike carries the deceptive host link', () async {
+    test('lookalike carries a reserved-domain lookalike host link', () async {
       final response = await fetch('/sub/announce/lookalike');
       final announce = parseMetadataHeaders(response.headers).announce!;
       final spans = parseNoticeMarkup(announce);
@@ -262,7 +350,7 @@ void main() {
         spans.any(
           (span) =>
               span.link ==
-              'https://glitch-vpn.github.io.example-login.net/renew',
+              'https://glitch-vpn.github.io.example-login.example/renew',
         ),
         isTrue,
       );
@@ -310,30 +398,33 @@ void main() {
     });
 
     test(
-      'links-non-http serves non-http addresses that fail fetchable check',
+      'links-non-http serves reserved non-http addresses that fail fetchable check',
       () async {
         final metadata = parseMetadataHeaders(
           (await fetch('/sub/links-non-http')).headers,
         );
 
-        expect(metadata.webPageUrl, 'javascript:alert(1)');
-        expect(metadata.supportUrl, 'tg://resolve?domain=fake_provider');
+        expect(metadata.webPageUrl, 'ftp://portal.example.invalid/account');
+        expect(metadata.supportUrl, 'custom://support.example.invalid/help');
         expect(isFetchableUrl(metadata.webPageUrl!), isFalse);
         expect(isFetchableUrl(metadata.supportUrl!), isFalse);
       },
     );
 
-    test('aliases and disposition populate title and webPageUrl', () async {
+    test('aliases and disposition prefer filename* over filename', () async {
       final aliases = parseMetadataHeaders(
         (await fetch('/sub/aliases')).headers,
       );
-      final disposition = parseMetadataHeaders(
-        (await fetch('/sub/disposition')).headers,
-      );
+      final dispositionResponse = await fetch('/sub/disposition');
+      final disposition = parseMetadataHeaders(dispositionResponse.headers);
 
       expect(aliases.title, 'Fake Alias Provider');
       expect(aliases.webPageUrl, 'https://home.example.invalid/');
-      expect(disposition.title, 'Disposition Fake');
+      expect(
+        dispositionResponse.headers['content-disposition'],
+        contains('filename="Fallback Disposition.txt"'),
+      );
+      expect(disposition.title, 'Disposition Fake UTF8');
     });
 
     test(
@@ -351,21 +442,48 @@ void main() {
       },
     );
 
-    test('cached answers 304 for matching etag or last-modified', () async {
-      final first = await fetch('/sub/cached');
-      expect((first.status as StatusCode).value, 200);
-      expect(first.etag, isNotNull);
-      expect(first.lastModified, isNotNull);
+    test(
+      'cached answers 304 on unchanged validators and rotates both after control updates',
+      () async {
+        final first = await fetch('/sub/cached');
+        expect((first.status as StatusCode).value, 200);
+        expect(first.etag, isNotNull);
+        expect(first.lastModified, isNotNull);
 
-      final byEtag = await fetch('/sub/cached', etag: first.etag);
-      expect((byEtag.status as StatusCode).value, 304);
+        final byEtag = await fetch('/sub/cached', etag: first.etag);
+        expect((byEtag.status as StatusCode).value, 304);
 
-      final byDate = await fetch(
-        '/sub/cached',
-        lastModified: first.lastModified,
-      );
-      expect((byDate.status as StatusCode).value, 304);
-    });
+        final byDate = await fetch(
+          '/sub/cached',
+          lastModified: first.lastModified,
+        );
+        expect((byDate.status as StatusCode).value, 304);
+
+        final updated = await postControl({'announce': 'Cache invalidated'});
+        expect(updated.status, 200);
+
+        final afterUpdateByEtag = await fetch('/sub/cached', etag: first.etag);
+        expect((afterUpdateByEtag.status as StatusCode).value, 200);
+        expect(
+          parseMetadataHeaders(afterUpdateByEtag.headers).announce,
+          'Cache invalidated',
+        );
+        expect(afterUpdateByEtag.etag, isNot(first.etag));
+        expect(afterUpdateByEtag.lastModified, isNot(first.lastModified));
+
+        final afterUpdateByDate = await fetch(
+          '/sub/cached',
+          lastModified: first.lastModified,
+        );
+        expect((afterUpdateByDate.status as StatusCode).value, 200);
+
+        final revalidated = await fetch(
+          '/sub/cached',
+          etag: afterUpdateByEtag.etag,
+        );
+        expect((revalidated.status as StatusCode).value, 304);
+      },
+    );
 
     test('redirect follows 302 to a working subscription', () async {
       final response = await fetch('/sub/redirect');
@@ -509,19 +627,64 @@ void main() {
 
   group('distinct providers', () {
     test(
-      'provider-a, provider-b and provider-c have separate titles and servers',
+      'provider-a, provider-b and provider-c keep separate titles, metadata and servers across encodings',
       () async {
         final responses = [
           await fetch('/sub/provider-a'),
           await fetch('/sub/provider-b'),
           await fetch('/sub/provider-c'),
         ];
-
-        final titles = [
+        final metadataList = [
           for (final response in responses)
-            parseMetadataHeaders(response.headers).title,
+            parseMetadataHeaders(response.headers),
         ];
-        expect(titles, ['Northwind Fake', 'Southstar Fake', 'Westgate Fake']);
+
+        expect(metadataList.map((metadata) => metadata.title).toList(), [
+          'Northwind Fake',
+          'Southstar Fake',
+          'Westgate Fake',
+        ]);
+        expect(
+          metadataList.map((metadata) => metadata.updateIntervalHours).toList(),
+          [12, 24, 6],
+        );
+        expect(metadataList.map((metadata) => metadata.webPageUrl).toList(), [
+          'https://northwind.example.invalid/',
+          'https://southstar.example.invalid/',
+          'https://westgate.example.invalid/',
+        ]);
+        expect(metadataList.map((metadata) => metadata.supportUrl).toList(), [
+          'https://northwind.example.invalid/support',
+          'https://southstar.example.invalid/support',
+          'https://westgate.example.invalid/support',
+        ]);
+        expect(
+          metadataList[0].userinfo,
+          TrafficInfo(
+            up: 4 * 1024 * 1024 * 1024,
+            down: 18 * 1024 * 1024 * 1024,
+            total: 100 * 1024 * 1024 * 1024,
+            expiresAt: _fixedNow.add(const Duration(days: 20)),
+          ),
+        );
+        expect(
+          metadataList[1].userinfo,
+          TrafficInfo(
+            up: 20 * 1024 * 1024 * 1024,
+            down: 45 * 1024 * 1024 * 1024,
+            total: 100 * 1024 * 1024 * 1024,
+            expiresAt: _fixedNow.add(const Duration(days: 5)),
+          ),
+        );
+        expect(
+          metadataList[2].userinfo,
+          TrafficInfo(
+            up: 2 * 1024 * 1024 * 1024,
+            down: 7 * 1024 * 1024 * 1024,
+            total: 0,
+            expiresAt: _fixedNow.add(const Duration(days: 60)),
+          ),
+        );
 
         final hostSets = [
           for (final response in responses)
@@ -535,6 +698,27 @@ void main() {
         expect(hostSets[0].intersection(hostSets[1]), isEmpty);
         expect(hostSets[0].intersection(hostSets[2]), isEmpty);
         expect(hostSets[1].intersection(hostSets[2]), isEmpty);
+
+        final clashHostsA =
+            parseSubscriptionBody(
+              (await fetch('/sub/provider-a?encoding=clash')).text,
+            ).servers.map((server) => server.host).toSet();
+        final clashHostsB =
+            parseSubscriptionBody(
+              (await fetch('/sub/provider-b?encoding=clash')).text,
+            ).servers.map((server) => server.host).toSet();
+        expect(clashHostsA, hostSets[0]);
+        expect(clashHostsB, hostSets[1]);
+
+        final wireguardA =
+            parseSubscriptionBody(
+              (await fetch('/sub/provider-a?encoding=wireguard')).text,
+            ).servers;
+        final wireguardB =
+            parseSubscriptionBody(
+              (await fetch('/sub/provider-b?encoding=wireguard')).text,
+            ).servers;
+        expect(wireguardA.single.host, isNot(wireguardB.single.host));
       },
     );
   });
@@ -561,7 +745,7 @@ void main() {
       },
     );
 
-    test('429 returns Retry-After and honours query override', () async {
+    test('429 returns Retry-After in seconds and HTTP-date form', () async {
       final defaultRateLimit = await fetch('/sub/429');
       expect((defaultRateLimit.status as StatusCode).value, 429);
       expect(defaultRateLimit.retryAfter, const Duration(seconds: 3));
@@ -569,6 +753,26 @@ void main() {
       final customRateLimit = await fetch('/sub/429?retry_after=5');
       expect((customRateLimit.status as StatusCode).value, 429);
       expect(customRateLimit.retryAfter, const Duration(seconds: 5));
+
+      final liveClockServer = await FakeProviderServer.start(
+        port: 0,
+        random: Random(7),
+      );
+      try {
+        final dateResponse = await transport.get(
+          liveClockServer.baseUri.resolve('/sub/429-date?retry_after=15'),
+          owner: _owner,
+        );
+        expect((dateResponse.status as StatusCode).value, 429);
+        expect(
+          () => HttpDate.parse(dateResponse.headers['retry-after']!),
+          returnsNormally,
+        );
+        expect(dateResponse.retryAfter, isNotNull);
+        expect(dateResponse.retryAfter!.inSeconds, inInclusiveRange(5, 20));
+      } finally {
+        await liveClockServer.close();
+      }
     });
 
     test('slow exceeds the client stall timeout', () async {
@@ -591,25 +795,52 @@ void main() {
       );
     });
 
-    test('empty and 204 return empty bodies with expected signing', () async {
-      final unsigned = await fetch('/sub/empty');
-      expect((unsigned.status as StatusCode).value, 200);
-      expect(unsigned.text, isEmpty);
-      expect(
-        parseMetadataHeaders(unsigned.headers),
-        SubscriptionMetadata.empty,
-      );
+    test(
+      'empty, signed 204 and unsigned 204 map to expected policies',
+      () async {
+        final unsignedEmpty = await fetch('/sub/empty');
+        expect((unsignedEmpty.status as StatusCode).value, 200);
+        expect(unsignedEmpty.text, isEmpty);
+        expect(
+          parseMetadataHeaders(unsignedEmpty.headers),
+          SubscriptionMetadata.empty,
+        );
 
-      final signed = await fetch('/sub/empty?signed=1');
-      expect((signed.status as StatusCode).value, 200);
-      expect(signed.text, isEmpty);
-      expect(parseMetadataHeaders(signed.headers).title, 'Fake Empty');
+        final signedEmpty = await fetch('/sub/empty?signed=1');
+        expect((signedEmpty.status as StatusCode).value, 200);
+        expect(signedEmpty.text, isEmpty);
+        expect(parseMetadataHeaders(signedEmpty.headers).title, 'Fake Empty');
 
-      final noContent = await fetch('/sub/204');
-      expect((noContent.status as StatusCode).value, 204);
-      expect(noContent.text, isEmpty);
-      expect(parseMetadataHeaders(noContent.headers).title, 'Fake Empty 204');
-    });
+        final signedNoContent = await fetch('/sub/204');
+        expect((signedNoContent.status as StatusCode).value, 204);
+        expect(signedNoContent.text, isEmpty);
+        expect(
+          parseMetadataHeaders(signedNoContent.headers).title,
+          'Fake Empty 204',
+        );
+        expect(
+          outcomeFor(status: signedNoContent.status, body: ResponseBody.empty),
+          isA<ClearServers>(),
+        );
+
+        for (final path in const ['/sub/204-unsigned', '/sub/204?signed=0']) {
+          final unsignedNoContent = await fetch(path);
+          expect((unsignedNoContent.status as StatusCode).value, 204);
+          expect(unsignedNoContent.text, isEmpty);
+          expect(
+            parseMetadataHeaders(unsignedNoContent.headers),
+            SubscriptionMetadata.empty,
+          );
+          expect(
+            outcomeFor(
+              status: unsignedNoContent.status,
+              body: ResponseBody.unsignedEmpty,
+            ),
+            isA<Transient>(),
+          );
+        }
+      },
+    );
   });
 
   group('live control endpoint', () {
@@ -673,10 +904,48 @@ void main() {
       expect(providerB.announce, isNull);
     });
 
-    test('rejects malformed JSON with 400', () async {
-      final result = await postControl('{not-json');
-      expect(result.status, 400);
-    });
+    test(
+      'leaves live state untouched when an update fails validation',
+      () async {
+        await postControl({'announce': 'Standing notice'});
+
+        final badReset = await postControl({'reset': true, 'status': 999});
+        expect(badReset.status, 400);
+        expect(
+          parseMetadataHeaders((await fetch('/sub/plain')).headers).announce,
+          'Standing notice',
+        );
+
+        final partialBad = await postControl({
+          'announce': 'Should not apply',
+          'status': 'not-an-int',
+        });
+        expect(partialBad.status, 400);
+        expect(
+          parseMetadataHeaders((await fetch('/sub/plain')).headers).announce,
+          'Standing notice',
+        );
+      },
+    );
+
+    test(
+      'rejects malformed JSON, invalid UTF-8 and oversized bodies without crashing',
+      () async {
+        final badJson = await postControl('{not-json');
+        expect(badJson.status, 400);
+
+        final badUtf8 = await postControlBytes([0xff, 0xfe, 0xfd]);
+        expect(badUtf8.status, 400);
+
+        final oversized = await postControlBytes(
+          List<int>.filled(maximumControlBodyBytes + 64, 0x61),
+        );
+        expect(oversized.status, 413);
+
+        final stillAlive = await fetch('/sub/plain');
+        expect((stillAlive.status as StatusCode).value, 200);
+      },
+    );
   });
 
   group('request logging', () {
