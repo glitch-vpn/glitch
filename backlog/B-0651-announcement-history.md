@@ -247,3 +247,8 @@ reviewed by Gemini). Left:
   not its last link (`tv_lazy_list.dart` `_measure`); `TvChoiceLevel` is now shared by two features and belongs in
   `lib/core/ui/`.
 - K46's frames still show the closing full stop on the app's own notices (above).
+Walk 1 (the foreground) passed on the phone and the stick on 4 Dec 2026, through Cursor's Grok with the fake
+provider (`tool/fake_provider/`): the centre, the filter, Mark all as read, Clear all and Undo, markdown, the link
+warning and the TV's QR screen, the in-app toast, Settings › Notifications. Notes and screenshots: the session
+scratchpad's `agy-qa/walk1/`. Left for walk 2: a notice arriving in the background, the 402 path, a channel's sound
+changed in Android's settings.
