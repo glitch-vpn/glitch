@@ -63,7 +63,9 @@ directory, or `cursor-agent -p "<brief>" --trust --model <cursor-model> --output
 (`--trust` trusts the folder; never `-f` or `--yolo`, which allow every command). On Windows `cursor-agent`
 is a `.cmd` wrapper and cmd cuts an argument at its first line break, so the agent would get only the brief's
 first line and improvise the rest: write the brief to a file and pass a one-line prompt that tells it to read
-and follow that file. The brief names the role's file to read first, as Claude Code would have loaded it. Every
+and follow that file. Start it from PowerShell, not Git Bash: with `MSYSTEM` set it runs Claude Code's hooks,
+which it loads from `.claude/settings.json`, through bash with a PowerShell preamble, the hook fails, and every
+file write by its own tool is refused. The brief names the role's file to read first, as Claude Code would have loaded it. Every
 run stays on this machine: no remote or cloud agents (the person, 2026-12-04). agy's headless mode
 refuses any command its user settings do not allow, and the refusal ends the run with no answer:
 `--settings` replaces those settings rather than adding to them, so leave it out, and have the brief
