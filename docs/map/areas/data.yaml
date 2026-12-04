@@ -191,6 +191,8 @@ areas:
       - lib/data/repositories/geo_repository.dart
       - lib/data/repositories/settings_repository.dart
       - lib/data/repositories/active_connection.dart
+      - lib/data/repositories/carried_servers.dart
+      - lib/data/repositories/notice_pusher.dart
       - lib/data/repositories/server_group.dart
       - lib/data/repositories/server_selection.dart
       - lib/data/repositories/table_column_widths.dart

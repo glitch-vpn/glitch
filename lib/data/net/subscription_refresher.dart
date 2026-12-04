@@ -9,7 +9,7 @@ import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_group_fetcher.dart';
-import '../repositories/active_connection.dart';
+import '../repositories/carried_servers.dart';
 import '../repositories/config_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
@@ -68,7 +68,7 @@ class SubscriptionRefresher {
     required SubscriptionRepository subscriptions,
     required ConfigRepository configs,
     required SettingsRepository settings,
-    required ActiveConnection active,
+    required CarriedServers active,
     required RuleRepository rules,
     required DateTime Function() nowUtc,
     GeoGroupFetcher? geoFetcher,
@@ -87,7 +87,7 @@ class SubscriptionRefresher {
   final SubscriptionRepository _subscriptions;
   final ConfigRepository _configs;
   final SettingsRepository _settings;
-  final ActiveConnection _active;
+  final CarriedServers _active;
   final RuleRepository _rules;
   final DateTime Function() _nowUtc;
   final GeoGroupFetcher? _geoFetcher;

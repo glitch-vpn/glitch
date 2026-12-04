@@ -16,6 +16,7 @@ import '../vpn/engine_support.dart';
 import '../vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers, ServerScope;
 import '../vpn/vpn_service.dart';
+import 'carried_servers.dart';
 import 'config_repository.dart';
 import 'server_group.dart';
 import 'server_selection.dart';
@@ -371,7 +372,7 @@ String _reportedLabelOf(ServerProtocol protocol) =>
 ///
 /// Over-claiming only refuses a delete; under-claiming deletes a server the
 /// tunnel is carrying, so every case here errs toward the first.
-class ActiveConnection {
+class ActiveConnection implements CarriedServers {
   /// [replayed] completes once the core has replayed a live session onto the
   /// service, which is what says whether a record read back still has a tunnel
   /// behind it.
@@ -390,6 +391,7 @@ class ActiveConnection {
   /// Completes once a record left by an earlier process is read back, or dropped
   /// because no tunnel is behind it. A refresh or a delete waits for it: asked
   /// before, they would find no tunnel.
+  @override
   late final Future<void> restored;
 
   List<int>? get handedOver => _handedOver;
@@ -486,6 +488,7 @@ class ActiveConnection {
   /// change but the pool the engine was given may not.
   bool get isLive => _handedOver != null || _tunnelIsUp;
 
+  @override
   bool carries(SavedServer server) =>
       (_handedOver?.contains(server.id) ?? false) || _reported(server);
 
