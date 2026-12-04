@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -419,7 +420,14 @@ class MainActivity : FlutterActivity() {
                 } else {
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
                 }
-                startActivity(intent)
+                try {
+                    startActivity(intent)
+                } catch (missing: ActivityNotFoundException) {
+                    // A ROM without the notification page: the app's details page has the switch too.
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                    )
+                }
                 result.success(null)
             }
             else -> result.notImplemented()

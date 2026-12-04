@@ -7,9 +7,12 @@ package io.github.glitchvpn
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.flutter.plugin.common.BinaryMessenger
@@ -54,6 +57,11 @@ class Notices(private val context: Context) {
                 result.success(null)
             }
             "activeIds" -> result.success(activeNoticeIds())
+            "channelStates" -> result.success(channelStates())
+            "openChannel" -> {
+                openChannel(call.argument<String>("id"))
+                result.success(null)
+            }
             "takeLaunchNotice" -> {
                 result.success(launchNotice)
                 launchNotice = null
@@ -63,22 +71,63 @@ class Notices(private val context: Context) {
     }
 
     // Creating a channel again renames it, so a change of language reaches the system's settings too.
-    // The announcement and ending channels are silent; the user changes a channel's sound only in the
-    // system's settings, once it exists.
+    // The announcement and ending channels are made silent (low importance) and the updates channel with
+    // sound; Android lets the user change a channel's sound only in its own settings once it exists, so
+    // a notice never overrides it.
     private fun createChannels(announcements: String?, ending: String?, updates: String?) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val system = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        for ((id, name, silent) in listOf(
-            Triple(ANNOUNCEMENTS_CHANNEL, announcements, true),
-            Triple(ENDING_CHANNEL, ending, true),
-            Triple(UPDATES_CHANNEL, updates, false),
+        for ((id, name, importance) in listOf(
+            Triple(ANNOUNCEMENTS_CHANNEL, announcements, NotificationManager.IMPORTANCE_LOW),
+            Triple(ENDING_CHANNEL, ending, NotificationManager.IMPORTANCE_LOW),
+            Triple(UPDATES_CHANNEL, updates, NotificationManager.IMPORTANCE_DEFAULT),
         )) {
-            val channel = NotificationChannel(id, name ?: id, NotificationManager.IMPORTANCE_DEFAULT)
-            if (silent) {
-                channel.setSound(null, null)
-                channel.enableVibration(false)
+            system.createNotificationChannel(NotificationChannel(id, name ?: id, importance))
+        }
+    }
+
+    /**
+     * What the system holds for each of the app's four channels that exists, as `sound`, `silent` or
+     * `off`. A channel not made yet is left out, as is every channel below Android 8, which has none:
+     * Dart then shows no value for it.
+     */
+    private fun channelStates(): Map<String, String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return emptyMap()
+        val system = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val states = mutableMapOf<String, String>()
+        for (id in listOf(STATUS_CHANNEL, ANNOUNCEMENTS_CHANNEL, ENDING_CHANNEL, UPDATES_CHANNEL)) {
+            val channel = system.getNotificationChannel(id) ?: continue
+            states[id] = when {
+                channel.importance == NotificationManager.IMPORTANCE_NONE -> "off"
+                channel.importance >= NotificationManager.IMPORTANCE_DEFAULT &&
+                    channel.sound != null && channel.sound != Uri.EMPTY -> "sound"
+                else -> "silent"
             }
-            system.createNotificationChannel(channel)
+        }
+        return states
+    }
+
+    /**
+     * Opens Android's page for the channel [id], which Dart asks for only when it exists. A ROM without
+     * that page opens the app's notification settings, and one without those the app's details page.
+     */
+    private fun openChannel(id: String?) {
+        if (id == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val pages = listOf(
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, id),
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+        )
+        for (page in pages) {
+            try {
+                context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (missing: ActivityNotFoundException) {
+                continue
+            }
         }
     }
 
@@ -102,7 +151,8 @@ class Notices(private val context: Context) {
         val title = call.argument<String>("title") ?: return DECLINED
         val publicTitle = call.argument<String>("publicTitle") ?: return DECLINED
         val summary = call.argument<String>("summary") ?: return DECLINED
-        // A security update stands out with the channel's sound; any other update posts silent.
+        // A security update stands out with the channel's sound; any other update posts silent. The other
+        // channels leave the sound to what the user set for them in Android.
         val sound = call.argument<Boolean>("sound") ?: false
 
         val publicVersion = NotificationCompat.Builder(context, channel)
@@ -118,7 +168,7 @@ class Notices(private val context: Context) {
             .setPublicVersion(publicVersion)
             .setGroup(GROUP)
             .setAutoCancel(true)
-            .setSilent(channel != UPDATES_CHANNEL || !sound)
+            .setSilent(channel == UPDATES_CHANNEL && !sound)
             .setContentIntent(openIntent(id))
             .build()
         val groupSummary = NotificationCompat.Builder(context, channel)
@@ -165,6 +215,10 @@ class Notices(private val context: Context) {
     companion object {
         // The same name is `noticesChannel` in `platform_channels.dart`.
         const val CHANNEL = "io.github.glitchvpn/notices"
+        // The plugin's own status channel, `NOTIF_CHANNEL_ID` in its GlitchVpnService, which it makes on its
+        // first start; named here once until the plugin exports the id. The same ids are `NoticeChannel`'s
+        // in `system_consents.dart`.
+        const val STATUS_CHANNEL = "glitch_vpn_core"
         const val ANNOUNCEMENTS_CHANNEL = "announcements"
         const val ENDING_CHANNEL = "subscription_ending"
         const val UPDATES_CHANNEL = "app_updates"

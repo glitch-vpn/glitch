@@ -13,6 +13,7 @@ class FakeSystemConsents implements SystemConsents {
     this.allowed = false,
     this.permissionIsAsked = true,
     this.vpnConsentAnswer = true,
+    this.channels = const {},
   });
 
   @override
@@ -27,6 +28,8 @@ class FakeSystemConsents implements SystemConsents {
   int vpnConsentsRequested = 0;
   int promptsRaised = 0;
   int settingsOpened = 0;
+  Map<NoticeChannel, ChannelSound> channels;
+  final channelsOpened = <NoticeChannel>[];
 
   @override
   Future<bool> notificationsAllowed() async => allowed;
@@ -45,4 +48,11 @@ class FakeSystemConsents implements SystemConsents {
 
   @override
   Future<void> openNotificationSettings() async => settingsOpened++;
+
+  @override
+  Future<Map<NoticeChannel, ChannelSound>> channelSounds() async => channels;
+
+  @override
+  Future<void> openChannelSettings(NoticeChannel channel) async =>
+      channelsOpened.add(channel);
 }

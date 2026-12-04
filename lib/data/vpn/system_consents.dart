@@ -7,6 +7,25 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+import '../../core/utils/platform_channels.dart';
+
+/// The app's Android notification channels, by what Settings › Notifications
+/// calls them.
+enum NoticeChannel {
+  vpnStatus('glitch_vpn_core'),
+  announcements('announcements'),
+  subscriptionEnding('subscription_ending'),
+  appUpdates('app_updates');
+
+  const NoticeChannel(this.systemId);
+
+  /// The channel's id in Android. The same ids are `Notices` in `Notices.kt`'s.
+  final String systemId;
+}
+
+/// What the system makes of a channel's notices.
+enum ChannelSound { sound, silent, off }
+
 /// What the system holds of the app's consents, as far as the screens that
 /// precede them need it: whether Android raises the VPN consent at all, and the
 /// state of the notification permission.
@@ -15,8 +34,8 @@ abstract interface class SystemConsents {
   /// has none, so the VPN disclosure that precedes it is not shown there.
   bool get asksVpnConsent;
 
-  /// The status notification is something the system lets the user turn off,
-  /// so Settings carries a row that reports it and opens the system's page.
+  /// The app's notifications are channels the system lets the user change, so
+  /// Settings carries a row for each that reports it and opens its page.
   bool get offersStatusNotification;
 
   Future<bool> notificationsAllowed();
@@ -33,6 +52,16 @@ abstract interface class SystemConsents {
   Future<void> askNotificationPermission();
 
   Future<void> openNotificationSettings();
+
+  /// Each channel's setting. While the app's notifications are blocked as a
+  /// whole every channel is off; otherwise a channel the system does not hold
+  /// yet, or any channel below Android 8, is left out.
+  Future<Map<NoticeChannel, ChannelSound>> channelSounds();
+
+  /// Opens Android's page for one channel, or the app's notification settings
+  /// where there is no such page to open: the notifications blocked as a whole,
+  /// the channel not made yet, or a release without channels.
+  Future<void> openChannelSettings(NoticeChannel channel);
 }
 
 /// Android's answers, from the activity's channel; every other platform asks
@@ -78,10 +107,53 @@ class PlatformSystemConsents implements SystemConsents {
     await _invoke<void>('openSettings');
   }
 
+  @override
+  Future<Map<NoticeChannel, ChannelSound>> channelSounds() async {
+    if (!_isAndroid) return const {};
+    if (!await notificationsAllowed()) {
+      return {
+        for (final channel in NoticeChannel.values) channel: ChannelSound.off,
+      };
+    }
+    return _heldChannels();
+  }
+
+  @override
+  Future<void> openChannelSettings(NoticeChannel channel) async {
+    if (!_isAndroid) return;
+    if (!await notificationsAllowed() ||
+        !(await _heldChannels()).containsKey(channel)) {
+      return openNotificationSettings();
+    }
+    await _invoke<void>('openChannel', {
+      'id': channel.systemId,
+    }, noticesChannel);
+  }
+
+  /// The channels the system holds, as it says they are set.
+  Future<Map<NoticeChannel, ChannelSound>> _heldChannels() async {
+    final answer = await _invoke<Map<Object?, Object?>>(
+      'channelStates',
+      null,
+      noticesChannel,
+    );
+    if (answer == null) return const {};
+    return {
+      for (final channel in NoticeChannel.values)
+        if (ChannelSound.values.asNameMap()[answer[channel.systemId]]
+            case final sound?)
+          channel: sound,
+    };
+  }
+
   /// A system that cannot answer leaves the caller its fallback.
-  Future<T?> _invoke<T>(String method) async {
+  Future<T?> _invoke<T>(
+    String method, [
+    Object? arguments,
+    MethodChannel channel = _channel,
+  ]) async {
     try {
-      return await _channel.invokeMethod<T>(method);
+      return await channel.invokeMethod<T>(method, arguments);
     } on PlatformException {
       return null;
     } on MissingPluginException {

@@ -133,9 +133,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **Notices are posted by `Notices.kt`, over `MainActivity`'s channel `io.github.glitchvpn/notices`.** Dart decides
   what is posted and in which words (`PlatformNoticePusher`, `lib/data/notices/`, with the texts a
   `NoticePushTexts` supplies); Kotlin draws it. `createChannels` makes the three channels of the app's own
-  (`announcements`, `subscription_ending`, `app_updates`, importance default; the first two silent) at launch and
+  (`announcements` and `subscription_ending` at low importance, so silent until the user raises them in Android, and
+  `app_updates` at default importance) at launch and
   again after a language change, which renames them; the VPN status channel is the plugin's
-  (`glitch_vpn_core`, named once in `Notices.VPN_STATUS_CHANNEL`, a copy until the plugin exports it). A notice
+  (`glitch_vpn_core`, named once in `Notices.STATUS_CHANNEL`, a copy until the plugin exports it). A notice
   is posted with tag `notice` and id `notices.id`, so a second post replaces the first (the plugin's foreground
   notification is id 1 with no tag), under a group summary with id 0. It is `VISIBILITY_PRIVATE` with a neutral
   public version. `post` answers `declined` and posts nothing while the launcher is disguised
@@ -143,11 +144,17 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   none, and Dart records the notice as pushed; `noChannel` leaves it undecided for the next push, which makes
   the channels first. Pushes run one at a time. The headless engine registers `Notices` too, since the push
   posts through it once the interface is gone. An update's sound is the channel's and only a security
-  update uses it; any other posts silent. Reading, dismissing or withdrawing a notice cancels its push: the
+  update uses it; any other update posts silent, and the other two channels leave the sound to what the user set
+  in Android. Reading, dismissing or withdrawing a notice cancels its push: the
   interface calls `NoticePusher.cancel`, and every `push` takes down what is posted but no longer unread and
   standing. A tap opens `MainActivity` with the extra `noticeId`; Dart reads it from `takeLaunchNotice` at launch and
   the host calls `opened` while running. The centre's navigation is the interface's. Text in the shade is plain:
-  links as their text, emphasis without its marks (`plainNoticeText`).
+  links as their text, emphasis without its marks (`plainNoticeText`). Settings reads the channels through the same
+  channel: `channelStates` answers `sound`, `silent` or `off` for each of the four that exists (the plugin makes
+  `glitch_vpn_core` only on its first start, so it may be missing, and below Android 8 none exists), and
+  `openChannel` opens Android's page for one (a ROM without it gets the app's notification settings, then its
+  details page); `SystemConsents` falls back to the app's notification settings when
+  the notifications are blocked as a whole or the channel is missing.
 - **The background refresh is `BackgroundRefreshWorker` on androidx.work** (Apache-2.0, as the rest of androidx
   in the app; the library adds `RECEIVE_BOOT_COMPLETED` to the merged manifest, and its jobs survive a reboot):
   a periodic job, every hour within a 15-minute flex, that needs a network, enqueued with policy UPDATE while a

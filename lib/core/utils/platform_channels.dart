@@ -25,7 +25,8 @@ const televisionChannel = MethodChannel('io.github.glitchvpn/television');
 const deviceChannel = MethodChannel('io.github.glitchvpn/device');
 
 /// `Notices.CHANNEL`: the notices posted to Android's shade. Dart calls
-/// `createChannels`, `post`, `cancel`, `activeIds` and `takeLaunchNotice`; the
+/// `createChannels`, `post`, `cancel`, `activeIds`, `channelStates`, `openChannel` and
+/// `takeLaunchNotice`; the
 /// host calls `opened` with the id of a notice a tap on the shade opened.
 const noticesChannel = MethodChannel('io.github.glitchvpn/notices');
 
