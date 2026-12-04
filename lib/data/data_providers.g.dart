@@ -884,17 +884,20 @@ final class PostsNoticesToSystemProvider
 String _$postsNoticesToSystemHash() =>
     r'60ff124a7043588dea5b9c15ceaf56f5f44a4089';
 
-/// Posts what the sweeps record to the shade.
+/// Pushes what the sweeps record: to the system's shade where there is one,
+/// and to the interface's toast while the app is on screen.
 
 @ProviderFor(noticePusher)
 final noticePusherProvider = NoticePusherProvider._();
 
-/// Posts what the sweeps record to the shade.
+/// Pushes what the sweeps record: to the system's shade where there is one,
+/// and to the interface's toast while the app is on screen.
 
 final class NoticePusherProvider
     extends $FunctionalProvider<NoticePusher, NoticePusher, NoticePusher>
     with $Provider<NoticePusher> {
-  /// Posts what the sweeps record to the shade.
+  /// Pushes what the sweeps record: to the system's shade where there is one,
+  /// and to the interface's toast while the app is on screen.
   NoticePusherProvider._()
     : super(
         from: null,

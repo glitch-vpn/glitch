@@ -15,6 +15,7 @@ import '../layout/shell_mode.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_options_menu.dart';
 import 'keyboard_focus.dart';
 import 'link_address.dart';
 import 'tv_focus.dart';
@@ -37,9 +38,6 @@ class NoticeText extends StatefulWidget {
   /// The link's underline, and under the pointer.
   static const underline = 1.0;
   static const hoverUnderline = 2.0;
-
-  /// The bubble fades in as a menu does (F18).
-  static const bubbleEntry = Duration(milliseconds: 150);
 
   /// About how tall the bubble stands, for deciding whether it fits above a
   /// link; the real height is only known once it is laid out.
@@ -451,7 +449,7 @@ class _NoticeTextState extends State<NoticeText> {
             duration:
                 MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
-                    : NoticeText.bubbleEntry,
+                    : GlitchMenuAnchor.appearDuration,
             curve: Curves.easeOut,
             builder:
                 (context, opacity, child) =>

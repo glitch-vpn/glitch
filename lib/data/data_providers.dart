@@ -191,7 +191,8 @@ StreamController<List<NoticeItem>> noticeArrivals(Ref ref) {
 @Riverpod(keepAlive: true)
 bool postsNoticesToSystem(Ref ref) => Platform.isAndroid;
 
-/// Posts what the sweeps record to the shade.
+/// Pushes what the sweeps record: to the system's shade where there is one,
+/// and to the interface's toast while the app is on screen.
 @Riverpod(keepAlive: true)
 NoticePusher noticePusher(Ref ref) {
   final arrivals = ref.watch(noticeArrivalsProvider);

@@ -627,8 +627,6 @@ class _Code extends StatelessWidget {
     required this.serving,
   });
 
-  /// The QR's side in design pixels.
-
   final ListeningLink<Object> link;
   final String caption;
   final _Serving? serving;

@@ -25,10 +25,7 @@ void showNoticeToast(
   Color? iconColor,
 }) => GlitchToastMessenger.maybeOf(context)?.showPushed(
   title: title,
-  body: [
-    for (final span in parseNoticeMarkup(text))
-      NoticeSpan(span.text, bold: span.bold, italic: span.italic),
-  ],
+  body: parseNoticeMarkup(text),
   icon: icon,
   iconColor: iconColor,
   onTap: openCentre,

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/link_warning.dart';
 import 'package:glitch_vpn/core/ui/notice_text.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
@@ -131,7 +132,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump();
-      await tester.pump(NoticeText.bubbleEntry);
+      await tester.pump(GlitchMenuAnchor.appearDuration);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(
@@ -223,7 +224,7 @@ void main() {
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      await tester.pump(NoticeText.bubbleEntry);
+      await tester.pump(GlitchMenuAnchor.appearDuration);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(

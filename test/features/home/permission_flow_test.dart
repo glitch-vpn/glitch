@@ -176,22 +176,23 @@ void main() {
       expect(await host.consentGranted(), isFalse);
     });
 
-    testWidgets('a declined system dialog ends there and shows it again next time', (
-      tester,
-    ) async {
-      final consents = FakeSystemConsents(vpnConsentAnswer: false);
-      final host = _Host(tester, consents: consents);
-      await host.pump();
-      await host.connect();
-      await _tapLabel(tester, _labels.common.kContinue);
+    testWidgets(
+      'a declined system dialog ends there and shows it again next time',
+      (tester) async {
+        final consents = FakeSystemConsents(vpnConsentAnswer: false);
+        final host = _Host(tester, consents: consents);
+        await host.pump();
+        await host.connect();
+        await _tapLabel(tester, _labels.common.kContinue);
 
-      expect(consents.vpnConsentsRequested, 1);
-      expect(_RecordingHome.connects, 0);
-      expect(await host.consentGranted(), isFalse);
+        expect(consents.vpnConsentsRequested, 1);
+        expect(_RecordingHome.connects, 0);
+        expect(await host.consentGranted(), isFalse);
 
-      await host.connect();
-      expect(host.disclosure, findsOneWidget);
-    });
+        await host.connect();
+        expect(host.disclosure, findsOneWidget);
+      },
+    );
 
     testWidgets('a connect that fails after the dialog keeps the grant', (
       tester,

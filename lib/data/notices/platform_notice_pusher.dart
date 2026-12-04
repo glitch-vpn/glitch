@@ -97,9 +97,9 @@ class PlatformNoticePusher implements NoticePusher {
 
   @override
   Future<void> cancel(Iterable<int> noticeIds) =>
-      !postsToSystem
-          ? Future.value()
-          : _channel.invokeMethod<void>('cancel', {'ids': noticeIds.toList()});
+      postsToSystem
+          ? _channel.invokeMethod<void>('cancel', {'ids': noticeIds.toList()})
+          : Future.value();
 
   /// Takes down what the user read, dismissed or the provider withdrew since it
   /// was posted, whoever did it.

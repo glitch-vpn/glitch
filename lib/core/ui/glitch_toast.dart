@@ -6,10 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 
 import '../../i18n/translations.g.dart';
+import '../format/notice_markup.dart';
 import '../layout/tv_layout.dart';
+import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
-import '../format/notice_markup.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
 import 'tv_focus.dart';
@@ -209,10 +210,9 @@ class GlitchToast extends StatelessWidget {
   /// The notice's text as spans: bold in `fg`, italic slanted, a link as its
   /// text alone, since the toast cannot warn before it opens.
   static List<InlineSpan> _markedSpans(
-    BuildContext context,
+    GlitchColors colors,
     List<NoticeSpan> spans,
   ) {
-    final colors = context.tokens.colors;
     return [
       for (final span in spans)
         TextSpan(
@@ -270,7 +270,7 @@ class GlitchToast extends StatelessWidget {
                 if (body!.isNotEmpty)
                   Text.rich(
                     key: textKey,
-                    TextSpan(children: _markedSpans(context, body!)),
+                    TextSpan(children: _markedSpans(colors, body!)),
                     maxLines: pushedMessageLines,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.bodyS.copyWith(
@@ -596,9 +596,9 @@ class _ToastMessage {
   final bool remote;
   final Duration? duration;
 
-  /// An action toast and a push toast stay as long as an action toast does.
   bool get pushed => body != null;
 
+  /// An action toast and a push toast stay as long as an action toast does.
   bool get staysLonger => onAction != null || pushed;
 
   /// An action toast on the television holds the D-pad until it is answered.
