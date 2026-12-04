@@ -239,29 +239,6 @@ void main() {
         await expectFrame(tester, 'settings_$suffix');
       });
 
-      // OM13: Settings › Connection with the row that stays, Off: the phone is
-      // the one shell that has it, scrolled to its section.
-      // Design golden: OM13 goldens/settings_status_notification_mobile
-      if (shell.value == ShellMode.mobile) {
-        testWidgets('settings status notification ${variant.key}', (
-          tester,
-        ) async {
-          await pumpSettings(
-            tester,
-            shell.value,
-            variant.value,
-            mimic: true,
-            consents: FakeSystemConsents(),
-          );
-          await tester.ensureVisible(
-            find.text(_labels.settings.statusNotification.title),
-          );
-          await pumpFrames(tester);
-
-          await expectFrame(tester, 'settings_status_notification_$suffix');
-        });
-      }
-
       // NM53 and NS18: List chosen, so Connect button's row is not shown. The
       // advanced window draws Table's frame, NP37, instead.
       // Design golden: NM53 goldens/settings_list_mobile
@@ -725,6 +702,14 @@ void main() {
         testWidgets('settings routing screen ${variant.key}', (tester) async {
           await pumpSettings(tester, shell.value, variant.value);
 
+          // The Notifications section pushes the row below the fold: the page's
+          // own scrollable brings it in, since a tap outside the view misses.
+          await tester.scrollUntilVisible(
+            find.text(_labels.settings.routing.title),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await pumpFrames(tester);
           await tap(tester, _labels.settings.routing.title);
 
           await expectFrame(tester, 'settings_routing_screen_$suffix');

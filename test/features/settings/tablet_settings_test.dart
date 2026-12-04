@@ -11,7 +11,6 @@ import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
 import 'package:glitch_vpn/features/settings/application/settings_section.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_blocks.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
@@ -19,6 +18,7 @@ import 'package:glitch_vpn/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
 
+import '../../support/fake_system_consents.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tablet_harness.dart';
@@ -118,33 +118,26 @@ void main() {
     },
   );
 
-  testWidgets('Announcements has no overline over its block', (tester) async {
+  testWidgets('Notifications is a section with its block and the channels', (
+    tester,
+  ) async {
     await pumpSettings(
       tester,
       extraOverrides: [
-        announcementSwitchesProvider.overrideWithValue(const [
-          AnnouncementSwitch(
-            providerId: 2,
-            providerName: 'Glitch VPN',
-            enabled: true,
-          ),
-        ]),
+        systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
       ],
     );
 
     await tester.tap(
       find.descendant(
         of: find.byType(TabletSettingsSections),
-        matching: find.text(_labels.settings.announcementsSection),
+        matching: find.text(_labels.notificationCentre.title),
       ),
     );
     await pumpFrames(tester);
 
-    expect(find.text('Glitch VPN'), findsOneWidget);
-    expect(
-      find.text(_labels.settings.announcementsSection.toUpperCase()),
-      findsNothing,
-    );
+    expect(find.text(_labels.notification.channelUpdates), findsNWidgets(2));
+    expect(find.text(_labels.notification.channel), findsOneWidget);
   });
 
   testWidgets('Routing is a section, with no screen pushed over the list', (

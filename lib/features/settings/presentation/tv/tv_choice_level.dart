@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/repositories/repository_failure.dart';
@@ -24,7 +25,8 @@ enum TvSettingsChoice {
   connectLook(SettingsSection.interface),
   tlsFingerprint(SettingsSection.connection),
   routingMode(SettingsSection.routing),
-  dnsServer(SettingsSection.routing);
+  dnsServer(SettingsSection.routing),
+  announcements(SettingsSection.notifications);
 
   const TvSettingsChoice(this.section);
 
@@ -88,6 +90,8 @@ class TvChoiceOption {
     this.description,
     this.enabled = true,
     this.focused = false,
+    this.switchedOn,
+    this.setApart = false,
   });
 
   final String label;
@@ -100,6 +104,14 @@ class TvChoiceOption {
 
   /// The option the level opens on; the one in force when none says so.
   final bool focused;
+
+  /// Set on an option that is a switch rather than one of several values: the
+  /// row draws the switch, and the level stays open on OK.
+  final bool? switchedOn;
+
+  /// The group's gap (`spacing-lg`) follows the option, where the options after
+  /// it are a block of their own.
+  final bool setApart;
 }
 
 /// A choice opened in place (K35): the section's name in `body-s` over the
@@ -207,18 +219,34 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
               padding: EdgeInsets.all(room).copyWith(bottom: room + fade),
               child: TvList(
                 children: [
-                  for (final (index, option) in widget.options.indexed)
-                    TvChoiceRow(
-                      label: option.label,
-                      selected: option.selected,
-                      lead: option.lead,
-                      hint: option.hint,
-                      description: option.description,
-                      enabled: option.enabled,
-                      clearBelow: fade + room,
-                      focusNode: _nodes[index],
-                      onSelect: () => unawaited(Future.sync(option.onSelect)),
-                    ),
+                  for (final (index, option) in widget.options.indexed) ...[
+                    if (option.switchedOn case final switchedOn?)
+                      TvSettingsRow(
+                        label: option.label,
+                        control: GlitchRowToggle(value: switchedOn),
+                        enabled: option.enabled,
+                        clearBelow: fade + room,
+                        focusNode: _nodes[index],
+                        onSelect: () => unawaited(Future.sync(option.onSelect)),
+                      )
+                    else
+                      TvChoiceRow(
+                        label: option.label,
+                        selected: option.selected,
+                        lead: option.lead,
+                        hint: option.hint,
+                        description: option.description,
+                        enabled: option.enabled,
+                        clearBelow: fade + room,
+                        focusNode: _nodes[index],
+                        onSelect: () => unawaited(Future.sync(option.onSelect)),
+                      ),
+                    // The list's own spacing stands on both sides of the gap.
+                    if (option.setApart)
+                      SizedBox(
+                        height: metrics.spacingLg - 2 * metrics.spacing2xs,
+                      ),
+                  ],
                 ],
               ),
             ),

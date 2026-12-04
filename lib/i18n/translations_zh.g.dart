@@ -554,7 +554,6 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get backgroundWifiOnly => '仅在 Wi-Fi 下后台下载';
 	@override late final _Translations$settings$about$zh about = _Translations$settings$about$zh._(_root);
 	@override late final _Translations$settings$killSwitch$zh killSwitch = _Translations$settings$killSwitch$zh._(_root);
-	@override late final _Translations$settings$statusNotification$zh statusNotification = _Translations$settings$statusNotification$zh._(_root);
 	@override late final _Translations$settings$notifications$zh notifications = _Translations$settings$notifications$zh._(_root);
 }
 
@@ -1484,18 +1483,6 @@ class _Translations$settings$killSwitch$zh extends Translations$settings$killSwi
 	@override String get off => '关闭';
 }
 
-// Path: settings.statusNotification
-class _Translations$settings$statusNotification$zh extends Translations$settings$statusNotification$en {
-	_Translations$settings$statusNotification$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '状态通知';
-	@override String get on => '开启';
-	@override String get off => '关闭';
-}
-
 // Path: settings.notifications
 class _Translations$settings$notifications$zh extends Translations$settings$notifications$en {
 	_Translations$settings$notifications$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1504,6 +1491,7 @@ class _Translations$settings$notifications$zh extends Translations$settings$noti
 
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '已开启 ${on} / ${total}';
+	@override String get off => '关闭';
 	@override String get systemSection => '系统通知';
 	@override String get sound => '有声音';
 	@override String get silent => '静音';
@@ -2896,10 +2884,8 @@ extension on TranslationsZh {
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',
-			'settings.statusNotification.title' => '状态通知',
-			'settings.statusNotification.on' => '开启',
-			'settings.statusNotification.off' => '关闭',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '已开启 ${on} / ${total}',
+			'settings.notifications.off' => '关闭',
 			'settings.notifications.systemSection' => '系统通知',
 			'settings.notifications.sound' => '有声音',
 			'settings.notifications.silent' => '静音',

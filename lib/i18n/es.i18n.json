@@ -766,13 +766,9 @@
       "on": "Activado",
       "off": "Desactivado"
     },
-    "statusNotification": {
-      "title": "Notificación de estado",
-      "on": "Activado",
-      "off": "Desactivado"
-    },
     "notifications": {
       "announcementsOn": "$on de $total activados",
+      "off": "Desactivado",
       "systemSection": "Notificaciones del sistema",
       "sound": "Con sonido",
       "silent": "Silencioso"

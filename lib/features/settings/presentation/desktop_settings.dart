@@ -17,7 +17,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
-import 'announcement_switches_section.dart';
+import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
 import 'hotspot_switch_row.dart';
 import 'ping_address_panel.dart';
@@ -225,7 +225,7 @@ class _GeneralTab extends ConsumerWidget {
             const ReduceMotionRow(),
           ],
         ),
-        ...announcementSwitchesSection(context, ref),
+        ...notificationsSection(context, ref),
       ],
     );
   }

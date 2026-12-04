@@ -558,7 +558,6 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Descargas de fondo solo con Wi-Fi';
 	@override late final _Translations$settings$about$es about = _Translations$settings$about$es._(_root);
 	@override late final _Translations$settings$killSwitch$es killSwitch = _Translations$settings$killSwitch$es._(_root);
-	@override late final _Translations$settings$statusNotification$es statusNotification = _Translations$settings$statusNotification$es._(_root);
 	@override late final _Translations$settings$notifications$es notifications = _Translations$settings$notifications$es._(_root);
 }
 
@@ -1501,18 +1500,6 @@ class _Translations$settings$killSwitch$es extends Translations$settings$killSwi
 	@override String get off => 'Desactivado';
 }
 
-// Path: settings.statusNotification
-class _Translations$settings$statusNotification$es extends Translations$settings$statusNotification$en {
-	_Translations$settings$statusNotification$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Notificación de estado';
-	@override String get on => 'Activado';
-	@override String get off => 'Desactivado';
-}
-
 // Path: settings.notifications
 class _Translations$settings$notifications$es extends Translations$settings$notifications$en {
 	_Translations$settings$notifications$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1521,6 +1508,7 @@ class _Translations$settings$notifications$es extends Translations$settings$noti
 
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '${on} de ${total} activados';
+	@override String get off => 'Desactivado';
 	@override String get systemSection => 'Notificaciones del sistema';
 	@override String get sound => 'Con sonido';
 	@override String get silent => 'Silencioso';
@@ -2916,10 +2904,8 @@ extension on TranslationsEs {
 			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
 			'settings.killSwitch.on' => 'Activado',
 			'settings.killSwitch.off' => 'Desactivado',
-			'settings.statusNotification.title' => 'Notificación de estado',
-			'settings.statusNotification.on' => 'Activado',
-			'settings.statusNotification.off' => 'Desactivado',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} de ${total} activados',
+			'settings.notifications.off' => 'Desactivado',
 			'settings.notifications.systemSection' => 'Notificaciones del sistema',
 			'settings.notifications.sound' => 'Con sonido',
 			'settings.notifications.silent' => 'Silencioso',

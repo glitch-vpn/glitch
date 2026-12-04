@@ -8,16 +8,12 @@ part of 'settings_section.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The sections that have something to show, in the order the lead lists them:
-/// Announcements has a row for each provider with a subscription and no section
-/// without one (K30).
+/// The sections of Settings, in the order the lead lists them.
 
 @ProviderFor(settingsSections)
 final settingsSectionsProvider = SettingsSectionsProvider._();
 
-/// The sections that have something to show, in the order the lead lists them:
-/// Announcements has a row for each provider with a subscription and no section
-/// without one (K30).
+/// The sections of Settings, in the order the lead lists them.
 
 final class SettingsSectionsProvider
     extends
@@ -27,9 +23,7 @@ final class SettingsSectionsProvider
           List<SettingsSection>
         >
     with $Provider<List<SettingsSection>> {
-  /// The sections that have something to show, in the order the lead lists them:
-  /// Announcements has a row for each provider with a subscription and no section
-  /// without one (K30).
+  /// The sections of Settings, in the order the lead lists them.
   SettingsSectionsProvider._()
     : super(
         from: null,
@@ -64,7 +58,7 @@ final class SettingsSectionsProvider
   }
 }
 
-String _$settingsSectionsHash() => r'e03931a2edf755214efda5837f604ab26c196391';
+String _$settingsSectionsHash() => r'b79ed48f3f612adc7736759ce5bba679e9f42abf';
 
 /// The section asked for: the one the D-pad stands on in the lead, the one a tap
 /// chose, or the one last shown. It stays while Settings is out of the tree, so

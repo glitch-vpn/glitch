@@ -756,13 +756,9 @@
       "on": "Açık",
       "off": "Kapalı"
     },
-    "statusNotification": {
-      "title": "Durum bildirimi",
-      "on": "Açık",
-      "off": "Kapalı"
-    },
     "notifications": {
       "announcementsOn": "$on / $total açık",
+      "off": "Kapalı",
       "systemSection": "Sistem bildirimleri",
       "sound": "Sesli",
       "silent": "Sessiz"

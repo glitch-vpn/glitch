@@ -570,7 +570,6 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Фоновые загрузки только по Wi-Fi';
 	@override late final _Translations$settings$about$ru about = _Translations$settings$about$ru._(_root);
 	@override late final _Translations$settings$killSwitch$ru killSwitch = _Translations$settings$killSwitch$ru._(_root);
-	@override late final _Translations$settings$statusNotification$ru statusNotification = _Translations$settings$statusNotification$ru._(_root);
 	@override late final _Translations$settings$notifications$ru notifications = _Translations$settings$notifications$ru._(_root);
 }
 
@@ -1552,18 +1551,6 @@ class _Translations$settings$killSwitch$ru extends Translations$settings$killSwi
 	@override String get off => 'Выкл';
 }
 
-// Path: settings.statusNotification
-class _Translations$settings$statusNotification$ru extends Translations$settings$statusNotification$en {
-	_Translations$settings$statusNotification$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Уведомление о статусе';
-	@override String get on => 'Вкл';
-	@override String get off => 'Выкл';
-}
-
 // Path: settings.notifications
 class _Translations$settings$notifications$ru extends Translations$settings$notifications$en {
 	_Translations$settings$notifications$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1572,6 +1559,7 @@ class _Translations$settings$notifications$ru extends Translations$settings$noti
 
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '${on} из ${total} включено';
+	@override String get off => 'Выкл';
 	@override String get systemSection => 'Системные уведомления';
 	@override String get sound => 'Со звуком';
 	@override String get silent => 'Без звука';
@@ -2976,10 +2964,8 @@ extension on TranslationsRu {
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',
-			'settings.statusNotification.title' => 'Уведомление о статусе',
-			'settings.statusNotification.on' => 'Вкл',
-			'settings.statusNotification.off' => 'Выкл',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} из ${total} включено',
+			'settings.notifications.off' => 'Выкл',
 			'settings.notifications.systemSection' => 'Системные уведомления',
 			'settings.notifications.sound' => 'Со звуком',
 			'settings.notifications.silent' => 'Без звука',

@@ -799,13 +799,9 @@
       "on": "Вкл",
       "off": "Выкл"
     },
-    "statusNotification": {
-      "title": "Уведомление о статусе",
-      "on": "Вкл",
-      "off": "Выкл"
-    },
     "notifications": {
       "announcementsOn": "$on из $total включено",
+      "off": "Выкл",
       "systemSection": "Системные уведомления",
       "sound": "Со звуком",
       "silent": "Без звука"

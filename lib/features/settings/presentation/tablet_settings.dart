@@ -8,11 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/data_providers.dart';
+import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
 import 'about_tab.dart';
-import 'announcement_switches_section.dart';
+import 'notifications_section.dart';
 import 'preferences_scope.dart';
 import 'routing_settings_body.dart';
 import 'settings_blocks.dart';
@@ -130,8 +133,16 @@ class TabletSettingsDetail extends ConsumerWidget {
                           selectLauncherIdentity: selectLauncherIdentity,
                         ),
                       ],
-                      SettingsSection.announcements => [
-                        const AnnouncementSwitches(),
+                      SettingsSection.notifications => [
+                        const NotificationsBlock(),
+                        if (ref
+                            .watch(systemConsentsProvider)
+                            .offersStatusNotification)
+                          GlitchSection(
+                            title:
+                                context.t.settings.notifications.systemSection,
+                            children: const [SystemNotificationsBlock()],
+                          ),
                       ],
                       SettingsSection.connection => [
                         ConnectionBlock(preferences: preferences),

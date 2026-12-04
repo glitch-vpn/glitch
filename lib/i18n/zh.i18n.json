@@ -755,13 +755,9 @@
       "on": "开启",
       "off": "关闭"
     },
-    "statusNotification": {
-      "title": "状态通知",
-      "on": "开启",
-      "off": "关闭"
-    },
     "notifications": {
       "announcementsOn": "已开启 $on / $total",
+      "off": "关闭",
       "systemSection": "系统通知",
       "sound": "有声音",
       "silent": "静音"

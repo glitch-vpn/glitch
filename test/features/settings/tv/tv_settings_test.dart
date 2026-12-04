@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/reduce_motion.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -25,6 +26,7 @@ import 'package:glitch_vpn/data/vpn/engine_support.dart'
     show EngineMode, tlsFingerprintChoices;
 import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
+import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
 import 'package:glitch_vpn/features/settings/presentation/tv/tv_choice_level.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -45,7 +47,8 @@ const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
-final _t = AppLocale.en.translations.settings;
+final _notices = AppLocale.en.translations;
+final _t = _notices.settings;
 
 String _section(String name) => 'tv section SettingsSection.$name';
 
@@ -56,7 +59,7 @@ Future<void> _toSection(WidgetTester tester, String name) async {
     'interface',
     'connection',
     'routing',
-    'announcements',
+    'notifications',
     'about',
   ];
   final from = order.indexWhere(
@@ -124,7 +127,7 @@ void main() {
     expect(find.text(_t.theme.title), findsOneWidget);
   });
 
-  testWidgets('the sections, with Announcements, are walked by up and down', (
+  testWidgets('the sections, with Notifications, are walked by up and down', (
     tester,
   ) async {
     await pumpTvSettings(tester);
@@ -138,12 +141,99 @@ void main() {
     expect(find.text(_t.routing.adsPreset), findsOneWidget);
 
     await pressKeys(tester, [_down]);
-    expect(focusedSpot(), _section('announcements'));
-    expect(find.text('Glitch VPN'), findsOneWidget);
-    expect(find.text('SecureNet VPN'), findsOneWidget);
+    expect(focusedSpot(), _section('notifications'));
+    expect(find.text(_notices.notification.channelUpdates), findsOneWidget);
+    expect(find.text(_notices.notification.channelEnding), findsOneWidget);
+    expect(find.text(_t.announcementsSection), findsOneWidget);
 
     await pressKeys(tester, [_down, _down]);
     expect(focusedSpot(), _section('about'), reason: 'the last one holds');
+  });
+
+  testWidgets('Subscription ending is a stored switch, OK flips it', (
+    tester,
+  ) async {
+    await pumpTvSettings(tester);
+    await _toSection(tester, 'notifications');
+    await pressKeys(tester, [_right, _down]);
+    expect(focusedSpot(), _notices.notification.channelEnding);
+
+    await pressKeys(tester, [_select]);
+
+    expect((await _stored(tester)).endingNotices, isFalse);
+  });
+
+  testWidgets(
+    'Announcements opens the providers in place with the D-pad on All '
+    'providers, and Back returns to its row',
+    (tester) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'notifications');
+      await pressKeys(tester, [_right, _down, _down, _select]);
+
+      expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
+      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('SecureNet VPN'), findsOneWidget);
+
+      await pressKeys(tester, [_select]);
+      expect((await _stored(tester)).announcementsEnabled, isFalse);
+
+      await pressBack(tester);
+      expect(focusedSpot(), _t.announcementsSection);
+    },
+  );
+
+  group('the providers level', () {
+    Future<void> openLevel(
+      WidgetTester tester, {
+      List<Override> overrides = const [],
+    }) async {
+      await pumpTvSettings(tester, extraOverrides: overrides);
+      await _toSection(tester, 'notifications');
+      await pressKeys(tester, [_right, _down, _down, _select]);
+      expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
+    }
+
+    testWidgets('a long list keeps the focused row above the fade', (
+      tester,
+    ) async {
+      await openLevel(
+        tester,
+        overrides: [
+          announcementSwitchesProvider.overrideWithValue([
+            for (var index = 0; index < 20; index++)
+              AnnouncementSwitch(
+                providerId: index + 1,
+                providerName: 'Provider $index',
+                enabled: true,
+              ),
+          ]),
+        ],
+      );
+
+      await pressKeys(tester, [for (var step = 0; step < 14; step++) _down]);
+      await pumpFrames(tester, frames: 12);
+
+      expect(focusedSpot(), 'Provider 13');
+      expectFocusAboveFade(tester);
+    });
+
+    testWidgets('with All providers off the D-pad skips the providers', (
+      tester,
+    ) async {
+      await openLevel(
+        tester,
+        overrides: [
+          announcementsSummaryProvider.overrideWithValue(
+            const AnnouncementsSummary(on: 2, total: 2, allProviders: false),
+          ),
+        ],
+      );
+
+      await pressKeys(tester, [_down, _down]);
+
+      expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
+    });
   });
 
   testWidgets('every row of every section is reached by arrows alone', (
@@ -156,7 +246,7 @@ void main() {
       ('interface', 3),
       ('connection', 1),
       ('routing', 4),
-      ('announcements', 2),
+      ('notifications', 3),
       ('about', 3),
     ]) {
       await _toSection(tester, name);
@@ -177,7 +267,7 @@ void main() {
         'interface': 4,
         'connection': 1,
         'routing': 4,
-        'announcements': 2,
+        'notifications': 3,
         'about': 3,
       },
     );
@@ -665,8 +755,9 @@ void main() {
               tester.element(find.byType(Navigator).first),
             );
             expect((await _stored(tester)).standardDns, StandardDns.custom);
-            final groups =
-                await container.read(ruleRepositoryProvider).loadGroups();
+            final groups = await container
+                .read(ruleRepositoryProvider)
+                .loadGroups();
             expect(dnsResolvers(groups.first.group.dnsServers), ['1.1.1.1']);
           });
         },
@@ -963,11 +1054,10 @@ void main() {
         windows: false,
       );
       // The screen opens on the first row.
-      final expected =
-          [
-            for (final group in LicenceGroup.values)
-              for (final item in catalogue.groups[group]!) item.name,
-          ].skip(1).toList();
+      final expected = [
+        for (final group in LicenceGroup.values)
+          for (final item in catalogue.groups[group]!) item.name,
+      ].skip(1).toList();
 
       final walked = <String?>[];
       for (var step = 0; step < expected.length; step++) {

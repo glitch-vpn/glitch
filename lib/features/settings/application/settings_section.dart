@@ -4,24 +4,19 @@
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'announcement_switches.dart';
-
 part 'settings_section.g.dart';
 
 /// The sections of Settings where a lead column lists them and a main column
 /// draws the one shown: K35 on the television, K36 on the tablet.
-enum SettingsSection { interface, connection, routing, announcements, about }
+enum SettingsSection { interface, connection, routing, notifications, about }
 
-/// The sections that have something to show, in the order the lead lists them:
-/// Announcements has a row for each provider with a subscription and no section
-/// without one (K30).
+/// The sections of Settings, in the order the lead lists them.
 @riverpod
 List<SettingsSection> settingsSections(Ref ref) => [
   SettingsSection.interface,
   SettingsSection.connection,
   SettingsSection.routing,
-  if (ref.watch(announcementSwitchesProvider).isNotEmpty)
-    SettingsSection.announcements,
+  SettingsSection.notifications,
   SettingsSection.about,
 ];
 

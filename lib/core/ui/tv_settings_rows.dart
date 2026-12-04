@@ -275,6 +275,7 @@ class TvSettingsRow extends StatelessWidget {
     this.address = false,
     this.enabled = true,
     this.autofocus = false,
+    this.clearBelow = 0,
     this.focusNode,
     this.semanticLabel,
     this.onSelect,
@@ -300,6 +301,7 @@ class TvSettingsRow extends StatelessWidget {
        address = false,
        enabled = true,
        autofocus = false,
+       clearBelow = 0,
        focusNode = null,
        semanticLabel = null,
        onKeyEvent = null,
@@ -325,6 +327,9 @@ class TvSettingsRow extends StatelessWidget {
   final bool address;
   final bool enabled;
   final bool autofocus;
+
+  /// What a list under a fade keeps clear below the row once it is reached.
+  final double clearBelow;
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
@@ -368,6 +373,7 @@ class TvSettingsRow extends StatelessWidget {
       radius: radius,
       enabled: enabled,
       autofocus: autofocus,
+      clearBelow: clearBelow,
       focusNode: focusNode,
       onSelect: onSelect,
       onKeyEvent: (event) {

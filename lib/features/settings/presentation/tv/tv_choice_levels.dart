@@ -14,7 +14,9 @@ import '../../../../data/data_providers.dart';
 import '../../../../data/db/tables.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
+import '../../application/announcement_switches.dart';
 import '../home_style_rows.dart' show connectLookName;
+import '../notifications_section.dart';
 import '../settings_controls.dart';
 import 'tv_choice_level.dart';
 
@@ -160,6 +162,41 @@ class TvTlsFingerprintLevel extends ConsumerWidget {
               }
               await host.close();
             },
+          ),
+      ],
+    );
+  }
+}
+
+/// UM14's list on the television (TV132): All providers, with the D-pad on it,
+/// over a switch for each provider. OK flips a switch and the level stays open;
+/// with All providers off the providers' rows are skipped.
+class TvAnnouncementsLevel extends ConsumerWidget {
+  const TvAnnouncementsLevel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(announcementsSummaryProvider).allProviders;
+
+    return TvChoiceLevel(
+      choice: TvSettingsChoice.announcements,
+      title: context.t.settings.announcementsSection,
+      options: [
+        TvChoiceOption(
+          label: context.t.serverSelection.auto.allProviders,
+          selected: false,
+          focused: true,
+          switchedOn: all,
+          setApart: true,
+          onSelect: () => toggleAllAnnouncements(context, ref),
+        ),
+        for (final provider in ref.watch(announcementSwitchesProvider))
+          TvChoiceOption(
+            label: provider.providerName,
+            selected: false,
+            enabled: all,
+            switchedOn: provider.enabled,
+            onSelect: () => toggleAnnouncement(context, ref, provider),
           ),
       ],
     );

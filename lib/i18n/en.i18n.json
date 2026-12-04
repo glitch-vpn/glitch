@@ -766,13 +766,9 @@
       "on": "On",
       "off": "Off"
     },
-    "statusNotification": {
-      "title": "Status notification",
-      "on": "On",
-      "off": "Off"
-    },
     "notifications": {
       "announcementsOn": "$on of $total on",
+      "off": "Off",
       "systemSection": "System notifications",
       "sound": "Sound",
       "silent": "Silent"

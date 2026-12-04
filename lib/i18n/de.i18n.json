@@ -766,13 +766,9 @@
       "on": "An",
       "off": "Aus"
     },
-    "statusNotification": {
-      "title": "Statusbenachrichtigung",
-      "on": "An",
-      "off": "Aus"
-    },
     "notifications": {
       "announcementsOn": "$on von $total an",
+      "off": "Aus",
       "systemSection": "Systembenachrichtigungen",
       "sound": "Mit Ton",
       "silent": "Stumm"

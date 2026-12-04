@@ -18,7 +18,7 @@ String settingsSectionLabel(Translations t, SettingsSection section) {
     SettingsSection.interface => labels.interfaceSection,
     SettingsSection.connection => labels.tab.connection,
     SettingsSection.routing => labels.routing.title,
-    SettingsSection.announcements => labels.announcementsSection,
+    SettingsSection.notifications => t.notificationCentre.title,
     SettingsSection.about => labels.aboutSection,
   };
 }
@@ -43,7 +43,7 @@ class SettingsSectionRow extends StatelessWidget {
       SettingsSection.interface => icons.interfaceSection,
       SettingsSection.connection => icons.globe,
       SettingsSection.routing => icons.routing,
-      SettingsSection.announcements => icons.notifications,
+      SettingsSection.notifications => icons.notifications,
       SettingsSection.about => icons.details,
     };
   }

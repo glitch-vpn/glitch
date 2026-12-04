@@ -205,11 +205,26 @@ void main() {
     await pressBack(tester);
   });
 
-  // TV26: Announcements, the D-pad on the second provider.
-  // Design golden: TV26 goldens/tv_settings_tv26
-  _frames('tv26', 'Announcements', (tester, variant) async {
+  // TV131: Notifications, the D-pad on Announcements.
+  // Design golden: TV131 goldens/tv_settings_tv131
+  _frames('tv131', 'Notifications', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _down, _right, _down]);
+    await pressKeys(tester, [_down, _down, _down, _right, _down, _down]);
+  });
+
+  // TV132: Announcements in place, the D-pad on All providers.
+  // Design golden: TV132 goldens/tv_settings_tv132
+  _frames('tv132', 'Announcements', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [
+      _down,
+      _down,
+      _down,
+      _right,
+      _down,
+      _down,
+      _select,
+    ]);
   });
 
   // TV27: About, the D-pad on Collect diagnostics, under the update row.

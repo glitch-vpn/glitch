@@ -554,7 +554,6 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Arka plan indirmeleri yalnızca Wi-Fi\'de';
 	@override late final _Translations$settings$about$tr about = _Translations$settings$about$tr._(_root);
 	@override late final _Translations$settings$killSwitch$tr killSwitch = _Translations$settings$killSwitch$tr._(_root);
-	@override late final _Translations$settings$statusNotification$tr statusNotification = _Translations$settings$statusNotification$tr._(_root);
 	@override late final _Translations$settings$notifications$tr notifications = _Translations$settings$notifications$tr._(_root);
 }
 
@@ -1485,18 +1484,6 @@ class _Translations$settings$killSwitch$tr extends Translations$settings$killSwi
 	@override String get off => 'Kapalı';
 }
 
-// Path: settings.statusNotification
-class _Translations$settings$statusNotification$tr extends Translations$settings$statusNotification$en {
-	_Translations$settings$statusNotification$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Durum bildirimi';
-	@override String get on => 'Açık';
-	@override String get off => 'Kapalı';
-}
-
 // Path: settings.notifications
 class _Translations$settings$notifications$tr extends Translations$settings$notifications$en {
 	_Translations$settings$notifications$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1505,6 +1492,7 @@ class _Translations$settings$notifications$tr extends Translations$settings$noti
 
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '${on} / ${total} açık';
+	@override String get off => 'Kapalı';
 	@override String get systemSection => 'Sistem bildirimleri';
 	@override String get sound => 'Sesli';
 	@override String get silent => 'Sessiz';
@@ -2897,10 +2885,8 @@ extension on TranslationsTr {
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',
-			'settings.statusNotification.title' => 'Durum bildirimi',
-			'settings.statusNotification.on' => 'Açık',
-			'settings.statusNotification.off' => 'Kapalı',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} / ${total} açık',
+			'settings.notifications.off' => 'Kapalı',
 			'settings.notifications.systemSection' => 'Sistem bildirimleri',
 			'settings.notifications.sound' => 'Sesli',
 			'settings.notifications.silent' => 'Sessiz',

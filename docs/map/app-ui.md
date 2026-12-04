@@ -309,7 +309,7 @@ components and the containers, and this file does not repeat them.
   The layer swallows the key repeats of OK (Android sends them from 500 ms on) on every screen, so a press held
   past the one that moved the focus never activates what it landed on.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
-  (`TvSettingsSections`: Interface, Connection, Routing, Announcements while a provider has a subscription, About), and
+  (`TvSettingsSections`: Interface, Connection, Routing, Notifications, About), and
   `body`, the section's plain list (`TvList` of `TvSettingsRow`s with no block, `TvSettingsMain`, inside `TvSettingsScreen`,
   which `HomeShell` chooses on the television). The shown
   section asked for is `requestedSettingsSectionProvider` (`shownSettingsSectionProvider` is the one drawn), set by a section's focus arriving, so ↑↓ in the lead turn the
@@ -1295,8 +1295,16 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way
   out, then never; none on the television, before Android 13, once the notifications are allowed, or after Don't ask
   again. Every answer counts the ask; Continue raises Android's prompt through `SystemConsents`.
-- Settings › Connection starts with `StatusNotificationRow` (OM13), in a group of its own above Kill switch's, on the phone and the tablet: On or Off from the
-  system's verdict, read again on resume, and a tap opens Android's notification settings.
+- Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates and
+  Subscription ending as stored switches (`appUpdateChecks`, `endingNotices`, on by default; the first also governs
+  B-0149's daily check, and `NoticeRepository.recordEnding` and `recordEnded` make nothing while the second is off),
+  and Announcements, a row valued «13 of 15 on» (Off while All providers is) that opens `AnnouncementSwitches` in a
+  sheet, a drawer or, on the television, a level (`TvAnnouncementsLevel`). All providers is the stored
+  `announcementsEnabled`: off, the notice repository hides and never pushes every announcement and the rows stand at
+  0.4, while each provider's own `announce_enabled` stays as it was. The phone and the tablet add System notifications
+  under it (`SystemNotificationsBlock`): a row for each of the four Android channels with the system's Sound, Silent or
+  Off from `SystemConsents.channelSounds`, read again on resume, whose tap opens that channel's page
+  (`openChannelSettings`); VPN status in it replaces the old Status notification row.
 
 ### Dates and deadlines
 

@@ -9,7 +9,7 @@ import '../../../data/data_providers.dart';
 
 part 'announcement_switches.g.dart';
 
-/// One provider's switch in Settings' Notifications section (K30).
+/// One provider's switch in the Announcements list (K30, K46's UM14).
 class AnnouncementSwitch {
   const AnnouncementSwitch({
     required this.providerId,
@@ -23,7 +23,8 @@ class AnnouncementSwitch {
 }
 
 /// A switch for each provider with a subscription. My own servers hold none,
-/// so with no subscription there is nothing to list and no section.
+/// so with no subscription there is nothing to list and Notifications has no
+/// Announcements row.
 @riverpod
 List<AnnouncementSwitch> announcementSwitches(Ref ref) {
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
@@ -36,4 +37,33 @@ List<AnnouncementSwitch> announcementSwitches(Ref ref) {
         enabled: subscription.announceEnabled,
       ),
   ];
+}
+
+/// What the Announcements row of Settings › Notifications shows: how many
+/// providers' switches are on, and whether All providers lets them speak.
+class AnnouncementsSummary {
+  const AnnouncementsSummary({
+    required this.on,
+    required this.total,
+    required this.allProviders,
+  });
+
+  final int on;
+  final int total;
+
+  /// The master switch. Off, every provider is silent and each switch keeps
+  /// the position the user left it in.
+  final bool allProviders;
+}
+
+@riverpod
+AnnouncementsSummary announcementsSummary(Ref ref) {
+  final switches = ref.watch(announcementSwitchesProvider);
+
+  return AnnouncementsSummary(
+    on: switches.where((provider) => provider.enabled).length,
+    total: switches.length,
+    allProviders:
+        ref.watch(preferencesProvider).value?.announcementsEnabled ?? true,
+  );
 }

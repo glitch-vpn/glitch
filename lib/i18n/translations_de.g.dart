@@ -558,7 +558,6 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get backgroundWifiOnly => 'Hintergrund-Downloads nur im WLAN';
 	@override late final _Translations$settings$about$de about = _Translations$settings$about$de._(_root);
 	@override late final _Translations$settings$killSwitch$de killSwitch = _Translations$settings$killSwitch$de._(_root);
-	@override late final _Translations$settings$statusNotification$de statusNotification = _Translations$settings$statusNotification$de._(_root);
 	@override late final _Translations$settings$notifications$de notifications = _Translations$settings$notifications$de._(_root);
 }
 
@@ -1501,18 +1500,6 @@ class _Translations$settings$killSwitch$de extends Translations$settings$killSwi
 	@override String get off => 'Aus';
 }
 
-// Path: settings.statusNotification
-class _Translations$settings$statusNotification$de extends Translations$settings$statusNotification$en {
-	_Translations$settings$statusNotification$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Statusbenachrichtigung';
-	@override String get on => 'An';
-	@override String get off => 'Aus';
-}
-
 // Path: settings.notifications
 class _Translations$settings$notifications$de extends Translations$settings$notifications$en {
 	_Translations$settings$notifications$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1521,6 +1508,7 @@ class _Translations$settings$notifications$de extends Translations$settings$noti
 
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '${on} von ${total} an';
+	@override String get off => 'Aus';
 	@override String get systemSection => 'Systembenachrichtigungen';
 	@override String get sound => 'Mit Ton';
 	@override String get silent => 'Stumm';
@@ -2916,10 +2904,8 @@ extension on TranslationsDe {
 			'settings.killSwitch.description' => 'In den Android-VPN-Einstellungen festgelegt',
 			'settings.killSwitch.on' => 'An',
 			'settings.killSwitch.off' => 'Aus',
-			'settings.statusNotification.title' => 'Statusbenachrichtigung',
-			'settings.statusNotification.on' => 'An',
-			'settings.statusNotification.off' => 'Aus',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} von ${total} an',
+			'settings.notifications.off' => 'Aus',
 			'settings.notifications.systemSection' => 'Systembenachrichtigungen',
 			'settings.notifications.sound' => 'Mit Ton',
 			'settings.notifications.silent' => 'Stumm',

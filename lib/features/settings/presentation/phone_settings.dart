@@ -15,7 +15,7 @@ import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
-import 'announcement_switches_section.dart';
+import 'notifications_section.dart';
 import 'routing_settings_body.dart';
 import 'settings_blocks.dart';
 import 'about_tab.dart';
@@ -154,7 +154,7 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
-          ...announcementSwitchesSection(context, ref),
+          ...notificationsSection(context, ref),
           GlitchSection(
             title: labels.connectionSection,
             children: [ConnectionBlock(preferences: preferences)],

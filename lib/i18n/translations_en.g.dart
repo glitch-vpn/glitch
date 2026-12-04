@@ -974,7 +974,6 @@ class Translations$settings$en {
 
 	late final Translations$settings$about$en about = Translations$settings$about$en.internal(_root);
 	late final Translations$settings$killSwitch$en killSwitch = Translations$settings$killSwitch$en.internal(_root);
-	late final Translations$settings$statusNotification$en statusNotification = Translations$settings$statusNotification$en.internal(_root);
 	late final Translations$settings$notifications$en notifications = Translations$settings$notifications$en.internal(_root);
 }
 
@@ -2586,24 +2585,6 @@ class Translations$settings$killSwitch$en {
 	String get off => 'Off';
 }
 
-// Path: settings.statusNotification
-class Translations$settings$statusNotification$en {
-	Translations$settings$statusNotification$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Status notification'
-	String get title => 'Status notification';
-
-	/// en: 'On'
-	String get on => 'On';
-
-	/// en: 'Off'
-	String get off => 'Off';
-}
-
 // Path: settings.notifications
 class Translations$settings$notifications$en {
 	Translations$settings$notifications$en.internal(this._root);
@@ -2614,6 +2595,9 @@ class Translations$settings$notifications$en {
 
 	/// en: '$on of $total on'
 	String announcementsOn({required Object on, required Object total}) => '${on} of ${total} on';
+
+	/// en: 'Off'
+	String get off => 'Off';
 
 	/// en: 'System notifications'
 	String get systemSection => 'System notifications';
@@ -4549,10 +4533,8 @@ extension on Translations {
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',
-			'settings.statusNotification.title' => 'Status notification',
-			'settings.statusNotification.on' => 'On',
-			'settings.statusNotification.off' => 'Off',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} of ${total} on',
+			'settings.notifications.off' => 'Off',
 			'settings.notifications.systemSection' => 'System notifications',
 			'settings.notifications.sound' => 'Sound',
 			'settings.notifications.silent' => 'Silent',
