@@ -18,6 +18,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/notifications/application/notices.dart';
+import 'package:glitch_vpn/features/notifications/presentation/notice_list.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -175,18 +176,53 @@ final _history = [
   ),
 ];
 
-// UM7 and UM13: a security fix, a refusal with and without an answer, an ended
-// subscription with no site to renew at, a name longer than its line.
+// UM7: a one-word text, a name longer than its line, a security fix, an ended
+// subscription with no site to renew at, and a text cut at 300 characters, newest
+// first.
 final _corners = [
+  _announcement(1, 4, 'SpeedyVPN', 'Thanks!', age: const Duration(minutes: 1)),
+  _announcement(
+    2,
+    6,
+    'Northern Lights Secure Network Premium',
+    'New servers in Oslo.',
+    age: const Duration(hours: 1),
+    unread: false,
+  ),
   _notice(
-    1,
+    3,
     NoticeKind.newVersion,
     version: '1.4.1',
     security: true,
     age: const Duration(hours: 3),
   ),
   _notice(
+    4,
+    NoticeKind.subscriptionEnded,
+    providerId: 5,
+    provider: 'VPN Cloud',
+    age: const Duration(days: 1),
+    unread: false,
+  ),
+  _announcement(
+    5,
     2,
+    'SecureNet VPN',
+    'From Monday our servers in Germany, the Netherlands and Finland move to '
+        'a new data centre. Connections may drop for a few minutes while each '
+        'one moves, and Auto picks another server for you. Servers in Turkey '
+        'and Kazakhstan stay where they are. Prices do not change, and your '
+        'subscription runs as…',
+    age: const Duration(days: 2),
+    unread: false,
+  ),
+];
+
+// UM13: a refusal with a long answer, one with none, a security fix beside the
+// ordinary update, and a subscription that has ended.
+final _refusals = [
+  _notice(
+    1,
     NoticeKind.updateRefused,
     providerId: 3,
     provider: 'VPN Cloud',
@@ -198,7 +234,7 @@ final _corners = [
     age: const Duration(minutes: 5),
   ),
   _notice(
-    3,
+    2,
     NoticeKind.updateRefused,
     providerId: 4,
     provider: 'SpeedyVPN',
@@ -206,21 +242,43 @@ final _corners = [
     age: const Duration(hours: 1),
   ),
   _notice(
+    3,
+    NoticeKind.newVersion,
+    version: '1.4.1',
+    security: true,
+    age: const Duration(hours: 4),
+    unread: false,
+  ),
+  _notice(
     4,
     NoticeKind.subscriptionEnded,
-    providerId: 5,
-    provider: 'VPN Cloud',
+    providerId: 7,
+    provider: 'Northwind',
     age: const Duration(days: 1),
     unread: false,
   ),
-  _announcement(
-    7,
-    6,
-    'Northern Lights Secure Network Premium',
-    'New servers in Oslo.',
-    age: const Duration(hours: 1),
+  _notice(
+    5,
+    NoticeKind.newVersion,
+    version: '1.4.0',
+    age: const Duration(days: 12),
     unread: false,
   ),
+];
+
+// UM6 and US12: the history's first notices, then a long stretch of earlier
+// ones, drawn scrolled.
+final _long = [
+  ..._history.take(4),
+  for (var i = 0; i < 40; i++)
+    _announcement(
+      100 + i,
+      1 + i % 2,
+      i.isEven ? 'Glitch VPN' : 'SecureNet VPN',
+      'Update number ${40 - i} of the service notes.',
+      age: Duration(days: 8 + i * 3),
+      unread: false,
+    ),
 ];
 
 Map<int, SubscriptionWithProvider> _subscriptionsOf(List<NoticeItem> items) => {
@@ -310,6 +368,13 @@ Future<void> _filterTo(WidgetTester tester, String provider) async {
   await tester.pumpAndSettle();
 }
 
+/// Drawn scrolled into the older months: the head stays, and the month under it
+/// is the one whose notices pass beneath.
+Future<void> _scrollDown(WidgetTester tester) async {
+  await tester.drag(find.byType(NoticeList), const Offset(0, -1500));
+  await tester.pumpAndSettle();
+}
+
 typedef _Scene =
     ({
       List<NoticeItem> shown,
@@ -333,7 +398,9 @@ void main() {
   // Design golden: US8 goldens/notification_centre_history_simple
   // Design golden: UM5 goldens/notification_centre_history_mobile
   // Design golden: UM7 goldens/notification_centre_corners_mobile
-  // Design golden: UM13 goldens/notification_centre_corners_mobile
+  // Design golden: UM13 goldens/notification_centre_refusals_mobile
+  // Design golden: UM6 goldens/notification_centre_scrolled_mobile
+  // Design golden: US12 goldens/notification_centre_scrolled_simple
   // Design golden: UM17 goldens/notification_centre_menu_mobile
   // Design golden: UM18 goldens/notification_centre_filter_sheet_mobile
   // Design golden: UM19 goldens/notification_centre_filtered_mobile
@@ -368,6 +435,18 @@ void main() {
       phoneOnly: false,
       simpleOnly: false,
       then: null,
+    ),
+    'refusals': (
+      shown: _refusals,
+      phoneOnly: true,
+      simpleOnly: false,
+      then: null,
+    ),
+    'scrolled': (
+      shown: _long,
+      phoneOnly: false,
+      simpleOnly: false,
+      then: _scrollDown,
     ),
     'menu': (
       shown: _history,
