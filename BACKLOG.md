@@ -16,6 +16,7 @@ Streams:
     - B-0555 private
     - B-0648 private
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
+- [B-0655](backlog/B-0655-play-home-provider-head-alignment.md) `app-ui` On the phone's Home with Play the provider's name and its chevron sit off the icon buttons (the person)
 
 ## Next
 
