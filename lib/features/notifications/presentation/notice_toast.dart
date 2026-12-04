@@ -1,0 +1,43 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/widgets.dart';
+
+import '../../../core/format/notice_markup.dart';
+import '../../../core/ui/glitch_toast.dart';
+import '../../../core/utils/untrusted_input.dart';
+import '../../../i18n/translations.g.dart';
+
+/// K46's push toast for a notice that arrives while the app is on screen: the
+/// system notification is not posted then. The item's [title] over its text,
+/// which shows without markup and ends in an ellipsis after two lines, since the
+/// links live in the centre; a press opens the centre through [openCentre]. The
+/// toast reads nothing: the notice stays unread until the centre is open.
+void showNoticeToast(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required VoidCallback openCentre,
+}) => GlitchToastMessenger.maybeOf(context)?.show(
+  type: GlitchToastType.warning,
+  title: title,
+  message: plainNoticeText(text),
+  titled: true,
+  onTap: openCentre,
+);
+
+/// The toast for several notices that arrived in one update: how many, with the
+/// providers' names as its text.
+void showSeveralNoticesToast(
+  BuildContext context, {
+  required List<String> providerNames,
+  required int count,
+  required VoidCallback openCentre,
+}) => GlitchToastMessenger.maybeOf(context)?.show(
+  type: GlitchToastType.warning,
+  title: context.t.notificationCentre.several(n: count),
+  message: providerNames.map(displayedText).toSet().join(', '),
+  titled: true,
+  onTap: openCentre,
+);

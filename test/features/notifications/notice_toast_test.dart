@@ -1,0 +1,120 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/features/notifications/presentation/notice_toast.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  Future<BuildContext> pump(
+    WidgetTester tester, {
+    ShellMode mode = ShellMode.mobile,
+  }) async {
+    await pumpScreen(
+      tester,
+      framed(const SizedBox.expand(key: Key('body'))),
+      mode: mode,
+      tickersEnabled: true,
+    );
+    return tester.element(find.byKey(const Key('body')));
+  }
+
+  testWidgets('shows the title over the text without its markup', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: 'We move **Frankfurt** to [new hardware](https://a.example/x)',
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    expect(find.text('SecureNet VPN'), findsOneWidget);
+    expect(find.text('We move Frankfurt to new hardware'), findsOneWidget);
+  });
+
+  testWidgets('a press opens the centre and closes the toast', (tester) async {
+    final context = await pump(tester);
+    var opened = 0;
+
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: 'Maintenance on Friday',
+      openCentre: () => opened++,
+    );
+    await tester.pump();
+    await tester.tap(find.text('Maintenance on Friday'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+    expect(find.text('Maintenance on Friday'), findsNothing);
+  });
+
+  testWidgets('the close button closes it without opening the centre', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+    var opened = 0;
+
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: 'Maintenance on Friday',
+      openCentre: () => opened++,
+    );
+    await tester.pump();
+    await tester.tap(
+      find.bySemanticsLabel(AppLocale.en.translations.accessibility.close),
+    );
+    await tester.pumpAndSettle();
+
+    expect(opened, 0);
+    expect(find.text('Maintenance on Friday'), findsNothing);
+  });
+
+  testWidgets('a text longer than two lines ends in an ellipsis', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: List.filled(40, 'plenty').join(' '),
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    final message = tester.widget<Text>(find.textContaining('plenty').first);
+    expect(message.maxLines, 2);
+    expect(message.overflow, TextOverflow.ellipsis);
+  });
+
+  testWidgets('several notices make one toast naming the providers', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+
+    showSeveralNoticesToast(
+      context,
+      providerNames: const ['Alpha', 'Beta', 'Alpha'],
+      count: 3,
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    expect(find.text('3 new notifications'), findsOneWidget);
+    expect(find.text('Alpha, Beta'), findsOneWidget);
+  });
+}

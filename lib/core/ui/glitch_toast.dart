@@ -49,6 +49,8 @@ class GlitchToast extends StatelessWidget {
     this.progress = 1,
     this.onDismiss,
     this.textKey,
+    this.onTap,
+    this.titled = false,
     super.key,
   }) : remote = false,
        actionFocusNode = null,
@@ -70,8 +72,10 @@ class GlitchToast extends StatelessWidget {
     this.message,
     this.progress = 1,
     this.textKey,
+    this.titled = false,
     super.key,
   }) : onDismiss = null,
+       onTap = null,
        remote = true,
        assert(
          title != null || message != null,
@@ -132,6 +136,9 @@ class GlitchToast extends StatelessWidget {
   /// under a quarter of the phone's height (F8, `TOAST_LINES`).
   static const maxLines = 6;
 
+  /// The lines of a push toast's message before the ellipsis.
+  static const pushedMessageLines = 2;
+
   /// Older toasts stay on screen behind the newest one, each a step smaller and
   /// peeking below the one in front (F8's phone stack, which draws exactly
   /// three).
@@ -150,6 +157,14 @@ class GlitchToast extends StatelessWidget {
   final FocusNode? actionFocusNode;
   final GlobalKey? textKey;
 
+  /// Runs when the toast's body is pressed: the close button and the action keep
+  /// their own.
+  final VoidCallback? onTap;
+
+  /// K46's push toast: the [title] in `label` over the [message] in `body`,
+  /// which ends in an ellipsis after [pushedMessageLines].
+  final bool titled;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -164,13 +179,36 @@ class GlitchToast extends StatelessWidget {
       GlitchToastType.error => colors.danger,
     };
 
-    final text = Text(
-      key: textKey,
-      message ?? title!,
-      maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
-      style: tokens.typography.label.copyWith(color: colors.fg),
-    );
+    final text =
+        titled && title != null && message != null
+            ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.label.copyWith(color: colors.fg),
+                ),
+                Text(
+                  key: textKey,
+                  message!,
+                  maxLines: pushedMessageLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.body.copyWith(
+                    color: colors.strongMuted,
+                  ),
+                ),
+              ],
+            )
+            : Text(
+              key: textKey,
+              message ?? title!,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.label.copyWith(color: colors.fg),
+            );
     final action = switch (actionLabel) {
       final label? => GlitchButton.secondary(
         label: label,
@@ -285,7 +323,17 @@ class GlitchToast extends StatelessWidget {
     return _ToastFrame(
       accent: accent,
       minWidth: desktopScope ? (minWidth - accentWidth - 1) * scale : 0,
-      child: content,
+      child:
+          onTap == null
+              ? content
+              : MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onTap,
+                  child: content,
+                ),
+              ),
     );
   }
 }
@@ -397,6 +445,8 @@ class GlitchToastMessenger {
     String? message,
     String? actionLabel,
     VoidCallback? onAction,
+    VoidCallback? onTap,
+    bool titled = false,
     Duration? duration,
   }) {
     _host.add(
@@ -406,6 +456,8 @@ class GlitchToastMessenger {
         message: message,
         actionLabel: actionLabel,
         onAction: onAction,
+        onTap: onTap,
+        titled: titled,
         remote: onTelevision,
         duration: duration,
       ),
@@ -420,6 +472,8 @@ class _ToastMessage {
     required this.message,
     required this.actionLabel,
     required this.onAction,
+    required this.onTap,
+    required this.titled,
     required this.remote,
     required this.duration,
   });
@@ -429,8 +483,13 @@ class _ToastMessage {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final VoidCallback? onTap;
+  final bool titled;
   final bool remote;
   final Duration? duration;
+
+  /// An action toast and a push toast stay the action's 5 s.
+  bool get staysLonger => onAction != null || titled;
 
   /// An action toast on the television holds the D-pad until it is answered.
   bool get holdsDPad => onAction != null;
@@ -772,6 +831,7 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
         type: message.type,
         title: message.title,
         message: message.message,
+        titled: message.titled,
         actionLabel: message.actionLabel!,
         onAction: _runAction,
         actionFocusNode: _action,
@@ -820,7 +880,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
       animationBehavior: AnimationBehavior.preserve,
       duration:
           message.duration ??
-          GlitchToast.timeout(hasAction: message.onAction != null, lines: 1),
+          GlitchToast.timeout(hasAction: message.staysLonger, lines: 1),
     )..addStatusListener((status) {
       if (status == AnimationStatus.completed) _dismiss();
     });
@@ -853,7 +913,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     if (lines == null) return;
     _countdown
       ..duration = GlitchToast.timeout(
-        hasAction: widget.message.onAction != null,
+        hasAction: widget.message.staysLonger,
         lines: lines,
       )
       ..forward(from: 0);
@@ -890,6 +950,13 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     final action = widget.message.onAction!;
     _dismiss();
     action();
+  }
+
+  void _runTap() {
+    if (_dismissed) return;
+    final tap = widget.message.onTap!;
+    _dismiss();
+    tap();
   }
 
   void _onDragStart(DragStartDetails details) {
@@ -942,6 +1009,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                   type: message.type,
                   title: message.title,
                   message: message.message,
+                  titled: message.titled,
                   progress: progress,
                   textKey: _textKey,
                 );
@@ -952,6 +1020,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                 message: message.message,
                 actionLabel: message.actionLabel,
                 onAction: message.onAction == null ? null : _runAction,
+                onTap: message.onTap == null ? null : _runTap,
+                titled: message.titled,
                 progress: progress,
                 onDismiss: _dismiss,
                 textKey: _textKey,
