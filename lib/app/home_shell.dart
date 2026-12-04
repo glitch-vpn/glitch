@@ -157,7 +157,12 @@ class HomeShell extends ConsumerWidget {
           onSelected: controller.select,
           onAdd: () => showAddConfig(context, ref),
           onScanQr: () => showQrScanner(context, ref),
-          onNotifications: () => showNotificationCentre(context, ref),
+          onNotifications:
+              () => showNotificationCentre(
+                context,
+                ref,
+                onSettings: () => controller.select(ShellDestination.settings),
+              ),
           unreadNotifications: ref.watch(hasUnreadNoticeProvider),
           page: switch (destination) {
             ShellDestination.home => TabletHome(
@@ -202,7 +207,12 @@ class HomeShell extends ConsumerWidget {
         },
         onAdd: () => showAddConfig(context, ref),
         onScanQr: () => showQrScanner(context, ref),
-        onNotifications: () => showNotificationCentre(context, ref),
+        onNotifications:
+            () => showNotificationCentre(
+              context,
+              ref,
+              onSettings: () => controller.select(ShellDestination.settings),
+            ),
         unreadNotifications: ref.watch(hasUnreadNoticeProvider),
         onDragWindow: desktopScope ? startWindowDrag : null,
         onMinimize: desktopScope ? minimizeWindow : null,

@@ -52,25 +52,25 @@ final class NoticeItemsProvider
 
 String _$noticeItemsHash() => r'b8f1661a2476f7f9ea853f8f774ae6ab2964936c';
 
-/// What the centre lists: the announcements among the notices, with the links
-/// each provider's subscription lets open. The other kinds are not drawn.
+/// What the centre lists before the filter: every notice not dismissed and not
+/// being cleared, newest first.
 
 @ProviderFor(notices)
 final noticesProvider = NoticesProvider._();
 
-/// What the centre lists: the announcements among the notices, with the links
-/// each provider's subscription lets open. The other kinds are not drawn.
+/// What the centre lists before the filter: every notice not dismissed and not
+/// being cleared, newest first.
 
 final class NoticesProvider
     extends
         $FunctionalProvider<
-          List<Announcement>,
-          List<Announcement>,
-          List<Announcement>
+          List<NoticeEntry>,
+          List<NoticeEntry>,
+          List<NoticeEntry>
         >
-    with $Provider<List<Announcement>> {
-  /// What the centre lists: the announcements among the notices, with the links
-  /// each provider's subscription lets open. The other kinds are not drawn.
+    with $Provider<List<NoticeEntry>> {
+  /// What the centre lists before the filter: every notice not dismissed and not
+  /// being cleared, newest first.
   NoticesProvider._()
     : super(
         from: null,
@@ -87,25 +87,25 @@ final class NoticesProvider
 
   @$internal
   @override
-  $ProviderElement<List<Announcement>> $createElement(
+  $ProviderElement<List<NoticeEntry>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  List<Announcement> create(Ref ref) {
+  List<NoticeEntry> create(Ref ref) {
     return notices(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<Announcement> value) {
+  Override overrideWithValue(List<NoticeEntry> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<Announcement>>(value),
+      providerOverride: $SyncValueProvider<List<NoticeEntry>>(value),
     );
   }
 }
 
-String _$noticesHash() => r'a28b17f6e6849e14855544dfc7733914a85ec2d5';
+String _$noticesHash() => r'43aa1fa78f3f79079dd03d99f556b66673ff50c1';
 
 /// Whether the header's bell carries its dot: a listed notice not read.
 

@@ -52,6 +52,10 @@ List<Override> homeOverrides({
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   List<NoticeItem> notices = const [],
+
+  /// Notices that change as the test writes them, in place of the fixed
+  /// [notices].
+  Stream<List<NoticeItem>>? noticesStream,
   ActiveConnection? active,
   TableColumnWidths columnWidths = const TableColumnWidths(),
   AppPreferences? preferences,
@@ -78,7 +82,9 @@ List<Override> homeOverrides({
     (ref) => groupsStream ?? Stream.value(groups),
   ),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
-  noticeItemsProvider.overrideWith((ref) => Stream.value(notices)),
+  noticeItemsProvider.overrideWith(
+    (ref) => noticesStream ?? Stream.value(notices),
+  ),
   tableColumnWidthsProvider(
     StoredTable.servers,
   ).overrideWith((ref) => Stream.value(columnWidths)),

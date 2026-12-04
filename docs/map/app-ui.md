@@ -1309,17 +1309,26 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 
 ### The notification centre
 
-A provider's announcement has one place, K30's centre, opened by the header's bell
-(`showNotificationCentre`: the viewport-bounded F12 right drawer on every shell); there is no toast, banner
-or system notification. `noticesProvider` lists the announcements among the notices the repository holds
-(`noticeItemsProvider`, `docs/map/data.md`, *Notices*): not dismissed, the provider not switched off, newest
-first; a link in a text is live only where `SubscriptionWithProvider.announceLinkOpens` says so, and the card
-draws any other as plain text. The dots stay on the cards while the centre is open and the bell's dot
-(`hasUnreadNoticeProvider`, drawn by the top bar) goes out when it closes, which reads everything the centre
-listed (`NoticeRepository.readAll`); × dismisses (`NoticeRepository.dismiss`). The other notice kinds are not
-drawn. A Settings switch per provider with a subscription is in General's Notifications section on the
-desktop and in a block after INTERFACE on the phone and the Announcements section on the television, and
-writes `announceEnabled`. The cards' times are counted from `noticeMomentProvider`, which a test overrides.
+The centre (K46) is opened by the header's bell (`showNotificationCentre`): under the top bar on the phone,
+where the shell insets the drawer region by the bar and the drawer takes the full width (`showGlitchDrawer(fullWidth:)`),
+and in the F12 right drawer on the tablet and the desktop. The bell stays live and closes the centre
+(`noticeCentreOpenProvider`). `noticesProvider` lists every notice kind the repository holds
+(`noticeItemsProvider`, `docs/map/data.md`, *Notices*) as `NoticeEntry`, newest first, minus the ones Clear all
+is hiding; a link in an announcement is live only where `SubscriptionWithProvider.announceLinkOpens` says so.
+The list is lazy (`NoticeList`: a sliver group per date head, `groupNotices`: Today, the six days before it as
+This week, then a month); the head (`CentreHead`) stays above it and holds the filter (`noticeFilterProvider`,
+reset on every opening; a select on the wide shells, the Provider sheet over the centre on the phone), Mark all
+as read and the ⋮ menu. A card (`NoticeCard`, `GlitchInboxCard`) carries a glyph only for the app's own notices;
+a provider's text is drawn from `announcementBody`, the place markdown and the guarded links replace. Renew opens
+the subscription's `webPageUrl`, else its `supportUrl`, else the card has no action; Update is the `onUpdate` the
+caller gives (disabled without one). Clear all hides the shown notices through `NoticeClearing` and dismisses
+them once its 5 s Undo window ends, since the store has no way back from a dismissal. Closing the centre reads
+what it showed. The bell's dot (`hasUnreadNoticeProvider`) goes out then; × dismisses. A Settings switch per
+provider with a subscription is in General's Notifications section on the desktop and in a block after
+INTERFACE on the phone and the Announcements section on the television, and writes `announceEnabled`. The
+cards' times are counted from `noticeMomentProvider`, which a test overrides. Month heads and the ending's
+date read `intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them
+calls `initializeDateFormatting()`.
 
 ### Open-source licences
 

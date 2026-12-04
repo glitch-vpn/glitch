@@ -65,27 +65,30 @@ void main() {
       expect(container.read(hasUnreadNoticeProvider), isTrue);
     });
 
-    test('leave out the kinds that have no card, and the bell stays dark '
-        'when the rest are read', () async {
-      final container = containerOf([
-        NoticeItem(
-          id: 1,
-          kind: NoticeKind.newVersion,
-          version: '1.2.0',
-          arrivedAt: DateTime.utc(2026, 8, 1),
-        ),
-        announcementNotice(
-          id: 2,
-          text: 'Read already',
-          arrivedAt: DateTime.utc(2026, 8, 1),
-          unread: false,
-        ),
-      ]);
-      await settled(container);
+    test(
+      'list every kind, and the bell stays dark when all are read',
+      () async {
+        final container = containerOf([
+          NoticeItem(
+            id: 1,
+            kind: NoticeKind.newVersion,
+            version: '1.2.0',
+            arrivedAt: DateTime.utc(2026, 8, 1),
+            readAt: DateTime.utc(2026, 8, 1),
+          ),
+          announcementNotice(
+            id: 2,
+            text: 'Read already',
+            arrivedAt: DateTime.utc(2026, 8, 1),
+            unread: false,
+          ),
+        ]);
+        await settled(container);
 
-      expect(container.read(noticesProvider).map((a) => a.noticeId), [2]);
-      expect(container.read(hasUnreadNoticeProvider), isFalse);
-    });
+        expect(container.read(noticesProvider).map((a) => a.noticeId), [1, 2]);
+        expect(container.read(hasUnreadNoticeProvider), isFalse);
+      },
+    );
 
     test('keep a 300-character text whole', () async {
       final text = 'a' * 300;

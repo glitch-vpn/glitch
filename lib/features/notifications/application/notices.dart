@@ -9,6 +9,7 @@ import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
+import 'notice_clearing.dart';
 
 part 'notices.g.dart';
 
@@ -21,21 +22,51 @@ class AnnouncementRun {
   final String? link;
 }
 
-/// One provider's announcement as the notification centre lists it (K30).
-class Announcement {
-  const Announcement({
+/// One item of the notification centre (K46): a provider's announcement, or a
+/// notice the app wrote itself. [text] is the announcement's, or a refusal's
+/// response; the other kinds' texts are made where they are drawn, from
+/// [endsAt] and [version].
+class NoticeEntry {
+  const NoticeEntry({
     required this.noticeId,
-    required this.providerName,
-    required this.runs,
-    required this.receivedAt,
+    required this.kind,
+    required this.arrivedAt,
     required this.unread,
+    this.providerId,
+    this.providerName = '',
+    this.runs = const [],
+    this.text,
+    this.endsAt,
+    this.endingDays = 1,
+    this.version,
+    this.security = false,
+    this.statusCode,
+    this.renewUrl,
   });
 
   final int noticeId;
-  final String providerName;
-  final List<AnnouncementRun> runs;
-  final DateTime receivedAt;
+  final NoticeKind kind;
+  final DateTime arrivedAt;
   final bool unread;
+  final int? providerId;
+
+  /// Empty on a notice about the app.
+  final String providerName;
+
+  /// An announcement's text split at the addresses its subscription lets open.
+  final List<AnnouncementRun> runs;
+  final String? text;
+  final DateTime? endsAt;
+
+  /// The days an ending notice counts, as the notice itself says.
+  final int endingDays;
+  final String? version;
+  final bool security;
+  final int? statusCode;
+
+  /// Where Renew goes: the provider's page, else its support address. Null
+  /// leaves the notice without the action.
+  final String? renewUrl;
 }
 
 final _webAddress = RegExp(r'https?://\S+');
@@ -85,28 +116,45 @@ List<AnnouncementRun> announcementRuns(
 Stream<List<NoticeItem>> noticeItems(Ref ref) =>
     ref.watch(noticeRepositoryProvider).watchVisible();
 
-/// What the centre lists: the announcements among the notices, with the links
-/// each provider's subscription lets open. The other kinds are not drawn.
+/// What the centre lists before the filter: every notice not dismissed and not
+/// being cleared, newest first.
 @riverpod
-List<Announcement> notices(Ref ref) {
+List<NoticeEntry> notices(Ref ref) {
   final items = ref.watch(noticeItemsProvider).value ?? const [];
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
+  final clearing = ref.watch(noticeClearingProvider);
 
   return [
     for (final item in items)
-      if (item.kind == NoticeKind.announcement && item.text != null)
-        Announcement(
+      if (!clearing.contains(item.id))
+        NoticeEntry(
           noticeId: item.id,
+          kind: item.kind,
+          providerId: item.providerId,
           providerName: displayedText(item.providerName ?? ''),
-          runs: announcementRuns(
-            item.text!,
-            opens:
-                (link) =>
-                    subscriptions[item.providerId]?.announceLinkOpens(link) ??
-                    false,
-          ),
-          receivedAt: item.arrivedAt,
+          runs:
+              item.kind == NoticeKind.announcement && item.text != null
+                  ? announcementRuns(
+                    item.text!,
+                    opens:
+                        (link) =>
+                            subscriptions[item.providerId]?.announceLinkOpens(
+                              link,
+                            ) ??
+                            false,
+                  )
+                  : const [],
+          text: item.text == null ? null : displayedText(item.text!),
+          endsAt: item.endsAt,
+          endingDays: item.endingDays,
+          version: item.version,
+          security: item.security,
+          statusCode: item.statusCode,
+          arrivedAt: item.arrivedAt,
           unread: item.unread,
+          renewUrl:
+              subscriptions[item.providerId]?.webPageUrl ??
+              subscriptions[item.providerId]?.supportUrl,
         ),
   ];
 }

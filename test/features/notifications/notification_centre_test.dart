@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_header.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
@@ -109,27 +110,22 @@ void main() {
 
       expect(find.byType(GlitchSheet), findsNothing);
       final drawer = tester.getRect(find.byType(GlitchDrawer));
+      // The centre takes the screen's width under the top bar, which stays.
+      expect(drawer.left, 0);
       expect(drawer.right, viewport.width);
-      expect(
-        drawer.width,
-        width < GlitchDrawer.width ? width : GlitchDrawer.width,
-      );
-      expect(drawer.top, 0);
-      expect(drawer.height, viewport.height);
+      expect(drawer.top, GlitchTopBar.mobileHeight);
+      expect(drawer.bottom, viewport.height);
       expect(tester.takeException(), isNull);
     });
   }
 
-  for (final mode in ShellMode.values) {
+  // The phone's centre covers the width: no scrim is left to tap.
+  for (final mode in ShellMode.values.where((m) => m != ShellMode.mobile)) {
     testWidgets('barrier closes $mode centre and marks it read', (
       tester,
     ) async {
       final centre = _Centre(tester);
-      await centre.open(
-        'Servers restart tonight',
-        mode: mode,
-        viewport: mode == ShellMode.mobile ? const Size(650, 844) : null,
-      );
+      await centre.open('Servers restart tonight', mode: mode);
       expect((await centre.notice()).readAt, isNull);
 
       final drawer = tester.getRect(find.byType(GlitchDrawer));
