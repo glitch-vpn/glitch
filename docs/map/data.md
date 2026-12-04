@@ -270,10 +270,10 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   that subscription, not the one it opened on.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
   (F8's inbox) as plain text, marked as the provider's, at most 300 characters (`Subscriptions.announceLimit`).
-  Any link in it opens only when it points at the subscription's own host or at the provider's `support-url`
-  or `profile-web-page-url`; other links show as text. The user can turn a provider's notices off in
+  A link in it is the markup's `[text](address)` with an http or https address and opens only through the
+  interface's warning (`NoticeText`, `docs/map/app-ui.md`); anything else shows as text. The user can turn a provider's notices off in
   Settings (`announceEnabled`, on by default, written by no response). The data layer keeps the text as a
-  notice (*Notices*, below) and answers whether a link opens (`SubscriptionWithProvider.announceLinkOpens`).
+  notice (*Notices*, below) and reads no link in it.
   Third-party text in the client is a channel for advertising and for "your subscription
   expired, pay here", which these limits keep narrow. INCY's banner and push surface (`banner-*`,
   `sub-info-*`, `sub-expire*`, `premium-url`, `announce-url`) stays ignored.

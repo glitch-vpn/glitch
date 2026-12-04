@@ -97,62 +97,17 @@ void main() {
       ]);
       await settled(container);
 
-      final runs = container.read(noticesProvider).single.runs;
-
-      expect(runs.map((run) => run.text).join(), text);
+      expect(container.read(noticesProvider).single.text, text);
     });
 
-    test('open a link only where the subscription allows it', () async {
-      final container = containerOf(
-        [
-          announcementNotice(
-            text:
-                'Status https://panel.example.com/s and '
-                'https://deals.example/x',
-            arrivedAt: DateTime.utc(2026, 8, 1),
-          ),
-        ],
-        subscriptions: {1: subscriptionWithProvider(providerId: 1)},
-      );
+    test('keep the markup for the card to read', () async {
+      const text = '**Note** [status](https://panel.example.com/s) _now_';
+      final container = containerOf([
+        announcementNotice(text: text, arrivedAt: DateTime.utc(2026, 8, 1)),
+      ]);
       await settled(container);
 
-      final runs = container.read(noticesProvider).single.runs;
-
-      expect(runs.map((run) => run.link), [
-        null,
-        'https://panel.example.com/s',
-        null,
-      ]);
-    });
-  });
-
-  group('the links in a text', () {
-    bool opens(String link) => link.startsWith('https://panel.example.com');
-
-    test('are live only where the subscription allows them', () {
-      final runs = announcementRuns(
-        'Status: https://panel.example.com/status. '
-        'Offer: https://deals.example/glitch.',
-        opens: opens,
-      );
-
-      expect(runs.map((run) => run.text), [
-        'Status: ',
-        'https://panel.example.com/status',
-        '. Offer: https://deals.example/glitch.',
-      ]);
-      expect(runs.map((run) => run.link), [
-        null,
-        'https://panel.example.com/status',
-        null,
-      ]);
-    });
-
-    test('leave a text with none as one plain run', () {
-      final runs = announcementRuns('Servers restart tonight', opens: opens);
-
-      expect(runs.single.text, 'Servers restart tonight');
-      expect(runs.single.link, isNull);
+      expect(container.read(noticesProvider).single.text, text);
     });
   });
 }

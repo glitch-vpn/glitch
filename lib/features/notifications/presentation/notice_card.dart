@@ -10,6 +10,8 @@ import '../../../core/format/day_and_month_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_inbox_card.dart';
+import '../../../core/ui/link_warning.dart';
+import '../../../core/ui/notice_text.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
@@ -58,7 +60,10 @@ class NoticeCard extends ConsumerWidget {
         icon: null,
         color: null,
         title: entry.providerName,
-        body: announcementBody(entry),
+        body: NoticeText(
+          entry.text ?? '',
+          onOpenLink: (address) => showLinkWarning(context, address),
+        ),
         detail: null,
         action: null,
       ),
@@ -69,13 +74,11 @@ class NoticeCard extends ConsumerWidget {
             entry.security
                 ? centre.kind.security.title
                 : centre.kind.version.title,
-        body: [
-          InboxTextPart(
-            entry.security
-                ? centre.kind.security.text(version: version)
-                : centre.kind.version.text(version: version),
-          ),
-        ],
+        body: Text(
+          entry.security
+              ? centre.kind.security.text(version: version)
+              : centre.kind.version.text(version: version),
+        ),
         detail: null,
         action: InboxAction(
           label: translations.appUpdate.update,
@@ -86,7 +89,7 @@ class NoticeCard extends ConsumerWidget {
         icon: icons.noticeEnding,
         color: colors.dangerFg,
         title: entry.providerName,
-        body: [InboxTextPart(_endingText(translations))],
+        body: Text(_endingText(translations)),
         detail: null,
         action: renew,
       ),
@@ -94,7 +97,7 @@ class NoticeCard extends ConsumerWidget {
         icon: icons.noticeEnded,
         color: colors.dangerFg,
         title: entry.providerName,
-        body: [InboxTextPart(translations.subscription.ended)],
+        body: Text(translations.subscription.ended),
         detail: null,
         action: renew,
       ),
@@ -102,7 +105,7 @@ class NoticeCard extends ConsumerWidget {
         icon: icons.noticeRefused,
         color: colors.dangerFg,
         title: entry.providerName,
-        body: [InboxTextPart(centre.kind.refused.text)],
+        body: Text(centre.kind.refused.text),
         detail: _Refusal(
           code: centre.kind.refused.code(code: entry.statusCode ?? 0),
           answer: entry.text,
@@ -142,17 +145,6 @@ class NoticeCard extends ConsumerWidget {
     );
   }
 }
-
-/// An announcement's text as the inbox card draws it: plain runs, and the links
-/// its subscription lets open as live runs. This is where the text is turned
-/// into what the card draws.
-List<InboxTextPart> announcementBody(NoticeEntry entry) => [
-  for (final run in entry.runs)
-    InboxTextPart(
-      run.text,
-      onOpen: run.link == null ? null : () => openExternalUrl(run.link!),
-    ),
-];
 
 /// A refusal's detail under its text: the status code in `code-s`, then the
 /// answer as plain text, if the server gave one.

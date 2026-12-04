@@ -73,15 +73,6 @@ class SubscriptionWithProvider {
   final int? trafficTotal;
   final DateTime? expiresAt;
   final DateTime? refillAt;
-
-  /// Whether a link inside an announcement is opened rather than shown as text.
-  bool announceLinkOpens(String link) => announceLinkIsLive(
-    link,
-    subscriptionScheme: subscriptionScheme,
-    subscriptionHost: subscriptionHost,
-    supportUrl: supportUrl,
-    webPageUrl: webPageUrl,
-  );
 }
 
 class SubscriptionRepository {

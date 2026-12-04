@@ -75,8 +75,9 @@ components and the containers, and this file does not repeat them.
   a link whose scheme is not http or https is its text alone. `plainNoticeText` and `styledPlainNoticeText` are the
   forms without marks: nothing else strips markup.
 - `NoticeText` (`core/ui/notice_text.dart`) draws the spans (Fira Sans Italic and Medium Italic are bundled) and is
-  the only place a link opens from: every link goes through `showLinkWarning` (`core/ui/link_warning.dart`), never
-  straight to `openExternalUrl`. Its bubble of the whole address shows on a long press (touch), after the pointer's
+  the only place a link in a provider's text opens from: the centre's card (`NoticeCard`) hands each to
+  `showLinkWarning` (`core/ui/link_warning.dart`), never straight to `openExternalUrl`, and an address written bare is text.
+  Renew and the other actions are not links in text: they open the provider's page with no warning. Its bubble of the whole address shows on a long press (touch), after the pointer's
   500 ms rest or while Tab holds a link (desktop), and while the D-pad holds one (television); a link is a stop of
   the focus order on the desktop and the television only.
 - The warning is F13's dialog in `GlitchDialogTone.leaving` (both buttons ordinary) over `LinkAddressScope`: the host
@@ -88,7 +89,8 @@ components and the containers, and this file does not repeat them.
   under the pointer, and on the desktop its place under the bell. `NoticeToastListener` (wrapped round `HomeShell`)
   raises it for what `PlatformNoticePusher` hands over through `noticeArrivals`: a notice a refresh recorded while
   the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
-  pusher only hands over). None is raised while the centre is open (`centreOpenProvider`, set by
+  pusher only hands over); an ending or ended notice carries Renew where `renewAddress` finds a page, and a new version
+  none (its own window tells of it). None is raised while the centre is open (`noticeCentreOpenProvider`, set by
   `showNotificationCentre`): the notice stands at the top of the centre.
 - Android's shade takes the same text as plain text with `styledPlainNoticeText`'s ranges, which `Notices.kt` makes
   `StyleSpan`s of; no markup crosses the channel.
@@ -1348,9 +1350,9 @@ The centre (K46) is opened by the header's bell (`showNotificationCentre`): unde
 where the shell insets the drawer region by the bar and the drawer takes the full width (`showGlitchDrawer(fullWidth:)`),
 and in the F12 right drawer on the tablet and the desktop. The bell stays live and closes the centre
 (`noticeCentreOpenProvider`). `noticesProvider` lists every notice kind the repository holds
-(`noticeItemsProvider`, `docs/map/data.md`, *Notices*) as `NoticeEntry`, newest first; a link in an announcement
-is live only where `SubscriptionWithProvider.announceLinkOpens` says so, and the text is drawn as plain runs
-(`announcementBody`). The centre takes its moment from `noticeMomentProvider`, which it holds while open and
+(`noticeItemsProvider`, `docs/map/data.md`, *Notices*) as `NoticeEntry`, newest first; an announcement's text is
+kept whole, markup and all, and the card draws it through `NoticeText` (*A provider's notice text and its links*, above).
+The centre takes its moment from `noticeMomentProvider`, which it holds while open and
 which reads `clockProvider` afresh at each opening (a test overrides either); the date heads and ages count
 calendar days between UTC dates. The list is lazy (`NoticeList`, inside `GlitchRevealKeyboardFocus`: a sliver
 group per date head, `groupNotices`: Today, the six days before it as This week, then a month); the head

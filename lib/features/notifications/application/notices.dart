@@ -13,18 +13,9 @@ import '../../../data/repositories/subscription_repository.dart';
 
 part 'notices.g.dart';
 
-/// A run of an announcement's text: [link] is set for an address the provider
-/// is allowed to send the user to.
-class AnnouncementRun {
-  const AnnouncementRun(this.text, {this.link});
-
-  final String text;
-  final String? link;
-}
-
 /// One item of the notification centre (K46): a provider's announcement, or a
-/// notice the app wrote itself. [text] is the announcement's, or a refusal's
-/// response; the other kinds' texts are made where they are drawn, from
+/// notice the app wrote itself. [text] is the announcement's, markup and all
+/// (`NoticeText` reads it), or a refusal's response; the other kinds' texts are made where they are drawn, from
 /// [endsAt] and [version].
 class NoticeEntry {
   const NoticeEntry({
@@ -34,7 +25,6 @@ class NoticeEntry {
     required this.unread,
     this.providerId,
     this.providerName = '',
-    this.runs = const [],
     this.text,
     this.endsAt,
     this.endingDays = 1,
@@ -53,8 +43,6 @@ class NoticeEntry {
   /// Empty on a notice about the app.
   final String providerName;
 
-  /// An announcement's text split at the addresses its subscription lets open.
-  final List<AnnouncementRun> runs;
   final String? text;
   final DateTime? endsAt;
 
@@ -66,48 +54,6 @@ class NoticeEntry {
 
   /// Where Renew goes ([renewAddress]); null leaves the notice without it.
   final String? renewUrl;
-}
-
-final _webAddress = RegExp(r'https?://\S+');
-const _trailingPunctuation = '.,;:!?)]}»"\'';
-
-/// Splits [text] at its web addresses. An address is live only where [opens]
-/// says so; any other stays in the surrounding plain text, so the centre never
-/// draws a link the user could not tell from a safe one.
-List<AnnouncementRun> announcementRuns(
-  String text, {
-  required bool Function(String link) opens,
-}) {
-  final runs = <AnnouncementRun>[];
-  final plain = StringBuffer();
-
-  void flush() {
-    if (plain.isEmpty) return;
-    runs.add(AnnouncementRun(plain.toString()));
-    plain.clear();
-  }
-
-  var cursor = 0;
-  for (final match in _webAddress.allMatches(text)) {
-    var end = match.end;
-    while (end > match.start + 1 &&
-        _trailingPunctuation.contains(text[end - 1])) {
-      end--;
-    }
-    final link = text.substring(match.start, end);
-
-    plain.write(text.substring(cursor, match.start));
-    if (opens(link)) {
-      flush();
-      runs.add(AnnouncementRun(link, link: link));
-    } else {
-      plain.write(link);
-    }
-    cursor = end;
-  }
-  plain.write(text.substring(cursor));
-  flush();
-  return runs;
 }
 
 /// The notices the repository lists: every one not dismissed, newest first.
@@ -143,19 +89,12 @@ List<NoticeEntry> notices(Ref ref) {
         kind: item.kind,
         providerId: item.providerId,
         providerName: displayedText(item.providerName ?? ''),
-        runs:
-            item.kind == NoticeKind.announcement && item.text != null
-                ? announcementRuns(
-                  item.text!,
-                  opens:
-                      (link) =>
-                          subscriptions[item.providerId]?.announceLinkOpens(
-                            link,
-                          ) ??
-                          false,
-                )
-                : const [],
-        text: item.text == null ? null : displayedText(item.text!),
+        text: switch (item.text) {
+          null => null,
+          final text when item.kind == NoticeKind.announcement =>
+            clampedForDisplay(text, maximum: maximumDocumentLine),
+          final text => displayedText(text),
+        },
         endsAt: item.endsAt,
         endingDays: item.endingDays,
         version: item.version,

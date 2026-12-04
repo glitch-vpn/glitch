@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
@@ -10,15 +9,6 @@ import 'glitch_button.dart';
 import 'glitch_surface.dart';
 import 'glitch_focus_group.dart';
 import 'glyph_slot.dart';
-
-/// One run of an inbox card's text: plain, or a link that opens when [onOpen] is
-/// given. A link that is not live is a plain run.
-class InboxTextPart {
-  const InboxTextPart(this.text, {this.onOpen});
-
-  final String text;
-  final VoidCallback? onOpen;
-}
 
 /// The action at the foot of an inbox card: an F1 secondary compact button.
 class InboxAction {
@@ -31,8 +21,8 @@ class InboxAction {
 }
 
 /// F8's inbox card as the notification centre draws it (K30, K46). The title is
-/// one line, then the unread dot's 16 slot and the dismiss ×; the body wraps in
-/// full above a `surface3` line; the footer keeps the compact button's height
+/// one line, then the unread dot's 16 slot and the dismiss ×; the [body], a
+/// widget in `body` `strong-muted`, wraps in full above a `surface3` line; the footer keeps the compact button's height
 /// with or without an action. An unread card is `surface2` with a `border` ring
 /// and a dot that pulses twice when the card first appears; a read one is
 /// `surface` with a `surface3` ring and keeps the dot's slot.
@@ -66,7 +56,7 @@ class GlitchInboxCard extends StatelessWidget {
   static const pulseRingSize = 12.0;
 
   final String title;
-  final List<InboxTextPart> body;
+  final Widget? body;
   final String time;
   final bool unread;
   final String dismissLabel;
@@ -171,7 +161,13 @@ class GlitchInboxCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        if (body.isNotEmpty) _InboxText(parts: body),
+                        if (body case final body?)
+                          DefaultTextStyle.merge(
+                            style: tokens.typography.body.copyWith(
+                              color: colors.strongMuted,
+                            ),
+                            child: body,
+                          ),
                         if (detail case final detail?)
                           DefaultTextStyle.merge(
                             style: tokens.typography.bodyS.copyWith(
@@ -213,65 +209,6 @@ class GlitchInboxCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// The body's runs in `body` `strong-muted`; a live link is the body's own size
-/// in `accent-blue`, underlined.
-class _InboxText extends StatefulWidget {
-  const _InboxText({required this.parts});
-
-  final List<InboxTextPart> parts;
-
-  @override
-  State<_InboxText> createState() => _InboxTextState();
-}
-
-class _InboxTextState extends State<_InboxText> {
-  final _recognizers = <TapGestureRecognizer>[];
-
-  @override
-  void dispose() {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final base = tokens.typography.body.copyWith(color: colors.strongMuted);
-
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    _recognizers.clear();
-
-    final spans = <InlineSpan>[];
-    for (final part in widget.parts) {
-      final open = part.onOpen;
-      if (open == null) {
-        spans.add(TextSpan(text: part.text));
-        continue;
-      }
-      final recognizer = TapGestureRecognizer()..onTap = open;
-      _recognizers.add(recognizer);
-      spans.add(
-        TextSpan(
-          text: part.text,
-          style: base.copyWith(
-            color: colors.accentBlueFg,
-            decoration: TextDecoration.underline,
-            decorationColor: colors.accentBlueFg,
-          ),
-          recognizer: recognizer,
-        ),
-      );
-    }
-
-    return Text.rich(TextSpan(style: base, children: spans));
   }
 }
 

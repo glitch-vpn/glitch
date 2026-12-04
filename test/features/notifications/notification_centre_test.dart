@@ -224,6 +224,34 @@ void main() {
     expect((await centre.notice()).dismissedAt, isNotNull);
   });
 
+  testWidgets('a link in a card asks before it opens, and a bare address is '
+      'only text', (tester) async {
+    final centre = _Centre(tester);
+    await centre.open(
+      'Read **this**: [status page](https://status.example.net/a) or '
+      'https://other.example.net/b',
+    );
+
+    final text = find.text(
+      'Read this: status page or https://other.example.net/b',
+      findRichText: true,
+    );
+    expect(text, findsOneWidget);
+
+    // The link's first characters stand after "Read this: ".
+    await tester.tapAt(tester.getTopLeft(text) + const Offset(90, 10));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open this link?'), findsOneWidget);
+    expect(find.text('status.example.net'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopLeft(text) + const Offset(250, 30));
+    await tester.pumpAndSettle();
+    expect(find.text('Open this link?'), findsNothing);
+  });
+
   testWidgets('with nothing to show the centre says so in one line', (
     tester,
   ) async {

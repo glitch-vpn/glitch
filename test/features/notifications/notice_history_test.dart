@@ -203,7 +203,11 @@ void main() {
       final thisWeek = tester.getTopLeft(find.text('THIS WEEK')).dy;
       expect(today, lessThan(thisWeek));
       expect(
-        tester.getTopLeft(find.text('Servers restart tonight')).dy,
+        tester
+            .getTopLeft(
+              find.text('Servers restart tonight', findRichText: true),
+            )
+            .dy,
         lessThan(tester.getTopLeft(find.text(_centre.kind.security.title)).dy),
       );
     });
@@ -386,9 +390,15 @@ void main() {
       await tester.tap(_choice('SecureNet VPN'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hysteria2 servers are in the list'), findsOneWidget);
+      expect(
+        find.text('Hysteria2 servers are in the list', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.text('HTTP 403'), findsOneWidget);
-      expect(find.text('Servers restart tonight'), findsNothing);
+      expect(
+        find.text('Servers restart tonight', findRichText: true),
+        findsNothing,
+      );
       expect(find.text(_centre.kind.security.title), findsNothing);
     });
 
@@ -428,7 +438,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_translations.subscription.ended), findsOneWidget);
-      expect(find.text('Servers restart tonight'), findsNothing);
+      expect(
+        find.text('Servers restart tonight', findRichText: true),
+        findsNothing,
+      );
     });
   });
 
