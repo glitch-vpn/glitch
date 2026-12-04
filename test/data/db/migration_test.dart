@@ -2950,5 +2950,35 @@ void main() {
       expect(settings.lastAppUpdateCheckAt, isNull);
       expect(settings.appUpdateShownVersion, isNull);
     });
+
+    test('goes on over a database that already has the columns', () async {
+      final schema = await verifier.schemaAt(44);
+      final old = DatabaseAtV44(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN app_update_checks '
+        'INTEGER NOT NULL DEFAULT 1 '
+        'CHECK (app_update_checks IN (0, 1))',
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN last_app_update_check_at '
+        'INTEGER NULL',
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN app_update_shown_version '
+        'TEXT NULL',
+      );
+      await old.customStatement(
+        "UPDATE app_settings SET app_update_shown_version = '1.4.0'",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.appUpdateShownVersion, '1.4.0');
+    });
   });
 }

@@ -81,9 +81,9 @@ Future<ProviderContainer> backgroundContainer({
 }
 
 /// Refreshes what is due, notes the subscriptions near their end, asks whether
-/// a newer version of the app is out, and pushes what that recorded. «Through a server» and the geo files wait for the
-/// foreground: the first needs the core, and the second a network the user
-/// allowed for it.
+/// a newer version of the app is out, and pushes what that recorded. «Through a
+/// server» and the geo files wait for the foreground: the first needs the core,
+/// and the second a network the user allowed for it.
 Future<void> runBackgroundRefresh(ProviderContainer container) async {
   final settings = container.read(settingsRepositoryProvider);
   final locale = await applyStoredLocale((await settings.read()).localeCode);

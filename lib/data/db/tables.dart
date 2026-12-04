@@ -464,6 +464,8 @@ class Notices extends Table {
 
   /// An announcement's text, or the response text of an update refusal. Null on
   /// the kinds that say nothing of their own.
+  // A newVersion's body is the release's notes as a stored map of locale to
+  // text, which NoticeItem.releaseNotes carries and no screen draws as text.
   TextColumn get body => text().nullable()();
 
   /// The expiry a subscription notice was judged against.

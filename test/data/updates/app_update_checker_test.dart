@@ -9,6 +9,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/updates/app_update.dart' show releasePageUrl;
 import 'package:glitch_vpn/data/updates/app_update_checker.dart';
 import 'package:glitch_vpn/data/updates/release_manifest.dart';
 
@@ -32,10 +33,14 @@ void main() {
   late int fetches;
   late String Function() answer;
   var fromPlay = false;
+  var fromPlayThrows = false;
 
   AppUpdateChecker checker({String running = '1.3.0'}) => AppUpdateChecker(
     runningVersion: running,
-    installedFromPlay: () async => fromPlay,
+    installedFromPlay: () async {
+      if (fromPlayThrows) throw StateError('no install source');
+      return fromPlay;
+    },
     settings: settings,
     notices: NoticeRepository(db, clock: () => now),
     clock: () => now,
@@ -140,6 +145,135 @@ void main() {
     },
   );
 
+  group('once a day for real', () {
+    test('two overlapping calls fetch once', () async {
+      now = now.add(const Duration(days: 2));
+      final one = checker();
+      final results = await Future.wait([one.checkDaily(), one.checkDaily()]);
+
+      expect(fetches, 1);
+      expect(results.every((result) => result is UpdateCheckFound), isTrue);
+    });
+
+    test('the day is taken before the answer arrives', () async {
+      DateTime? stampedDuringFetch;
+      final slow = AppUpdateChecker(
+        runningVersion: '1.3.0',
+        installedFromPlay: () async => false,
+        settings: settings,
+        notices: NoticeRepository(db, clock: () => now),
+        clock: () => now,
+        fetch: () async {
+          stampedDuringFetch = (await settings.read()).lastAppUpdateCheckAt;
+          return _release();
+        },
+      );
+
+      await slow.checkDaily();
+
+      expect(stampedDuringFetch, now);
+    });
+
+    test('a stored time in the future counts as due', () async {
+      await settings.markAppUpdateChecked(now.add(const Duration(days: 30)));
+
+      final result = await checker().checkDaily();
+
+      expect(result, isA<UpdateCheckFound>());
+      expect(fetches, 1);
+    });
+
+    test('an install source that cannot be read is a failed check', () async {
+      fromPlayThrows = true;
+      answer = () => _release(play: false);
+
+      expect(await checker().checkNow(), isA<UpdateCheckFailed>());
+      fromPlayThrows = false;
+    });
+
+    test(
+      'a notice the foreground makes arrives read, the job\'s not',
+      () async {
+        await checker().checkNow(windowFollows: true);
+        expect((await standing()).single.readAt, isNotNull);
+
+        await db.delete(db.notices).go();
+        await checker().checkNow();
+        expect((await standing()).single.readAt, isNull);
+      },
+    );
+  });
+
+  group('a hostile release description', () {
+    test('keeps the notes to a few paragraphs', () {
+      final release =
+          ReleaseManifest.tryParse(
+            jsonEncode({
+              'version': '1.4.0',
+              'notes': {'en': List.filled(200, 'x').join('\n')},
+            }),
+          )!;
+
+      expect(
+        release.paragraphsIn('en'),
+        hasLength(lessThanOrEqualTo(releaseNoteParagraphs)),
+      );
+    });
+
+    test('has no version unless it is a short semantic one', () {
+      for (final version in [
+        '1' * 60000,
+        '1.4.0\nSecurity: update now',
+        '1.4',
+        '1.4.0/../x',
+        '01.4.0',
+        '1.4.0 ',
+      ]) {
+        expect(
+          ReleaseManifest.tryParse(jsonEncode({'version': version})),
+          isNull,
+          reason: version.length > 40 ? 'a long version' : version,
+        );
+      }
+      expect(
+        ReleaseManifest.tryParse('{"version":"1.4.0-rc.1+build.5"}'),
+        isNotNull,
+      );
+    });
+
+    test('puts only a clean version into the release address', () {
+      expect(
+        releasePageUrl('1.4.0-rc.1'),
+        'https://github.com/glitch-vpn/glitch-client/releases/tag/v1.4.0-rc.1',
+      );
+      expect(
+        releasePageUrl('1.4.0/../../x?y#z'),
+        'https://github.com/glitch-vpn/glitch-client/releases',
+      );
+    });
+
+    test('keeps the notes it stored, cut to the budget', () {
+      final release =
+          ReleaseManifest.tryParse(
+            jsonEncode({
+              'version': '1.4.0',
+              'notes': {'en': 'a ' * 500, 'ru': 'Быстрее.'},
+            }),
+          )!;
+      final back = ReleaseManifest.fromStoredNotes(
+        version: '1.4.0',
+        security: false,
+        stored: release.storedNotes,
+      );
+
+      expect(back.notes['ru'], 'Быстрее.');
+      expect(
+        back.notes['en']!.runes.length,
+        lessThanOrEqualTo(releaseNoteLimit),
+      );
+    });
+  });
+
   group('release notes', () {
     test('read in the app language, else English, else none', () {
       final release = ReleaseManifest.tryParse(_release())!;
@@ -170,6 +304,14 @@ void main() {
       expect(isNewerVersion('1.4.0', '1.4.0'), isFalse);
       expect(isNewerVersion('1.4.1', '1.4.0-rc.1'), isTrue);
       expect(isNewerVersion('x', '1.0.0'), isFalse);
+      expect(isNewerVersion('1.5.0', '1.5.0-beta.1'), isTrue);
+      expect(isNewerVersion('1.5.0-beta.1', '1.5.0'), isFalse);
+      expect(isNewerVersion('1.5.0-beta.2', '1.5.0-beta.1'), isTrue);
+      expect(isNewerVersion('1.5.0-beta.11', '1.5.0-beta.2'), isTrue);
+      expect(isNewerVersion('1.5.0-beta', '1.5.0-alpha'), isTrue);
+      expect(isNewerVersion('1.5.0-1', '1.5.0-alpha'), isFalse);
+      expect(isNewerVersion('1.5.0-beta.1', '1.5.0-beta'), isTrue);
+      expect(isNewerVersion('1.5.0+b2', '1.5.0+b1'), isFalse);
     });
   });
 }

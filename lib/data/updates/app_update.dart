@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,8 +17,7 @@ import 'release_manifest.dart';
 
 part 'app_update.g.dart';
 
-/// Where «Update» leads for the install in hand. The GitHub build's own
-/// download and install join here as a third place.
+/// Where «Update» leads for the install in hand.
 enum AppUpdateTarget {
   /// Google Play's page of the app.
   play,
@@ -59,14 +58,25 @@ Future<AppUpdateTarget> appUpdateTarget(Ref ref) async =>
 const playPageUrl =
     'https://play.google.com/store/apps/details?id=io.github.glitchvpn';
 
-/// The page of the release [version] on GitHub.
+/// The page of the release [version] on GitHub, path-encoded; the releases'
+/// list for anything that is not a version.
 String releasePageUrl(String version) =>
-    'https://github.com/glitch-vpn/glitch-client/releases/tag/v$version';
+    isReleaseVersion(version)
+        ? Uri.https(
+          'github.com',
+          '/glitch-vpn/glitch-client/releases/tag/v$version',
+        ).toString()
+        : 'https://github.com/glitch-vpn/glitch-client/releases';
 
 /// The one entry the Android background job calls: the daily check, with no
 /// window, which records a newer version's notice when one is out.
 Future<void> runDailyUpdateCheck(ProviderContainer container) async {
-  await container.read(appUpdateCheckerProvider).checkDaily();
+  try {
+    await container.read(appUpdateCheckerProvider).checkDaily();
+  } on Object catch (error) {
+    // The kind alone: a failure's text can carry an address.
+    debugPrint('The daily update check failed: ${error.runtimeType}');
+  }
 }
 
 /// What About's row and the window over Home read.
@@ -116,19 +126,16 @@ class AppUpdate extends _$AppUpdate {
   @override
   AppUpdateState build() => const AppUpdateState();
 
-  /// The daily check: the window is put up only for a version whose window was
-  /// not shown before.
+  /// The daily check, then the window for the newest version known whoever
+  /// found it. The foreground shows the window for what it finds, so that
+  /// version's notice arrives read.
   Future<void> checkDaily() async {
-    final result = await ref.read(appUpdateCheckerProvider).checkDaily();
+    final result = await ref
+        .read(appUpdateCheckerProvider)
+        .checkDaily(windowFollows: true);
     switch (result) {
       case UpdateCheckFound(:final release):
         state = state.copyWith(release: release, failed: false);
-        final shown =
-            (await ref.read(settingsRepositoryProvider).read())
-                .appUpdateShownVersion;
-        if (shown != release.version) {
-          state = state.copyWith(offer: release);
-        }
       case UpdateCheckFailed():
         state = state.copyWith(failed: true);
       case UpdateCheckCurrent():
@@ -136,6 +143,36 @@ class AppUpdate extends _$AppUpdate {
       case UpdateCheckSkipped():
         break;
     }
+    await offerWaiting();
+  }
+
+  /// Offers the window for the newest version the store knows, found by this
+  /// run or by the background job, when it is newer than the one running and
+  /// its window has not been shown.
+  Future<void> offerWaiting() async {
+    final newest = await ref.read(noticeRepositoryProvider).newestVersion();
+    final version = newest?.version;
+    if (newest == null ||
+        version == null ||
+        !isNewerVersion(version, ref.read(appVersionProvider))) {
+      return;
+    }
+    final shown =
+        (await ref.read(settingsRepositoryProvider).read())
+            .appUpdateShownVersion;
+    if (shown == version) return;
+
+    final known = state.release;
+    state = state.copyWith(
+      offer:
+          known != null && known.version == version
+              ? known
+              : ReleaseManifest.fromStoredNotes(
+                version: version,
+                security: newest.security,
+                stored: newest.releaseNotes,
+              ),
+    );
   }
 
   /// «Check now»: the window opens at once on what it finds.
@@ -146,18 +183,26 @@ class AppUpdate extends _$AppUpdate {
       failed: false,
       manualCheckMade: true,
     );
-    final result = await ref.read(appUpdateCheckerProvider).checkNow();
-    switch (result) {
-      case UpdateCheckFound(:final release):
-        state = state.copyWith(
-          checking: false,
-          release: release,
-          offer: release,
-        );
-      case UpdateCheckFailed():
-        state = state.copyWith(checking: false, failed: true);
-      case UpdateCheckCurrent() || UpdateCheckSkipped():
-        state = state.copyWith(checking: false);
+    var result = const UpdateCheckFailed() as UpdateCheckResult;
+    try {
+      result = await ref
+          .read(appUpdateCheckerProvider)
+          .checkNow(windowFollows: true);
+    } on Object {
+      // A check that threw is a check that failed, which the row says.
+    } finally {
+      switch (result) {
+        case UpdateCheckFound(:final release):
+          state = state.copyWith(
+            checking: false,
+            release: release,
+            offer: release,
+          );
+        case UpdateCheckFailed():
+          state = state.copyWith(checking: false, failed: true);
+        case UpdateCheckCurrent() || UpdateCheckSkipped():
+          state = state.copyWith(checking: false);
+      }
     }
   }
 

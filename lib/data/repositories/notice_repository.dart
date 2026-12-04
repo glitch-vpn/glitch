@@ -40,6 +40,7 @@ class NoticeItem {
     this.providerId,
     this.providerName,
     this.text,
+    this.releaseNotes,
     this.endsAt,
     this.version,
     this.security = false,
@@ -56,6 +57,10 @@ class NoticeItem {
   /// Null on a notice of the app's own.
   final String? providerName;
   final String? text;
+
+  /// The notes a release notice kept, as `ReleaseManifest.storedNotes` wrote
+  /// them; null on every other kind.
+  final String? releaseNotes;
   final DateTime? endsAt;
   final String? version;
   final bool security;
@@ -96,6 +101,9 @@ class NoticeRepository {
             ],
           )
           .reportingReadFailures();
+
+  /// The newest release notice once, as [watchNewestVersion] gives it.
+  Future<NoticeItem?> newestVersion() => watchNewestVersion().first;
 
   /// The newest release notice, dismissed or not: the centre may hide it, and
   /// the fact that a newer version is out stays.
@@ -362,6 +370,8 @@ class NoticeRepository {
   Future<Result<void, RepositoryFailure>> recordNewVersion(
     String version, {
     bool security = false,
+    String? storedNotes,
+    bool seen = false,
     required DateTime at,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
@@ -376,8 +386,10 @@ class NoticeRepository {
         providerId: null,
         dedupeKey: version,
         at: at,
+        text: storedNotes,
         version: version,
         security: security,
+        readAt: seen ? at : null,
       );
       return const Ok(null);
     }),
@@ -463,6 +475,7 @@ class NoticeRepository {
     String? version,
     bool security = false,
     int? statusCode,
+    DateTime? readAt,
   }) async {
     await _db
         .into(_db.notices)
@@ -477,6 +490,7 @@ class NoticeRepository {
             version: Value(version),
             security: Value(security),
             statusCode: Value(statusCode),
+            readAt: Value(readAt),
           ),
           mode: InsertMode.insertOrIgnore,
         );
@@ -530,7 +544,8 @@ class NoticeRepository {
       kind: notice.kind,
       providerId: notice.providerId,
       providerName: row.readTableOrNull(_db.providers)?.name,
-      text: notice.body,
+      text: notice.kind == NoticeKind.newVersion ? null : notice.body,
+      releaseNotes: notice.kind == NoticeKind.newVersion ? notice.body : null,
       endsAt: notice.endsAt,
       version: notice.version,
       security: notice.security,

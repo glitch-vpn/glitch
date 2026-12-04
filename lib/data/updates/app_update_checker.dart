@@ -77,32 +77,62 @@ class AppUpdateChecker {
   final DateTime Function() _clock;
   final ReleaseFetcher _fetch;
 
-  /// The automatic check: only while «App updates» is on, and once a day.
-  Future<UpdateCheckResult> checkDaily() async {
-    final preferences = await _settings.read();
-    final last = preferences.lastAppUpdateCheckAt;
-    final due =
-        last == null || !_clock().isBefore(last.add(releaseCheckInterval));
-    if (!preferences.appUpdateChecks || !due) return const UpdateCheckSkipped();
-    return checkNow();
-  }
+  Future<UpdateCheckResult>? _inFlight;
+
+  /// The automatic check: only while «App updates» is on, and once a day. A
+  /// stored time later than now is not a check made. [windowFollows] says the
+  /// foreground shows the window for what is found, so its notice arrives read.
+  Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) =>
+      _once(() async {
+        final preferences = await _settings.read();
+        final last = preferences.lastAppUpdateCheckAt;
+        final now = _clock();
+        final due =
+            last == null ||
+            last.isAfter(now) ||
+            !now.isBefore(last.add(releaseCheckInterval));
+        if (!preferences.appUpdateChecks || !due) {
+          return const UpdateCheckSkipped();
+        }
+        return _check(windowFollows);
+      });
 
   /// The check the user asked for: it ignores the switch and the day.
-  Future<UpdateCheckResult> checkNow() async {
+  Future<UpdateCheckResult> checkNow({bool windowFollows = false}) =>
+      _once(() => _check(windowFollows));
+
+  /// One check at a time: a call made while another runs takes its answer, so
+  /// overlapping callers fetch once.
+  Future<UpdateCheckResult> _once(Future<UpdateCheckResult> Function() body) {
+    final running = _inFlight;
+    if (running != null) return running;
+    final run = body().whenComplete(() => _inFlight = null);
+    _inFlight = run;
+    return run;
+  }
+
+  /// The time is stamped before the fetch, so a second process that reads the
+  /// store while this one waits for the answer finds the day taken.
+  Future<UpdateCheckResult> _check(bool windowFollows) async {
+    await _settings.markAppUpdateChecked(_clock());
+
     final String body;
     try {
       body = await _fetch();
     } on Object {
-      return await _failed();
+      return const UpdateCheckFailed();
     }
     final release = ReleaseManifest.tryParse(body);
-    if (release == null) return await _failed();
+    if (release == null) return const UpdateCheckFailed();
 
-    await _settings.markAppUpdateChecked(_clock());
-
-    final offered =
-        isNewerVersion(release.version, runningVersion) &&
-        (release.play || !await installedFromPlay());
+    var offered = isNewerVersion(release.version, runningVersion);
+    if (offered && !release.play) {
+      try {
+        offered = !await installedFromPlay();
+      } on Object {
+        return const UpdateCheckFailed();
+      }
+    }
     if (!offered) {
       await _notices.clearNewVersion();
       return const UpdateCheckCurrent();
@@ -110,19 +140,14 @@ class AppUpdateChecker {
     final recorded = await _notices.recordNewVersion(
       release.version,
       security: release.security,
+      storedNotes: release.storedNotes,
+      seen: windowFollows,
       at: _clock(),
     );
     return switch (recorded) {
       Ok() => UpdateCheckFound(release),
       Err() => const UpdateCheckFailed(),
     };
-  }
-
-  /// A failed attempt counts for the day too: an unreachable address is not
-  /// asked again at every start.
-  Future<UpdateCheckResult> _failed() async {
-    await _settings.markAppUpdateChecked(_clock());
-    return const UpdateCheckFailed();
   }
 }
 

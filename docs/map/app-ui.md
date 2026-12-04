@@ -1340,15 +1340,23 @@ Announcements section on the television, and writes `announceEnabled`. Month hea
 - K47. `AppUpdate` (`data/updates/app_update.dart`, kept alive) holds the check's state for the two places that read it.
   About's first block is `AppUpdateGroup` (read through `appUpdateViewProvider`, which tests override with
   `pumpScreen(appUpdate:)`): Up to date, Checking…, «<version> is available» or «fixes a security issue» with What's new,
-  Couldn't reach GitHub, Automatic checks off. The window is F13's news kind (`GlitchDialogTone.news` and `newsWarning`,
-  `content:`), put over Home by `AppUpdateListener` once per version (`appUpdateShownVersion`) as soon as no container
-  is open; Check now and What's new open it at once. Update opens the Play page or the release page
-  (`AppUpdateTarget`); the GitHub build's own download is the seam that joins there. Showing a version's window marks
-  its notice read (`NoticeRepository.readNewVersion`). About reads the newest release notice dismissed or not
-  (`watchNewestVersion`), so the centre hiding a notice does not hide that a newer version is out. On the television the
-  window is a screen over Home (`showTvAppUpdate`, TV140, TV142, Back is Later) and About's first row is
-  `TvAppUpdateRow` (TV143). The background refresh asks the daily check after its refresh, before it pushes
-  (`runBackgroundRefresh`). A screen under test gets a quiet `AppUpdate` and an `AppUpdateView` from `pumpScreen`.
+  Couldn't reach GitHub, Automatic checks off. About reads the newest release notice, dismissed or not
+  (`watchNewestVersion`), so the centre hiding a notice does not hide that a newer version is out.
+- The window is F13's news kind (`GlitchDialogTone.news` and `newsWarning`, `content:`; a tap on the scrim is Later,
+  `showGlitchDialog(scrimCancels:)`). `AppUpdateListener` runs the check at launch and on resume and then offers the
+  window for the newest version the store holds, whoever found it, when it is newer than the running one and its window
+  was not shown (`appUpdateShownVersion`); the notice keeps the release's notes (`NoticeItem.releaseNotes`), so a
+  version the background job found opens with them. Check now and What's new open it at once. Update opens the Play
+  page or the release page (`AppUpdateTarget`). A foreground check records its notice already read, since the window
+  follows; the job's does not, so it is pushed. Showing a window marks its notice read
+  (`NoticeRepository.readNewVersion`).
+- A release description is not trusted: a version is only a short semantic one (`isReleaseVersion`), the notes are cut
+  to 400 characters and 8 paragraphs, and the dialog has no scroll of its own. The release address is built from a clean
+  version, path-encoded.
+- On the television the window is a screen over Home (`showTvAppUpdate`, TV140, TV142, Back is Later) and About's first
+  row is `TvAppUpdateRow` (TV143). Both background paths ask the daily check after their refresh and before the push
+  (`runBackgroundRefresh`, `runDueRefresh`). A screen under test gets a quiet `AppUpdate` and an `AppUpdateView` from
+  `pumpScreen`.
 - A dialog is 358 wide on the tablet, 400 on the desktop, the column elsewhere.
 
 ### Open-source licences

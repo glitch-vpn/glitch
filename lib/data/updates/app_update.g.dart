@@ -167,7 +167,7 @@ final class AppUpdateProvider
   }
 }
 
-String _$appUpdateHash() => r'e1d21057ee8edc9630f5be5b965d71b02921b3f4';
+String _$appUpdateHash() => r'95022a01c06034caa237394f4d42ee3572c0ca4e';
 
 abstract class _$AppUpdate extends $Notifier<AppUpdateState> {
   AppUpdateState build();

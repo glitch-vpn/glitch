@@ -11,6 +11,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/platform_channels.dart';
 import '../data/data_providers.dart';
+import '../data/updates/app_update.dart';
 import '../i18n/translations.g.dart';
 
 part 'background_refresh_host.g.dart';
@@ -28,13 +29,11 @@ void backgroundRefreshHost(Ref ref) {
   final subscriptions = ref.watch(subscriptionRepositoryProvider);
   final database = ref.watch(appDatabaseProvider);
   final notices = ref.watch(noticeRepositoryProvider);
-  final scheduler = ref.watch(refreshSchedulerProvider);
 
   backgroundChannel.setMethodCallHandler((call) async {
     switch (call.method) {
       case 'runDue':
-        await scheduler.refreshDueNow();
-        await ref.read(noticePusherProvider).push();
+        await runDueRefresh(ref);
       case 'refreshed':
         // A write by another connection tells this one's streams nothing.
         database.markTablesUpdated(database.allTables);
@@ -67,6 +66,20 @@ void backgroundRefreshHost(Ref ref) {
     enabled.cancel();
     unpushed.cancel();
   });
+}
+
+/// What a run the job asks for does in the interface's engine: the due
+/// refreshes, the daily check for a newer version of the app, and the push of
+/// what they recorded. The check is the job's, so a version it finds is a
+/// notice for the shade and waits for the window; it does not arrive read.
+Future<void> runDueRefresh(Ref ref) async {
+  await ref.read(refreshSchedulerProvider).refreshDueNow();
+  try {
+    await ref.read(appUpdateCheckerProvider).checkDaily();
+  } on Object catch (error) {
+    debugPrint('The daily update check failed: ${error.runtimeType}');
+  }
+  await ref.read(noticePusherProvider).push();
 }
 
 Future<void> _enable(bool exists) async {

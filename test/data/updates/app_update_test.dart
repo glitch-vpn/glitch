@@ -17,11 +17,17 @@ class _FakeChecker implements AppUpdateChecker {
   UpdateCheckResult daily = const UpdateCheckSkipped();
   UpdateCheckResult now = const UpdateCheckCurrent();
 
-  @override
-  Future<UpdateCheckResult> checkDaily() async => daily;
+  Object? nowThrows;
 
   @override
-  Future<UpdateCheckResult> checkNow() async => now;
+  Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) async =>
+      daily;
+
+  @override
+  Future<UpdateCheckResult> checkNow({bool windowFollows = false}) async {
+    if (nowThrows case final error?) throw error;
+    return now;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -62,6 +68,8 @@ void main() {
   AppUpdate notifier() => container.read(appUpdateProvider.notifier);
 
   test('the daily check offers a version\'s window once', () async {
+    final notices = NoticeRepository(db);
+    await notices.recordNewVersion('1.4.0', at: DateTime(2026, 12, 4));
     checker.daily = UpdateCheckFound(_release('1.4.0'));
     await notifier().checkDaily();
     expect(state().offer?.version, '1.4.0');
@@ -73,10 +81,60 @@ void main() {
     expect(state().offer, isNull);
     expect(state().release?.version, '1.4.0');
 
+    await notices.recordNewVersion('1.4.1', at: DateTime(2026, 12, 5));
     checker.daily = UpdateCheckFound(_release('1.4.1'));
     await notifier().checkDaily();
     expect(state().offer?.version, '1.4.1');
   });
+
+  test('a version the background job found is offered although the daily '
+      'check is skipped', () async {
+    await NoticeRepository(db).recordNewVersion(
+      '1.4.0',
+      security: true,
+      storedNotes:
+          const ReleaseManifest(
+            version: '1.4.0',
+            security: true,
+            play: true,
+            notes: {'en': 'Fewer drops.'},
+          ).storedNotes,
+      at: DateTime(2026, 12, 4),
+    );
+    checker.daily = const UpdateCheckSkipped();
+
+    await notifier().checkDaily();
+
+    expect(state().offer?.version, '1.4.0');
+    expect(state().offer?.security, isTrue);
+    expect(state().offer?.paragraphsIn('en'), ['Fewer drops.']);
+
+    await notifier().windowShown('1.4.0');
+    await notifier().checkDaily();
+    expect(state().offer, isNull);
+  });
+
+  test('a version no newer than the running one is not offered', () async {
+    await NoticeRepository(
+      db,
+    ).recordNewVersion('1.0.0', at: DateTime(2026, 12, 4));
+
+    await notifier().checkDaily();
+
+    expect(state().offer, isNull);
+  });
+
+  test(
+    'a check that throws leaves Check now usable and the row failed',
+    () async {
+      checker.nowThrows = StateError('no install source');
+
+      await notifier().checkNow();
+
+      expect(state().checking, isFalse);
+      expect(state().failed, isTrue);
+    },
+  );
 
   test('Check now opens the window even for a version already shown', () async {
     await notifier().windowShown('1.4.0');

@@ -71,4 +71,4 @@ final class BackgroundRefreshHostProvider
 }
 
 String _$backgroundRefreshHostHash() =>
-    r'c76964d750f6511361df07b5211faf2c5ee5a8f6';
+    r'934abb65848a6125294279164f7f1b172c3fd1c6';
