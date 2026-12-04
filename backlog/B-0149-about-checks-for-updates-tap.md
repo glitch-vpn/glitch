@@ -100,3 +100,7 @@ The GitHub flavour's self-update (download, SHA-256, `PackageInstaller`, the rec
 `size` in `release.json`; built by Antigravity, reviewed by Claude, security sound) is in its last round: both
 centres' Update open the window rather than a page. The walk `AF-02/self-update-reconnect` needs a release on the
 repository to download from, so it waits for the first release (a test release will do).
+Later the same evening the self-update merged (5dea36745): both centres' Update open the window, for the newest
+known version only, and the self-update installs exactly that version; the receiver reads and clears the reconnect
+flag itself and the worker retries a failed connect twice. Left: the walk `AF-02/self-update-reconnect`, which
+waits for a release to download from.
