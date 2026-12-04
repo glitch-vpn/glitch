@@ -15,7 +15,7 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
-import 'package:glitch_vpn/features/settings/presentation/standard_routing_rows.dart';
+import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 

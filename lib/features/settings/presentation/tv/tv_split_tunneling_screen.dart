@@ -17,6 +17,7 @@ import '../../../../core/ui/glitch_checkbox.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
+import '../../../../core/ui/tv_choice_row.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_screen.dart';
@@ -29,7 +30,6 @@ import '../../application/routing_notifier.dart';
 import '../../application/split_tunneling_controller.dart';
 import '../app_choice_row.dart';
 import '../routing_changes.dart';
-import 'tv_choice_row.dart';
 
 /// Opens split tunnelling (TV60) from Routing's row and, on the way back, says
 /// once that a changed list applies on the next connection (TV62): a toast on

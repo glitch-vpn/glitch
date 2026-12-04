@@ -34,6 +34,7 @@ import 'app_choice_row.dart';
 import 'app_search_line.dart';
 import 'process_picker_parts.dart';
 import 'routing_changes.dart';
+import '../../../core/ui/standard_choice_row.dart';
 import 'standard_routing_rows.dart';
 
 /// Opens the Add rule wizard (K16, NS3–NS5, NM4, NM5): a drawer on the desktop,

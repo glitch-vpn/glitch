@@ -11,6 +11,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toggle.dart';
+import '../../../../core/ui/tv_choice_level.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/repository_failure.dart';
@@ -18,7 +19,6 @@ import '../../../../data/repositories/settings_repository.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../notifications_section.dart';
-import 'tv_choice_level.dart';
 
 class TvNoticeSettings extends ConsumerWidget {
   const TvNoticeSettings({

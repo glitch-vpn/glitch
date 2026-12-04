@@ -30,7 +30,7 @@ import '../reduce_motion_row.dart';
 import '../routing_changes.dart';
 import '../settings_controls.dart';
 import 'tv_about_section.dart';
-import 'tv_choice_level.dart';
+import 'tv_choice_host.dart';
 import 'tv_choice_levels.dart';
 import 'tv_routing_section.dart';
 

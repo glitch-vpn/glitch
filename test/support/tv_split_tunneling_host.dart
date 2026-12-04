@@ -22,7 +22,7 @@ import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
     show StandardProjection;
 import 'package:glitch_vpn/features/settings/presentation/app_choice_row.dart';
-import 'package:glitch_vpn/features/settings/presentation/standard_routing_rows.dart';
+import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show GlitchVpnCore;
 import 'package:mocktail/mocktail.dart';

@@ -10,6 +10,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/theme/theme_variant.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/thumbnails/connect_look_thumbnail.dart';
+import '../../../../core/ui/tv_choice_level.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/tables.dart';
 import '../../../../data/vpn/engine_support.dart';
@@ -18,7 +19,7 @@ import '../../application/announcement_switches.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../notifications_section.dart';
 import '../settings_controls.dart';
-import 'tv_choice_level.dart';
+import 'tv_choice_host.dart';
 
 /// The six languages by their own names; the language in force is the one the
 /// app is drawn in.

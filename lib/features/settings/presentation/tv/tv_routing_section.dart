@@ -12,6 +12,7 @@ import '../../../../core/ui/glitch_settings_group.dart' show GlitchRowTrail;
 import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/remote_controls.dart';
 import '../../../../core/ui/store_failure_card.dart';
+import '../../../../core/ui/tv_choice_level.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/ui/tv_typing_overlay.dart';
 import '../../../../data/data_providers.dart';
@@ -21,7 +22,7 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/standard_routing.dart';
 import '../routing_changes.dart';
 import '../standard_dns_section.dart';
-import 'tv_choice_level.dart';
+import 'tv_choice_host.dart';
 import 'tv_split_tunneling_screen.dart';
 
 /// K35's Routing in Standard, a plain list: the routing mode and the DNS server,

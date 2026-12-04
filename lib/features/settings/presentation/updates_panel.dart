@@ -24,7 +24,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import 'server_pick_body.dart';
-import 'standard_routing_rows.dart';
+import '../../../core/ui/standard_choice_row.dart';
 
 /// The schemes a proxy address may carry, shown as the field's message line.
 /// They are protocol names, not words, so they have no translation.

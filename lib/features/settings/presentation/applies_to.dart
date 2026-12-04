@@ -12,7 +12,7 @@ import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/server_group_choices.dart';
-import 'standard_routing_rows.dart';
+import '../../../core/ui/standard_choice_row.dart';
 
 /// A server group in the words of a checkbox row and of a group's second line:
 /// the name the home and the servers table show it under.

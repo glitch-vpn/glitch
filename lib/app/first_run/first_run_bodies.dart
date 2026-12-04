@@ -21,7 +21,7 @@ import '../../features/home/application/qr_scanner.dart';
 import '../../features/home/presentation/add_config_panel.dart';
 import '../../features/home/presentation/home_connect.dart';
 import '../../features/settings/presentation/home_style_rows.dart';
-import '../../features/settings/presentation/standard_routing_rows.dart';
+import '../../core/ui/standard_choice_row.dart';
 import '../../i18n/translations.g.dart';
 import '../home_style.dart';
 import '../qr_scanner_panel.dart';

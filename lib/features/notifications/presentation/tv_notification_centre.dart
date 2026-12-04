@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/tv_shell.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/tv_choice_level.dart';
 import '../../../core/ui/tv_focus.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
@@ -23,14 +24,6 @@ import 'tv_notice_history.dart';
 
 enum _NoticeLevel { history, provider, settings, announcements }
 
-typedef TvNoticeFilterBuilder =
-    Widget Function(
-      BuildContext context,
-      List<({int? id, String label})> options,
-      int? filter,
-      ValueChanged<int?> select,
-    );
-
 typedef TvNoticeSettingsBuilder =
     Widget Function({
       required FocusNode updates,
@@ -44,13 +37,11 @@ typedef TvNoticeSettingsBuilder =
 /// The TV's Notifications section and the levels it opens in place (K46).
 class TvNotificationCentre extends ConsumerStatefulWidget {
   const TvNotificationCentre({
-    required this.buildFilter,
     required this.buildSettings,
     required this.announcements,
     super.key,
   });
 
-  final TvNoticeFilterBuilder buildFilter;
   final TvNoticeSettingsBuilder buildSettings;
   final Widget announcements;
 
@@ -230,12 +221,21 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
           onUpdate: _update,
           returnTo: _returnTo,
         ),
-        _NoticeLevel.provider => widget.buildFilter(context, options, filter, (
-          provider,
-        ) {
-          ref.read(noticeFilterProvider.notifier).to(provider);
-          _showHistory(TvNoticeControl.provider);
-        }),
+        _NoticeLevel.provider => TvChoiceLevel(
+          above: t.notificationCentre.title,
+          title: t.connectionInfo.provider,
+          options: [
+            for (final option in options)
+              TvChoiceOption(
+                label: option.label,
+                selected: option.id == filter,
+                onSelect: () {
+                  ref.read(noticeFilterProvider.notifier).to(option.id);
+                  _showHistory(TvNoticeControl.provider);
+                },
+              ),
+          ],
+        ),
         _NoticeLevel.settings => widget.buildSettings(
           updates: _updates,
           ending: _ending,

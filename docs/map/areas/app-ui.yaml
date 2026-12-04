@@ -524,6 +524,7 @@ areas:
       - lib/core/ui/select_server_button.dart
       - lib/core/ui/selection_server_button.dart
       - lib/core/ui/choice_rows.dart
+      - lib/core/ui/standard_choice_row.dart
       - lib/core/ui/app_icon.dart
       - lib/core/ui/subscription_status_bar.dart
       - lib/core/ui/subscriptions_footer.dart
@@ -589,6 +590,8 @@ areas:
     paths:
       - lib/app/shell/tv_*.dart
       - lib/core/layout/tv_layout.dart
+      - lib/core/ui/tv_choice_level.dart
+      - lib/core/ui/tv_choice_row.dart
       - lib/core/ui/tv_focus.dart
       - lib/core/ui/tv_lazy_list.dart
       - lib/core/ui/tv_more_below.dart

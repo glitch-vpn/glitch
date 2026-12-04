@@ -11,7 +11,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../i18n/translations.g.dart';
 import 'settings_controls.dart';
-import 'standard_routing_rows.dart';
+import '../../../core/ui/standard_choice_row.dart';
 
 /// K14's balancer strategy of one engine, NP30 and NM40: the engine's
 /// strategies as choice rows in a sheet on the phone and a drawer on the

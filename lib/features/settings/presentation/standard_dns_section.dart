@@ -13,6 +13,7 @@ import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/standard_routing.dart';
 import 'routing_changes.dart';
+import '../../../core/ui/standard_choice_row.dart';
 import 'standard_routing_rows.dart';
 
 /// The well-known resolvers Standard offers (K19, `DNS_PRESETS`), their

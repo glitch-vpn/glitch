@@ -26,7 +26,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'rule_labels.dart';
-import 'standard_routing_rows.dart';
+import '../../../core/ui/standard_choice_row.dart';
 
 /// K14's Engine: Auto or one pinned engine, written without validation; the
 /// choice is checked at connect. An engine the binary does not link is dimmed

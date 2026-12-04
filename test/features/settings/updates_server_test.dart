@@ -19,7 +19,7 @@ import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
-import 'package:glitch_vpn/features/settings/presentation/standard_routing_rows.dart';
+import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';

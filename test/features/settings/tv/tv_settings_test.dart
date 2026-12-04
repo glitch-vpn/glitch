@@ -27,7 +27,7 @@ import 'package:glitch_vpn/data/vpn/engine_support.dart'
 import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
-import 'package:glitch_vpn/features/settings/presentation/tv/tv_choice_level.dart';
+import 'package:glitch_vpn/core/ui/tv_choice_level.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/licence_registry.dart';

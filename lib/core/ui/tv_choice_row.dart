@@ -4,9 +4,9 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/tv_settings_rows.dart';
-import '../standard_routing_rows.dart';
+import '../theme/glitch_tokens.dart';
+import 'standard_choice_row.dart';
+import 'tv_settings_rows.dart';
 
 /// K16's choice row for a remote: the radio alone marks the one in force, and
 /// the D-pad lifts the fill and rings the row. In a [TvList] it is rounded and

@@ -6,75 +6,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/layout/tv_layout.dart';
-import '../../../../core/result.dart';
-import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/glitch_toggle.dart';
-import '../../../../core/ui/tv_focus.dart';
-import '../../../../core/ui/tv_settings_rows.dart';
-import '../../../../data/repositories/repository_failure.dart';
-import '../../application/settings_section.dart';
+import '../layout/tv_layout.dart';
+import '../theme/glitch_tokens.dart';
+import 'glitch_toggle.dart';
 import 'tv_choice_row.dart';
-
-/// The settings whose choice opens in place in the main column (K35).
-enum TvSettingsChoice {
-  language(SettingsSection.interface),
-  theme(SettingsSection.interface),
-  connectLook(SettingsSection.interface),
-  tlsFingerprint(SettingsSection.connection),
-  routingMode(SettingsSection.routing),
-  dnsServer(SettingsSection.routing);
-
-  const TvSettingsChoice(this.section);
-
-  /// The section whose row opens it, and whose name the level shows above its
-  /// title.
-  final SettingsSection section;
-}
-
-/// What the main column gives the rows and the levels it opens.
-class TvChoiceController {
-  TvChoiceController({
-    required this.open,
-    required this.close,
-    required this.rowNode,
-  });
-
-  final void Function(TvSettingsChoice choice) open;
-
-  /// Closes the level and puts the D-pad back on the row that opened it. The
-  /// future completes once the row holds the focus.
-  ///
-  /// [routingWrite] is the result of a routing setting the pick wrote. It is
-  /// reported from the main column, which outlives the level, once the row
-  /// holds the focus, so the toast's fall-back lands on the row.
-  final Future<void> Function({
-    Result<Object?, RepositoryFailure>? routingWrite,
-  })
-  close;
-
-  /// The node of the row that opens [choice], which the level returns to.
-  final FocusNode Function(TvSettingsChoice choice) rowNode;
-}
-
-class TvChoiceHost extends InheritedWidget {
-  const TvChoiceHost({
-    required this.controller,
-    required super.child,
-    super.key,
-  });
-
-  final TvChoiceController controller;
-
-  static TvChoiceController of(BuildContext context) {
-    final host = context.dependOnInheritedWidgetOfExactType<TvChoiceHost>();
-    assert(host != null, 'a TvChoiceHost is above every TV settings level');
-    return host!.controller;
-  }
-
-  @override
-  bool updateShouldNotify(TvChoiceHost oldWidget) => false;
-}
+import 'tv_focus.dart';
+import 'tv_settings_rows.dart';
 
 /// One value a level offers: K16's choice row.
 class TvChoiceOption {

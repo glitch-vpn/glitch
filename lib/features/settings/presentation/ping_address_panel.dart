@@ -15,7 +15,7 @@ import '../../../core/ui/glitch_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
-import 'standard_routing_rows.dart';
+import '../../../core/ui/standard_choice_row.dart';
 
 /// K15's «Ping address»: a sheet on the phone (NM37–NM39) and a drawer on the
 /// desktop (NP27–NP29). A pick applies only on Save, and closing without it

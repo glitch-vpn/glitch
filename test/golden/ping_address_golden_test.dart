@@ -9,7 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
-import 'package:glitch_vpn/features/settings/presentation/standard_routing_rows.dart';
+import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fake_system_kill_switch.dart';
