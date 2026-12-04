@@ -25,13 +25,14 @@ void main() {
     WidgetTester tester,
     String text, {
     ShellMode mode = ShellMode.mobile,
+    double top = 120,
   }) => pumpScreen(
     tester,
     framed(
       Align(
         alignment: Alignment.topLeft,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 120, 16, 16),
+          padding: EdgeInsets.fromLTRB(16, top, 16, 16),
           child: SizedBox(
             width: 320,
             child: NoticeText(text, onOpenLink: opened.add),
@@ -114,6 +115,38 @@ void main() {
       expect(opened, [_address]);
     },
   );
+
+  testWidgets('a touch away from the link takes the bubble away and the next '
+      'tap on the link still opens it', (tester) async {
+    await pump(tester, '[status page]($_address) after');
+
+    await tester.longPressAt(linkPoint(tester));
+    await tester.pump();
+    expect(find.byType(LinkAddressBubble), findsOneWidget);
+
+    await tester.tapAt(const Offset(300, 600));
+    await tester.pump();
+    expect(find.byType(LinkAddressBubble), findsNothing);
+    expect(opened, isEmpty);
+
+    await tester.tapAt(linkPoint(tester));
+    await tester.pump();
+    expect(opened, [_address]);
+  });
+
+  testWidgets('near the top of the area the bubble stands under the link', (
+    tester,
+  ) async {
+    await pump(tester, '[status page]($_address) after', top: 8);
+
+    await tester.longPressAt(linkPoint(tester));
+    await tester.pump();
+
+    expect(
+      tester.getTopLeft(find.byType(LinkAddressBubble)).dy,
+      greaterThan(tester.getBottomLeft(find.byType(NoticeText)).dy),
+    );
+  });
 
   testWidgets('an http address carries the unencrypted mark in its bubble', (
     tester,

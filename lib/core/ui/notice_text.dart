@@ -34,6 +34,17 @@ class NoticeText extends StatefulWidget {
 
   static const restDelay = Duration(milliseconds: 500);
 
+  /// The link's underline, and under the pointer.
+  static const underline = 1.0;
+  static const hoverUnderline = 2.0;
+
+  /// The bubble fades in as a menu does (F18).
+  static const bubbleEntry = Duration(milliseconds: 150);
+
+  /// About how tall the bubble stands, for deciding whether it fits above a
+  /// link; the real height is only known once it is laid out.
+  static const bubbleReserve = 96.0;
+
   final String text;
   final void Function(String address) onOpenLink;
 
@@ -164,9 +175,9 @@ class _NoticeTextState extends State<NoticeText> {
     if (reveal == _Reveal.longPress) _watchTouches();
   }
 
-  void _hide() {
+  void _hide({bool keepWatching = false}) {
     _rest?.cancel();
-    _stopWatchingTouches();
+    if (!keepWatching) _stopWatchingTouches();
     if (_bubble.isShowing) _bubble.hide();
     if (_shown != null && mounted) {
       setState(() {
@@ -190,13 +201,18 @@ class _NoticeTextState extends State<NoticeText> {
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
   }
 
-  /// The touch after a long press only takes the bubble away.
+  /// The touch after a long press only takes the bubble away. The route stays
+  /// until that touch ends, so its release clears the swallowed tap: a route
+  /// removed at the press would leave the flag set for the next real tap.
   void _onPointer(PointerEvent event) {
     if (event is PointerDownEvent) {
       _swallowTap = true;
-      _hide();
+      _hide(keepWatching: true);
     } else if (event is PointerUpEvent || event is PointerCancelEvent) {
-      scheduleMicrotask(() => _swallowTap = false);
+      scheduleMicrotask(() {
+        _swallowTap = false;
+        if (_shown == null) _stopWatchingTouches();
+      });
     }
   }
 
@@ -284,7 +300,8 @@ class _NoticeTextState extends State<NoticeText> {
         color: colors.accentBlueFg,
         decoration: TextDecoration.underline,
         decorationColor: colors.accentBlueFg,
-        decorationThickness: hovered ? 2 : 1,
+        decorationThickness:
+            hovered ? NoticeText.hoverUnderline : NoticeText.underline,
       ),
       recognizer: link.tap,
       mouseCursor: SystemMouseCursors.click,
@@ -405,7 +422,14 @@ class _NoticeTextState extends State<NoticeText> {
     if (lines.isEmpty) return const SizedBox.shrink();
 
     final gap = context.tokens.metrics.spacingXs;
-    final above = !context.shellMode.isDesktopScope;
+    // Over the link where a finger does not cover it; under it where there is
+    // no room above, near the top of the area, and on the desktop and the
+    // television, as a hint stands.
+    final reserve = NoticeText.bubbleReserve * context.tokens.metrics.scale;
+    final top = render.localToGlobal(Offset(0, lines.first.top)).dy;
+    final above =
+        !context.shellMode.isDesktopScope &&
+        top - gap - reserve >= MediaQuery.viewPaddingOf(context).top;
     final first = lines.first;
     final last = lines.last;
 
@@ -422,12 +446,23 @@ class _NoticeTextState extends State<NoticeText> {
                 ? Offset(0, first.top - gap)
                 : Offset(0, last.bottom - render.size.height + gap),
         child: IgnorePointer(
-          child: Material(
-            type: MaterialType.transparency,
-            child: SizedBox(
-              width: render.size.width,
-              child: LinkAddressBubble(
-                link: LinkAddress.of(_links[index].address),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration:
+                MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : NoticeText.bubbleEntry,
+            curve: Curves.easeOut,
+            builder:
+                (context, opacity, child) =>
+                    Opacity(opacity: opacity, child: child),
+            child: Material(
+              type: MaterialType.transparency,
+              child: SizedBox(
+                width: render.size.width,
+                child: LinkAddressBubble(
+                  link: LinkAddress.of(_links[index].address),
+                ),
               ),
             ),
           ),
