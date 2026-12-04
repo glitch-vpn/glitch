@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
@@ -133,6 +134,24 @@ SubscriptionWithProvider meteredSubscription(
 
 final refillDate = DateTime(2026, 8, 12, 22, 30);
 
+/// An announcement as the notification centre reads it from the repository.
+NoticeItem announcementNotice({
+  int id = 1,
+  int providerId = 1,
+  String providerName = 'Glitch VPN',
+  required String text,
+  required DateTime arrivedAt,
+  bool unread = true,
+}) => NoticeItem(
+  id: id,
+  kind: NoticeKind.announcement,
+  providerId: providerId,
+  providerName: providerName,
+  text: text,
+  arrivedAt: arrivedAt,
+  readAt: unread ? null : arrivedAt,
+);
+
 /// The last fetch's projection for one subscription group, healthy and carrying
 /// nothing by default: every figure a card draws is named by the caller.
 SubscriptionWithProvider subscriptionWithProvider({
@@ -154,9 +173,6 @@ SubscriptionWithProvider subscriptionWithProvider({
   int? trafficTotal,
   DateTime? expiresAt,
   DateTime? refillAt,
-  String? announce,
-  DateTime? announceReceivedAt,
-  AnnouncementReading announceReading = AnnouncementReading.unread,
   bool announceEnabled = true,
 }) => SubscriptionWithProvider(
   providerId: providerId,
@@ -167,9 +183,6 @@ SubscriptionWithProvider subscriptionWithProvider({
   subscriptionScheme: 'https',
   subscriptionHost: subscriptionHost,
   subscriptionPort: subscriptionPort,
-  announce: announce,
-  announceReceivedAt: announceReceivedAt,
-  announceReading: announceReading,
   announceEnabled: announceEnabled,
   lastSuccessAt: lastSuccessAt,
   updateIntervalHours: updateIntervalHours,

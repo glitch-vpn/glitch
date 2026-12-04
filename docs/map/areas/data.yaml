@@ -193,6 +193,7 @@ areas:
       - lib/data/repositories/active_connection.dart
       - lib/data/repositories/carried_servers.dart
       - lib/data/repositories/notice_pusher.dart
+      - lib/data/repositories/notice_repository.dart
       - lib/data/repositories/server_group.dart
       - lib/data/repositories/server_selection.dart
       - lib/data/repositories/table_column_widths.dart
@@ -200,6 +201,8 @@ areas:
       - lib/core/result.dart
       - test/data/repositories/config_repository_test.dart
       - test/data/repositories/subscription_repository_test.dart
+      - test/data/repositories/notice_repository_test.dart
+      - test/support/stored_notices.dart
       - test/data/repositories/rule_repository_test.dart
       - test/data/repositories/rule_repository_groups_test.dart
       - test/data/repositories/rule_repository_text_test.dart

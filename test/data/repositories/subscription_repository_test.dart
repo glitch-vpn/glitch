@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
@@ -200,25 +201,45 @@ void main() {
       expect(row.hideTraffic, isFalse);
     });
 
-    test('replaces the announcement with the next one', () async {
-      final providerId = await create();
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 5),
-        announce: 'First',
-      );
-      expect((await repository.read(providerId))!.announce, 'First');
+    Future<List<Notice>> notices(int providerId) =>
+        (db.select(db.notices)
+              ..where((n) => n.providerId.equals(providerId))
+              ..orderBy([(n) => OrderingTerm.asc(n.id)]))
+            .get();
 
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 6),
-        announce: 'Second',
-      );
-      expect((await repository.read(providerId))!.announce, 'Second');
+    test(
+      'records the announcement as a notice, the next one after it',
+      () async {
+        final providerId = await create();
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 5),
+          announce: 'First',
+        );
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, 6),
+          announce: 'Second',
+        );
 
-      await repository.applySuccess(providerId, at: DateTime(2026, 8, 7));
-      expect((await repository.read(providerId))!.announce, isNull);
-    });
+        final recorded = await notices(providerId);
+        expect(recorded.map((n) => n.body), ['First', 'Second']);
+        expect(recorded.map((n) => n.arrivedAt), [
+          DateTime(2026, 8, 5),
+          DateTime(2026, 8, 6),
+        ]);
+        expect(recorded.map((n) => n.withdrawnAt), [
+          DateTime(2026, 8, 6),
+          isNull,
+        ]);
+
+        await repository.applySuccess(providerId, at: DateTime(2026, 8, 7));
+        expect(
+          (await notices(providerId)).last.withdrawnAt,
+          DateTime(2026, 8, 7),
+        );
+      },
+    );
 
     test('keeps the announcement through a 304', () async {
       final providerId = await create();
@@ -230,7 +251,20 @@ void main() {
 
       await repository.touchFetched(providerId, DateTime(2026, 8, 6));
 
-      expect((await repository.read(providerId))!.announce, 'First');
+      expect((await notices(providerId)).single.withdrawnAt, isNull);
+    });
+
+    test('the same text again adds nothing', () async {
+      final providerId = await create();
+      for (final day in [5, 6]) {
+        await repository.applySuccess(
+          providerId,
+          at: DateTime(2026, 8, day),
+          announce: 'First',
+        );
+      }
+
+      expect(await notices(providerId), hasLength(1));
     });
 
     test('the announcement is on by default and its switch is the '
@@ -248,107 +282,113 @@ void main() {
         announce: 'Hello',
       );
 
-      final row = (await repository.watchAll().first).single;
-      expect(row.announceEnabled, isFalse);
-      expect(row.announce, 'Hello');
+      expect(
+        (await repository.watchAll().first).single.announceEnabled,
+        isFalse,
+      );
+      expect((await notices(providerId)).single.body, 'Hello');
     });
 
-    group('the announcement as the user read it', () {
-      Future<SubscriptionWithProvider> row() async =>
-          (await repository.watchAll().first).single;
+    test('keeps 300 characters whole', () async {
+      final providerId = await create();
+      final text = 'a' * Subscriptions.announceLimit;
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        announce: text,
+      );
 
-      test('arrives unread, dated by the response', () async {
+      expect((await notices(providerId)).single.body, text);
+    });
+
+    test('a 402 notes the end, and a later answer that is not one lets it '
+        'be noted again', () async {
+      final providerId = await create();
+      Future<List<Notice>> ended() async => [
+        for (final n in await notices(providerId))
+          if (n.kind == NoticeKind.subscriptionEnded) n,
+      ];
+
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 5),
+        paymentRequired: true,
+      );
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 6),
+        paymentRequired: true,
+      );
+      expect(await ended(), hasLength(1));
+
+      await repository.touchFetched(providerId, DateTime(2026, 8, 7));
+      await repository.applySuccess(
+        providerId,
+        at: DateTime(2026, 8, 8),
+        paymentRequired: true,
+      );
+
+      final recorded = await ended();
+      expect(recorded, hasLength(2));
+      expect(recorded.first.withdrawnAt, DateTime(2026, 8, 7));
+      expect(recorded.last.withdrawnAt, isNull);
+    });
+
+    test('a success ends a run of refused updates', () async {
+      final providerId = await create();
+      await NoticeRepository(db).recordUpdateRefused(
+        providerId,
+        statusCode: 403,
+        at: DateTime(2026, 8, 5),
+      );
+
+      await repository.applySuccess(providerId, at: DateTime(2026, 8, 6));
+
+      expect(
+        (await notices(providerId)).single.withdrawnAt,
+        DateTime(2026, 8, 6),
+      );
+    });
+
+    group('the expiry the notices judge against', () {
+      Future<DateTime?> seen(int providerId) async =>
+          (await repository.read(providerId))!.expiresAtSeenAt;
+
+      test('is judged from the first response that names it', () async {
         final providerId = await create();
         await repository.applySuccess(
           providerId,
           at: DateTime(2026, 8, 5),
-          announce: 'First',
+          expiresAt: DateTime(2026, 8, 6),
         );
 
-        expect((await row()).announceReading, AnnouncementReading.unread);
-        expect((await row()).announceReceivedAt, DateTime(2026, 8, 5));
-      });
-
-      test('is read once the centre has shown it', () async {
-        final providerId = await create();
-        await repository.applySuccess(
-          providerId,
-          at: DateTime(2026, 8, 5),
-          announce: 'First',
-        );
-
-        await repository.markAnnouncementsRead([providerId]);
-
-        expect((await row()).announceReading, AnnouncementReading.read);
+        expect(await seen(providerId), DateTime(2026, 8, 5));
       });
 
       test(
-        'keeps its time and its reading when the same text comes again',
+        'starts over when the expiry moves, and not when it stands',
         () async {
           final providerId = await create();
           await repository.applySuccess(
             providerId,
             at: DateTime(2026, 8, 5),
-            announce: 'First',
+            expiresAt: DateTime(2026, 9, 1),
           );
-          await repository.markAnnouncementsRead([providerId]);
-
           await repository.applySuccess(
             providerId,
             at: DateTime(2026, 8, 6),
-            announce: 'First',
+            expiresAt: DateTime(2026, 9, 1),
           );
+          expect(await seen(providerId), DateTime(2026, 8, 5));
 
-          expect((await row()).announceReading, AnnouncementReading.read);
-          expect((await row()).announceReceivedAt, DateTime(2026, 8, 5));
+          await repository.applySuccess(
+            providerId,
+            at: DateTime(2026, 8, 7),
+            expiresAt: DateTime(2026, 10, 1),
+          );
+          expect(await seen(providerId), DateTime(2026, 8, 7));
         },
       );
-
-      test('is unread and new again when the text changes', () async {
-        final providerId = await create();
-        await repository.applySuccess(
-          providerId,
-          at: DateTime(2026, 8, 5),
-          announce: 'First',
-        );
-        await repository.dismissAnnouncement(providerId);
-        expect((await row()).announcementShown, isFalse);
-
-        await repository.applySuccess(
-          providerId,
-          at: DateTime(2026, 8, 6),
-          announce: 'Second',
-        );
-
-        expect((await row()).announceReading, AnnouncementReading.unread);
-        expect((await row()).announceReceivedAt, DateTime(2026, 8, 6));
-        expect((await row()).announcementShown, isTrue);
-      });
-
-      test('is not shown while its provider is switched off', () async {
-        final providerId = await create();
-        await repository.applySuccess(
-          providerId,
-          at: DateTime(2026, 8, 5),
-          announce: 'First',
-        );
-
-        await repository.setAnnounceEnabled(providerId, enabled: false);
-
-        expect((await row()).announcementShown, isFalse);
-      });
-
-      test('keeps 300 characters whole', () async {
-        final providerId = await create();
-        final text = 'a' * Subscriptions.announceLimit;
-        await repository.applySuccess(
-          providerId,
-          at: DateTime(2026, 8, 5),
-          announce: text,
-        );
-
-        expect((await row()).announce, text);
-      });
     });
 
     test('the switch names a provider that is not there', () async {

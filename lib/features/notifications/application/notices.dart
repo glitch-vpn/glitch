@@ -8,8 +8,9 @@ import '../../../core/time/clock.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/notice_repository.dart';
 
-part 'announcements.g.dart';
+part 'notices.g.dart';
 
 /// A run of an announcement's text: [link] is set for an address the provider
 /// is allowed to send the user to.
@@ -23,17 +24,17 @@ class AnnouncementRun {
 /// One provider's announcement as the notification centre lists it (K30).
 class Announcement {
   const Announcement({
-    required this.providerId,
+    required this.noticeId,
     required this.providerName,
     required this.runs,
     required this.receivedAt,
     required this.unread,
   });
 
-  final int providerId;
+  final int noticeId;
   final String providerName;
   final List<AnnouncementRun> runs;
-  final DateTime? receivedAt;
+  final DateTime receivedAt;
   final bool unread;
 }
 
@@ -79,47 +80,42 @@ List<AnnouncementRun> announcementRuns(
   return runs;
 }
 
-/// What the centre lists: the announcements of the providers the user has not
-/// switched off and whose card they have not removed, newest first.
+/// The notices the repository lists: every one not dismissed, newest first.
 @riverpod
-List<Announcement> announcements(Ref ref) {
+Stream<List<NoticeItem>> noticeItems(Ref ref) =>
+    ref.watch(noticeRepositoryProvider).watchVisible();
+
+/// What the centre lists: the announcements among the notices, with the links
+/// each provider's subscription lets open. The other kinds have no card yet.
+@riverpod
+List<Announcement> notices(Ref ref) {
+  final items = ref.watch(noticeItemsProvider).value ?? const [];
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
 
-  final shown = [
-    for (final subscription in subscriptions.values)
-      if (subscription.announcementShown) subscription,
-  ]..sort((a, b) {
-    final byTime = _newestFirst(a.announceReceivedAt, b.announceReceivedAt);
-    return byTime != 0 ? byTime : a.providerId.compareTo(b.providerId);
-  });
-
   return [
-    for (final subscription in shown)
-      Announcement(
-        providerId: subscription.providerId,
-        providerName: displayedText(subscription.providerName),
-        runs: announcementRuns(
-          subscription.announce!,
-          opens: subscription.announceLinkOpens,
+    for (final item in items)
+      if (item.kind == NoticeKind.announcement && item.text != null)
+        Announcement(
+          noticeId: item.id,
+          providerName: displayedText(item.providerName ?? ''),
+          runs: announcementRuns(
+            item.text!,
+            opens:
+                (link) =>
+                    subscriptions[item.providerId]?.announceLinkOpens(link) ??
+                    false,
+          ),
+          receivedAt: item.arrivedAt,
+          unread: item.unread,
         ),
-        receivedAt: subscription.announceReceivedAt,
-        unread: subscription.announceReading == AnnouncementReading.unread,
-      ),
   ];
 }
 
-int _newestFirst(DateTime? a, DateTime? b) => switch ((a, b)) {
-  (null, null) => 0,
-  (null, _) => 1,
-  (_, null) => -1,
-  (final a?, final b?) => b.compareTo(a),
-};
-
-/// Whether the header's bell carries its dot: a listed announcement not read.
+/// Whether the header's bell carries its dot: a listed notice not read.
 @riverpod
-bool hasUnreadAnnouncement(Ref ref) =>
-    ref.watch(announcementsProvider).any((announcement) => announcement.unread);
+bool hasUnreadNotice(Ref ref) =>
+    ref.watch(noticesProvider).any((notice) => notice.unread);
 
 /// The moment the cards' times are counted from.
 @riverpod
-DateTime announcementMoment(Ref ref) => ref.watch(currentMomentProvider);
+DateTime noticeMoment(Ref ref) => ref.watch(currentMomentProvider);

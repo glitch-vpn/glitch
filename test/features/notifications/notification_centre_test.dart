@@ -11,9 +11,10 @@ import 'package:glitch_vpn/core/ui/glitch_container_header.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_inbox_card.dart';
 import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/notifications/application/announcements.dart';
+import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -22,17 +23,18 @@ import '../../support/home_harness.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/results.dart';
+import '../../support/stored_notices.dart';
 
 final _translations = AppLocale.en.translations;
 
-/// A subscription with [announce] stored for real, and the centre opened over
+/// A subscription with an announcement stored for real, and the centre opened over
 /// a shell that reads its projection as a value: a drift stream outlives the
 /// widget tree.
 class _Centre {
   _Centre(this.tester);
 
   final WidgetTester tester;
-  late final SubscriptionRepository repository;
+  late final AppDatabase db;
   late final int providerId;
 
   Future<void> open(
@@ -40,8 +42,8 @@ class _Centre {
     ShellMode mode = ShellMode.mobile,
     Size? viewport,
   }) async {
-    final db = inMemoryStore();
-    repository = SubscriptionRepository(db);
+    db = inMemoryStore();
+    final repository = SubscriptionRepository(db);
 
     final snapshot =
         (await tester.runAsync(() async {
@@ -57,7 +59,10 @@ class _Centre {
             title: 'Glitch VPN',
             announce: announce,
           );
-          return repository.watchAll().first;
+          return (
+            await repository.watchAll().first,
+            await NoticeRepository(db).watchVisible().first,
+          );
         }))!;
 
     final host = await pumpPanelHost(
@@ -67,11 +72,10 @@ class _Centre {
         ...homeOverrides(
           vpn: FakeVpnService(),
           db: db,
-          subscriptions: {for (final row in snapshot) row.providerId: row},
+          subscriptions: {for (final row in snapshot.$1) row.providerId: row},
+          notices: snapshot.$2,
         ),
-        announcementMomentProvider.overrideWithValue(
-          DateTime.utc(2026, 8, 5, 12),
-        ),
+        noticeMomentProvider.overrideWithValue(DateTime.utc(2026, 8, 5, 12)),
       ],
     );
 
@@ -83,10 +87,8 @@ class _Centre {
     await tester.pumpAndSettle();
   }
 
-  Future<AnnouncementReading> reading() async =>
-      (await tester.runAsync(
-        () => repository.read(providerId),
-      ))!.announceReading;
+  Future<Notice> notice() async =>
+      (await tester.runAsync(() => storedNotices(db)))!.single;
 
   Future<void> close() async {
     await tester.state<NavigatorState>(find.byType(Navigator).first).maybePop();
@@ -128,7 +130,7 @@ void main() {
         mode: mode,
         viewport: mode == ShellMode.mobile ? const Size(650, 844) : null,
       );
-      expect(await centre.reading(), AnnouncementReading.unread);
+      expect((await centre.notice()).readAt, isNull);
 
       final drawer = tester.getRect(find.byType(GlitchDrawer));
       await tester.tapAt(Offset(drawer.left - 16, drawer.center.dy));
@@ -136,7 +138,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
 
       expect(find.byType(GlitchDrawer), findsNothing);
-      expect(await centre.reading(), AnnouncementReading.read);
+      expect((await centre.notice()).readAt, isNotNull);
     });
   }
 
@@ -145,7 +147,7 @@ void main() {
   ) async {
     final centre = _Centre(tester);
     await centre.open('Servers restart tonight');
-    expect(await centre.reading(), AnnouncementReading.unread);
+    expect((await centre.notice()).readAt, isNull);
 
     await tester.tap(
       find.descendant(
@@ -157,7 +159,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
 
     expect(find.byType(GlitchDrawer), findsNothing);
-    expect(await centre.reading(), AnnouncementReading.read);
+    expect((await centre.notice()).readAt, isNotNull);
   });
 
   testWidgets('system back closes phone drawer and marks announcements read', (
@@ -165,14 +167,14 @@ void main() {
   ) async {
     final centre = _Centre(tester);
     await centre.open('Servers restart tonight');
-    expect(await centre.reading(), AnnouncementReading.unread);
+    expect((await centre.notice()).readAt, isNull);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
 
     expect(find.byType(GlitchDrawer), findsNothing);
-    expect(await centre.reading(), AnnouncementReading.read);
+    expect((await centre.notice()).readAt, isNotNull);
   });
 
   testWidgets('a card is unread while the centre is open and read once it '
@@ -184,7 +186,7 @@ void main() {
       find.text('Servers restart tonight', findRichText: true),
       findsOneWidget,
     );
-    expect(await centre.reading(), AnnouncementReading.unread);
+    expect((await centre.notice()).readAt, isNull);
     expect(
       tester.widget<GlitchInboxCard>(find.byType(GlitchInboxCard)).unread,
       isTrue,
@@ -192,7 +194,7 @@ void main() {
 
     await centre.close();
 
-    expect(await centre.reading(), AnnouncementReading.read);
+    expect((await centre.notice()).readAt, isNotNull);
   });
 
   testWidgets('a card shows when its text arrived, as a distance', (
@@ -221,7 +223,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(await centre.reading(), AnnouncementReading.dismissed);
+    expect((await centre.notice()).dismissedAt, isNotNull);
   });
 
   testWidgets('with nothing to show the centre says so in one line', (

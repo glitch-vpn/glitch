@@ -4666,17 +4666,6 @@ class $SubscriptionsTable extends Subscriptions
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _announceMeta = const VerificationMeta(
-    'announce',
-  );
-  @override
-  late final GeneratedColumn<String> announce = GeneratedColumn<String>(
-    'announce',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _announceEnabledMeta = const VerificationMeta(
     'announceEnabled',
   );
@@ -4692,29 +4681,18 @@ class $SubscriptionsTable extends Subscriptions
     ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _announceReceivedAtMeta =
-      const VerificationMeta('announceReceivedAt');
+  static const VerificationMeta _expiresAtSeenAtMeta = const VerificationMeta(
+    'expiresAtSeenAt',
+  );
   @override
-  late final GeneratedColumn<DateTime> announceReceivedAt =
+  late final GeneratedColumn<DateTime> expiresAtSeenAt =
       GeneratedColumn<DateTime>(
-        'announce_received_at',
+        'expires_at_seen_at',
         aliasedName,
         true,
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
-  @override
-  late final GeneratedColumnWithTypeConverter<AnnouncementReading, String>
-  announceReading = GeneratedColumn<String>(
-    'announce_reading',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('unread'),
-  ).withConverter<AnnouncementReading>(
-    $SubscriptionsTable.$converterannounceReading,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     providerId,
@@ -4736,10 +4714,8 @@ class $SubscriptionsTable extends Subscriptions
     expiresAt,
     refillAt,
     hideTraffic,
-    announce,
     announceEnabled,
-    announceReceivedAt,
-    announceReading,
+    expiresAtSeenAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4896,12 +4872,6 @@ class $SubscriptionsTable extends Subscriptions
         ),
       );
     }
-    if (data.containsKey('announce')) {
-      context.handle(
-        _announceMeta,
-        announce.isAcceptableOrUnknown(data['announce']!, _announceMeta),
-      );
-    }
     if (data.containsKey('announce_enabled')) {
       context.handle(
         _announceEnabledMeta,
@@ -4911,12 +4881,12 @@ class $SubscriptionsTable extends Subscriptions
         ),
       );
     }
-    if (data.containsKey('announce_received_at')) {
+    if (data.containsKey('expires_at_seen_at')) {
       context.handle(
-        _announceReceivedAtMeta,
-        announceReceivedAt.isAcceptableOrUnknown(
-          data['announce_received_at']!,
-          _announceReceivedAtMeta,
+        _expiresAtSeenAtMeta,
+        expiresAtSeenAt.isAcceptableOrUnknown(
+          data['expires_at_seen_at']!,
+          _expiresAtSeenAtMeta,
         ),
       );
     }
@@ -5010,24 +4980,14 @@ class $SubscriptionsTable extends Subscriptions
             DriftSqlType.bool,
             data['${effectivePrefix}hide_traffic'],
           )!,
-      announce: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}announce'],
-      ),
       announceEnabled:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
             data['${effectivePrefix}announce_enabled'],
           )!,
-      announceReceivedAt: attachedDatabase.typeMapping.read(
+      expiresAtSeenAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}announce_received_at'],
-      ),
-      announceReading: $SubscriptionsTable.$converterannounceReading.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}announce_reading'],
-        )!,
+        data['${effectivePrefix}expires_at_seen_at'],
       ),
     );
   }
@@ -5039,10 +4999,6 @@ class $SubscriptionsTable extends Subscriptions
 
   static JsonTypeConverter2<SubscriptionState, String, String> $converterstate =
       const EnumNameConverter<SubscriptionState>(SubscriptionState.values);
-  static JsonTypeConverter2<AnnouncementReading, String, String>
-  $converterannounceReading = const EnumNameConverter<AnnouncementReading>(
-    AnnouncementReading.values,
-  );
 }
 
 class Subscription extends DataClass implements Insertable<Subscription> {
@@ -5081,19 +5037,14 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final DateTime? refillAt;
   final bool hideTraffic;
 
-  /// The provider's `announce` of the last response, already reduced to plain
-  /// text of at most [announceLimit] characters. Null once a response carries
-  /// none.
-  final String? announce;
-
   /// The user's switch for this provider's announcement. It is theirs, so no
   /// response writes it.
   final bool announceEnabled;
 
-  /// When the text in [announce] first arrived; the same text arriving again
-  /// leaves it. Null while there is no announcement.
-  final DateTime? announceReceivedAt;
-  final AnnouncementReading announceReading;
+  /// The moment [expiresAt] was last judged against the notice thresholds, so
+  /// a notice fires only for a threshold crossed since. Null before the first
+  /// judgement.
+  final DateTime? expiresAtSeenAt;
   const Subscription({
     required this.providerId,
     required this.url,
@@ -5114,10 +5065,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     this.expiresAt,
     this.refillAt,
     required this.hideTraffic,
-    this.announce,
     required this.announceEnabled,
-    this.announceReceivedAt,
-    required this.announceReading,
+    this.expiresAtSeenAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5175,17 +5124,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       map['refill_at'] = Variable<DateTime>(refillAt);
     }
     map['hide_traffic'] = Variable<bool>(hideTraffic);
-    if (!nullToAbsent || announce != null) {
-      map['announce'] = Variable<String>(announce);
-    }
     map['announce_enabled'] = Variable<bool>(announceEnabled);
-    if (!nullToAbsent || announceReceivedAt != null) {
-      map['announce_received_at'] = Variable<DateTime>(announceReceivedAt);
-    }
-    {
-      map['announce_reading'] = Variable<String>(
-        $SubscriptionsTable.$converterannounceReading.toSql(announceReading),
-      );
+    if (!nullToAbsent || expiresAtSeenAt != null) {
+      map['expires_at_seen_at'] = Variable<DateTime>(expiresAtSeenAt);
     }
     return map;
   }
@@ -5253,16 +5194,11 @@ class Subscription extends DataClass implements Insertable<Subscription> {
               ? const Value.absent()
               : Value(refillAt),
       hideTraffic: Value(hideTraffic),
-      announce:
-          announce == null && nullToAbsent
-              ? const Value.absent()
-              : Value(announce),
       announceEnabled: Value(announceEnabled),
-      announceReceivedAt:
-          announceReceivedAt == null && nullToAbsent
+      expiresAtSeenAt:
+          expiresAtSeenAt == null && nullToAbsent
               ? const Value.absent()
-              : Value(announceReceivedAt),
-      announceReading: Value(announceReading),
+              : Value(expiresAtSeenAt),
     );
   }
 
@@ -5297,14 +5233,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
       refillAt: serializer.fromJson<DateTime?>(json['refillAt']),
       hideTraffic: serializer.fromJson<bool>(json['hideTraffic']),
-      announce: serializer.fromJson<String?>(json['announce']),
       announceEnabled: serializer.fromJson<bool>(json['announceEnabled']),
-      announceReceivedAt: serializer.fromJson<DateTime?>(
-        json['announceReceivedAt'],
-      ),
-      announceReading: $SubscriptionsTable.$converterannounceReading.fromJson(
-        serializer.fromJson<String>(json['announceReading']),
-      ),
+      expiresAtSeenAt: serializer.fromJson<DateTime?>(json['expiresAtSeenAt']),
     );
   }
   @override
@@ -5332,12 +5262,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'expiresAt': serializer.toJson<DateTime?>(expiresAt),
       'refillAt': serializer.toJson<DateTime?>(refillAt),
       'hideTraffic': serializer.toJson<bool>(hideTraffic),
-      'announce': serializer.toJson<String?>(announce),
       'announceEnabled': serializer.toJson<bool>(announceEnabled),
-      'announceReceivedAt': serializer.toJson<DateTime?>(announceReceivedAt),
-      'announceReading': serializer.toJson<String>(
-        $SubscriptionsTable.$converterannounceReading.toJson(announceReading),
-      ),
+      'expiresAtSeenAt': serializer.toJson<DateTime?>(expiresAtSeenAt),
     };
   }
 
@@ -5361,10 +5287,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     Value<DateTime?> expiresAt = const Value.absent(),
     Value<DateTime?> refillAt = const Value.absent(),
     bool? hideTraffic,
-    Value<String?> announce = const Value.absent(),
     bool? announceEnabled,
-    Value<DateTime?> announceReceivedAt = const Value.absent(),
-    AnnouncementReading? announceReading,
+    Value<DateTime?> expiresAtSeenAt = const Value.absent(),
   }) => Subscription(
     providerId: providerId ?? this.providerId,
     url: url ?? this.url,
@@ -5393,13 +5317,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
     refillAt: refillAt.present ? refillAt.value : this.refillAt,
     hideTraffic: hideTraffic ?? this.hideTraffic,
-    announce: announce.present ? announce.value : this.announce,
     announceEnabled: announceEnabled ?? this.announceEnabled,
-    announceReceivedAt:
-        announceReceivedAt.present
-            ? announceReceivedAt.value
-            : this.announceReceivedAt,
-    announceReading: announceReading ?? this.announceReading,
+    expiresAtSeenAt:
+        expiresAtSeenAt.present ? expiresAtSeenAt.value : this.expiresAtSeenAt,
   );
   Subscription copyWithCompanion(SubscriptionsCompanion data) {
     return Subscription(
@@ -5447,19 +5367,14 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       refillAt: data.refillAt.present ? data.refillAt.value : this.refillAt,
       hideTraffic:
           data.hideTraffic.present ? data.hideTraffic.value : this.hideTraffic,
-      announce: data.announce.present ? data.announce.value : this.announce,
       announceEnabled:
           data.announceEnabled.present
               ? data.announceEnabled.value
               : this.announceEnabled,
-      announceReceivedAt:
-          data.announceReceivedAt.present
-              ? data.announceReceivedAt.value
-              : this.announceReceivedAt,
-      announceReading:
-          data.announceReading.present
-              ? data.announceReading.value
-              : this.announceReading,
+      expiresAtSeenAt:
+          data.expiresAtSeenAt.present
+              ? data.expiresAtSeenAt.value
+              : this.expiresAtSeenAt,
     );
   }
 
@@ -5485,10 +5400,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('expiresAt: $expiresAt, ')
           ..write('refillAt: $refillAt, ')
           ..write('hideTraffic: $hideTraffic, ')
-          ..write('announce: $announce, ')
           ..write('announceEnabled: $announceEnabled, ')
-          ..write('announceReceivedAt: $announceReceivedAt, ')
-          ..write('announceReading: $announceReading')
+          ..write('expiresAtSeenAt: $expiresAtSeenAt')
           ..write(')'))
         .toString();
   }
@@ -5514,10 +5427,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     expiresAt,
     refillAt,
     hideTraffic,
-    announce,
     announceEnabled,
-    announceReceivedAt,
-    announceReading,
+    expiresAtSeenAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5542,10 +5453,8 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.expiresAt == this.expiresAt &&
           other.refillAt == this.refillAt &&
           other.hideTraffic == this.hideTraffic &&
-          other.announce == this.announce &&
           other.announceEnabled == this.announceEnabled &&
-          other.announceReceivedAt == this.announceReceivedAt &&
-          other.announceReading == this.announceReading);
+          other.expiresAtSeenAt == this.expiresAtSeenAt);
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
@@ -5568,10 +5477,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<DateTime?> expiresAt;
   final Value<DateTime?> refillAt;
   final Value<bool> hideTraffic;
-  final Value<String?> announce;
   final Value<bool> announceEnabled;
-  final Value<DateTime?> announceReceivedAt;
-  final Value<AnnouncementReading> announceReading;
+  final Value<DateTime?> expiresAtSeenAt;
   const SubscriptionsCompanion({
     this.providerId = const Value.absent(),
     this.url = const Value.absent(),
@@ -5592,10 +5499,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.expiresAt = const Value.absent(),
     this.refillAt = const Value.absent(),
     this.hideTraffic = const Value.absent(),
-    this.announce = const Value.absent(),
     this.announceEnabled = const Value.absent(),
-    this.announceReceivedAt = const Value.absent(),
-    this.announceReading = const Value.absent(),
+    this.expiresAtSeenAt = const Value.absent(),
   });
   SubscriptionsCompanion.insert({
     this.providerId = const Value.absent(),
@@ -5617,10 +5522,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.expiresAt = const Value.absent(),
     this.refillAt = const Value.absent(),
     this.hideTraffic = const Value.absent(),
-    this.announce = const Value.absent(),
     this.announceEnabled = const Value.absent(),
-    this.announceReceivedAt = const Value.absent(),
-    this.announceReading = const Value.absent(),
+    this.expiresAtSeenAt = const Value.absent(),
   }) : url = Value(url);
   static Insertable<Subscription> custom({
     Expression<int>? providerId,
@@ -5642,10 +5545,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<DateTime>? expiresAt,
     Expression<DateTime>? refillAt,
     Expression<bool>? hideTraffic,
-    Expression<String>? announce,
     Expression<bool>? announceEnabled,
-    Expression<DateTime>? announceReceivedAt,
-    Expression<String>? announceReading,
+    Expression<DateTime>? expiresAtSeenAt,
   }) {
     return RawValuesInsertable({
       if (providerId != null) 'provider_id': providerId,
@@ -5669,11 +5570,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (expiresAt != null) 'expires_at': expiresAt,
       if (refillAt != null) 'refill_at': refillAt,
       if (hideTraffic != null) 'hide_traffic': hideTraffic,
-      if (announce != null) 'announce': announce,
       if (announceEnabled != null) 'announce_enabled': announceEnabled,
-      if (announceReceivedAt != null)
-        'announce_received_at': announceReceivedAt,
-      if (announceReading != null) 'announce_reading': announceReading,
+      if (expiresAtSeenAt != null) 'expires_at_seen_at': expiresAtSeenAt,
     });
   }
 
@@ -5697,10 +5595,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<DateTime?>? expiresAt,
     Value<DateTime?>? refillAt,
     Value<bool>? hideTraffic,
-    Value<String?>? announce,
     Value<bool>? announceEnabled,
-    Value<DateTime?>? announceReceivedAt,
-    Value<AnnouncementReading>? announceReading,
+    Value<DateTime?>? expiresAtSeenAt,
   }) {
     return SubscriptionsCompanion(
       providerId: providerId ?? this.providerId,
@@ -5722,10 +5618,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       expiresAt: expiresAt ?? this.expiresAt,
       refillAt: refillAt ?? this.refillAt,
       hideTraffic: hideTraffic ?? this.hideTraffic,
-      announce: announce ?? this.announce,
       announceEnabled: announceEnabled ?? this.announceEnabled,
-      announceReceivedAt: announceReceivedAt ?? this.announceReceivedAt,
-      announceReading: announceReading ?? this.announceReading,
+      expiresAtSeenAt: expiresAtSeenAt ?? this.expiresAtSeenAt,
     );
   }
 
@@ -5791,23 +5685,11 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     if (hideTraffic.present) {
       map['hide_traffic'] = Variable<bool>(hideTraffic.value);
     }
-    if (announce.present) {
-      map['announce'] = Variable<String>(announce.value);
-    }
     if (announceEnabled.present) {
       map['announce_enabled'] = Variable<bool>(announceEnabled.value);
     }
-    if (announceReceivedAt.present) {
-      map['announce_received_at'] = Variable<DateTime>(
-        announceReceivedAt.value,
-      );
-    }
-    if (announceReading.present) {
-      map['announce_reading'] = Variable<String>(
-        $SubscriptionsTable.$converterannounceReading.toSql(
-          announceReading.value,
-        ),
-      );
+    if (expiresAtSeenAt.present) {
+      map['expires_at_seen_at'] = Variable<DateTime>(expiresAtSeenAt.value);
     }
     return map;
   }
@@ -5834,10 +5716,8 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('expiresAt: $expiresAt, ')
           ..write('refillAt: $refillAt, ')
           ..write('hideTraffic: $hideTraffic, ')
-          ..write('announce: $announce, ')
           ..write('announceEnabled: $announceEnabled, ')
-          ..write('announceReceivedAt: $announceReceivedAt, ')
-          ..write('announceReading: $announceReading')
+          ..write('expiresAtSeenAt: $expiresAtSeenAt')
           ..write(')'))
         .toString();
   }
@@ -9532,6 +9412,838 @@ class HotspotBlockedDevicesCompanion
   }
 }
 
+class $NoticesTable extends Notices with TableInfo<$NoticesTable, Notice> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NoticesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<NoticeKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<NoticeKind>($NoticesTable.$converterkind);
+  static const VerificationMeta _providerIdMeta = const VerificationMeta(
+    'providerId',
+  );
+  @override
+  late final GeneratedColumn<int> providerId = GeneratedColumn<int>(
+    'provider_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES providers (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<DateTime> endsAt = GeneratedColumn<DateTime>(
+    'ends_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _securityMeta = const VerificationMeta(
+    'security',
+  );
+  @override
+  late final GeneratedColumn<bool> security = GeneratedColumn<bool>(
+    'security',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("security" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _statusCodeMeta = const VerificationMeta(
+    'statusCode',
+  );
+  @override
+  late final GeneratedColumn<int> statusCode = GeneratedColumn<int>(
+    'status_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dedupeKeyMeta = const VerificationMeta(
+    'dedupeKey',
+  );
+  @override
+  late final GeneratedColumn<String> dedupeKey = GeneratedColumn<String>(
+    'dedupe_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _arrivedAtMeta = const VerificationMeta(
+    'arrivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> arrivedAt = GeneratedColumn<DateTime>(
+    'arrived_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _withdrawnAtMeta = const VerificationMeta(
+    'withdrawnAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> withdrawnAt = GeneratedColumn<DateTime>(
+    'withdrawn_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
+  @override
+  late final GeneratedColumn<DateTime> readAt = GeneratedColumn<DateTime>(
+    'read_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dismissedAtMeta = const VerificationMeta(
+    'dismissedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dismissedAt = GeneratedColumn<DateTime>(
+    'dismissed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pushedAtMeta = const VerificationMeta(
+    'pushedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pushedAt = GeneratedColumn<DateTime>(
+    'pushed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    providerId,
+    body,
+    endsAt,
+    version,
+    security,
+    statusCode,
+    dedupeKey,
+    arrivedAt,
+    withdrawnAt,
+    readAt,
+    dismissedAt,
+    pushedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Notice> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('provider_id')) {
+      context.handle(
+        _providerIdMeta,
+        providerId.isAcceptableOrUnknown(data['provider_id']!, _providerIdMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('security')) {
+      context.handle(
+        _securityMeta,
+        security.isAcceptableOrUnknown(data['security']!, _securityMeta),
+      );
+    }
+    if (data.containsKey('status_code')) {
+      context.handle(
+        _statusCodeMeta,
+        statusCode.isAcceptableOrUnknown(data['status_code']!, _statusCodeMeta),
+      );
+    }
+    if (data.containsKey('dedupe_key')) {
+      context.handle(
+        _dedupeKeyMeta,
+        dedupeKey.isAcceptableOrUnknown(data['dedupe_key']!, _dedupeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dedupeKeyMeta);
+    }
+    if (data.containsKey('arrived_at')) {
+      context.handle(
+        _arrivedAtMeta,
+        arrivedAt.isAcceptableOrUnknown(data['arrived_at']!, _arrivedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_arrivedAtMeta);
+    }
+    if (data.containsKey('withdrawn_at')) {
+      context.handle(
+        _withdrawnAtMeta,
+        withdrawnAt.isAcceptableOrUnknown(
+          data['withdrawn_at']!,
+          _withdrawnAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('read_at')) {
+      context.handle(
+        _readAtMeta,
+        readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
+      );
+    }
+    if (data.containsKey('dismissed_at')) {
+      context.handle(
+        _dismissedAtMeta,
+        dismissedAt.isAcceptableOrUnknown(
+          data['dismissed_at']!,
+          _dismissedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pushed_at')) {
+      context.handle(
+        _pushedAtMeta,
+        pushedAt.isAcceptableOrUnknown(data['pushed_at']!, _pushedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Notice map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Notice(
+      id:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}id'],
+          )!,
+      kind: $NoticesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      providerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}provider_id'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      ),
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      ),
+      security:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}security'],
+          )!,
+      statusCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}status_code'],
+      ),
+      dedupeKey:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}dedupe_key'],
+          )!,
+      arrivedAt:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.dateTime,
+            data['${effectivePrefix}arrived_at'],
+          )!,
+      withdrawnAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}withdrawn_at'],
+      ),
+      readAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}read_at'],
+      ),
+      dismissedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dismissed_at'],
+      ),
+      pushedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pushed_at'],
+      ),
+    );
+  }
+
+  @override
+  $NoticesTable createAlias(String alias) {
+    return $NoticesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<NoticeKind, String, String> $converterkind =
+      const EnumNameConverter<NoticeKind>(NoticeKind.values);
+}
+
+class Notice extends DataClass implements Insertable<Notice> {
+  final int id;
+  final NoticeKind kind;
+
+  /// Null only on [NoticeKind.newVersion], which belongs to the app.
+  final int? providerId;
+
+  /// An announcement's text, or the response text of an update refusal. Null on
+  /// the kinds that say nothing of their own.
+  final String? body;
+
+  /// The expiry a subscription notice was judged against.
+  final DateTime? endsAt;
+
+  /// The release a [NoticeKind.newVersion] names, and whether it carries a
+  /// security fix.
+  final String? version;
+  final bool security;
+
+  /// The status of the refusal an [NoticeKind.updateRefused] reports.
+  final int? statusCode;
+  final String dedupeKey;
+  final DateTime arrivedAt;
+
+  /// When the source stopped standing behind the notice: the provider sent
+  /// another text or none, or the refusals ended. The row stays as history.
+  final DateTime? withdrawnAt;
+  final DateTime? readAt;
+  final DateTime? dismissedAt;
+
+  /// When the system notification was posted, or decided against.
+  final DateTime? pushedAt;
+  const Notice({
+    required this.id,
+    required this.kind,
+    this.providerId,
+    this.body,
+    this.endsAt,
+    this.version,
+    required this.security,
+    this.statusCode,
+    required this.dedupeKey,
+    required this.arrivedAt,
+    this.withdrawnAt,
+    this.readAt,
+    this.dismissedAt,
+    this.pushedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['kind'] = Variable<String>($NoticesTable.$converterkind.toSql(kind));
+    }
+    if (!nullToAbsent || providerId != null) {
+      map['provider_id'] = Variable<int>(providerId);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    if (!nullToAbsent || endsAt != null) {
+      map['ends_at'] = Variable<DateTime>(endsAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<String>(version);
+    }
+    map['security'] = Variable<bool>(security);
+    if (!nullToAbsent || statusCode != null) {
+      map['status_code'] = Variable<int>(statusCode);
+    }
+    map['dedupe_key'] = Variable<String>(dedupeKey);
+    map['arrived_at'] = Variable<DateTime>(arrivedAt);
+    if (!nullToAbsent || withdrawnAt != null) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt);
+    }
+    if (!nullToAbsent || readAt != null) {
+      map['read_at'] = Variable<DateTime>(readAt);
+    }
+    if (!nullToAbsent || dismissedAt != null) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt);
+    }
+    if (!nullToAbsent || pushedAt != null) {
+      map['pushed_at'] = Variable<DateTime>(pushedAt);
+    }
+    return map;
+  }
+
+  NoticesCompanion toCompanion(bool nullToAbsent) {
+    return NoticesCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      providerId:
+          providerId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(providerId),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+      endsAt:
+          endsAt == null && nullToAbsent ? const Value.absent() : Value(endsAt),
+      version:
+          version == null && nullToAbsent
+              ? const Value.absent()
+              : Value(version),
+      security: Value(security),
+      statusCode:
+          statusCode == null && nullToAbsent
+              ? const Value.absent()
+              : Value(statusCode),
+      dedupeKey: Value(dedupeKey),
+      arrivedAt: Value(arrivedAt),
+      withdrawnAt:
+          withdrawnAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(withdrawnAt),
+      readAt:
+          readAt == null && nullToAbsent ? const Value.absent() : Value(readAt),
+      dismissedAt:
+          dismissedAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(dismissedAt),
+      pushedAt:
+          pushedAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(pushedAt),
+    );
+  }
+
+  factory Notice.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Notice(
+      id: serializer.fromJson<int>(json['id']),
+      kind: $NoticesTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      providerId: serializer.fromJson<int?>(json['providerId']),
+      body: serializer.fromJson<String?>(json['body']),
+      endsAt: serializer.fromJson<DateTime?>(json['endsAt']),
+      version: serializer.fromJson<String?>(json['version']),
+      security: serializer.fromJson<bool>(json['security']),
+      statusCode: serializer.fromJson<int?>(json['statusCode']),
+      dedupeKey: serializer.fromJson<String>(json['dedupeKey']),
+      arrivedAt: serializer.fromJson<DateTime>(json['arrivedAt']),
+      withdrawnAt: serializer.fromJson<DateTime?>(json['withdrawnAt']),
+      readAt: serializer.fromJson<DateTime?>(json['readAt']),
+      dismissedAt: serializer.fromJson<DateTime?>(json['dismissedAt']),
+      pushedAt: serializer.fromJson<DateTime?>(json['pushedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(
+        $NoticesTable.$converterkind.toJson(kind),
+      ),
+      'providerId': serializer.toJson<int?>(providerId),
+      'body': serializer.toJson<String?>(body),
+      'endsAt': serializer.toJson<DateTime?>(endsAt),
+      'version': serializer.toJson<String?>(version),
+      'security': serializer.toJson<bool>(security),
+      'statusCode': serializer.toJson<int?>(statusCode),
+      'dedupeKey': serializer.toJson<String>(dedupeKey),
+      'arrivedAt': serializer.toJson<DateTime>(arrivedAt),
+      'withdrawnAt': serializer.toJson<DateTime?>(withdrawnAt),
+      'readAt': serializer.toJson<DateTime?>(readAt),
+      'dismissedAt': serializer.toJson<DateTime?>(dismissedAt),
+      'pushedAt': serializer.toJson<DateTime?>(pushedAt),
+    };
+  }
+
+  Notice copyWith({
+    int? id,
+    NoticeKind? kind,
+    Value<int?> providerId = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+    Value<DateTime?> endsAt = const Value.absent(),
+    Value<String?> version = const Value.absent(),
+    bool? security,
+    Value<int?> statusCode = const Value.absent(),
+    String? dedupeKey,
+    DateTime? arrivedAt,
+    Value<DateTime?> withdrawnAt = const Value.absent(),
+    Value<DateTime?> readAt = const Value.absent(),
+    Value<DateTime?> dismissedAt = const Value.absent(),
+    Value<DateTime?> pushedAt = const Value.absent(),
+  }) => Notice(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    providerId: providerId.present ? providerId.value : this.providerId,
+    body: body.present ? body.value : this.body,
+    endsAt: endsAt.present ? endsAt.value : this.endsAt,
+    version: version.present ? version.value : this.version,
+    security: security ?? this.security,
+    statusCode: statusCode.present ? statusCode.value : this.statusCode,
+    dedupeKey: dedupeKey ?? this.dedupeKey,
+    arrivedAt: arrivedAt ?? this.arrivedAt,
+    withdrawnAt: withdrawnAt.present ? withdrawnAt.value : this.withdrawnAt,
+    readAt: readAt.present ? readAt.value : this.readAt,
+    dismissedAt: dismissedAt.present ? dismissedAt.value : this.dismissedAt,
+    pushedAt: pushedAt.present ? pushedAt.value : this.pushedAt,
+  );
+  Notice copyWithCompanion(NoticesCompanion data) {
+    return Notice(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      providerId:
+          data.providerId.present ? data.providerId.value : this.providerId,
+      body: data.body.present ? data.body.value : this.body,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      version: data.version.present ? data.version.value : this.version,
+      security: data.security.present ? data.security.value : this.security,
+      statusCode:
+          data.statusCode.present ? data.statusCode.value : this.statusCode,
+      dedupeKey: data.dedupeKey.present ? data.dedupeKey.value : this.dedupeKey,
+      arrivedAt: data.arrivedAt.present ? data.arrivedAt.value : this.arrivedAt,
+      withdrawnAt:
+          data.withdrawnAt.present ? data.withdrawnAt.value : this.withdrawnAt,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      dismissedAt:
+          data.dismissedAt.present ? data.dismissedAt.value : this.dismissedAt,
+      pushedAt: data.pushedAt.present ? data.pushedAt.value : this.pushedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Notice(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('providerId: $providerId, ')
+          ..write('body: $body, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('version: $version, ')
+          ..write('security: $security, ')
+          ..write('statusCode: $statusCode, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('arrivedAt: $arrivedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('readAt: $readAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('pushedAt: $pushedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    providerId,
+    body,
+    endsAt,
+    version,
+    security,
+    statusCode,
+    dedupeKey,
+    arrivedAt,
+    withdrawnAt,
+    readAt,
+    dismissedAt,
+    pushedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Notice &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.providerId == this.providerId &&
+          other.body == this.body &&
+          other.endsAt == this.endsAt &&
+          other.version == this.version &&
+          other.security == this.security &&
+          other.statusCode == this.statusCode &&
+          other.dedupeKey == this.dedupeKey &&
+          other.arrivedAt == this.arrivedAt &&
+          other.withdrawnAt == this.withdrawnAt &&
+          other.readAt == this.readAt &&
+          other.dismissedAt == this.dismissedAt &&
+          other.pushedAt == this.pushedAt);
+}
+
+class NoticesCompanion extends UpdateCompanion<Notice> {
+  final Value<int> id;
+  final Value<NoticeKind> kind;
+  final Value<int?> providerId;
+  final Value<String?> body;
+  final Value<DateTime?> endsAt;
+  final Value<String?> version;
+  final Value<bool> security;
+  final Value<int?> statusCode;
+  final Value<String> dedupeKey;
+  final Value<DateTime> arrivedAt;
+  final Value<DateTime?> withdrawnAt;
+  final Value<DateTime?> readAt;
+  final Value<DateTime?> dismissedAt;
+  final Value<DateTime?> pushedAt;
+  const NoticesCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.providerId = const Value.absent(),
+    this.body = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.security = const Value.absent(),
+    this.statusCode = const Value.absent(),
+    this.dedupeKey = const Value.absent(),
+    this.arrivedAt = const Value.absent(),
+    this.withdrawnAt = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.pushedAt = const Value.absent(),
+  });
+  NoticesCompanion.insert({
+    this.id = const Value.absent(),
+    required NoticeKind kind,
+    this.providerId = const Value.absent(),
+    this.body = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.security = const Value.absent(),
+    this.statusCode = const Value.absent(),
+    required String dedupeKey,
+    required DateTime arrivedAt,
+    this.withdrawnAt = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.pushedAt = const Value.absent(),
+  }) : kind = Value(kind),
+       dedupeKey = Value(dedupeKey),
+       arrivedAt = Value(arrivedAt);
+  static Insertable<Notice> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<int>? providerId,
+    Expression<String>? body,
+    Expression<DateTime>? endsAt,
+    Expression<String>? version,
+    Expression<bool>? security,
+    Expression<int>? statusCode,
+    Expression<String>? dedupeKey,
+    Expression<DateTime>? arrivedAt,
+    Expression<DateTime>? withdrawnAt,
+    Expression<DateTime>? readAt,
+    Expression<DateTime>? dismissedAt,
+    Expression<DateTime>? pushedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (providerId != null) 'provider_id': providerId,
+      if (body != null) 'body': body,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (version != null) 'version': version,
+      if (security != null) 'security': security,
+      if (statusCode != null) 'status_code': statusCode,
+      if (dedupeKey != null) 'dedupe_key': dedupeKey,
+      if (arrivedAt != null) 'arrived_at': arrivedAt,
+      if (withdrawnAt != null) 'withdrawn_at': withdrawnAt,
+      if (readAt != null) 'read_at': readAt,
+      if (dismissedAt != null) 'dismissed_at': dismissedAt,
+      if (pushedAt != null) 'pushed_at': pushedAt,
+    });
+  }
+
+  NoticesCompanion copyWith({
+    Value<int>? id,
+    Value<NoticeKind>? kind,
+    Value<int?>? providerId,
+    Value<String?>? body,
+    Value<DateTime?>? endsAt,
+    Value<String?>? version,
+    Value<bool>? security,
+    Value<int?>? statusCode,
+    Value<String>? dedupeKey,
+    Value<DateTime>? arrivedAt,
+    Value<DateTime?>? withdrawnAt,
+    Value<DateTime?>? readAt,
+    Value<DateTime?>? dismissedAt,
+    Value<DateTime?>? pushedAt,
+  }) {
+    return NoticesCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      providerId: providerId ?? this.providerId,
+      body: body ?? this.body,
+      endsAt: endsAt ?? this.endsAt,
+      version: version ?? this.version,
+      security: security ?? this.security,
+      statusCode: statusCode ?? this.statusCode,
+      dedupeKey: dedupeKey ?? this.dedupeKey,
+      arrivedAt: arrivedAt ?? this.arrivedAt,
+      withdrawnAt: withdrawnAt ?? this.withdrawnAt,
+      readAt: readAt ?? this.readAt,
+      dismissedAt: dismissedAt ?? this.dismissedAt,
+      pushedAt: pushedAt ?? this.pushedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $NoticesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (providerId.present) {
+      map['provider_id'] = Variable<int>(providerId.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<DateTime>(endsAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (security.present) {
+      map['security'] = Variable<bool>(security.value);
+    }
+    if (statusCode.present) {
+      map['status_code'] = Variable<int>(statusCode.value);
+    }
+    if (dedupeKey.present) {
+      map['dedupe_key'] = Variable<String>(dedupeKey.value);
+    }
+    if (arrivedAt.present) {
+      map['arrived_at'] = Variable<DateTime>(arrivedAt.value);
+    }
+    if (withdrawnAt.present) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt.value);
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<DateTime>(readAt.value);
+    }
+    if (dismissedAt.present) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt.value);
+    }
+    if (pushedAt.present) {
+      map['pushed_at'] = Variable<DateTime>(pushedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoticesCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('providerId: $providerId, ')
+          ..write('body: $body, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('version: $version, ')
+          ..write('security: $security, ')
+          ..write('statusCode: $statusCode, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('arrivedAt: $arrivedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('readAt: $readAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('pushedAt: $pushedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9550,6 +10262,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GeoTagsTable geoTags = $GeoTagsTable(this);
   late final $HotspotBlockedDevicesTable hotspotBlockedDevices =
       $HotspotBlockedDevicesTable(this);
+  late final $NoticesTable notices = $NoticesTable(this);
   late final Index serversProviderLink = Index(
     'servers_provider_link',
     'CREATE UNIQUE INDEX servers_provider_link ON servers (provider_id, raw_link)',
@@ -9557,6 +10270,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index geoTagsSourceKindTag = Index(
     'geo_tags_source_kind_tag',
     'CREATE UNIQUE INDEX geo_tags_source_kind_tag ON geo_tags (source_id, kind, tag)',
+  );
+  late final Index noticesStanding = Index(
+    'notices_standing',
+    'CREATE UNIQUE INDEX notices_standing ON notices (kind, IFNULL(provider_id, 0), dedupe_key) WHERE withdrawn_at IS NULL',
+  );
+  late final Index noticesProviderArrived = Index(
+    'notices_provider_arrived',
+    'CREATE INDEX notices_provider_arrived ON notices (provider_id, arrived_at)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -9575,8 +10296,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     geoSources,
     geoTags,
     hotspotBlockedDevices,
+    notices,
     serversProviderLink,
     geoTagsSourceKindTag,
+    noticesStanding,
+    noticesProviderArrived,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -9698,6 +10422,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('geo_tags', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'providers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('notices', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -9887,6 +10618,25 @@ final class $$ProvidersTableReferences
     ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ruleTargetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$NoticesTable, List<Notice>> _noticesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.notices,
+    aliasName: 'providers__id__notices__provider_id',
+  );
+
+  $$NoticesTableProcessedTableManager get noticesRefs {
+    final manager = $$NoticesTableTableManager(
+      $_db,
+      $_db.notices,
+    ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_noticesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -10144,6 +10894,31 @@ class $$ProvidersTableFilterComposer
           }) => $$RuleTargetsTableFilterComposer(
             $db: $db,
             $table: $db.ruleTargets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> noticesRefs(
+    Expression<bool> Function($$NoticesTableFilterComposer f) f,
+  ) {
+    final $$NoticesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.notices,
+      getReferencedColumn: (t) => t.providerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NoticesTableFilterComposer(
+            $db: $db,
+            $table: $db.notices,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -10456,6 +11231,31 @@ class $$ProvidersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> noticesRefs<T extends Object>(
+    Expression<T> Function($$NoticesTableAnnotationComposer a) f,
+  ) {
+    final $$NoticesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.notices,
+      getReferencedColumn: (t) => t.providerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NoticesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.notices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProvidersTableTableManager
@@ -10480,6 +11280,7 @@ class $$ProvidersTableTableManager
             bool ruleGroupsRefs,
             bool ruleGroupScopesRefs,
             bool ruleTargetsRefs,
+            bool noticesRefs,
           })
         > {
   $$ProvidersTableTableManager(_$AppDatabase db, $ProvidersTable table)
@@ -10560,6 +11361,7 @@ class $$ProvidersTableTableManager
             ruleGroupsRefs = false,
             ruleGroupScopesRefs = false,
             ruleTargetsRefs = false,
+            noticesRefs = false,
           }) {
             return PrefetchHooks(
               db: db,
@@ -10572,6 +11374,7 @@ class $$ProvidersTableTableManager
                 if (ruleGroupsRefs) db.ruleGroups,
                 if (ruleGroupScopesRefs) db.ruleGroupScopes,
                 if (ruleTargetsRefs) db.ruleTargets,
+                if (noticesRefs) db.notices,
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -10752,6 +11555,28 @@ class $$ProvidersTableTableManager
                           ),
                       typedResults: items,
                     ),
+                  if (noticesRefs)
+                    await $_getPrefetchedData<
+                      ConfigProvider,
+                      $ProvidersTable,
+                      Notice
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProvidersTableReferences
+                          ._noticesRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProvidersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).noticesRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.providerId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -10781,6 +11606,7 @@ typedef $$ProvidersTableProcessedTableManager =
         bool ruleGroupsRefs,
         bool ruleGroupScopesRefs,
         bool ruleTargetsRefs,
+        bool noticesRefs,
       })
     >;
 typedef $$ServersTableCreateCompanionBuilder =
@@ -13281,10 +14107,8 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<DateTime?> expiresAt,
       Value<DateTime?> refillAt,
       Value<bool> hideTraffic,
-      Value<String?> announce,
       Value<bool> announceEnabled,
-      Value<DateTime?> announceReceivedAt,
-      Value<AnnouncementReading> announceReading,
+      Value<DateTime?> expiresAtSeenAt,
     });
 typedef $$SubscriptionsTableUpdateCompanionBuilder =
     SubscriptionsCompanion Function({
@@ -13307,10 +14131,8 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<DateTime?> expiresAt,
       Value<DateTime?> refillAt,
       Value<bool> hideTraffic,
-      Value<String?> announce,
       Value<bool> announceEnabled,
-      Value<DateTime?> announceReceivedAt,
-      Value<AnnouncementReading> announceReading,
+      Value<DateTime?> expiresAtSeenAt,
     });
 
 final class $$SubscriptionsTableReferences
@@ -13439,29 +14261,14 @@ class $$SubscriptionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get announce => $composableBuilder(
-    column: $table.announce,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<bool> get announceEnabled => $composableBuilder(
     column: $table.announceEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get announceReceivedAt => $composableBuilder(
-    column: $table.announceReceivedAt,
+  ColumnFilters<DateTime> get expiresAtSeenAt => $composableBuilder(
+    column: $table.expiresAtSeenAt,
     builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<
-    AnnouncementReading,
-    AnnouncementReading,
-    String
-  >
-  get announceReading => $composableBuilder(
-    column: $table.announceReading,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   $$ProvidersTableFilterComposer get providerId {
@@ -13587,23 +14394,13 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get announce => $composableBuilder(
-    column: $table.announce,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get announceEnabled => $composableBuilder(
     column: $table.announceEnabled,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get announceReceivedAt => $composableBuilder(
-    column: $table.announceReceivedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get announceReading => $composableBuilder(
-    column: $table.announceReading,
+  ColumnOrderings<DateTime> get expiresAtSeenAt => $composableBuilder(
+    column: $table.expiresAtSeenAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13718,22 +14515,13 @@ class $$SubscriptionsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get announce =>
-      $composableBuilder(column: $table.announce, builder: (column) => column);
-
   GeneratedColumn<bool> get announceEnabled => $composableBuilder(
     column: $table.announceEnabled,
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get announceReceivedAt => $composableBuilder(
-    column: $table.announceReceivedAt,
-    builder: (column) => column,
-  );
-
-  GeneratedColumnWithTypeConverter<AnnouncementReading, String>
-  get announceReading => $composableBuilder(
-    column: $table.announceReading,
+  GeneratedColumn<DateTime> get expiresAtSeenAt => $composableBuilder(
+    column: $table.expiresAtSeenAt,
     builder: (column) => column,
   );
 
@@ -13812,11 +14600,8 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> expiresAt = const Value.absent(),
                 Value<DateTime?> refillAt = const Value.absent(),
                 Value<bool> hideTraffic = const Value.absent(),
-                Value<String?> announce = const Value.absent(),
                 Value<bool> announceEnabled = const Value.absent(),
-                Value<DateTime?> announceReceivedAt = const Value.absent(),
-                Value<AnnouncementReading> announceReading =
-                    const Value.absent(),
+                Value<DateTime?> expiresAtSeenAt = const Value.absent(),
               }) => SubscriptionsCompanion(
                 providerId: providerId,
                 url: url,
@@ -13837,10 +14622,8 @@ class $$SubscriptionsTableTableManager
                 expiresAt: expiresAt,
                 refillAt: refillAt,
                 hideTraffic: hideTraffic,
-                announce: announce,
                 announceEnabled: announceEnabled,
-                announceReceivedAt: announceReceivedAt,
-                announceReading: announceReading,
+                expiresAtSeenAt: expiresAtSeenAt,
               ),
           createCompanionCallback:
               ({
@@ -13863,11 +14646,8 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> expiresAt = const Value.absent(),
                 Value<DateTime?> refillAt = const Value.absent(),
                 Value<bool> hideTraffic = const Value.absent(),
-                Value<String?> announce = const Value.absent(),
                 Value<bool> announceEnabled = const Value.absent(),
-                Value<DateTime?> announceReceivedAt = const Value.absent(),
-                Value<AnnouncementReading> announceReading =
-                    const Value.absent(),
+                Value<DateTime?> expiresAtSeenAt = const Value.absent(),
               }) => SubscriptionsCompanion.insert(
                 providerId: providerId,
                 url: url,
@@ -13888,10 +14668,8 @@ class $$SubscriptionsTableTableManager
                 expiresAt: expiresAt,
                 refillAt: refillAt,
                 hideTraffic: hideTraffic,
-                announce: announce,
                 announceEnabled: announceEnabled,
-                announceReceivedAt: announceReceivedAt,
-                announceReading: announceReading,
+                expiresAtSeenAt: expiresAtSeenAt,
               ),
           withReferenceMapper:
               (p0) =>
@@ -17419,6 +18197,497 @@ typedef $$HotspotBlockedDevicesTableProcessedTableManager =
       HotspotBlockedDevice,
       PrefetchHooks Function()
     >;
+typedef $$NoticesTableCreateCompanionBuilder =
+    NoticesCompanion Function({
+      Value<int> id,
+      required NoticeKind kind,
+      Value<int?> providerId,
+      Value<String?> body,
+      Value<DateTime?> endsAt,
+      Value<String?> version,
+      Value<bool> security,
+      Value<int?> statusCode,
+      required String dedupeKey,
+      required DateTime arrivedAt,
+      Value<DateTime?> withdrawnAt,
+      Value<DateTime?> readAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> pushedAt,
+    });
+typedef $$NoticesTableUpdateCompanionBuilder =
+    NoticesCompanion Function({
+      Value<int> id,
+      Value<NoticeKind> kind,
+      Value<int?> providerId,
+      Value<String?> body,
+      Value<DateTime?> endsAt,
+      Value<String?> version,
+      Value<bool> security,
+      Value<int?> statusCode,
+      Value<String> dedupeKey,
+      Value<DateTime> arrivedAt,
+      Value<DateTime?> withdrawnAt,
+      Value<DateTime?> readAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> pushedAt,
+    });
+
+final class $$NoticesTableReferences
+    extends BaseReferences<_$AppDatabase, $NoticesTable, Notice> {
+  $$NoticesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProvidersTable _providerIdTable(_$AppDatabase db) =>
+      db.providers.createAlias('notices__provider_id__providers__id');
+
+  $$ProvidersTableProcessedTableManager? get providerId {
+    final $_column = $_itemColumn<int>('provider_id');
+    if ($_column == null) return null;
+    final manager = $$ProvidersTableTableManager(
+      $_db,
+      $_db.providers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_providerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$NoticesTableFilterComposer
+    extends Composer<_$AppDatabase, $NoticesTable> {
+  $$NoticesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<NoticeKind, NoticeKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get security => $composableBuilder(
+    column: $table.security,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get arrivedAt => $composableBuilder(
+    column: $table.arrivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pushedAt => $composableBuilder(
+    column: $table.pushedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProvidersTableFilterComposer get providerId {
+    final $$ProvidersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableFilterComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NoticesTableOrderingComposer
+    extends Composer<_$AppDatabase, $NoticesTable> {
+  $$NoticesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get security => $composableBuilder(
+    column: $table.security,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get arrivedAt => $composableBuilder(
+    column: $table.arrivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pushedAt => $composableBuilder(
+    column: $table.pushedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProvidersTableOrderingComposer get providerId {
+    final $$ProvidersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableOrderingComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NoticesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NoticesTable> {
+  $$NoticesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<NoticeKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get security =>
+      $composableBuilder(column: $table.security, builder: (column) => column);
+
+  GeneratedColumn<int> get statusCode => $composableBuilder(
+    column: $table.statusCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dedupeKey =>
+      $composableBuilder(column: $table.dedupeKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get arrivedAt =>
+      $composableBuilder(column: $table.arrivedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get pushedAt =>
+      $composableBuilder(column: $table.pushedAt, builder: (column) => column);
+
+  $$ProvidersTableAnnotationComposer get providerId {
+    final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NoticesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NoticesTable,
+          Notice,
+          $$NoticesTableFilterComposer,
+          $$NoticesTableOrderingComposer,
+          $$NoticesTableAnnotationComposer,
+          $$NoticesTableCreateCompanionBuilder,
+          $$NoticesTableUpdateCompanionBuilder,
+          (Notice, $$NoticesTableReferences),
+          Notice,
+          PrefetchHooks Function({bool providerId})
+        > {
+  $$NoticesTableTableManager(_$AppDatabase db, $NoticesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$NoticesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () => $$NoticesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer:
+              () => $$NoticesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<NoticeKind> kind = const Value.absent(),
+                Value<int?> providerId = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<bool> security = const Value.absent(),
+                Value<int?> statusCode = const Value.absent(),
+                Value<String> dedupeKey = const Value.absent(),
+                Value<DateTime> arrivedAt = const Value.absent(),
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                Value<DateTime?> readAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> pushedAt = const Value.absent(),
+              }) => NoticesCompanion(
+                id: id,
+                kind: kind,
+                providerId: providerId,
+                body: body,
+                endsAt: endsAt,
+                version: version,
+                security: security,
+                statusCode: statusCode,
+                dedupeKey: dedupeKey,
+                arrivedAt: arrivedAt,
+                withdrawnAt: withdrawnAt,
+                readAt: readAt,
+                dismissedAt: dismissedAt,
+                pushedAt: pushedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required NoticeKind kind,
+                Value<int?> providerId = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<bool> security = const Value.absent(),
+                Value<int?> statusCode = const Value.absent(),
+                required String dedupeKey,
+                required DateTime arrivedAt,
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                Value<DateTime?> readAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> pushedAt = const Value.absent(),
+              }) => NoticesCompanion.insert(
+                id: id,
+                kind: kind,
+                providerId: providerId,
+                body: body,
+                endsAt: endsAt,
+                version: version,
+                security: security,
+                statusCode: statusCode,
+                dedupeKey: dedupeKey,
+                arrivedAt: arrivedAt,
+                withdrawnAt: withdrawnAt,
+                readAt: readAt,
+                dismissedAt: dismissedAt,
+                pushedAt: pushedAt,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          $$NoticesTableReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: ({providerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                T extends TableManagerState<
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic
+                >
+              >(state) {
+                if (providerId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.providerId,
+                            referencedTable: $$NoticesTableReferences
+                                ._providerIdTable(db),
+                            referencedColumn:
+                                $$NoticesTableReferences
+                                    ._providerIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$NoticesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NoticesTable,
+      Notice,
+      $$NoticesTableFilterComposer,
+      $$NoticesTableOrderingComposer,
+      $$NoticesTableAnnotationComposer,
+      $$NoticesTableCreateCompanionBuilder,
+      $$NoticesTableUpdateCompanionBuilder,
+      (Notice, $$NoticesTableReferences),
+      Notice,
+      PrefetchHooks Function({bool providerId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17447,4 +18716,6 @@ class $AppDatabaseManager {
       $$GeoTagsTableTableManager(_db, _db.geoTags);
   $$HotspotBlockedDevicesTableTableManager get hotspotBlockedDevices =>
       $$HotspotBlockedDevicesTableTableManager(_db, _db.hotspotBlockedDevices);
+  $$NoticesTableTableManager get notices =>
+      $$NoticesTableTableManager(_db, _db.notices);
 }

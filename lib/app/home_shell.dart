@@ -36,7 +36,7 @@ import '../features/home/presentation/tablet/tablet_home.dart';
 import '../features/home/presentation/tv/tv_add_config.dart';
 import '../features/home/presentation/tv/tv_home.dart';
 import '../features/hotspot/presentation/hotspot_screen.dart';
-import '../features/notifications/application/announcements.dart';
+import '../features/notifications/application/notices.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tablet_settings.dart';
@@ -158,7 +158,7 @@ class HomeShell extends ConsumerWidget {
           onAdd: () => showAddConfig(context, ref),
           onScanQr: () => showQrScanner(context, ref),
           onNotifications: () => showNotificationCentre(context, ref),
-          unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
+          unreadNotifications: ref.watch(hasUnreadNoticeProvider),
           page: switch (destination) {
             ShellDestination.home => TabletHome(
               animate: animate,
@@ -203,7 +203,7 @@ class HomeShell extends ConsumerWidget {
         onAdd: () => showAddConfig(context, ref),
         onScanQr: () => showQrScanner(context, ref),
         onNotifications: () => showNotificationCentre(context, ref),
-        unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
+        unreadNotifications: ref.watch(hasUnreadNoticeProvider),
         onDragWindow: desktopScope ? startWindowDrag : null,
         onMinimize: desktopScope ? minimizeWindow : null,
         onClose: desktopScope ? closeWindow : null,

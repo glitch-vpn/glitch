@@ -1151,7 +1151,9 @@ from every mutating method; `link_parser.dart` returns the sealed `LinkParseResu
 three shapes a repository wraps a store error in — `guardedRead`, `guardedWrite` and
 `Stream.reportingReadFailures()` — live in `store_failure.dart` and are not retyped per
 repository; `guardedRead` lets a failure reported deeper down through unchanged, which is
-what keeps a write nested inside a read labelled as a write.
+what keeps a write nested inside a read labelled as a write. A `record*` method used inside a caller's
+transaction throws and rolls that transaction back; one that is an entry point of its own (a scheduler tick, a
+background run) returns a `Result`.
 
 ### 4.2 Switch a sealed type; do not `is`-test it
 

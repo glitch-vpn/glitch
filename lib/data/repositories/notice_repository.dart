@@ -1,0 +1,487 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart';
+
+import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart';
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import 'repository_failure.dart';
+import 'store_failure.dart';
+
+/// How long before `expires_at` a subscription's ending is announced, longest
+/// first, and the end itself. A notice fires for the first threshold crossed
+/// since the expiry was last judged.
+const endingThresholds = [Duration(days: 3), Duration(days: 1), Duration.zero];
+
+const _refusedKey = 'refused';
+const _paymentRequiredKey = 'payment-required';
+
+/// One notice as the centre and the push read it. A projection rather than the
+/// row, so the text of a provider that is switched off never reaches a widget
+/// that only lists what is shown.
+class NoticeItem {
+  const NoticeItem({
+    required this.id,
+    required this.kind,
+    required this.arrivedAt,
+    this.providerId,
+    this.providerName,
+    this.text,
+    this.endsAt,
+    this.version,
+    this.security = false,
+    this.statusCode,
+    this.readAt,
+    this.withdrawnAt,
+    this.pushedAt,
+  });
+
+  final int id;
+  final NoticeKind kind;
+  final int? providerId;
+
+  /// Null on a notice of the app's own.
+  final String? providerName;
+  final String? text;
+  final DateTime? endsAt;
+  final String? version;
+  final bool security;
+  final int? statusCode;
+  final DateTime arrivedAt;
+  final DateTime? readAt;
+
+  /// Set once the provider stopped saying it; the notice stays as history.
+  final DateTime? withdrawnAt;
+  final DateTime? pushedAt;
+
+  bool get unread => readAt == null;
+}
+
+class NoticeRepository {
+  NoticeRepository(this._db, {DateTime Function() clock = DateTime.now})
+    : _clock = clock;
+
+  final AppDatabase _db;
+  final DateTime Function() _clock;
+
+  /// What the centre lists, newest first: every notice not dismissed, leaving
+  /// out a provider's announcements while the user has them switched off.
+  Stream<List<NoticeItem>> watchVisible() =>
+      _joined()
+          .watch()
+          .map(
+            (rows) => [
+              for (final row in rows)
+                if (_isVisible(row)) _item(row),
+            ],
+          )
+          .reportingReadFailures();
+
+  /// Notices no push has been decided for: not dismissed, read or withdrawn.
+  /// A provider's announcements while its switch is off are decided here, as
+  /// not pushed, so an old text does not push when the switch comes back on.
+  Future<List<NoticeItem>> unpushed() => guardedRead(
+    () => _db.transaction(() async {
+      final rows =
+          await (_joined()..where(
+                _db.notices.pushedAt.isNull() &
+                    _db.notices.withdrawnAt.isNull() &
+                    _db.notices.readAt.isNull() &
+                    _db.notices.dismissedAt.isNull(),
+              ))
+              .get();
+      final hidden = [
+        for (final row in rows)
+          if (!_isVisible(row)) row.readTable(_db.notices).id,
+      ];
+      await _decidePush(hidden);
+      return [
+        for (final row in rows)
+          if (_isVisible(row)) _item(row),
+      ];
+    }),
+  );
+
+  /// Records that a push was posted, or decided against, for each of [ids].
+  Future<Result<void, RepositoryFailure>> markPushed(Iterable<int> ids) =>
+      guardedWrite(() async {
+        await _decidePush(ids);
+        return const Ok(null);
+      });
+
+  Future<void> _decidePush(Iterable<int> ids) async {
+    await (_db.update(_db.notices)..where(
+      (n) => n.id.isIn(ids) & n.pushedAt.isNull(),
+    )).write(NoticesCompanion(pushedAt: Value(_clock())));
+  }
+
+  /// Marks one notice read; one already read keeps its time.
+  Future<Result<void, RepositoryFailure>> read(int id) =>
+      guardedWrite(() async {
+        await (_db.update(_db.notices)..where(
+          (n) => n.id.equals(id) & n.readAt.isNull(),
+        )).write(NoticesCompanion(readAt: Value(_clock())));
+        return const Ok(null);
+      });
+
+  /// Marks every notice the centre lists as read.
+  Future<Result<void, RepositoryFailure>> readAll() => guardedWrite(() async {
+    await (_db.update(_db.notices)..where(
+      (n) => n.readAt.isNull() & n.dismissedAt.isNull() & _listed(n),
+    )).write(NoticesCompanion(readAt: Value(_clock())));
+    return const Ok(null);
+  });
+
+  /// Hides one notice. The row stays, so the same text is not new again.
+  Future<Result<void, RepositoryFailure>> dismiss(int id) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final at = _clock();
+      await (_db.update(_db.notices)..where(
+        (n) => n.id.equals(id) & n.dismissedAt.isNull(),
+      )).write(NoticesCompanion(dismissedAt: Value(at)));
+      await (_db.update(_db.notices)..where(
+        (n) => n.id.equals(id) & n.readAt.isNull(),
+      )).write(NoticesCompanion(readAt: Value(at)));
+      return const Ok(null);
+    }),
+  );
+
+  /// Dismisses every notice the centre lists.
+  Future<Result<void, RepositoryFailure>> dismissAll() => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final at = _clock();
+      await (_db.update(_db.notices)..where(
+        (n) => n.dismissedAt.isNull() & _listed(n),
+      )).write(NoticesCompanion(dismissedAt: Value(at)));
+      await (_db.update(_db.notices)..where(
+        (n) => n.readAt.isNull() & n.dismissedAt.isNotNull(),
+      )).write(NoticesCompanion(readAt: Value(at)));
+      return const Ok(null);
+    }),
+  );
+
+  /// Takes the provider's announcement of a response: the standing text again
+  /// changes nothing, another text withdraws the standing one and adds a new
+  /// unread notice, and none withdraws it. Runs in the caller's transaction
+  /// when there is one; a store error reaches the caller to report.
+  Future<void> recordAnnouncement(
+    int providerId,
+    String? text, {
+    required DateTime at,
+  }) => _db.transaction(() async {
+    final standing = await _standing(providerId, NoticeKind.announcement);
+    if (standing.any((notice) => notice.body == text && text != null)) return;
+
+    await _withdraw(providerId, NoticeKind.announcement, at);
+    if (text == null) return;
+
+    await _insert(
+      kind: NoticeKind.announcement,
+      providerId: providerId,
+      dedupeKey: text,
+      at: at,
+      text: text,
+    );
+    await _pruneAnnouncements(providerId);
+  });
+
+  /// Judges a subscription's expiry against [endingThresholds] and notes the
+  /// most severe one crossed since it was last judged: `expires_at − d` has
+  /// come and lies after `expires_at_seen_at`. Several missed thresholds make
+  /// one notice, and a subscription never judged before only records the
+  /// moment, so adding one near its end says nothing. The end itself adds no
+  /// notice beside the one a 402 made ([recordEnded]). No network is involved.
+  Future<Result<void, RepositoryFailure>> recordEnding(
+    int providerId, {
+    required DateTime now,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final row =
+          await (_db.select(_db.subscriptions)
+            ..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
+      if (row == null) return const Ok(null);
+
+      final seen = row.expiresAtSeenAt;
+      final end = row.expiresAt;
+      if (end != null && seen != null) {
+        for (final threshold in endingThresholds.reversed) {
+          final due = end.subtract(threshold);
+          if (now.isBefore(due) || !due.isAfter(seen)) continue;
+
+          final ended = threshold == Duration.zero;
+          if (!ended || !await _hasStandingRefusalToPay(providerId)) {
+            await _insert(
+              kind:
+                  ended
+                      ? NoticeKind.subscriptionEnded
+                      : NoticeKind.subscriptionEnding,
+              providerId: providerId,
+              dedupeKey:
+                  '${threshold.inDays}d@${end.toUtc().toIso8601String()}',
+              at: now,
+              endsAt: end,
+            );
+          }
+          break;
+        }
+      }
+      await _setExpiryJudged(providerId, now);
+      return const Ok(null);
+    }),
+  );
+
+  /// Starts judging from [now] again: the expiry moved, so thresholds that lie
+  /// behind it are not news.
+  Future<void> restartEnding(int providerId, {required DateTime now}) =>
+      _setExpiryJudged(providerId, now);
+
+  /// The provider answered that payment is required, which is the end of the
+  /// subscription. One notice stands until a response says otherwise, and none
+  /// is added when the expiry date already made the notice of this end.
+  Future<void> recordEnded(int providerId, {required DateTime at}) =>
+      _db.transaction(() async {
+        final expiresAt =
+            (await (_db.select(_db.subscriptions)..where(
+                  (s) => s.providerId.equals(providerId),
+                )).getSingleOrNull())
+                ?.expiresAt;
+        final standing = await _standing(
+          providerId,
+          NoticeKind.subscriptionEnded,
+        );
+        final endNoted = standing.any(
+          (notice) =>
+              expiresAt != null &&
+              notice.endsAt?.isAtSameMomentAs(expiresAt) == true,
+        );
+        if (endNoted) return;
+        await _insert(
+          kind: NoticeKind.subscriptionEnded,
+          providerId: providerId,
+          dedupeKey: _paymentRequiredKey,
+          at: at,
+        );
+      });
+
+  /// A response that does not require payment: a later 402 is news again.
+  Future<void> clearEnded(int providerId, {required DateTime at}) =>
+      _withdrawKey(
+        providerId,
+        NoticeKind.subscriptionEnded,
+        _paymentRequiredKey,
+        at,
+      );
+
+  /// A definitive refusal of an update (a 4xx other than 408 and 429): its
+  /// status and the response's text, plain and cut. One notice stands while the
+  /// subscription keeps failing; [clearUpdateRefused] ends the run.
+  Future<void> recordUpdateRefused(
+    int providerId, {
+    required int statusCode,
+    String? responseText,
+    required DateTime at,
+  }) => _db.transaction(() {
+    final text =
+        responseText == null
+            ? ''
+            : clampedForDisplay(
+              responseText,
+              maximum: Notices.refusedTextLimit,
+            );
+    return _insert(
+      kind: NoticeKind.updateRefused,
+      providerId: providerId,
+      dedupeKey: _refusedKey,
+      at: at,
+      text: text.isEmpty ? null : text,
+      statusCode: statusCode,
+    );
+  });
+
+  /// A successful update: a later refusal is a new notice.
+  Future<void> clearUpdateRefused(int providerId, {required DateTime at}) =>
+      _withdrawKey(providerId, NoticeKind.updateRefused, _refusedKey, at);
+
+  /// A release of the app. The same version again changes nothing; a newer one
+  /// withdraws the standing notice and takes its place.
+  Future<Result<void, RepositoryFailure>> recordNewVersion(
+    String version, {
+    bool security = false,
+    required DateTime at,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final standing = await _standing(null, NoticeKind.newVersion);
+      if (standing.any((notice) => notice.version == version)) {
+        return const Ok(null);
+      }
+
+      await _withdraw(null, NoticeKind.newVersion, at);
+      await _insert(
+        kind: NoticeKind.newVersion,
+        providerId: null,
+        dedupeKey: version,
+        at: at,
+        version: version,
+        security: security,
+      );
+      return const Ok(null);
+    }),
+  );
+
+  /// Removes the release notice, once the version it names is installed.
+  Future<Result<void, RepositoryFailure>> clearNewVersion() =>
+      guardedWrite(() async {
+        await (_db.delete(_db.notices)
+          ..where((n) => n.kind.equals(NoticeKind.newVersion.name))).go();
+        return const Ok(null);
+      });
+
+  Future<bool> _hasStandingRefusalToPay(int providerId) async =>
+      (await _standing(
+        providerId,
+        NoticeKind.subscriptionEnded,
+      )).any((notice) => notice.dedupeKey == _paymentRequiredKey);
+
+  Future<void> _setExpiryJudged(int providerId, DateTime at) async {
+    await (_db.update(_db.subscriptions)..where(
+      (s) => s.providerId.equals(providerId),
+    )).write(SubscriptionsCompanion(expiresAtSeenAt: Value(at)));
+  }
+
+  Future<List<Notice>> _standing(int? providerId, NoticeKind kind) =>
+      (_db.select(_db.notices)..where(
+        (n) =>
+            n.kind.equals(kind.name) &
+            n.withdrawnAt.isNull() &
+            (providerId == null
+                ? n.providerId.isNull()
+                : n.providerId.equals(providerId)),
+      )).get();
+
+  Future<void> _withdraw(int? providerId, NoticeKind kind, DateTime at) async {
+    await (_db.update(_db.notices)..where(
+      (n) =>
+          n.kind.equals(kind.name) &
+          n.withdrawnAt.isNull() &
+          (providerId == null
+              ? n.providerId.isNull()
+              : n.providerId.equals(providerId)),
+    )).write(NoticesCompanion(withdrawnAt: Value(at)));
+  }
+
+  Future<void> _withdrawKey(
+    int providerId,
+    NoticeKind kind,
+    String dedupeKey,
+    DateTime at,
+  ) async {
+    await (_db.update(_db.notices)..where(
+      (n) =>
+          n.kind.equals(kind.name) &
+          n.providerId.equals(providerId) &
+          n.dedupeKey.equals(dedupeKey) &
+          n.withdrawnAt.isNull(),
+    )).write(NoticesCompanion(withdrawnAt: Value(at)));
+  }
+
+  /// Insert or ignore: the unique index holds one standing notice per key, so
+  /// a second writer adding the same notice adds nothing.
+  Future<void> _insert({
+    required NoticeKind kind,
+    required int? providerId,
+    required String dedupeKey,
+    required DateTime at,
+    String? text,
+    DateTime? endsAt,
+    String? version,
+    bool security = false,
+    int? statusCode,
+  }) async {
+    await _db
+        .into(_db.notices)
+        .insert(
+          NoticesCompanion.insert(
+            kind: kind,
+            providerId: Value(providerId),
+            dedupeKey: dedupeKey,
+            arrivedAt: at,
+            body: Value(text),
+            endsAt: Value(endsAt),
+            version: Value(version),
+            security: Value(security),
+            statusCode: Value(statusCode),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+  }
+
+  Future<void> _pruneAnnouncements(int providerId) async {
+    final newest =
+        _db.selectOnly(_db.notices)
+          ..addColumns([_db.notices.id])
+          ..where(
+            _db.notices.kind.equals(NoticeKind.announcement.name) &
+                _db.notices.providerId.equals(providerId),
+          )
+          ..orderBy([OrderingTerm.desc(_db.notices.id)])
+          ..limit(Notices.announcementsPerProvider);
+    await (_db.delete(_db.notices)..where(
+      (n) =>
+          n.kind.equals(NoticeKind.announcement.name) &
+          n.providerId.equals(providerId) &
+          n.withdrawnAt.isNotNull() &
+          n.id.isNotInQuery(newest),
+    )).go();
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
+      (_db.select(_db.notices)..orderBy([
+        (n) => OrderingTerm.desc(n.arrivedAt),
+        (n) => OrderingTerm.desc(n.id),
+      ])).join([
+        leftOuterJoin(
+          _db.providers,
+          _db.providers.id.equalsExp(_db.notices.providerId),
+        ),
+        leftOuterJoin(
+          _db.subscriptions,
+          _db.subscriptions.providerId.equalsExp(_db.notices.providerId),
+        ),
+      ])..where(_db.notices.dismissedAt.isNull());
+
+  bool _isVisible(TypedResult row) =>
+      row.readTable(_db.notices).kind != NoticeKind.announcement ||
+      row.readTableOrNull(_db.subscriptions)?.announceEnabled == true;
+
+  NoticeItem _item(TypedResult row) {
+    final notice = row.readTable(_db.notices);
+    return NoticeItem(
+      id: notice.id,
+      kind: notice.kind,
+      providerId: notice.providerId,
+      providerName: row.readTableOrNull(_db.providers)?.name,
+      text: notice.body,
+      endsAt: notice.endsAt,
+      version: notice.version,
+      security: notice.security,
+      statusCode: notice.statusCode,
+      arrivedAt: notice.arrivedAt,
+      readAt: notice.readAt,
+      withdrawnAt: notice.withdrawnAt,
+      pushedAt: notice.pushedAt,
+    );
+  }
+
+  /// A notice the centre lists: any kind, except the announcements of a
+  /// provider whose switch is off.
+  Expression<bool> _listed($NoticesTable n) =>
+      n.kind.equals(NoticeKind.announcement.name).not() |
+      n.providerId.isInQuery(
+        _db.selectOnly(_db.subscriptions)
+          ..addColumns([_db.subscriptions.providerId])
+          ..where(_db.subscriptions.announceEnabled.equals(true)),
+      );
+}

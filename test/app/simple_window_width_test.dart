@@ -30,7 +30,7 @@ import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/features/home/presentation/subscription_details_body.dart';
-import 'package:glitch_vpn/features/notifications/application/announcements.dart';
+import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -295,11 +295,13 @@ Future<void> _notificationCentre(WidgetTester tester, _Run run) async {
     providerId: 1,
     providerName: 'Glitch VPN',
     subscriptionHost: 'glitchvpn.net',
-    announce:
+  );
+  final notice = announcementNotice(
+    providerName: 'Glitch VPN',
+    text:
         'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. '
         'Status: https://glitchvpn.net/status.',
-    announceReceivedAt: _now.subtract(const Duration(hours: 2)),
-    announceReading: AnnouncementReading.unread,
+    arrivedAt: _now.subtract(const Duration(hours: 2)),
   );
   final host = await pumpPanelHost(
     tester,
@@ -307,8 +309,12 @@ Future<void> _notificationCentre(WidgetTester tester, _Run run) async {
     size: _window,
     locale: run.locale,
     overrides: [
-      ...homeOverrides(vpn: FakeVpnService(), subscriptions: {1: subscription}),
-      announcementMomentProvider.overrideWithValue(_now),
+      ...homeOverrides(
+        vpn: FakeVpnService(),
+        subscriptions: {1: subscription},
+        notices: [notice],
+      ),
+      noticeMomentProvider.overrideWithValue(_now),
     ],
   );
   unawaited(showNotificationCentre(host.context, host.ref));

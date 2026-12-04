@@ -269,13 +269,12 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   `fallback-url` and the routing profile address. The screen applies only the target still waiting for
   that subscription, not the one it opened on.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
-  (F8's inbox) as plain text, marked as the provider's, at most 300 characters. Any link in it opens
-  only when it points at the subscription's own host or at the provider's `support-url` or
-  `profile-web-page-url`; other links show as text. The user can turn a provider's notices off in
-  Settings. The data layer keeps the text on the subscription row (`announce`, one plain line cut to
-  200 characters, replaced by every response and kept through a `304`) beside the user's switch
-  (`announceEnabled`, on by default, written by no response), and answers whether a link opens
-  (`SubscriptionWithProvider.announceLinkOpens`). Third-party text in the client is a channel for advertising and for "your subscription
+  (F8's inbox) as plain text, marked as the provider's, at most 300 characters (`Subscriptions.announceLimit`).
+  Any link in it opens only when it points at the subscription's own host or at the provider's `support-url`
+  or `profile-web-page-url`; other links show as text. The user can turn a provider's notices off in
+  Settings (`announceEnabled`, on by default, written by no response). The data layer keeps the text as a
+  notice (*Notices*, below) and answers whether a link opens (`SubscriptionWithProvider.announceLinkOpens`).
+  Third-party text in the client is a channel for advertising and for "your subscription
   expired, pay here", which these limits keep narrow. INCY's banner and push surface (`banner-*`,
   `sub-info-*`, `sub-expire*`, `premium-url`, `announce-url`) stays ignored.
 - The routing mode's catch-all, `disableIPv6` and `disableUDP` are the user's settings. A profile's
@@ -292,6 +291,44 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   theirs. Standard's choice of resolvers is `app_settings.standard_dns` (`StandardDns`, `setStandardDns`); Custom's
   addresses are the default group's `dns_servers`. `hosts` is the default group's alone (`RuleRepository.setGroupDnsHosts` refuses any other,
   `RecordsOnlyInDefaultGroup`), and fake-ip is the user's global setting.
+
+### Notices
+
+Everything the notification centre lists is one table, `notices` (`NoticeRepository`): a provider's
+announcement, a subscription close to its end or past it, a refused update, a release of the app
+(`NoticeKind`). A row is final: it is read, dismissed or withdrawn (`withdrawn_at`: the source stopped
+standing behind it), never edited, so the centre is a history, and a dismissed text is hidden but kept, which
+is why the same text is not new again. `dedupe_key` says what makes two notices one (the announcement's text;
+`3d@`, `1d@` or `0d@` with the expiry; `refused`; `payment-required`; the version), and a unique partial index
+holds one standing notice per (kind, provider, key); every insert ignores a conflict, so the interface and a
+background run cannot add one twice. `provider_id` cascades on a provider's delete and is null only for the
+app's own `newVersion`.
+
+- An announcement is recorded inside `applySuccess`'s transaction (`recordAnnouncement`): the standing text
+  again changes nothing, another text withdraws the standing one and adds an unread one, a missing `announce`
+  withdraws it, and `304` or a failure changes nothing. A text that returns after a withdrawal is a new item.
+  The 20 newest announcements of each provider are kept, pruned in the inserting transaction, with no age
+  limit, and the standing one is never pruned. A provider switched off still records; its notices are hidden,
+  and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
+- A subscription's end is noted at 3 days and 1 day before `expires_at` and at the end
+  (`recordEnding`, no network): a threshold fires when `now ≥ expires_at − d` and `expires_at − d` lies after
+  `subscriptions.expires_at_seen_at`, several missed thresholds insert only the most severe, and the notice
+  stays after a renewal (notices are final). `applySuccess` moves `expires_at_seen_at` to the response's time
+  whenever the expiry changes, so a daily-renewing plan, a subscription added near its end and the upgrade
+  fire nothing. A `402` is `recordEnded` (`payment-required`), cleared by any later answer that is not one;
+  the end of a subscription is one notice, whether the date or the `402` came first.
+- A definitive refusal of an update (a 4xx but 408 and 429) is `recordUpdateRefused`: the status code and the
+  response's text, plain and cut to `Notices.refusedTextLimit`, one notice per subscription while it keeps
+  failing; a success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
+  network error or a temporary code notes nothing.
+- `recordNewVersion` keeps one standing release notice, replaced by a newer version, and
+  `clearNewVersion` deletes it once installed.
+- The record methods `applySuccess` calls take the time they are given and join its transaction, and throw;
+  `recordEnding`, `recordNewVersion` and `clearNewVersion` are entry points of their own and return a
+  `Result`. The user's own
+  (`read`, `readAll`, `dismiss`, `dismissAll`, `markPushed`) read the clock. `NoticePusher` and `CarriedServers`
+  are the interfaces a background run is built on: the first posts what no push was decided for, the second
+  tells a refresh which servers a running tunnel carries without starting the core.
 
 ### A link from outside
 
@@ -874,6 +911,7 @@ Areas: `docs/map/areas/data.yaml`.
   geo fetches of a group.
 - `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
   `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `hotspot_repository.dart`, `active_connection.dart`,
+  `carried_servers.dart`, `notice_repository.dart`, `notice_pusher.dart`,
   `server_selection.dart`, `update_route_resetter.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
   `repository_failure.dart`.
 - `lib/data/data_providers.dart` — the providers the app reads the data layer through;

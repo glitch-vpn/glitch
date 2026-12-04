@@ -18,7 +18,7 @@ import '../../core/ui/permission_screen.dart';
 import '../../data/data_providers.dart';
 import '../../features/home/presentation/add_config_panel.dart';
 import '../../features/home/presentation/tv/tv_add_config.dart';
-import '../../features/notifications/application/announcements.dart';
+import '../../features/notifications/application/notices.dart';
 import '../../features/notifications/presentation/notification_centre.dart';
 import '../../i18n/translations.g.dart';
 import '../desktop_window.dart';
@@ -432,7 +432,7 @@ class _DesktopPage extends ConsumerWidget {
           mode: context.shellMode,
           onAdd: () => showAddConfig(context, ref),
           onNotifications: () => showNotificationCentre(context, ref),
-          unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
+          unreadNotifications: ref.watch(hasUnreadNoticeProvider),
           onDragWindow: startWindowDrag,
           onMinimize: minimizeWindow,
           onClose: closeWindow,

@@ -13,7 +13,7 @@ import '../../../core/ui/glitch_inbox_card.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/announcements.dart';
+import '../application/notices.dart';
 
 /// Opens K30's centre from the header's bell in the F12 right drawer on every
 /// shell. What it showed is read once it closes, so the dots stay on the cards
@@ -31,12 +31,7 @@ Future<void> showNotificationCentre(BuildContext context, WidgetRef ref) async {
         ),
   );
 
-  final shown = ref.read(announcementsProvider);
-  report(
-    await ref.read(subscriptionRepositoryProvider).markAnnouncementsRead([
-      for (final announcement in shown) announcement.providerId,
-    ]),
-  );
+  report(await ref.read(noticeRepositoryProvider).readAll());
 }
 
 /// The centre's body: the announcements newest first, 12 apart; with none, one
@@ -47,7 +42,7 @@ class NotificationCentreBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final announcements = ref.watch(announcementsProvider);
+    final announcements = ref.watch(noticesProvider);
 
     if (announcements.isEmpty) {
       return Text(
@@ -62,7 +57,7 @@ class NotificationCentreBody extends ConsumerWidget {
       children: [
         for (final announcement in announcements)
           AnnouncementCard(
-            key: ValueKey(announcement.providerId),
+            key: ValueKey(announcement.noticeId),
             announcement: announcement,
           ),
       ],
@@ -80,8 +75,6 @@ class AnnouncementCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
-    final received = announcement.receivedAt;
-
     return GlitchInboxCard(
       title: announcement.providerName,
       body: [
@@ -91,22 +84,19 @@ class AnnouncementCard extends ConsumerWidget {
             onOpen: run.link == null ? null : () => openExternalUrl(run.link!),
           ),
       ],
-      time:
-          received == null
-              ? ''
-              : announcementAge(
-                received.toLocal(),
-                ref.watch(announcementMomentProvider).toLocal(),
-                translations,
-              ),
+      time: announcementAge(
+        announcement.receivedAt.toLocal(),
+        ref.watch(noticeMomentProvider).toLocal(),
+        translations,
+      ),
       unread: announcement.unread,
       dismissLabel: translations.accessibility.close,
       onDismiss: () async {
         final report = repositoryFailureReporter(context);
         report(
           await ref
-              .read(subscriptionRepositoryProvider)
-              .dismissAnnouncement(announcement.providerId),
+              .read(noticeRepositoryProvider)
+              .dismiss(announcement.noticeId),
         );
       },
     );

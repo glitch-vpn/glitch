@@ -12,10 +12,16 @@ enum ProviderKind { manual, subscription }
 
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
-/// What the user has done with the announcement a subscription holds: not seen
-/// it, seen it in the notification centre, or removed its card. A changed text
-/// starts again at [unread].
-enum AnnouncementReading { unread, read, dismissed }
+/// What a notice says. An announcement is the provider's own text; the rest
+/// are the client's: a subscription close to its end or past it, an update the
+/// provider refused for good, and a release of the app.
+enum NoticeKind {
+  announcement,
+  subscriptionEnding,
+  subscriptionEnded,
+  updateRefused,
+  newVersion,
+}
 
 /// How often the user lets a subscription refresh on its own. Auto leaves it to
 /// the provider, and to `defaultRefreshInterval` when the provider names none.
@@ -388,27 +394,84 @@ class Subscriptions extends Table {
   DateTimeColumn get refillAt => dateTime().nullable()();
   BoolColumn get hideTraffic => boolean().withDefault(const Constant(false))();
 
-  /// The provider's `announce` of the last response, already reduced to plain
-  /// text of at most [announceLimit] characters. Null once a response carries
-  /// none.
-  TextColumn get announce => text().nullable()();
-
   /// The user's switch for this provider's announcement. It is theirs, so no
   /// response writes it.
   BoolColumn get announceEnabled =>
       boolean().withDefault(const Constant(true))();
 
-  /// When the text in [announce] first arrived; the same text arriving again
-  /// leaves it. Null while there is no announcement.
-  DateTimeColumn get announceReceivedAt => dateTime().nullable()();
+  /// The moment [expiresAt] was last judged against the notice thresholds, so
+  /// a notice fires only for a threshold crossed since. Null before the first
+  /// judgement.
+  DateTimeColumn get expiresAtSeenAt => dateTime().nullable()();
 
-  TextColumn get announceReading =>
-      textEnum<AnnouncementReading>().withDefault(const Constant('unread'))();
-
+  /// The longest announcement the client keeps, in characters.
   static const announceLimit = 300;
 
   @override
   Set<Column<Object>> get primaryKey => {providerId};
+}
+
+/// Everything the notification centre lists, in one order: a provider's
+/// announcement, a subscription's end, a refused update, a new release. A row
+/// is final: it is only read, dismissed or withdrawn, never edited, so the
+/// centre is a history.
+///
+/// [dedupeKey] says what makes two notices one: the announcement's text, the
+/// threshold with the expiry it was judged against, the version. The unique
+/// index holds one standing notice per key and every insert ignores a
+/// conflict, so a background run and the interface cannot add one twice.
+@DataClassName('Notice')
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX notices_standing ON notices '
+  '(kind, IFNULL(provider_id, 0), dedupe_key) WHERE withdrawn_at IS NULL',
+)
+@TableIndex(
+  name: 'notices_provider_arrived',
+  columns: {#providerId, #arrivedAt},
+)
+class Notices extends Table {
+  /// The longest response text an update refusal keeps, in characters.
+  static const refusedTextLimit = 200;
+
+  /// Announcements kept for each provider; the oldest go as a newer one arrives.
+  static const announcementsPerProvider = 20;
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => textEnum<NoticeKind>()();
+
+  /// Null only on [NoticeKind.newVersion], which belongs to the app.
+  IntColumn get providerId =>
+      integer().nullable().references(
+        Providers,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+
+  /// An announcement's text, or the response text of an update refusal. Null on
+  /// the kinds that say nothing of their own.
+  TextColumn get body => text().nullable()();
+
+  /// The expiry a subscription notice was judged against.
+  DateTimeColumn get endsAt => dateTime().nullable()();
+
+  /// The release a [NoticeKind.newVersion] names, and whether it carries a
+  /// security fix.
+  TextColumn get version => text().nullable()();
+  BoolColumn get security => boolean().withDefault(const Constant(false))();
+
+  /// The status of the refusal an [NoticeKind.updateRefused] reports.
+  IntColumn get statusCode => integer().nullable()();
+  TextColumn get dedupeKey => text()();
+  DateTimeColumn get arrivedAt => dateTime()();
+
+  /// When the source stopped standing behind the notice: the provider sent
+  /// another text or none, or the refusals ended. The row stays as history.
+  DateTimeColumn get withdrawnAt => dateTime().nullable()();
+  DateTimeColumn get readAt => dateTime().nullable()();
+  DateTimeColumn get dismissedAt => dateTime().nullable()();
+
+  /// When the system notification was posted, or decided against.
+  DateTimeColumn get pushedAt => dateTime().nullable()();
 }
 
 @DataClassName('RuleGroup')

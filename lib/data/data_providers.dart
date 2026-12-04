@@ -10,6 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
+import '../core/time/clock.dart';
 import 'db/app_database.dart';
 import 'db/tables.dart' show ProviderKind;
 import 'geo/geo_blob_store.dart';
@@ -31,6 +32,7 @@ import 'repositories/server_group.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/hotspot_repository.dart';
+import 'repositories/notice_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/table_column_widths.dart';
 import 'repositories/subscription_repository.dart';
@@ -141,6 +143,12 @@ SettingsRepository settingsRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 SubscriptionRepository subscriptionRepository(Ref ref) =>
     SubscriptionRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+NoticeRepository noticeRepository(Ref ref) => NoticeRepository(
+  ref.watch(appDatabaseProvider),
+  clock: ref.watch(clockProvider),
+);
 
 @Riverpod(keepAlive: true)
 String appVersion(Ref ref) =>

@@ -11,9 +11,9 @@ import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/notifications/application/announcements.dart';
+import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -30,21 +30,30 @@ const _bodyKey = Key('centre-host-body');
 
 final _now = DateTime.utc(2026, 8, 5, 12);
 
-SubscriptionWithProvider _announcement(
+typedef _Announcement =
+    ({SubscriptionWithProvider subscription, NoticeItem notice});
+
+_Announcement _announcement(
   int providerId,
   String provider,
   String text, {
   required Duration age,
   bool unread = true,
   String host = 'glitchvpn.net',
-}) => subscriptionWithProvider(
-  providerId: providerId,
-  providerName: provider,
-  subscriptionHost: host,
-  announce: text,
-  announceReceivedAt: _now.subtract(age),
-  announceReading:
-      unread ? AnnouncementReading.unread : AnnouncementReading.read,
+}) => (
+  subscription: subscriptionWithProvider(
+    providerId: providerId,
+    providerName: provider,
+    subscriptionHost: host,
+  ),
+  notice: announcementNotice(
+    id: providerId,
+    providerId: providerId,
+    providerName: provider,
+    text: text,
+    arrivedAt: _now.subtract(age),
+    unread: unread,
+  ),
 );
 
 final _maintenance = _announcement(
@@ -95,7 +104,7 @@ Future<void> _openCentre(
   WidgetTester tester, {
   required ShellMode mode,
   required ThemeVariant variant,
-  required List<SubscriptionWithProvider> subscriptions,
+  required List<_Announcement> shown,
 }) async {
   late WidgetRef captured;
   await pumpScreen(
@@ -109,7 +118,7 @@ Future<void> _openCentre(
           onToggleTheme: () {},
           onNotifications:
               () => unawaited(showNotificationCentre(context, ref)),
-          unreadNotifications: ref.watch(hasUnreadAnnouncementProvider),
+          unreadNotifications: ref.watch(hasUnreadNoticeProvider),
           onMinimize: mode.isDesktopScope ? () {} : null,
           onClose: mode.isDesktopScope ? () {} : null,
           body: const SizedBox.expand(key: _bodyKey),
@@ -122,18 +131,16 @@ Future<void> _openCentre(
       ...homeOverrides(
         vpn: FakeVpnService(),
         subscriptions: {
-          for (final subscription in subscriptions)
-            subscription.providerId: subscription,
+          for (final announcement in shown)
+            announcement.subscription.providerId: announcement.subscription,
         },
+        notices: [for (final announcement in shown) announcement.notice],
       ),
-      announcementMomentProvider.overrideWithValue(_now),
+      noticeMomentProvider.overrideWithValue(_now),
       // The shell's own consumer sits under muted tickers, where a provider
       // that was loading never rebuilds it; the dot is what is drawn here.
-      hasUnreadAnnouncementProvider.overrideWithValue(
-        subscriptions.any(
-          (subscription) =>
-              subscription.announceReading == AnnouncementReading.unread,
-        ),
+      hasUnreadNoticeProvider.overrideWithValue(
+        shown.any((announcement) => announcement.notice.unread),
       ),
     ],
   );
@@ -153,15 +160,11 @@ void main() {
   // Design golden: US2 goldens/notification_centre_at_limit_simple
   // Design golden: UM2 goldens/notification_centre_at_limit_mobile
   // Design golden: UM4 goldens/notification_centre_empty_mobile
-  final scenes =
-      <String, ({List<SubscriptionWithProvider> shown, bool phoneOnly})>{
-        'announcements': (shown: [_maintenance, _newServers], phoneOnly: false),
-        'at_limit': (
-          shown: [_atLimitRussian, _atLimitEnglish],
-          phoneOnly: false,
-        ),
-        'empty': (shown: const [], phoneOnly: true),
-      };
+  final scenes = <String, ({List<_Announcement> shown, bool phoneOnly})>{
+    'announcements': (shown: [_maintenance, _newServers], phoneOnly: false),
+    'at_limit': (shown: [_atLimitRussian, _atLimitEnglish], phoneOnly: false),
+    'empty': (shown: const [], phoneOnly: true),
+  };
 
   for (final scene in scenes.entries) {
     for (final variant in goldenVariants.entries) {
@@ -173,7 +176,7 @@ void main() {
             tester,
             mode: shell.value,
             variant: variant.value,
-            subscriptions: scene.value.shown,
+            shown: scene.value.shown,
           );
 
           await expectLater(

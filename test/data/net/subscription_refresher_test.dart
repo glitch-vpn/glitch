@@ -601,7 +601,7 @@ void main() {
   });
 
   group('the announcement', () {
-    test('is kept from the response and replaced by the next', () async {
+    test('is recorded from the response and withdrawn by the next', () async {
       final id = await create();
 
       await refresherWith([
@@ -611,12 +611,14 @@ void main() {
           headers: {'announce': 'Maintenance tonight'},
         ),
       ]).refresh(id);
-      expect((await subscriptions.read(id))!.announce, 'Maintenance tonight');
+      final recorded = await db.select(db.notices).getSingle();
+      expect(recorded.body, 'Maintenance tonight');
+      expect(recorded.withdrawnAt, isNull);
 
       await refresherWith([
         fetchResponse(200, body: oneServerLink),
       ]).refresh(id);
-      expect((await subscriptions.read(id))!.announce, isNull);
+      expect((await db.select(db.notices).getSingle()).withdrawnAt, isNotNull);
     });
   });
 

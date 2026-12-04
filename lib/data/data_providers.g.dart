@@ -576,6 +576,52 @@ final class SubscriptionRepositoryProvider
 String _$subscriptionRepositoryHash() =>
     r'79bdc0d421679115dfc54f9f196ca281c81f56ff';
 
+@ProviderFor(noticeRepository)
+final noticeRepositoryProvider = NoticeRepositoryProvider._();
+
+final class NoticeRepositoryProvider
+    extends
+        $FunctionalProvider<
+          NoticeRepository,
+          NoticeRepository,
+          NoticeRepository
+        >
+    with $Provider<NoticeRepository> {
+  NoticeRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticeRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticeRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<NoticeRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NoticeRepository create(Ref ref) {
+    return noticeRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NoticeRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NoticeRepository>(value),
+    );
+  }
+}
+
+String _$noticeRepositoryHash() => r'41f4d6c70899827372884792a3b1f6d3891a7dba';
+
 @ProviderFor(appVersion)
 final appVersionProvider = AppVersionProvider._();
 

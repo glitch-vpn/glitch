@@ -32,6 +32,8 @@ import 'schema_versions.dart'
         Schema34,
         Schema38,
         Schema40,
+        Schema43,
+        Schema44,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -55,6 +57,7 @@ const settingsRowId = 0;
     GeoSources,
     GeoTags,
     HotspotBlockedDevices,
+    Notices,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -62,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 43;
+  static const latestSchemaVersion = 44;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -196,8 +199,17 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 11) {
         await _step('upgrade-to-11', () async {
-          await _addColumnOnce(m, subscriptions, subscriptions.announce);
-          await _addColumnOnce(m, subscriptions, subscriptions.announceEnabled);
+          final subscriptionsAtV43 = Schema43(database: this).subscriptions;
+          await _addColumnOnce(
+            m,
+            subscriptionsAtV43,
+            subscriptionsAtV43.announce,
+          );
+          await _addColumnOnce(
+            m,
+            subscriptionsAtV43,
+            subscriptionsAtV43.announceEnabled,
+          );
         });
       }
       if (from < 27) {
@@ -209,12 +221,17 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 28) {
         await _step('upgrade-to-28', () async {
+          final subscriptionsAtV43 = Schema43(database: this).subscriptions;
           await _addColumnOnce(
             m,
-            subscriptions,
-            subscriptions.announceReceivedAt,
+            subscriptionsAtV43,
+            subscriptionsAtV43.announceReceivedAt,
           );
-          await _addColumnOnce(m, subscriptions, subscriptions.announceReading);
+          await _addColumnOnce(
+            m,
+            subscriptionsAtV43,
+            subscriptionsAtV43.announceReading,
+          );
           // An announcement kept before the centre existed arrived with the
           // last response, and nobody has seen it.
           await customStatement(
@@ -576,6 +593,16 @@ class AppDatabase extends _$AppDatabase {
           );
         });
       }
+      if (from < 44) {
+        await _step('upgrade-to-44', () async {
+          final schema = Schema44(database: this);
+          await m.createTable(schema.notices);
+          await _createIndexOnce(m, schema.noticesStanding);
+          await _createIndexOnce(m, schema.noticesProviderArrived);
+          await _addColumnOnce(m, subscriptions, subscriptions.expiresAtSeenAt);
+          await _carryAnnouncements(m);
+        });
+      }
       if (from < 31) {
         // The marks a database older than v12 never had, and those of the
         // rules a parked profile wrote at v31, are recorded rather than left to
@@ -815,6 +842,16 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// [_addColumnOnce] for an index, which `createIndex` refuses to make twice.
+  Future<void> _createIndexOnce(Migrator migrator, Index index) async {
+    final existing =
+        await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+          variables: [Variable<String>(index.entityName)],
+        ).get();
+    if (existing.isEmpty) await migrator.createIndex(index);
+  }
+
   /// [_addColumnOnce] for a drop: a run killed after it leaves the column gone
   /// at the older version, and sqlite refuses to drop it again.
   Future<void> _dropColumnOnce(
@@ -824,6 +861,38 @@ class AppDatabase extends _$AppDatabase {
   ) async {
     if (await _hasColumn(table.actualTableName, column.name)) {
       await migrator.dropColumn(table, column.name);
+    }
+  }
+
+  /// Moves the one announcement each subscription held into `notices`, with
+  /// what the user had done with it, then drops the columns that held it. The
+  /// notice counts as already pushed and every expiry as already judged, so the
+  /// upgrade posts nothing. Read from the columns while they are there: a run
+  /// killed after the drop has nothing left to carry.
+  Future<void> _carryAnnouncements(Migrator migrator) async {
+    if (await _hasColumn('subscriptions', 'announce')) {
+      const now = "CAST(strftime('%s', 'now') AS INTEGER)";
+      await customStatement(
+        'INSERT OR IGNORE INTO notices (kind, provider_id, body, dedupe_key, '
+        'arrived_at, read_at, dismissed_at, pushed_at) '
+        "SELECT 'announcement', provider_id, announce, announce, "
+        'COALESCE(announce_received_at, last_success_at, $now), '
+        "CASE WHEN announce_reading IN ('read', 'dismissed') THEN $now END, "
+        "CASE WHEN announce_reading = 'dismissed' THEN $now END, "
+        'COALESCE(announce_received_at, last_success_at, $now) '
+        'FROM subscriptions WHERE announce IS NOT NULL',
+      );
+      await customStatement(
+        'UPDATE subscriptions SET expires_at_seen_at = $now',
+      );
+    }
+    final subscriptionsAtV43 = Schema43(database: this).subscriptions;
+    for (final column in [
+      subscriptionsAtV43.announce,
+      subscriptionsAtV43.announceReceivedAt,
+      subscriptionsAtV43.announceReading,
+    ]) {
+      await _dropColumnOnce(migrator, subscriptionsAtV43, column);
     }
   }
 

@@ -63,6 +63,8 @@ import 'schema/schema_v39.dart';
 import 'schema/schema_v40.dart';
 import 'schema/schema_v41.dart';
 import 'schema/schema_v42.dart';
+import 'schema/schema_v43.dart';
+import 'schema/schema_v44.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -648,7 +650,7 @@ void main() {
         addTearDown(db.close);
 
         final row = await db.select(db.subscriptions).getSingle();
-        expect(row.announce, isNull);
+        expect(await db.select(db.notices).get(), isEmpty);
         expect(row.announceEnabled, isTrue);
       },
     );
@@ -673,7 +675,10 @@ void main() {
       addTearDown(db.close);
 
       final row = await db.select(db.subscriptions).getSingle();
-      expect(row.announce, 'Maintenance at 02:00');
+      expect(
+        (await db.select(db.notices).getSingle()).body,
+        'Maintenance at 02:00',
+      );
       expect(row.announceEnabled, isTrue);
     });
   });
@@ -1646,8 +1651,9 @@ void main() {
         addTearDown(db.close);
 
         final row = await db.select(db.subscriptions).getSingle();
-        expect(row.announceReceivedAt, row.lastSuccessAt);
-        expect(row.announceReading, AnnouncementReading.unread);
+        final notice = await db.select(db.notices).getSingle();
+        expect(notice.arrivedAt, row.lastSuccessAt);
+        expect(notice.readAt, isNull);
       },
     );
   });
@@ -2702,6 +2708,228 @@ void main() {
         });
 
         expect(settings.firstRunDone, isTrue);
+      },
+    );
+  });
+
+  group('v44 keeps announcements as notices', () {
+    const link = 'https://panel.example.com/sub';
+
+    Future<void> seed(DatabaseAtV43 old) async {
+      for (final id in [1, 2, 3, 4]) {
+        await old.customStatement(
+          'INSERT INTO providers (id, name, kind) VALUES (?, ?, ?)',
+          [id, 'Provider $id', ProviderKind.subscription.name],
+        );
+      }
+      await old.customStatement(
+        'INSERT INTO subscriptions (provider_id, url, announce, '
+        'announce_received_at, announce_reading, announce_enabled, '
+        'last_success_at) VALUES '
+        "(1, '$link/1', 'Unread text', 1790000000, 'unread', 1, 1790100000), "
+        "(2, '$link/2', 'Read text', 1790000100, 'read', 1, 1790100000), "
+        "(3, '$link/3', 'Dismissed text', 1790000200, 'dismissed', 0, 1790100000), "
+        "(4, '$link/4', NULL, NULL, 'unread', 1, 1790100000)",
+      );
+    }
+
+    Future<AppDatabase> migrated(InitializedSchema schema) async {
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      return db;
+    }
+
+    test('carries each subscription\'s announcement with what the user did '
+        'with it, already pushed', () async {
+      final schema = await verifier.schemaAt(43);
+      final old = DatabaseAtV43(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final db = await migrated(schema);
+
+      final notices =
+          await (db.select(db.notices)
+            ..orderBy([(n) => OrderingTerm.asc(n.providerId)])).get();
+      expect(notices.map((n) => n.providerId), [1, 2, 3]);
+      expect(notices.map((n) => n.kind).toSet(), {NoticeKind.announcement});
+      expect(notices.map((n) => n.body), [
+        'Unread text',
+        'Read text',
+        'Dismissed text',
+      ]);
+      expect(notices.map((n) => n.dedupeKey), [
+        'Unread text',
+        'Read text',
+        'Dismissed text',
+      ]);
+      expect(notices.map((n) => n.arrivedAt), [
+        DateTime.fromMillisecondsSinceEpoch(1790000000 * 1000),
+        DateTime.fromMillisecondsSinceEpoch(1790000100 * 1000),
+        DateTime.fromMillisecondsSinceEpoch(1790000200 * 1000),
+      ]);
+      expect(notices.map((n) => n.pushedAt), notices.map((n) => n.arrivedAt));
+      expect(notices.map((n) => n.readAt != null), [false, true, true]);
+      expect(notices.map((n) => n.dismissedAt != null), [false, false, true]);
+      expect(notices.every((n) => n.withdrawnAt == null), isTrue);
+    });
+
+    test('judges every expiry from the upgrade on, keeps the switch and '
+        'drops the old columns', () async {
+      final schema = await verifier.schemaAt(43);
+      final old = DatabaseAtV43(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final before = DateTime.now().subtract(const Duration(seconds: 2));
+      final db = await migrated(schema);
+
+      final subscriptions = await db.select(db.subscriptions).get();
+      expect(subscriptions, hasLength(4));
+      for (final row in subscriptions) {
+        expect(row.expiresAtSeenAt!.isAfter(before), isTrue);
+      }
+      expect(subscriptions.map((row) => row.announceEnabled), [
+        true,
+        true,
+        false,
+        true,
+      ]);
+
+      final columns =
+          await db
+              .customSelect(
+                "SELECT name FROM pragma_table_info('subscriptions')",
+              )
+              .get();
+      expect(
+        columns.map((row) => row.read<String>('name')),
+        isNot(
+          anyOf(
+            contains('announce'),
+            contains('announce_received_at'),
+            contains('announce_reading'),
+          ),
+        ),
+      );
+    });
+
+    test('a notice has one standing row per kind, provider and key', () async {
+      final schema = await verifier.schemaAt(43);
+      final old = DatabaseAtV43(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final db = await migrated(schema);
+
+      Future<void> add(String key) => db.customStatement(
+        'INSERT OR IGNORE INTO notices (kind, provider_id, dedupe_key, '
+        "arrived_at) VALUES ('announcement', 1, ?, 1790000000)",
+        [key],
+      );
+      await add('Unread text');
+      await add('Another');
+      await add('Another');
+      await db.customStatement(
+        'INSERT OR IGNORE INTO notices (kind, provider_id, dedupe_key, '
+        "arrived_at) VALUES ('newVersion', NULL, '1.2.0', 1790000000)",
+      );
+      await db.customStatement(
+        'INSERT OR IGNORE INTO notices (kind, provider_id, dedupe_key, '
+        "arrived_at) VALUES ('newVersion', NULL, '1.2.0', 1790000000)",
+      );
+
+      final stored = await db.select(db.notices).get();
+      expect(stored.where((n) => n.providerId == 1), hasLength(2));
+      expect(
+        stored.where((n) => n.kind == NoticeKind.newVersion),
+        hasLength(1),
+      );
+    });
+
+    test('finishes after a run killed once the table, the column and the '
+        'carry were done', () async {
+      final schema = await verifier.schemaAt(43);
+      final old = DatabaseAtV43(schema.newConnection());
+      await seed(old);
+      await old.close();
+
+      final latest = await verifier.schemaAt(44);
+      final template = DatabaseAtV44(latest.newConnection());
+      final created =
+          await template
+              .customSelect(
+                "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND "
+                "(name = 'notices' OR tbl_name = 'notices')",
+              )
+              .get();
+      await template.close();
+
+      final killed = DatabaseAtV43(schema.newConnection());
+      for (final statement in created) {
+        await killed.customStatement(statement.read<String>('sql'));
+      }
+      await killed.customStatement(
+        'ALTER TABLE subscriptions ADD COLUMN expires_at_seen_at '
+        'INTEGER NULL',
+      );
+      await killed.customStatement(
+        'INSERT INTO notices (kind, provider_id, body, dedupe_key, '
+        "arrived_at, pushed_at) VALUES ('announcement', 1, 'Unread text', "
+        "'Unread text', 1790000000, 1790000000)",
+      );
+      await killed.close();
+
+      final db = await migrated(schema);
+
+      final notices = await db.select(db.notices).get();
+      expect(notices.where((n) => n.providerId == 1), hasLength(1));
+      expect(notices, hasLength(3));
+    });
+
+    test(
+      'finishes after a run killed once the old columns were dropped',
+      () async {
+        final schema = await verifier.schemaAt(43);
+        final old = DatabaseAtV43(schema.newConnection());
+        await seed(old);
+        await old.close();
+
+        final latest = await verifier.schemaAt(44);
+        final template = DatabaseAtV44(latest.newConnection());
+        final created =
+            await template
+                .customSelect(
+                  "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND "
+                  "(name = 'notices' OR tbl_name = 'notices')",
+                )
+                .get();
+        await template.close();
+
+        final killed = DatabaseAtV43(schema.newConnection());
+        for (final statement in created) {
+          await killed.customStatement(statement.read<String>('sql'));
+        }
+        await killed.customStatement(
+          'ALTER TABLE subscriptions ADD COLUMN expires_at_seen_at '
+          'INTEGER NULL',
+        );
+        for (final column in [
+          'announce',
+          'announce_received_at',
+          'announce_reading',
+        ]) {
+          await killed.customStatement(
+            'ALTER TABLE subscriptions DROP COLUMN $column',
+          );
+        }
+        await killed.close();
+
+        final db = await migrated(schema);
+
+        expect(await db.select(db.notices).get(), isEmpty);
+        expect(await db.select(db.subscriptions).get(), hasLength(4));
       },
     );
   });
