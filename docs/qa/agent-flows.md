@@ -49,7 +49,7 @@ named ones before walking Setup: one that needs another's work says so.
   worktree of the commit, not the main checkout, where build_runner can sit idle for good (B-0557).
 - A connection a flow makes goes through a server the person has added for testing; a flow never
   adds a real subscription of its own, and never prints a config link, a key or a subscription address
-  into its report.
+  into its report. For subscription walks, use the local fake provider (`docs/qa/fake-provider.md`).
 - Leave the machine as found: disconnect what the flow connected, stop what it started, by its id, and
   touch nothing it did not start — the installed Glitch VPN and its service included.
 

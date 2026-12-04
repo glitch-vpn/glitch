@@ -1,0 +1,1343 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'scenarios.dart';
+
+const int defaultFakeProviderPort = 18580;
+
+/// Longer than `HttpSubscriptionTransport`'s 10-second stall timeout.
+const Duration defaultSlowResponseDelay = Duration(seconds: 15);
+
+const String _cachedEtag = '"fake-provider-v1"';
+const String _cachedLastModified = 'Wed, 02 Dec 2026 12:00:00 GMT';
+
+class FakeProviderServer {
+  FakeProviderServer._(
+    this._server, {
+    required FakeServerFixtures fixtures,
+    required DateTime Function() nowUtc,
+    required Duration slowDelay,
+    required void Function(String line)? onLog,
+  }) : _fixtures = fixtures,
+       _nowUtc = nowUtc,
+       _slowDelay = slowDelay,
+       _onLog = onLog {
+    _server.listen(_handleRequest);
+  }
+
+  static Future<FakeProviderServer> start({
+    String host = '127.0.0.1',
+    int port = defaultFakeProviderPort,
+    Random? random,
+    DateTime Function()? nowUtc,
+    Duration slowDelay = defaultSlowResponseDelay,
+    void Function(String line)? onLog,
+  }) async {
+    final server = await HttpServer.bind(host, port);
+    return FakeProviderServer._(
+      server,
+      fixtures: FakeServerFixtures(random ?? Random.secure()),
+      nowUtc: nowUtc ?? () => DateTime.now().toUtc(),
+      slowDelay: slowDelay,
+      onLog: onLog,
+    );
+  }
+
+  final HttpServer _server;
+  final FakeServerFixtures _fixtures;
+  final DateTime Function() _nowUtc;
+  final Duration _slowDelay;
+  final void Function(String line)? _onLog;
+
+  final LiveControlState control = LiveControlState();
+
+  int get port => _server.port;
+
+  String get host => _server.address.address;
+
+  Uri get baseUri => Uri(scheme: 'http', host: host, port: port);
+
+  Future<void> close({bool force = true}) => _server.close(force: force);
+
+  Future<void> _handleRequest(HttpRequest request) async {
+    final path = request.uri.path;
+    final hasHwid = request.headers.value('x-hwid') != null;
+
+    try {
+      if (path == '/' || path.isEmpty) {
+        await _sendIndex(request, hasHwid: hasHwid);
+        return;
+      }
+
+      if (path == '/control') {
+        await _handleControl(request, hasHwid: hasHwid);
+        return;
+      }
+
+      if (path == '/routing/profile') {
+        await _sendJson(
+          request,
+          HttpStatus.ok,
+          nativeRoutingProfileJson,
+          detail: 'routing profile (native)',
+          hasHwid: hasHwid,
+        );
+        return;
+      }
+
+      if (path == '/routing/legacy') {
+        await _sendJson(
+          request,
+          HttpStatus.ok,
+          legacyRoutingProfileJson,
+          detail: 'routing profile (legacy)',
+          hasHwid: hasHwid,
+        );
+        return;
+      }
+
+      if (path.startsWith('/sub/')) {
+        await _handleSubscription(
+          request,
+          path.substring('/sub/'.length),
+          hasHwid: hasHwid,
+        );
+        return;
+      }
+
+      await _sendText(
+        request,
+        HttpStatus.notFound,
+        'Not found: $path\n',
+        detail: 'unknown route',
+        hasHwid: hasHwid,
+      );
+    } on SocketException {
+      // Client closed the connection mid-response.
+    } on HttpException {
+      // Client aborted while headers or body were still flushing.
+    }
+  }
+
+  Future<void> _sendIndex(HttpRequest request, {required bool hasHwid}) {
+    final origin = _originOf(request);
+    final text = [
+      'Glitch VPN fake subscription provider ($origin)',
+      '',
+      'Subscriptions: $origin/sub/<scenario>',
+      '  Working:   plain, base64, clash, hash-meta',
+      '  Traffic:   traffic, expiring-3d, expiring-1d, expired, traffic-hidden',
+      '  Announce:  announce, announce/markdown, announce/lookalike,',
+      '             announce/long, announce/one-word, announce/base64, announce/none',
+      '  Links:     links, links-non-http, aliases, disposition, interval',
+      '  Routing:   routing, routing-inline, routing-off, routing-disable, per-app',
+      '  Move:      move, move-domain, fallback, cached, redirect',
+      '  Providers: provider-a, provider-b, provider-c',
+      '  Failures:  402, 403, 404, 408, 410, 429, 500, slow, truncated, empty, 204',
+      '',
+      'Routing JSON: $origin/routing/profile, $origin/routing/legacy',
+      'Live control: GET/POST $origin/control',
+    ].join('\n');
+    return _sendText(
+      request,
+      HttpStatus.ok,
+      '$text\n',
+      detail: 'index',
+      hasHwid: hasHwid,
+    );
+  }
+
+  Future<void> _handleControl(
+    HttpRequest request, {
+    required bool hasHwid,
+  }) async {
+    if (request.method == 'GET') {
+      await _sendJson(
+        request,
+        HttpStatus.ok,
+        const JsonEncoder.withIndent('  ').convert(control.toJson()),
+        detail: 'control state',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    if (request.method != 'POST') {
+      await _sendText(
+        request,
+        HttpStatus.methodNotAllowed,
+        'Use GET or POST on /control.\n',
+        detail: 'method not allowed',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    final rawBody = await utf8.decoder.bind(request).join();
+    final Object? decoded;
+    try {
+      decoded =
+          rawBody.trim().isEmpty ? <String, Object?>{} : jsonDecode(rawBody);
+    } on FormatException {
+      await _sendText(
+        request,
+        HttpStatus.badRequest,
+        'Control payload must be valid JSON.\n',
+        detail: 'invalid json',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    if (decoded is! Map<String, Object?>) {
+      await _sendText(
+        request,
+        HttpStatus.badRequest,
+        'Control payload must be a JSON object.\n',
+        detail: 'non-object json',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    final scenario = _optionalString(decoded['scenario']);
+    final reset = decoded['reset'] == true;
+    if (reset) {
+      if (scenario == null) {
+        control.resetAll();
+      } else {
+        control.byScenario.remove(scenario);
+      }
+    }
+
+    final hasUpdates = decoded.keys.any(
+      (key) => key != 'scenario' && key != 'reset',
+    );
+    if (hasUpdates) {
+      final target =
+          scenario == null ? control.global : control.forScenario(scenario);
+      final error = _applyControlUpdate(target, decoded);
+      if (error != null) {
+        await _sendText(
+          request,
+          HttpStatus.badRequest,
+          '$error\n',
+          detail: 'invalid control field',
+          hasHwid: hasHwid,
+        );
+        return;
+      }
+    }
+
+    final scopeLabel = scenario == null ? 'global' : 'scenario=$scenario';
+    await _sendJson(
+      request,
+      HttpStatus.ok,
+      const JsonEncoder.withIndent('  ').convert(control.toJson()),
+      detail: reset ? 'reset $scopeLabel' : 'updated $scopeLabel',
+      hasHwid: hasHwid,
+    );
+  }
+
+  String? _applyControlUpdate(
+    ControlOverrides target,
+    Map<String, Object?> payload,
+  ) {
+    if (payload.containsKey('announcePreset')) {
+      final preset = payload['announcePreset'];
+      if (preset == null) {
+        target.hasAnnounce = true;
+        target.announce = null;
+        target.announceBase64 = false;
+      } else if (preset is String && preset == 'none') {
+        target.hasAnnounce = true;
+        target.announce = null;
+        target.announceBase64 = false;
+      } else if (preset is String && announcePresets.containsKey(preset)) {
+        target.hasAnnounce = true;
+        target.announce = announcePresets[preset];
+        target.announceBase64 = preset == 'base64';
+      } else {
+        return 'Unknown announcePreset: $preset';
+      }
+    }
+
+    if (payload.containsKey('announce')) {
+      final value = payload['announce'];
+      if (value == null || (value is String && value.isEmpty)) {
+        target.hasAnnounce = true;
+        target.announce = null;
+        target.announceBase64 = false;
+      } else if (value is String) {
+        target.hasAnnounce = true;
+        target.announce = value;
+        target.announceBase64 = payload['announceBase64'] == true;
+      } else {
+        return 'announce must be a string or null';
+      }
+    }
+
+    if (payload.containsKey('expire')) {
+      final value = payload['expire'];
+      if (value == null) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = null;
+      } else if (value is num) {
+        target.hasExpire = true;
+        target.expireAbsolute = DateTime.fromMillisecondsSinceEpoch(
+          value.round() * 1000,
+          isUtc: true,
+        );
+        target.expireOffset = null;
+      } else {
+        return 'expire must be epoch seconds or null';
+      }
+    }
+
+    if (payload.containsKey('expireEpoch')) {
+      final value = payload['expireEpoch'];
+      if (value == null) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = null;
+      } else if (value is num) {
+        target.hasExpire = true;
+        target.expireAbsolute = DateTime.fromMillisecondsSinceEpoch(
+          value.round() * 1000,
+          isUtc: true,
+        );
+        target.expireOffset = null;
+      } else {
+        return 'expireEpoch must be a number or null';
+      }
+    }
+
+    if (payload.containsKey('expireDays')) {
+      final value = payload['expireDays'];
+      if (value == null) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = null;
+      } else if (value is num) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = Duration(
+          seconds: (value.toDouble() * Duration.secondsPerDay).round(),
+        );
+      } else {
+        return 'expireDays must be a number or null';
+      }
+    }
+
+    if (payload.containsKey('expireHours')) {
+      final value = payload['expireHours'];
+      if (value == null) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = null;
+      } else if (value is num) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = Duration(
+          seconds: (value.toDouble() * Duration.secondsPerHour).round(),
+        );
+      } else {
+        return 'expireHours must be a number or null';
+      }
+    }
+
+    if (payload.containsKey('expireSeconds')) {
+      final value = payload['expireSeconds'];
+      if (value == null) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = null;
+      } else if (value is num) {
+        target.hasExpire = true;
+        target.expireAbsolute = null;
+        target.expireOffset = Duration(seconds: value.round());
+      } else {
+        return 'expireSeconds must be a number or null';
+      }
+    }
+
+    if (payload.containsKey('status')) {
+      final value = payload['status'];
+      if (value == null) {
+        target.hasStatus = false;
+        target.status = null;
+      } else if (value is int && value >= 100 && value <= 599) {
+        target.hasStatus = true;
+        target.status = value;
+      } else {
+        return 'status must be an HTTP status code (100-599) or null';
+      }
+    }
+
+    if (payload.containsKey('responseText')) {
+      final value = payload['responseText'];
+      if (value == null) {
+        target.hasResponseText = false;
+        target.responseText = null;
+      } else if (value is String) {
+        target.hasResponseText = true;
+        target.responseText = value;
+      } else {
+        return 'responseText must be a string or null';
+      }
+    }
+
+    if (payload.containsKey('retryAfter')) {
+      final value = payload['retryAfter'];
+      if (value == null) {
+        target.hasRetryAfter = false;
+        target.retryAfterSeconds = null;
+      } else if (value is int && value >= 0) {
+        target.hasRetryAfter = true;
+        target.retryAfterSeconds = value;
+      } else {
+        return 'retryAfter must be non-negative seconds or null';
+      }
+    }
+
+    if (payload.containsKey('title')) {
+      final value = payload['title'];
+      if (value == null) {
+        target.hasTitle = false;
+        target.title = null;
+      } else if (value is String) {
+        target.hasTitle = true;
+        target.title = value;
+      } else {
+        return 'title must be a string or null';
+      }
+    }
+
+    if (payload.containsKey('updateIntervalHours')) {
+      final value = payload['updateIntervalHours'];
+      if (value == null) {
+        target.hasUpdateInterval = false;
+        target.updateIntervalHours = null;
+      } else if (value is int && value > 0) {
+        target.hasUpdateInterval = true;
+        target.updateIntervalHours = value;
+      } else {
+        return 'updateIntervalHours must be a positive integer or null';
+      }
+    }
+
+    if (payload.containsKey('routing')) {
+      final value = payload['routing'];
+      if (value == null) {
+        target.hasRouting = true;
+        target.routing = null;
+      } else if (value is String) {
+        target.hasRouting = true;
+        target.routing = value;
+      } else {
+        return 'routing must be a string or null';
+      }
+    }
+
+    if (payload.containsKey('routingEnabled')) {
+      final value = payload['routingEnabled'];
+      if (value == null) {
+        target.hasRoutingEnabled = true;
+        target.routingEnabled = null;
+      } else if (value is bool) {
+        target.hasRoutingEnabled = true;
+        target.routingEnabled = value;
+      } else {
+        return 'routingEnabled must be a boolean or null';
+      }
+    }
+
+    if (payload.containsKey('delayMs')) {
+      final value = payload['delayMs'];
+      if (value == null) {
+        target.hasDelay = false;
+        target.delayMs = null;
+      } else if (value is int && value >= 0) {
+        target.hasDelay = true;
+        target.delayMs = value;
+      } else {
+        return 'delayMs must be non-negative milliseconds or null';
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _handleSubscription(
+    HttpRequest request,
+    String rawScenario, {
+    required bool hasHwid,
+  }) async {
+    await request.drain<void>();
+
+    final scenario = rawScenario.replaceFirst(RegExp(r'/+$'), '');
+    final query = request.uri.queryParameters;
+    final origin = _originOf(request);
+    final now = _nowUtc();
+    final scenarioOverride = control.byScenario[scenario];
+    final globalOverride = control.global;
+
+    final delayMs = _pickDelay(
+      scenario,
+      query,
+      scenarioOverride,
+      globalOverride,
+    );
+    if (delayMs != null && delayMs > 0) {
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
+    }
+
+    final statusOverride = _pickStatus(query, scenarioOverride, globalOverride);
+
+    if (scenario == 'truncated' && statusOverride == null) {
+      await _sendTruncated(request, hasHwid: hasHwid);
+      return;
+    }
+
+    if (scenario == 'redirect' && statusOverride == null) {
+      final location = query['location'] ?? '/sub/plain';
+      request.response.statusCode = HttpStatus.found;
+      request.response.headers.set(HttpHeaders.locationHeader, location);
+      _log(
+        request,
+        HttpStatus.found,
+        detail: 'location=$location',
+        hasHwid: hasHwid,
+      );
+      await request.response.close();
+      return;
+    }
+
+    if (scenario == 'cached' && statusOverride == null) {
+      final ifNoneMatch = request.headers.value(HttpHeaders.ifNoneMatchHeader);
+      final ifModifiedSince = request.headers.value(
+        HttpHeaders.ifModifiedSinceHeader,
+      );
+      if (ifNoneMatch == _cachedEtag ||
+          ifModifiedSince == _cachedLastModified) {
+        request.response.statusCode = HttpStatus.notModified;
+        request.response.headers.set(HttpHeaders.etagHeader, _cachedEtag);
+        request.response.headers.set(
+          HttpHeaders.lastModifiedHeader,
+          _cachedLastModified,
+        );
+        _log(
+          request,
+          HttpStatus.notModified,
+          detail: 'not modified',
+          hasHwid: hasHwid,
+        );
+        await request.response.close();
+        return;
+      }
+    }
+
+    final failureStatus = statusOverride ?? _fixedFailureStatus(scenario);
+    if (failureStatus != null && failureStatus != HttpStatus.ok) {
+      await _sendFailureScenario(
+        request,
+        scenario: scenario,
+        origin: origin,
+        status: failureStatus,
+        now: now,
+        query: query,
+        scenarioOverride: scenarioOverride,
+        globalOverride: globalOverride,
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    if (scenario == 'empty') {
+      final signed = query['signed'] == '1' || query['signed'] == 'true';
+      final headers = <String, String>{
+        if (signed) 'profile-title': 'Fake Empty',
+      };
+      _applyHeaderOverrides(
+        headers,
+        origin: origin,
+        now: now,
+        query: query,
+        scenarioOverride: scenarioOverride,
+        globalOverride: globalOverride,
+      );
+      await _sendSubscriptionResponse(
+        request,
+        status: HttpStatus.ok,
+        headers: headers,
+        body: '',
+        detail: signed ? 'empty (signed)' : 'empty (unsigned)',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    final built = _buildWorkingScenario(
+      scenario: scenario,
+      origin: origin,
+      now: now,
+      query: query,
+      scenarioOverride: scenarioOverride,
+      globalOverride: globalOverride,
+    );
+    if (built == null) {
+      await _sendText(
+        request,
+        HttpStatus.notFound,
+        'Unknown fake provider scenario: $scenario\n',
+        detail: 'unknown scenario',
+        hasHwid: hasHwid,
+      );
+      return;
+    }
+
+    await _sendSubscriptionResponse(
+      request,
+      status: HttpStatus.ok,
+      headers: built.headers,
+      body: built.body,
+      detail: built.detail,
+      hasHwid: hasHwid,
+    );
+  }
+
+  _BuiltResponse? _buildWorkingScenario({
+    required String scenario,
+    required String origin,
+    required DateTime now,
+    required Map<String, String> query,
+    required ControlOverrides? scenarioOverride,
+    required ControlOverrides globalOverride,
+  }) {
+    final headers = <String, String>{};
+    var links = _fixtures.allFormatLinks;
+    var encoding = query['encoding']?.toLowerCase() ?? 'plain';
+    var useHashMetadata = false;
+
+    switch (scenario) {
+      case 'plain':
+      case 'slow':
+        headers['profile-title'] = 'Fake Provider';
+      case 'base64':
+        headers['profile-title'] = 'Fake Provider (Base64)';
+        encoding = query['encoding']?.toLowerCase() ?? 'base64';
+      case 'clash':
+        headers['profile-title'] = 'Fake Provider (Clash)';
+        encoding = query['encoding']?.toLowerCase() ?? 'clash';
+      case 'hash-meta':
+        useHashMetadata = true;
+      case 'traffic':
+        headers['profile-title'] = 'Fake Traffic';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          expire: now.add(const Duration(days: 30)),
+        );
+        headers['subscription-refill-date'] = _epochSeconds(
+          now.add(const Duration(days: 14)),
+        );
+      case 'expiring-3d':
+        headers['profile-title'] = 'Fake Expiring 3d';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          expire: now.add(const Duration(hours: 71)),
+        );
+      case 'expiring-1d':
+        headers['profile-title'] = 'Fake Expiring 1d';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          expire: now.add(const Duration(hours: 23)),
+        );
+      case 'expired':
+        headers['profile-title'] = 'Fake Expired';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          expire: now.subtract(const Duration(hours: 2)),
+        );
+      case 'traffic-hidden':
+        headers['profile-title'] = 'Fake Hidden Traffic';
+        headers['subscription-userinfo'] = '0';
+      case 'announce':
+      case 'announce/markdown':
+        headers['profile-title'] = 'Fake Announce';
+        headers['announce'] = announcePresets['markdown']!;
+      case 'announce/lookalike':
+        headers['profile-title'] = 'Fake Announce (Lookalike)';
+        headers['announce'] = announcePresets['lookalike']!;
+      case 'announce/long':
+        headers['profile-title'] = 'Fake Announce (Long)';
+        headers['announce'] = announcePresets['long']!;
+      case 'announce/one-word':
+        headers['profile-title'] = 'Fake Announce (Short)';
+        headers['announce'] = announcePresets['one-word']!;
+      case 'announce/base64':
+        headers['profile-title'] = 'Fake Announce (Base64)';
+        headers['announce'] = encodeHeaderText(
+          announcePresets['base64']!,
+          forceBase64: true,
+        );
+      case 'announce/none':
+        headers['profile-title'] = 'Fake Announce';
+      case 'links':
+        headers['profile-title'] = 'Fake Links';
+        headers['profile-web-page-url'] = 'https://portal.example.invalid/';
+        headers['support-url'] = 'https://support.example.invalid/help';
+      case 'links-non-http':
+        headers['profile-title'] = 'Fake Non-HTTP Links';
+        headers['profile-web-page-url'] = 'javascript:alert(1)';
+        headers['support-url'] = 'tg://resolve?domain=fake_provider';
+      case 'aliases':
+        headers['subscription-name'] = 'Fake Alias Provider';
+        headers['homepage'] = 'https://home.example.invalid/';
+      case 'disposition':
+        headers['content-disposition'] =
+            'attachment; filename="Disposition Fake.txt"; '
+            "filename*=UTF-8''Disposition%20Fake.txt";
+      case 'interval':
+        headers['profile-title'] = 'Fake Interval';
+        headers['profile-update-interval'] = '6';
+      case 'cached':
+        headers['profile-title'] = 'Fake Cached';
+        headers['etag'] = _cachedEtag;
+        headers['last-modified'] = _cachedLastModified;
+      case 'routing':
+      case 'autorouting':
+        headers['profile-title'] = 'Fake Routing';
+        headers['routing'] =
+            'glitchvpn://autorouting/add/$origin/routing/profile';
+      case 'routing-inline':
+        headers['profile-title'] = 'Fake Inline Routing';
+        headers['routing'] = base64.encode(
+          utf8.encode(nativeRoutingProfileJson),
+        );
+        headers['routing-enable'] = '1';
+      case 'routing-off':
+        headers['profile-title'] = 'Fake Routing Off';
+        headers['routing'] = 'off';
+      case 'routing-disable':
+        headers['profile-title'] = 'Fake Routing Disabled';
+        headers['routing-enable'] = '0';
+      case 'per-app':
+        headers['profile-title'] = 'Fake Per-App';
+        headers['per-app-proxy-mode'] = 'bypass';
+        headers['per-app-proxy-list'] =
+            'org.example.banking, org.example.localapp';
+      case 'move':
+        headers['profile-title'] = 'Fake Move';
+        headers['new-url'] = '$origin/sub/provider-b';
+      case 'move-domain':
+        headers['profile-title'] = 'Fake Move Domain';
+        headers['new-domain'] = 'localhost';
+      case 'fallback':
+        headers['profile-title'] = 'Fake Fallback';
+        headers['fallback-url'] = '$origin/sub/provider-b';
+      case 'provider-a':
+        headers['profile-title'] = 'Northwind Fake';
+        headers['profile-update-interval'] = '12';
+        headers['profile-web-page-url'] = 'https://northwind.example.invalid/';
+        headers['support-url'] = 'https://northwind.example.invalid/support';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          upload: 4 * 1024 * 1024 * 1024,
+          download: 18 * 1024 * 1024 * 1024,
+          total: 100 * 1024 * 1024 * 1024,
+          expire: now.add(const Duration(days: 20)),
+        );
+        links = _fixtures.providerALinks;
+      case 'provider-b':
+        headers['profile-title'] = 'Southstar Fake';
+        headers['profile-update-interval'] = '24';
+        headers['profile-web-page-url'] = 'https://southstar.example.invalid/';
+        headers['support-url'] = 'https://southstar.example.invalid/support';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          upload: 20 * 1024 * 1024 * 1024,
+          download: 45 * 1024 * 1024 * 1024,
+          total: 100 * 1024 * 1024 * 1024,
+          expire: now.add(const Duration(days: 5)),
+        );
+        links = _fixtures.providerBLinks;
+      case 'provider-c':
+        headers['profile-title'] = 'Westgate Fake';
+        headers['profile-update-interval'] = '6';
+        headers['profile-web-page-url'] = 'https://westgate.example.invalid/';
+        headers['support-url'] = 'https://westgate.example.invalid/support';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          upload: 2 * 1024 * 1024 * 1024,
+          download: 7 * 1024 * 1024 * 1024,
+          total: 0,
+          expire: now.add(const Duration(days: 60)),
+        );
+        links = _fixtures.providerCLinks;
+      default:
+        return null;
+    }
+
+    _applyHeaderOverrides(
+      headers,
+      origin: origin,
+      now: now,
+      query: query,
+      scenarioOverride: scenarioOverride,
+      globalOverride: globalOverride,
+    );
+
+    if (useHashMetadata) {
+      final expire = now.add(const Duration(days: 30));
+      final metadataLines = [
+        '#profile-title: Fake Body Metadata',
+        '#subscription-userinfo: ${_userinfoHeader(expire: expire)}',
+        '#profile-update-interval: 4',
+        '#profile-web-page-url: https://portal.example.invalid/',
+        '#support-url: https://support.example.invalid/help',
+        '#announce: Delivered in *body* **metadata** lines.',
+      ];
+      final body = [...metadataLines, ...links].join('\n');
+      return _BuiltResponse(
+        headers: headers,
+        body: '$body\n',
+        detail: '${links.length} servers, hash-meta',
+      );
+    }
+
+    final String body;
+    final String formatLabel;
+    switch (encoding) {
+      case 'base64':
+        body = base64.encode(utf8.encode('${links.join('\n')}\n'));
+        formatLabel = '${links.length} servers, base64';
+      case 'clash':
+        body = _fixtures.clashYaml;
+        formatLabel = 'clash yaml';
+      default:
+        body = '${links.join('\n')}\n';
+        formatLabel = '${links.length} servers, plain';
+    }
+
+    return _BuiltResponse(headers: headers, body: body, detail: formatLabel);
+  }
+
+  void _applyHeaderOverrides(
+    Map<String, String> headers, {
+    required String origin,
+    required DateTime now,
+    required Map<String, String> query,
+    required ControlOverrides? scenarioOverride,
+    required ControlOverrides globalOverride,
+  }) {
+    final queryTitle = query['title'];
+    if (queryTitle != null && queryTitle.isNotEmpty) {
+      headers['profile-title'] = encodeHeaderText(
+        queryTitle,
+        forceBase64: query['title_base64'] == '1',
+      );
+    } else if (query['title_base64'] == '1' &&
+        headers.containsKey('profile-title')) {
+      headers['profile-title'] = encodeHeaderText(
+        headers['profile-title']!,
+        forceBase64: true,
+      );
+    }
+
+    final queryInterval = int.tryParse(query['interval'] ?? '');
+    if (queryInterval != null && queryInterval > 0) {
+      headers['profile-update-interval'] = '$queryInterval';
+    }
+
+    final queryWebPage = query['web_page_url'];
+    if (queryWebPage != null && queryWebPage.isNotEmpty) {
+      headers['profile-web-page-url'] = queryWebPage;
+    }
+
+    final querySupport = query['support_url'];
+    if (querySupport != null && querySupport.isNotEmpty) {
+      headers['support-url'] = querySupport;
+    }
+
+    final queryRouting = query['routing'];
+    if (queryRouting != null && queryRouting.isNotEmpty) {
+      switch (queryRouting) {
+        case 'inline':
+          headers['routing'] = base64.encode(
+            utf8.encode(nativeRoutingProfileJson),
+          );
+          headers['routing-enable'] = '1';
+        case 'autorouting':
+          headers['routing'] =
+              'glitchvpn://autorouting/add/$origin/routing/profile';
+        case 'off':
+          headers['routing'] = 'off';
+        case 'disable':
+          headers.remove('routing');
+          headers['routing-enable'] = '0';
+        default:
+          headers['routing'] = queryRouting;
+      }
+    }
+
+    final queryPerAppMode = query['per_app_mode'];
+    if (queryPerAppMode != null && queryPerAppMode.isNotEmpty) {
+      headers['per-app-proxy-mode'] = queryPerAppMode;
+      headers.putIfAbsent(
+        'per-app-proxy-list',
+        () => 'org.example.banking, org.example.localapp',
+      );
+    }
+    final queryPerAppList = query['per_app_list'];
+    if (queryPerAppList != null && queryPerAppList.isNotEmpty) {
+      headers['per-app-proxy-list'] = queryPerAppList;
+    }
+
+    final queryNewUrl = query['new_url'];
+    if (queryNewUrl != null && queryNewUrl.isNotEmpty) {
+      headers['new-url'] = queryNewUrl;
+    }
+    final queryNewDomain = query['new_domain'];
+    if (queryNewDomain != null && queryNewDomain.isNotEmpty) {
+      headers['new-domain'] = queryNewDomain;
+    }
+    final queryFallbackUrl = query['fallback_url'];
+    if (queryFallbackUrl != null && queryFallbackUrl.isNotEmpty) {
+      headers['fallback-url'] = queryFallbackUrl;
+    }
+
+    final queryAnnounce = query['announce'];
+    if (queryAnnounce != null) {
+      if (queryAnnounce.isEmpty || queryAnnounce == 'none') {
+        headers.remove('announce');
+      } else if (announcePresets.containsKey(queryAnnounce)) {
+        headers['announce'] = encodeHeaderText(
+          announcePresets[queryAnnounce]!,
+          forceBase64: queryAnnounce == 'base64',
+        );
+      } else {
+        headers['announce'] = encodeHeaderText(queryAnnounce);
+      }
+    }
+
+    _applyTrafficQuery(headers, now: now, query: query);
+    _applyRefillQuery(headers, now: now, query: query);
+
+    for (final override in [
+      globalOverride,
+      if (scenarioOverride != null) scenarioOverride,
+    ]) {
+      if (override.hasTitle) {
+        if (override.title == null || override.title!.isEmpty) {
+          headers.remove('profile-title');
+        } else {
+          headers['profile-title'] = encodeHeaderText(override.title!);
+        }
+      }
+      if (override.hasUpdateInterval) {
+        if (override.updateIntervalHours == null) {
+          headers.remove('profile-update-interval');
+        } else {
+          headers['profile-update-interval'] =
+              '${override.updateIntervalHours}';
+        }
+      }
+      if (override.hasAnnounce) {
+        if (override.announce == null) {
+          headers.remove('announce');
+        } else {
+          headers['announce'] = encodeHeaderText(
+            override.announce!,
+            forceBase64: override.announceBase64,
+          );
+        }
+      }
+      if (override.hasExpire) {
+        final DateTime? expire =
+            override.expireAbsolute ??
+            (override.expireOffset == null
+                ? null
+                : now.add(override.expireOffset!));
+        if (expire == null) {
+          headers.remove('subscription-userinfo');
+        } else {
+          headers['subscription-userinfo'] = _userinfoWithExpire(
+            headers['subscription-userinfo'],
+            expire: expire,
+          );
+        }
+      }
+      if (override.hasRouting) {
+        if (override.routing == null) {
+          headers.remove('routing');
+        } else {
+          headers['routing'] = override.routing!;
+        }
+      }
+      if (override.hasRoutingEnabled) {
+        if (override.routingEnabled == null) {
+          headers.remove('routing-enable');
+        } else {
+          headers['routing-enable'] = override.routingEnabled! ? '1' : '0';
+        }
+      }
+    }
+  }
+
+  void _applyTrafficQuery(
+    Map<String, String> headers, {
+    required DateTime now,
+    required Map<String, String> query,
+  }) {
+    if (query['hide_traffic'] == '1' || query['hide_traffic'] == 'true') {
+      headers['subscription-userinfo'] = '0';
+      return;
+    }
+
+    final hasUpload = query.containsKey('upload');
+    final hasDownload = query.containsKey('download');
+    final hasTotal = query.containsKey('total');
+    final expire = _parseExpireQuery(now, query);
+    if (!hasUpload && !hasDownload && !hasTotal && expire == null) return;
+
+    final upload = int.tryParse(query['upload'] ?? '') ?? defaultTrafficUpload;
+    final download =
+        int.tryParse(query['download'] ?? '') ?? defaultTrafficDownload;
+    final total = int.tryParse(query['total'] ?? '') ?? defaultTrafficTotal;
+    headers['subscription-userinfo'] = _userinfoHeader(
+      upload: upload,
+      download: download,
+      total: total,
+      expire: expire,
+    );
+  }
+
+  void _applyRefillQuery(
+    Map<String, String> headers, {
+    required DateTime now,
+    required Map<String, String> query,
+  }) {
+    final days = double.tryParse(query['refill_days'] ?? '');
+    if (days != null) {
+      headers['subscription-refill-date'] = _epochSeconds(
+        now.add(Duration(seconds: (days * Duration.secondsPerDay).round())),
+      );
+      return;
+    }
+    final hours = double.tryParse(query['refill_hours'] ?? '');
+    if (hours != null) {
+      headers['subscription-refill-date'] = _epochSeconds(
+        now.add(Duration(seconds: (hours * Duration.secondsPerHour).round())),
+      );
+    }
+  }
+
+  DateTime? _parseExpireQuery(DateTime now, Map<String, String> query) {
+    final epoch = int.tryParse(query['expire'] ?? '');
+    if (epoch != null && epoch > 0) {
+      return DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
+    }
+    final days = double.tryParse(query['expire_days'] ?? '');
+    if (days != null) {
+      return now.add(
+        Duration(seconds: (days * Duration.secondsPerDay).round()),
+      );
+    }
+    final hours = double.tryParse(query['expire_hours'] ?? '');
+    if (hours != null) {
+      return now.add(
+        Duration(seconds: (hours * Duration.secondsPerHour).round()),
+      );
+    }
+    final seconds = int.tryParse(query['expire_seconds'] ?? '');
+    if (seconds != null) {
+      return now.add(Duration(seconds: seconds));
+    }
+    return null;
+  }
+
+  Future<void> _sendFailureScenario(
+    HttpRequest request, {
+    required String scenario,
+    required String origin,
+    required int status,
+    required DateTime now,
+    required Map<String, String> query,
+    required ControlOverrides? scenarioOverride,
+    required ControlOverrides globalOverride,
+    required bool hasHwid,
+  }) async {
+    final headers = <String, String>{};
+    String body = '';
+
+    final customText =
+        scenarioOverride?.hasResponseText == true
+            ? scenarioOverride!.responseText
+            : globalOverride.hasResponseText
+            ? globalOverride.responseText
+            : query['text'];
+
+    final retryAfter =
+        scenarioOverride?.hasRetryAfter == true
+            ? scenarioOverride!.retryAfterSeconds
+            : globalOverride.hasRetryAfter
+            ? globalOverride.retryAfterSeconds
+            : int.tryParse(query['retry_after'] ?? '');
+
+    switch (status) {
+      case HttpStatus.noContent:
+        headers['profile-title'] = 'Fake Empty 204';
+      case HttpStatus.paymentRequired:
+        headers['profile-title'] = 'Fake Ended';
+        headers['subscription-userinfo'] = _userinfoHeader(
+          expire: now.subtract(const Duration(hours: 1)),
+        );
+        _applyHeaderOverrides(
+          headers,
+          origin: origin,
+          now: now,
+          query: query,
+          scenarioOverride: scenarioOverride,
+          globalOverride: globalOverride,
+        );
+        body = customText ?? '';
+      case HttpStatus.forbidden:
+        body =
+            customText ??
+            'Access denied: subscription token suspended by fake provider.';
+      case HttpStatus.notFound:
+        body = customText ?? 'Subscription not found on fake provider.';
+      case HttpStatus.requestTimeout:
+        body = customText ?? 'Request timeout simulated by fake provider.';
+      case HttpStatus.gone:
+        body =
+            customText ?? 'Subscription permanently removed by fake provider.';
+      case HttpStatus.tooManyRequests:
+        headers['retry-after'] = '${retryAfter ?? 3}';
+        body = customText ?? 'Too many requests; retry later.';
+      case HttpStatus.internalServerError:
+        body =
+            customText ?? 'Internal server error simulated by fake provider.';
+      default:
+        if (retryAfter != null) headers['retry-after'] = '$retryAfter';
+        body = customText ?? 'HTTP $status from fake provider ($scenario).';
+    }
+
+    await _sendSubscriptionResponse(
+      request,
+      status: status,
+      headers: headers,
+      body: body,
+      detail: 'status $status',
+      hasHwid: hasHwid,
+    );
+  }
+
+  Future<void> _sendTruncated(
+    HttpRequest request, {
+    required bool hasHwid,
+  }) async {
+    final partial = _fixtures.allFormatLinks.first.substring(0, 48);
+    final bytes = utf8.encode(partial);
+    final declaredLength = bytes.length + 4096;
+
+    final response = request.response;
+    response.statusCode = HttpStatus.ok;
+    response.headers.contentType = ContentType.text;
+    response.headers.set('profile-title', 'Fake Truncated');
+    response.contentLength = declaredLength;
+
+    final socket = await response.detachSocket(writeHeaders: true);
+    _log(
+      request,
+      HttpStatus.ok,
+      detail: 'truncated ${bytes.length}/$declaredLength B',
+      hasHwid: hasHwid,
+    );
+    try {
+      socket.add(bytes);
+      await socket.flush();
+    } on SocketException {
+      // Client disconnected before flush completed.
+    } finally {
+      socket.destroy();
+    }
+  }
+
+  Future<void> _sendSubscriptionResponse(
+    HttpRequest request, {
+    required int status,
+    required Map<String, String> headers,
+    required String body,
+    required String detail,
+    required bool hasHwid,
+  }) async {
+    final response = request.response;
+    response.statusCode = status;
+    response.headers.contentType = ContentType.text;
+    headers.forEach((name, value) {
+      response.headers.set(name, value, preserveHeaderCase: false);
+    });
+    final bytes = utf8.encode(body);
+    if (status != HttpStatus.noContent && status != HttpStatus.notModified) {
+      response.contentLength = bytes.length;
+      response.add(bytes);
+    }
+    _log(
+      request,
+      status,
+      detail: '$detail, ${bytes.length} B',
+      hasHwid: hasHwid,
+    );
+    await response.close();
+  }
+
+  Future<void> _sendJson(
+    HttpRequest request,
+    int status,
+    String body, {
+    required String detail,
+    required bool hasHwid,
+  }) async {
+    final bytes = utf8.encode(body);
+    final response = request.response;
+    response.statusCode = status;
+    response.headers.contentType = ContentType.json;
+    response.contentLength = bytes.length;
+    response.add(bytes);
+    _log(request, status, detail: detail, hasHwid: hasHwid);
+    await response.close();
+  }
+
+  Future<void> _sendText(
+    HttpRequest request,
+    int status,
+    String body, {
+    required String detail,
+    required bool hasHwid,
+  }) async {
+    final bytes = utf8.encode(body);
+    final response = request.response;
+    response.statusCode = status;
+    response.headers.contentType = ContentType.text;
+    response.contentLength = bytes.length;
+    response.add(bytes);
+    _log(request, status, detail: detail, hasHwid: hasHwid);
+    await response.close();
+  }
+
+  int? _pickDelay(
+    String scenario,
+    Map<String, String> query,
+    ControlOverrides? scenarioOverride,
+    ControlOverrides globalOverride,
+  ) {
+    if (scenarioOverride?.hasDelay == true) return scenarioOverride!.delayMs;
+    if (globalOverride.hasDelay) return globalOverride.delayMs;
+    final queryDelay = int.tryParse(query['delay_ms'] ?? '');
+    if (queryDelay != null && queryDelay >= 0) return queryDelay;
+    if (scenario == 'slow') return _slowDelay.inMilliseconds;
+    return null;
+  }
+
+  int? _pickStatus(
+    Map<String, String> query,
+    ControlOverrides? scenarioOverride,
+    ControlOverrides globalOverride,
+  ) {
+    if (scenarioOverride?.hasStatus == true) return scenarioOverride!.status;
+    if (globalOverride.hasStatus) return globalOverride.status;
+    final queryStatus = int.tryParse(query['status'] ?? '');
+    if (queryStatus != null && queryStatus >= 100 && queryStatus <= 599) {
+      return queryStatus;
+    }
+    return null;
+  }
+
+  int? _fixedFailureStatus(String scenario) => switch (scenario) {
+    '204' => HttpStatus.noContent,
+    '402' => HttpStatus.paymentRequired,
+    '403' => HttpStatus.forbidden,
+    '404' => HttpStatus.notFound,
+    '408' => HttpStatus.requestTimeout,
+    '410' => HttpStatus.gone,
+    '429' => HttpStatus.tooManyRequests,
+    '500' => HttpStatus.internalServerError,
+    _ => null,
+  };
+
+  String _originOf(HttpRequest request) {
+    final hostHeader = request.headers.value(HttpHeaders.hostHeader)?.trim();
+    if (hostHeader != null && hostHeader.isNotEmpty) {
+      return 'http://$hostHeader';
+    }
+    return 'http://$host:$port';
+  }
+
+  String _userinfoHeader({
+    int upload = defaultTrafficUpload,
+    int download = defaultTrafficDownload,
+    int total = defaultTrafficTotal,
+    DateTime? expire,
+  }) => [
+    'upload=$upload',
+    'download=$download',
+    'total=$total',
+    if (expire != null) 'expire=${_epochSeconds(expire)}',
+  ].join('; ');
+
+  String _userinfoWithExpire(String? existing, {required DateTime expire}) {
+    if (existing == null || existing == '0') {
+      return _userinfoHeader(expire: expire);
+    }
+    final pairs = <String, String>{};
+    for (final entry in existing.split(';')) {
+      final equals = entry.indexOf('=');
+      if (equals <= 0) continue;
+      pairs[entry.substring(0, equals).trim().toLowerCase()] =
+          entry.substring(equals + 1).trim();
+    }
+    pairs['expire'] = _epochSeconds(expire);
+    return [
+      for (final entry in pairs.entries) '${entry.key}=${entry.value}',
+    ].join('; ');
+  }
+
+  String _epochSeconds(DateTime instant) =>
+      '${instant.toUtc().millisecondsSinceEpoch ~/ 1000}';
+
+  String? _optionalString(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  void _log(
+    HttpRequest request,
+    int status, {
+    required String detail,
+    required bool hasHwid,
+  }) {
+    final timestamp = _nowUtc().toIso8601String();
+    final target =
+        request.uri.hasQuery
+            ? '${request.uri.path}?${request.uri.query}'
+            : request.uri.path;
+    final hwidNote = hasHwid ? ' hwid=yes' : '';
+    final line =
+        '$timestamp ${request.method} $target -> $status ($detail)$hwidNote';
+    _onLog?.call(line);
+  }
+}
+
+class _BuiltResponse {
+  const _BuiltResponse({
+    required this.headers,
+    required this.body,
+    required this.detail,
+  });
+
+  final Map<String, String> headers;
+  final String body;
+  final String detail;
+}

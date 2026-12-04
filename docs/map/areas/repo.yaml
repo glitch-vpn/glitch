@@ -53,6 +53,16 @@ areas:
     checks: []
     checklists: []
 
+  - id: repo/fake-provider
+    what: The local fake subscription provider for manual and agent QA walks, with its tests
+    paths:
+      - tool/fake_provider/**
+      - test/tool/fake_provider_test.dart
+    tests:
+      - flutter test test/tool/fake_provider_test.dart
+    checks: []
+    checklists: []
+
   - id: repo/plan
     what: The backlog and its cards, and the QA flows and checklists
     paths:
