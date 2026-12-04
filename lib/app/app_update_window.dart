@@ -24,6 +24,28 @@ import 'post_update_reconnect.dart';
 import 'self_update_flow.dart';
 import 'tv_app_update.dart';
 
+/// Opens K47's update window for a version notice, reusing the live manifest
+/// in memory when it is for the same version (carrying its APK list and size)
+/// and otherwise reading the notes stored on the notice.
+Future<bool> showAppUpdateWindowForNotice(
+  BuildContext context,
+  WidgetRef ref, {
+  required String version,
+  required bool security,
+  String? storedNotes,
+}) {
+  final known = ref.read(appUpdateProvider).release;
+  final release =
+      known != null && known.version == version
+          ? known
+          : ReleaseManifest.fromStoredNotes(
+            version: version,
+            security: security,
+            stored: storedNotes,
+          );
+  return showAppUpdateWindow(context, ref, release);
+}
+
 /// K47's window, F13's news kind: «Glitch VPN 1.4.0», what is installed, the
 /// release's notes and where Update leads. The security fix takes the warning
 /// tone and F5's line. Resolves true when Update was chosen.
@@ -32,7 +54,13 @@ Future<bool> showAppUpdateWindow(
   WidgetRef ref,
   ReleaseManifest release,
 ) async {
-  final target = await ref.read(appUpdateTargetProvider.future);
+  final hold = ref.listenManual(appUpdateTargetProvider, (_, _) {});
+  final AppUpdateTarget target;
+  try {
+    target = await ref.read(appUpdateTargetProvider.future);
+  } finally {
+    hold.close();
+  }
   if (!context.mounted) return false;
 
   if (target == AppUpdateTarget.selfUpdate) {

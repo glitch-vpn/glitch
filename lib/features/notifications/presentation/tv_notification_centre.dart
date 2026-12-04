@@ -11,11 +11,9 @@ import '../../../app/shell/tv_shell.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/tv_choice_level.dart';
 import '../../../core/ui/tv_focus.dart';
-import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/notice_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
-import '../../../data/updates/app_update.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
 import '../application/notices.dart';
@@ -39,11 +37,14 @@ class TvNotificationCentre extends ConsumerStatefulWidget {
   const TvNotificationCentre({
     required this.buildSettings,
     required this.announcements,
+    this.onUpdate,
     super.key,
   });
 
   final TvNoticeSettingsBuilder buildSettings;
   final Widget announcements;
+  final void Function(BuildContext context, WidgetRef ref, NoticeEntry entry)?
+  onUpdate;
 
   @override
   ConsumerState<TvNotificationCentre> createState() =>
@@ -152,21 +153,6 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
     return KeyEventResult.handled;
   }
 
-  Future<void> _update(String version) async {
-    final hold = ref.listenManual(appUpdateTargetProvider, (_, _) {});
-    try {
-      final target = await ref.read(appUpdateTargetProvider.future);
-      if (!mounted) return;
-      await openExternalUrl(switch (target) {
-        AppUpdateTarget.play => playPageUrl,
-        AppUpdateTarget.release ||
-        AppUpdateTarget.selfUpdate => releasePageUrl(version),
-      });
-    } finally {
-      hold.close();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -209,17 +195,20 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
           key: _history,
           groups: groupNotices(shown, now),
           now: now,
-          filterLabel: options
-              .firstWhere((option) => option.id == filter)
-              .label,
+          filterLabel:
+              options.firstWhere((option) => option.id == filter).label,
           onFilter: () => setState(() => _level = _NoticeLevel.provider),
-          onRead: unread.isEmpty
-              ? null
-              : () => readShownNotices(context, ref, unread),
+          onRead:
+              unread.isEmpty
+                  ? null
+                  : () => readShownNotices(context, ref, unread),
           onSettings: () => _showSettings(_updates),
           onLeave: () => _page.leadEntry.value?.requestFocus(),
           onNavigation: _page.focusNavigation,
-          onUpdate: _update,
+          onUpdate:
+              widget.onUpdate == null
+                  ? null
+                  : (entry) => widget.onUpdate!(context, ref, entry),
           returnTo: _returnTo,
         ),
         _NoticeLevel.provider => TvChoiceLevel(
@@ -242,24 +231,27 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
           ending: _ending,
           announcements: _announcements,
           scroll: _settingsScroll,
-          onAnnouncements: () =>
-              setState(() => _level = _NoticeLevel.announcements),
-          onClear: all.isEmpty
-              ? null
-              : () => clearNotices(
-                  context,
-                  ref,
-                  {for (final entry in all) entry.noticeId},
-                  onCleared: () {
-                    if (!mounted ||
-                        _level != _NoticeLevel.settings ||
-                        !_region.hasFocus) {
-                      return;
-                    }
-                    (_announcements.context == null ? _ending : _announcements)
-                        .requestFocus();
-                  },
-                ),
+          onAnnouncements:
+              () => setState(() => _level = _NoticeLevel.announcements),
+          onClear:
+              all.isEmpty
+                  ? null
+                  : () => clearNotices(
+                    context,
+                    ref,
+                    {for (final entry in all) entry.noticeId},
+                    onCleared: () {
+                      if (!mounted ||
+                          _level != _NoticeLevel.settings ||
+                          !_region.hasFocus) {
+                        return;
+                      }
+                      (_announcements.context == null
+                              ? _ending
+                              : _announcements)
+                          .requestFocus();
+                    },
+                  ),
         ),
         _NoticeLevel.announcements => widget.announcements,
       },

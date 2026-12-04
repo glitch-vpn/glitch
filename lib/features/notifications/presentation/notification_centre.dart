@@ -28,7 +28,7 @@ Future<void> showNotificationCentre(
   BuildContext context,
   WidgetRef ref, {
   VoidCallback? onSettings,
-  VoidCallback? onUpdate,
+  ValueChanged<NoticeEntry>? onUpdate,
 }) async {
   final open = ref.read(noticeCentreOpenProvider.notifier);
   if (ref.read(noticeCentreOpenProvider)) {
@@ -100,7 +100,7 @@ class NotificationCentreBody extends ConsumerWidget {
   const NotificationCentreBody({this.onSettings, this.onUpdate, super.key});
 
   final VoidCallback? onSettings;
-  final VoidCallback? onUpdate;
+  final ValueChanged<NoticeEntry>? onUpdate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

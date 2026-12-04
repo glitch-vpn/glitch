@@ -339,7 +339,7 @@ Future<void> _openCentre(
       tester.element(find.byKey(_bodyKey)),
       captured,
       onSettings: () {},
-      onUpdate: () {},
+      onUpdate: (_) {},
     ),
   );
   await tester.pumpAndSettle();

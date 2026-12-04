@@ -129,7 +129,7 @@ Future<({BuildContext context, WidgetRef ref})> _openStatic(
   ShellMode mode = ShellMode.mobile,
   List<NoticeItem>? items,
   Map<int, SubscriptionWithProvider>? subscriptions,
-  VoidCallback? onUpdate,
+  ValueChanged<NoticeEntry>? onUpdate,
 }) async {
   final host = await pumpPanelHost(
     tester,
@@ -329,7 +329,7 @@ void main() {
     testWidgets('a security update takes the warning look and an ordinary '
         'Update', (tester) async {
       var updated = 0;
-      await _openStatic(tester, onUpdate: () => updated++);
+      await _openStatic(tester, onUpdate: (_) => updated++);
 
       final card = tester.widget<GlitchInboxCard>(
         _card('Glitch VPN 1.4.1 fixes a security issue'),

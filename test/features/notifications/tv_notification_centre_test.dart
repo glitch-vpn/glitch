@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_controller.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/app/tv_app_update.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_inbox_card.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
@@ -24,6 +25,8 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/updates/app_update.dart';
+import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch_vpn/data/updates/self_update_platform.dart';
 import 'package:glitch_vpn/features/notifications/application/notices.dart';
 
 import '../../support/fake_notice_push_texts.dart';
@@ -239,42 +242,44 @@ void main() {
     },
   );
 
-  testWidgets('OK opens the new version once the update destination resolves', (
-    tester,
-  ) async {
-    final installedFromPlay = Completer<bool>();
-    final launches = <String>[];
-    const launcher = MethodChannel('plugins.flutter.io/url_launcher');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(launcher, (call) async {
-      launches.add((call.arguments as Map)['url'] as String);
-      return true;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
-    await _open(
-      tester,
-      [
-        NoticeItem(
-          id: 1,
-          kind: NoticeKind.newVersion,
-          arrivedAt: _moment,
-          version: '1.4.0',
-        ),
-      ],
-      overrides: [
-        installedFromPlayProvider.overrideWith((_) => installedFromPlay.future),
-      ],
-    );
-    await pressKeys(tester, [_right]);
-    await downTo(tester, 'notice 1');
-    await pressKeys(tester, [_select]);
-    await settleTv(tester);
-    expect(launches, isEmpty);
-    installedFromPlay.complete(false);
-    await settleTv(tester);
-    expect(launches, [releasePageUrl('1.4.0')]);
-  });
+  testWidgets(
+    'OK on a new version opens the TV self-update window with its notes',
+    (tester) async {
+      await _open(
+        tester,
+        [
+          NoticeItem(
+            id: 1,
+            kind: NoticeKind.newVersion,
+            arrivedAt: _moment,
+            version: '1.4.0',
+            releaseNotes:
+                const ReleaseManifest(
+                  version: '1.4.0',
+                  security: false,
+                  play: false,
+                  notes: {'en': 'Faster reconnect on Wi-Fi.'},
+                ).storedNotes,
+          ),
+        ],
+        overrides: [
+          installedFromPlayProvider.overrideWith((_) async => false),
+          selfUpdateSupportedProvider.overrideWithValue(true),
+          selfUpdatePlatformProvider.overrideWithValue(
+            _FakeSelfUpdatePlatform(),
+          ),
+        ],
+      );
+      await pressKeys(tester, [_right]);
+      await downTo(tester, 'notice 1');
+      await pressKeys(tester, [_select]);
+      await settleTv(tester);
+
+      expect(find.byType(TvSelfUpdateScreen), findsOneWidget);
+      expect(find.text('Glitch VPN 1.4.0'), findsWidgets);
+      expect(find.text('Faster reconnect on Wi-Fi.'), findsOneWidget);
+    },
+  );
 
   testWidgets('the links inside a notice are stops and OK opens the QR screen', (
     tester,
@@ -537,4 +542,28 @@ void main() {
     await settleTv(tester);
     expect(find.byType(GlitchToast), findsNothing);
   });
+}
+
+class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
+  @override
+  Future<List<String>> supportedAbis() async => const ['arm64-v8a'];
+
+  @override
+  Future<bool> canRequestPackageInstalls() async => true;
+
+  @override
+  Future<bool> openInstallSettings() async => true;
+
+  @override
+  Future<ApkInstallOutcome> installApk(String filePath) async =>
+      ApkInstallOutcome.installed;
+
+  @override
+  Future<void> setWasConnected(bool wasConnected) async {}
+
+  @override
+  Future<bool> takeWasConnected() async => false;
+
+  @override
+  Future<void> markReconnectDone() async {}
 }

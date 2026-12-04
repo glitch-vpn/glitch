@@ -10,6 +10,7 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
+import '../application/notices.dart';
 import 'notice_card.dart';
 
 /// The history's lazy list under its date heads: groups 24 apart, items 12
@@ -30,7 +31,7 @@ class NoticeList extends StatefulWidget {
   /// The moment the heads are counted from.
   final DateTime now;
   final double reach;
-  final VoidCallback? onUpdate;
+  final ValueChanged<NoticeEntry>? onUpdate;
 
   @override
   State<NoticeList> createState() => _NoticeListState();
@@ -155,21 +156,24 @@ class _NoticeListState extends State<NoticeList> {
                                         (_, _) =>
                                             SizedBox(height: metrics.spacingSm),
                                     itemBuilder:
-                                        // Without its own boundary the card's × merges
-                                        // into the card's one label and loses its action.
-                                        (_, i) => Semantics(
-                                          explicitChildNodes: true,
-                                          child: NoticeCard(
-                                            key: ValueKey(
-                                              group.entries[i].noticeId,
-                                            ),
-                                            entry: group.entries[i],
-                                            onUpdate: widget.onUpdate,
-                                            pulses: _built.add(
-                                              group.entries[i].noticeId,
-                                            ),
-                                          ),
+                                    // Without its own boundary the card's × merges
+                                    // into the card's one label and loses its action.
+                                    (_, i) {
+                                      final entry = group.entries[i];
+                                      return Semantics(
+                                        explicitChildNodes: true,
+                                        child: NoticeCard(
+                                          key: ValueKey(entry.noticeId),
+                                          entry: entry,
+                                          onUpdate:
+                                              widget.onUpdate == null
+                                                  ? null
+                                                  : () =>
+                                                      widget.onUpdate!(entry),
+                                          pulses: _built.add(entry.noticeId),
                                         ),
+                                      );
+                                    },
                                   ),
                                   if (index < widget.groups.length - 1)
                                     SliverToBoxAdapter(

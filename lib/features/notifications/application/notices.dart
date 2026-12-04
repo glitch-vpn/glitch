@@ -29,6 +29,7 @@ class NoticeEntry {
     this.endsAt,
     this.endingDays = 1,
     this.version,
+    this.releaseNotes,
     this.security = false,
     this.statusCode,
     this.renewUrl,
@@ -49,6 +50,7 @@ class NoticeEntry {
   /// The days an ending notice counts, as the notice itself says.
   final int endingDays;
   final String? version;
+  final String? releaseNotes;
   final bool security;
   final int? statusCode;
 
@@ -98,6 +100,7 @@ List<NoticeEntry> notices(Ref ref) {
         endsAt: item.endsAt,
         endingDays: item.endingDays,
         version: item.version,
+        releaseNotes: item.releaseNotes,
         security: item.security,
         statusCode: item.statusCode,
         arrivedAt: item.arrivedAt,

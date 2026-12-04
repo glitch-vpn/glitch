@@ -2,15 +2,22 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/app_update_window.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/updates/app_update.dart';
+import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch_vpn/data/updates/self_update_platform.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
@@ -198,4 +205,82 @@ void main() {
       );
     });
   }
+
+  testWidgets(
+    'Update in the phone notification centre opens the self-update window',
+    (tester) async {
+      await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
+      await pumpHome(
+        tester,
+        mode: ShellMode.mobile,
+        overrides: [
+          ...homeOverrides(
+            db: inMemoryStore(),
+            vpn: FakeVpnService(),
+            groups: [
+              ProviderWithServers(
+                provider: manualProvider,
+                servers: [savedServer(1, 'A')],
+              ),
+            ],
+            notices: [
+              NoticeItem(
+                id: 1,
+                kind: NoticeKind.newVersion,
+                arrivedAt: DateTime(2026, 12, 4, 12),
+                version: '1.4.0',
+                releaseNotes:
+                    const ReleaseManifest(
+                      version: '1.4.0',
+                      security: false,
+                      play: false,
+                      notes: {'en': 'Faster reconnect on Wi-Fi.'},
+                    ).storedNotes,
+              ),
+            ],
+          ),
+          installedFromPlayProvider.overrideWith((_) async => false),
+          selfUpdateSupportedProvider.overrideWithValue(true),
+          selfUpdatePlatformProvider.overrideWithValue(
+            _FakeSelfUpdatePlatform(),
+          ),
+        ],
+      );
+
+      final icons = tester.element(find.byType(HomeShell)).tokens.icons;
+      await tester.tap(find.byIcon(icons.notifications));
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('Update'));
+      await pumpFrames(tester);
+
+      expect(find.byType(SelfUpdateDialog), findsOneWidget);
+      expect(find.text('Glitch VPN 1.4.0'), findsOneWidget);
+      expect(find.text('Faster reconnect on Wi-Fi.'), findsOneWidget);
+    },
+  );
+}
+
+class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
+  @override
+  Future<List<String>> supportedAbis() async => const ['arm64-v8a'];
+
+  @override
+  Future<bool> canRequestPackageInstalls() async => true;
+
+  @override
+  Future<bool> openInstallSettings() async => true;
+
+  @override
+  Future<ApkInstallOutcome> installApk(String filePath) async =>
+      ApkInstallOutcome.installed;
+
+  @override
+  Future<void> setWasConnected(bool wasConnected) async {}
+
+  @override
+  Future<bool> takeWasConnected() async => false;
+
+  @override
+  Future<void> markReconnectDone() async {}
 }

@@ -14,6 +14,7 @@ import '../../../core/ui/tv_settings_rows.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
+import '../application/notices.dart';
 import 'notice_card.dart';
 import 'notice_list.dart';
 
@@ -43,7 +44,7 @@ class TvNoticeHistory extends StatefulWidget {
   final VoidCallback onSettings;
   final VoidCallback onLeave;
   final VoidCallback onNavigation;
-  final ValueChanged<String>? onUpdate;
+  final ValueChanged<NoticeEntry>? onUpdate;
   final TvNoticeControl? returnTo;
 
   @override
@@ -258,7 +259,7 @@ class TvNoticeHistoryState extends State<TvNoticeHistory> {
                                     entry.kind == NoticeKind.newVersion &&
                                             entry.version != null &&
                                             widget.onUpdate != null
-                                        ? () => widget.onUpdate!(entry.version!)
+                                        ? () => widget.onUpdate!(entry)
                                         : null;
                                 final pulses = _built.add(entry.noticeId);
                                 return TvLazyRow(

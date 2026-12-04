@@ -45,6 +45,7 @@ import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
 import 'app_update_listener.dart';
+import 'app_update_window.dart';
 import 'desktop_window.dart';
 import 'home_style.dart';
 import 'launcher_disguise.dart';
@@ -174,6 +175,7 @@ class HomeShell extends ConsumerWidget {
                 context,
                 ref,
                 onSettings: () => controller.select(ShellDestination.settings),
+                onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
               ),
           unreadNotifications: ref.watch(hasUnreadNoticeProvider),
           page: switch (destination) {
@@ -224,6 +226,7 @@ class HomeShell extends ConsumerWidget {
               context,
               ref,
               onSettings: () => controller.select(ShellDestination.settings),
+              onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
             ),
         unreadNotifications: ref.watch(hasUnreadNoticeProvider),
         onDragWindow: desktopScope ? startWindowDrag : null,
@@ -238,6 +241,24 @@ class HomeShell extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _openNoticeUpdate(
+    BuildContext context,
+    WidgetRef ref,
+    NoticeEntry entry,
+  ) {
+    if (entry.version case final version?) {
+      unawaited(
+        showAppUpdateWindowForNotice(
+          context,
+          ref,
+          version: version,
+          security: entry.security,
+          storedNotes: entry.releaseNotes,
+        ),
+      );
+    }
   }
 
   Widget _body(
