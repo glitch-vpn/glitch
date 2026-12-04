@@ -612,6 +612,8 @@ than the frame.
 
 A number one widget draws with stays on that widget however many call sites pass it around.
 
+An estimate of a size only layout can tell is a named constant that says it is one: `NoticeText.bubbleReserve` is about how tall the address bubble stands, enough to decide whether it fits above a link before it has been laid out, and the real height is never read back from it.
+
 Where it lives: `ShellMode.frame` in `core/layout/shell_mode.dart`, read by `_boundsFor` in
 `desktop_window.dart`, by `pumpScreen` in `test/support/pump_screen.dart` and by
 `gallery/fake_screens.dart`.
