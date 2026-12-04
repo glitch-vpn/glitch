@@ -214,7 +214,9 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(GlitchInboxCard),
-        matching: find.bySemanticsLabel(_translations.accessibility.close),
+        matching: find.bySemanticsLabel(
+          _translations.notificationCentre.dismiss,
+        ),
       ),
     );
     await tester.pumpAndSettle();

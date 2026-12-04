@@ -41,10 +41,12 @@ Future<void> showNotificationCentre(
   final title = context.t.notificationCentre.title;
   final repository = ref.read(noticeRepositoryProvider);
 
-  // The filter and what the centre showed live for as long as it is open.
+  // The filter, what the centre showed and the moment its dates count from
+  // live for as long as it is open, so each opening reads the clock afresh.
   final holds = [
     ref.listenManual(noticeFilterProvider, (_, _) {}),
     ref.listenManual(noticesSeenProvider, (_, _) {}),
+    ref.listenManual(noticeMomentProvider, (_, _) {}),
   ];
   open.opened();
 
@@ -126,20 +128,12 @@ class NotificationCentreBody extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child:
-              shown.isEmpty
-                  ? Text(
-                    context.t.notificationCentre.empty,
-                    style: tokens.typography.body.copyWith(
-                      color: tokens.colors.mutedFg,
-                    ),
-                  )
-                  : NoticeList(
-                    groups: groupNotices(shown, now),
-                    now: now,
-                    reach: reach,
-                    onUpdate: onUpdate,
-                  ),
+          child: NoticeList(
+            groups: groupNotices(shown, now),
+            now: now,
+            reach: reach,
+            onUpdate: onUpdate,
+          ),
         ),
       ],
     );
@@ -154,16 +148,9 @@ class NotificationCentreBody extends ConsumerWidget {
     final toasts = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
     final repository = ref.read(noticeRepositoryProvider);
-    final all = ref.read(activeNoticeFilterProvider) == null;
     final ids = {for (final entry in shown) entry.noticeId};
 
-    if (all) {
-      report(await repository.dismissAll());
-    } else {
-      for (final id in ids) {
-        report(await repository.dismiss(id));
-      }
-    }
+    report(await repository.dismiss(ids));
     toasts?.show(
       type: GlitchToastType.success,
       message: translations.notificationCentre.cleared,

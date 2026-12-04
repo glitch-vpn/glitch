@@ -23,6 +23,21 @@ void main() {
     );
   });
 
+  test(
+    'the notice roles draw the glyphs of the roles they share with (K46)',
+    () {
+      expect(icons.noticeEnding, icons.sessionTime);
+      expect(icons.noticeEnded, icons.linkClosed);
+      expect(icons.noticeRefused, icons.blocked);
+      expect(icons.clearAll, icons.discardPending);
+      expect(icons.notificationSettings, icons.mode);
+      expect(
+        icons.markAllAsRead,
+        isNot(anyOf(icons.notifications, icons.check)),
+      );
+    },
+  );
+
   test('disguise uses the existing visibility-off glyph', () {
     expect(icons.disguise, GlitchIcons.visibilityOff);
     expect(icons.disguise, icons.addressMasked);

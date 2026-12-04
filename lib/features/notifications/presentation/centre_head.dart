@@ -9,7 +9,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_choice_item.dart';
+import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_select.dart';
@@ -62,29 +62,35 @@ class CentreHead extends ConsumerWidget {
     return Row(
       spacing: tokens.metrics.spacingXs,
       children: [
-        Flexible(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: filterWidth * tokens.metrics.scale,
-            ),
-            child: GlitchSelect<int?>(
-              value: filter,
-              options: options,
-              onChanged: notifier.to,
-              visibleRows: filterRows,
-              onOpen:
-                  context.shellMode.isWide
-                      ? null
-                      : () => _openSheet(context, options, filter, notifier.to),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: filterWidth * tokens.metrics.scale,
+              ),
+              child: GlitchSelect<int?>(
+                value: filter,
+                options: options,
+                onChanged: notifier.to,
+                visibleRows: filterRows,
+                onOpen:
+                    context.shellMode.isWide
+                        ? null
+                        : () =>
+                            _openSheet(context, options, filter, notifier.to),
+              ),
             ),
           ),
         ),
-        const Spacer(),
-        GlitchButton.icon(
-          icon: tokens.icons.markAllAsRead,
-          semanticLabel: centre.markAllRead,
-          onPressed:
-              unread.isEmpty ? null : () => _readAll(context, ref, unread),
+        Tooltip(
+          message: centre.markAllRead,
+          child: GlitchButton.icon(
+            icon: tokens.icons.markAllAsRead,
+            semanticLabel: centre.markAllRead,
+            onPressed:
+                unread.isEmpty ? null : () => _readAll(context, ref, unread),
+          ),
         ),
         GlitchOptionsMenu(
           endAligned: true,
@@ -134,19 +140,20 @@ class CentreHead extends ConsumerWidget {
     ValueChanged<int?> pick,
   ) => showGlitchSheet<void>(
     context,
-    overOpenPanel: true,
+    overDrawer: true,
     builder:
         (sheet) => GlitchPanelContent(
           title: context.t.connectionInfo.provider,
           focusesField: false,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.tokens.metrics.spacingXs,
             children: [
               for (final option in options)
-                GlitchChoiceItem(
-                  label: option.label,
-                  checked: option.value == selected,
-                  onTap: () {
+                RadioChoiceItem(
+                  name: option.label,
+                  picked: option.value == selected,
+                  onPicked: () {
                     pick(option.value);
                     Navigator.of(sheet).maybePop();
                   },

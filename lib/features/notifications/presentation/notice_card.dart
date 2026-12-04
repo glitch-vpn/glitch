@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/format/announcement_age.dart';
+import '../../../core/format/notice_age.dart';
 import '../../../core/format/day_and_month_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
@@ -21,10 +21,18 @@ import '../application/notices.dart';
 /// carries its kind's glyph in the tone of the fact. Update is [onUpdate], which
 /// the app's update window supplies; without it the button stands disabled.
 class NoticeCard extends ConsumerWidget {
-  const NoticeCard({required this.entry, this.onUpdate, super.key});
+  const NoticeCard({
+    required this.entry,
+    this.onUpdate,
+    this.pulses = true,
+    super.key,
+  });
 
   final NoticeEntry entry;
   final VoidCallback? onUpdate;
+
+  /// Whether an unread dot pulses as the card first appears.
+  final bool pulses;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,8 +54,6 @@ class NoticeCard extends ConsumerWidget {
 
     final version = entry.version ?? '';
     final card = switch (entry.kind) {
-      // The announcement's text is drawn from its runs: the one place the
-      // text's rendering is swapped for markdown and guarded links.
       NoticeKind.announcement => (
         icon: null,
         color: null,
@@ -113,13 +119,15 @@ class NoticeCard extends ConsumerWidget {
       warning: entry.kind == NoticeKind.newVersion && entry.security,
       detail: card.detail,
       action: card.action,
-      time: announcementAge(entry.arrivedAt.toLocal(), now, translations),
+      time: noticeAge(entry.arrivedAt.toLocal(), now, translations),
       unread: entry.unread,
-      dismissLabel: translations.accessibility.close,
+      dismissLabel: centre.dismiss,
+      unreadLabel: centre.unread,
+      pulses: pulses,
       onDismiss: () async {
         final report = repositoryFailureReporter(context);
         report(
-          await ref.read(noticeRepositoryProvider).dismiss(entry.noticeId),
+          await ref.read(noticeRepositoryProvider).dismiss([entry.noticeId]),
         );
       },
     );
@@ -135,8 +143,9 @@ class NoticeCard extends ConsumerWidget {
   }
 }
 
-/// An announcement's text as the inbox card draws it: plain runs and the links
-/// its subscription lets open.
+/// An announcement's text as the inbox card draws it: plain runs, and the links
+/// its subscription lets open as live runs. This is where the text is turned
+/// into what the card draws.
 List<InboxTextPart> announcementBody(NoticeEntry entry) => [
   for (final run in entry.runs)
     InboxTextPart(

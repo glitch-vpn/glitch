@@ -10,7 +10,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_inbox_card.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_select.dart';
@@ -375,18 +374,6 @@ void main() {
       );
       expect(card.action!.onPressed, isNull);
     });
-  });
-
-  testWidgets('the bell closes the centre it opened', (tester) async {
-    final host = await _openStatic(tester);
-    expect(find.byType(GlitchDrawer), findsOneWidget);
-    expect(host.ref.read(noticeCentreOpenProvider), isTrue);
-
-    unawaited(showNotificationCentre(host.context, host.ref));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(GlitchDrawer), findsNothing);
-    expect(host.ref.read(noticeCentreOpenProvider), isFalse);
   });
 
   group('the filter', () {

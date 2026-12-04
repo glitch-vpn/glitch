@@ -152,33 +152,24 @@ class NoticeRepository {
     return const Ok(null);
   });
 
-  /// Hides one notice. The row stays, so the same text is not new again.
-  Future<Result<void, RepositoryFailure>> dismiss(int id) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final at = _clock();
-      await (_db.update(_db.notices)..where(
-        (n) => n.id.equals(id) & n.dismissedAt.isNull(),
-      )).write(NoticesCompanion(dismissedAt: Value(at)));
-      await (_db.update(_db.notices)..where(
-        (n) => n.id.equals(id) & n.readAt.isNull(),
-      )).write(NoticesCompanion(readAt: Value(at)));
-      return const Ok(null);
-    }),
-  );
-
-  /// Dismisses every notice the centre lists.
-  Future<Result<void, RepositoryFailure>> dismissAll() => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final at = _clock();
-      await (_db.update(_db.notices)..where(
-        (n) => n.dismissedAt.isNull() & _listed(n),
-      )).write(NoticesCompanion(dismissedAt: Value(at)));
-      await (_db.update(_db.notices)..where(
-        (n) => n.readAt.isNull() & n.dismissedAt.isNotNull(),
-      )).write(NoticesCompanion(readAt: Value(at)));
-      return const Ok(null);
-    }),
-  );
+  /// Hides exactly the notices in [ids], read, in one transaction. The rows
+  /// stay, so the same text is not new again; Clear all passes the ids it
+  /// showed, so a notice that arrived since is not hidden unseen.
+  Future<Result<void, RepositoryFailure>> dismiss(Iterable<int> ids) {
+    final targets = ids.toList();
+    return guardedWrite(
+      () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+        final at = _clock();
+        await (_db.update(_db.notices)..where(
+          (n) => n.id.isIn(targets) & n.dismissedAt.isNull(),
+        )).write(NoticesCompanion(dismissedAt: Value(at)));
+        await (_db.update(_db.notices)..where(
+          (n) => n.id.isIn(targets) & n.readAt.isNull(),
+        )).write(NoticesCompanion(readAt: Value(at)));
+        return const Ok(null);
+      }),
+    );
+  }
 
   /// Brings back exactly the dismissed notices in [ids], as Undo after a clear
   /// does. They return read, as the dismissal left them.

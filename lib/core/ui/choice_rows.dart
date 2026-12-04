@@ -173,6 +173,50 @@ class RadioChoiceRow extends StatelessWidget {
   }
 }
 
+/// One choice of several as a one-line row: the F3 radio alone marks the one in
+/// force, and the row has no fill of its own.
+class RadioChoiceItem extends StatelessWidget {
+  const RadioChoiceItem({
+    required this.name,
+    required this.picked,
+    required this.onPicked,
+    super.key,
+  });
+
+  final String name;
+  final bool picked;
+  final VoidCallback onPicked;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: picked,
+      label: name,
+      child: ExcludeSemantics(
+        child: ChoiceRow.singleLine(
+          onTap: onPicked,
+          children: [
+            GlitchRadio(value: picked),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.label.copyWith(
+                  color: tokens.colors.fg,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A label over a second line, filling what the row's ends leave.
 class ChoiceTwoLines extends StatelessWidget {
   const ChoiceTwoLines({

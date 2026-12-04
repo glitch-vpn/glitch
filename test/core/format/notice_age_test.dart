@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/format/announcement_age.dart';
+import 'package:glitch_vpn/core/format/notice_age.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 void main() {
@@ -13,7 +13,7 @@ void main() {
 
   final translations = AppLocale.en.translations;
   final now = DateTime(2026, 12, 3, 12);
-  String age(DateTime received) => announcementAge(received, now, translations);
+  String age(DateTime received) => noticeAge(received, now, translations);
 
   test('reads minutes, hours, Yesterday and days as K46 draws them', () {
     expect(age(DateTime(2026, 12, 3, 11, 59, 30)), 'Just now');

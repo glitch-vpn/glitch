@@ -660,7 +660,9 @@ components and the containers, and this file does not repeat them.
   leaves the body's editor behind: a key that follows what is typed replaces the field under the
   user's fingers and drops the keyboard. The add stepper keys only its summary step.
 - One sheet or drawer at a time: opening one while another is up asks the first to close through its own
-  guard and goes ahead only when it does. A dialog opens over either. A panel's own work, such as a
+  guard and goes ahead only when it does. A dialog opens over either, and a sheet opened with
+  `showGlitchSheet(overDrawer: true)` opens over a drawer (the notification centre's Provider filter, UM18);
+  no other panel stacks. A panel's own work, such as a
   fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is
   already leaving alone. A choice made from inside a panel, such as the rule form's Route to, is a step of
   that panel (`RouteToFlow`), never a second one: the first would close and take its draft with it.
@@ -1313,22 +1315,25 @@ The centre (K46) is opened by the header's bell (`showNotificationCentre`): unde
 where the shell insets the drawer region by the bar and the drawer takes the full width (`showGlitchDrawer(fullWidth:)`),
 and in the F12 right drawer on the tablet and the desktop. The bell stays live and closes the centre
 (`noticeCentreOpenProvider`). `noticesProvider` lists every notice kind the repository holds
-(`noticeItemsProvider`, `docs/map/data.md`, *Notices*) as `NoticeEntry`, newest first, minus the ones Clear all
-is hiding; a link in an announcement is live only where `SubscriptionWithProvider.announceLinkOpens` says so.
-The list is lazy (`NoticeList`: a sliver group per date head, `groupNotices`: Today, the six days before it as
-This week, then a month); the head (`CentreHead`) stays above it and holds the filter (`noticeFilterProvider`,
-reset on every opening; a select on the wide shells, the Provider sheet over the centre on the phone), Mark all
-as read and the ⋮ menu. A card (`NoticeCard`, `GlitchInboxCard`) carries a glyph only for the app's own notices;
-a provider's text is drawn from `announcementBody`, the place markdown and the guarded links replace. Renew opens
-the subscription's `webPageUrl`, else its `supportUrl`, else the card has no action; Update is the `onUpdate` the
-caller gives (disabled without one). Clear all dismisses the shown notices at once (`dismissAll`, or `dismiss` per id under a filter) and its toast's Undo
-puts those ids back (`NoticeRepository.restore`). Closing the centre reads
-what it showed. The bell's dot (`hasUnreadNoticeProvider`) goes out then; × dismisses. A Settings switch per
-provider with a subscription is in General's Notifications section on the desktop and in a block after
-INTERFACE on the phone and the Announcements section on the television, and writes `announceEnabled`. The
-cards' times are counted from `noticeMomentProvider`, which a test overrides. Month heads and the ending's
-date read `intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them
-loads `GlobalMaterialLocalizations.delegate`.
+(`noticeItemsProvider`, `docs/map/data.md`, *Notices*) as `NoticeEntry`, newest first; a link in an announcement
+is live only where `SubscriptionWithProvider.announceLinkOpens` says so, and the text is drawn as plain runs
+(`announcementBody`). The centre takes its moment from `noticeMomentProvider`, which it holds while open and
+which reads `clockProvider` afresh at each opening (a test overrides either); the date heads and ages count
+calendar days between UTC dates. The list is lazy (`NoticeList`, inside `GlitchRevealKeyboardFocus`: a sliver
+group per date head, `groupNotices`: Today, the six days before it as This week, then a month); the head
+(`CentreHead`) stays above it and holds the filter (`noticeFilterProvider`, reset on every opening; a select on
+the wide shells, the Provider sheet of `RadioChoiceItem` rows over the centre on the phone), Mark all as read
+(with its tooltip) and the ⋮ menu. A card (`NoticeCard`, `GlitchInboxCard`) carries a glyph only for the app's
+own notices; a dot pulses as its card first appears, not each time scrolling builds it. Renew opens the
+subscription's page when that is an http(s) address, else its support address when that is one, else the card
+has no action (`renewAddress`); Update is the `onUpdate` the caller gives (disabled without one). Clear all
+dismisses exactly the shown ids in one transaction (`NoticeRepository.dismiss(ids)`) and its toast's Undo puts
+those ids back (`restore`). Closing the centre reads what it showed and nothing else. The bell's dot
+(`hasUnreadNoticeProvider`) goes out then; × dismisses. A Settings switch per provider with a subscription is in
+General's Notifications section on the desktop and in a block after INTERFACE on the phone and the
+Announcements section on the television, and writes `announceEnabled`. Month heads and the ending's date read
+`intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them loads
+`GlobalMaterialLocalizations.delegate`.
 
 ### Open-source licences
 

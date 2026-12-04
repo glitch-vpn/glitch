@@ -9,6 +9,7 @@ import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
+import '../../../data/repositories/subscription_repository.dart';
 
 part 'notices.g.dart';
 
@@ -63,8 +64,7 @@ class NoticeEntry {
   final bool security;
   final int? statusCode;
 
-  /// Where Renew goes: the provider's page, else its support address. Null
-  /// leaves the notice without the action.
+  /// Where Renew goes ([renewAddress]); null leaves the notice without it.
   final String? renewUrl;
 }
 
@@ -115,6 +115,20 @@ List<AnnouncementRun> announcementRuns(
 Stream<List<NoticeItem>> noticeItems(Ref ref) =>
     ref.watch(noticeRepositoryProvider).watchVisible();
 
+/// Where Renew goes: the provider's page when it is an http(s) address, else its
+/// support address when that is one, else nowhere and the card has no action.
+String? renewAddress(SubscriptionWithProvider? subscription) {
+  for (final address in [subscription?.webPageUrl, subscription?.supportUrl]) {
+    final uri = address == null ? null : Uri.tryParse(address.trim());
+    if (uri != null &&
+        uri.host.isNotEmpty &&
+        (uri.isScheme('http') || uri.isScheme('https'))) {
+      return address;
+    }
+  }
+  return null;
+}
+
 /// What the centre lists before the filter: every notice not dismissed, newest
 /// first.
 @riverpod
@@ -149,9 +163,7 @@ List<NoticeEntry> notices(Ref ref) {
         statusCode: item.statusCode,
         arrivedAt: item.arrivedAt,
         unread: item.unread,
-        renewUrl:
-            subscriptions[item.providerId]?.webPageUrl ??
-            subscriptions[item.providerId]?.supportUrl,
+        renewUrl: renewAddress(subscriptions[item.providerId]),
       ),
   ];
 }
@@ -161,6 +173,8 @@ List<NoticeEntry> notices(Ref ref) {
 bool hasUnreadNotice(Ref ref) =>
     ref.watch(noticesProvider).any((notice) => notice.unread);
 
-/// The moment the cards' times are counted from.
+/// The moment the centre's dates and ages are counted from. The centre holds it
+/// while it is open and drops it on closing, so each opening reads the clock
+/// afresh.
 @riverpod
-DateTime noticeMoment(Ref ref) => ref.watch(currentMomentProvider);
+DateTime noticeMoment(Ref ref) => ref.watch(clockProvider)();

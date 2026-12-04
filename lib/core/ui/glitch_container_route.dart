@@ -174,14 +174,14 @@ Future<T?> showGlitchPanel<T>(
         );
 
 /// F6. A phone's sheet has no ×: it closes by swipe, back or the scrim.
-/// [overOpenPanel] lets it rise over the panel that is open instead of closing
-/// it, for a choice that belongs to that panel, such as the notification
-/// centre's filter.
+/// [overDrawer] lets it rise over an open drawer instead of closing it: the one
+/// exception to a panel at a time, for a choice that belongs to that drawer, as
+/// the notification centre's filter does. A sheet that is open is still closed.
 Future<T?> showGlitchSheet<T>(
   BuildContext context, {
   required GlitchPanelBuilder builder,
   bool showClose = false,
-  bool overOpenPanel = false,
+  bool overDrawer = false,
   Listenable? rebuildOn,
   VoidCallback? onClosed,
   VoidCallback? onGone,
@@ -195,7 +195,7 @@ Future<T?> showGlitchSheet<T>(
   ),
   onClosed: onClosed,
   onGone: onGone,
-  closesOpenPanel: !overOpenPanel,
+  keepsDrawerOpen: overDrawer,
 );
 
 /// F12. [fullWidth] lets the panel take the whole region's width instead of
@@ -263,7 +263,7 @@ Future<T?> _pushPanel<T>(
   _PanelRoute<T> route, {
   VoidCallback? onClosed,
   VoidCallback? onGone,
-  bool closesOpenPanel = true,
+  bool keepsDrawerOpen = false,
 }) async {
   final navigator = Navigator.of(context);
   Route<dynamic>? top;
@@ -272,7 +272,8 @@ Future<T?> _pushPanel<T>(
     return true;
   });
 
-  if (top case final _PanelRoute<dynamic> open when closesOpenPanel) {
+  if (top case final _PanelRoute<dynamic> open
+      when !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
     // `maybePop` answers true for a close a `PopScope` took over, so the route
     // having left is what says whether it went.
     await navigator.maybePop();

@@ -49,7 +49,9 @@ class GlitchInboxCard extends StatelessWidget {
     required this.time,
     required this.unread,
     required this.dismissLabel,
+    required this.unreadLabel,
     required this.onDismiss,
+    this.pulses = true,
     this.icon,
     this.iconColor,
     this.warning = false,
@@ -68,6 +70,13 @@ class GlitchInboxCard extends StatelessWidget {
   final String time;
   final bool unread;
   final String dismissLabel;
+
+  /// What a screen reader says of the unread dot.
+  final String unreadLabel;
+
+  /// Whether the unread dot pulses as the card first appears; a card that is
+  /// built again while its list scrolls stands still.
+  final bool pulses;
   final VoidCallback? onDismiss;
   final IconData? icon;
   final Color? iconColor;
@@ -147,7 +156,13 @@ class GlitchInboxCard extends StatelessWidget {
                             ),
                             SizedBox.square(
                               dimension: dotSlot * scale,
-                              child: unread ? const _UnreadDot() : null,
+                              child:
+                                  unread
+                                      ? Semantics(
+                                        label: unreadLabel,
+                                        child: _UnreadDot(pulses: pulses),
+                                      )
+                                      : null,
                             ),
                             GlitchButton.dismiss(
                               icon: tokens.icons.close,
@@ -264,7 +279,9 @@ class _InboxTextState extends State<_InboxText> {
 /// fades .5 → .15 over 0.9s, twice, then stands (F11). With reduced motion the
 /// ring stays.
 class _UnreadDot extends StatefulWidget {
-  const _UnreadDot();
+  const _UnreadDot({required this.pulses});
+
+  final bool pulses;
 
   @override
   State<_UnreadDot> createState() => _UnreadDotState();
@@ -285,7 +302,7 @@ class _UnreadDotState extends State<_UnreadDot>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (!MediaQuery.disableAnimationsOf(context)) {
+    if (widget.pulses && !MediaQuery.disableAnimationsOf(context)) {
       _controller.repeat(count: 2);
     }
   }

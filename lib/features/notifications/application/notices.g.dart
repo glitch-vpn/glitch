@@ -105,7 +105,7 @@ final class NoticesProvider
   }
 }
 
-String _$noticesHash() => r'420a2edea9e2d73dfce2ade7234f62ade3be70b0';
+String _$noticesHash() => r'446ef6d21fb6b77adb55ec5f1d28626cd9ad709e';
 
 /// Whether the header's bell carries its dot: a listed notice not read.
 
@@ -153,17 +153,23 @@ final class HasUnreadNoticeProvider
 
 String _$hasUnreadNoticeHash() => r'2158605ceea6668e51f4e7706fadaed6449dfbb2';
 
-/// The moment the cards' times are counted from.
+/// The moment the centre's dates and ages are counted from. The centre holds it
+/// while it is open and drops it on closing, so each opening reads the clock
+/// afresh.
 
 @ProviderFor(noticeMoment)
 final noticeMomentProvider = NoticeMomentProvider._();
 
-/// The moment the cards' times are counted from.
+/// The moment the centre's dates and ages are counted from. The centre holds it
+/// while it is open and drops it on closing, so each opening reads the clock
+/// afresh.
 
 final class NoticeMomentProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
     with $Provider<DateTime> {
-  /// The moment the cards' times are counted from.
+  /// The moment the centre's dates and ages are counted from. The centre holds it
+  /// while it is open and drops it on closing, so each opening reads the clock
+  /// afresh.
   NoticeMomentProvider._()
     : super(
         from: null,
@@ -197,4 +203,4 @@ final class NoticeMomentProvider
   }
 }
 
-String _$noticeMomentHash() => r'1e1b3bccaf499717b2ff9c2f8c84975a5cbab5c4';
+String _$noticeMomentHash() => r'a48d30d0dda5335a3a1ae1be6851e2f79d08b0eb';

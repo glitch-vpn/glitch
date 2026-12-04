@@ -26,14 +26,16 @@ class NoticeGroup {
 /// Splits [entries], newest first, into their date groups in order. Both the
 /// arrival times and [now] are local.
 List<NoticeGroup> groupNotices(List<NoticeEntry> entries, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
+  final today = DateTime.utc(now.year, now.month, now.day);
   final groups = <NoticeGroup>[];
 
   for (final entry in entries) {
     final arrived = entry.arrivedAt.toLocal();
+    // Calendar days are counted between dates in UTC, which has no daylight
+    // saving to make a day 23 or 25 hours long.
     final days =
         today
-            .difference(DateTime(arrived.year, arrived.month, arrived.day))
+            .difference(DateTime.utc(arrived.year, arrived.month, arrived.day))
             .inDays;
     final (day, month) = switch (days) {
       <= 0 => (NoticeDay.today, null),

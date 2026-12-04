@@ -333,7 +333,8 @@ app's own `newVersion`.
 - The record methods `applySuccess` calls take the time they are given and join its transaction, and throw;
   `recordEnding`, `recordNewVersion` and `clearNewVersion` are entry points of their own and return a
   `Result`. The user's own
-  (`read`, `readAll`, `dismiss`, `dismissAll`, `markPushed`) read the clock. `NoticePusher` and `CarriedServers`
+  (`read`, `readAll`, `dismiss(ids)`, `markPushed`) read the clock; `restore(ids)` brings back exactly
+  the dismissed ids it is given, as Undo after Clear all does. `NoticePusher` and `CarriedServers`
   are the interfaces a background run is built on: the first posts what no push was decided for, the second
   tells a refresh which servers a running tunnel carries without starting the core.
 

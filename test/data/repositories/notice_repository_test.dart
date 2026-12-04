@@ -189,7 +189,7 @@ void main() {
       final id = await provider();
       for (var i = 0; i < 21; i++) {
         await notices.recordAnnouncement(id, 'Text $i', at: now);
-        await notices.dismiss((await stored()).last.id);
+        await notices.dismiss([(await stored()).last.id]);
       }
 
       expect(await stored(), hasLength(20));
@@ -573,7 +573,7 @@ void main() {
 
     test('dismiss hides one notice and keeps the row, read', () async {
       final target = (await listed()).last;
-      await notices.dismiss(target.id);
+      await notices.dismiss([target.id]);
 
       expect((await listed()).map((i) => i.id), isNot(contains(target.id)));
       final row = (await stored()).firstWhere((n) => n.id == target.id);
@@ -582,15 +582,15 @@ void main() {
     });
 
     test('a dismissed text is not new again', () async {
-      await notices.dismiss((await listed()).last.id);
+      await notices.dismiss([(await listed()).last.id]);
       await notices.recordAnnouncement(id, 'One', at: now);
 
       expect(await listed(), hasLength(1));
       expect(await stored(kind: NoticeKind.announcement), hasLength(1));
     });
 
-    test('clear all dismisses every item and keeps the rows', () async {
-      await notices.dismissAll();
+    test('dismissing every listed id keeps the rows', () async {
+      await notices.dismiss((await listed()).map((i) => i.id));
 
       expect(await listed(), isEmpty);
       expect(await stored(), hasLength(2));
@@ -599,7 +599,7 @@ void main() {
 
     test('restore brings back exactly the ids it is given', () async {
       final both = await listed();
-      await notices.dismissAll();
+      await notices.dismiss(both.map((i) => i.id));
 
       await notices.restore([both.first.id]);
 
@@ -618,15 +618,19 @@ void main() {
       expect((await listed()).map((i) => i.kind), [NoticeKind.newVersion]);
     });
 
-    test('read all and clear all leave a switched-off provider\'s notices '
-        'alone', () async {
+    test('read all leaves a switched-off provider notices alone', () async {
       await SubscriptionRepository(db).setAnnounceEnabled(id, enabled: false);
       await notices.readAll();
-      await notices.dismissAll();
 
       final hidden = await stored(kind: NoticeKind.announcement);
       expect(hidden.single.readAt, isNull);
-      expect(hidden.single.dismissedAt, isNull);
+    });
+
+    test('dismissing ids leaves a notice that is not among them', () async {
+      final shown = await listed();
+      await notices.dismiss([shown.first.id]);
+
+      expect((await listed()).map((i) => i.id), [shown.last.id]);
     });
 
     test('an announcement hidden by the switch is never pushed', () async {
