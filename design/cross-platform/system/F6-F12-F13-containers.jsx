@@ -228,8 +228,9 @@ const DIALOG_TONE = {
 // `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). `tablet`: the card 358, as on the
 // phone, centred on the tablet's screen in both orientations.
 // `news`: the app's news with a way out of the app (K47, a newer version) — the title says what came, not a question;
-// `children` carry it under the body; the verb is F1 secondary, no heavier than the way out (B-0654).
-function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, children }) {
+// `children` carry it under the body; the verb is F1 secondary, no heavier than the way out (B-0654). `verbState`
+// 'disabled' holds the verb while what it started runs in the content (K47's download, approved 2026-12-04, B-0149).
+function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, children }) {
   const look = DIALOG_TONE[tone];
   const Verb = news ? BtnSecondary : look.Verb;
   return (
@@ -273,7 +274,7 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
         {children}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />
-          <Verb label={verb} block state={focus === 'verb' ? 'focus' : 'calm'} />
+          <Verb label={verb} block state={focus === 'verb' ? 'focus' : verbState} />
         </div>
       </div>
     </div>

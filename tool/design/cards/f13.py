@@ -108,14 +108,14 @@ def release_specimen():
              f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{plain}</div>'
              f'<div style="position:relative;">{security}</div>'
              f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 358</span></div>')
-    return section('Новость со ссылкой наружу · Cross-platform K47, новая версия и исправление безопасности · proposal B-0149', stage)
+    return section('Новость со ссылкой наружу · Cross-platform K47, новая версия и исправление безопасности · approved 2026-12-04 B-0149', stage)
 
 
 def constraints():
     table = ctable([
         ('when', ['Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.',
                   'Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.',
-                  'Новость приложения со ссылкой наружу (proposal B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch VPN 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654).',
+                  'Новость приложения со ссылкой наружу (approved 2026-12-04 B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch VPN 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654). Сборка GitHub на Android (approved 2026-12-04 B-0149) скачивает выпуск сама: строка над кнопками — место состояния: во время загрузки полоса K17 с мегабайтами, «Later» становится «Cancel», глагол disabled до конца; сбой — строка в danger-fg и Try again.',
                   'Всё остальное — sheet (F6) или drawer (F12).']),
         ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Прервать добавление?».',
                    'Тело называет последствие — никогда не «Вы уверены?».',
