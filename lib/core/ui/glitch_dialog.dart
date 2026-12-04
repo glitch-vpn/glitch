@@ -55,6 +55,9 @@ class GlitchDialog extends StatelessWidget {
     this.desktop = false,
     this.tablet = false,
     this.cancelHoldsFocus = false,
+    this.verbEnabled = true,
+    this.onCancel,
+    this.onVerb,
     super.key,
   });
 
@@ -91,6 +94,16 @@ class GlitchDialog extends StatelessWidget {
   /// Cancel takes the focus when the card opens, for a remote that has no
   /// pointer to reach it with (the television's exit, K32).
   final bool cancelHoldsFocus;
+
+  /// When false, the verb button is disabled (for example while an in-app
+  /// update downloads, VM15).
+  final bool verbEnabled;
+
+  /// Overrides the cancel button's action; defaults to popping false.
+  final VoidCallback? onCancel;
+
+  /// Overrides the verb button's action; defaults to popping true.
+  final VoidCallback? onVerb;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +177,8 @@ class GlitchDialog extends StatelessWidget {
                       label: cancel,
                       block: true,
                       autofocus: cancelHoldsFocus,
-                      onPressed: () => Navigator.of(context).pop(false),
+                      onPressed:
+                          onCancel ?? () => Navigator.of(context).pop(false),
                     ),
                   ),
                   Expanded(
@@ -173,18 +187,30 @@ class GlitchDialog extends StatelessWidget {
                             ? GlitchButton.secondary(
                               label: verb,
                               block: true,
-                              onPressed: () => Navigator.of(context).pop(true),
+                              onPressed:
+                                  verbEnabled
+                                      ? (onVerb ??
+                                          () => Navigator.of(context).pop(true))
+                                      : null,
                             )
                             : neutral
                             ? GlitchButton.primary(
                               label: verb,
                               block: true,
-                              onPressed: () => Navigator.of(context).pop(true),
+                              onPressed:
+                                  verbEnabled
+                                      ? (onVerb ??
+                                          () => Navigator.of(context).pop(true))
+                                      : null,
                             )
                             : GlitchButton.danger(
                               label: verb,
                               block: true,
-                              onPressed: () => Navigator.of(context).pop(true),
+                              onPressed:
+                                  verbEnabled
+                                      ? (onVerb ??
+                                          () => Navigator.of(context).pop(true))
+                                      : null,
                             ),
                   ),
                 ],

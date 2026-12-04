@@ -7,10 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_update_window.dart';
+import 'package:glitch_vpn/app/self_update_flow.dart';
+import 'package:glitch_vpn/app/tv_app_update.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/updates/app_update.dart';
 import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch_vpn/data/updates/self_update_platform.dart';
 
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
@@ -35,8 +38,10 @@ const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
-/// Design frames: TV140 (the window from Play), TV142 (the security fix) and
-/// TV143 (About with Check for updates first, a newer version found).
+/// Design frames: TV140 (the window from Play), TV141 (GitHub offer), TV142
+/// (the security fix), TV143 (About with Check for updates first, a newer
+/// version found), TV144 (allow installs), TV146 (downloading) and TV147
+/// (Android refused with release QR).
 void main() {
   setUpAll(loadAppFonts);
 
@@ -69,12 +74,110 @@ void main() {
     await pressKeys(tester, [_left]);
   }
 
+  Future<void> openSelfUpdate(
+    WidgetTester tester,
+    ThemeVariant variant,
+    SelfUpdateState initialState, {
+    LogicalKeyboardKey focusKey = _left,
+  }) async {
+    final controller = SelfUpdateController(
+      release: _release(),
+      platform: _NoopSelfUpdatePlatform(),
+      isVpnConnected: () => initialState.vpnConnected,
+      initialState: initialState,
+    );
+    addTearDown(controller.dispose);
+    late BuildContext inside;
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) {
+          inside = context;
+          return const SizedBox.expand();
+        },
+      ),
+      mode: ShellMode.television,
+      variant: variant,
+      settle: false,
+      tickersEnabled: true,
+    );
+    showTvSelfUpdate(
+      inside,
+      release: _release(),
+      installedVersion: '1.0.1',
+      controller: controller,
+    );
+    await pumpFrames(tester);
+    await pressKeys(tester, [focusKey]);
+  }
+
   // Design golden: TV140 goldens/app_update_tv_tv140
   goldenFrames(
     file: 'app_update_tv',
     name: 'tv140',
     label: 'the window from Play',
     pump: (tester, variant) => openWindow(tester, variant, _release()),
+    settleDPad: true,
+  );
+
+  // Design golden: TV141 goldens/app_update_tv_tv141
+  goldenFrames(
+    file: 'app_update_tv',
+    name: 'tv141',
+    label: 'the window from GitHub',
+    pump:
+        (tester, variant) => openSelfUpdate(
+          tester,
+          variant,
+          const SelfUpdateState(step: SelfUpdateStep.offer, apkSizeMb: 31),
+        ),
+    settleDPad: true,
+  );
+
+  // Design golden: TV144 goldens/app_update_tv_tv144
+  goldenFrames(
+    file: 'app_update_tv',
+    name: 'tv144',
+    label: 'allow installs from Glitch VPN',
+    pump:
+        (tester, variant) => openSelfUpdate(
+          tester,
+          variant,
+          const SelfUpdateState(step: SelfUpdateStep.allow),
+        ),
+    settleDPad: true,
+  );
+
+  // Design golden: TV146 goldens/app_update_tv_tv146
+  goldenFrames(
+    file: 'app_update_tv',
+    name: 'tv146',
+    label: 'downloading with Cancel focused',
+    pump:
+        (tester, variant) => openSelfUpdate(
+          tester,
+          variant,
+          const SelfUpdateState(
+            step: SelfUpdateStep.downloading,
+            receivedBytes: 12 * 1024 * 1024,
+            totalBytes: 31 * 1024 * 1024,
+          ),
+          focusKey: _right,
+        ),
+    settleDPad: true,
+  );
+
+  // Design golden: TV147 goldens/app_update_tv_tv147
+  goldenFrames(
+    file: 'app_update_tv',
+    name: 'tv147',
+    label: 'Android refused with release QR',
+    pump:
+        (tester, variant) => openSelfUpdate(
+          tester,
+          variant,
+          const SelfUpdateState(step: SelfUpdateStep.refused),
+        ),
     settleDPad: true,
   );
 
@@ -121,4 +224,28 @@ void main() {
       expect(find.text('Glitch VPN 1.4.0'), findsNothing);
     });
   });
+}
+
+class _NoopSelfUpdatePlatform implements SelfUpdatePlatform {
+  @override
+  Future<List<String>> supportedAbis() async => const ['arm64-v8a'];
+
+  @override
+  Future<bool> canRequestPackageInstalls() async => true;
+
+  @override
+  Future<bool> openInstallSettings() async => true;
+
+  @override
+  Future<ApkInstallOutcome> installApk(String filePath) async =>
+      ApkInstallOutcome.launched;
+
+  @override
+  Future<void> setWasConnected(bool wasConnected) async {}
+
+  @override
+  Future<bool> takeWasConnected() async => false;
+
+  @override
+  Future<void> markReconnectDone() async {}
 }

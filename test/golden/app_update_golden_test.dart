@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_update_window.dart';
+import 'package:glitch_vpn/app/self_update_flow.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/updates/app_update.dart';
 import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch_vpn/data/updates/self_update_platform.dart';
 import 'package:glitch_vpn/features/settings/presentation/app_update_row.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -35,13 +38,21 @@ ReleaseManifest _release({
   notes: notes,
 );
 
-/// Design frames: VM2, VM3, VM10 and VM12 (the window over Home, from Play),
-/// VS1 and VB1 (desktop and tablet), VM4 to VM9 (About's row).
+/// Design frames: VM1, VM2, VM3, VM10, VM12, VM13, VM15–VM19 (the window over
+/// Home, from Play and the GitHub self-update), VS1 and VB1 (desktop and
+/// tablet), VM4 to VM9 (About's row).
 //
+// Design golden: VM1 goldens/app_update_self_offer_mobile
 // Design golden: VM2 goldens/app_update_window_mobile
 // Design golden: VM3 goldens/app_update_window_security
 // Design golden: VM10 goldens/app_update_window_no_notes
 // Design golden: VM12 goldens/app_update_window_english_notes
+// Design golden: VM13 goldens/app_update_self_allow_mobile
+// Design golden: VM15 goldens/app_update_self_downloading_mobile
+// Design golden: VM16 goldens/app_update_self_install_mobile
+// Design golden: VM17 goldens/app_update_self_network_mobile
+// Design golden: VM18 goldens/app_update_self_damaged_mobile
+// Design golden: VM19 goldens/app_update_self_refused_mobile
 // Design golden: VS1 goldens/app_update_window_simple
 // Design golden: VB1 goldens/app_update_window_tablet
 // Design golden: VM4 goldens/app_update_row_up_to_date_mobile
@@ -159,6 +170,80 @@ void main() {
     expect(find.text('Glitch VPN 1.4.0'), findsNothing);
   });
 
+  group('GitHub self-update window', () {
+    Future<void> pumpSelfUpdate(
+      WidgetTester tester,
+      ThemeVariant variant,
+      SelfUpdateState initialState,
+    ) async {
+      final controller = SelfUpdateController(
+        release: _release(),
+        platform: _NoopSelfUpdatePlatform(),
+        isVpnConnected: () => initialState.vpnConnected,
+        initialState: initialState,
+      );
+      addTearDown(controller.dispose);
+      await pumpScreen(
+        tester,
+        Builder(
+          builder:
+              (context) => Center(
+                child: TextButton(
+                  onPressed:
+                      () => showGlitchDialogWidget<void>(
+                        context,
+                        mode: ShellMode.mobile,
+                        scrimCancels: true,
+                        child: SelfUpdateDialog(
+                          release: _release(),
+                          installedVersion: '1.0.1',
+                          controller: controller,
+                          mode: ShellMode.mobile,
+                          onOpenRelease: () async {},
+                        ),
+                      ),
+                  child: const Text('open'),
+                ),
+              ),
+        ),
+        mode: ShellMode.mobile,
+        variant: variant,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    final steps = <String, SelfUpdateState>{
+      'offer': const SelfUpdateState(step: SelfUpdateStep.offer, apkSizeMb: 31),
+      'allow': const SelfUpdateState(step: SelfUpdateStep.allow),
+      'downloading': const SelfUpdateState(
+        step: SelfUpdateStep.downloading,
+        receivedBytes: 12 * 1024 * 1024,
+        totalBytes: 31 * 1024 * 1024,
+      ),
+      'install': const SelfUpdateState(
+        step: SelfUpdateStep.install,
+        apkPath: '/tmp/update.apk',
+        vpnConnected: true,
+      ),
+      'network': const SelfUpdateState(step: SelfUpdateStep.network),
+      'damaged': const SelfUpdateState(step: SelfUpdateStep.damaged),
+      'refused': const SelfUpdateState(step: SelfUpdateStep.refused),
+    };
+
+    for (final variant in goldenVariants.entries) {
+      for (final entry in steps.entries) {
+        testWidgets('${entry.key} ${variant.key}', (tester) async {
+          await pumpSelfUpdate(tester, variant.value, entry.value);
+          await expectWindow(
+            tester,
+            'app_update_self_${entry.key}_mobile_${variant.key}',
+          );
+        });
+      }
+    }
+  });
+
   group('About row', () {
     const waiting = WaitingVersion('1.4.0', security: false);
     const urgent = WaitingVersion('1.4.1', security: true);
@@ -230,4 +315,28 @@ void main() {
       }
     }
   });
+}
+
+class _NoopSelfUpdatePlatform implements SelfUpdatePlatform {
+  @override
+  Future<List<String>> supportedAbis() async => const ['arm64-v8a'];
+
+  @override
+  Future<bool> canRequestPackageInstalls() async => true;
+
+  @override
+  Future<bool> openInstallSettings() async => true;
+
+  @override
+  Future<ApkInstallOutcome> installApk(String filePath) async =>
+      ApkInstallOutcome.launched;
+
+  @override
+  Future<void> setWasConnected(bool wasConnected) async {}
+
+  @override
+  Future<bool> takeWasConnected() async => false;
+
+  @override
+  Future<void> markReconnectDone() async {}
 }

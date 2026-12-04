@@ -236,29 +236,43 @@ Future<bool> showGlitchDialog(
   bool scrimCancels = false,
   GlitchDialogTone tone = GlitchDialogTone.destructive,
 }) async {
-  final confirmed = await Navigator.of(context).push<bool>(
-    _DialogRoute(
-      card: GlitchDialog(
-        title: title,
-        cancel: cancel,
-        verb: verb,
-        icon: icon,
-        body: body,
-        scope: scope,
-        content: content,
-        tone: tone,
-        desktop: mode.isDesktopScope,
-        tablet: mode == ShellMode.tablet,
-        cancelHoldsFocus: mode.isTelevision,
-      ),
+  final confirmed = await showGlitchDialogWidget<bool>(
+    context,
+    mode: mode,
+    scrimCancels: scrimCancels,
+    child: GlitchDialog(
+      title: title,
+      cancel: cancel,
+      verb: verb,
+      icon: icon,
+      body: body,
+      scope: scope,
+      content: content,
+      tone: tone,
       desktop: mode.isDesktopScope,
-      scrimCancels: scrimCancels,
-      regions: ContainerRegions.maybeOf(context),
-      reducedMotion: MediaQuery.disableAnimationsOf(context),
+      tablet: mode == ShellMode.tablet,
+      cancelHoldsFocus: mode.isTelevision,
     ),
   );
   return confirmed ?? false;
 }
+
+/// F13 route hosting a stateful dialog widget (such as the multi-step
+/// self-update window) with the standard scrim, Esc handling and motion.
+Future<T?> showGlitchDialogWidget<T>(
+  BuildContext context, {
+  required Widget child,
+  required ShellMode mode,
+  bool scrimCancels = false,
+}) => Navigator.of(context).push<T>(
+  _DialogRoute<T>(
+    card: child,
+    desktop: mode.isDesktopScope,
+    scrimCancels: scrimCancels,
+    regions: ContainerRegions.maybeOf(context),
+    reducedMotion: MediaQuery.disableAnimationsOf(context),
+  ),
+);
 
 /// One sheet or drawer at a time: opening one while another is up asks the
 /// first to close, through its own guard, and goes ahead only when it does.
@@ -805,7 +819,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
 
 // --------------------------------------------------------------- dialog
 
-class _DialogRoute extends _ContainerRoute<bool> {
+class _DialogRoute<T> extends _ContainerRoute<T> {
   _DialogRoute({
     required this.card,
     required this.desktop,
@@ -859,7 +873,7 @@ class _DialogRoute extends _ContainerRoute<bool> {
     return ContainerRegionFrame(
       region: ContainerRegion.dialog,
       child: _CloseOnEscape(
-        onEscape: () => Navigator.of(context).pop(false),
+        onEscape: () => Navigator.of(context).pop(),
         child: Stack(
           children: [
             // A tap on the scrim does nothing: a dialog is answered, not
@@ -869,9 +883,7 @@ class _DialogRoute extends _ContainerRoute<bool> {
                 opacity: curved,
                 child: _Scrim(
                   onTap:
-                      scrimCancels
-                          ? () => Navigator.of(context).pop(false)
-                          : null,
+                      scrimCancels ? () => Navigator.of(context).pop() : null,
                 ),
               ),
             ),

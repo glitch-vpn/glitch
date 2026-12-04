@@ -3554,6 +3554,13 @@
         "light": "test/golden/goldens/app_update_tv_tv140_neutral.png"
       }
     },
+    "TV141": {
+      "status": "built test/golden/goldens/app_update_tv_tv141_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_tv_tv141_dark.png",
+        "light": "test/golden/goldens/app_update_tv_tv141_neutral.png"
+      }
+    },
     "TV142": {
       "status": "built test/golden/goldens/app_update_tv_tv142_dark.png",
       "images": {
@@ -3566,6 +3573,27 @@
       "images": {
         "dark": "test/golden/goldens/app_update_tv_tv143_dark.png",
         "light": "test/golden/goldens/app_update_tv_tv143_neutral.png"
+      }
+    },
+    "TV144": {
+      "status": "built test/golden/goldens/app_update_tv_tv144_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_tv_tv144_dark.png",
+        "light": "test/golden/goldens/app_update_tv_tv144_neutral.png"
+      }
+    },
+    "TV146": {
+      "status": "built test/golden/goldens/app_update_tv_tv146_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_tv_tv146_dark.png",
+        "light": "test/golden/goldens/app_update_tv_tv146_neutral.png"
+      }
+    },
+    "TV147": {
+      "status": "built test/golden/goldens/app_update_tv_tv147_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_tv_tv147_dark.png",
+        "light": "test/golden/goldens/app_update_tv_tv147_neutral.png"
       }
     },
     "TV18": {
@@ -4268,6 +4296,13 @@
         "light": "test/golden/goldens/app_update_window_tablet_light.png"
       }
     },
+    "VM1": {
+      "status": "built test/golden/goldens/app_update_self_offer_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_offer_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_offer_mobile_light.png"
+      }
+    },
     "VM10": {
       "status": "built test/golden/goldens/app_update_window_no_notes_dark.png",
       "images": {
@@ -4280,6 +4315,48 @@
       "images": {
         "dark": "test/golden/goldens/app_update_window_english_notes_dark.png",
         "light": "test/golden/goldens/app_update_window_english_notes_light.png"
+      }
+    },
+    "VM13": {
+      "status": "built test/golden/goldens/app_update_self_allow_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_allow_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_allow_mobile_light.png"
+      }
+    },
+    "VM15": {
+      "status": "built test/golden/goldens/app_update_self_downloading_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_downloading_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_downloading_mobile_light.png"
+      }
+    },
+    "VM16": {
+      "status": "built test/golden/goldens/app_update_self_install_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_install_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_install_mobile_light.png"
+      }
+    },
+    "VM17": {
+      "status": "built test/golden/goldens/app_update_self_network_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_network_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_network_mobile_light.png"
+      }
+    },
+    "VM18": {
+      "status": "built test/golden/goldens/app_update_self_damaged_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_damaged_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_damaged_mobile_light.png"
+      }
+    },
+    "VM19": {
+      "status": "built test/golden/goldens/app_update_self_refused_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/app_update_self_refused_mobile_dark.png",
+        "light": "test/golden/goldens/app_update_self_refused_mobile_light.png"
       }
     },
     "VM2": {
