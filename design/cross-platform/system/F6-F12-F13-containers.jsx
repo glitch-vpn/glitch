@@ -209,6 +209,75 @@ function DialogScope({ scope }) {
   );
 }
 
+// The scope of a link about to open (approved 2026-12-04 B-0651, K48): DialogScope's box with the host on a line of its
+// own in row-title fg — wrapping at its dots and never cut, so `glitch-vpn.github.io.example-login.net` shows where it
+// ends —, then the whole address in code-s strong-muted, on every shell alike: it wraps at its tokens' edges, one line if
+// it fits, two if two, past that 2.5 lines tall — the half line says there is more — scrolling down inside, with F2's
+// thumb, 4 wide in divider. `scroll` is how far it is scrolled, 0 to 1, or `scrollLines` by whole lines, as the D-pad's
+// ↑ ↓ move it on the TV; `focus` the D-pad's ring on the box; `mark` stands after the host: K8's unencrypted mark for an http address.
+const ADDRESS_LINE = 16;
+const ADDRESS_LINES_MAX = 2.5;
+const ADDRESS_THUMB = 4;
+
+function useScrollRange() {
+  const box = React.useRef(null);
+  const [range, setRange] = React.useState({ hidden: 0, visible: 1, whole: 1 });
+  React.useLayoutEffect(() => {
+    const apply = () => {
+      const el = box.current;
+      if (!el) return;
+      setRange({ hidden: Math.max(0, el.scrollHeight - el.clientHeight), visible: el.clientHeight, whole: el.scrollHeight });
+    };
+    apply();
+    if (document.fonts) document.fonts.ready.then(apply);
+  }, []);
+  return [box, range];
+}
+
+function AddressWrap({ address, scroll, scrollLines }) {
+  const [box, range] = useScrollRange();
+  const max = ADDRESS_LINE * ADDRESS_LINES_MAX;
+  const scrolls = range.hidden > 0;
+  const thumb = scrolls ? Math.max(12, (range.visible / range.whole) * range.visible) : 0;
+  const offset = scrollLines == null ? range.hidden * scroll : Math.min(range.hidden, scrollLines * ADDRESS_LINE);
+  const travel = scrolls ? offset / range.hidden : 0;
+  return (
+    <div style={{ position: 'relative', minWidth: 0 }}>
+      <div ref={box} style={{ ...T.codeS, color: 'var(--strong-muted)', overflowWrap: 'anywhere', maxHeight: max, overflow: 'hidden', paddingRight: scrolls ? ADDRESS_THUMB + 8 : 0 }}>
+        <div style={{ transform: `translateY(-${offset}px)` }}>{breakAtTokens(address)}</div>
+      </div>
+      {scrolls && <span aria-hidden="true" style={{ position: 'absolute', right: 0, top: (range.visible - thumb) * travel, width: ADDRESS_THUMB, height: thumb, borderRadius: 999, background: 'var(--divider)' }} />}
+    </div>
+  );
+}
+
+function AddressScope({ host, address, mark, scroll = 0, scrollLines, focus = false, fill = 'var(--bg)', style }) {
+  return (
+    <div
+      style={{
+        boxSizing: 'border-box',
+        padding: 12,
+        borderRadius: 12,
+        background: fill,
+        boxShadow: ring('var(--border)'),
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        minWidth: 0,
+        flexShrink: 0,
+        ...(focus ? FOCUS_OUTLINE : null),
+        ...style,
+      }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+        <span style={{ ...T.rowTitle, color: 'var(--fg)', overflowWrap: 'anywhere', minWidth: 0 }}>{breakAtTokens(host)}</span>
+        {mark}
+      </span>
+      <AddressWrap address={address} scroll={scroll} scrollLines={scrollLines} />
+    </div>
+  );
+}
+
 // UI-kit F13 — dialog. The scrim (flat overlay) covers the box it is placed in and a tap on it does
 // nothing; the card has the ring and no shadow, is 400 wide on desktop and the column minus 16 a
 // side elsewhere, and its height is its content's. On desktop the box is the window under its top
@@ -230,9 +299,11 @@ const DIALOG_TONE = {
 // `news`: the app's news with a way out of the app (K47, a newer version) — the title says what came, not a question;
 // `children` carry it under the body; the verb is F1 secondary, no heavier than the way out (B-0654). `verbState`
 // 'disabled' holds the verb while what it started runs in the content (K47's download, approved 2026-12-04, B-0149).
-function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, children }) {
+// `address`: the scope of a link about to open, AddressScope's props (K48), in the place of `scope`; its verb opens the
+// browser, a way out of the app as the news's is, and is F1 secondary too (approved 2026-12-04 B-0651).
+function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, children }) {
   const look = DIALOG_TONE[tone];
-  const Verb = news ? BtnSecondary : look.Verb;
+  const Verb = news || address ? BtnSecondary : look.Verb;
   return (
     <div
       data-platform={desktop ? 'desktop' : undefined}
@@ -271,6 +342,7 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, verbState =
         <span style={CONTAINER_TITLE}>{title}</span>
         {body && <span style={DIALOG_BODY}>{body}</span>}
         {scope && <DialogScope scope={scope} />}
+        {address && <AddressScope {...address} />}
         {children}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />
@@ -287,5 +359,6 @@ Object.assign(window, {
   SHEET_FOOTER,
   RightDrawer,
   Dialog,
+  AddressScope,
   useMoreBelow,
 });

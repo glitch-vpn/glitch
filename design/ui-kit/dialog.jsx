@@ -158,9 +158,15 @@ UIKIT.cards.F13 = () => (
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Прервать добавление?». Без такой работы закрытие мгновенное.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>EN: «Stop adding?» · «Nothing will be saved.» · Cancel · Stop (danger).</span>
             </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>address</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Ссылка наружу (approved 2026-12-04 B-0651, Cross-platform K48): нейтральный «Open this link?» перед открытием ссылки из текста провайдера — иконка arrow_outward; scope — хост своей строкой, row-title fg, переносится по точкам и не обрезается, под ним полный адрес code-s strong-muted.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>На всех оболочках адрес переносится по токенам — 1 строка, 2, дальше 2.5 строки с прокруткой вниз и ползунком 4 divider. Прокручивается адрес, не диалог.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Open — F1 secondary, как Update новости: уводит из приложения и не тяжелее «Cancel». http — знак unencrypted K8 после хоста. TV — не диалог, а свой экран с QR (K48).</span>
+            </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>actions</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС; глагол danger, у нейтрального — primary. Без третьей кнопки и без ×.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС; глагол danger, у нейтрального — primary; глагол, уводящий из приложения (новость, ссылка наружу), — secondary. Без третьей кнопки и без ×.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>dismiss</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>

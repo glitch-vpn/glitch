@@ -116,17 +116,110 @@ function ToastStack({ toasts, width }) {
 // is a string or a list of parts, each a string or { link, live }: a live link is the body's own size in
 // accent-blue, underlined 1 px at offset 3 (the F1 link's look), and opens the browser; a link that is not
 // live is the body's plain text.
+// A provider's simple markdown (approved 2026-12-04 B-0651, K48) is a list of parts { text, bold, italic, href }: bold is
+// weight 500 in fg, a step over the body's strong-muted, so the provider's emphasis reads in a 400/500 family;
+// italic is Fira Sans Italic, the face itself and not a slant the renderer makes up; `href` an https or http
+// address, which makes the part a link in the look above. A link's `state`: pressed (a long press on a touch
+// screen: a surface3 plate, radius 4, on every line the link takes), hover (the pointer: the underline 2 thick)
+// or focus (a key or the D-pad: F1's focus ring, radius 4, around every line of it — flush on the TV, as its
+// rings are). `peek` marks the
+// link the card's address bubble stands over (LinkPeek).
 const INBOX_LINK = { color: 'var(--accent-blue-fg)', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 };
+const LINK_RUN = { borderRadius: 4, WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone' };
+const LINK_STATE = {
+  pressed: { ...LINK_RUN, background: 'var(--surface3)', boxShadow: '0 0 0 2px var(--surface3)' },
+  hover: { textDecorationThickness: 2 },
+  focus: { ...LINK_RUN, ...FOCUS_OUTLINE },
+};
 
-function InboxText({ body }) {
+function InboxPart({ part }) {
+  if (typeof part === 'string') return part;
+  if (part.link !== undefined) return part.live ? <span style={INBOX_LINK}>{part.link}</span> : part.link;
+  const style = {};
+  if (part.bold) Object.assign(style, { fontWeight: 500, color: 'var(--fg)' });
+  if (part.italic) style.fontStyle = 'italic';
+  if (part.href) Object.assign(style, INBOX_LINK, part.state ? LINK_STATE[part.state] : null);
+  return (
+    <span data-peek-anchor={part.peek ? '' : undefined} style={style}>
+      {part.text}
+    </span>
+  );
+}
+
+function InboxText({ body, style }) {
   const parts = Array.isArray(body) ? body : [body];
   return (
-    <span style={{ ...T.body, color: 'var(--strong-muted)', overflowWrap: 'break-word', minWidth: 0 }}>
-      {parts.map((part, i) => {
-        if (typeof part === 'string') return <React.Fragment key={i}>{part}</React.Fragment>;
-        return part.live ? <span key={i} style={INBOX_LINK}>{part.link}</span> : <React.Fragment key={i}>{part.link}</React.Fragment>;
-      })}
+    <span style={{ ...T.body, color: 'var(--strong-muted)', overflowWrap: 'break-word', minWidth: 0, ...style }}>
+      {parts.map((part, i) => (
+        <InboxPart key={i} part={part} />
+      ))}
     </span>
+  );
+}
+
+// A link's full address before it is opened (approved 2026-12-04 B-0651, K48): a long press on a touch screen, the pointer's rest
+// on the desktop, the D-pad's focus on the TV. The box the warning's scope is (AddressScope) — bg, a 1 px border ring,
+// radius 12, no shadow —, so it stands off the card's surface or surface2 under it and is the box the address will be
+// in again before it opens; padding 8 12, gap 4: the host on a line of its own in row-title fg, then the whole address in code-s strong-muted,
+// both wrapping at their tokens' edges and never cut, so a long host cannot hide where it really goes. It spans the
+// card's text column: on a touch screen 8 over the link's first line, clear of the finger (under its last line where the
+// top is too near), on the desktop and the TV 8 under its last line, as a tooltip stands (`below`).
+// `mark` stands after the host: K8's unencrypted mark for an http address.
+const PEEK_GAP = 8;
+
+function LinkPeek({ host, address, mark, style }) {
+  return (
+    <div
+      role="tooltip"
+      style={{
+        boxSizing: 'border-box',
+        padding: '8px 12px',
+        borderRadius: 12,
+        background: 'var(--bg)',
+        boxShadow: ring('var(--border)'),
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        minWidth: 0,
+        ...style,
+      }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+        <span style={{ ...T.rowTitle, color: 'var(--fg)', overflowWrap: 'anywhere', minWidth: 0 }}>{breakAtTokens(host)}</span>
+        {mark}
+      </span>
+      <span style={{ ...T.codeS, color: 'var(--strong-muted)', overflowWrap: 'anywhere', minWidth: 0 }}>{breakAtTokens(address)}</span>
+    </div>
+  );
+}
+
+// The bubble placed over the card's link marked `peek`: measured once the text is laid out, the TV's zoom divided out.
+function PeekLayer({ peek, inset }) {
+  const mark = React.useRef(null);
+  const [top, setTop] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const card = mark.current && mark.current.parentElement;
+    if (!card) return undefined;
+    const apply = () => {
+      const anchor = card.querySelector('[data-peek-anchor]');
+      const bubble = mark.current.firstChild;
+      if (!anchor || !bubble) return;
+      const box = card.getBoundingClientRect();
+      const scale = box.height / card.offsetHeight || 1;
+      const lines = anchor.getClientRects();
+      const line = peek.below ? lines[lines.length - 1] : lines[0];
+      const lineTop = (line.top - box.top) / scale;
+      const lineBottom = (line.bottom - box.top) / scale;
+      setTop(peek.below ? lineBottom + PEEK_GAP : lineTop - PEEK_GAP - bubble.offsetHeight);
+    };
+    apply();
+    if (document.fonts) document.fonts.ready.then(apply);
+    return undefined;
+  }, [peek.host, peek.address, peek.below]);
+  return (
+    <div ref={mark} style={{ position: 'absolute', left: inset, right: inset, top: top ?? 0, zIndex: 5, visibility: top == null ? 'hidden' : 'visible' }}>
+      <LinkPeek host={peek.host} address={peek.address} mark={peek.mark} />
+    </div>
   );
 }
 
@@ -140,11 +233,13 @@ function InboxText({ body }) {
 // it is acted on; its action stays the F1 secondary compact every other item's is, since the fill already marks it.
 // `detail` is a line the app adds under the body, in body-s
 // muted-fg: a refusal's status code and the answer's text (K46).
-function InboxCard({ title, body, detail, time, action, unread = false, tone, icon, iconColor = 'var(--muted-fg)', remote = false, focus = false, width = '100%', style }) {
+// `peek` is the address bubble over the link of `body` marked `peek` (K48): { host, address, mark, below }.
+function InboxCard({ title, body, detail, time, action, unread = false, tone, icon, iconColor = 'var(--muted-fg)', remote = false, focus = false, peek, width = '100%', style }) {
   const warning = tone === 'warning';
   return (
     <div
       style={{
+        position: peek ? 'relative' : undefined,
         width,
         boxSizing: 'border-box',
         borderRadius: 12,
@@ -177,6 +272,7 @@ function InboxCard({ title, body, detail, time, action, unread = false, tone, ic
         <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{time}</span>
         {action && <BtnSecondary label={action} size="compact" style={{ flexShrink: 0 }} />}
       </div>
+      {peek && <PeekLayer peek={peek} inset={12} />}
     </div>
   );
 }
@@ -234,6 +330,8 @@ Object.assign(window, {
   Toast,
   ToastStack,
   PushToast,
+  InboxText,
+  LinkPeek,
   TOAST_LINES,
   TOAST_MAX_WIDTH,
   InboxCard,

@@ -351,6 +351,14 @@ UIKIT.cards.F8 = () => (
         <PushToast title="SecureNet VPN" body="Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status." remote />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>кромка warning-mark · значок вида, как в центре · текст до 2 строк, ссылки текстом · действие пункта под текстом · телефон 358, desktop по тексту от 328 до 400, TV без × и действия · 5s, на desktop и TV +2s на строку</span>
+      <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>предложение B-0651 · простая разметка провайдера и полный адрес ссылки (K48)</span>
+      <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'end' }}>
+        <InboxCard title="SecureNet VPN" unread time="12 min ago" width={358} body={['Servers in Frankfurt restart ', { text: 'tonight', italic: true }, ' from 02:00 to 03:00 UTC. ', { text: 'Connections drop for a few minutes.', bold: true }, ' Follow the ', { text: 'status page', href: 'https://status.securenet.example/frankfurt' }, ' for updates.']} />
+        <div style={{ paddingTop: 72 }}>
+          <InboxCard title="SecureNet VPN" time="12 min ago" width={358} body={['Servers in Frankfurt restart ', { text: 'tonight', italic: true }, ' from 02:00 to 03:00 UTC. ', { text: 'Connections drop for a few minutes.', bold: true }, ' Follow the ', { text: 'status page', href: 'https://status.securenet.example/frankfurt', state: 'pressed', peek: true }, ' for updates.']} peek={{ host: 'status.securenet.example', address: 'https://status.securenet.example/frankfurt' }} />
+        </div>
+      </div>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>полужирный — 500 в fg · курсив — Fira Sans Italic · ссылка только https и http, другая схема — её текст · долгое нажатие: подложка surface3 на ссылке, пузырь — бокс scope (bg, кольцо border, радиус 12): хост row-title fg, адрес code-s, не обрезаются · desktop и TV — пузырь под ссылкой</span>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '16px 24px', borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -338,6 +338,9 @@ flow of its own: every flow's frames show the shell.
 | `data/notify-history-samples.js` | The history's samples (B-0651): the notices the app writes itself with their glyphs and tones, one history newest first and the same grouped by provider, the corner cases and the refusals, the notices' switches and the providers' list, Android's channels, the push toasts of a notice arriving in the app |
 | `cards/K46-notification-history.jsx` | K46, the centre with history: the notice on the F8 inbox card, the flat history with Clear all and the grouping not taken, the phone's centre under the top bar, the Notifications and System notifications sections of Settings and the providers' sheet and drawer, Android's notification, its group in the shade and its channels page, the TV's centre as a section of Settings with its levels |
 | `screens/U-phone-history.jsx`, `screens/U-desktop-history.jsx`, `screens/U-tv-history.jsx` | UM5–UM19, US8–US13, TV130–TV135: the history under the top bar with its head, a long history scrolled to its middle, the menu, the filter and one provider's history, the corner cases, the refusals, the grouping, the settings and the providers' list, the push toast, Android's shade and channels; the TV's Notifications section, its long history, its filter, its switches, its providers and its toast |
+| `data/notify-link-samples.js` | The simple markdown's samples (B-0651): providers' raw texts beside the parts the card draws, a link that names another site, a link in a scheme the app does not open, the addresses the warning shows at each length, an http address, the shade's text |
+| `cards/K48-notice-links.jsx` | K48, a notice's simple markdown and its guarded links: the link warning on F13 with an address scope, the TV's link screen with the QR code, the shade's plain text; the bubble (`LinkPeek`) and the scope (`AddressScope`) are the F8 and F13 replicas' |
+| `screens/U-phone-links.jsx`, `screens/U-desktop-links.jsx`, `screens/U-tv-links.jsx` | UM20–UM24, US14–US16, TV136–TV138: markdown in the centre, a link's address on a long press, the pointer or the D-pad, the warning with the address on one line, two, or 2.5 lines scrolling down, the TV's link screen, the shade with a markdown announcement |
 | `data/hotspot-samples.js` | The hotspot's network as first started, a long name and an edited one, the devices on it |
 | `cards/K37-hotspot-page.jsx` | K37, what the hotspot's screen is built from: its words, its states and errors, the bands, the Share Wi-Fi code's text, the state's row, the network's row and panel, the block switch, Share Wi-Fi, the devices, the page |
 | `cards/K37-hotspot.jsx` | K37, the card's specimens |
@@ -345,7 +348,7 @@ flow of its own: every flow's frames show the shell.
 
 K46 and its frames load after K45, whose Android chrome (`ANDROID_FONT`) they draw on; K47 and flow V's frames load
 at the end of every `from` list, after K46, whose Notifications section (`NotificationsSection`) K47 shows as the
-place of its switch.
+place of its switch. K48 and its frames load after them, on K46's centre and shade.
 Each card's rules are in `.rules.md` beside it; K30's rules write the 300-character budget as a number, a second copy
 of `ANNOUNCE_BUDGET`, since Markdown cannot read the constant. The hotspot's files load among the settings cards,
 after K15, whose connection mode carries the hotspot's switch; the homes the frames stand on are the servers' and the

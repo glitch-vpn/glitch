@@ -118,4 +118,5 @@ XP.specs.K8 = () => (
 
 Object.assign(window, {
   ProtocolLine,
+  UnencryptedMark,
 });
