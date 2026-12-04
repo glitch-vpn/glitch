@@ -55,11 +55,12 @@ scratch folder, and the report names that file. Before reporting, an agent stops
 command it started: one still running delivers the report again when it ends.
 
 A role names its Claude model in its frontmatter (`model`, `effort`) and its model in each other tool
-(`codex-model`, `agy-model`). The coordinator runs a role in Codex or Antigravity when Claude's limits
+(`codex-model`, `agy-model`, `cursor-model`). The coordinator runs a role in Codex or Antigravity when Claude's limits
 run short, or to have a diff read by another model as well, from the role's worktree:
 `codex exec -C <worktree> -m <codex-model> -o <report file> "<brief>"`, or
 `agy -p "<brief>" --model <agy-model> --output-format stream-json` with the worktree as the working
-directory. The brief names the role's file to read first, as Claude Code would have loaded it. Every
+directory, or `cursor-agent -p "<brief>" --trust --model <cursor-model> --output-format stream-json` there
+(`--trust` trusts the folder; never `-f` or `--yolo`, which allow every command). The brief names the role's file to read first, as Claude Code would have loaded it. Every
 run stays on this machine: no remote or cloud agents (the person, 2026-12-04). agy's headless mode
 refuses any command its user settings do not allow, and the refusal ends the run with no answer:
 `--settings` replaces those settings rather than adding to them, so leave it out, and have the brief

@@ -4,6 +4,7 @@ model: claude-opus-5-5
 effort: high
 codex-model: gpt-6.2-sol
 agy-model: gemini-4-neon-high
+cursor-model: claude-opus-5-thinking-high
 description: Review changes against the Glitch VPN threat model — config/key material, untrusted subscription and deep-link input, routing and split-tunnel correctness, log redaction, FFI boundary
 tools: Read, Grep, Glob, Bash, ReportFindings
 ---

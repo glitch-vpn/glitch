@@ -4,6 +4,7 @@ model: claude-opus-5-5
 effort: medium
 codex-model: gpt-6.2-sol
 agy-model: gemini-4-neon-medium
+cursor-model: gpt-5.6-sol-high
 description: Walks the agent flows in docs/qa/ that a Glitch VPN task touched, on the merged build, as a manual tester would, and says what passed, what failed and what only the person can check. Launched by the coordinator after the merge.
 ---
 
