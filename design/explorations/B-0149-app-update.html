@@ -6,10 +6,10 @@
 <title>App update window</title>
 <link rel="icon" href="data:,">
 <style>
-:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--border:#3a3a3a;--divider:#818181;--fg:#fefef1;--strong-muted:#d5d5c9;--muted-fg:#b4b2ab;--focus:#d5d5c9;--accent-bg-yellow:#32322d;--warning-mark:#ffc43d;--warning-fg:#ffc43d;--danger-fg:#ff5699;--overlay:rgba(8,8,8,.5);color-scheme:dark}
-[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--border:#cfcfcf;--divider:#9a9a9a;--fg:#1c1c1c;--strong-muted:#3d3d3d;--muted-fg:#616161;--focus:#3d3d3d;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#77580b;--danger-fg:#b81e5a;--overlay:rgba(8,8,8,.35);color-scheme:light}
-[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--border:#d2bfbe;--divider:#9c8686;--fg:#1c1212;--strong-muted:#433535;--muted-fg:#685857;--focus:#433535;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#77580b;--danger-fg:#b80050;--overlay:rgba(8,8,8,.35);color-scheme:light}
-[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--border:#b7c7cc;--divider:#7c8e94;--fg:#0b171b;--strong-muted:#2e3c40;--muted-fg:#4f5f65;--focus:#2e3c40;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#825400;--danger-fg:#b80050;--overlay:rgba(8,8,8,.35);color-scheme:light}
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--border:#3a3a3a;--divider:#818181;--fg:#fefef1;--strong-muted:#d5d5c9;--muted-fg:#b4b2ab;--focus:#d5d5c9;--accent-bg-yellow:#32322d;--warning-mark:#ffc43d;--warning-fg:#ffc43d;--danger-fg:#ff5699;--overlay:rgba(8,8,8,.5);--accent-green:#41ff7d;--android-blue:#33bdf2;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--border:#cfcfcf;--divider:#9a9a9a;--fg:#1c1c1c;--strong-muted:#3d3d3d;--muted-fg:#616161;--focus:#3d3d3d;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#77580b;--danger-fg:#b81e5a;--overlay:rgba(8,8,8,.35);--accent-green:#0c8a3e;--android-blue:#0b6fa8;color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--border:#d2bfbe;--divider:#9c8686;--fg:#1c1212;--strong-muted:#433535;--muted-fg:#685857;--focus:#433535;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#77580b;--danger-fg:#b80050;--overlay:rgba(8,8,8,.35);--accent-green:#0c8a3e;--android-blue:#0b6fa8;color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--border:#b7c7cc;--divider:#7c8e94;--fg:#0b171b;--strong-muted:#2e3c40;--muted-fg:#4f5f65;--focus:#2e3c40;--accent-bg-yellow:#f8f3e8;--warning-mark:#97700d;--warning-fg:#825400;--danger-fg:#b80050;--overlay:rgba(8,8,8,.35);--accent-green:#0c8a3e;--android-blue:#0b6fa8;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
@@ -55,23 +55,45 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .row .t b{font-weight:500}
 .row .t span{font-size:12px;line-height:16px;color:var(--muted-fg)}
 .row button{height:32px;padding:0 12px;font-size:12px}
+.status{font-size:12px;line-height:16px;color:var(--muted-fg);display:flex;flex-direction:column;gap:8px}
+.status.fail{color:var(--danger-fg)}
+.track{height:4px;border-radius:999px;background:var(--surface3);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:999px;background:var(--accent-green)}
+.status .mb{display:flex;justify-content:space-between}
+.status code{color:var(--muted-fg)}
+.sys{position:absolute;inset:0;background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:16px;font-family:Roboto,system-ui,sans-serif}
+.sys h3{font-size:26px;line-height:32px;font-weight:400;margin:24px 0 0}
+.sys .app{display:flex;align-items:center;gap:12px}
+.mark{width:32px;height:32px;border-radius:50%;background:#050505;display:flex;align-items:center;justify-content:center;color:var(--accent-green);font-size:14px;flex-shrink:0}
+.sw{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:999px;padding:12px 12px 12px 20px;font-size:16px}
+.sw i{width:44px;height:26px;border-radius:999px;background:var(--surface3);position:relative;transition:background 200ms}
+.sw i:after{content:"";position:absolute;left:5px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--muted-fg);transition:all 200ms}
+.sw.on i{background:var(--android-blue)}
+.sw.on i:after{left:22px;top:3px;width:20px;height:20px;background:var(--bg)}
+.sysdlg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:var(--surface2);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;font-family:Roboto,system-ui,sans-serif;z-index:3}
+.sysdlg .acts{display:flex;justify-content:flex-end;gap:16px;color:var(--android-blue);font-weight:500}
+.sysdim{position:absolute;inset:0;background:var(--overlay);z-index:2}
+.done{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted-fg);font-size:12px;line-height:16px}
 </style>
 </head>
 <body>
 <main>
-<h1>Окно «новая версия» и строка About</h1>
-<p class="lead">B-0149, K47. Окно, которое ежедневная проверка открывает один раз: выбран диалог F13 (вид «новость со ссылкой наружу»); шторка F6 — отвергнутый вариант, тот же текст. Справа — строка About: Check now проверяет, нашлась новее — окно открывается сразу. Переключатели ниже меняют источник установки, выпуск и итог проверки; Replay проигрывает появление.</p>
+<h1>Окно «новая версия», строка About и самообновление</h1>
+<p class="lead">B-0149, K47. Окно, которое ежедневная проверка открывает один раз: выбран диалог F13 (вид «новость со ссылкой наружу»); шторка F6 — отвергнутый вариант, тот же текст. Справа — строка About: Check now проверяет, нашлась новее — окно открывается сразу. Ниже — самообновление сборки GitHub (выбрано, q105): Update, разрешение Android в первый раз, загрузка, установщик или сбой. Переключатели меняют источник установки, выпуск, итог проверки, первый ли раз и сбой; Replay проигрывает появление.</p>
 <div class="bar">
   <button id="replay" type="button">Replay</button>
   <button id="source" type="button">Источник: APK с GitHub</button>
   <button id="release" type="button">Выпуск: обычный</button>
   <button id="result" type="button">Итог проверки: новее</button>
+  <button id="first" type="button">Разрешение: первый раз</button>
+  <button id="fail" type="button">Сбой: нет</button>
   <button id="theme" type="button">Тема: Dark</button>
 </div>
 <div class="grid">
-  <div class="cell"><h2>Диалог F13 — выбрано</h2><div class="meta">По центру, высота по содержимому; Later и Update — F1 secondary. Появление F14: скрим и карточка .96 → 1, 200 ms ease-out.</div><div class="chosen">Предложено, B-0149</div><div class="phone" id="dialogPhone"></div></div>
+  <div class="cell"><h2>Диалог F13 — выбрано</h2><div class="meta">По центру, высота по содержимому; Later и Update — F1 secondary. Появление F14: скрим и карточка .96 → 1, 200 ms ease-out.</div><div class="chosen">Выбрано (q104, 2026-12-04)</div><div class="phone" id="dialogPhone"></div></div>
   <div class="cell"><h2>Шторка F6 — отвергнуто</h2><div class="meta">Длинные заметки прокручивались бы, но на desktop пришлось бы брать дровер во всю высоту ради трёх строк, а его футер не держит Later.</div><div class="chosen">&nbsp;</div><div class="phone" id="sheetPhone"></div></div>
   <div class="cell"><h2>About: Check now</h2><div class="meta">Нажмите Check now: Checking… — затем итог. Новее — окно сразу; после Later кнопка What's new открывает его снова.</div><div class="chosen">&nbsp;</div><div class="phone" id="aboutPhone"></div></div>
+  <div class="cell"><h2>Самообновление сборки GitHub — выбрано</h2><div class="meta">Решение человека 2026-12-04 (q104): сборка GitHub на Android ставит выпуск сама. Update → в первый раз разрешение Android ставить из приложения → загрузка с Cancel → установщик Android. «Сбой» — нет сети, битый файл, отказ Android. Окно остаётся на месте, меняется строка над кнопками.</div><span class="chosen">Выбрано (q105, 2026-12-04)</span><div class="phone open" id="selfPhone"></div></div>
 </div>
 </main>
 <script>
@@ -84,10 +106,20 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     long: { name: 'у бюджета 400', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.', 'The Routing Inspector shows the rule that steered a connection.', 'Fixed: after sleep the app sometimes did not reconnect.'] }
   };
   var RELEASE_ORDER = ['plain', 'security', 'empty', 'long'];
-  var SOURCES = { apk: { name: 'APK с GitHub', opens: 'Opens the release on GitHub.' }, play: { name: 'Google Play', opens: 'Opens Google Play.' } };
+  var SOURCES = { apk: { name: 'сборка GitHub', opens: 'Downloads 31 MB, then Android asks to install it.' }, play: { name: 'Google Play', opens: 'Opens Google Play.' } };
+  // K47's UPDATE_STEPS: the failures' lines and the verb each one takes.
+  var FAILS = {
+    none: { name: 'нет' },
+    network: { name: 'нет сети', line: 'No connection. The download stopped.', verb: 'Try again', at: 0.4 },
+    damaged: { name: 'битый файл', line: 'The file arrived damaged and was deleted.', verb: 'Try again', at: 1 },
+    refused: { name: 'отказ Android', line: "Android didn't install the update.", verb: 'Open release', at: 1 }
+  };
+  var FAIL_ORDER = ['none', 'network', 'damaged', 'refused'];
+  var selfTimers = [];
+  var selfGen = 0;
   var RESULTS = { newer: 'новее', current: 'актуальна', failed: 'отказ' };
   var THEMES = [['dark', 'Dark'], ['light-neutral', 'Light Neutral'], ['light-rose', 'Light Rose'], ['light-cyan', 'Light Cyan']];
-  var state = { release: 'plain', source: 'apk', result: 'newer', theme: 0, row: 'current' };
+  var state = { release: 'plain', source: 'apk', result: 'newer', theme: 0, row: 'current', first: true, fail: 'none' };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function content(r) {
@@ -142,6 +174,84 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       }, 1200);
     };
   }
+  // The GitHub build's self-update, played: the window at its offer, the leave to install the first time, Android's
+  // page, the download, Android's installer, or the failure chosen.
+  function later(fn, ms) { selfTimers.push(setTimeout(fn, ms)); }
+  function selfWindow(r, status, cancel, verb, verbDisabled, onVerb) {
+    var phone = document.getElementById('selfPhone');
+    phone.innerHTML = homeHtml + '<div class="scrim"></div><div class="dialog ' + (r.security ? 'sec' : '') + '">' + head(r) +
+      '<div class="warn">⚠ This version fixes a security issue.</div><div class="installed">Installed<code>1.0.1</code></div>' +
+      (r.notes.length ? '<div class="notes">' + r.notes.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div>' : '') +
+      status + '<div class="actions"><button type="button" data-c>' + cancel + '</button><button type="button" data-v' + (verbDisabled ? ' disabled' : '') + '>' + verb + '</button></div></div>';
+    phone.querySelector('[data-c]').onclick = selfOffer;
+    if (onVerb) phone.querySelector('[data-v]').onclick = onVerb;
+  }
+  function selfOffer() {
+    selfTimers.forEach(clearTimeout); selfTimers = []; selfGen++;
+    var r = RELEASES[state.release];
+    selfWindow(r, '<div class="status">Downloads 31 MB, then Android asks to install it.</div>', 'Later', 'Update', false, state.first ? selfAllow : selfDownload);
+  }
+  function selfAllow() {
+    var phone = document.getElementById('selfPhone');
+    phone.innerHTML = homeHtml + '<div class="scrim"></div><div class="dialog"><div class="plate">⚙</div><div class="title">Allow installs from Glitch VPN</div>' +
+      '<div class="notes">Android asks once. Turn on Allow from this source, then come back.</div>' +
+      '<div class="actions"><button type="button" data-c>Cancel</button><button type="button" data-v>Open settings</button></div></div>';
+    phone.querySelector('[data-c]').onclick = selfOffer;
+    phone.querySelector('[data-v]').onclick = selfSettings;
+  }
+  function selfSettings() {
+    var phone = document.getElementById('selfPhone');
+    phone.innerHTML = '<div class="sys"><span>←</span><h3>Install unknown apps</h3><div class="app"><span class="mark">◉</span><div>Glitch VPN<br><small style="color:var(--muted-fg)">1.0.1</small></div></div>' +
+      '<div class="sw" id="sw">Allow from this source<i></i></div><small style="color:var(--muted-fg)">Your phone and personal data are more vulnerable to attack by unknown apps.</small></div>';
+    later(function () { document.getElementById('sw').classList.add('on'); }, 900);
+    later(function () { state.first = false; drawFirst(); selfDownload(); }, 2000);
+  }
+  function selfDownload() {
+    var r = RELEASES[state.release];
+    var fail = FAILS[state.fail];
+    var stop = fail.at || 1;
+    var my = ++selfGen;
+    selfWindow(r, '<div class="status"><div class="track"><i id="bar"></i></div><div class="mb"><span>Downloading…</span><code id="mb">0 MB / 31 MB</code></div></div>', 'Cancel', 'Update', true);
+    var start = performance.now();
+    var total = 2600;
+    function step(now) {
+      var bar = document.getElementById('bar');
+      if (!bar || my !== selfGen) return;
+      var t = Math.min((now - start) / total, stop);
+      bar.style.width = (t * 100) + '%';
+      document.getElementById('mb').textContent = Math.round(t * 31) + ' MB / 31 MB';
+      if (t < stop) { requestAnimationFrame(step); return; }
+      if (state.fail === 'network' || state.fail === 'damaged') { selfFail(); return; }
+      selfInstall();
+    }
+    requestAnimationFrame(step);
+  }
+  function selfFail() {
+    var r = RELEASES[state.release];
+    var fail = FAILS[state.fail];
+    selfWindow(r, '<div class="status fail">' + fail.line + '</div>', 'Later', fail.verb, false, fail.verb === 'Try again' ? selfDownload : null);
+  }
+  function selfInstall() {
+    var r = RELEASES[state.release];
+    selfWindow(r, '<div class="status">The VPN pauses during the install and reconnects by itself.</div>', 'Later', 'Install', false, selfInstall);
+    var phone = document.getElementById('selfPhone');
+    phone.insertAdjacentHTML('beforeend', '<div class="sysdim"></div><div class="sysdlg"><div style="font-size:20px;line-height:28px">Glitch VPN</div>' +
+      '<div class="app"><span class="mark">◉</span>Do you want to update this app?</div><div class="acts"><span data-sc style="cursor:pointer">Cancel</span><span data-su style="cursor:pointer">Update</span></div></div>');
+    function close() { selfGen++; phone.querySelector('.sysdim').remove(); phone.querySelector('.sysdlg').remove(); }
+    phone.querySelector('[data-sc]').onclick = close;
+    phone.querySelector('[data-su]').onclick = function () {
+      if (state.fail === 'refused') { close(); selfFail(); return; }
+      phone.innerHTML = '<div class="done">Android installs 1.4.0 and closes the app; the new version opens from the launcher.</div>';
+    };
+    var my = selfGen;
+    var tap = phone.querySelector('[data-su]').onclick;
+    later(function () { if (my === selfGen && phone.querySelector('[data-su]')) tap(); }, 1600);
+  }
+  function drawFirst() {
+    document.getElementById('first').textContent = 'Разрешение: ' + (state.first ? 'первый раз' : 'уже дано');
+    document.getElementById('fail').textContent = 'Сбой: ' + FAILS[state.fail].name;
+  }
+
   function openAll() {
     ['dialogPhone', 'sheetPhone'].forEach(function (id) {
       var p = document.getElementById(id); p.classList.remove('open');
@@ -159,12 +269,16 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     document.getElementById('release').textContent = 'Выпуск: ' + r.name;
     document.getElementById('result').textContent = 'Итог проверки: ' + RESULTS[state.result];
     document.getElementById('theme').textContent = 'Тема: ' + THEMES[state.theme][1];
+    drawFirst();
+    selfOffer();
     openAll();
   }
   document.getElementById('replay').onclick = draw;
   document.getElementById('source').onclick = function () { state.source = state.source === 'apk' ? 'play' : 'apk'; draw(); };
   document.getElementById('release').onclick = function () { state.release = RELEASE_ORDER[(RELEASE_ORDER.indexOf(state.release) + 1) % RELEASE_ORDER.length]; draw(); };
   document.getElementById('result').onclick = function () { var k = Object.keys(RESULTS); state.result = k[(k.indexOf(state.result) + 1) % k.length]; draw(); };
+  document.getElementById('first').onclick = function () { state.first = !state.first; draw(); };
+  document.getElementById('fail').onclick = function () { state.fail = FAIL_ORDER[(FAIL_ORDER.indexOf(state.fail) + 1) % FAIL_ORDER.length]; draw(); };
   document.getElementById('theme').onclick = function () { state.theme = (state.theme + 1) % THEMES.length; document.documentElement.setAttribute('data-theme', THEMES[state.theme][0]); draw(); };
   draw();
 })();

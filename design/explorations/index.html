@@ -129,17 +129,18 @@ const studies = [
     chosen: 'q83, 3 Dec 2026',
   },
   {
-    title: 'The new-version window and About’s Check now',
+    title: 'The new-version window, About’s Check now and the self-update',
     card: 'B-0149 · K47',
     page: 'B-0149-app-update.html',
     img: 'img/app-update.png',
-    alt: 'The new-version window as a dialog and as a sheet over Home, and About’s App updates row with Check now',
+    alt: 'The new-version window as a dialog and as a sheet over Home, About’s App updates row with Check now, and the GitHub build updating itself: the leave to install, Android’s page, the download, Android’s installer and a refusal',
     options: [
-      ['F13 dialog', 'centred, as tall as its notes, Later and Update both secondary — the one proposed', false],
+      ['F13 dialog', 'centred, as tall as its notes, Later and Update both secondary', true],
       ['F6 sheet', 'long notes scroll, but the desktop would need a full-height drawer for three lines', false],
-      ['Check now', 'Checking…, then up to date, a failure, or the window at once', false],
+      ['Check now', 'Checking…, then up to date, a failure, or the window at once', true],
+      ['Self-update of the GitHub build', 'Update downloads, Android’s leave the first time, then its installer', true],
     ],
-    chosen: 'not yet, proposal B-0149',
+    chosen: 'the dialog and About’s row (q104), the self-update (q105), 4 Dec 2026',
   },
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
