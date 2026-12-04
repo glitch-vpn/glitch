@@ -275,6 +275,8 @@ class SubscriptionRefresher {
             providerId,
             at: now,
             state: SubscriptionState.transient,
+            statusCode: _statusOf(response),
+            responseText: response.text,
           ),
           (_) => RefreshOutcome(
             retryAfter: retryAfter,
@@ -292,11 +294,18 @@ class SubscriptionRefresher {
                 stopsImmediately
                     ? SubscriptionState.ended
                     : SubscriptionState.rejected,
+            statusCode: _statusOf(response),
+            responseText: response.text,
           ),
           (_) => RefreshOutcome(failure: fetchFailureOf(response.status)),
         );
     }
   }
+
+  int? _statusOf(FetchResponse response) => switch (response.status) {
+    StatusCode(:final value) => value,
+    TransportFailed() => null,
+  };
 
   Future<Result<RoutingLinkRefusal?, RepositoryFailure>> _applySuccess(
     int providerId,

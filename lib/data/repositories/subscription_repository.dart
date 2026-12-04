@@ -223,6 +223,11 @@ class SubscriptionRepository {
       } else {
         await _notices.clearEnded(providerId, at: at);
       }
+      if (await _notices.recordEnding(providerId, now: at) case Err(
+        :final failure,
+      )) {
+        return Err(failure);
+      }
 
       final name =
           title == null
@@ -238,10 +243,16 @@ class SubscriptionRepository {
     }),
   );
 
+  /// [statusCode] and [responseText] are what the host answered, when it
+  /// answered. A definitive refusal, a 4xx other than 408 and 429, notes
+  /// `updateRefused` with them; a network error, a 5xx and the two temporary
+  /// 4xx note nothing.
   Future<Result<void, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
     required SubscriptionState state,
+    int? statusCode,
+    String? responseText,
   }) {
     assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
 
@@ -254,10 +265,24 @@ class SubscriptionRepository {
           providerId,
           SubscriptionsCompanion(state: Value(state), lastFetchAt: Value(at)),
         );
+        if (statusCode != null && _isDefinitiveRefusal(statusCode)) {
+          await _notices.recordUpdateRefused(
+            providerId,
+            statusCode: statusCode,
+            responseText: responseText,
+            at: at,
+          );
+        }
         return const Ok(null);
       }),
     );
   }
+
+  static bool _isDefinitiveRefusal(int statusCode) =>
+      statusCode >= 400 &&
+      statusCode < 500 &&
+      statusCode != 408 &&
+      statusCode != 429;
 
   /// A `304 Not Modified`: the list stands and only the "updated" time moves.
   /// It cannot go through [applySuccess], which writes every metadata field as

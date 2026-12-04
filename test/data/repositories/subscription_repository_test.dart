@@ -364,7 +364,7 @@ void main() {
       });
 
       test(
-        'starts over when the expiry moves, and not when it stands',
+        'is the moment of the last success, whether the expiry moved or stood',
         () async {
           final providerId = await create();
           await repository.applySuccess(
@@ -377,7 +377,7 @@ void main() {
             at: DateTime(2026, 8, 6),
             expiresAt: DateTime.utc(2026, 9, 1),
           );
-          expect(await seen(providerId), DateTime(2026, 8, 5));
+          expect(await seen(providerId), DateTime(2026, 8, 6));
 
           await repository.applySuccess(
             providerId,
@@ -560,6 +560,79 @@ void main() {
       expect(row.state, SubscriptionState.transient);
       expect(row.lastFetchAt, at);
       expect(row.lastSuccessAt, isNull);
+    });
+
+    group('refusals', () {
+      Future<List<Notice>> refusals() =>
+          storedNotices(db, kind: NoticeKind.updateRefused);
+
+      Future<void> fail(int providerId, int? status, [String? text]) =>
+          repository.applyFailure(
+            providerId,
+            at: DateTime(2026, 8, 5),
+            state: SubscriptionState.rejected,
+            statusCode: status,
+            responseText: text,
+          );
+
+      test('a definitive refusal notes its status and text', () async {
+        final providerId = await create();
+
+        await fail(providerId, 403, 'Account blocked');
+
+        final noted = (await refusals()).single;
+        expect(noted.statusCode, 403);
+        expect(noted.body, 'Account blocked');
+      });
+
+      test('a refusal keeps one notice while it repeats', () async {
+        final providerId = await create();
+
+        await fail(providerId, 403);
+        await fail(providerId, 403);
+
+        expect(await refusals(), hasLength(1));
+      });
+
+      test('408, 429, the 5xx and a missing status note nothing', () async {
+        final providerId = await create();
+
+        for (final status in [408, 429, 500, 503, null]) {
+          await fail(providerId, status);
+        }
+
+        expect(await refusals(), isEmpty);
+      });
+
+      test('a success ends the refusal, so the next one is new', () async {
+        final providerId = await create();
+        await fail(providerId, 404);
+
+        await repository.applySuccess(providerId, at: DateTime(2026, 8, 6));
+        await fail(providerId, 404);
+
+        expect(await refusals(), hasLength(2));
+      });
+    });
+
+    test('a success judges the expiry it carried', () async {
+      final providerId = await create();
+      final end = DateTime.utc(2026, 8, 20, 12);
+      await repository.applySuccess(
+        providerId,
+        at: DateTime.utc(2026, 8, 1),
+        expiresAt: end,
+      );
+
+      await repository.applySuccess(
+        providerId,
+        at: end.subtract(const Duration(hours: 20)),
+        expiresAt: end,
+      );
+
+      expect((await storedNotices(db)).map((n) => n.kind), [
+        NoticeKind.subscriptionEnding,
+      ]);
     });
 
     test('reports the group it could not find', () async {
