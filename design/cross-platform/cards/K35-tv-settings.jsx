@@ -344,7 +344,7 @@ function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }
 // About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then Collect diagnostics,
 // which opens the wizard's screens, and the licences' row (K20), which opens their screen under Settings
 // (TvLicencesList).
-// `update`: K47's app update row, first in the list (proposal B-0149).
+// `update`: K47's app update row, first in the list (approved 2026-12-04, B-0149).
 function TvAboutBody({ focus = null, update }) {
   return (
     <TvList>

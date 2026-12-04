@@ -64,7 +64,7 @@ function ReceiveFromTvRow({ density, state }) {
 }
 
 // The desktop About tab: the versions, 24, the support row, 24, Receive from TV, 24, the licences' row, in the
-// page's column. `update`: K47's app update row, a block of its own first, 24 above the versions (proposal B-0149).
+// page's column. `update`: K47's app update row, a block of its own first, 24 above the versions (approved 2026-12-04, B-0149).
 function AboutTab({ copied = null, update }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -78,7 +78,7 @@ function AboutTab({ copied = null, update }) {
 }
 
 // The phone's ABOUT section: the versions, then Support, Receive from TV and the licences' row, 24 apart, one F19
-// block each. `update`: K47's app update row, first (proposal B-0149).
+// block each. `update`: K47's app update row, first (approved 2026-12-04, B-0149).
 function AboutPhone({ update }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>

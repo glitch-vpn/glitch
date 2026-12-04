@@ -1,5 +1,5 @@
 # K47 · Обновления приложения — правила под карточкой
-Status: proposal B-0149
+Status: approved 2026-12-04 B-0149
 
 ## Окно «новая версия»
 
@@ -15,8 +15,9 @@ Status: proposal B-0149
   заметки выпуска абзацами body strong-muted через 8; последней строкой — куда ведёт Update (body-s muted-fg), как F13
   велит назвать последствие. Кнопки: Later слева, Update справа, обе F1 secondary; скрим, Esc и Back — тоже Later.
   Телефон и планшет 358, desktop 400 под шапкой окна (VM1, VM2, VS1, VB1).
-- Update по источнику установки: Play — страница приложения в Play; APK с GitHub и установщик Windows — страница выпуска.
-  Слово то же, что у пункта K46; куда ведёт — строка над кнопками. Ничего не ставится само.
+- Update по источнику установки: Play — страница приложения в Play; установщик Windows — страница выпуска (до трея,
+  B-0042); сборка GitHub на Android скачивает выпуск и отдаёт его установщику Android (ниже, предложение). Слово то же,
+  что у пункта K46; куда ведёт — строка над кнопками.
 - Отвергнуто: шторка на телефоне и дровер на desktop — дровер во всю высоту ради трёх строк полупуст, а его футер не
   держит кнопку закрытия (Later); две формы одного окна на двух оболочках. Тост K46 — нет места заметкам. Заголовок-вопрос
   «Update to 1.4.0?» — окно не спрошено человеком, вопрос давит. Кнопка с именем места («Open Google Play», «Open GitHub») —
@@ -74,13 +75,56 @@ Status: proposal B-0149
   знак окна (плашка 56, глиф 32, как у K44 и K45) в тоне окна; содержимое окна в основной колонке, кнопки Update и Later под ним,
   D-pad на Update (TV140, TV142).
 - Установка из Play — Update открывает Play: на Android TV он есть.
-- APK на TV без браузера (TV141): в колонке lead — QR выпуска (200, 250 dp, как код K34), под ним «Scan with your phone's
-  camera» и адрес выпуска в code-s — для телефона или приложения-установщика, где его набирают; одна кнопка Close.
-  Отвергнуто: искать браузер и открывать, если есть, — две формы ради редкого случая; скачать APK самим и отдать системному
-  установщику — нужно разрешение REQUEST_INSTALL_PACKAGES и своя загрузка, а карточка велит только ссылку (вопрос человеку).
+- Сборка GitHub на TV обновляется сама, как на телефоне (ниже): ставить APK руками на TV человек не станет (q104).
+
+## Самообновление сборки GitHub
+
+- Решение человека 2026-12-04 (q104), кадры одобрены тогда же (q105): два флейвора Android. Play никогда не ставит сам и открывает Play (VM2, VM3);
+  GitHub на любом Android — телефон, планшет, TV — по Update скачивает APK выпуска под свой ABI, сверяет SHA-256 из
+  release.json и отдаёт установщику Android; объявляет REQUEST_INSTALL_PACKAGES, которого у Play нет. Главная защита —
+  Android не примет APK с другим ключом; хэш ловит битую загрузку. Загрузка начинается по нажатию, поэтому список
+  трафика CLAUDE.md не меняется. Windows по-прежнему открывает выпуск.
+- Окно остаётся на месте со своими заметками; меняется только строка над кнопками — место состояния — и кнопки.
+  Предложение (VM1, TV141): «Downloads 31 MB, then Android asks to install it.» — размер APK из release.json рядом с хэшем,
+  потому что на мобильных данных это цена. Отвергнуто: «Opens Android's installer» без размера — человек не знает, во что
+  обойдётся нажатие.
+- Первый раз — до загрузки: Android ставит APK только из приложения, которому это разрешили, и окно становится шагом «Allow
+  installs from Glitch VPN»: значок settings на surface2, строка «Android asks once. Turn on Allow from this source, then
+  come back.», Cancel и Open settings (VM13). Open settings открывает страницу Android Install unknown apps для приложения
+  (VM14, ACTION_MANAGE_UNKNOWN_APP_SOURCES). Вернулись с разрешением — загрузка идёт сама; без него — окно снова на Update,
+  без упрёка. Отвергнуто: отдать файл установщику без шага — Android сам покажет «For your security…» с Settings, но своими
+  словами о неизвестных приложениях, без связи с обновлением, и после того как 31 MB уже скачаны; спрашивать после загрузки —
+  ждать, чтобы упереться; спрашивать при первом запуске — разрешение, которое человек не просил.
+- Загрузка (VM15, TV146): в строке — полоса K17 (4, surface3, заливка accent-green) с «Downloading…» и «12 MB / 31 MB»;
+  Later становится Cancel, Update — disabled до конца (F13 добавил verbState). Back и Esc — тоже Cancel: загрузка живёт,
+  пока окно открыто, и после отмены начинается с нуля. Отвергнуто: качать в фоне с прогрессом в шторке — ещё одна
+  поверхность и foreground service ради 31 MB; Update в состоянии loading — второй индикатор рядом с полосой.
+- Скачано и сверено (VM16): приложение сразу открывает установщик Android поверх окна — системный диалог, не второй F13.
+  Окно под ним держит Install, чтобы открыть установщик снова, если его закрыли, и, пока VPN подключён, строку «The VPN
+  pauses during the install and reconnects by itself.»: установка останавливает процесс, а с ним туннель. После установки
+  Android закрывает приложение; новая версия открывается вручную, пункт K46 о версии уходит.
+- VPN был включён до обновления — приложение подключается снова само после установки (рассылка Android о замене пакета,
+  MY_PACKAGE_REPLACED), к тому же серверу, как после перезапуска (решение человека, q105): обновление убивает процесс и
+  туннель, а человек не должен узнавать об этом по открытому трафику. Был выключен — остаётся выключенным.
+- Сбои — строка в danger-fg на месте строки состояния, без тоста и без второго окна: нет сети — «No connection. The download
+  stopped.», Try again (VM17); хэш не совпал — «The file arrived damaged and was deleted.», Try again (VM18); Android
+  отказал (другой ключ, нет места) — «Android didn't install the update.», Open release ведёт на страницу выпуска (VM19).
+- TV: те же шаги экраном окна (TV141, TV146). Шаг разрешения — экран своего уровня со значком settings в колонке lead,
+  строкой «Android installs updates only from apps you allow.» и шагами «Open settings, turn on Glitch VPN, then press Back.»;
+  ниже — «If settings do not open» и путь AOSP «Settings › Device Preferences › Security & restrictions › Unknown sources» в
+  code-s (TV144): настройки TV глубоки и разные у производителей, а набрать поиск пультом некому. Open settings открывает
+  панель Android TV Unknown sources справа над приложением, D-pad на Glitch VPN (TV145). Отказ Android на TV — QR выпуска
+  в колонке lead вместо знака, «Scan with your phone's camera» и адрес, одна кнопка Close (TV147): браузера на TV нет.
+  Отвергнуто: путь только при сбое Open settings — чтобы узнать о сбое, нужен ещё один экран; QR на каждом обновлении TV —
+  ставить APK руками на TV человек не станет (q104).
 
 ## Копирайтеру
 
 - Черновики: Update, Later, Installed, This version fixes a security issue., Opens Google Play., Opens the release on GitHub.,
   App updates (из K46), Check now, Checking…, Up to date, What's new, Couldn't reach GitHub, Automatic checks off,
-  Check for updates, Close. Русский и немецкий на кадрах — тоже черновики.
+  Check for updates, Close. Самообновление: Downloads 31 MB, then Android asks to install it., Cancel,
+  Downloading…, Install, The VPN pauses during the install and reconnects by itself., Try again, Open release, Open settings,
+  No connection. The download stopped., The file arrived damaged and was deleted., Android didn't install the update.,
+  Allow installs from Glitch VPN, Android asks once. Turn on Allow from this source, then come back., Android installs
+  updates only from apps you allow., Open settings, turn on Glitch VPN, then press Back., If settings do not open.
+  Русский и немецкий на кадрах — тоже черновики.

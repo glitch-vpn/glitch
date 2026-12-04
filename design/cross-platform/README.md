@@ -302,8 +302,8 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | NS1–NS15, NP1–NP36 and NM1–NM50 |
 | `flows/flow-N.js` | Flow N's head, labels and rows of frames (its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
 | `flows/flow-N-steps-1-12.js`, `-13-43.js`, `-44-74.js` | Flow N's steps by number: the desktop's tabs; the phone's screens, Routing's groups, Download updates; the settings added after |
-| `cards/K47-app-update.jsx` | K47, app updates (proposal B-0149): the «new version» window by the install's source and its security variant, the TV's screen with the release's QR, About's update row and its states, where the switch lives (K46); its rules in `K47-app-update.rules.md` |
-| `screens/V-phone-update.jsx`, `V-desktop-update.jsx`, `V-tablet-update.jsx`, `V-tv-update.jsx` | VM1–VM12, VS1–VS4, VB1, VB2 and TV140–TV143 |
+| `cards/K47-app-update.jsx` | K47, app updates (approved 2026-12-04, B-0149): the «new version» window by the install's source and its security variant, the GitHub build updating itself on Android — the leave to install, the download, Android's installer and the failures, the TV's screen, About's update row and its states, where the switch lives (K46); its rules in `K47-app-update.rules.md` |
+| `screens/V-phone-update.jsx`, `V-desktop-update.jsx`, `V-tablet-update.jsx`, `V-tv-update.jsx` | VM1–VM19, VS1–VS4, VB1, VB2 and TV140–TV147 |
 | `flows/flow-V.js` | Flow V, app updates: its steps, labels and rows of frames, the TV's and the tablet's among them |
 
 Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's main file. The General tab ends in K30's

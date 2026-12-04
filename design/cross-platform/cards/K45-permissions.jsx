@@ -311,6 +311,7 @@ Object.assign(window, {
   PhoneVpnDisclosure,
   TabletVpnDisclosure,
   TvVpnDisclosure,
+  ANDROID_FONT,
   AndroidDialog,
   AndroidVpnConsent,
   AndroidNotificationPrompt,

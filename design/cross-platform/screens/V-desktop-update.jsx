@@ -1,4 +1,4 @@
-// Area: settings | VS1–VS4 · App updates on the desktop (K47, proposal B-0149): the «new version» window over the simple
+// Area: settings | VS1–VS4 · App updates on the desktop (K47, approved 2026-12-04, B-0149): the «new version» window over the simple
 // home, from the Windows installer, and its security variant; the About tab with K47's row first.
 
 Object.assign(XP.screens, {

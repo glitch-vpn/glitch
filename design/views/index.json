@@ -330,6 +330,7 @@
         "cards/K36-tablet-pages.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx",
+        "cards/K45-permissions.jsx",
         "data/notify-history-samples.js",
         "cards/K46-notification-history.jsx",
         "cards/K47-app-update.jsx",
