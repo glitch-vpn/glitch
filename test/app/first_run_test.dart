@@ -43,6 +43,18 @@ void main() {
       expect(find.byKey(homeReached), findsNothing);
     });
 
+    testWidgets('keeps Skip while only the empty My servers group exists', (
+      tester,
+    ) async {
+      await pumpFirstRun(
+        tester,
+        groups: [ProviderWithServers(provider: manualProvider, servers: [])],
+      );
+
+      expect(find.text(_t.common.skip), findsOneWidget);
+      expect(find.text(_t.common.next), findsNothing);
+    });
+
     testWidgets('shows nothing while the stored fact loads', (tester) async {
       await pumpFirstRun(tester, loaded: false);
 

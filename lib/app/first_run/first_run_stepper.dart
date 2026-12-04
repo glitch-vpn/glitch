@@ -64,7 +64,12 @@ class _FirstRunStepperState extends ConsumerState<FirstRunStepper> {
   @override
   Widget build(BuildContext context) {
     final mode = context.shellMode;
-    final added = ref.watch(configGroupsProvider).value?.isNotEmpty ?? false;
+    final added =
+        ref
+            .watch(configGroupsProvider)
+            .value
+            ?.any((group) => group.servers.isNotEmpty) ??
+        false;
     final advanced =
         _advancedChoice ??
         ref.watch(preferencesProvider).value?.desktopAdvanced ??
@@ -89,9 +94,7 @@ class _FirstRunStepperState extends ConsumerState<FirstRunStepper> {
 
     void back() => setState(() => _step = steps[index - 1]);
     void advance() =>
-        last
-            ? unawaited(_finish())
-            : setState(() => _step = steps[index + 1]);
+        last ? unawaited(_finish()) : setState(() => _step = steps[index + 1]);
 
     final t = context.t;
     final label =
