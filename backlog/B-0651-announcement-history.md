@@ -202,3 +202,20 @@ interfaces). The design is approved (K46, flow U). Build order:
   centre (TV130–TV135); Settings › Notifications with the channel rows and the providers' sheet; the in-app toast,
   the simple markdown and the link warning (host emphasised, the address in its scroll; QR on the TV).
 Walk over hours on the phone (the plan's list) once (a), (b) and (d) are in.
+
+## Copy approved, 2026-12-04 (q106)
+The person asked the coordinator to review the strings (table: session scratchpad `B-0651-copy/table.md`);
+approved with two changes: the app's own notice texts in the centre carry no closing full stop, like short
+status lines (a provider's text stays as sent), so «This subscription has ended» and the others read alike in
+one list; RU `appUpdate.disconnects` is «VPN отключится на время установки и снова подключится сам». To check on
+the devices: the TV's settings path and Android's «Allow from this source» label in each locale (MIUI's differ).
+The link warning's five strings stand as drafts until its frames are approved.
+
+## Links design approved, 2026-12-04 (q107)
+The person approved K48 (markdown, the long-press bubble, the warning, the TV's QR screen, the shade without
+links, the rationale's new miniature) with one change: the warning's address on every shell as on the desktop —
+one line, two, or 2.5 lines with a vertical scroll (the sideways scroll is dropped; on the TV the block scrolls
+with up and down). «The rest approved» is taken as the page's recommended option: both warning buttons ordinary,
+not the primary, and the title a question («Open this link?»).
+Part (a) merged at 7fae86a8b with the refined threshold rule (a threshold fires only if it falls later than
+when the expiry was first seen plus the subscription's refresh interval).
