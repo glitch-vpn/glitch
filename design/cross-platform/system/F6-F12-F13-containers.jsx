@@ -217,15 +217,21 @@ function DialogScope({ scope }) {
 // tone destructive: the icon sits on accent-bg-pink in accent-pink and the verb is the danger button;
 // neutral, a confirmation of a step that destroys nothing but has a consequence to accept first (the
 // disguise closes the app): the icon in fg on surface2, with no hue, and the verb the primary button.
+// warning, the app's news that should not wait (the security update, K47): the icon in warning-mark on accent-bg-yellow.
 // scope: the affected object, as { icon, name, detail } or a name alone.
 const DIALOG_TONE = {
   destructive: { plate: 'var(--accent-bg-pink)', ink: 'var(--accent-pink)', Verb: BtnDanger },
   neutral: { plate: 'var(--surface2)', ink: 'var(--fg)', Verb: BtnPrimary },
+  warning: { plate: 'var(--accent-bg-yellow)', ink: 'var(--warning-mark)', Verb: BtnSecondary },
 };
 
-// `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32).
-function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', desktop = false, focus = null }) {
+// `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). `tablet`: the card 358, as on the
+// phone, centred on the tablet's screen in both orientations.
+// `news`: the app's news with a way out of the app (K47, a newer version) — the title says what came, not a question;
+// `children` carry it under the body; the verb is F1 secondary, no heavier than the way out (B-0654).
+function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, children }) {
   const look = DIALOG_TONE[tone];
+  const Verb = news ? BtnSecondary : look.Verb;
   return (
     <div
       data-platform={desktop ? 'desktop' : undefined}
@@ -244,7 +250,7 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
       <div
         role="alertdialog"
         style={{
-          width: desktop ? 400 : '100%',
+          width: desktop ? 400 : tablet ? 358 : '100%',
           boxSizing: 'border-box',
           padding: 24,
           borderRadius: 16,
@@ -264,9 +270,10 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
         <span style={CONTAINER_TITLE}>{title}</span>
         {body && <span style={DIALOG_BODY}>{body}</span>}
         {scope && <DialogScope scope={scope} />}
+        {children}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />
-          <look.Verb label={verb} block state={focus === 'verb' ? 'focus' : 'calm'} />
+          <Verb label={verb} block state={focus === 'verb' ? 'focus' : 'calm'} />
         </div>
       </div>
     </div>

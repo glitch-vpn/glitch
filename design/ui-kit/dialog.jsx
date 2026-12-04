@@ -140,6 +140,7 @@ UIKIT.cards.F13 = () => (
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Новость приложения со ссылкой наружу (proposal B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch VPN 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654).</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всё остальное — sheet (F6) или drawer (F12).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>title</span>
@@ -173,7 +174,7 @@ UIKIT.cards.F13 = () => (
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Попап и телефон: ширина колонки минус 16 с каждой стороны.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Десктоп: 400 при любой ширине окна. Top-bar окна — вне скрима: add и уведомления disabled 0.4, кнопки окна живые. Rail, тело, status bar и открытый drawer — под скримом.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог. Заметки новой версии поэтому держатся бюджета 400 знаков.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>look</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -415,6 +416,65 @@ UIKIT.cards.F13 = () => (
                   <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                 </div>
                 <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--bg)', boxShadow: '3px 3px 0 0 var(--accent-green),0 -3px 0 0 var(--accent-blue),-3px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Switch</div>
+              </div>
+            </div>
+          </div>
+          <span style={{ position: 'absolute', left: 16, top: 16, font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>1 : 1 · 358</span>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Новость со ссылкой наружу · Cross-platform K47, новая версия и исправление безопасности · proposal B-0149</span>
+        <div style={{ position: 'relative', width: 812, height: 440, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32 }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--overlay)' }} />
+          <div style={{ position: 'relative' }}>
+            <div style={{ width: 358, borderRadius: 16, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'left' }}>
+              <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <glitch-icon name="download" size="24" style={{ color: 'var(--fg)' }} />
+              </div>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Glitch VPN 1.4.0</span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)' }}>Installed</span>
+                <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--strong-muted)' }}>1.0.1</span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Auto picks the fastest server sooner after a network change.</span>
+                <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>A slow subscription no longer holds up the update of the others.</span>
+              </div>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Opens Google Play.</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
+                  <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Later</div>
+                </div>
+                <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Update</div>
+              </div>
+            </div>
+          </div>
+          <div style={{ position: 'relative' }}>
+            <div style={{ width: 358, borderRadius: 16, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'left' }}>
+              <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--accent-bg-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <glitch-icon name="shield_lock" size="24" style={{ color: 'var(--warning-mark)' }} />
+              </div>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Glitch VPN 1.4.1</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, background: 'var(--accent-bg-yellow)', boxShadow: 'inset 0 0 0 1px var(--warning-mark)' }}>
+                <glitch-icon name="warning" size="16" style={{ color: 'var(--warning-mark)' }} />
+                <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)' }}>This version fixes a security issue.</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)' }}>Installed</span>
+                <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--strong-muted)' }}>1.0.1</span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Auto picks the fastest server sooner after a network change.</span>
+                <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>A slow subscription no longer holds up the update of the others.</span>
+              </div>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Opens the release on GitHub.</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
+                  <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Later</div>
+                </div>
+                <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Update</div>
               </div>
             </div>
           </div>

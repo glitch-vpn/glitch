@@ -77,10 +77,45 @@ def neutral_specimen():
     return section('Нейтральное подтверждение · Cross-platform NM35, смена облика', stage)
 
 
+# The app's news with a way out of it: a newer version (Cross-platform K47, B-0149). Its notes are the release's own,
+# in the user's language; the verb opens the place the app was installed from.
+RELEASE_NOTES = [
+    'Auto picks the fastest server sooner after a network change.',
+    'A slow subscription no longer holds up the update of the others.',
+]
+
+
+def release_content(security=False):
+    warning = (f'<div style="display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:var(--accent-bg-yellow);'
+               f'box-shadow:inset 0 0 0 1px var(--warning-mark);">{glyph("warning", 16, "var(--warning-mark)")}'
+               f'<span style="font:400 12px/16px {FIRA};color:var(--warning-fg);">This version fixes a security issue.</span></div>'
+               if security else '')
+    installed = (f'<div style="display:flex;align-items:baseline;gap:8px;">'
+                 f'<span style="font:500 12px/16px {TEK};color:var(--muted-fg);">Installed</span>'
+                 f'<span style="font:400 12px/16px {MONO};color:var(--strong-muted);">1.0.1</span></div>')
+    notes = ''.join(f'<span style="font:400 14px/20px {FIRA};color:var(--strong-muted);">{n}</span>' for n in RELEASE_NOTES)
+    opens = f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">{"Opens the release on GitHub." if security else "Opens Google Play."}</span>'
+    return f'{warning}{installed}<div style="display:flex;flex-direction:column;gap:8px;">{notes}</div>{opens}'
+
+
+def release_specimen():
+    plain = dialog_card('download', 'Glitch VPN 1.4.0', '', 'Later', 'Update', verb_kind='secondary', width='358px',
+                        tone='neutral', content=release_content())
+    security = dialog_card('shield_lock', 'Glitch VPN 1.4.1', '', 'Later', 'Update', verb_kind='secondary', width='358px',
+                           tone='warning', content=release_content(security=True))
+    stage = (f'<div style="position:relative;width:812px;height:440px;border-radius:8px;background:var(--bg);overflow:hidden;'
+             f'display:flex;align-items:center;justify-content:center;gap:32px;">'
+             f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{plain}</div>'
+             f'<div style="position:relative;">{security}</div>'
+             f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 358</span></div>')
+    return section('Новость со ссылкой наружу · Cross-platform K47, новая версия и исправление безопасности · proposal B-0149', stage)
+
+
 def constraints():
     table = ctable([
         ('when', ['Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.',
                   'Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.',
+                  'Новость приложения со ссылкой наружу (proposal B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch VPN 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654).',
                   'Всё остальное — sheet (F6) или drawer (F12).']),
         ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Прервать добавление?».',
                    'Тело называет последствие — никогда не «Вы уверены?».',
@@ -96,7 +131,7 @@ def constraints():
         ('focus', ['На «Отмена»: Enter нажимает «Отмену». Tab и стрелки заперты в диалоге.']),
         ('size', ['Попап и телефон: ширина колонки минус 16 с каждой стороны.',
                   'Десктоп: 400 при любой ширине окна. Top-bar окна — вне скрима: add и уведомления disabled 0.4, кнопки окна живые. Rail, тело, status bar и открытый drawer — под скримом.',
-                  'Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог.']),
+                  'Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог. Заметки новой версии поэтому держатся бюджета 400 знаков.']),
         ('look', ['Скрим — плоский overlay, без blur. У карточки нет тени: хватает кольца.']),
         ('stacking', ['Диалог никогда не открывается поверх диалога. Поверх sheet или drawer — можно.']),
         ('after', ['Фокус возвращается на элемент, который открыл диалог.']),
@@ -189,6 +224,7 @@ def build():
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{neutral_specimen()}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{release_specimen()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
     return card(1240, body)
