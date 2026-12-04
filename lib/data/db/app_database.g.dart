@@ -2136,6 +2136,43 @@ class $AppSettingsTable extends AppSettings
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _appUpdateChecksMeta = const VerificationMeta(
+    'appUpdateChecks',
+  );
+  @override
+  late final GeneratedColumn<bool> appUpdateChecks = GeneratedColumn<bool>(
+    'app_update_checks',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("app_update_checks" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _lastAppUpdateCheckAtMeta =
+      const VerificationMeta('lastAppUpdateCheckAt');
+  @override
+  late final GeneratedColumn<DateTime> lastAppUpdateCheckAt =
+      GeneratedColumn<DateTime>(
+        'last_app_update_check_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _appUpdateShownVersionMeta =
+      const VerificationMeta('appUpdateShownVersion');
+  @override
+  late final GeneratedColumn<String> appUpdateShownVersion =
+      GeneratedColumn<String>(
+        'app_update_shown_version',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2184,6 +2221,9 @@ class $AppSettingsTable extends AppSettings
     vpnConsentGranted,
     notificationRationaleShownCount,
     notificationRationaleDeclined,
+    appUpdateChecks,
+    lastAppUpdateCheckAt,
+    appUpdateShownVersion,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2509,6 +2549,33 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('app_update_checks')) {
+      context.handle(
+        _appUpdateChecksMeta,
+        appUpdateChecks.isAcceptableOrUnknown(
+          data['app_update_checks']!,
+          _appUpdateChecksMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_app_update_check_at')) {
+      context.handle(
+        _lastAppUpdateCheckAtMeta,
+        lastAppUpdateCheckAt.isAcceptableOrUnknown(
+          data['last_app_update_check_at']!,
+          _lastAppUpdateCheckAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('app_update_shown_version')) {
+      context.handle(
+        _appUpdateShownVersionMeta,
+        appUpdateShownVersion.isAcceptableOrUnknown(
+          data['app_update_shown_version']!,
+          _appUpdateShownVersionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2738,6 +2805,19 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}notification_rationale_declined'],
           )!,
+      appUpdateChecks:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}app_update_checks'],
+          )!,
+      lastAppUpdateCheckAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_app_update_check_at'],
+      ),
+      appUpdateShownVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}app_update_shown_version'],
+      ),
     );
   }
 
@@ -2911,6 +2991,16 @@ class Settings extends DataClass implements Insertable<Settings> {
 
   /// «Don't ask again» on the notifications' rationale.
   final bool notificationRationaleDeclined;
+
+  /// Settings › Notifications › App updates: the daily check of the release
+  /// and its notice, one switch for both.
+  final bool appUpdateChecks;
+
+  /// When the daily check last reached the release; null before the first.
+  final DateTime? lastAppUpdateCheckAt;
+
+  /// The version whose window was shown, so each version opens it once.
+  final String? appUpdateShownVersion;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -2958,6 +3048,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.vpnConsentGranted,
     required this.notificationRationaleShownCount,
     required this.notificationRationaleDeclined,
+    required this.appUpdateChecks,
+    this.lastAppUpdateCheckAt,
+    this.appUpdateShownVersion,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3098,6 +3191,15 @@ class Settings extends DataClass implements Insertable<Settings> {
     map['notification_rationale_declined'] = Variable<bool>(
       notificationRationaleDeclined,
     );
+    map['app_update_checks'] = Variable<bool>(appUpdateChecks);
+    if (!nullToAbsent || lastAppUpdateCheckAt != null) {
+      map['last_app_update_check_at'] = Variable<DateTime>(
+        lastAppUpdateCheckAt,
+      );
+    }
+    if (!nullToAbsent || appUpdateShownVersion != null) {
+      map['app_update_shown_version'] = Variable<String>(appUpdateShownVersion);
+    }
     return map;
   }
 
@@ -3206,6 +3308,15 @@ class Settings extends DataClass implements Insertable<Settings> {
       vpnConsentGranted: Value(vpnConsentGranted),
       notificationRationaleShownCount: Value(notificationRationaleShownCount),
       notificationRationaleDeclined: Value(notificationRationaleDeclined),
+      appUpdateChecks: Value(appUpdateChecks),
+      lastAppUpdateCheckAt:
+          lastAppUpdateCheckAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(lastAppUpdateCheckAt),
+      appUpdateShownVersion:
+          appUpdateShownVersion == null && nullToAbsent
+              ? const Value.absent()
+              : Value(appUpdateShownVersion),
     );
   }
 
@@ -3307,6 +3418,13 @@ class Settings extends DataClass implements Insertable<Settings> {
       notificationRationaleDeclined: serializer.fromJson<bool>(
         json['notificationRationaleDeclined'],
       ),
+      appUpdateChecks: serializer.fromJson<bool>(json['appUpdateChecks']),
+      lastAppUpdateCheckAt: serializer.fromJson<DateTime?>(
+        json['lastAppUpdateCheckAt'],
+      ),
+      appUpdateShownVersion: serializer.fromJson<String?>(
+        json['appUpdateShownVersion'],
+      ),
     );
   }
   @override
@@ -3395,6 +3513,13 @@ class Settings extends DataClass implements Insertable<Settings> {
       'notificationRationaleDeclined': serializer.toJson<bool>(
         notificationRationaleDeclined,
       ),
+      'appUpdateChecks': serializer.toJson<bool>(appUpdateChecks),
+      'lastAppUpdateCheckAt': serializer.toJson<DateTime?>(
+        lastAppUpdateCheckAt,
+      ),
+      'appUpdateShownVersion': serializer.toJson<String?>(
+        appUpdateShownVersion,
+      ),
     };
   }
 
@@ -3445,6 +3570,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? vpnConsentGranted,
     int? notificationRationaleShownCount,
     bool? notificationRationaleDeclined,
+    bool? appUpdateChecks,
+    Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
+    Value<String?> appUpdateShownVersion = const Value.absent(),
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -3529,6 +3657,15 @@ class Settings extends DataClass implements Insertable<Settings> {
         notificationRationaleShownCount ?? this.notificationRationaleShownCount,
     notificationRationaleDeclined:
         notificationRationaleDeclined ?? this.notificationRationaleDeclined,
+    appUpdateChecks: appUpdateChecks ?? this.appUpdateChecks,
+    lastAppUpdateCheckAt:
+        lastAppUpdateCheckAt.present
+            ? lastAppUpdateCheckAt.value
+            : this.lastAppUpdateCheckAt,
+    appUpdateShownVersion:
+        appUpdateShownVersion.present
+            ? appUpdateShownVersion.value
+            : this.appUpdateShownVersion,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -3675,6 +3812,18 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.notificationRationaleDeclined.present
               ? data.notificationRationaleDeclined.value
               : this.notificationRationaleDeclined,
+      appUpdateChecks:
+          data.appUpdateChecks.present
+              ? data.appUpdateChecks.value
+              : this.appUpdateChecks,
+      lastAppUpdateCheckAt:
+          data.lastAppUpdateCheckAt.present
+              ? data.lastAppUpdateCheckAt.value
+              : this.lastAppUpdateCheckAt,
+      appUpdateShownVersion:
+          data.appUpdateShownVersion.present
+              ? data.appUpdateShownVersion.value
+              : this.appUpdateShownVersion,
     );
   }
 
@@ -3731,8 +3880,11 @@ class Settings extends DataClass implements Insertable<Settings> {
             'notificationRationaleShownCount: $notificationRationaleShownCount, ',
           )
           ..write(
-            'notificationRationaleDeclined: $notificationRationaleDeclined',
+            'notificationRationaleDeclined: $notificationRationaleDeclined, ',
           )
+          ..write('appUpdateChecks: $appUpdateChecks, ')
+          ..write('lastAppUpdateCheckAt: $lastAppUpdateCheckAt, ')
+          ..write('appUpdateShownVersion: $appUpdateShownVersion')
           ..write(')'))
         .toString();
   }
@@ -3785,6 +3937,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     vpnConsentGranted,
     notificationRationaleShownCount,
     notificationRationaleDeclined,
+    appUpdateChecks,
+    lastAppUpdateCheckAt,
+    appUpdateShownVersion,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3838,7 +3993,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.notificationRationaleShownCount ==
               this.notificationRationaleShownCount &&
           other.notificationRationaleDeclined ==
-              this.notificationRationaleDeclined);
+              this.notificationRationaleDeclined &&
+          other.appUpdateChecks == this.appUpdateChecks &&
+          other.lastAppUpdateCheckAt == this.lastAppUpdateCheckAt &&
+          other.appUpdateShownVersion == this.appUpdateShownVersion);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -3888,6 +4046,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> vpnConsentGranted;
   final Value<int> notificationRationaleShownCount;
   final Value<bool> notificationRationaleDeclined;
+  final Value<bool> appUpdateChecks;
+  final Value<DateTime?> lastAppUpdateCheckAt;
+  final Value<String?> appUpdateShownVersion;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -3935,6 +4096,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.vpnConsentGranted = const Value.absent(),
     this.notificationRationaleShownCount = const Value.absent(),
     this.notificationRationaleDeclined = const Value.absent(),
+    this.appUpdateChecks = const Value.absent(),
+    this.lastAppUpdateCheckAt = const Value.absent(),
+    this.appUpdateShownVersion = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -3983,6 +4147,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.vpnConsentGranted = const Value.absent(),
     this.notificationRationaleShownCount = const Value.absent(),
     this.notificationRationaleDeclined = const Value.absent(),
+    this.appUpdateChecks = const Value.absent(),
+    this.lastAppUpdateCheckAt = const Value.absent(),
+    this.appUpdateShownVersion = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -4031,6 +4198,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? vpnConsentGranted,
     Expression<int>? notificationRationaleShownCount,
     Expression<bool>? notificationRationaleDeclined,
+    Expression<bool>? appUpdateChecks,
+    Expression<DateTime>? lastAppUpdateCheckAt,
+    Expression<String>? appUpdateShownVersion,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4094,6 +4264,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'notification_rationale_shown_count': notificationRationaleShownCount,
       if (notificationRationaleDeclined != null)
         'notification_rationale_declined': notificationRationaleDeclined,
+      if (appUpdateChecks != null) 'app_update_checks': appUpdateChecks,
+      if (lastAppUpdateCheckAt != null)
+        'last_app_update_check_at': lastAppUpdateCheckAt,
+      if (appUpdateShownVersion != null)
+        'app_update_shown_version': appUpdateShownVersion,
     });
   }
 
@@ -4144,6 +4319,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? vpnConsentGranted,
     Value<int>? notificationRationaleShownCount,
     Value<bool>? notificationRationaleDeclined,
+    Value<bool>? appUpdateChecks,
+    Value<DateTime?>? lastAppUpdateCheckAt,
+    Value<String?>? appUpdateShownVersion,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4203,6 +4381,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           this.notificationRationaleShownCount,
       notificationRationaleDeclined:
           notificationRationaleDeclined ?? this.notificationRationaleDeclined,
+      appUpdateChecks: appUpdateChecks ?? this.appUpdateChecks,
+      lastAppUpdateCheckAt: lastAppUpdateCheckAt ?? this.lastAppUpdateCheckAt,
+      appUpdateShownVersion:
+          appUpdateShownVersion ?? this.appUpdateShownVersion,
     );
   }
 
@@ -4387,6 +4569,19 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         notificationRationaleDeclined.value,
       );
     }
+    if (appUpdateChecks.present) {
+      map['app_update_checks'] = Variable<bool>(appUpdateChecks.value);
+    }
+    if (lastAppUpdateCheckAt.present) {
+      map['last_app_update_check_at'] = Variable<DateTime>(
+        lastAppUpdateCheckAt.value,
+      );
+    }
+    if (appUpdateShownVersion.present) {
+      map['app_update_shown_version'] = Variable<String>(
+        appUpdateShownVersion.value,
+      );
+    }
     return map;
   }
 
@@ -4443,8 +4638,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
             'notificationRationaleShownCount: $notificationRationaleShownCount, ',
           )
           ..write(
-            'notificationRationaleDeclined: $notificationRationaleDeclined',
+            'notificationRationaleDeclined: $notificationRationaleDeclined, ',
           )
+          ..write('appUpdateChecks: $appUpdateChecks, ')
+          ..write('lastAppUpdateCheckAt: $lastAppUpdateCheckAt, ')
+          ..write('appUpdateShownVersion: $appUpdateShownVersion')
           ..write(')'))
         .toString();
   }
@@ -12574,6 +12772,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> vpnConsentGranted,
       Value<int> notificationRationaleShownCount,
       Value<bool> notificationRationaleDeclined,
+      Value<bool> appUpdateChecks,
+      Value<DateTime?> lastAppUpdateCheckAt,
+      Value<String?> appUpdateShownVersion,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -12623,6 +12824,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> vpnConsentGranted,
       Value<int> notificationRationaleShownCount,
       Value<bool> notificationRationaleDeclined,
+      Value<bool> appUpdateChecks,
+      Value<DateTime?> lastAppUpdateCheckAt,
+      Value<String?> appUpdateShownVersion,
     });
 
 final class $$AppSettingsTableReferences
@@ -12945,6 +13149,21 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get notificationRationaleDeclined => $composableBuilder(
     column: $table.notificationRationaleDeclined,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get appUpdateChecks => $composableBuilder(
+    column: $table.appUpdateChecks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastAppUpdateCheckAt => $composableBuilder(
+    column: $table.lastAppUpdateCheckAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get appUpdateShownVersion => $composableBuilder(
+    column: $table.appUpdateShownVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13279,6 +13498,21 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get appUpdateChecks => $composableBuilder(
+    column: $table.appUpdateChecks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastAppUpdateCheckAt => $composableBuilder(
+    column: $table.lastAppUpdateCheckAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get appUpdateShownVersion => $composableBuilder(
+    column: $table.appUpdateShownVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13602,6 +13836,21 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get appUpdateChecks => $composableBuilder(
+    column: $table.appUpdateChecks,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastAppUpdateCheckAt => $composableBuilder(
+    column: $table.lastAppUpdateCheckAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get appUpdateShownVersion => $composableBuilder(
+    column: $table.appUpdateShownVersion,
+    builder: (column) => column,
+  );
+
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -13801,6 +14050,9 @@ class $$AppSettingsTableTableManager
                     const Value.absent(),
                 Value<bool> notificationRationaleDeclined =
                     const Value.absent(),
+                Value<bool> appUpdateChecks = const Value.absent(),
+                Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
+                Value<String?> appUpdateShownVersion = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -13849,6 +14101,9 @@ class $$AppSettingsTableTableManager
                 notificationRationaleShownCount:
                     notificationRationaleShownCount,
                 notificationRationaleDeclined: notificationRationaleDeclined,
+                appUpdateChecks: appUpdateChecks,
+                lastAppUpdateCheckAt: lastAppUpdateCheckAt,
+                appUpdateShownVersion: appUpdateShownVersion,
               ),
           createCompanionCallback:
               ({
@@ -13900,6 +14155,9 @@ class $$AppSettingsTableTableManager
                     const Value.absent(),
                 Value<bool> notificationRationaleDeclined =
                     const Value.absent(),
+                Value<bool> appUpdateChecks = const Value.absent(),
+                Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
+                Value<String?> appUpdateShownVersion = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -13948,6 +14206,9 @@ class $$AppSettingsTableTableManager
                 notificationRationaleShownCount:
                     notificationRationaleShownCount,
                 notificationRationaleDeclined: notificationRationaleDeclined,
+                appUpdateChecks: appUpdateChecks,
+                lastAppUpdateCheckAt: lastAppUpdateCheckAt,
+                appUpdateShownVersion: appUpdateShownVersion,
               ),
           withReferenceMapper:
               (p0) =>

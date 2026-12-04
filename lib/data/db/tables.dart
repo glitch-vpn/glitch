@@ -346,6 +346,17 @@ class AppSettings extends Table {
   BoolColumn get notificationRationaleDeclined =>
       boolean().withDefault(const Constant(false))();
 
+  /// Settings › Notifications › App updates: the daily check of the release
+  /// and its notice, one switch for both.
+  BoolColumn get appUpdateChecks =>
+      boolean().withDefault(const Constant(true))();
+
+  /// When the daily check last reached the release; null before the first.
+  DateTimeColumn get lastAppUpdateCheckAt => dateTime().nullable()();
+
+  /// The version whose window was shown, so each version opens it once.
+  TextColumn get appUpdateShownVersion => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 

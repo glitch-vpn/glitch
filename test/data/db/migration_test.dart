@@ -2933,4 +2933,22 @@ void main() {
       },
     );
   });
+
+  group('v45 adds the app update settings', () {
+    test('turns the daily check on and records nothing yet', () async {
+      final schema = await verifier.schemaAt(44);
+      final old = DatabaseAtV44(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.appUpdateChecks, isTrue);
+      expect(settings.lastAppUpdateCheckAt, isNull);
+      expect(settings.appUpdateShownVersion, isNull);
+    });
+  });
 }

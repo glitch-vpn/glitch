@@ -14,6 +14,16 @@ areas:
     checklists: [UC-06]
     risk: high
 
+  - id: data/app-update-check
+    what: The daily check of the app's own release description, its notice and the state the window and About read
+    paths:
+      - lib/data/updates/**
+      - test/data/updates/**
+    tests:
+      - flutter test test/data/updates
+    checks: []
+    checklists: [UC-02]
+
   - id: data/store-failures
     what: How a store error crosses the repository boundary — guarded reads and writes, and what may be logged
     paths:

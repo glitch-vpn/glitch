@@ -1,0 +1,175 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/updates/app_update_checker.dart';
+import 'package:glitch_vpn/data/updates/release_manifest.dart';
+
+import '../../support/stored_notices.dart';
+
+String _release({
+  String version = '1.4.0',
+  bool security = false,
+  bool play = true,
+}) => jsonEncode({
+  'version': version,
+  'security': security,
+  'play': play,
+  'notes': {'en': 'Faster start.\nFewer drops.', 'ru': 'Быстрее.'},
+});
+
+void main() {
+  late AppDatabase db;
+  late SettingsRepository settings;
+  late DateTime now;
+  late int fetches;
+  late String Function() answer;
+  var fromPlay = false;
+
+  AppUpdateChecker checker({String running = '1.3.0'}) => AppUpdateChecker(
+    runningVersion: running,
+    installedFromPlay: () async => fromPlay,
+    settings: settings,
+    notices: NoticeRepository(db, clock: () => now),
+    clock: () => now,
+    fetch: () async {
+      fetches++;
+      return answer();
+    },
+  );
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    settings = SettingsRepository(db);
+    now = DateTime(2026, 12, 4, 9);
+    fetches = 0;
+    fromPlay = false;
+    answer = _release;
+  });
+
+  tearDown(() => db.close());
+
+  Future<List<Notice>> standing() =>
+      storedNotices(db, kind: NoticeKind.newVersion);
+
+  test('a newer version is recorded with its security flag', () async {
+    answer = () => _release(security: true);
+    final result = await checker().checkDaily();
+
+    expect(result, isA<UpdateCheckFound>());
+    final notice = (await standing()).single;
+    expect(notice.version, '1.4.0');
+    expect(notice.security, isTrue);
+  });
+
+  test('the running version clears the notice', () async {
+    await checker().checkDaily();
+    now = now.add(const Duration(days: 2));
+
+    final result = await checker(running: '1.4.0').checkDaily();
+
+    expect(result, isA<UpdateCheckCurrent>());
+    expect(await standing(), isEmpty);
+  });
+
+  test('a check within the day asks nothing', () async {
+    await checker().checkDaily();
+    now = now.add(const Duration(hours: 23));
+    final again = await checker().checkDaily();
+
+    expect(again, isA<UpdateCheckSkipped>());
+    expect(fetches, 1);
+
+    now = now.add(const Duration(hours: 2));
+    await checker().checkDaily();
+    expect(fetches, 2);
+  });
+
+  test('the switch off stops the daily check but not Check now', () async {
+    await settings.setAppUpdateChecks(false);
+
+    expect(await checker().checkDaily(), isA<UpdateCheckSkipped>());
+    expect(fetches, 0);
+
+    expect(await checker().checkNow(), isA<UpdateCheckFound>());
+    expect(fetches, 1);
+  });
+
+  test('a Play install hears of a version only once Play has it', () async {
+    fromPlay = true;
+    answer = () => _release(play: false);
+    expect(await checker().checkDaily(), isA<UpdateCheckCurrent>());
+    expect(await standing(), isEmpty);
+
+    now = now.add(const Duration(days: 1));
+    answer = () => _release(play: true);
+    expect(await checker().checkDaily(), isA<UpdateCheckFound>());
+    expect(await standing(), hasLength(1));
+  });
+
+  test('another install is told whether or not Play has it', () async {
+    answer = () => _release(play: false);
+    expect(await checker().checkDaily(), isA<UpdateCheckFound>());
+  });
+
+  test('an older or equal version is not an update', () async {
+    answer = () => _release(version: '1.3.0');
+    expect(await checker().checkNow(), isA<UpdateCheckCurrent>());
+    answer = () => _release(version: '1.2.9');
+    expect(await checker().checkNow(), isA<UpdateCheckCurrent>());
+  });
+
+  test(
+    'a failure or a malformed answer is a failure, counted for the day',
+    () async {
+      answer = () => throw Exception('offline');
+      expect(await checker().checkDaily(), isA<UpdateCheckFailed>());
+      expect(await standing(), isEmpty);
+
+      expect(await checker().checkDaily(), isA<UpdateCheckSkipped>());
+
+      answer = () => 'not json';
+      expect(await checker().checkNow(), isA<UpdateCheckFailed>());
+    },
+  );
+
+  group('release notes', () {
+    test('read in the app language, else English, else none', () {
+      final release = ReleaseManifest.tryParse(_release())!;
+      expect(release.paragraphsIn('ru'), ['Быстрее.']);
+      expect(release.paragraphsIn('de'), ['Faster start.', 'Fewer drops.']);
+      expect(
+        ReleaseManifest.tryParse('{"version":"1.4.0"}')!.paragraphsIn('en'),
+        isEmpty,
+      );
+    });
+
+    test('a note over the budget is cut at a word with an ellipsis', () {
+      final long = List.filled(200, 'word').join(' ');
+      final release =
+          ReleaseManifest.tryParse(
+            jsonEncode({
+              'version': '1.4.0',
+              'notes': {'en': long},
+            }),
+          )!;
+      final cut = release.paragraphsIn('en').single;
+      expect(cut.runes.length, lessThanOrEqualTo(releaseNoteLimit));
+      expect(cut, endsWith('word…'));
+    });
+
+    test('versions compare by their numbers', () {
+      expect(isNewerVersion('1.10.0', '1.9.0'), isTrue);
+      expect(isNewerVersion('1.4.0', '1.4.0'), isFalse);
+      expect(isNewerVersion('1.4.1', '1.4.0-rc.1'), isTrue);
+      expect(isNewerVersion('x', '1.0.0'), isFalse);
+    });
+  });
+}

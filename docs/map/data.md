@@ -684,6 +684,13 @@ refresh added afterwards is not in the tunnel.
   table's. Both are one mechanism: `StoredTable` names a table and the ids of its resizable columns, `TableColumnWidths` holds
   the widths in design pixels, `SettingsRepository.watchTableColumnWidths` / `setTableColumnWidths` take the table, and
   `tableColumnWidthsProvider(table)` streams them. A new table is a `StoredTable` value, a column and a schema step.
+- Schema 45 adds `app_settings.app_update_checks` (default on: Settings › Notifications › App updates, which decides both
+  the daily check and its notice), `last_app_update_check_at` and `app_update_shown_version`. `AppUpdateChecker`
+  (`data/updates/`) reads `release.json` through `fetchReleaseManifest` (https, 10 s, 64 KB, no identifier), at most once a
+  day while the switch is on (`checkDaily`; a failed attempt counts for the day) and on «Check now» whatever the switch
+  says (`checkNow`). A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
+  an install from Google Play (`package_info_plus`' `installerStore`, `com.android.vending`) is told only when the file's
+  `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

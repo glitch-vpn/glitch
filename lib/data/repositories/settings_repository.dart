@@ -39,6 +39,9 @@ class AppPreferences {
     this.vpnConsentGranted = false,
     this.notificationRationaleShownCount = 0,
     this.notificationRationaleDeclined = false,
+    this.appUpdateChecks = true,
+    this.lastAppUpdateCheckAt,
+    this.appUpdateShownVersion,
     this.connectLook,
     this.reduceMotion,
     this.localeCode,
@@ -69,6 +72,16 @@ class AppPreferences {
 
   /// «Don't ask again» on the notifications' rationale.
   final bool notificationRationaleDeclined;
+
+  /// The daily check of the app's release, and its notice (Settings ›
+  /// Notifications › App updates).
+  final bool appUpdateChecks;
+
+  /// When the release was last reached; null before the first time.
+  final DateTime? lastAppUpdateCheckAt;
+
+  /// The version whose window has been shown.
+  final String? appUpdateShownVersion;
 
   /// Null leaves the platform's default look.
   final ConnectLookChoice? connectLook;
@@ -379,6 +392,15 @@ class SettingsRepository {
         const AppSettingsCompanion(notificationRationaleDeclined: Value(true)),
       );
 
+  Future<Result<void, RepositoryFailure>> setAppUpdateChecks(bool enabled) =>
+      _write(AppSettingsCompanion(appUpdateChecks: Value(enabled)));
+
+  Future<Result<void, RepositoryFailure>> markAppUpdateChecked(DateTime at) =>
+      _write(AppSettingsCompanion(lastAppUpdateCheckAt: Value(at)));
+
+  Future<Result<void, RepositoryFailure>> markAppUpdateShown(String version) =>
+      _write(AppSettingsCompanion(appUpdateShownVersion: Value(version)));
+
   Future<Result<void, RepositoryFailure>> setConnectLook(
     ConnectLookChoice look,
   ) => _write(AppSettingsCompanion(connectLook: Value(look)));
@@ -460,6 +482,9 @@ class SettingsRepository {
       vpnConsentGranted: row.vpnConsentGranted,
       notificationRationaleShownCount: row.notificationRationaleShownCount,
       notificationRationaleDeclined: row.notificationRationaleDeclined,
+      appUpdateChecks: row.appUpdateChecks,
+      lastAppUpdateCheckAt: row.lastAppUpdateCheckAt,
+      appUpdateShownVersion: row.appUpdateShownVersion,
       connectLook: row.connectLook,
       engineMode: row.engineMode,
       catchAll: row.catchAll,
