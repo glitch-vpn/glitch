@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../../licences/presentation/licences_panel.dart';
+import 'app_update_row.dart';
 import 'rule_labels.dart';
 
 /// K20's About tab, which the tablet's About section draws too: the versions
@@ -33,6 +34,7 @@ class AboutTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.tokens.metrics.spacingLg,
       children: [
+        const AppUpdateGroup(),
         const AboutVersionsBlock(),
         AboutGroups(
           onCollectDiagnostics: onCollectDiagnostics,

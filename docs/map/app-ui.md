@@ -1335,6 +1335,17 @@ Announcements section on the television, and writes `announceEnabled`. Month hea
 `intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them loads
 `GlobalMaterialLocalizations.delegate`.
 
+### App updates
+
+- K47. `AppUpdate` (`data/updates/app_update.dart`, kept alive) holds the check's state for the two places that read it.
+  About's first block is `AppUpdateGroup` (read through `appUpdateViewProvider`, which tests override with
+  `pumpScreen(appUpdate:)`): Up to date, Checking…, «<version> is available» or «fixes a security issue» with What's new,
+  Couldn't reach GitHub, Automatic checks off. The window is F13's news kind (`GlitchDialogTone.news` and `newsWarning`,
+  `content:`), put over Home by `AppUpdateListener` once per version (`appUpdateShownVersion`) as soon as no container
+  is open; Check now and What's new open it at once. Update opens the Play page or the release page
+  (`AppUpdateTarget`); the GitHub build's own download is the seam that joins there.
+- A dialog is 358 wide on the tablet, 400 on the desktop, the column elsewhere.
+
 ### Open-source licences
 
 K20's About ends in a row that opens the licences (`showLicencesPanel`, `features/licences/presentation`): the

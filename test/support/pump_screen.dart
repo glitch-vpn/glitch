@@ -28,6 +28,8 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch_vpn/data/data_providers.dart'
     show appVersionProvider, hotspotServiceProvider;
+import 'package:glitch_vpn/data/updates/app_update.dart'
+    show AppUpdateView, appUpdateViewProvider;
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import 'fake_hotspot_service.dart';
@@ -204,6 +206,10 @@ Future<void> pumpScreen(
   /// gives a supported one.
   FakeHotspotService? hotspot,
 
+  /// What About's update row draws; the row reads the release notices and the
+  /// stored switch, which sit behind drift streams that would outlive the tree.
+  AppUpdateView appUpdate = const AppUpdateView(),
+
   /// What `appVersionProvider` answers: the version is read once at the
   /// composition root, and a screen that shows it (the phone's ABOUT) needs one.
   /// A test overrides the provider through [overrides] no more than this does.
@@ -260,6 +266,7 @@ Future<void> pumpScreen(
           hotspotServiceProvider.overrideWith(
             (ref) => hotspot ?? FakeHotspotService(),
           ),
+          appUpdateViewProvider.overrideWithValue(appUpdate),
           ...overrides,
         ],
         child: TranslationProvider(

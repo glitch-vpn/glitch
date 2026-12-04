@@ -436,6 +436,19 @@ areas:
     checks: [AF-01/shells]
     checklists: [UC-02]
 
+  - id: app-ui/app-update
+    what: The new-version window over Home (K47) and About's update row with Check now
+    paths:
+      - lib/app/app_update_listener.dart
+      - lib/app/app_update_window.dart
+      - lib/features/settings/presentation/app_update_row.dart
+      - test/golden/app_update_golden_test.dart
+      - test/golden/goldens/app_update_*
+    tests:
+      - flutter test test/golden/app_update_golden_test.dart test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-02]
+
   - id: app-ui/connection-info
     what: The Info destination — the connection strip and the phone's connection card (K22) over the live-session providers, the logs (K23), the Routing Inspector (K24) and the record details (K25) and Share's preview (K31)
     paths:

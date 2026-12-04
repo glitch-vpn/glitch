@@ -43,6 +43,7 @@ import '../features/settings/presentation/tablet_settings.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
+import 'app_update_listener.dart';
 import 'desktop_window.dart';
 import 'home_style.dart';
 import 'launcher_disguise.dart';
@@ -64,7 +65,10 @@ class HomeShell extends ConsumerWidget {
   final bool animate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      AppUpdateListener(child: _shell(context, ref));
+
+  Widget _shell(BuildContext context, WidgetRef ref) {
     final shell = ref.watch(shellControllerProvider);
     final controller = ref.read(shellControllerProvider.notifier);
     final desktopScope = context.shellMode.isDesktopScope;
