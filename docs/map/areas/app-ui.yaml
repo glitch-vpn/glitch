@@ -453,6 +453,7 @@ areas:
     paths:
       - lib/app/app_update_listener.dart
       - lib/app/app_update_window.dart
+      - lib/app/self_update_flow.dart
       - lib/app/tv_app_update.dart
       - lib/features/settings/presentation/app_update_row.dart
       - test/golden/app_update_golden_test.dart

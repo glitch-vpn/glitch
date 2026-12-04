@@ -1,0 +1,250 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/updates/app_update_downloader.dart';
+import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:path/path.dart' as p;
+
+void main() {
+  late Directory tempDir;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('glitch_self_update_test_');
+  });
+
+  tearDown(() async {
+    if (tempDir.existsSync()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  group('ReleaseManifest APKs', () {
+    test(
+      'parses apks by ABI, rejects unsafe file names and picks by ABI order',
+      () {
+        final goodHash = 'a' * 64;
+        final manifest = ReleaseManifest.tryParse(
+          jsonEncode({
+            'version': '1.4.0',
+            'security': false,
+            'play': false,
+            'notes': {'en': 'Fixes.'},
+            'apks': {
+              'arm64-v8a': {
+                'file': 'GlitchVPN-1.4.0-arm64-v8a.apk',
+                'sha256': goodHash.toUpperCase(),
+                'size': 31 * 1024 * 1024,
+              },
+              'armeabi-v7a': {'file': '../evil.apk', 'sha256': goodHash},
+              'x86_64': {
+                'file': 'GlitchVPN-1.4.0-x86_64.apk',
+                'sha256': 'not-a-hash',
+              },
+            },
+          }),
+        );
+
+        expect(manifest, isNotNull);
+        expect(manifest!.apks.keys, ['arm64-v8a']);
+        final apk = manifest.apkForAbis(['x86_64', 'arm64-v8a']);
+        expect(apk?.file, 'GlitchVPN-1.4.0-arm64-v8a.apk');
+        expect(apk?.sha256, goodHash);
+        expect(apk?.sizeMb, 31);
+        expect(
+          releaseAssetUri(manifest.version, apk!.file).toString(),
+          'https://github.com/glitch-vpn/glitch-client/releases/download/v1.4.0/GlitchVPN-1.4.0-arm64-v8a.apk',
+        );
+      },
+    );
+  });
+
+  group('downloadVerifiedApk', () {
+    test('downloads, reports progress, and verifies SHA-256', () async {
+      final payload = Uint8List.fromList(
+        List<int>.generate(256 * 1024, (i) => i % 251),
+      );
+      final expectedHash = sha256.convert(payload).toString();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      server.listen((request) async {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..contentLength = payload.length;
+        // Send in multiple chunks to exercise progress reporting.
+        const chunk = 32 * 1024;
+        for (var offset = 0; offset < payload.length; offset += chunk) {
+          final end =
+              offset + chunk > payload.length ? payload.length : offset + chunk;
+          request.response.add(payload.sublist(offset, end));
+          await request.response.flush();
+        }
+        await request.response.close();
+      });
+
+      final progress = <(int, int?)>[];
+      final result = await downloadVerifiedApk(
+        uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
+        fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+        expectedSha256: expectedHash,
+        onProgress: (received, total) => progress.add((received, total)),
+        cancellation: DownloadCancellation(),
+        cacheDirectory: tempDir,
+        allowHttpForTesting: true,
+      );
+
+      expect(result, isA<ApkDownloadReady>());
+      final path = (result as ApkDownloadReady).filePath;
+      expect(File(path).existsSync(), isTrue);
+      expect(File(path).readAsBytesSync(), payload);
+      expect(progress.first, (0, payload.length));
+      expect(progress.last, (payload.length, payload.length));
+    });
+
+    test('deletes the file and fails on SHA-256 mismatch', () async {
+      final payload = Uint8List.fromList(utf8.encode('corrupted apk bytes'));
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      server.listen((request) async {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..contentLength = payload.length
+          ..add(payload);
+        await request.response.close();
+      });
+
+      const fileName = 'GlitchVPN-1.4.0-arm64-v8a.apk';
+      final result = await downloadVerifiedApk(
+        uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
+        fileName: fileName,
+        expectedSha256: '0' * 64,
+        onProgress: (_, _) {},
+        cancellation: DownloadCancellation(),
+        cacheDirectory: tempDir,
+        allowHttpForTesting: true,
+      );
+
+      expect(result, isA<ApkDownloadHashMismatch>());
+      expect(
+        File(p.join(tempDir.path, 'self_update', fileName)).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('cancel aborts download and deletes partial file', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final firstChunkSent = Completer<void>();
+      final holdOpen = Completer<void>();
+      addTearDown(() {
+        if (!holdOpen.isCompleted) holdOpen.complete();
+      });
+
+      server.listen((request) async {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..contentLength = 1024 * 1024;
+        request.response.add(Uint8List(16 * 1024));
+        await request.response.flush();
+        if (!firstChunkSent.isCompleted) firstChunkSent.complete();
+        await holdOpen.future;
+      });
+
+      final cancellation = DownloadCancellation();
+      const fileName = 'GlitchVPN-1.4.0-arm64-v8a.apk';
+      final downloadFuture = downloadVerifiedApk(
+        uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
+        fileName: fileName,
+        expectedSha256: 'a' * 64,
+        onProgress: (received, _) {
+          if (received > 0) cancellation.cancel();
+        },
+        cancellation: cancellation,
+        cacheDirectory: tempDir,
+        allowHttpForTesting: true,
+      );
+
+      await firstChunkSent.future;
+      final result = await downloadFuture;
+      expect(result, isA<ApkDownloadCancelled>());
+      expect(
+        File(p.join(tempDir.path, 'self_update', fileName)).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('fails and deletes partial file on short download', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      server.listen((request) async {
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        socket.write(
+          'HTTP/1.1 200 OK\r\n'
+          'Content-Length: 10000\r\n'
+          'Connection: close\r\n'
+          '\r\n'
+          'only-a-few-bytes',
+        );
+        await socket.flush();
+        await socket.close();
+      });
+
+      const fileName = 'GlitchVPN-1.4.0-arm64-v8a.apk';
+      final result = await downloadVerifiedApk(
+        uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
+        fileName: fileName,
+        expectedSha256: 'a' * 64,
+        onProgress: (_, _) {},
+        cancellation: DownloadCancellation(),
+        cacheDirectory: tempDir,
+        allowHttpForTesting: true,
+      );
+
+      expect(result, isA<ApkDownloadNetworkFailed>());
+      expect(
+        File(p.join(tempDir.path, 'self_update', fileName)).existsSync(),
+        isFalse,
+      );
+    });
+
+    test(
+      'fails on non-200 status and refuses plain http outside tests',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(server.close);
+        server.listen((request) async {
+          request.response.statusCode = HttpStatus.notFound;
+          await request.response.close();
+        });
+
+        final notFound = await downloadVerifiedApk(
+          uri: Uri.http('127.0.0.1:${server.port}', '/missing.apk'),
+          fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+          expectedSha256: 'a' * 64,
+          onProgress: (_, _) {},
+          cancellation: DownloadCancellation(),
+          cacheDirectory: tempDir,
+          allowHttpForTesting: true,
+        );
+        expect(notFound, isA<ApkDownloadNetworkFailed>());
+
+        final plainHttp = await downloadVerifiedApk(
+          uri: Uri.http('example.com', '/update.apk'),
+          fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+          expectedSha256: 'a' * 64,
+          onProgress: (_, _) {},
+          cancellation: DownloadCancellation(),
+          cacheDirectory: tempDir,
+        );
+        expect(plainHttp, isA<ApkDownloadNetworkFailed>());
+      },
+    );
+  });
+}

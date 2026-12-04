@@ -17,15 +17,67 @@ const releaseVersionLength = 32;
 /// The most a release's description is read from: a larger answer is not one.
 const releaseManifestBytes = 64 * 1024;
 
+final _apkFileName = RegExp(r'^[A-Za-z0-9._-]+\.apk$');
+final _sha256Hex = RegExp(r'^[0-9a-fA-F]{64}$');
+
+/// One ABI's APK entry in `release.json`: its asset file name, its SHA-256
+/// digest in lower-case hex, and optionally its size in bytes.
+class ReleaseApk {
+  const ReleaseApk({required this.file, required this.sha256, this.sizeBytes});
+
+  final String file;
+  final String sha256;
+  final int? sizeBytes;
+
+  /// The size in megabytes for display, or null when `release.json` omitted it.
+  int? get sizeMb =>
+      sizeBytes == null
+          ? null
+          : (sizeBytes! / (1024 * 1024)).round().clamp(1, 9999);
+
+  static ReleaseApk? tryParse(Object? raw) {
+    if (raw is! Map<String, Object?>) return null;
+    final file = raw['file'];
+    final sha256 = raw['sha256'];
+    if (file is! String ||
+        !_apkFileName.hasMatch(file) ||
+        file.contains('..')) {
+      return null;
+    }
+    if (sha256 is! String || !_sha256Hex.hasMatch(sha256)) return null;
+    final rawSize = raw['size'];
+    final sizeBytes = rawSize is int && rawSize > 0 ? rawSize : null;
+    return ReleaseApk(
+      file: file,
+      sha256: sha256.toLowerCase(),
+      sizeBytes: sizeBytes,
+    );
+  }
+}
+
+/// The download address of a release asset on GitHub Releases.
+Uri? releaseAssetUri(String version, String file) {
+  if (!isReleaseVersion(version) ||
+      !_apkFileName.hasMatch(file) ||
+      file.contains('..')) {
+    return null;
+  }
+  return Uri.https(
+    'github.com',
+    '/glitch-vpn/glitch-client/releases/download/v$version/$file',
+  );
+}
+
 /// What `release.json` says of the latest release: its version, whether it
-/// fixes a security issue, whether Google Play offers it to everyone, and the
-/// notes in each locale.
+/// fixes a security issue, whether Google Play offers it to everyone, the
+/// notes in each locale, and the release APKs by ABI.
 class ReleaseManifest {
   const ReleaseManifest({
     required this.version,
     required this.security,
     required this.play,
     required this.notes,
+    this.apks = const {},
   });
 
   /// Null when [body] is not a release description.
@@ -50,11 +102,22 @@ class ReleaseManifest {
         }
       }
     }
+
+    final apks = <String, ReleaseApk>{};
+    final rawApks = decoded['apks'];
+    if (rawApks is Map<String, Object?>) {
+      for (final MapEntry(:key, :value) in rawApks.entries) {
+        final apk = ReleaseApk.tryParse(value);
+        if (apk != null) apks[key] = apk;
+      }
+    }
+
     return ReleaseManifest(
       version: version,
       security: decoded['security'] == true,
       play: decoded['play'] == true,
       notes: notes,
+      apks: apks,
     );
   }
 
@@ -62,6 +125,16 @@ class ReleaseManifest {
   final bool security;
   final bool play;
   final Map<String, String> notes;
+  final Map<String, ReleaseApk> apks;
+
+  /// The first APK matching one of [supportedAbis], in device preference order.
+  ReleaseApk? apkForAbis(Iterable<String> supportedAbis) {
+    for (final abi in supportedAbis) {
+      final match = apks[abi];
+      if (match != null) return match;
+    }
+    return null;
+  }
 
   /// The notes' paragraphs in [languageCode], else in English, else none; each
   /// note is cut at its last whole word within [releaseNoteLimit].

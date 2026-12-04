@@ -9,6 +9,48 @@ part of 'app_update.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(selfUpdateSupported)
+final selfUpdateSupportedProvider = SelfUpdateSupportedProvider._();
+
+final class SelfUpdateSupportedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  SelfUpdateSupportedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'selfUpdateSupportedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$selfUpdateSupportedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return selfUpdateSupported(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$selfUpdateSupportedHash() =>
+    r'd22562c624b5829eef115992c19a24407ccee45e';
+
 @ProviderFor(installedFromPlay)
 final installedFromPlayProvider = InstalledFromPlayProvider._();
 
@@ -88,14 +130,16 @@ final class AppUpdateCheckerProvider
 
 String _$appUpdateCheckerHash() => r'cb95f36ea1e142ed1b41ed7786e38fecf6dd8513';
 
-/// Where «Update» leads: Google Play's page for an install from Play, the
-/// release's page for everything else.
+/// Where «Update» leads: Google Play's page for an install from Play, in-app
+/// self-update for the GitHub Android flavour, and the release's page for
+/// everything else.
 
 @ProviderFor(appUpdateTarget)
 final appUpdateTargetProvider = AppUpdateTargetProvider._();
 
-/// Where «Update» leads: Google Play's page for an install from Play, the
-/// release's page for everything else.
+/// Where «Update» leads: Google Play's page for an install from Play, in-app
+/// self-update for the GitHub Android flavour, and the release's page for
+/// everything else.
 
 final class AppUpdateTargetProvider
     extends
@@ -105,8 +149,9 @@ final class AppUpdateTargetProvider
           FutureOr<AppUpdateTarget>
         >
     with $FutureModifier<AppUpdateTarget>, $FutureProvider<AppUpdateTarget> {
-  /// Where «Update» leads: Google Play's page for an install from Play, the
-  /// release's page for everything else.
+  /// Where «Update» leads: Google Play's page for an install from Play, in-app
+  /// self-update for the GitHub Android flavour, and the release's page for
+  /// everything else.
   AppUpdateTargetProvider._()
     : super(
         from: null,
@@ -133,7 +178,7 @@ final class AppUpdateTargetProvider
   }
 }
 
-String _$appUpdateTargetHash() => r'799798dde420873e51ab1352dccd76dc203515e6';
+String _$appUpdateTargetHash() => r'68ffdfc14182daf88bca0299921c252c8a4f6ec2';
 
 @ProviderFor(AppUpdate)
 final appUpdateProvider = AppUpdateProvider._();

@@ -1,0 +1,304 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/post_update_reconnect.dart';
+import 'package:glitch_vpn/app/self_update_flow.dart';
+import 'package:glitch_vpn/data/updates/app_update.dart';
+import 'package:glitch_vpn/data/updates/app_update_downloader.dart';
+import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch_vpn/data/updates/self_update_platform.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
+
+class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
+  List<String> abis = const ['arm64-v8a'];
+  bool canInstall = true;
+  bool openedSettings = false;
+  ApkInstallOutcome installOutcome = ApkInstallOutcome.launched;
+  final List<String> installedPaths = [];
+  bool _wasConnected = false;
+
+  bool get storedWasConnected => _wasConnected;
+
+  @override
+  Future<List<String>> supportedAbis() async => abis;
+
+  @override
+  Future<bool> canRequestPackageInstalls() async => canInstall;
+
+  @override
+  Future<bool> openInstallSettings() async {
+    openedSettings = true;
+    return true;
+  }
+
+  @override
+  Future<ApkInstallOutcome> installApk(String filePath) async {
+    installedPaths.add(filePath);
+    return installOutcome;
+  }
+
+  @override
+  Future<void> setWasConnected(bool wasConnected) async {
+    _wasConnected = wasConnected;
+  }
+
+  @override
+  Future<bool> takeWasConnected() async {
+    final current = _wasConnected;
+    _wasConnected = false;
+    return current;
+  }
+
+  @override
+  Future<void> markReconnectDone() async {}
+}
+
+ReleaseManifest _releaseWithApk() => ReleaseManifest(
+  version: '1.4.0',
+  security: false,
+  play: false,
+  notes: const {'en': 'Fixes.'},
+  apks: {
+    'arm64-v8a': ReleaseApk(
+      file: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+      sha256: 'a' * 64,
+      sizeBytes: 31 * 1024 * 1024,
+    ),
+  },
+);
+
+void main() {
+  group('flavour gate', () {
+    test('enables self-update only for the github Android build', () {
+      expect(isGithubAndroidBuild(isAndroid: true, flavor: 'github'), isTrue);
+      expect(isGithubAndroidBuild(isAndroid: true, flavor: 'play'), isFalse);
+      expect(isGithubAndroidBuild(isAndroid: true, flavor: null), isFalse);
+      expect(isGithubAndroidBuild(isAndroid: false, flavor: 'github'), isFalse);
+    });
+
+    test(
+      'play flavour never offers selfUpdate even when not installed from Play',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            installedFromPlayProvider.overrideWith((ref) async => false),
+            selfUpdateSupportedProvider.overrideWithValue(false),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(
+          await container.read(appUpdateTargetProvider.future),
+          AppUpdateTarget.release,
+        );
+      },
+    );
+
+    test('Play install takes precedence over github flavour', () async {
+      final container = ProviderContainer(
+        overrides: [
+          installedFromPlayProvider.overrideWith((ref) async => true),
+          selfUpdateSupportedProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        await container.read(appUpdateTargetProvider.future),
+        AppUpdateTarget.play,
+      );
+    });
+
+    test('github Android install not from Play offers selfUpdate', () async {
+      final container = ProviderContainer(
+        overrides: [
+          installedFromPlayProvider.overrideWith((ref) async => false),
+          selfUpdateSupportedProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        await container.read(appUpdateTargetProvider.future),
+        AppUpdateTarget.selfUpdate,
+      );
+    });
+  });
+
+  group('post-update reconnect', () {
+    test('counts connected and connecting as on', () {
+      expect(vpnWasOnForUpdate(VpnStatus.connected), isTrue);
+      expect(vpnWasOnForUpdate(VpnStatus.connecting), isTrue);
+      expect(vpnWasOnForUpdate(VpnStatus.disconnected), isFalse);
+      expect(vpnWasOnForUpdate(VpnStatus.disconnecting), isFalse);
+      expect(vpnWasOnForUpdate(VpnStatus.error), isFalse);
+    });
+
+    test(
+      'reconnects once when store says VPN was on and clears the flag',
+      () async {
+        final store = _FakeSelfUpdatePlatform();
+        await store.setWasConnected(true);
+        var connectCalls = 0;
+
+        final first = await runPostUpdateReconnect(
+          store: store,
+          connect: () async => connectCalls++,
+        );
+        final second = await runPostUpdateReconnect(
+          store: store,
+          connect: () async => connectCalls++,
+        );
+
+        expect(first, isTrue);
+        expect(second, isFalse);
+        expect(connectCalls, 1);
+        expect(store.storedWasConnected, isFalse);
+      },
+    );
+
+    test('does nothing when VPN was off before update', () async {
+      final store = _FakeSelfUpdatePlatform();
+      var connectCalls = 0;
+
+      final ran = await runPostUpdateReconnect(
+        store: store,
+        connect: () async => connectCalls++,
+      );
+
+      expect(ran, isFalse);
+      expect(connectCalls, 0);
+    });
+  });
+
+  group('SelfUpdateController', () {
+    test(
+      'walks allow-installs step, resumes into download, and stores was-on before install',
+      () async {
+        final platform = _FakeSelfUpdatePlatform()..canInstall = false;
+        final controller = SelfUpdateController(
+          release: _releaseWithApk(),
+          platform: platform,
+          isVpnConnected: () => true,
+          download: ({
+            required uri,
+            required fileName,
+            required expectedSha256,
+            int? expectedSizeBytes,
+            required onProgress,
+            required cancellation,
+          }) async {
+            onProgress(12 * 1024 * 1024, 31 * 1024 * 1024);
+            return const ApkDownloadReady('/tmp/update.apk');
+          },
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start();
+        expect(controller.state.step, SelfUpdateStep.allow);
+
+        await controller.openInstallSettings();
+        expect(platform.openedSettings, isTrue);
+
+        // Returning without permission returns to offer without error.
+        await controller.onAppResumed();
+        expect(controller.state.step, SelfUpdateStep.offer);
+
+        // Trying again, granting permission, and resuming starts download + install.
+        await controller.start();
+        expect(controller.state.step, SelfUpdateStep.allow);
+        platform.canInstall = true;
+        await controller.onAppResumed();
+
+        expect(controller.state.step, SelfUpdateStep.install);
+        expect(controller.state.vpnConnected, isTrue);
+        expect(platform.storedWasConnected, isTrue);
+        expect(platform.installedPaths, ['/tmp/update.apk']);
+      },
+    );
+
+    test(
+      'clears was-on if user dismisses installer and stays on install step',
+      () async {
+        final platform =
+            _FakeSelfUpdatePlatform()
+              ..installOutcome = ApkInstallOutcome.aborted;
+        final controller = SelfUpdateController(
+          release: _releaseWithApk(),
+          platform: platform,
+          isVpnConnected: () => true,
+          download:
+              ({
+                required uri,
+                required fileName,
+                required expectedSha256,
+                int? expectedSizeBytes,
+                required onProgress,
+                required cancellation,
+              }) async => const ApkDownloadReady('/tmp/update.apk'),
+        );
+        addTearDown(controller.dispose);
+
+        await controller.start();
+
+        expect(controller.state.step, SelfUpdateStep.install);
+        expect(platform.storedWasConnected, isFalse);
+      },
+    );
+
+    test('moves to refused when Android refuses the APK', () async {
+      final platform =
+          _FakeSelfUpdatePlatform()..installOutcome = ApkInstallOutcome.refused;
+      final controller = SelfUpdateController(
+        release: _releaseWithApk(),
+        platform: platform,
+        isVpnConnected: () => true,
+        download:
+            ({
+              required uri,
+              required fileName,
+              required expectedSha256,
+              int? expectedSizeBytes,
+              required onProgress,
+              required cancellation,
+            }) async => const ApkDownloadReady('/tmp/nonexistent.apk'),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start();
+
+      expect(controller.state.step, SelfUpdateStep.refused);
+      expect(platform.storedWasConnected, isFalse);
+    });
+
+    test('maps damaged and network failures to their steps', () async {
+      final platform = _FakeSelfUpdatePlatform();
+      ApkDownloadResult nextResult = const ApkDownloadHashMismatch();
+      final controller = SelfUpdateController(
+        release: _releaseWithApk(),
+        platform: platform,
+        isVpnConnected: () => false,
+        download:
+            ({
+              required uri,
+              required fileName,
+              required expectedSha256,
+              int? expectedSizeBytes,
+              required onProgress,
+              required cancellation,
+            }) async => nextResult,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start();
+      expect(controller.state.step, SelfUpdateStep.damaged);
+
+      nextResult = const ApkDownloadNetworkFailed();
+      await controller.start();
+      expect(controller.state.step, SelfUpdateStep.network);
+    });
+  });
+}

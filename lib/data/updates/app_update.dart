@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,9 +23,23 @@ enum AppUpdateTarget {
   /// Google Play's page of the app.
   play,
 
+  /// The GitHub Android build downloads the release APK and hands it to
+  /// Android's installer.
+  selfUpdate,
+
   /// The release's page on GitHub.
   release,
 }
+
+/// Whether this build is the GitHub Android flavour, which alone declares
+/// `REQUEST_INSTALL_PACKAGES` and installs its own updates.
+@visibleForTesting
+bool isGithubAndroidBuild({required bool isAndroid, required String? flavor}) =>
+    isAndroid && flavor == 'github';
+
+@Riverpod(keepAlive: true)
+bool selfUpdateSupported(Ref ref) =>
+    isGithubAndroidBuild(isAndroid: Platform.isAndroid, flavor: appFlavor);
 
 /// Whether this install came from Google Play.
 @visibleForTesting
@@ -46,13 +61,19 @@ AppUpdateChecker appUpdateChecker(Ref ref) => AppUpdateChecker(
   clock: ref.watch(clockProvider),
 );
 
-/// Where «Update» leads: Google Play's page for an install from Play, the
-/// release's page for everything else.
+/// Where «Update» leads: Google Play's page for an install from Play, in-app
+/// self-update for the GitHub Android flavour, and the release's page for
+/// everything else.
 @riverpod
-Future<AppUpdateTarget> appUpdateTarget(Ref ref) async =>
-    await ref.watch(installedFromPlayProvider.future)
-        ? AppUpdateTarget.play
-        : AppUpdateTarget.release;
+Future<AppUpdateTarget> appUpdateTarget(Ref ref) async {
+  if (await ref.watch(installedFromPlayProvider.future)) {
+    return AppUpdateTarget.play;
+  }
+  if (ref.watch(selfUpdateSupportedProvider)) {
+    return AppUpdateTarget.selfUpdate;
+  }
+  return AppUpdateTarget.release;
+}
 
 /// The address of Google Play's page of the app.
 const playPageUrl =
