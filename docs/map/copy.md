@@ -3,7 +3,7 @@ failures are given. Its rules and traps, then its map. -->
 
 # copy
 
-How a string reads: CLAUDE.md, *How copy reads*, and the `glitch-design-system` skill's «Review
+How a string reads: AGENTS.md, *How copy reads*, and the `glitch-design-system` skill's «Review
 rules», *Copy*.
 
 ## Rules and traps
@@ -11,7 +11,7 @@ rules», *Copy*.
 ### Six locales, one change
 
 That every string is a key in all six locales, added in one change, and who approves which:
-CLAUDE.md, *Every string is in six locales*. The keys are slang's nested JSON in
+AGENTS.md, *Every string is in six locales*. The keys are slang's nested JSON in
 `lib/i18n/<locale>.i18n.json`. `fallback_strategy: base_locale` (`slang.yaml`) renders a missing key
 in English instead of failing, so `test/i18n/translation_parity_test.dart` is what catches one. The
 `copywriter` agent writes all six. After editing the JSON, `dart run slang`.

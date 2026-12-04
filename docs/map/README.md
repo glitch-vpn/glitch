@@ -4,11 +4,11 @@ Each domain's own file beside this one holds its rules and traps, and its map. -
 # The domains
 
 An agent reads the file of each domain its work touches, and this one for what crosses between
-them. A rule lives in exactly one of these files, or in CLAUDE.md when every session needs it.
+them. A rule lives in exactly one of these files, or in AGENTS.md when every session needs it.
 
 | Domain | Paths | What it is | Start at |
 |---|---|---|---|
-| [vpn](vpn.md) | `lib/data/vpn/`, `lib/data/geo/`, `test/data/vpn/`, `test/data/geo/`; the `glitch_vpn_core` ref in `pubspec.yaml` | The wrapper over the core plugin: connect, engines, routing assembly, split tunnelling, the geo databases | `VpnService.connect` in `vpn_service.dart`; `routing_plan.dart`; `RoutingRulesService.assemble`; `engine_support.dart`; `GeoPipeline.buildAssets`; the plugin's `CLAUDE.md` in the pub cache |
+| [vpn](vpn.md) | `lib/data/vpn/`, `lib/data/geo/`, `test/data/vpn/`, `test/data/geo/`; the `glitch_vpn_core` ref in `pubspec.yaml` | The wrapper over the core plugin: connect, engines, routing assembly, split tunnelling, the geo databases | `VpnService.connect` in `vpn_service.dart`; `routing_plan.dart`; `RoutingRulesService.assemble`; `engine_support.dart`; `GeoPipeline.buildAssets`; the plugin's `AGENTS.md` in the pub cache |
 | [data](data.md) | `lib/data/{db,sources,net,repositories}/`, `lib/data/data_providers.dart`, `lib/core/utils/untrusted_input.dart`, `drift_schemas/`, `test/data/`, `test/conformance/`, `test/fixtures/` | The encrypted database, the parsers, the subscription transport, the repositories, held to the published contract | `app_database.dart` and `database_key.dart`; `store_failure.dart`; `parseConfigBlob` in `link_parser.dart`; `subscription_refresher.dart`; `address_policy.dart`; `config_repository.dart` |
 | [app-ui](app-ui.md) | `lib/main.dart`, `lib/app/` (but the window), `lib/features/`, `lib/core/{ui,theme,layout,format}/`, `lib/gallery/`, `assets/icons_src/`, `assets/fonts/`, `test/app/`, `test/core/`, `test/features/`, `test/golden/` | The screens, the shells, the shared kit, the theme and the icon font | `glitch_app.dart`; `shell/glitch_shell.dart`; `home_shell.dart`; `core/theme/glitch_theme.dart`; `features/home/application/home_notifier.dart`; `test/support/pump_screen.dart` |
 | [copy](copy.md) | `lib/i18n/`, `slang.yaml`, `lib/core/l10n/`, `test/i18n/`, `test/core/l10n/` | Every string the product shows, in six locales, and the words failures are given | `lib/i18n/en.i18n.json`; `failure_text.dart`; `translation_parity_test.dart` |
@@ -82,5 +82,5 @@ which `dart run slang` writes from the six JSON files (`docs/map/copy.md`, *Six 
 change*).
 
 **The design and the app** — design → app-ui, copy. The pages are upstream of the tokens, the icon
-font and the frame ids, and quote the app's English (CLAUDE.md, *The design is upstream of the
+font and the frame ids, and quote the app's English (AGENTS.md, *The design is upstream of the
 screens*, and *One number lives in one place*; `docs/map/design.md`, *Where the design lives*).

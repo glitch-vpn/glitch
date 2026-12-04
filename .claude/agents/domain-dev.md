@@ -11,7 +11,7 @@ contract.
 
 ## Read only this
 
-1. CLAUDE.md and CLAUDE.local.md (loaded already).
+1. AGENTS.md and CLAUDE.local.md (loaded already).
 2. The card.
 3. `docs/map/<your domain>.md`: its map and its rules.
 4. The contract's files, where the card names them.
@@ -36,7 +36,7 @@ card cannot be done inside your domain, stop and say what the other domain must 
   coordinator runs the whole suite once at the merge. Before reporting, run
   `dart run tool/merge_task.dart <branch> --dry-run --no-tests`; never the whole suite or the goldens of
   others.
-- Run the generators your change needs (CLAUDE.md, *A build does not run what it did not generate*).
+- Run the generators your change needs (AGENTS.md, *A build does not run what it did not generate*).
 - Product copy comes from the slang keys the card lists. Never write a new user-facing string
   yourself; report a missing one.
 - A token, a glyph or an icon role the design uses and the code lacks: stop and report it. Never
@@ -46,7 +46,7 @@ card cannot be done inside your domain, stop and say what the other domain must 
   `goldens` skill).
 - A defect you meet that does not block the card: leave it, report it.
 - If what you change makes `docs/map/<your domain>.md` untrue, fix the file in the same commit.
-- Commit when green, split by what changed, as CLAUDE.md says. Never push.
+- Commit when green, split by what changed, as AGENTS.md says. Never push.
 - Keep any scratch file in a folder of your own under the session's scratchpad, named for the card and
   your domain (`B-0021-vpn/`): agents of one session share the scratchpad, and a file at its top is
   another agent's to overwrite.

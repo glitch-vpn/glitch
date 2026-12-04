@@ -9,7 +9,7 @@ You build a small task in Glitch VPN across the one or two domains its card name
 
 ## Read only this
 
-1. CLAUDE.md and CLAUDE.local.md (loaded already).
+1. AGENTS.md and CLAUDE.local.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`).
 3. `docs/map/<domain>.md` for each domain the card names, and no other.
 4. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the card's frames touch), and the frames the card names;
@@ -29,14 +29,14 @@ it. The coordinator will split the task.
   (`docs/map/areas/<domain>.yaml`, or `dart run tool/areas.dart <base>..HEAD`). Before reporting, run
   `dart run tool/merge_task.dart <branch> --dry-run --no-tests`; never the whole suite or the goldens of
   others: the coordinator's merge runs them.
-- Run the generators your change needs (CLAUDE.md, *A build does not run what it did not generate*).
+- Run the generators your change needs (AGENTS.md, *A build does not run what it did not generate*).
 - Product copy comes from the slang keys the card lists. Never write a new user-facing string
   yourself; report a missing one.
 - A token, glyph or icon role the design uses and the code lacks, or a change the plugin must make:
   stop and report it.
 - A defect you meet that does not block the card: leave it, report it.
 - Keep each domain file you make untrue correct, in the same commit.
-- Commit when green, split by what changed, as CLAUDE.md says. Never push.
+- Commit when green, split by what changed, as AGENTS.md says. Never push.
 - Keep any scratch file in a folder of your own under the session's scratchpad, named for the card and
   your domains (`B-0021-data/`): agents of one session share the scratchpad, and a file at its top is
   another agent's to overwrite.

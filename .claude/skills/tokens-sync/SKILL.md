@@ -6,7 +6,7 @@ description: Carry the Glitch design tokens from the Claude Design pages in desi
 # Sync design tokens from the pages
 
 This skill carries the tokens from the token block of the pages in `design/` into `lib/core/theme/`,
-the one way they flow (CLAUDE.md, *One number lives in one place*). Run it when the design's tokens
+the one way they flow (AGENTS.md, *One number lives in one place*). Run it when the design's tokens
 changed, not per UI task. Which design is the source: `docs/map/design.md`, *Where the design lives*.
 
 ## Where they are

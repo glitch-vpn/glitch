@@ -97,7 +97,7 @@ at once: every turn re-reads the whole context, and a fresh agent given the find
 ## 3. Copy before UI
 
 If the card has copy, launch `copywriter` with the card. It returns a table (key, screen, EN, RU,
-budget). Show it to the person for the approval CLAUDE.md, *Every string is in six locales*, names;
+budget). Show it to the person for the approval AGENTS.md, *Every string is in six locales*, names;
 the copywriter then writes all six locales and commits. Merge that before any UI is drawn, so goldens
 are drawn once.
 
@@ -162,7 +162,7 @@ several agents*.
 For each domain's branch, a `domain-reviewer` with the card, the domain and the commit range; where
 the branch touches a high-risk area that crosses a trust boundary — keys, subscription or deep-link
 input, what leaves outside the tunnel — a `security-reviewer` beside it. Ask a reviewer to measure,
-not to reason. Check a finding as CLAUDE.md, *Finishing the work*, says, and say so when a reviewer
+not to reason. Check a finding as AGENTS.md, *Finishing the work*, says, and say so when a reviewer
 turns out to be wrong. Blocking findings go back to that domain's agent
 (`SendMessage`), not to a new one — once; then as step 2a says. A branch whose code diff is about 100
 lines or fewer, and touches no high-risk area, the coordinator reads whole itself instead.
@@ -170,7 +170,7 @@ lines or fewer, and touches no high-risk area, the coordinator reads whole itsel
 ## 8. Merge and the whole suite
 
 Load `merge-parallel-work`. Rebase each branch onto `oss` and fast-forward. Run the generators the
-merge needs (CLAUDE.md, *A build does not run what it did not generate*). Then the whole suite but the
+merge needs (AGENTS.md, *A build does not run what it did not generate*). Then the whole suite but the
 goldens, once per merge: `flutter analyze`, every test outside `test/golden`, `dart run slang` and the
 design index with the tree left unchanged. The goldens are checked once per batch of merged UI work —
 the cards of one feature, or what merged since the last pass — by one agent: it runs `test/golden`,

@@ -12,7 +12,7 @@ domain's tests if a finding needs proof.
 
 ## Read only this
 
-1. CLAUDE.md (loaded already).
+1. AGENTS.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`) and the contract it names.
 3. `docs/map/<the domain>.md`.
 4. The diff of the commit range you were given, and the code around each change that you need to judge

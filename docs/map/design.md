@@ -24,7 +24,7 @@ digest, rather than the pages.
   component redrawn on a product page is a bug. A variant the kit lacks is added to its card and to
   its replica in `design/cross-platform/system/F<n>-*.jsx` together.
 - The pages' colours are CSS variables named as the `GlitchTheme` tokens; which way the tokens flow:
-  CLAUDE.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
+  AGENTS.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
   (`design/glitch-icons.js`, built from `assets/icons_src/`).
 - The pages' annotations and rule text are in Russian and are documentation. The product copy the
   app's frames draw is English, quoted from `lib/i18n/en.i18n.json`.

@@ -809,7 +809,7 @@ components and the containers, and this file does not repeat them.
 
 - No hardcoded colour, radius, spacing or font size in a widget. `Color(0xFF…)` outside the token
   files in `lib/core/theme/` is a review failure. Where tokens come from and how a widget reads them:
-  CLAUDE.md, *One number lives in one place*. A value with no token is a named constant on the widget
+  AGENTS.md, *One number lives in one place*. A value with no token is a named constant on the widget
   that owns it (`docs/code-style.md` §2.3–§2.5).
 - Themes are an enum of four — DarkTheme, Light Neutral, Light Rose, Light Cyan — and the picker
   offers all four. The three light ones are one structure with three palettes. The shell's quick theme

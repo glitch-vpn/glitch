@@ -23,7 +23,7 @@ branch is deleted unmerged (its commits are still in the object store: `git bran
 
 By hand, after any merge or rebase, regenerate before trusting the analyzer:
 `dart run build_runner build --delete-conflicting-outputs` and `dart run slang`; a merged schema change
-also needs its `drift_dev` steps (CLAUDE.md, *A build does not run what it did not generate*). Then the
+also needs its `drift_dev` steps (AGENTS.md, *A build does not run what it did not generate*). Then the
 analyzer and the tests. `flutter pub get` in a fresh worktree can rewrite the plugin registrants under
 `windows/flutter/` in line endings only: check them out again, never commit them. Two branches that
 each changed a test or a fake usually both meant to — keep both. Goldens are redrawn once, after every

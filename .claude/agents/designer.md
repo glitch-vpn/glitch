@@ -11,10 +11,10 @@ design index and nothing in `lib/` or `test/`.
 
 ## Read first
 
-1. CLAUDE.md and CLAUDE.local.md (loaded already), the card, and the person's review if the card holds
+1. AGENTS.md and CLAUDE.local.md (loaded already), the card, and the person's review if the card holds
    one: a review is the brief, point by point.
 2. `design/README.md` (what the design pages hold, and the one-system rules) and
-   `design/CLAUDE.md`.
+   `design/AGENTS.md`.
 3. `docs/map/design.md`, all of it: where the pages live, how a page is built (`renderVals()`,
    `XP.screens`, `XP.specs`, `XP.flows`, `<x-import>` lists), and the tools that render a frame.
 4. The `glitch-design-system` skill: its core, then only the `areas/` files the task touches (the table in the core). Tokens, components, containers, motion, copy, and its «Review

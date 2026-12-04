@@ -19,7 +19,7 @@ Use the relevant mode-specific output below. Do not force a Pull Request review 
 
 Before drawing conclusions:
 
-1. Read CLAUDE.md, `docs/map/README.md` and the files of the domains the change touches.
+1. Read AGENTS.md, `docs/map/README.md` and the files of the domains the change touches.
 2. For self-review, read the change intent, full diff, tests, and relevant surrounding code.
 3. For prospective work, trace the current implementation end to end and identify concrete files, domains,
    contracts, tests, data flows, and platform paths likely to change.

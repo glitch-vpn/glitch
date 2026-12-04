@@ -19,7 +19,7 @@ Cutting a release on a machine: the `release` skill.
   are workflow artefacts; nothing uploads them to Play. `pubspec.yaml`'s
   `version:` is the semantic version; the build number is CI's run number.
 - A release job that needs a secret skips cleanly when the secret is absent, so a fork still builds.
-  Where the secrets live: CLAUDE.md, *Hard rules*.
+  Where the secrets live: AGENTS.md, *Hard rules*.
 
 ### Release notes
 
@@ -56,7 +56,7 @@ Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
 
 ### What a shipped build is
 
-- The Dart sources are MPL-2.0; the header a new file opens with: CLAUDE.md, *Before every commit*.
+- The Dart sources are MPL-2.0; the header a new file opens with: AGENTS.md, *Before every commit*.
 - A shipped binary links `libglitchcore`. Xray is MPL-2.0; the GPL comes from mihomo, `sing` and
   `sing-tun`, and whenever the core carries them the binary is a GPL-3.0 combined work. `NOTICE.md` says
   so and stays accurate: a change to the engines a build carries changes it in the same release.

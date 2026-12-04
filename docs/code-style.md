@@ -3,7 +3,7 @@
 How this codebase solves the problems it keeps running into. Every rule here was derived
 from code already in the tree, and every example is a real one, simplified.
 
-`CLAUDE.md` and the domain files in `docs/map/` are the project's rulebook — what may exist, what
+`AGENTS.md` and the domain files in `docs/map/` are the project's rulebook — what may exist, what
 may not, what the layers are.
 This file is narrower: given that a thing is allowed, it says which of the several working
 ways to write it this repository has settled on. The two do not overlap. Where a rule here
@@ -1668,7 +1668,7 @@ is what the app does: the app overrides nothing, a test calls `overrideWithValue
 ## 6. Comments
 
 The rule: a comment exists only to preserve a non-obvious **why**, a contract, or a trap the
-code cannot express. This section is that rule in reviewable form, and `CLAUDE.md`, *Before
+code cannot express. This section is that rule in reviewable form, and `AGENTS.md`, *Before
 every commit*, points here.
 
 If a better name or a split would remove the need for the comment, that is the fix — not
@@ -1700,7 +1700,7 @@ One short line beats a paragraph. Real ones from this tree:
 ### 6.2 What to delete
 
 1. **What, restating the code.** `// increment i`, `// Foo parses a Foo`.
-2. **Architecture essays** mirroring `CLAUDE.md` or the README.
+2. **Architecture essays** mirroring `AGENTS.md` or the README.
 3. **Development history** — "we used to", "after the fix", "legacy", "replaced X".
    Git carries this; a comment carrying it goes stale silently.
 4. **Chatbot tone** — "Note that", "This ensures", "It's worth noting".

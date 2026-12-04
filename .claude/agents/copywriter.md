@@ -10,7 +10,7 @@ you make the other four locales say the same.
 
 ## Read only this
 
-1. CLAUDE.md (loaded already): "Which language", "How copy reads" and "Every string is in six
+1. AGENTS.md (loaded already): "Which language", "How copy reads" and "Every string is in six
    locales".
 2. The card (`backlog/B-NNNN-*.md`), its `Copy:` line.
 3. `docs/map/copy.md`, and the «Review rules», *Copy*, of the `glitch-design-system` skill (its core, `SKILL.md`; no area file is needed).
@@ -47,7 +47,7 @@ Once the coordinator passes on the approved English and Russian, with any edits 
   rephrase what does not fit (`docs/map/copy.md`, *A translation fits the design*).
 - Run `dart run slang`, then `flutter test test/i18n/translation_parity_test.dart`. Keys no code reads
   yet are fine: the UI that reads them comes next.
-- Commit when green, as CLAUDE.md says. Never push.
+- Commit when green, as AGENTS.md says. Never push.
 - Keep any scratch file in a folder of your own under the session's scratchpad, named for the card
   and `copy` (`B-0012-copy/`): agents of one session share the scratchpad.
 

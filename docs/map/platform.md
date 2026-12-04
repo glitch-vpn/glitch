@@ -4,7 +4,7 @@ then its map. -->
 
 # platform
 
-The platforms the app runs on, and that no shared layer assumes one: the opening of CLAUDE.md.
+The platforms the app runs on, and that no shared layer assumes one: the opening of AGENTS.md.
 Platform branching sits behind `lib/data/vpn/` or a callback a widget is handed
 (`docs/map/README.md`, *A capability, not an OS*). The VPN's own platform glue — `VpnService` and
 the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/map/vpn.md`).
@@ -269,8 +269,8 @@ built yet.
 
 ### Live runs
 
-Which changes are walked live: CLAUDE.md, *Finishing the work*; that this kind of machine builds and
-runs the Windows app: CLAUDE.md, *Environment*. The flows are in `docs/qa/agent-flows.md`; running the
+Which changes are walked live: AGENTS.md, *Finishing the work*; that this kind of machine builds and
+runs the Windows app: AGENTS.md, *Environment*. The flows are in `docs/qa/agent-flows.md`; running the
 app is the `windows-host` and `android-device` skills.
 
 ## Map

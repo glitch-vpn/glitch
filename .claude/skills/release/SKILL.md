@@ -43,7 +43,7 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    installing it needs an administrator (`docs/qa/user-checklists.md`, UC-04).
 5. **After Play's rollout reaches everyone**, commit `play: true` in the version's file and run the
    release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
-6. **Commit** the version and the notes, as CLAUDE.md says. **Tag and push only when the person asks.**
+6. **Commit** the version and the notes, as AGENTS.md says. **Tag and push only when the person asks.**
 7. **Report** the artefacts' paths and sizes, and any analysis or test warning.
 
 ## Rules

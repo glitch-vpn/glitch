@@ -78,7 +78,7 @@ from the source.
 - Unit tests open an in-memory database: `AppDatabase(NativeDatabase.memory())`, closed in
   `addTearDown`.
 - **Every schema change ships a migration test.** Generate the snapshots — `schema dump`, then
-  `schema generate`, then `schema steps` (CLAUDE.md, *A build does not run what it did not
+  `schema generate`, then `schema steps` (AGENTS.md, *A build does not run what it did not
   generate*) — and assert each step upgrades a populated database without loss, with
   `migrateAndValidate` from every earlier version. A migration without a test does not merge.
 - Test DAOs against real SQL, not mocks. Mocking a DAO tests nothing.

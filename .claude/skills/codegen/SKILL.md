@@ -6,7 +6,7 @@ description: Regenerate all generated code together — Drift and Riverpod throu
 # Regenerate generated code
 
 Three generators feed this tree, and a partial run leaves it inconsistent and `flutter analyze`
-misleading: run what the change needs, together. The table of what each change needs is CLAUDE.md,
+misleading: run what the change needs, together. The table of what each change needs is AGENTS.md,
 *A build does not run what it did not generate*.
 
 ## Steps
@@ -25,7 +25,7 @@ misleading: run what the change needs, together. The table of what each change n
    dart run drift_dev schema generate drift_schemas/ test/data/db/schema/
    dart run drift_dev schema steps drift_schemas/ lib/data/db/schema_versions.dart
    ```
-   Why not `make-migrations`: CLAUDE.md, *A build does not run what it did not generate*. A
+   Why not `make-migrations`: AGENTS.md, *A build does not run what it did not generate*. A
    schema change without a bumped `schemaVersion`, a migration step and a migration test is
    incomplete — stop and say so rather than generating past it (`docs/map/data.md`, *The encrypted
    database*).
@@ -35,10 +35,10 @@ misleading: run what the change needs, together. The table of what each change n
 
 ## Notes
 
-- Which files are generated, and that none is edited by hand: CLAUDE.md, *One number lives in one
+- Which files are generated, and that none is edited by hand: AGENTS.md, *One number lives in one
   place*.
 - The plugin's ffigen bindings are reached here only through the pub cache, and are never
-  regenerated from this tree (CLAUDE.md, *Hard rules*).
+  regenerated from this tree (AGENTS.md, *Hard rules*).
 - A logic change in a file whose `.g.dart` was built earlier can leave only the debug source hash
   stale; regenerate before committing and expect at most that hash to move.
 - A full `build_runner build` that sits for minutes after its first few seconds, while a single-file

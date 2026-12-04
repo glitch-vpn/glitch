@@ -5,6 +5,7 @@ areas:
   - id: repo/instructions
     what: The rules, the maps, the skills, the agent types and the hooks every session reads
     paths:
+      - AGENTS.md
       - CLAUDE.md
       - docs/map/**
       - .claude/**

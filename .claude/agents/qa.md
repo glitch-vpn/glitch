@@ -10,7 +10,7 @@ tests.
 
 ## Read only this
 
-1. CLAUDE.md and CLAUDE.local.md (loaded already).
+1. AGENTS.md and CLAUDE.local.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`): its domains and its `Flows:` line.
 3. `docs/qa/agent-flows.md`: the table at its top, *Before any flow*, then only the flows the card's
    `Flows:` line names.

@@ -3,7 +3,7 @@ split tunnelling and the geo databases. Its rules and traps, then its map. -->
 
 # vpn
 
-How the core is pinned, and what of it is never edited: CLAUDE.md, *Hard rules*. What crosses into
+How the core is pinned, and what of it is never edited: AGENTS.md, *Hard rules*. What crosses into
 the rest of the app: `docs/map/README.md`, *The core and the app*.
 
 ## Rules and traps
@@ -23,7 +23,7 @@ a plugin asset, `coreGoModuleNoticesAsset`, copied from the core's tag on every 
 it as one entry (`docs/map/app-ui.md`, *Open-source licences*).
 
 Native libraries are fetched by the platform builds, pinned by `libglitchcore_version` and
-`libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: CLAUDE.md,
+`libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: AGENTS.md,
 *A build does not run what it did not generate*.
 
 ### What «connected» means
