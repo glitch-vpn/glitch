@@ -272,8 +272,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a version: $VERSION"; exit 1; }
-          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --dir dist
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --pattern release.json --dir dist
           dart run tool/release_files.dart --tag "v$VERSION" --notes "releases/$VERSION.json" \
-            --sums dist/SHA256SUMS.txt --out release-files
+            --sums dist/SHA256SUMS.txt --previous dist/release.json --out release-files
           grep -q '"play": true' release-files/release.json || { echo "releases/$VERSION.json does not say play: true"; exit 1; }
           gh release upload "v$VERSION" release-files/release.json --repo "$GITHUB_REPOSITORY" --clobber

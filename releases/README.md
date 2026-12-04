@@ -4,8 +4,8 @@
 
 `releases/<version>.json` is the one source a release describes itself from. CI reads it when the
 `v<version>` tag is pushed and writes the GitHub release's body, the `release.json` asset the app's
-update check reads, and Play's «What's new» per locale (`docs/map/release.md`, *Release notes*). A tag
-without its file fails the release.
+update check reads (carrying each ABI's APK `file`, `sha256` and `size` in bytes), and Play's «What's new»
+per locale (`docs/map/release.md`, *Release notes*). A tag without its file fails the release.
 
 ```json
 {

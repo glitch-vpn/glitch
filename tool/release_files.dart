@@ -120,8 +120,12 @@ class ReleaseNotes {
     return buffer.toString();
   }
 
-  /// `release.json`: [apkSha256ByFile] is each release APK's file name and its SHA-256.
-  Map<String, Object?> releaseJson(Map<String, String> apkSha256ByFile) {
+  /// `release.json`: [apkSha256ByFile] is each release APK's file name and its
+  /// SHA-256, and [apkSizeByFile] is each APK's byte size.
+  Map<String, Object?> releaseJson(
+    Map<String, String> apkSha256ByFile,
+    Map<String, int> apkSizeByFile,
+  ) {
     final apks = <String, Object?>{};
     for (final abi in _apkAbis) {
       final file = 'GlitchVPN-$version-$abi.apk';
@@ -129,7 +133,11 @@ class ReleaseNotes {
       if (sha256 == null) {
         throw ReleaseNotesException('No SHA-256 for $file');
       }
-      apks[abi] = {'file': file, 'sha256': sha256};
+      final size = apkSizeByFile[file];
+      if (size == null || size <= 0) {
+        throw ReleaseNotesException('No size for $file');
+      }
+      apks[abi] = {'file': file, 'sha256': sha256, 'size': size};
     }
     return {
       'version': version,
@@ -153,17 +161,56 @@ Map<String, String> parseSha256Sums(String sums) {
   return result;
 }
 
+/// Reads each APK's byte size from [apksDir] for the files named in [sums].
+Map<String, int> readApkSizes(Directory apksDir, Iterable<String> files) {
+  final result = <String, int>{};
+  for (final name in files) {
+    final file = File('${apksDir.path}/$name');
+    if (file.existsSync()) {
+      final length = file.lengthSync();
+      if (length > 0) result[name] = length;
+    }
+  }
+  return result;
+}
+
+/// Reads previously published APK byte sizes from an existing `release.json`
+/// (used when `play-available` rewrites `release.json` without downloading the
+/// APKs).
+Map<String, int> parseApkSizesFromReleaseJson(String source) {
+  final result = <String, int>{};
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(source);
+  } on FormatException {
+    return result;
+  }
+  if (decoded is! Map<String, Object?>) return result;
+  final apks = decoded['apks'];
+  if (apks is! Map<String, Object?>) return result;
+  for (final value in apks.values) {
+    if (value is! Map<String, Object?>) continue;
+    final file = value['file'];
+    final size = value['size'];
+    if (file is String && size is int && size > 0) {
+      result[file] = size;
+    }
+  }
+  return result;
+}
+
 /// Writes the three outputs under [outDir].
 void writeReleaseFiles(
   ReleaseNotes notes,
   Map<String, String> sums,
+  Map<String, int> sizes,
   Directory outDir,
 ) {
   File('${outDir.path}/body.md')
     ..createSync(recursive: true)
     ..writeAsStringSync(notes.body());
   File('${outDir.path}/release.json').writeAsStringSync(
-    '${const JsonEncoder.withIndent('  ').convert(notes.releaseJson(sums))}\n',
+    '${const JsonEncoder.withIndent('  ').convert(notes.releaseJson(sums, sizes))}\n',
   );
   playLocaleByNotesLocale.forEach((locale, playLocale) {
     File(
@@ -183,9 +230,10 @@ void main(List<String> args) {
   final notesPath = options['--notes'];
   final sumsPath = options['--sums'];
   final out = options['--out'];
+  final previousPath = options['--previous'];
   if (tag == null || notesPath == null || sumsPath == null || out == null) {
     stderr.writeln(
-      'usage: release_files.dart --tag vX.Y.Z --notes <file> --sums <file> --out <dir>',
+      'usage: release_files.dart --tag vX.Y.Z --notes <file> --sums <file> [--previous <release.json>] --out <dir>',
     );
     exit(64);
   }
@@ -204,11 +252,15 @@ void main(List<String> args) {
         'Notes are for ${notes.version}, the tag is $tag',
       );
     }
-    writeReleaseFiles(
-      notes,
-      parseSha256Sums(File(sumsPath).readAsStringSync()),
-      Directory(out),
-    );
+    final sumsFile = File(sumsPath);
+    final sums = parseSha256Sums(sumsFile.readAsStringSync());
+    final sizes =
+        previousPath != null
+            ? parseApkSizesFromReleaseJson(
+              File(previousPath).readAsStringSync(),
+            )
+            : readApkSizes(sumsFile.parent, sums.keys);
+    writeReleaseFiles(notes, sums, sizes, Directory(out));
   } on ReleaseNotesException catch (error) {
     stderr.writeln(error);
     exit(1);

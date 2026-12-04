@@ -28,12 +28,13 @@ offers the version to everyone) and notes in the six locales, at most 400 charac
 version, not one file with a section per version: a release's notes diff and review on their own, and the
 workflow takes the file the tag names. `releases/README.md` holds the template.
 
-`tool/release_files.dart` validates the file against the tag and writes, from it and `SHA256SUMS.txt`:
+`tool/release_files.dart` validates the file against the tag and writes, from it and `SHA256SUMS.txt` (with
+each APK's byte size read from the built file, or preserved from the previous `release.json` on `play-available`):
 the GitHub release's body (English, then the other languages), `release.json` (`version`, `security`,
-`play`, `notes` per locale, `apks` by ABI with each file's name and SHA-256) and Play's «What's new» in
-fastlane's layout (`fastlane/metadata/android/<play locale>/changelogs/default.txt`, uploaded as the
-`play-whats-new` artefact). A tag without its file, or a file with a missing locale or a note over the
-limit, fails the release.
+`play`, `notes` per locale, `apks` by ABI with each file's name, SHA-256 and `size` in bytes) and Play's
+«What's new» in fastlane's layout (`fastlane/metadata/android/<play locale>/changelogs/default.txt`,
+uploaded as the `play-whats-new` artefact). A tag without its file, or a file with a missing locale or a
+note over the limit, fails the release.
 
 `play` is `false` at the tag. When Play's rollout reaches everyone, commit `play: true` and run the
 release workflow by hand with the version (`play-available`): it rewrites that release's `release.json`,
