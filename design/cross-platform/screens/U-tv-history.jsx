@@ -1,4 +1,4 @@
-// Area: notify | TV130–TV135 · The notification centre on the TV (K46, a proposal, B-0651): Settings' Notifications section
+// Area: notify | TV130–TV135 · The notification centre on the TV (K46, approved 2026-12-04, B-0651): Settings' Notifications section
 // with the head and the history, the dot on Settings in the navigation and on the section; a long history scrolled to its
 // middle; the filter's choices in place; Notification settings opened in place with Clear all, and the providers'
 // announcements as a level under it; the push toast of a notice arriving while the app is on screen.

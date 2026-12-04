@@ -23,7 +23,7 @@ const NAV_SIZE = {
   compact: { height: 40, padding: 4, gap: 8, item: 32, icon: 20 },
 };
 
-// `dot` is the item that carries the unread dot (a proposal, B-0651: Settings on the TV, where the notification
+// `dot` is the item that carries the unread dot (approved 2026-12-04, B-0651: Settings on the TV, where the notification
 // centre is a section of Settings, K46): F8's bell dot, 8 in accent-pink, ringed 2 in the colour under it, at the
 // glyph's top right corner.
 function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false, size = 'regular', dot = null }) {

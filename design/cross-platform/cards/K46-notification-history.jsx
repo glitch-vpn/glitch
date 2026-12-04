@@ -1,4 +1,4 @@
-// Area: notify | K46 · The notification centre with history, and the app's own notices (a proposal, B-0651): the providers'
+// Area: notify | K46 · The notification centre with history, and the app's own notices (approved 2026-12-04, B-0651): the providers'
 // announcements kept as history beside the app's notices — a new version and a security fix, a subscription about to end,
 // one that has ended, one its server refuses — on the F8 inbox card; the centre's head with the filter by provider,
 // Mark all as read and the menu that holds Clear all; the date heads a long list keeps pinned; the push toast a notice
@@ -171,26 +171,12 @@ function HistoryCentre({ items = HISTORY, filter, filterOpen = false, menuOpen =
   );
 }
 
-// The option not taken: the history under each provider's name, newest first inside a group, the groups by their
-// newest item; the app's notices under App.
-function GroupedCentre({ groups = HISTORY_BY_PROVIDER }) {
+function HistoryDrawer(centre) {
   return (
-    <Sections>
-      {groups.map((g) => (
-        <Section key={g.group} title={g.group}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-            {g.items.map((item, i) => (
-              <NoticeCard key={i} item={item} />
-            ))}
-          </div>
-        </Section>
-      ))}
-    </Sections>
+    <RightDrawer title="Notifications">
+      <HistoryCentre {...centre} />
+    </RightDrawer>
   );
-}
-
-function HistoryDrawer({ grouped = false, ...centre }) {
-  return <RightDrawer title="Notifications">{grouped ? <GroupedCentre /> : <HistoryCentre {...centre} />}</RightDrawer>;
 }
 
 // The filter's choices on the phone: a sheet over the centre, All providers first and then the providers by name, the
@@ -627,7 +613,6 @@ XP.specs.K46 = () => (
 Object.assign(window, {
   NoticeCard,
   HistoryCentre,
-  GroupedCentre,
   HistoryDrawer,
   ProviderFilterSheet,
   PhoneCentre,

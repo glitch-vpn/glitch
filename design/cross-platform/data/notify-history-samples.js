@@ -1,4 +1,4 @@
-// Area: notify | K46 · The notification centre's history samples (a proposal, B-0651): the providers' announcements old and
+// Area: notify | K46 · The notification centre's history samples (approved 2026-12-04, B-0651): the providers' announcements old and
 // new, the app's own notices — a new version, a security fix, a subscription about to end, one that has ended, one its
 // server refuses —, the corner cases, the providers whose switches the settings list, Android's channels, and the toasts
 // a notice arriving in the app raises. Made up; the date is 3 December 2026.
@@ -41,13 +41,6 @@ const HISTORY = [
   },
   { provider: 'SecureNet VPN', unread: false, time: '12 Nov', day: 'November', body: 'Hysteria2 servers in Finland are in the list.' },
   { kind: 'ending', provider: 'SecureNet VPN', unread: false, time: '1 Nov', day: 'November', body: 'This subscription ends in 3 days, on 4 November.' },
-];
-
-// The same history read, grouped under each provider (the option not taken): the app's notices under the app.
-const HISTORY_BY_PROVIDER = [
-  { group: 'SecureNet VPN', items: [HISTORY[0], HISTORY[5], HISTORY[7]] },
-  { group: 'Glitch VPN', items: [HISTORY[1], HISTORY[3], HISTORY[4]] },
-  { group: 'App', items: [HISTORY[2]] },
 ];
 
 // A text past 300 characters: cut at the last word before the limit, «…» at the cut.
@@ -180,7 +173,6 @@ const ARRIVING_TOASTS = {
 Object.assign(window, {
   NOTICE_KINDS,
   HISTORY,
-  HISTORY_BY_PROVIDER,
   OVER_BUDGET_TEXT,
   CORNER_CASES,
   REFUSAL_TEXT,

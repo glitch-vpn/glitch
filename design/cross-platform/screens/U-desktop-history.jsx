@@ -1,4 +1,4 @@
-// Area: notify | US8–US13 · The notification centre with history on the desktop (K46, a proposal, B-0651): the drawer over the
+// Area: notify | US8–US13 · The notification centre with history on the desktop (K46, approved 2026-12-04, B-0651): the drawer over the
 // simple home, at its top, scrolled into a long history, and with the filter open; the General tab with the Notifications
 // section, and the providers' announcements in their drawer, all of them off; the push toast of a notice arriving in the
 // app, under the bell.

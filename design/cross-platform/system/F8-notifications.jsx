@@ -132,7 +132,7 @@ function InboxText({ body }) {
 
 // F8's inbox card. An unread card's dot, 8 in a 12 ring of accent-pink at 50 %, pulses twice when its
 // container opens (F11: the ring scales 1 → 1.6 and fades .5 → .15 over 0.9s), then stands.
-// `icon` marks a notice the app writes itself (a proposal, B-0651): a 16 glyph before the title, 8 from it, in
+// `icon` marks a notice the app writes itself (approved 2026-12-04, B-0651): a 16 glyph before the title, 8 from it, in
 // `iconColor`, the tone of the fact it states; a provider's announcement never carries one, so its text can never
 // pass for the app's. `remote` is the card on a TV (K46): no ×, which nothing on a remote reaches, and `focus` the
 // D-pad's ring flush on its edge. `tone` warning is a notice that asks to be acted on before anything else — an update
@@ -183,8 +183,8 @@ function InboxCard({ title, body, detail, time, action, unread = false, tone, ic
 
 // ── F8 push toast ──
 
-// UI-kit F8 — the push toast, as the app raises it for a notice that arrives while the app is on screen (K46, a
-// proposal, B-0651): in place of a system notification. surface, a 1 px warning-mark ring with an 8 left edge, radius 8,
+// UI-kit F8 — the push toast, as the app raises it for a notice that arrives while the app is on screen (K46,
+// approved 2026-12-04, B-0651): in place of a system notification. surface, a 1 px warning-mark ring with an 8 left edge, radius 8,
 // the toasts' shadow, padding 12, gap 8; the head — the kind's 16 glyph where the notice is the app's own, the title in
 // label 14/20 on one line with an ellipsis, the × as the app toast's; the body in body-s strong-muted, at most two
 // lines, «…» past them, links as plain text; the action under it at the left, an F1 secondary compact; the timer along the bottom. `width` is the phone's column (358); left out it is the desktop's,

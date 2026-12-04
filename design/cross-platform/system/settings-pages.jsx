@@ -183,7 +183,7 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // `general` and `interfaceGroup` stand in place of the Interface section's group: K43's layout, the Advanced settings
 // switch in a General section of its own above Interface (B-0618, a proposal). `connectionLead` stands first in the
 // Connection section: the status notification's row (K45). `notices` stands before Announcements: the app's own
-// notices' section (K46, B-0651, a proposal), which holds the providers' announcements too: `announcements` false leaves out
+// notices' section (K46, approved 2026-12-04, B-0651), which holds the providers' announcements too: `announcements` false leaves out
 // the Announcements section.
 function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true }) {
   const scroller = useScrollToSection(section, past);

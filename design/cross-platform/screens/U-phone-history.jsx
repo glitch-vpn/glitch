@@ -1,6 +1,6 @@
-// Area: notify | UM5–UM19 · The notification centre with history on the phone (K46, a proposal, B-0651): the centre under the
+// Area: notify | UM5–UM19 · The notification centre with history on the phone (K46, approved 2026-12-04, B-0651): the centre under the
 // top bar at its top, a long history scrolled to its middle, the menu with Clear all, the filter's sheet and one
-// provider's history, the corner cases, the refusals, the grouping not taken, the settings' Notifications section and
+// provider's history, the corner cases, the refusals, the settings' Notifications section and
 // the providers' sheet, the push toast of a notice arriving in the app, and Android's side — the shade with the app's
 // group, collapsed and expanded, and the app's channels in Android's settings.
 
@@ -33,7 +33,6 @@ Object.assign(XP.screens, {
   UM5: () => <CentreOverHome><HistoryDrawer items={HISTORY} /></CentreOverHome>,
   UM6: () => <CentreOverHome><HistoryDrawer items={[...HISTORY.slice(0, 6), ...LONG_HISTORY]} scrolledTo={12} at={LONG_HISTORY_AT} /></CentreOverHome>,
   UM7: () => <CentreOverHome><HistoryDrawer items={CORNER_CASES} /></CentreOverHome>,
-  UM8: () => <CentreOverHome><HistoryDrawer grouped /></CentreOverHome>,
   UM9: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} announcements={false} />,
   UM10: () => <AndroidShade />,
   UM11: () => <AndroidChannelSettings />,
