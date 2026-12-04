@@ -217,5 +217,8 @@ links, the rationale's new miniature) with one change: the warning's address on 
 one line, two, or 2.5 lines with a vertical scroll (the sideways scroll is dropped; on the TV the block scrolls
 with up and down). «The rest approved» is taken as the page's recommended option: both warning buttons ordinary,
 not the primary, and the title a question («Open this link?»).
+K48 is drawn on branch `b0651-links` (ee58d4896): the rationale's miniature already shows the app's notices
+without the closing full stop (q106); K46's frames still show it, and the code follows q106 — a later design
+pass brings K46 in line.
 Part (a) merged at 7fae86a8b with the refined threshold rule (a threshold fires only if it falls later than
 when the expiry was first seen plus the subscription's refresh interval).
