@@ -68,6 +68,24 @@ components and the containers, and this file does not repeat them.
 - The app's version comes from the bundle (`package_info_plus`), read in `main()` and handed to the
   graph as a root override, never a constant kept by hand.
 
+### A provider's notice text and its links
+
+- A provider's text is read by `parseNoticeMarkup` (`core/format/notice_markup.dart`) for italic (`*` or `_`), bold
+  (`**` or `__`) and `[text](address)`, and for nothing else; an unclosed mark is text, a bare address is text, and
+  a link whose scheme is not http or https is its text alone. `plainNoticeText` is the one text without marks: the
+  shade's body and the in-app toast both take it, so nothing else strips markup.
+- `NoticeText` (`core/ui/notice_text.dart`) draws the spans (Fira Sans Italic and Medium Italic are bundled) and is
+  the only place a link opens from: every link goes through `showLinkWarning` (`core/ui/link_warning.dart`), never
+  straight to `openExternalUrl`. Its bubble of the whole address shows on a long press (touch), after the pointer's
+  500 ms rest or while Tab holds a link (desktop), and while the D-pad holds one (television); a link is a stop of
+  the focus order on the desktop and the television only.
+- The warning is F13's dialog in `GlitchDialogTone.leaving` (both buttons ordinary) over `LinkAddressScope`: the host
+  on a line of its own, the address wrapped and scrolling past 2.5 lines. The television opens `TvLinkWarning`, a
+  screen with the address's QR code and Close, which opens nothing.
+- The in-app toast is `showNoticeToast` and `showSeveralNoticesToast` (`features/notifications/presentation/
+  notice_toast.dart`) over `GlitchToast`'s `titled` and `onTap`; the caller is the pusher's path that marks a notice
+  pushed without posting while the app is on screen.
+
 ### Launcher disguise
 
 - K14's phone INTERFACE group places `SettingsMimic` after Reduce motion, a value row naming the app in use whose tiles open in a sheet (NM59), the confirming dialog over it (NM60). `HomeShell` supplies Android's
