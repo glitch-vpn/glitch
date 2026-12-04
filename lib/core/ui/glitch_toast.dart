@@ -10,6 +10,7 @@ import '../layout/tv_layout.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'glyph_slot.dart';
 import 'tv_focus.dart';
 
 /// F8 colour-codes a toast by its ring and its left edge, in three kinds and no
@@ -50,7 +51,9 @@ class GlitchToast extends StatelessWidget {
     this.onDismiss,
     this.textKey,
     this.onTap,
-    this.titled = false,
+    this.pushed = false,
+    this.icon,
+    this.iconColor,
     super.key,
   }) : remote = false,
        actionFocusNode = null,
@@ -72,7 +75,9 @@ class GlitchToast extends StatelessWidget {
     this.message,
     this.progress = 1,
     this.textKey,
-    this.titled = false,
+    this.pushed = false,
+    this.icon,
+    this.iconColor,
     super.key,
   }) : onDismiss = null,
        onTap = null,
@@ -122,8 +127,8 @@ class GlitchToast extends StatelessWidget {
   /// the television; the phone keeps [duration] and [actionDuration].
   static const lineDuration = Duration(seconds: 2);
 
-  static Duration timeout({required bool hasAction, required int lines}) =>
-      (hasAction ? actionDuration : duration) + lineDuration * (lines - 1);
+  static Duration timeout({required bool staysLonger, required int lines}) =>
+      (staysLonger ? actionDuration : duration) + lineDuration * (lines - 1);
 
   /// Fraction of the card's own width past which a swipe throws the toast out
   /// instead of springing it back, and the speed that does the same regardless
@@ -135,6 +140,11 @@ class GlitchToast extends StatelessWidget {
   /// The phone's text limit, which is 146 tall with no action and 186 with one:
   /// under a quarter of the phone's height (F8, `TOAST_LINES`).
   static const maxLines = 6;
+
+  /// The widest a push toast hugs its text on the desktop (K46's
+  /// `PUSH_TOAST_MAX`).
+  static const pushedMaxWidth = 400.0;
+  static const pushedGlyph = 16.0;
 
   /// The lines of a push toast's message before the ellipsis.
   static const pushedMessageLines = 2;
@@ -163,7 +173,13 @@ class GlitchToast extends StatelessWidget {
 
   /// K46's push toast: the [title] in `label` over the [message] in `body`,
   /// which ends in an ellipsis after [pushedMessageLines].
-  final bool titled;
+  final bool pushed;
+
+  /// The kind's glyph before a [pushed] toast's title, where the notice is
+  /// the app's own; an announcement has none. [iconColor] is `muted-fg` unless
+  /// the kind says otherwise.
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -180,23 +196,38 @@ class GlitchToast extends StatelessWidget {
     };
 
     final text =
-        titled && title != null && message != null
+        pushed && title != null && message != null
             ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.label.copyWith(color: colors.fg),
+                Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    if (icon != null)
+                      GlyphSlot(
+                        icon: icon!,
+                        size: pushedGlyph,
+                        color: iconColor ?? colors.mutedFg,
+                      ),
+                    Expanded(
+                      child: Text(
+                        title!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.label.copyWith(
+                          color: colors.fg,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
                   key: textKey,
                   message!,
                   maxLines: pushedMessageLines,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.body.copyWith(
+                  style: tokens.typography.bodyS.copyWith(
                     color: colors.strongMuted,
                   ),
                 ),
@@ -446,7 +477,9 @@ class GlitchToastMessenger {
     String? actionLabel,
     VoidCallback? onAction,
     VoidCallback? onTap,
-    bool titled = false,
+    bool pushed = false,
+    IconData? icon,
+    Color? iconColor,
     Duration? duration,
   }) {
     _host.add(
@@ -457,7 +490,9 @@ class GlitchToastMessenger {
         actionLabel: actionLabel,
         onAction: onAction,
         onTap: onTap,
-        titled: titled,
+        pushed: pushed,
+        icon: icon,
+        iconColor: iconColor,
         remote: onTelevision,
         duration: duration,
       ),
@@ -473,7 +508,9 @@ class _ToastMessage {
     required this.actionLabel,
     required this.onAction,
     required this.onTap,
-    required this.titled,
+    required this.pushed,
+    required this.icon,
+    required this.iconColor,
     required this.remote,
     required this.duration,
   });
@@ -484,12 +521,14 @@ class _ToastMessage {
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback? onTap;
-  final bool titled;
+  final bool pushed;
+  final IconData? icon;
+  final Color? iconColor;
   final bool remote;
   final Duration? duration;
 
-  /// An action toast and a push toast stay the action's 5 s.
-  bool get staysLonger => onAction != null || titled;
+  /// An action toast and a push toast stay as long as an action toast does.
+  bool get staysLonger => onAction != null || pushed;
 
   /// An action toast on the television holds the D-pad until it is answered.
   bool get holdsDPad => onAction != null;
@@ -645,9 +684,15 @@ class _ToastLayer extends StatelessWidget {
       valueListenable: host.messages,
       builder: (context, messages, _) {
         if (messages.isEmpty) return const SizedBox.shrink();
+        // On the desktop a push toast stands under the bell, not where the
+        // app's toasts do.
+        final pushed = [
+          for (final message in messages)
+            if (!message.remote && message.pushed && desktopScope) message,
+        ];
         final visible = [
           for (final message in messages)
-            if (!message.remote) message,
+            if (!message.remote && !pushed.contains(message)) message,
         ];
         final remote = host.remote;
 
@@ -695,6 +740,29 @@ class _ToastLayer extends StatelessWidget {
                           ],
                         ),
                       ),
+                    ),
+                  ),
+                ),
+              if (pushed.isNotEmpty)
+                PositionedDirectional(
+                  top: tokens.metrics.windowHeader + tokens.metrics.spacingMd,
+                  end: tokens.metrics.spacingMd,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: GlitchToast.pushedMaxWidth * scale,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      spacing: tokens.metrics.spacingXs,
+                      children: [
+                        for (final message in pushed)
+                          _ToastCard(
+                            key: ObjectKey(message),
+                            message: message,
+                            onDismiss: () => host.dismiss(message),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -831,7 +899,9 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
         type: message.type,
         title: message.title,
         message: message.message,
-        titled: message.titled,
+        pushed: message.pushed,
+        icon: message.icon,
+        iconColor: message.iconColor,
         actionLabel: message.actionLabel!,
         onAction: _runAction,
         actionFocusNode: _action,
@@ -880,7 +950,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
       animationBehavior: AnimationBehavior.preserve,
       duration:
           message.duration ??
-          GlitchToast.timeout(hasAction: message.staysLonger, lines: 1),
+          GlitchToast.timeout(staysLonger: message.staysLonger, lines: 1),
     )..addStatusListener((status) {
       if (status == AnimationStatus.completed) _dismiss();
     });
@@ -913,7 +983,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     if (lines == null) return;
     _countdown
       ..duration = GlitchToast.timeout(
-        hasAction: widget.message.staysLonger,
+        staysLonger: widget.message.staysLonger,
         lines: lines,
       )
       ..forward(from: 0);
@@ -950,6 +1020,10 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     final action = widget.message.onAction!;
     _dismiss();
     action();
+  }
+
+  void _resume() {
+    if (!_dismissed && !_countdown.isCompleted) _countdown.forward();
   }
 
   void _runTap() {
@@ -996,37 +1070,46 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
       translation: Offset(_swipe, 0),
       child: Opacity(
         opacity: (1 - _swipe.abs()).clamp(0.0, 1.0),
-        child: GestureDetector(
-          onHorizontalDragStart: _onDragStart,
-          onHorizontalDragUpdate: _onDragUpdate,
-          onHorizontalDragEnd: _onDragEnd,
-          child: AnimatedBuilder(
-            animation: _countdown,
-            builder: (context, _) {
-              final progress = 1 - _countdown.value;
-              if (message.remote) {
-                return GlitchToast.remote(
+        child: MouseRegion(
+          // The timer of a push toast stands while the pointer is on it.
+          onEnter: message.pushed ? (_) => _countdown.stop() : null,
+          onExit: message.pushed ? (_) => _resume() : null,
+          child: GestureDetector(
+            onHorizontalDragStart: _onDragStart,
+            onHorizontalDragUpdate: _onDragUpdate,
+            onHorizontalDragEnd: _onDragEnd,
+            child: AnimatedBuilder(
+              animation: _countdown,
+              builder: (context, _) {
+                final progress = 1 - _countdown.value;
+                if (message.remote) {
+                  return GlitchToast.remote(
+                    type: message.type,
+                    title: message.title,
+                    message: message.message,
+                    pushed: message.pushed,
+                    icon: message.icon,
+                    iconColor: message.iconColor,
+                    progress: progress,
+                    textKey: _textKey,
+                  );
+                }
+                return GlitchToast(
                   type: message.type,
                   title: message.title,
                   message: message.message,
-                  titled: message.titled,
+                  actionLabel: message.actionLabel,
+                  onAction: message.onAction == null ? null : _runAction,
+                  onTap: message.onTap == null ? null : _runTap,
+                  pushed: message.pushed,
+                  icon: message.icon,
+                  iconColor: message.iconColor,
                   progress: progress,
+                  onDismiss: _dismiss,
                   textKey: _textKey,
                 );
-              }
-              return GlitchToast(
-                type: message.type,
-                title: message.title,
-                message: message.message,
-                actionLabel: message.actionLabel,
-                onAction: message.onAction == null ? null : _runAction,
-                onTap: message.onTap == null ? null : _runTap,
-                titled: message.titled,
-                progress: progress,
-                onDismiss: _dismiss,
-                textKey: _textKey,
-              );
-            },
+              },
+            ),
           ),
         ),
       ),

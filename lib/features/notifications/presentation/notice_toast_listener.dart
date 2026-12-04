@@ -1,0 +1,91 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart';
+import '../../../data/repositories/notice_repository.dart';
+import 'notice_toast.dart';
+import 'notification_centre.dart';
+
+/// Raises K46's push toast for the notices a sweep recorded as pushed without a
+/// post, which it does while the app is on screen: one toast for one notice,
+/// one for several. A press opens the centre.
+class NoticeToastListener extends ConsumerStatefulWidget {
+  const NoticeToastListener({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  ConsumerState<NoticeToastListener> createState() =>
+      _NoticeToastListenerState();
+}
+
+class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
+  late final StreamSubscription<List<NoticeItem>> _arrivals;
+
+  @override
+  void initState() {
+    super.initState();
+    _arrivals = ref.read(noticeArrivalsProvider).stream.listen(_raise);
+  }
+
+  @override
+  void dispose() {
+    _arrivals.cancel();
+    super.dispose();
+  }
+
+  void _raise(List<NoticeItem> arrived) {
+    if (!mounted || arrived.isEmpty) return;
+    void openCentre() => showNotificationCentre(context, ref);
+
+    if (arrived.length > 1) {
+      showSeveralNoticesToast(
+        context,
+        providerNames: [
+          for (final notice in arrived)
+            if (notice.providerName case final name?) name,
+        ],
+        count: arrived.length,
+        openCentre: openCentre,
+      );
+      return;
+    }
+
+    final notice = arrived.single;
+    final texts = ref.read(noticePushTextsProvider).of(notice);
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final icons = tokens.icons;
+    // The ending and ended glyphs are the roles that hold avg_time and timer_off.
+    final (icon, iconColor) = switch (notice.kind) {
+      NoticeKind.announcement => (null, null),
+      NoticeKind.newVersion when notice.security => (
+        icons.shieldLock,
+        colors.warningMark,
+      ),
+      NoticeKind.newVersion => (icons.download, colors.strongMuted),
+      NoticeKind.subscriptionEnding => (icons.sessionTime, colors.dangerFg),
+      NoticeKind.subscriptionEnded => (icons.linkClosed, colors.dangerFg),
+      NoticeKind.updateRefused => (icons.blocked, colors.dangerFg),
+    };
+    showNoticeToast(
+      context,
+      title: texts.title,
+      text: texts.body,
+      icon: icon,
+      iconColor: iconColor,
+      openCentre: openCentre,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

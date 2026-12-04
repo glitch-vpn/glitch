@@ -2,9 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notice_toast.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -21,6 +24,7 @@ void main() {
       tester,
       framed(const SizedBox.expand(key: Key('body'))),
       mode: mode,
+      // The toast counts down on a ticker.
       tickersEnabled: true,
     );
     return tester.element(find.byKey(const Key('body')));
@@ -116,5 +120,68 @@ void main() {
 
     expect(find.text('3 new notifications'), findsOneWidget);
     expect(find.text('Alpha, Beta'), findsOneWidget);
+  });
+
+  testWidgets('an app notice carries its kind glyph before the title', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+
+    showNoticeToast(
+      context,
+      title: 'New version',
+      text: 'Glitch VPN 1.4.0 is available',
+      icon: context.tokens.icons.download,
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    expect(find.byIcon(context.tokens.icons.download), findsOneWidget);
+  });
+
+  testWidgets('on the desktop it stands at the right under the header', (
+    tester,
+  ) async {
+    final context = await pump(tester, mode: ShellMode.desktopSimple);
+
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: 'Maintenance on Friday',
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    final box = tester.getRect(find.byType(GlitchToast));
+    final metrics = context.tokens.metrics;
+    expect(box.top, metrics.windowHeader + metrics.spacingMd);
+    expect(box.right, ShellMode.desktopSimple.frame.width - metrics.spacingMd);
+  });
+
+  testWidgets('the timer stands while the pointer is on the toast', (
+    tester,
+  ) async {
+    final context = await pump(tester, mode: ShellMode.desktopSimple);
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: 'Maintenance on Friday',
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.byType(GlitchToast)));
+    await tester.pump();
+    await tester.pump(GlitchToast.actionDuration * 3);
+    expect(find.text('Maintenance on Friday'), findsOneWidget);
+
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+    await tester.pump(GlitchToast.actionDuration + const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('Maintenance on Friday'), findsNothing);
   });
 }

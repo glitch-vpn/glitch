@@ -37,6 +37,7 @@ import '../features/home/presentation/tv/tv_add_config.dart';
 import '../features/home/presentation/tv/tv_home.dart';
 import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/notices.dart';
+import '../features/notifications/presentation/notice_toast_listener.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tablet_settings.dart';
@@ -65,8 +66,9 @@ class HomeShell extends ConsumerWidget {
   final bool animate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      AppUpdateListener(child: _shell(context, ref));
+  Widget build(BuildContext context, WidgetRef ref) => AppUpdateListener(
+    child: NoticeToastListener(child: _shell(context, ref)),
+  );
 
   Widget _shell(BuildContext context, WidgetRef ref) {
     final shell = ref.watch(shellControllerProvider);

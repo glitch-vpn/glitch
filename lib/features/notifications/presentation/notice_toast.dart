@@ -12,18 +12,23 @@ import '../../../i18n/translations.g.dart';
 /// K46's push toast for a notice that arrives while the app is on screen: the
 /// system notification is not posted then. The item's [title] over its text,
 /// which shows without markup and ends in an ellipsis after two lines, since the
-/// links live in the centre; a press opens the centre through [openCentre]. The
+/// links live in the centre; a press opens the centre through [openCentre]. An
+/// app notice carries its kind's [icon]; an announcement none. The
 /// toast reads nothing: the notice stays unread until the centre is open.
 void showNoticeToast(
   BuildContext context, {
   required String title,
   required String text,
   required VoidCallback openCentre,
+  IconData? icon,
+  Color? iconColor,
 }) => GlitchToastMessenger.maybeOf(context)?.show(
   type: GlitchToastType.warning,
   title: title,
   message: plainNoticeText(text),
-  titled: true,
+  pushed: true,
+  icon: icon,
+  iconColor: iconColor,
   onTap: openCentre,
 );
 
@@ -38,6 +43,6 @@ void showSeveralNoticesToast(
   type: GlitchToastType.warning,
   title: context.t.notificationCentre.several(n: count),
   message: providerNames.map(displayedText).toSet().join(', '),
-  titled: true,
+  pushed: true,
   onTap: openCentre,
 );
