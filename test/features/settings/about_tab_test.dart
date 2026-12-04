@@ -277,6 +277,51 @@ void main() {
     expect(find.text(_labels.settings.about.support), findsNothing);
   });
 
+  testWidgets('the phone About shows the update row above the versions', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const SettingsScreen(),
+      overrides: [
+        ..._overrides(
+          const CoreVersions(
+            core: _coreVersion,
+            xrayCore: _xrayVersion,
+            mihomo: _mihomoVersion,
+          ),
+        ),
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -4000),
+    );
+    await pumpFrames(tester);
+
+    final row = find.text(_labels.settings.about.update.upToDate);
+    expect(row, findsOneWidget);
+    expect(find.text(_labels.settings.about.update.checkNow), findsOneWidget);
+    expect(
+      tester
+          .getTopLeft(find.text(_labels.settings.aboutSection.toUpperCase()))
+          .dy,
+      lessThan(tester.getTopLeft(row).dy),
+    );
+    expect(
+      tester.getTopLeft(row).dy,
+      lessThan(tester.getTopLeft(find.text('1.0.1')).dy),
+    );
+  });
+
   group('Receive from TV', () {
     final row = find.text(_labels.deviceLink.receiveFromTv);
 

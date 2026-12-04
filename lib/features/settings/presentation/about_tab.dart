@@ -18,8 +18,9 @@ import '../../licences/presentation/licences_panel.dart';
 import 'app_update_row.dart';
 import 'rule_labels.dart';
 
-/// K20's About tab, which the tablet's About section draws too: the versions
-/// block over [AboutGroups], in the page's column.
+/// K20's About: the update row, the versions, then [AboutGroups], in one
+/// column. The phone's section, the tablet's section and the desktop's tab
+/// draw this.
 class AboutTab extends ConsumerWidget {
   const AboutTab({this.onCollectDiagnostics, this.onReceiveFromTv, super.key});
 

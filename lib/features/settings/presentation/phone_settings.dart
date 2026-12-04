@@ -171,11 +171,12 @@ class _Home extends ConsumerWidget {
           ),
           GlitchSection(
             title: labels.aboutSection,
-            children: const [AboutVersionsBlock()],
-          ),
-          AboutGroups(
-            onCollectDiagnostics: onCollectDiagnostics,
-            onReceiveFromTv: onReceiveFromTv,
+            children: [
+              AboutTab(
+                onCollectDiagnostics: onCollectDiagnostics,
+                onReceiveFromTv: onReceiveFromTv,
+              ),
+            ],
           ),
         ],
       ),
