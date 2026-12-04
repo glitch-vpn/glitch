@@ -156,3 +156,20 @@ and «Clear all» should be less prominent (irreversible though it asks nothing)
 items are paged (20 per provider × 20 providers, plus the app's notices). The coordinator's view on the last: a
 lazy list, no «Load more» and no pages; sticky date headers (Today, This week, Earlier) and a filter by provider
 (All or one) to find one's way; lowering the history to 10 per provider is the second lever if that is not enough.
+
+## Simple markdown and links, 2026-12-04 (the person, with the coordinator's additions)
+A notice's text supports a small markdown: italic, bold and links. A long press on a link shows its full
+address; opening one shows a warning — the link is not the app's, open it at your own risk — with the address:
+on the phone and the TV a one-line block that scrolls sideways (left and right on the TV); on the desktop a
+block that scrolls down, one line if it fits, two if two, and 2.5 lines with a scroll if more.
+Added by the coordinator (to confirm with the design round):
+- only `https` (perhaps `http`) becomes a link; any other scheme (`intent:`, `javascript:`, `tel:`, `file:`) shows
+  as plain text — the provider writes this text;
+- the warning shows the host on a line of its own, emphasised, above the full address, so a long host cannot
+  hide the real domain past the visible part of a sideways scroll (`glitch-vpn.github.io.example-login.net`);
+- on the desktop the full address shows on hover, not on a long press;
+- on the TV, where a browser may not exist, opening a link shows a QR code and the address to open on the phone;
+- in Android's shade the text is plain (links as their text; bold and italic may stay as spans);
+- the 300-character limit counts the raw text, markup included.
+No HTML, no images, no autolinks beyond the markdown link syntax. Links in the app's own notices are actions
+(Update, Renew), not links in text, and carry no warning.
