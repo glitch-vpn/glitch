@@ -4,8 +4,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/measure_line_width.dart';
@@ -223,7 +223,7 @@ class _PickName extends StatelessWidget {
                           open
                               ? tokens.icons.chevronUp
                               : tokens.icons.chevronDown,
-                      size: GlitchButton.iconSize,
+                      size: GlitchMetrics.chevronGlyphSize,
                       color: tokens.colors.fg,
                     ),
                   ),

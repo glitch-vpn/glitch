@@ -148,14 +148,14 @@ function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inV
 
 // ── K42: the provider as a choice in the phone's head (q44, C) ──
 
-// The open provider's name in its head with keyboard_arrow_down 16 after it, the two one button: a tap opens the
+// The open provider's name in its head with keyboard_arrow_down 12 after it, the two one button: a tap opens the
 // providers' sheet; the arrow turns up while it is open.
 // The name keeps the head's two lines and is never cut in the middle of a word.
 function ProviderPickName({ name = 'Glitch VPN', open = false }) {
   return (
     <>
       {name}
-      <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={16} style={{ marginLeft: 8, verticalAlign: '-2px' }} />
+      <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={12} style={{ marginLeft: 8, verticalAlign: '-2px' }} />
     </>
   );
 }
