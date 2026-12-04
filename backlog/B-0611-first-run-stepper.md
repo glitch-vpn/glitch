@@ -128,3 +128,12 @@ again», the Settings row — passed. Open:
   Continue records it, Android asks nothing). Accepted: there are no current users.
 - Not walked yet: an import-link launch on a fresh first run; the stick (TV128, TV129; the fresh package is
   installed there).
+
+## Done
+e34ba6120 (the contract), a43c762eb (copy), 166055af4 batch (the permission screens, the stepper, one mark and column, a declined consent ending the connect), 304613dbd (Skip on a fresh database), 29a2422fc and fa676ddf9 (the TV disclosure's D-pad and rounded facts). Walked on the phone and the stick with fresh packages: the stepper, Skip, an import-link launch, the disclosure with Not now, Back and a declined dialog, the rationale's schedule, the Settings row. The rationale's text is rewritten with B-0651's copy (notifications now carry more than the status).
+
+## Cost
+- designer, Opus: three rounds (stepper and permissions; answers; copy fix).
+- copywriter, Sonnet: two passes.
+- domain-dev, Sonnet: the contract; the stepper (382k, handed over); the permissions (323k, handed over); two fix rounds; the batch.
+- reviewers: domain (high), style; qa: three walks.

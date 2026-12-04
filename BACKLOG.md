@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0611, B-0646, B-0635; the golden pass. The phone for walks.
+- **home** — B-0646, B-0635; the golden pass. The phone for walks.
 - **core** — the core's release chain. The phone.
 - **tv** — B-0469's other children: B-0473. The stick.
 
@@ -15,8 +15,6 @@ Streams:
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
     - B-0648 private
-- [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper — beside the milestones
-- [B-0655](backlog/B-0655-play-home-provider-head-alignment.md) `app-ui` On the phone's Home with Play the provider's name and its chevron sit off the icon buttons (the person)
 
 ## Next
 
@@ -165,6 +163,8 @@ Streams:
 
 ## Done
 
+- [B-0655](backlog/B-0655-play-home-provider-head-alignment.md) `app-ui` On the phone's Home with Play the provider's name and its chevron sit off the icon buttons (the person)
+- [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper
   - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap — 270891cf
 - [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected — d3ac06e7
 - [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person) — 7c658c71
