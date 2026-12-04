@@ -41,6 +41,7 @@ class GlitchInboxCard extends StatelessWidget {
     required this.dismissLabel,
     required this.unreadLabel,
     required this.onDismiss,
+    this.remote = false,
     this.pulses = true,
     this.icon,
     this.iconColor,
@@ -68,6 +69,7 @@ class GlitchInboxCard extends StatelessWidget {
   /// built again while its list scrolls stands still.
   final bool pulses;
   final VoidCallback? onDismiss;
+  final bool remote;
   final IconData? icon;
   final Color? iconColor;
   final bool warning;
@@ -125,41 +127,47 @@ class GlitchInboxCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: metrics.spacingXs,
                       children: [
-                        Row(
-                          spacing: metrics.spacingXs,
-                          children: [
-                            if (icon != null)
-                              GlyphSlot(
-                                icon: icon!,
-                                size: iconSize,
-                                color: iconColor ?? colors.mutedFg,
-                              ),
-                            Expanded(
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: tokens.typography.label.copyWith(
-                                  color: colors.fg,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: remote ? metrics.iconButtonDense : 0,
+                          ),
+                          child: Row(
+                            spacing: metrics.spacingXs,
+                            children: [
+                              if (icon != null)
+                                GlyphSlot(
+                                  icon: icon!,
+                                  size: iconSize,
+                                  color: iconColor ?? colors.mutedFg,
+                                ),
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tokens.typography.label.copyWith(
+                                    color: colors.fg,
+                                  ),
                                 ),
                               ),
-                            ),
-                            SizedBox.square(
-                              dimension: dotSlot * scale,
-                              child:
-                                  unread
-                                      ? Semantics(
-                                        label: unreadLabel,
-                                        child: _UnreadDot(pulses: pulses),
-                                      )
-                                      : null,
-                            ),
-                            GlitchButton.dismiss(
-                              icon: tokens.icons.close,
-                              semanticLabel: dismissLabel,
-                              onPressed: onDismiss,
-                            ),
-                          ],
+                              SizedBox.square(
+                                dimension: dotSlot * scale,
+                                child:
+                                    unread
+                                        ? Semantics(
+                                          label: unreadLabel,
+                                          child: _UnreadDot(pulses: pulses),
+                                        )
+                                        : null,
+                              ),
+                              if (!remote)
+                                GlitchButton.dismiss(
+                                  icon: tokens.icons.close,
+                                  semanticLabel: dismissLabel,
+                                  onPressed: onDismiss,
+                                ),
+                            ],
+                          ),
                         ),
                         if (body case final body?)
                           DefaultTextStyle.merge(

@@ -744,6 +744,24 @@ void main() {
       expect((await listed()).every((i) => !i.unread), isTrue);
     });
 
+    test(
+      'a read batch keeps read times and leaves other notices unread',
+      () async {
+        await notices.recordAnnouncement(id, 'Two', at: now);
+        final items = await listed();
+        await notices.read(items.first.id);
+        now = now.add(const Duration(hours: 1));
+        await notices.readMany([items.first.id, items[1].id]);
+
+        final reads = {
+          for (final notice in await stored()) notice.id: notice.readAt,
+        };
+        expect(reads[items.first.id], _start);
+        expect(reads[items[1].id], now);
+        expect(reads[items.last.id], isNull);
+      },
+    );
+
     test('dismiss hides one notice and keeps the row, read', () async {
       final target = (await listed()).last;
       await notices.dismiss([target.id]);

@@ -96,6 +96,7 @@ class AppIcons {
   /// The notification centre's head and the kinds of notice the app writes
   /// itself (K46): a subscription about to end, one that ended, one its
   /// server refuses.
+  IconData get noticeProviderFilter => GlitchIcons.categorySearch;
   IconData get markAllAsRead => GlitchIcons.markAllAsRead;
   IconData get clearAll => GlitchIcons.playlistRemove;
   IconData get notificationSettings => GlitchIcons.tune;
@@ -231,6 +232,7 @@ class AppIcons {
     search,
     scanQr,
     notifications,
+    noticeProviderFilter,
     markAllAsRead,
     clearAll,
     notificationSettings,

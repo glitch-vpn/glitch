@@ -290,11 +290,11 @@ class TvSettingsRow extends StatelessWidget {
     required this.label,
     required TvLazyWalk this.walk,
     required Object this.itemKey,
+    this.icon,
     this.value,
     this.trail,
     this.onSelect,
-  }) : icon = null,
-       description = null,
+  }) : description = null,
        descriptionColor = null,
        detail = null,
        control = null,
@@ -327,8 +327,6 @@ class TvSettingsRow extends StatelessWidget {
   final bool address;
   final bool enabled;
   final bool autofocus;
-
-  /// What a list under a fade keeps clear below the row once it is reached.
   final double clearBelow;
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
@@ -365,6 +363,7 @@ class TvSettingsRow extends StatelessWidget {
         radius: radius,
         clearBelow: TvLayout.lazyClearBelow * tokens.metrics.scale,
         onSelect: onSelect,
+        onKeyEvent: inList ? _rightOpens : null,
         builder: content,
       );
     }

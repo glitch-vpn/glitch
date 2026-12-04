@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-
 import '../../../core/format/notice_dates.dart';
+
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/keyboard_focus.dart';
@@ -34,6 +34,65 @@ class NoticeList extends StatefulWidget {
 
   @override
   State<NoticeList> createState() => _NoticeListState();
+}
+
+String noticeGroupLabel(
+  NoticeGroup group,
+  Translations translations,
+  DateTime now,
+) => switch (group.day) {
+  NoticeDay.today => translations.notificationCentre.group.today,
+  NoticeDay.thisWeek => translations.notificationCentre.group.thisWeek,
+  NoticeDay.month => noticeMonthHead(group.month!, now, translations),
+};
+
+double noticeDateHeadExtent(GlitchTokens tokens) {
+  final overline = tokens.typography.overline;
+  return overline.height! * overline.fontSize! + tokens.metrics.spacingSm;
+}
+
+/// The date head masks the cards that scroll beneath it.
+class NoticeDateHead extends SliverPersistentHeaderDelegate {
+  const NoticeDateHead({
+    required this.label,
+    required this.fill,
+    required this.extent,
+    this.inset = 0,
+  });
+
+  final String label;
+  final Color fill;
+  final double extent;
+  final double inset;
+
+  @override
+  double get minExtent => extent;
+
+  @override
+  double get maxExtent => extent;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => ColoredBox(
+    color: fill,
+    child: Padding(
+      padding: EdgeInsets.all(inset),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ExcludeFocus(child: GlitchSectionTitle(label)),
+      ),
+    ),
+  );
+
+  @override
+  bool shouldRebuild(NoticeDateHead oldDelegate) =>
+      label != oldDelegate.label ||
+      fill != oldDelegate.fill ||
+      extent != oldDelegate.extent ||
+      inset != oldDelegate.inset;
 }
 
 class _NoticeListState extends State<NoticeList> {
@@ -80,20 +139,14 @@ class _NoticeListState extends State<NoticeList> {
                                 slivers: [
                                   SliverPersistentHeader(
                                     pinned: true,
-                                    delegate: _DateHead(
-                                      label: _label(
+                                    delegate: NoticeDateHead(
+                                      label: noticeGroupLabel(
                                         group,
                                         translations,
                                         widget.now,
                                       ),
                                       fill: tokens.colors.surface,
-                                      extent:
-                                          (tokens.typography.overline.height! *
-                                              tokens
-                                                  .typography
-                                                  .overline
-                                                  .fontSize!) +
-                                          metrics.spacingSm,
+                                      extent: noticeDateHeadExtent(tokens),
                                     ),
                                   ),
                                   SliverList.separated(
@@ -138,50 +191,4 @@ class _NoticeListState extends State<NoticeList> {
           ),
     );
   }
-
-  String _label(NoticeGroup group, Translations translations, DateTime now) =>
-      switch (group.day) {
-        NoticeDay.today => translations.notificationCentre.group.today,
-        NoticeDay.thisWeek => translations.notificationCentre.group.thisWeek,
-        NoticeDay.month => noticeMonthHead(group.month!, now, translations),
-      };
-}
-
-/// A date head: the overline of its group on a band of the container's own
-/// fill, so what scrolls under it is hidden, not seen through.
-class _DateHead extends SliverPersistentHeaderDelegate {
-  const _DateHead({
-    required this.label,
-    required this.fill,
-    required this.extent,
-  });
-
-  final String label;
-  final Color fill;
-  final double extent;
-
-  @override
-  double get minExtent => extent;
-
-  @override
-  double get maxExtent => extent;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => ColoredBox(
-    color: fill,
-    child: Align(
-      alignment: AlignmentDirectional.topStart,
-      child: ExcludeFocus(child: GlitchSectionTitle(label)),
-    ),
-  );
-
-  @override
-  bool shouldRebuild(_DateHead oldDelegate) =>
-      label != oldDelegate.label ||
-      fill != oldDelegate.fill ||
-      extent != oldDelegate.extent;
 }

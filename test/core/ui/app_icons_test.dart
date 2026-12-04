@@ -17,9 +17,9 @@ void main() {
           .where((icon) => icon != icons.sendToDevice)
           .map((icon) => icon.codePoint)
           .toSet(),
-      // The notice kinds, the centre's Clear all and its settings entry draw
-      // glyphs other roles also draw (K46).
-      hasLength(icons.all.length - 11),
+      // The notice kinds, provider filter, Clear all and Notification settings
+      // draw glyphs other roles also draw (K46).
+      hasLength(icons.all.length - 12),
     );
   });
 
@@ -29,6 +29,7 @@ void main() {
       expect(icons.noticeEnding, icons.sessionTime);
       expect(icons.noticeEnded, icons.linkClosed);
       expect(icons.noticeRefused, icons.blocked);
+      expect(icons.noticeProviderFilter, icons.inspector);
       expect(icons.clearAll, icons.discardPending);
       expect(icons.notificationSettings, icons.mode);
       expect(

@@ -27,11 +27,13 @@ class NoticeCard extends ConsumerWidget {
     required this.entry,
     this.onUpdate,
     this.pulses = true,
+    this.remote = false,
     super.key,
   });
 
   final NoticeEntry entry;
   final VoidCallback? onUpdate;
+  final bool remote;
 
   /// Whether an unread dot pulses as the card first appears.
   final bool pulses;
@@ -39,15 +41,14 @@ class NoticeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final colors = tokens.colors;
     final translations = context.t;
     final centre = translations.notificationCentre;
-    final icons = tokens.icons;
+    final (icon, iconColor) = noticeEmblem(entry.kind, entry.security, tokens);
 
     final now = ref.watch(noticeMomentProvider).toLocal();
     final renewUrl = entry.renewUrl;
     final renew =
-        renewUrl == null
+        remote || renewUrl == null
             ? null
             : InboxAction(
               label: centre.action.renew,
@@ -57,8 +58,6 @@ class NoticeCard extends ConsumerWidget {
     final version = entry.version ?? '';
     final card = switch (entry.kind) {
       NoticeKind.announcement => (
-        icon: null,
-        color: null,
         title: entry.providerName,
         body: NoticeText(
           entry.text ?? '',
@@ -68,8 +67,6 @@ class NoticeCard extends ConsumerWidget {
         action: null,
       ),
       NoticeKind.newVersion => (
-        icon: entry.security ? icons.shieldLock : icons.download,
-        color: entry.security ? colors.warningMark : colors.strongMuted,
         title:
             entry.security
                 ? centre.kind.security.title
@@ -86,24 +83,18 @@ class NoticeCard extends ConsumerWidget {
         ),
       ),
       NoticeKind.subscriptionEnding => (
-        icon: icons.noticeEnding,
-        color: colors.dangerFg,
         title: entry.providerName,
         body: Text(_endingText(translations)),
         detail: null,
         action: renew,
       ),
       NoticeKind.subscriptionEnded => (
-        icon: icons.noticeEnded,
-        color: colors.dangerFg,
         title: entry.providerName,
         body: Text(translations.subscription.ended),
         detail: null,
         action: renew,
       ),
       NoticeKind.updateRefused => (
-        icon: icons.noticeRefused,
-        color: colors.dangerFg,
         title: entry.providerName,
         body: Text(centre.kind.refused.text),
         detail: _Refusal(
@@ -117,8 +108,8 @@ class NoticeCard extends ConsumerWidget {
     return GlitchInboxCard(
       title: card.title,
       body: card.body,
-      icon: card.icon,
-      iconColor: card.color,
+      icon: icon,
+      iconColor: iconColor,
       warning: entry.kind == NoticeKind.newVersion && entry.security,
       detail: card.detail,
       action: card.action,
@@ -127,6 +118,7 @@ class NoticeCard extends ConsumerWidget {
       dismissLabel: centre.dismiss,
       unreadLabel: centre.unread,
       pulses: pulses,
+      remote: remote,
       onDismiss: () async {
         final report = repositoryFailureReporter(context);
         report(
@@ -145,6 +137,32 @@ class NoticeCard extends ConsumerWidget {
     );
   }
 }
+
+/// The app's own notice kinds carry the same glyph and tone in cards and toasts.
+(IconData?, Color?) noticeEmblem(
+  NoticeKind kind,
+  bool security,
+  GlitchTokens tokens,
+) => switch (kind) {
+  NoticeKind.announcement => (null, null),
+  NoticeKind.newVersion when security => (
+    tokens.icons.shieldLock,
+    tokens.colors.warningMark,
+  ),
+  NoticeKind.newVersion => (tokens.icons.download, tokens.colors.strongMuted),
+  NoticeKind.subscriptionEnding => (
+    tokens.icons.noticeEnding,
+    tokens.colors.dangerFg,
+  ),
+  NoticeKind.subscriptionEnded => (
+    tokens.icons.noticeEnded,
+    tokens.colors.dangerFg,
+  ),
+  NoticeKind.updateRefused => (
+    tokens.icons.noticeRefused,
+    tokens.colors.dangerFg,
+  ),
+};
 
 /// A refusal's detail under its text: the status code in `code-s`, then the
 /// answer as plain text, if the server gave one.

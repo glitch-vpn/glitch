@@ -68,6 +68,7 @@ class TvLazyWalk {
   Object? _stood;
   int _stoodIndex = 0;
   Object? _heading;
+  bool _landOnLastChild = false;
   bool _scrolling = false;
   bool _focusLostWithRow = false;
   int _revealRun = 0;
@@ -82,7 +83,11 @@ class TvLazyWalk {
     _keys = keys;
     _indexOf = {for (final (index, key) in keys.indexed) key: index};
     if (_stood case final stood? when _indexOf[stood] != null) {
-      _stoodIndex = _indexOf[stood]!;
+      final index = _indexOf[stood]!;
+      if (index != _stoodIndex && _rows[stood]?.node.hasFocus == true) {
+        _scheduleReveal();
+      }
+      _stoodIndex = index;
     }
     if (_heading case final heading? when !_indexOf.containsKey(heading)) {
       _heading = null;
@@ -113,6 +118,35 @@ class TvLazyWalk {
         position.pixels - position.minScrollExtent < 0.5;
   }
 
+  /// The stop a further key press moves from, including a move still landing.
+  Object? get currentKey => _heading ?? _stood;
+
+  /// Moves within the list to a named stop, such as the start of a date group.
+  void goTo(Object key) {
+    if (!_indexOf.containsKey(key)) return;
+    _heading = key;
+    _landOnLastChild = false;
+    _settle();
+  }
+
+  /// Keeps the focus at the anchor until the jump lays out the first stop.
+  void goToStart(ScrollPosition position) {
+    if (_keys.isEmpty) return;
+    _heading = _keys.first;
+    _landOnLastChild = false;
+    _focusLostWithRow = false;
+    _scrolling = true;
+    _anchor.requestFocus();
+    position.jumpTo(position.minScrollExtent);
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _scrolling = false;
+      _settle();
+    });
+  }
+
+  /// Focuses a built stop when the page returns from a level opened over it.
+  void focusBuilt(Object key) => _rows[key]?.node.requestFocus();
+
   KeyEventResult _onAnchorKey(FocusNode node, KeyEvent event) {
     if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
     return switch (tvDirectionOf(event)) {
@@ -140,7 +174,7 @@ class TvLazyWalk {
   /// A ↑ or ↓ press: [delta] rows from where the walk was heading, or from the
   /// row the focus is on. ↑ at the first row is not taken, so it goes on to
   /// leave the list; every other press is taken, even where it moves nothing.
-  KeyEventResult move(int delta) {
+  KeyEventResult move(int delta, {bool toLastChild = false}) {
     final fromKey = _heading ?? _stood;
     final from =
         fromKey == null ? _stoodIndex : _indexOf[fromKey] ?? _stoodIndex;
@@ -155,8 +189,10 @@ class TvLazyWalk {
       to = 0;
     }
     if (_keys.isEmpty) return KeyEventResult.handled;
+    if (to >= _keys.length && _heading == null) return KeyEventResult.handled;
     to = math.min(to, _keys.length - 1);
     _heading = _keys[to];
+    _landOnLastChild = toLastChild;
     _settle();
     return KeyEventResult.handled;
   }
@@ -190,7 +226,8 @@ class TvLazyWalk {
     final row = _rows[heading];
     if (row != null && row.isLaidOut) {
       _heading = null;
-      row.node.requestFocus();
+      final stop = _landOnLastChild ? row.childStops.lastOrNull : null;
+      (stop ?? row.node).requestFocus();
       return;
     }
     final position = _position;
@@ -229,12 +266,16 @@ class TvLazyWalk {
     return focus == null ||
         focus == FocusManager.instance.rootScope ||
         focus == _anchor ||
-        (focus is TvLazyRowNode && focus.walk == this);
+        _stoodHoldsFocus;
   }
 
   bool get _stoodHoldsFocus {
     final focus = FocusManager.instance.primaryFocus;
-    return focus is TvLazyRowNode && focus.walk == this;
+    return focus != null &&
+        [
+          focus,
+          ...focus.ancestors,
+        ].whereType<TvLazyRowNode>().any((node) => node.walk == this);
   }
 
   /// Where to scroll for the row of [heading], which is not built, to be: its
@@ -286,12 +327,12 @@ class TvLazyWalk {
   /// back to the item it stood on, or where that item stood if it is gone.
   void _restoreFocus() {
     if (!_focusLostWithRow || _disposed || _keys.isEmpty) return;
-    if (FocusManager.instance.primaryFocus case final focus?
-        when focus is TvLazyRowNode && focus.walk == this) {
+    if (_stoodHoldsFocus || _heading != null) {
       _focusLostWithRow = false;
       return;
     }
     _focusLostWithRow = false;
+    _landOnLastChild = false;
     final stood = _stood;
     _heading =
         stood != null && _indexOf.containsKey(stood)
@@ -381,8 +422,13 @@ class TvLazyRow extends StatefulWidget {
     required this.radius,
     required this.builder,
     this.label,
+    this.debugLabel,
+    this.clearAbove = 0,
     this.clearBelow = 0,
     this.onSelect,
+    this.onKeyEvent,
+    this.keepChildSemantics = false,
+    this.allowsChildFocus = false,
   }) : super(key: ValueKey(itemKey));
 
   final TvLazyWalk walk;
@@ -394,8 +440,13 @@ class TvLazyRow extends StatefulWidget {
 
   /// What a screen reader says.
   final String? label;
+  final String? debugLabel;
+  final double clearAbove;
   final double clearBelow;
   final VoidCallback? onSelect;
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
+  final bool keepChildSemantics;
+  final bool allowsChildFocus;
 
   @override
   State<TvLazyRow> createState() => _TvLazyRowState();
@@ -404,8 +455,11 @@ class TvLazyRow extends StatefulWidget {
 class _TvLazyRowState extends State<TvLazyRow> {
   late final TvLazyRowNode node = TvLazyRowNode(
     walk: widget.walk,
-    debugLabel: widget.label,
+    debugLabel: widget.debugLabel ?? widget.label,
   );
+
+  List<FocusNode> get childStops =>
+      widget.allowsChildFocus ? node.traversalDescendants.toList() : const [];
 
   /// The ring has been drawn since the focus arrived. An OK before that would
   /// act on a row the screen has not shown ringed.
@@ -479,19 +533,44 @@ class _TvLazyRowState extends State<TvLazyRow> {
     final box = context.findRenderObject();
     final position = Scrollable.maybeOf(context)?.position;
     if (box is! RenderBox || position == null) return null;
-    final viewport = RenderAbstractViewport.maybeOf(box);
+    final viewport = RenderAbstractViewport.maybeOf(box) as RenderObject?;
     if (viewport == null) return null;
     final reach = GlitchFocusRing.reach(context.tokens.metrics);
     final rect = Rect.fromLTRB(
       -reach,
-      -reach,
+      -reach - widget.clearAbove,
       box.size.width + reach,
       box.size.height + reach + widget.clearBelow,
     );
-    final atTop = viewport.getOffsetToReveal(box, 0, rect: rect).offset;
-    final atBottom = viewport.getOffsetToReveal(box, 1, rect: rect).offset;
+    // The viewport's estimated reveal offset can include the size of a pinned
+    // header in a sliver group. Compare the laid-out row to the viewport.
+    final target = MatrixUtils.transformRect(
+      box.getTransformTo(viewport),
+      rect,
+    );
+    final bounds = viewport.paintBounds;
+    final (leading, trailing) = switch (position.axisDirection) {
+      AxisDirection.down => (
+        target.top - bounds.top,
+        target.bottom - bounds.bottom,
+      ),
+      AxisDirection.up => (
+        bounds.bottom - target.bottom,
+        bounds.top - target.top,
+      ),
+      AxisDirection.right => (
+        target.left - bounds.left,
+        target.right - bounds.right,
+      ),
+      AxisDirection.left => (
+        bounds.right - target.right,
+        bounds.left - target.left,
+      ),
+    };
+    final atStart = position.pixels + leading;
+    final atEnd = position.pixels + trailing;
     return position.pixels
-        .clamp(math.min(atTop, atBottom), math.max(atTop, atBottom))
+        .clamp(math.min(atStart, atEnd), math.max(atStart, atEnd))
         .clamp(position.minScrollExtent, position.maxScrollExtent)
         .toDouble();
   }
@@ -507,10 +586,18 @@ class _TvLazyRowState extends State<TvLazyRow> {
 
   KeyEventResult _onKeyEvent(KeyEvent event) {
     switch (tvDirectionOf(event)) {
-      case TvDirection.up:
-        return widget.walk.move(-1);
-      case TvDirection.down:
-        return widget.walk.move(1);
+      case TvDirection.up || TvDirection.down:
+        final delta = tvDirectionOf(event) == TvDirection.up ? -1 : 1;
+        if (widget.allowsChildFocus && widget.walk._heading == null) {
+          final stops = [node, ...childStops];
+          final next =
+              stops.indexOf(FocusManager.instance.primaryFocus!) + delta;
+          if (next >= 0 && next < stops.length) {
+            stops[next].requestFocus();
+            return KeyEventResult.handled;
+          }
+        }
+        return widget.walk.move(delta, toLastChild: delta < 0);
       case TvDirection.left || TvDirection.right || null:
         break;
     }
@@ -518,7 +605,7 @@ class _TvLazyRowState extends State<TvLazyRow> {
       if (_ringDrawn) widget.onSelect!();
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    return widget.onKeyEvent?.call(event) ?? KeyEventResult.ignored;
   }
 
   @override
@@ -533,12 +620,16 @@ class _TvLazyRowState extends State<TvLazyRow> {
       label: widget.label,
       onTap: widget.onSelect,
       child: ExcludeSemantics(
+        excluding: !widget.keepChildSemantics,
         child: TvFocusFrame(
           node: node,
-          ringed: focused,
+          ringed: node.hasPrimaryFocus,
           radius: widget.radius,
           onKeyEvent: _onKeyEvent,
-          child: ExcludeFocus(child: widget.builder(context, focused)),
+          child: ExcludeFocus(
+            excluding: !widget.allowsChildFocus,
+            child: widget.builder(context, focused),
+          ),
         ),
       ),
     );

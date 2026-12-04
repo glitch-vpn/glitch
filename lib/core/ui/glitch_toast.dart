@@ -238,6 +238,7 @@ class GlitchToast extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final desktopScope = metrics.isDesktopScope || remote;
+    final remotePush = remote && pushed;
 
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreenFg,
@@ -259,6 +260,7 @@ class GlitchToast extends StatelessWidget {
             ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: remotePush ? metrics.spacingXs : 0,
               children: [
                 Row(
                   spacing: metrics.spacingXs,
@@ -313,9 +315,13 @@ class GlitchToast extends StatelessWidget {
       onPressed: onDismiss,
     );
 
-    final insetStart = metrics.spacingSm - scale;
+    final insetStart =
+        remotePush ? metrics.spacingSm : metrics.spacingSm - scale;
     // A remote toast has no ×, so its padding is the same at both ends.
-    final insetEnd = (remote ? metrics.spacingSm : metrics.spacingXs) - scale;
+    final insetEnd =
+        remotePush
+            ? metrics.spacingSm
+            : (remote ? metrics.spacingSm : metrics.spacingXs) - scale;
     final timer = PositionedDirectional(
       start: 0,
       end: 0,
@@ -338,7 +344,13 @@ class GlitchToast extends StatelessWidget {
         children: [
           Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+              padding:
+                  remotePush
+                      ? EdgeInsets.only(
+                        top: metrics.spacingSm,
+                        bottom: metrics.spacingSm + progressHeight * scale,
+                      )
+                      : EdgeInsets.symmetric(vertical: metrics.spacingXs),
               child: text,
             ),
           ),
@@ -347,7 +359,11 @@ class GlitchToast extends StatelessWidget {
         ],
       );
       final frameWidth = (accentWidth + 1) * scale;
-      final maxOuter = remote ? televisionMaxWidth : desktopMaxWidth;
+      final maxOuter = switch ((remote, pushed)) {
+        (true, true) => pushedMaxWidth,
+        (true, false) => televisionMaxWidth,
+        _ => desktopMaxWidth,
+      };
       content = Stack(
         children: [
           Padding(
@@ -414,7 +430,9 @@ class GlitchToast extends StatelessWidget {
       minWidth: desktopScope ? (minWidth - accentWidth - 1) * scale : 0,
       child:
           onTap == null
-              ? content
+              ? remotePush
+                  ? Semantics(liveRegion: true, child: content)
+                  : content
               : MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
@@ -1066,7 +1084,10 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     _countdown
       ..duration = GlitchToast.timeout(
         staysLonger: widget.message.staysLonger,
-        lines: lines,
+        lines:
+            widget.message.remote && widget.message.pushed
+                ? lines.clamp(1, GlitchToast.pushedMessageLines)
+                : lines,
       )
       ..forward(from: 0);
   }

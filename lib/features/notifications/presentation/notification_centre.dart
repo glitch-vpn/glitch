@@ -10,12 +10,12 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/keyboard_focus.dart';
-import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
 import '../application/notices.dart';
 import 'centre_head.dart';
+import 'notice_actions.dart';
 import 'notice_list.dart';
 
 /// Opens K46's centre from the header's bell: under the top bar on the phone,
@@ -124,7 +124,10 @@ class NotificationCentreBody extends ConsumerWidget {
           child: CentreHead(
             shown: shown,
             onSettings: onSettings,
-            onClearAll: () => _clearAll(context, ref, shown),
+            onClearAll:
+                () => clearNotices(context, ref, {
+                  for (final entry in shown) entry.noticeId,
+                }),
           ),
         ),
         Expanded(
@@ -136,26 +139,6 @@ class NotificationCentreBody extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Future<void> _clearAll(
-    BuildContext context,
-    WidgetRef ref,
-    List<NoticeEntry> shown,
-  ) async {
-    final report = repositoryFailureReporter(context);
-    final toasts = GlitchToastMessenger.maybeOf(context);
-    final translations = context.t;
-    final repository = ref.read(noticeRepositoryProvider);
-    final ids = {for (final entry in shown) entry.noticeId};
-
-    report(await repository.dismiss(ids));
-    toasts?.show(
-      type: GlitchToastType.success,
-      message: translations.notificationCentre.cleared,
-      actionLabel: translations.common.undo,
-      onAction: () async => report(await repository.restore(ids)),
     );
   }
 }

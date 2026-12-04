@@ -7,16 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_select.dart';
-import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
 import '../application/notices.dart';
+import 'notice_actions.dart';
 
 /// The centre's head: the filter by provider at the start; Mark all as read and
 /// the ⋮ menu with Notification settings and Clear all at the end. Mark all as
@@ -89,7 +88,9 @@ class CentreHead extends ConsumerWidget {
             icon: tokens.icons.markAllAsRead,
             semanticLabel: centre.markAllRead,
             onPressed:
-                unread.isEmpty ? null : () => _readAll(context, ref, unread),
+                unread.isEmpty
+                    ? null
+                    : () => readShownNotices(context, ref, unread),
           ),
         ),
         GlitchOptionsMenu(
@@ -110,25 +111,6 @@ class CentreHead extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  /// All providers reads everything the centre lists; a provider reads the
-  /// unread among what it shows.
-  Future<void> _readAll(
-    BuildContext context,
-    WidgetRef ref,
-    Set<int> unread,
-  ) async {
-    final report = repositoryFailureReporter(context);
-    final repository = ref.read(noticeRepositoryProvider);
-
-    if (ref.read(activeNoticeFilterProvider) == null) {
-      report(await repository.readAll());
-      return;
-    }
-    for (final id in unread) {
-      report(await repository.read(id));
-    }
   }
 
   /// The phone's choices: a sheet over the centre, All providers first, a pick
