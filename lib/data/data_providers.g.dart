@@ -434,6 +434,58 @@ final class ActiveConnectionProvider
 
 String _$activeConnectionHash() => r'7a9d517f42b89a18a05496cdc7c70341ffa6ec6e';
 
+/// What the repositories and a refresh ask about the running tunnel. The
+/// background run replaces it with the stored record, so it never reaches the
+/// core.
+
+@ProviderFor(carriedServers)
+final carriedServersProvider = CarriedServersProvider._();
+
+/// What the repositories and a refresh ask about the running tunnel. The
+/// background run replaces it with the stored record, so it never reaches the
+/// core.
+
+final class CarriedServersProvider
+    extends $FunctionalProvider<CarriedServers, CarriedServers, CarriedServers>
+    with $Provider<CarriedServers> {
+  /// What the repositories and a refresh ask about the running tunnel. The
+  /// background run replaces it with the stored record, so it never reaches the
+  /// core.
+  CarriedServersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'carriedServersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$carriedServersHash();
+
+  @$internal
+  @override
+  $ProviderElement<CarriedServers> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CarriedServers create(Ref ref) {
+    return carriedServers(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CarriedServers value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CarriedServers>(value),
+    );
+  }
+}
+
+String _$carriedServersHash() => r'1c16b461f9f0578ccbeee7eb71e31aef036a40e2';
+
 @ProviderFor(configRepository)
 final configRepositoryProvider = ConfigRepositoryProvider._();
 
@@ -478,7 +530,7 @@ final class ConfigRepositoryProvider
   }
 }
 
-String _$configRepositoryHash() => r'5a58df9d82b783112aedecf52e95fdde026f50d2';
+String _$configRepositoryHash() => r'86d565e26369798b469a46f5f01cf9173ebb2503';
 
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
@@ -621,6 +673,155 @@ final class NoticeRepositoryProvider
 }
 
 String _$noticeRepositoryHash() => r'41f4d6c70899827372884792a3b1f6d3891a7dba';
+
+/// The words of a push. Overridden at the composition root, where the
+/// translations are read.
+
+@ProviderFor(noticePushTexts)
+final noticePushTextsProvider = NoticePushTextsProvider._();
+
+/// The words of a push. Overridden at the composition root, where the
+/// translations are read.
+
+final class NoticePushTextsProvider
+    extends
+        $FunctionalProvider<NoticePushTexts, NoticePushTexts, NoticePushTexts>
+    with $Provider<NoticePushTexts> {
+  /// The words of a push. Overridden at the composition root, where the
+  /// translations are read.
+  NoticePushTextsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticePushTextsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticePushTextsHash();
+
+  @$internal
+  @override
+  $ProviderElement<NoticePushTexts> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NoticePushTexts create(Ref ref) {
+    return noticePushTexts(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NoticePushTexts value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NoticePushTexts>(value),
+    );
+  }
+}
+
+String _$noticePushTextsHash() => r'fb675102fd54ba5f5e855d207fe12e0501630b50';
+
+/// Whether the interface is showing, which is while its lifecycle says
+/// resumed: a notice is then shown by the interface itself, not posted. The
+/// background run has no interface.
+
+@ProviderFor(appOnScreen)
+final appOnScreenProvider = AppOnScreenProvider._();
+
+/// Whether the interface is showing, which is while its lifecycle says
+/// resumed: a notice is then shown by the interface itself, not posted. The
+/// background run has no interface.
+
+final class AppOnScreenProvider
+    extends
+        $FunctionalProvider<bool Function(), bool Function(), bool Function()>
+    with $Provider<bool Function()> {
+  /// Whether the interface is showing, which is while its lifecycle says
+  /// resumed: a notice is then shown by the interface itself, not posted. The
+  /// background run has no interface.
+  AppOnScreenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appOnScreenProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appOnScreenHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool Function()> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool Function() create(Ref ref) {
+    return appOnScreen(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool Function()>(value),
+    );
+  }
+}
+
+String _$appOnScreenHash() => r'12f76a11c52fc4d6bd9b42e0b6abc80947ea7188';
+
+/// Posts what the sweeps record to the shade.
+
+@ProviderFor(noticePusher)
+final noticePusherProvider = NoticePusherProvider._();
+
+/// Posts what the sweeps record to the shade.
+
+final class NoticePusherProvider
+    extends $FunctionalProvider<NoticePusher, NoticePusher, NoticePusher>
+    with $Provider<NoticePusher> {
+  /// Posts what the sweeps record to the shade.
+  NoticePusherProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticePusherProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticePusherHash();
+
+  @$internal
+  @override
+  $ProviderElement<NoticePusher> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NoticePusher create(Ref ref) {
+    return noticePusher(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NoticePusher value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NoticePusher>(value),
+    );
+  }
+}
+
+String _$noticePusherHash() => r'12e5efbccd154f4213a5304fb79fb608b6011dfd';
 
 @ProviderFor(appVersion)
 final appVersionProvider = AppVersionProvider._();
@@ -1223,7 +1424,7 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'3a58e207633b90059f6db20abf3faf9df8f406bc';
+    r'2ba57d0fd156d54b05134c0cd7bd75e6f84b803b';
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground

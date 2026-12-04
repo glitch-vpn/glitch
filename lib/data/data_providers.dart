@@ -4,6 +4,7 @@
 
 import 'dart:io' show Platform;
 
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -26,12 +27,16 @@ import 'net/subscription_client.dart';
 import 'net/subscription_move.dart';
 import 'net/subscription_refresher.dart';
 import 'net/update_routes.dart';
+import 'notices/notice_push_texts.dart';
+import 'notices/platform_notice_pusher.dart';
 import 'repositories/active_connection.dart';
+import 'repositories/carried_servers.dart';
 import 'repositories/config_repository.dart';
 import 'repositories/server_group.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/hotspot_repository.dart';
+import 'repositories/notice_pusher.dart';
 import 'repositories/notice_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/table_column_widths.dart';
@@ -130,10 +135,16 @@ ActiveConnection activeConnection(Ref ref) => ActiveConnection(
       .then((_) {}, onError: (Object _) {}),
 );
 
+/// What the repositories and a refresh ask about the running tunnel. The
+/// background run replaces it with the stored record, so it never reaches the
+/// core.
+@Riverpod(keepAlive: true)
+CarriedServers carriedServers(Ref ref) => ref.watch(activeConnectionProvider);
+
 @Riverpod(keepAlive: true)
 ConfigRepository configRepository(Ref ref) => ConfigRepository(
   ref.watch(appDatabaseProvider),
-  ref.watch(activeConnectionProvider),
+  ref.watch(carriedServersProvider),
 );
 
 @Riverpod(keepAlive: true)
@@ -148,6 +159,29 @@ SubscriptionRepository subscriptionRepository(Ref ref) =>
 NoticeRepository noticeRepository(Ref ref) => NoticeRepository(
   ref.watch(appDatabaseProvider),
   clock: ref.watch(clockProvider),
+);
+
+/// The words of a push. Overridden at the composition root, where the
+/// translations are read.
+@Riverpod(keepAlive: true)
+NoticePushTexts noticePushTexts(Ref ref) =>
+    throw UnimplementedError(
+      'noticePushTexts is overridden at the composition root',
+    );
+
+/// Whether the interface is showing, which is while its lifecycle says
+/// resumed: a notice is then shown by the interface itself, not posted. The
+/// background run has no interface.
+@Riverpod(keepAlive: true)
+bool Function() appOnScreen(Ref ref) =>
+    () => WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+/// Posts what the sweeps record to the shade.
+@Riverpod(keepAlive: true)
+NoticePusher noticePusher(Ref ref) => PlatformNoticePusher(
+  notices: ref.watch(noticeRepositoryProvider),
+  texts: ref.watch(noticePushTextsProvider),
+  appOnScreen: ref.watch(appOnScreenProvider),
 );
 
 @Riverpod(keepAlive: true)
@@ -243,7 +277,7 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
     subscriptions: ref.watch(subscriptionRepositoryProvider),
     configs: ref.watch(configRepositoryProvider),
     settings: ref.watch(settingsRepositoryProvider),
-    active: ref.watch(activeConnectionProvider),
+    active: ref.watch(carriedServersProvider),
     rules: ref.watch(ruleRepositoryProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),

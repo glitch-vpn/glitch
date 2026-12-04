@@ -23,3 +23,13 @@ const televisionChannel = MethodChannel('io.github.glitchvpn/television');
 /// `windows/runner/flutter_window.cpp`. A channel has one Dart handler, and
 /// `systemAnimationsDisabledProvider` holds it for those pushes.
 const deviceChannel = MethodChannel('io.github.glitchvpn/device');
+
+/// `Notices.CHANNEL`: the notices posted to Android's shade. Dart calls
+/// `createChannels`, `post`, `cancel`, `activeIds` and `takeLaunchNotice`; the
+/// host calls `opened` with the id of a notice a tap on the shade opened.
+const noticesChannel = MethodChannel('io.github.glitchvpn/notices');
+
+/// `BackgroundRefresh.CHANNEL`: the periodic refresh. In the activity's engine
+/// Dart calls `schedule` and `cancel` and the host calls `runDue` and
+/// `refreshed`; in the headless engine Dart calls `done`.
+const backgroundChannel = MethodChannel('io.github.glitchvpn/background');

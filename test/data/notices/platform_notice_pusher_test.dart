@@ -1,0 +1,169 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/notices/notice_push_texts.dart';
+import 'package:glitch_vpn/data/notices/platform_notice_pusher.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+
+import '../../support/results.dart';
+
+class _Texts implements NoticePushTexts {
+  @override
+  NoticeChannelNames get channelNames => const NoticeChannelNames(
+    announcements: 'Announcements',
+    subscriptionEnding: 'Ending',
+    appUpdates: 'Updates',
+  );
+
+  @override
+  String get lockScreenTitle => 'Notice';
+
+  @override
+  String summary(int count) => '$count notices';
+
+  @override
+  ({String title, String body}) of(NoticeItem notice) => (
+    title: notice.providerName ?? 'App',
+    body: notice.text ?? '',
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channel = MethodChannel('test/notices');
+  late AppDatabase db;
+  late NoticeRepository notices;
+  late List<MethodCall> calls;
+  late List<int> active;
+  late bool onScreen;
+  late String answer;
+  late int providerId;
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    notices = NoticeRepository(db, clock: () => DateTime(2026, 8, 1, 12));
+    providerId =
+        valueOf(
+          await SubscriptionRepository(
+            db,
+          ).createSubscription('https://panel.example.com/sub'),
+        ).providerId;
+    calls = [];
+    active = [];
+    onScreen = false;
+    answer = 'posted';
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          return switch (call.method) {
+            'activeIds' => active,
+            'post' => answer,
+            _ => null,
+          };
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+  });
+
+  PlatformNoticePusher pusher() => PlatformNoticePusher(
+    notices: notices,
+    texts: _Texts(),
+    appOnScreen: () => onScreen,
+    channel: channel,
+  );
+
+  Iterable<MethodCall> posts() => calls.where((c) => c.method == 'post');
+
+  test('posts each unpushed notice once and records it as pushed', () async {
+    await notices.recordAnnouncement(
+      providerId,
+      'See [the page](https://example.com) **now**',
+      at: DateTime(2026, 8, 1),
+    );
+
+    await pusher().push();
+    await pusher().push();
+
+    final post = posts().single.arguments as Map<Object?, Object?>;
+    expect(post['channel'], 'announcements');
+    expect(post['text'], 'See the page now');
+    expect(post['sound'], false);
+    expect(await notices.unpushed(), isEmpty);
+  });
+
+  test('records without posting while the app is on screen', () async {
+    onScreen = true;
+    await notices.recordAnnouncement(
+      providerId,
+      'Maintenance',
+      at: DateTime(2026, 8, 1),
+    );
+
+    await pusher().push();
+
+    expect(posts(), isEmpty);
+    expect(await notices.unpushed(), isEmpty);
+  });
+
+  test('records a notice the host declined to post', () async {
+    answer = 'declined';
+    await notices.recordAnnouncement(
+      providerId,
+      'Maintenance',
+      at: DateTime(2026, 8, 1),
+    );
+
+    await pusher().push();
+
+    expect(posts(), hasLength(1));
+    expect(await notices.unpushed(), isEmpty);
+  });
+
+  test('leaves a notice undecided while its channel does not exist', () async {
+    answer = 'noChannel';
+    await notices.recordAnnouncement(
+      providerId,
+      'Maintenance',
+      at: DateTime(2026, 8, 1),
+    );
+
+    await pusher().push();
+
+    expect(await notices.unpushed(), hasLength(1));
+  });
+
+  test('takes down a posted notice the user has read', () async {
+    await notices.recordAnnouncement(
+      providerId,
+      'Maintenance',
+      at: DateTime(2026, 8, 1),
+    );
+    final id = (await notices.watchVisible().first).single.id;
+    await notices.read(id);
+    active = [id];
+
+    await pusher().push();
+
+    final cancel = calls.singleWhere((c) => c.method == 'cancel');
+    expect((cancel.arguments as Map)['ids'], [id]);
+  });
+
+  test('creates the channels with the names it was given', () async {
+    await pusher().syncChannels();
+
+    expect(calls.single.arguments, {
+      'announcements': 'Announcements',
+      'ending': 'Ending',
+      'updates': 'Updates',
+    });
+  });
+}

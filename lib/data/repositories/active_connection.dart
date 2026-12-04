@@ -484,8 +484,7 @@ class ActiveConnection implements CarriedServers {
         await _settings.setConnectedServerIds(serverIds);
       });
 
-  /// Whether a session is up or being started, so what the store holds may
-  /// change but the pool the engine was given may not.
+  @override
   bool get isLive => _handedOver != null || _tunnelIsUp;
 
   @override

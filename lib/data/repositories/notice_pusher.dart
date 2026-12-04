@@ -12,6 +12,10 @@ abstract interface class NoticePusher {
   /// while the launcher is disguised.
   Future<void> push();
 
+  /// Makes the system's channels for the notices, in the stored language, or
+  /// renames them after the language changed.
+  Future<void> syncChannels();
+
   /// Takes the posted notifications of [noticeIds] down: reading, dismissing
   /// or withdrawing a notice cancels its push.
   Future<void> cancel(Iterable<int> noticeIds);

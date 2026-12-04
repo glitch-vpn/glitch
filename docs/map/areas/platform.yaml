@@ -13,13 +13,15 @@ areas:
       - lib/app/television.dart
       - lib/app/television.g.dart
       - lib/core/launcher_identity.dart
+      - lib/data/notices/**
       - test/app/launcher_disguise_test.dart
       - test/app/reduce_motion_test.dart
       - test/app/television_test.dart
+      - test/data/notices/**
       - test/support/host_says.dart
     tests:
       - flutter build apk --debug
-      - flutter test test/app/launcher_disguise_test.dart test/app/reduce_motion_test.dart test/app/television_test.dart
+      - flutter test test/app/launcher_disguise_test.dart test/app/reduce_motion_test.dart test/app/television_test.dart test/data/notices
     checks: [AF-02]
     checklists: [UC-02]
     risk: high

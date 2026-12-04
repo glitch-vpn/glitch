@@ -14,7 +14,7 @@ import '../sources/link_label.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
 import '../sources/payload_limit.dart';
-import 'active_connection.dart';
+import 'carried_servers.dart';
 import 'repository_failure.dart';
 import 'server_group.dart';
 import 'server_selection.dart';
@@ -80,7 +80,7 @@ class ConfigRepository {
   }) : _favourites = favourites;
 
   final AppDatabase _db;
-  final ActiveConnection _active;
+  final CarriedServers _active;
   final ReferenceMembership _favourites;
 
   final _selectionInputChanges = StreamController<void>.broadcast();

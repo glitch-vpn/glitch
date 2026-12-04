@@ -941,6 +941,9 @@ DatabaseSetup encryptedDatabaseSetup(String key) => (database) {
   } on SqliteException catch (error) {
     throw DatabaseKeyRejected(error.extendedResultCode);
   }
+  // The background refresh holds a second connection to the file; a write that
+  // meets the other's waits for it instead of failing with SQLITE_BUSY.
+  database.execute('PRAGMA busy_timeout = 5000');
 };
 
 /// A sqlite3 without the cipher layer accepts `PRAGMA key` and ignores it, so
