@@ -394,18 +394,16 @@ class PermissionFacts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final television = context.shellMode.isTelevision;
-    final rows = [
-      for (final fact in facts)
-        GlitchSettingsRow(
-          icon: fact.icon,
-          label: fact.title,
-          description: fact.description,
-        ),
-    ];
-    return television
-        ? GlitchSettingsGroup.unclipped(children: rows)
-        : GlitchSettingsGroup(children: rows);
+    return GlitchSettingsGroup(
+      children: [
+        for (final fact in facts)
+          GlitchSettingsRow(
+            icon: fact.icon,
+            label: fact.title,
+            description: fact.description,
+          ),
+      ],
+    );
   }
 }
 
