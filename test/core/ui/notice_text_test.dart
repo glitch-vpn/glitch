@@ -40,6 +40,7 @@ void main() {
       ),
     ),
     mode: mode,
+    // A long press waits on a timer.
     tickersEnabled: true,
   );
 

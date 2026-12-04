@@ -53,6 +53,7 @@ void main() {
         ),
       ),
       mode: mode,
+      // A dialog opens on a ticker.
       tickersEnabled: true,
     );
     await tester.tap(find.text('raise'));
