@@ -27,6 +27,8 @@ class GlitchSelect<T> extends StatelessWidget {
     required this.onChanged,
     this.compact = false,
     this.applyAfterClose = false,
+    this.visibleRows,
+    this.onOpen,
     super.key,
   });
 
@@ -39,6 +41,13 @@ class GlitchSelect<T> extends StatelessWidget {
   /// A pick is handed to [onChanged] once the list has closed, for a choice
   /// that moves what stands under the pointer.
   final bool applyAfterClose;
+
+  /// How many options show before the list scrolls inside its panel.
+  final int? visibleRows;
+
+  /// Where the choices open on a shell that shows them in a sheet of its own:
+  /// a tap calls this instead of opening the panel.
+  final VoidCallback? onOpen;
 
   bool get _enabled => onChanged != null;
 
@@ -54,6 +63,7 @@ class GlitchSelect<T> extends StatelessWidget {
       panelBuilder:
           (context, handle) => GlitchMenuPanel(
             width: handle.anchor.width,
+            visibleRows: visibleRows,
             children: [
               for (final option in options)
                 GlitchMenuRow(
@@ -74,7 +84,7 @@ class GlitchSelect<T> extends StatelessWidget {
             open: open,
             enabled: _enabled,
             height: compact ? compactHeight * scale : tokens.metrics.control,
-            onTap: toggle,
+            onTap: onOpen ?? toggle,
           ),
     );
   }

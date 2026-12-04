@@ -9,15 +9,17 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 void main() {
   const icons = AppIcons();
 
-  test('only the approved disguise, masked-address, hide-app-names, send and '
-      'address roles share a glyph', () {
+  test('only the approved disguise, masked-address, hide-app-names, send, '
+      'address and notice roles share a glyph', () {
     expect(
       icons.all
           .where((icon) => icon != icons.disguise)
           .where((icon) => icon != icons.sendToDevice)
           .map((icon) => icon.codePoint)
           .toSet(),
-      hasLength(icons.all.length - 6),
+      // The notice kinds, the centre's Clear all and its settings entry draw
+      // glyphs other roles also draw (K46).
+      hasLength(icons.all.length - 11),
     );
   });
 

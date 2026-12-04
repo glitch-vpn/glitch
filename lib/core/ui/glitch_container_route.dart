@@ -174,10 +174,14 @@ Future<T?> showGlitchPanel<T>(
         );
 
 /// F6. A phone's sheet has no ×: it closes by swipe, back or the scrim.
+/// [overOpenPanel] lets it rise over the panel that is open instead of closing
+/// it, for a choice that belongs to that panel, such as the notification
+/// centre's filter.
 Future<T?> showGlitchSheet<T>(
   BuildContext context, {
   required GlitchPanelBuilder builder,
   bool showClose = false,
+  bool overOpenPanel = false,
   Listenable? rebuildOn,
   VoidCallback? onClosed,
   VoidCallback? onGone,
@@ -191,12 +195,15 @@ Future<T?> showGlitchSheet<T>(
   ),
   onClosed: onClosed,
   onGone: onGone,
+  closesOpenPanel: !overOpenPanel,
 );
 
-/// F12.
+/// F12. [fullWidth] lets the panel take the whole region's width instead of
+/// the drawer's own, for the phone's notification centre under its top bar.
 Future<T?> showGlitchDrawer<T>(
   BuildContext context, {
   required GlitchPanelBuilder builder,
+  bool fullWidth = false,
   Listenable? rebuildOn,
   VoidCallback? onClosed,
   VoidCallback? onGone,
@@ -204,6 +211,7 @@ Future<T?> showGlitchDrawer<T>(
   context,
   _DrawerRoute<T>(
     builder: builder,
+    fullWidth: fullWidth,
     rebuildOn: rebuildOn,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
     regions: ContainerRegions.maybeOf(context),
@@ -255,6 +263,7 @@ Future<T?> _pushPanel<T>(
   _PanelRoute<T> route, {
   VoidCallback? onClosed,
   VoidCallback? onGone,
+  bool closesOpenPanel = true,
 }) async {
   final navigator = Navigator.of(context);
   Route<dynamic>? top;
@@ -263,7 +272,7 @@ Future<T?> _pushPanel<T>(
     return true;
   });
 
-  if (top case final _PanelRoute<dynamic> open) {
+  if (top case final _PanelRoute<dynamic> open when closesOpenPanel) {
     // `maybePop` answers true for a close a `PopScope` took over, so the route
     // having left is what says whether it went.
     await navigator.maybePop();
@@ -667,9 +676,11 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     required super.rebuildOn,
     required super.reducedMotion,
     required this.regions,
+    required this.fullWidth,
   });
 
   final ContainerRegionsState? regions;
+  final bool fullWidth;
 
   @override
   void install() {
@@ -737,7 +748,10 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
               alignment: Alignment.centerRight,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: GlitchDrawer.width * metrics.scale,
+                  maxWidth:
+                      fullWidth
+                          ? double.infinity
+                          : GlitchDrawer.width * metrics.scale,
                 ),
                 child: _slide(
                   curved,

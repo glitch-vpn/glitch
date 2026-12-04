@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glitch_surface.dart';
 import 'glitch_focus_group.dart';
+import 'glyph_slot.dart';
 
 /// One run of an inbox card's text: plain, or a link that opens when [onOpen] is
 /// given. A link that is not live is a plain run.
@@ -19,12 +20,28 @@ class InboxTextPart {
   final VoidCallback? onOpen;
 }
 
-/// F8's inbox card as the notification centre draws it (K30). The title is one
-/// line, then the unread dot's 16 slot and the dismiss ×; the body wraps in full
-/// above a `surface3` line; the footer keeps the compact button's height with or
-/// without an action. An unread card is `surface2` with a `border` ring and a
-/// dot that pulses twice when the card first appears; a read one is `surface`
-/// with a `surface3` ring and keeps the dot's slot.
+/// The action at the foot of an inbox card: an F1 secondary compact button.
+class InboxAction {
+  const InboxAction({required this.label, required this.onPressed});
+
+  final String label;
+
+  /// Null draws the button disabled.
+  final VoidCallback? onPressed;
+}
+
+/// F8's inbox card as the notification centre draws it (K30, K46). The title is
+/// one line, then the unread dot's 16 slot and the dismiss ×; the body wraps in
+/// full above a `surface3` line; the footer keeps the compact button's height
+/// with or without an action. An unread card is `surface2` with a `border` ring
+/// and a dot that pulses twice when the card first appears; a read one is
+/// `surface` with a `surface3` ring and keeps the dot's slot.
+///
+/// A notice the app writes itself carries an [icon] of 16 before the title, in
+/// [iconColor]; a provider's announcement never does, so its text cannot pass
+/// for the app's. [warning] is the content warning's look, `accent-bg-yellow`
+/// in a `warning-mark` ring, read or not. [detail] is a line the app adds under
+/// the body in `body-s` `muted-fg`.
 class GlitchInboxCard extends StatelessWidget {
   const GlitchInboxCard({
     required this.title,
@@ -33,9 +50,15 @@ class GlitchInboxCard extends StatelessWidget {
     required this.unread,
     required this.dismissLabel,
     required this.onDismiss,
+    this.icon,
+    this.iconColor,
+    this.warning = false,
+    this.detail,
+    this.action,
     super.key,
   });
 
+  static const iconSize = 16.0;
   static const dotSlot = 16.0;
   static const dotSize = 8.0;
   static const pulseRingSize = 12.0;
@@ -46,6 +69,11 @@ class GlitchInboxCard extends StatelessWidget {
   final bool unread;
   final String dismissLabel;
   final VoidCallback? onDismiss;
+  final IconData? icon;
+  final Color? iconColor;
+  final bool warning;
+  final Widget? detail;
+  final InboxAction? action;
 
   @override
   Widget build(BuildContext context) {
@@ -58,12 +86,21 @@ class GlitchInboxCard extends StatelessWidget {
     return GlitchFocusGroup(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: unread ? colors.surface2 : colors.surface,
+          color:
+              warning
+                  ? colors.accentBgYellow
+                  : unread
+                  ? colors.surface2
+                  : colors.surface,
           borderRadius: radius,
         ),
         child: DecoratedBox(
           decoration: surfaceRing(
-            unread ? colors.border : colors.surface3,
+            warning
+                ? colors.warningMark
+                : unread
+                ? colors.border
+                : colors.surface3,
             radius,
             scale,
           ),
@@ -77,7 +114,10 @@ class GlitchInboxCard extends StatelessWidget {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: colors.surface3, width: scale),
+                      bottom: BorderSide(
+                        color: warning ? colors.border : colors.surface3,
+                        width: scale,
+                      ),
                     ),
                   ),
                   child: Padding(
@@ -89,6 +129,12 @@ class GlitchInboxCard extends StatelessWidget {
                         Row(
                           spacing: metrics.spacingXs,
                           children: [
+                            if (icon != null)
+                              GlyphSlot(
+                                icon: icon!,
+                                size: iconSize,
+                                color: iconColor ?? colors.mutedFg,
+                              ),
                             Expanded(
                               child: Text(
                                 title,
@@ -110,7 +156,14 @@ class GlitchInboxCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        _InboxText(parts: body),
+                        if (body.isNotEmpty) _InboxText(parts: body),
+                        if (detail case final detail?)
+                          DefaultTextStyle.merge(
+                            style: tokens.typography.bodyS.copyWith(
+                              color: colors.mutedFg,
+                            ),
+                            child: detail,
+                          ),
                       ],
                     ),
                   ),
@@ -119,14 +172,24 @@ class GlitchInboxCard extends StatelessWidget {
                   constraints: BoxConstraints(
                     minHeight: metrics.controlCompact,
                   ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      time,
-                      style: tokens.typography.codeS.copyWith(
-                        color: colors.mutedFg,
+                  child: Row(
+                    spacing: metrics.spacingXs,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          time,
+                          style: tokens.typography.codeS.copyWith(
+                            color: colors.mutedFg,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (action case final action?)
+                        GlitchButton.secondary(
+                          label: action.label,
+                          onPressed: action.onPressed,
+                          size: GlitchButtonSize.compact,
+                        ),
+                    ],
                   ),
                 ),
               ],

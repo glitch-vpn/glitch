@@ -206,16 +206,23 @@ class GlitchShell extends StatelessWidget {
                           ),
                         ),
                       )
-                      : _PhonePage(
-                        // Read above the scaffold, which takes the keyboard's
-                        // inset off what its body sees.
-                        barShown: MediaQuery.viewInsetsOf(context).bottom == 0,
-                        destinations: destinations,
-                        columnWidth: columnWidth,
-                        selected: selected,
-                        onSelected: onSelected,
-                        play: play,
-                        body: body,
+                      // The notification centre stands under the top bar, which
+                      // keeps its bell live to close it (UM5).
+                      : ContainerRegionInset(
+                        region: ContainerRegion.drawer,
+                        insets: EdgeInsets.only(top: topInset),
+                        child: _PhonePage(
+                          // Read above the scaffold, which takes the keyboard's
+                          // inset off what its body sees.
+                          barShown:
+                              MediaQuery.viewInsetsOf(context).bottom == 0,
+                          destinations: destinations,
+                          columnWidth: columnWidth,
+                          selected: selected,
+                          onSelected: onSelected,
+                          play: play,
+                          body: body,
+                        ),
                       ),
             ),
           ],

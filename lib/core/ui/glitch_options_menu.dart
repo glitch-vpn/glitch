@@ -45,7 +45,12 @@ class GlitchMenuItem {
 /// The panel draws its rows' keyboard ring itself: a row's neighbours paint
 /// after it, so a ring drawn by the row would lose the edge they cover.
 class GlitchMenuPanel extends StatefulWidget {
-  const GlitchMenuPanel({required this.children, this.width, super.key});
+  const GlitchMenuPanel({
+    required this.children,
+    this.width,
+    this.visibleRows,
+    super.key,
+  });
 
   static const minWidth = 160.0;
   static const maxWidth = 280.0;
@@ -55,6 +60,10 @@ class GlitchMenuPanel extends StatefulWidget {
   /// The width of the control the panel hangs from, taken instead of hugging
   /// its items, and never under [minWidth].
   final double? width;
+
+  /// How many rows show before the panel scrolls inside; null grows with its
+  /// items.
+  final int? visibleRows;
 
   @override
   State<GlitchMenuPanel> createState() => _GlitchMenuPanelState();
@@ -101,11 +110,19 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
                 children: [
                   Padding(
                     padding: EdgeInsets.all(padding),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: widget.children,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight:
+                            widget.visibleRows == null
+                                ? double.infinity
+                                : widget.visibleRows! * tokens.metrics.menuItem,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: widget.children,
+                        ),
                       ),
                     ),
                   ),
