@@ -63,7 +63,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     // Watched, not read: a read never rebuilds, so a store retry that replaces
     // the database would leave both running against the closed one.
     ref.watch(refreshLifecycleProvider);
-    ref.watch(backgroundRefreshHostProvider);
+    ref.watch(refreshAndPushHostProvider);
     ref.watch(pendingRemovalSweeperProvider);
     ref.watch(vpnStoredRecordsProvider);
     ref.watch(geoSourceSweeperProvider);

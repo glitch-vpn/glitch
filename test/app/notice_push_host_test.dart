@@ -51,7 +51,7 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(NoticeToastListener)),
       );
-      container.read(backgroundRefreshHostProvider);
+      container.read(refreshAndPushHostProvider);
 
       await tester.runAsync(() async {
         await notices.recordAnnouncement(

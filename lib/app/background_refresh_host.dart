@@ -27,7 +27,7 @@ part 'background_refresh_host.g.dart';
 /// behind it. Watched from the composition root; nothing else reads it, and the
 /// channel has this one handler.
 @Riverpod(keepAlive: true)
-void backgroundRefreshHost(Ref ref) {
+void refreshAndPushHost(Ref ref) {
   final notices = ref.watch(noticeRepositoryProvider);
   final unpushed = notices
       .watchVisible()

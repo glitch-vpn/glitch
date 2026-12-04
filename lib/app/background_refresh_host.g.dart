@@ -8,48 +8,57 @@ part of 'background_refresh_host.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The interface's side of Android's background job, in the engine the activity
-/// owns: the job is enqueued while a subscription exists and cancelled when none
-/// does; a run the job asks for (`runDue`) is done here on the one database
-/// connection, and `refreshed` says a headless run wrote behind it. Every
-/// notice a refresh here records is pushed as it arrives. Watched from the
-/// composition root; nothing else reads it, and the channel has this one
-/// handler.
+/// The interface's side of the notices' push, on every platform: every notice
+/// a refresh here records is pushed as it arrives, which on a desktop is only
+/// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+///
+/// On Android it is also the interface's side of the background job, in the
+/// engine the activity owns: the job is enqueued while a subscription exists
+/// and cancelled when none does; a run the job asks for (`runDue`) is done here
+/// on the one database connection, and `refreshed` says a headless run wrote
+/// behind it. Watched from the composition root; nothing else reads it, and the
+/// channel has this one handler.
 
-@ProviderFor(backgroundRefreshHost)
-final backgroundRefreshHostProvider = BackgroundRefreshHostProvider._();
+@ProviderFor(refreshAndPushHost)
+final refreshAndPushHostProvider = RefreshAndPushHostProvider._();
 
-/// The interface's side of Android's background job, in the engine the activity
-/// owns: the job is enqueued while a subscription exists and cancelled when none
-/// does; a run the job asks for (`runDue`) is done here on the one database
-/// connection, and `refreshed` says a headless run wrote behind it. Every
-/// notice a refresh here records is pushed as it arrives. Watched from the
-/// composition root; nothing else reads it, and the channel has this one
-/// handler.
+/// The interface's side of the notices' push, on every platform: every notice
+/// a refresh here records is pushed as it arrives, which on a desktop is only
+/// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+///
+/// On Android it is also the interface's side of the background job, in the
+/// engine the activity owns: the job is enqueued while a subscription exists
+/// and cancelled when none does; a run the job asks for (`runDue`) is done here
+/// on the one database connection, and `refreshed` says a headless run wrote
+/// behind it. Watched from the composition root; nothing else reads it, and the
+/// channel has this one handler.
 
-final class BackgroundRefreshHostProvider
+final class RefreshAndPushHostProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// The interface's side of Android's background job, in the engine the activity
-  /// owns: the job is enqueued while a subscription exists and cancelled when none
-  /// does; a run the job asks for (`runDue`) is done here on the one database
-  /// connection, and `refreshed` says a headless run wrote behind it. Every
-  /// notice a refresh here records is pushed as it arrives. Watched from the
-  /// composition root; nothing else reads it, and the channel has this one
-  /// handler.
-  BackgroundRefreshHostProvider._()
+  /// The interface's side of the notices' push, on every platform: every notice
+  /// a refresh here records is pushed as it arrives, which on a desktop is only
+  /// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+  ///
+  /// On Android it is also the interface's side of the background job, in the
+  /// engine the activity owns: the job is enqueued while a subscription exists
+  /// and cancelled when none does; a run the job asks for (`runDue`) is done here
+  /// on the one database connection, and `refreshed` says a headless run wrote
+  /// behind it. Watched from the composition root; nothing else reads it, and the
+  /// channel has this one handler.
+  RefreshAndPushHostProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'backgroundRefreshHostProvider',
+        name: r'refreshAndPushHostProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$backgroundRefreshHostHash();
+  String debugGetCreateSourceHash() => _$refreshAndPushHostHash();
 
   @$internal
   @override
@@ -58,7 +67,7 @@ final class BackgroundRefreshHostProvider
 
   @override
   void create(Ref ref) {
-    return backgroundRefreshHost(ref);
+    return refreshAndPushHost(ref);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -70,5 +79,5 @@ final class BackgroundRefreshHostProvider
   }
 }
 
-String _$backgroundRefreshHostHash() =>
-    r'934abb65848a6125294279164f7f1b172c3fd1c6';
+String _$refreshAndPushHostHash() =>
+    r'a32c92f8c228324cb97ba75958f46801ae2e2779';

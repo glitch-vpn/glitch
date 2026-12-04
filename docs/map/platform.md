@@ -158,7 +158,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **The background refresh is `BackgroundRefreshWorker` on androidx.work** (Apache-2.0, as the rest of androidx
   in the app; the library adds `RECEIVE_BOOT_COMPLETED` to the merged manifest, and its jobs survive a reboot):
   a periodic job, every hour within a 15-minute flex, that needs a network, enqueued with policy UPDATE while a
-  subscription exists and cancelled when none does (`backgroundRefreshHost`, over `io.github.glitchvpn/background`
+  subscription exists and cancelled when none does (`refreshAndPushHost`, over `io.github.glitchvpn/background`
   `schedule` and `cancel`). A run asks the activity's engine, while `MainActivity` has one attached
   (`BackgroundRefresh.attachedEngine`), to `runDue` on its own database connection; with none, or when its Dart has
   no handler yet, it starts a headless `FlutterEngine` at `package:glitch_vpn/app/background_refresh.dart`
