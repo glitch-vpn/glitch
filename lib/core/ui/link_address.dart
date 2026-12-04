@@ -41,7 +41,7 @@ class LinkAddress {
 /// The host row of the bubble and the warning: the host in `row-title` `fg`,
 /// then K8's unencrypted mark for an http address.
 class _HostLine extends StatelessWidget {
-  const _HostLine(this.link);
+  const _HostLine({required this.link});
 
   final LinkAddress link;
 
@@ -64,13 +64,17 @@ class _HostLine extends StatelessWidget {
   }
 }
 
+double _lineHeight(BuildContext context) {
+  final style = _addressStyle(context);
+  return style.fontSize! * style.height!;
+}
+
 TextStyle _addressStyle(BuildContext context) {
   final tokens = context.tokens;
   return tokens.typography.codeS.copyWith(color: tokens.colors.strongMuted);
 }
 
-/// K48's box for an address: `bg`, a `border` ring, radius 12 and no shadow,
-/// padding 8 12 with 4 between its lines.
+/// K48's box for an address.
 class _AddressBox extends StatelessWidget {
   const _AddressBox({required this.child});
 
@@ -115,7 +119,7 @@ class LinkAddressBubble extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: tokens.metrics.spacing2xs,
         children: [
-          _HostLine(link),
+          _HostLine(link: link),
           Text(link.address, style: _addressStyle(context)),
         ],
       ),
@@ -134,7 +138,6 @@ class LinkAddressScope extends StatefulWidget {
 
   /// Address lines the box shows before it scrolls.
   static const visibleLines = 2.5;
-  static const lineHeight = 16.0;
 
   final LinkAddress link;
 
@@ -147,13 +150,13 @@ class LinkAddressScope extends StatefulWidget {
 
 class _LinkAddressScopeState extends State<LinkAddressScope> {
   final _scroll = ScrollController();
-  final _ownNode = FocusNode(debugLabel: 'link address');
+  final _focusNode = FocusNode(debugLabel: 'link address');
   bool _scrolls = false;
 
   @override
   void dispose() {
     _scroll.dispose();
-    _ownNode.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -161,7 +164,7 @@ class _LinkAddressScopeState extends State<LinkAddressScope> {
     if (event is KeyUpEvent || !_scroll.hasClients) {
       return KeyEventResult.ignored;
     }
-    final line = LinkAddressScope.lineHeight * context.tokens.metrics.scale;
+    final line = _lineHeight(context);
     final position = _scroll.position;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowDown) {
@@ -197,14 +200,11 @@ class _LinkAddressScopeState extends State<LinkAddressScope> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final tv = widget.remote;
+    final remote = widget.remote;
 
     final address = ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight:
-            LinkAddressScope.visibleLines *
-            LinkAddressScope.lineHeight *
-            metrics.scale,
+        maxHeight: LinkAddressScope.visibleLines * _lineHeight(context),
       ),
       child: NotificationListener<ScrollMetricsNotification>(
         onNotification: _onMetrics,
@@ -231,13 +231,13 @@ class _LinkAddressScopeState extends State<LinkAddressScope> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         spacing: metrics.spacing2xs,
-        children: [_HostLine(widget.link), address],
+        children: [_HostLine(link: widget.link), address],
       ),
     );
-    if (!tv) return box;
+    if (!remote) return box;
 
     return Focus(
-      focusNode: _ownNode,
+      focusNode: _focusNode,
       canRequestFocus: _scrolls,
       skipTraversal: !_scrolls,
       onKeyEvent: _onKey,

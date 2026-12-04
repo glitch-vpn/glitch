@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 
 import '../format/notice_markup.dart';
 import '../layout/shell_mode.dart';
+import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'keyboard_focus.dart';
@@ -32,7 +33,6 @@ class NoticeText extends StatefulWidget {
   const NoticeText(this.text, {required this.onOpenLink, super.key});
 
   static const restDelay = Duration(milliseconds: 500);
-  static const bubbleGap = 8.0;
 
   final String text;
   final void Function(String address) onOpenLink;
@@ -204,7 +204,7 @@ class _NoticeTextState extends State<NoticeText> {
   /// paragraph, not to a span: a span's recogniser can only be a tap.
   void _longPress(Offset at) {
     final index = _boxes.indexWhere(
-      (lines) => lines.any((r) => r.contains(at)),
+      (lines) => lines.any((line) => line.contains(at)),
     );
     if (index >= 0) _show(index, _Reveal.longPress);
   }
@@ -260,8 +260,12 @@ class _NoticeTextState extends State<NoticeText> {
     return true;
   }
 
-  TextSpan _spanOf(NoticeSpan span, TextStyle base, int? linkIndex) {
-    final colors = context.tokens.colors;
+  TextSpan _spanOf(
+    NoticeSpan span,
+    TextStyle base,
+    GlitchColors colors,
+    int? linkIndex,
+  ) {
     var style = base;
     if (span.bold) {
       style = style.copyWith(fontWeight: FontWeight.w500, color: colors.fg);
@@ -271,6 +275,8 @@ class _NoticeTextState extends State<NoticeText> {
     if (linkIndex == null) return TextSpan(text: span.text, style: style);
 
     final link = _links[linkIndex];
+    // K48 offsets the underline by 3; Flutter's TextDecoration has no offset,
+    // so it is drawn at the font's own distance.
     final hovered = _hovered == linkIndex;
     return TextSpan(
       text: span.text,
@@ -299,7 +305,7 @@ class _NoticeTextState extends State<NoticeText> {
     final children = <InlineSpan>[];
     for (final span in _spans) {
       final index = span.link == null ? null : _linkAt(offset);
-      children.add(_spanOf(span, base, index));
+      children.add(_spanOf(span, base, colors, index));
       offset += span.text.length;
     }
     _measure();
@@ -398,7 +404,7 @@ class _NoticeTextState extends State<NoticeText> {
     final lines = _boxes[index];
     if (lines.isEmpty) return const SizedBox.shrink();
 
-    final gap = NoticeText.bubbleGap * context.tokens.metrics.scale;
+    final gap = context.tokens.metrics.spacingXs;
     final above = !context.shellMode.isDesktopScope;
     final first = lines.first;
     final last = lines.last;
