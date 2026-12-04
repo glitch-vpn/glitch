@@ -223,4 +223,29 @@ void main() {
     expect(find.text('2 new notifications'), findsOneWidget);
     expect(find.byType(Text), findsOneWidget);
   });
+
+  testWidgets(
+    'an action runs and closes the toast without opening the centre',
+    (tester) async {
+      final context = await pump(tester);
+      var action = 0;
+      var opened = 0;
+
+      showNoticeToast(
+        context,
+        title: 'Glitch VPN',
+        text: 'This subscription has ended',
+        actionLabel: 'Renew',
+        onAction: () => action++,
+        openCentre: () => opened++,
+      );
+      await tester.pump();
+      await tester.tap(find.text('Renew'));
+      await tester.pumpAndSettle();
+
+      expect(action, 1);
+      expect(opened, 0);
+      expect(find.text('This subscription has ended'), findsNothing);
+    },
+  );
 }

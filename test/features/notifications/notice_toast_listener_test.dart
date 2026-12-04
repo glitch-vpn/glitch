@@ -8,10 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/notifications/application/notice_centre.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notice_toast_listener.dart';
 
 import '../../support/fake_notice_push_texts.dart';
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 NoticeItem _announcement(int id, String provider, String text) => NoticeItem(
@@ -119,5 +121,61 @@ void main() {
     await tester.pump();
     expect(find.text('SecureNet VPN'), findsOneWidget);
     expect(find.text('2 new notifications'), findsNothing);
+  });
+
+  group('Renew', () {
+    NoticeItem ended() => NoticeItem(
+      id: 5,
+      kind: NoticeKind.subscriptionEnded,
+      providerId: 1,
+      providerName: 'SecureNet VPN',
+      text: 'This subscription has ended',
+      arrivedAt: DateTime(2026, 8, 1),
+    );
+
+    Future<ProviderContainer> pumpWith(
+      WidgetTester tester,
+      Map<int, SubscriptionWithProvider> subscriptions,
+    ) async {
+      await pumpScreen(
+        tester,
+        const NoticeToastListener(child: SizedBox.expand()),
+        overrides: [
+          noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
+          subscriptionsProvider.overrideWithValue(AsyncData(subscriptions)),
+        ],
+        // The toast counts down on a ticker.
+        tickersEnabled: true,
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(NoticeToastListener)),
+      );
+      return container;
+    }
+
+    testWidgets('stands under an ending notice where the provider has a page', (
+      tester,
+    ) async {
+      final container = await pumpWith(tester, {
+        1: subscriptionWithProvider(webPageUrl: 'https://secure.example.net/'),
+      });
+
+      container.read(noticeArrivalsProvider).add([ended()]);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Renew'), findsOneWidget);
+    });
+
+    testWidgets('is left out where there is no page to go to', (tester) async {
+      final container = await pumpWith(tester, {1: subscriptionWithProvider()});
+
+      container.read(noticeArrivalsProvider).add([ended()]);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('SecureNet VPN'), findsOneWidget);
+      expect(find.text('Renew'), findsNothing);
+    });
   });
 }

@@ -14,7 +14,8 @@ import '../../../i18n/translations.g.dart';
 /// which keeps bold and italic, shows a link as its text and ends in an
 /// ellipsis after two lines, since the links live in the centre; a press opens
 /// the centre through [openCentre]. An app notice carries its kind's [icon]; an
-/// announcement none. The toast reads nothing: the notice stays unread until
+/// announcement none; [actionLabel] and [onAction] are its action, Renew where
+/// there is a page to go to. The toast reads nothing: the notice stays unread until
 /// the centre is open.
 void showNoticeToast(
   BuildContext context, {
@@ -23,11 +24,15 @@ void showNoticeToast(
   required VoidCallback openCentre,
   IconData? icon,
   Color? iconColor,
+  String? actionLabel,
+  VoidCallback? onAction,
 }) => GlitchToastMessenger.maybeOf(context)?.showPushed(
   title: title,
   body: parseNoticeMarkup(text),
   icon: icon,
   iconColor: iconColor,
+  actionLabel: actionLabel,
+  onAction: onAction,
   onTap: openCentre,
 );
 

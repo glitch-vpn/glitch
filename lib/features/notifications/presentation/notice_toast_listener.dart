@@ -8,10 +8,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../i18n/translations.g.dart';
+import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
 import '../application/notice_centre.dart';
+import '../application/notices.dart';
 import 'notice_toast.dart';
 import 'notification_centre.dart';
 
@@ -49,7 +52,9 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       for (final notice in allArrived)
         if (notice.kind != NoticeKind.newVersion) notice,
     ];
-    if (!mounted || arrived.isEmpty || ref.read(noticeCentreOpenProvider)) return;
+    if (!mounted || arrived.isEmpty || ref.read(noticeCentreOpenProvider)) {
+      return;
+    }
     void openCentre() => showNotificationCentre(context, ref);
 
     if (arrived.length > 1) {
@@ -70,12 +75,21 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final icons = tokens.icons;
-    // The ending and ended glyphs are the roles that hold avg_time and timer_off.
     final (icon, iconColor) = switch (notice.kind) {
       NoticeKind.announcement || NoticeKind.newVersion => (null, null),
-      NoticeKind.subscriptionEnding => (icons.sessionTime, colors.dangerFg),
-      NoticeKind.subscriptionEnded => (icons.linkClosed, colors.dangerFg),
-      NoticeKind.updateRefused => (icons.blocked, colors.dangerFg),
+      NoticeKind.subscriptionEnding => (icons.noticeEnding, colors.dangerFg),
+      NoticeKind.subscriptionEnded => (icons.noticeEnded, colors.dangerFg),
+      NoticeKind.updateRefused => (icons.noticeRefused, colors.dangerFg),
+    };
+
+    // Renew goes where the centre's card sends it: the provider's page, else its
+    // support address, else there is no action.
+    final renewUrl = switch (notice.kind) {
+      NoticeKind.subscriptionEnding ||
+      NoticeKind.subscriptionEnded => renewAddress(
+        (ref.read(subscriptionsProvider).value ?? const {})[notice.providerId],
+      ),
+      _ => null,
     };
     showNoticeToast(
       context,
@@ -83,6 +97,9 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       text: texts.body,
       icon: icon,
       iconColor: iconColor,
+      actionLabel:
+          renewUrl == null ? null : context.t.notificationCentre.action.renew,
+      onAction: renewUrl == null ? null : () => openExternalUrl(renewUrl),
       openCentre: openCentre,
     );
   }

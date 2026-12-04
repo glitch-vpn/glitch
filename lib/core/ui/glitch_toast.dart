@@ -103,12 +103,15 @@ class GlitchToast extends StatelessWidget {
   /// [pushedMessageLines]. Pressing it runs [onTap]. [icon] is the kind's glyph
   /// where the notice is the app's own; an announcement has none, and
   /// [iconColor] is `muted-fg` unless the kind says otherwise. [remote] is the
-  /// television's: no close button and no tap.
+  /// television's: no close button, no tap and no action. [actionLabel] is the
+  /// notice's action (Renew), a compact secondary under the text.
   const GlitchToast.pushed({
     required String this.title,
     required List<NoticeSpan> this.body,
     this.icon,
     this.iconColor,
+    this.actionLabel,
+    this.onAction,
     this.progress = 1,
     this.onDismiss,
     this.onTap,
@@ -117,12 +120,14 @@ class GlitchToast extends StatelessWidget {
     super.key,
   }) : type = GlitchToastType.warning,
        message = null,
-       actionLabel = null,
-       onAction = null,
        actionFocusNode = null,
        assert(
-         !remote || (onDismiss == null && onTap == null),
-         'a remote toast is reached by neither a pointer nor a close button',
+         !remote || (onDismiss == null && onTap == null && onAction == null),
+         'a remote toast is reached by no pointer, close button or action',
+       ),
+       assert(
+         onAction == null || actionLabel != null,
+         'an action with no label is unreachable',
        );
 
   /// The lines a laid-out text takes, as the toast counts them for its timeout.
@@ -240,6 +245,15 @@ class GlitchToast extends StatelessWidget {
       GlitchToastType.error => colors.danger,
     };
 
+    final actionButton = switch (actionLabel) {
+      final label? => GlitchButton.secondary(
+        label: label,
+        onPressed: onAction,
+        size: GlitchButtonSize.compact,
+        focusNode: actionFocusNode,
+      ),
+      null => null,
+    };
     final text =
         pushed
             ? Column(
@@ -277,6 +291,11 @@ class GlitchToast extends StatelessWidget {
                       color: colors.strongMuted,
                     ),
                   ),
+                if (actionButton != null)
+                  Padding(
+                    padding: EdgeInsets.only(top: metrics.spacingXs),
+                    child: actionButton,
+                  ),
               ],
             )
             : Text(
@@ -286,15 +305,8 @@ class GlitchToast extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: tokens.typography.label.copyWith(color: colors.fg),
             );
-    final action = switch (actionLabel) {
-      final label? => GlitchButton.secondary(
-        label: label,
-        onPressed: onAction,
-        size: GlitchButtonSize.compact,
-        focusNode: actionFocusNode,
-      ),
-      null => null,
-    };
+    // A push toast keeps its action under its text; the others at the end.
+    final action = pushed ? null : actionButton;
     final dismiss = GlitchButton.dismiss(
       icon: tokens.icons.close,
       semanticLabel: context.t.accessibility.close,
@@ -550,14 +562,16 @@ class GlitchToastMessenger {
     required VoidCallback onTap,
     IconData? icon,
     Color? iconColor,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     _host.add(
       _ToastMessage(
         type: GlitchToastType.warning,
         title: title,
         message: null,
-        actionLabel: null,
-        onAction: null,
+        actionLabel: onTelevision ? null : actionLabel,
+        onAction: onTelevision ? null : onAction,
         onTap: onTap,
         body: body,
         icon: icon,
@@ -1156,6 +1170,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                     body: message.body!,
                     icon: message.icon,
                     iconColor: message.iconColor,
+                    actionLabel: message.actionLabel,
+                    onAction: message.onAction == null ? null : _runAction,
                     progress: progress,
                     remote: message.remote,
                     onDismiss: message.remote ? null : _dismiss,
