@@ -252,3 +252,10 @@ provider (`tool/fake_provider/`): the centre, the filter, Mark all as read, Clea
 warning and the TV's QR screen, the in-app toast, Settings › Notifications. Notes and screenshots: the session
 scratchpad's `agy-qa/walk1/`. Left for walk 2: a notice arriving in the background, the 402 path, a channel's sound
 changed in Android's settings.
+Walk 2 (the background) on 4 Dec 2026, same way: on the phone a notice refreshed in the background reaches the centre
+with its marks and no link and is not toasted again on opening; 402 and 404 (code and text) make their notices; with
+announcements off nothing posts and the centre hides them, and on again the stored text shows unread without a late
+push. Not checked: the shade post on the phone, which posts nothing while the launcher is disguised (q98; the phone is
+disguised as Fast Weather, so a walk turns that off first), and the stick's background refresh, whose subscription was
+not yet due. Seen: with the announcements channel at low importance, Android's page names a sound (Капли) while the
+app's row reads Silent, which is true (a low-importance channel plays none) but may read as a contradiction.
