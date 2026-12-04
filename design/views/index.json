@@ -29,7 +29,8 @@
     "flows/flow-B.js",
     "flows/flow-H.js",
     "flows/flow-L.js",
-    "flows/flow-O.js"
+    "flows/flow-O.js",
+    "flows/flow-V.js"
   ],
   "menu": [
     "system/F1-buttons.jsx",
@@ -261,7 +262,8 @@
         "K19",
         "K20",
         "K21",
-        "K43"
+        "K43",
+        "K47"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -286,6 +288,7 @@
         "cards/K40-reduce-motion.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
+        "cards/K29-share-server.jsx",
         "data/settings-samples.js",
         "system/settings-shared.jsx",
         "cards/K13-settings-page.jsx",
@@ -319,9 +322,21 @@
         "system/tv-stage.jsx",
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-shelf.jsx",
         "cards/K33-tv-home-servers.jsx",
+        "cards/K33-tv-home.jsx",
+        "cards/K35-tv-settings.jsx",
+        "cards/K36-tablet-stage.jsx",
+        "cards/K36-tablet-pages.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "data/notify-history-samples.js",
+        "cards/K46-notification-history.jsx",
+        "cards/K47-app-update.jsx",
+        "screens/V-phone-update.jsx",
+        "screens/V-desktop-update.jsx",
+        "screens/V-tablet-update.jsx",
+        "screens/V-tv-update.jsx"
       ]
     },
     "info": {
@@ -806,7 +821,8 @@
         "K43",
         "K44",
         "K45",
-        "K46"
+        "K46",
+        "K47"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -902,7 +918,8 @@
         "cards/K44-first-run.jsx",
         "cards/K45-permissions.jsx",
         "data/notify-history-samples.js",
-        "cards/K46-notification-history.jsx"
+        "cards/K46-notification-history.jsx",
+        "cards/K47-app-update.jsx"
       ]
     }
   },

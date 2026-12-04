@@ -111,6 +111,7 @@ XP.specs.K29 = () => (
 
 Object.assign(window, {
   ServerNameRow,
+  QR_SIDE,
   QrCode,
   ShareServer,
 });

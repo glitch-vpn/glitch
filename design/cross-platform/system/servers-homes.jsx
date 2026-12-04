@@ -15,12 +15,12 @@ const SELECT_BUTTON_WIDTH = 361;
 // by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
 // scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). With Power Comet as
 // Connect (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
-// connectHover: the pointer on Connect.
-function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false }) {
+// connectHover: the pointer on Connect. dialog: an F13 dialog under the header, the header's app buttons blocked (K47's window).
+function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
-      <WinHeader unread={unread} />
+      <WinHeader unread={unread} blocked={Boolean(dialog)} />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="home" mode="simple" />
         <div
@@ -45,6 +45,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
       <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} />
+      {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );
 }

@@ -162,9 +162,9 @@ const SplitTunnelingDrawer = ({ source = 'installed', apps = DRAWER_APPS, search
   </RightDrawer>
 );
 
-const AboutPage = () => (
+const AboutPage = ({ update }) => (
   <SettingsPage>
-    <AboutTab />
+    <AboutTab update={update} />
   </SettingsPage>
 );
 
@@ -184,8 +184,8 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // switch in a General section of its own above Interface (B-0618, a proposal). `connectionLead` stands first in the
 // Connection section: the status notification's row (K45). `notices` stands before Announcements: the app's own
 // notices' section (K46, approved 2026-12-04, B-0651), which holds the providers' announcements too: `announcements` false leaves out
-// the Announcements section.
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true }) {
+// the Announcements section. `appUpdate` stands first in About: K47's app update row.
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true, appUpdate }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -202,7 +202,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
             {announcements && <PhoneAnnouncementSwitches />}
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} lead={connectionLead} />
             <Section title="About">
-              <AboutPhone />
+              <AboutPhone update={appUpdate} />
             </Section>
           </Sections>
         </div>

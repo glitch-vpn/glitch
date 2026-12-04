@@ -273,7 +273,7 @@ it runs the info files K22 needs.
 Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM28, AM33) are in
 `screens/A-phone-send-to-tv.jsx`, so the view `#add` also runs `data/link-samples.js` and `cards/K38-device-link.jsx`.
 
-## Settings (flow N without the TV's and the tablet's rows, the view `#settings`)
+## Settings (flow N without the TV's and the tablet's rows, and flow V, the view `#settings`)
 
 | File | Holds |
 |---|---|
@@ -302,6 +302,9 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | NS1–NS15, NP1–NP36 and NM1–NM50 |
 | `flows/flow-N.js` | Flow N's head, labels and rows of frames (its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
 | `flows/flow-N-steps-1-12.js`, `-13-43.js`, `-44-74.js` | Flow N's steps by number: the desktop's tabs; the phone's screens, Routing's groups, Download updates; the settings added after |
+| `cards/K47-app-update.jsx` | K47, app updates (proposal B-0149): the «new version» window by the install's source and its security variant, the TV's screen with the release's QR, About's update row and its states, where the switch lives (K46); its rules in `K47-app-update.rules.md` |
+| `screens/V-phone-update.jsx`, `V-desktop-update.jsx`, `V-tablet-update.jsx`, `V-tv-update.jsx` | VM1–VM12, VS1–VS4, VB1, VB2 and TV140–TV143 |
+| `flows/flow-V.js` | Flow V, app updates: its steps, labels and rows of frames, the TV's and the tablet's among them |
 
 Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's main file. The General tab ends in K30's
 switches and the ping address falls back to the first of diagnostics' check addresses, so the view `#settings` also
@@ -340,7 +343,9 @@ flow of its own: every flow's frames show the shell.
 | `cards/K37-hotspot.jsx` | K37, the card's specimens |
 | `screens/H-desktop-hotspot.jsx` | HS1–HS7 and HP1, HP2: the hotspot's screen in the window, Windows only |
 
-K46 and its frames load at the end of every `from` list, after K45, whose Android chrome (`ANDROID_FONT`) they draw on.
+K46 and its frames load after K45, whose Android chrome (`ANDROID_FONT`) they draw on; K47 and flow V's frames load
+at the end of every `from` list, after K46, whose Notifications section (`NotificationsSection`) K47 shows as the
+place of its switch.
 Each card's rules are in `.rules.md` beside it; K30's rules write the 300-character budget as a number, a second copy
 of `ANNOUNCE_BUDGET`, since Markdown cannot read the constant. The hotspot's files load among the settings cards,
 after K15, whose connection mode carries the hotspot's switch; the homes the frames stand on are the servers' and the
