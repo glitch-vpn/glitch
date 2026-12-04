@@ -53,13 +53,13 @@ final class NoticeItemsProvider
 String _$noticeItemsHash() => r'b8f1661a2476f7f9ea853f8f774ae6ab2964936c';
 
 /// What the centre lists: the announcements among the notices, with the links
-/// each provider's subscription lets open. The other kinds have no card yet.
+/// each provider's subscription lets open. The other kinds are not drawn.
 
 @ProviderFor(notices)
 final noticesProvider = NoticesProvider._();
 
 /// What the centre lists: the announcements among the notices, with the links
-/// each provider's subscription lets open. The other kinds have no card yet.
+/// each provider's subscription lets open. The other kinds are not drawn.
 
 final class NoticesProvider
     extends
@@ -70,7 +70,7 @@ final class NoticesProvider
         >
     with $Provider<List<Announcement>> {
   /// What the centre lists: the announcements among the notices, with the links
-  /// each provider's subscription lets open. The other kinds have no card yet.
+  /// each provider's subscription lets open. The other kinds are not drawn.
   NoticesProvider._()
     : super(
         from: null,
