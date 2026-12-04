@@ -42,6 +42,17 @@ areas:
     checks: []
     checklists: [UC-08]
 
+  - id: release/notes-source
+    what: The per-version release notes source, and the tool CI writes the body, release.json and Play's notes with
+    paths:
+      - releases/**
+      - tool/release_files.dart
+      - test/tool/release_files_test.dart
+    tests:
+      - flutter test test/tool/release_files_test.dart
+    checks: []
+    checklists: [UC-08]
+
   - id: release/licences
     what: The licences and notices a shipped build carries
     paths:
