@@ -233,3 +233,17 @@ when the expiry was first seen plus the subscription's refresh interval).
   arriving inside the Undo window is never dismissed unseen and a clear survives the app being closed.
 - An ending notice counts the whole days left when it arrived, rounded up, and names its date as the design writes
   it (`formatDayAndMonthName`), in the shade and in the centre alike.
+
+## State, 2026-12-04 evening
+Merged on oss: (a) the ending and refusal notices, (b) the Android shade and the background refresh, (c) the copy,
+K48, and (d) the centre on phone, tablet and desktop, Settings › Notifications on every shell, the simple markdown
+with guarded links and the in-app toast, and the TV centre (TV130–TV135; built by Codex, finished by Antigravity,
+reviewed by Gemini). Left:
+- The walk over hours on the phone and the stick (the plan's list): a provider's announcement arriving in the
+  background and in the foreground, the ending thresholds, a 402, the channels' sound in Android's settings,
+  Clear all and Undo, links through the warning and the TV's QR screen.
+- The TV review's three nits: the toast is held back in the TV centre's sub-levels too, where the history is off
+  screen (`home_shell.dart`, `centreShown`); ↑ onto an announcement built from outside the cache lands on the card,
+  not its last link (`tv_lazy_list.dart` `_measure`); `TvChoiceLevel` is now shared by two features and belongs in
+  `lib/core/ui/`.
+- K46's frames still show the closing full stop on the app's own notices (above).

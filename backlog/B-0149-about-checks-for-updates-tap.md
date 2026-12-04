@@ -93,3 +93,10 @@ The design is approved (K47, flow V). Build order:
 - The window showing a version marks that version's notice read (K46: a notice already seen arrives read).
 - The stored switch is `app_settings.app_update_checks` (default on), which Settings › Notifications' «App updates»
   binds to.
+
+## State, 2026-12-04 evening
+Merged on oss: the daily check, the window (K47) over Home and on the TV, About's row, the background job's check.
+The GitHub flavour's self-update (download, SHA-256, `PackageInstaller`, the reconnect on `MY_PACKAGE_REPLACED`,
+`size` in `release.json`; built by Antigravity, reviewed by Claude, security sound) is in its last round: both
+centres' Update open the window rather than a page. The walk `AF-02/self-update-reconnect` needs a release on the
+repository to download from, so it waits for the first release (a test release will do).
