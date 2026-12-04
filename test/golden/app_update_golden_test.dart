@@ -37,6 +37,19 @@ ReleaseManifest _release({
 
 /// Design frames: VM2, VM3, VM10 and VM12 (the window over Home, from Play),
 /// VS1 and VB1 (desktop and tablet), VM4 to VM9 (About's row).
+//
+// Design golden: VM2 goldens/app_update_window_mobile
+// Design golden: VM3 goldens/app_update_window_security
+// Design golden: VM10 goldens/app_update_window_no_notes
+// Design golden: VM12 goldens/app_update_window_english_notes
+// Design golden: VS1 goldens/app_update_window_simple
+// Design golden: VB1 goldens/app_update_window_tablet
+// Design golden: VM4 goldens/app_update_row_up_to_date_mobile
+// Design golden: VM5 goldens/app_update_row_checking_mobile
+// Design golden: VM6 goldens/app_update_row_available_mobile
+// Design golden: VM7 goldens/app_update_row_available_mobile
+// Design golden: VM8 goldens/app_update_row_failed_mobile
+// Design golden: VM9 goldens/app_update_row_off_mobile
 void main() {
   setUpAll(loadAppFonts);
 
