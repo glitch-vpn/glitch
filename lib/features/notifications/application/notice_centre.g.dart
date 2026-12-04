@@ -345,3 +345,51 @@ abstract class _$NoticeCentreOpen extends $Notifier<bool> {
     return element.handleCreate(ref, build);
   }
 }
+
+@ProviderFor(tvNoticeHistoryPresence)
+final tvNoticeHistoryPresenceProvider = TvNoticeHistoryPresenceProvider._();
+
+final class TvNoticeHistoryPresenceProvider
+    extends
+        $FunctionalProvider<
+          TvNoticeHistoryPresence,
+          TvNoticeHistoryPresence,
+          TvNoticeHistoryPresence
+        >
+    with $Provider<TvNoticeHistoryPresence> {
+  TvNoticeHistoryPresenceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tvNoticeHistoryPresenceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tvNoticeHistoryPresenceHash();
+
+  @$internal
+  @override
+  $ProviderElement<TvNoticeHistoryPresence> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  TvNoticeHistoryPresence create(Ref ref) {
+    return tvNoticeHistoryPresence(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TvNoticeHistoryPresence value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TvNoticeHistoryPresence>(value),
+    );
+  }
+}
+
+String _$tvNoticeHistoryPresenceHash() =>
+    r'57453b122caaafb2beae852e05154e5d1b4a1c67';

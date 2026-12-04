@@ -417,4 +417,91 @@ void main() {
     expect(find.text('Provider news 2', findRichText: true), findsOneWidget);
     expect(find.byType(GlitchToast), findsNothing);
   });
+
+  testWidgets('an arrival raises a toast in TV notification sub-levels', (
+    tester,
+  ) async {
+    final store = _NoticeStore(inMemoryStore(), [_notice(1)]);
+    await _pumpHome(tester, store);
+    final container = _shellContainer(tester);
+    container
+        .read(shellControllerProvider.notifier)
+        .select(ShellDestination.settings);
+    await settleTv(tester);
+    await pressKeys(tester, [_down, _down, _down, _right]);
+    expect(focusedSpot(), 'Provider');
+
+    // TV135: Provider filter.
+    await pressKeys(tester, [_select]);
+    expect(focusedSpot(), 'All providers');
+    final arrivedInFilter = _notice(2, secure: true);
+    store.add(arrivedInFilter);
+    container.read(noticeArrivalsProvider).add([arrivedInFilter]);
+    await settleTv(tester);
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(find.text('Provider news 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byType(GlitchToast), findsNothing);
+
+    // Back to history, then TV131: Notification settings.
+    await pressBack(tester);
+    expect(focusedSpot(), 'Provider');
+    await pressKeys(tester, [_down, _down, _select]);
+    expect(focusedSpot(), 'tv notification updates');
+    final arrivedInSettings = _notice(3, secure: true);
+    store.add(arrivedInSettings);
+    container.read(noticeArrivalsProvider).add([arrivedInSettings]);
+    await settleTv(tester);
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(find.text('Provider news 3'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byType(GlitchToast), findsNothing);
+
+    // TV132: Announcements per provider.
+    await downTo(tester, 'tv notification announcements');
+    await pressKeys(tester, [_select]);
+    expect(focusedSpot(), 'All providers');
+    final arrivedInAnnouncements = _notice(4, secure: true);
+    store.add(arrivedInAnnouncements);
+    container.read(noticeArrivalsProvider).add([arrivedInAnnouncements]);
+    await settleTv(tester);
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(find.text('Provider news 4'), findsOneWidget);
+  });
+
+  testWidgets('an arrival raises a toast over the TV link QR screen', (
+    tester,
+  ) async {
+    final store = _NoticeStore(inMemoryStore(), [
+      _notice(1, body: 'See [Help](https://example.com/help).'),
+    ]);
+    await _pumpHome(tester, store);
+    final container = _shellContainer(tester);
+    container
+        .read(shellControllerProvider.notifier)
+        .select(ShellDestination.settings);
+    await settleTv(tester);
+    await pressKeys(tester, [_down, _down, _down, _right]);
+    await downTo(tester, 'notice 1');
+    await pressKeys(tester, [_down, _select]);
+    expect(find.byType(TvLinkWarning), findsOneWidget);
+
+    final arrivedOnQr = _notice(2, secure: true);
+    store.add(arrivedOnQr);
+    container.read(noticeArrivalsProvider).add([arrivedOnQr]);
+    await settleTv(tester);
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(find.text('Provider news 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byType(GlitchToast), findsNothing);
+
+    await pressBack(tester);
+    await settleTv(tester);
+    expect(find.byType(TvLinkWarning), findsNothing);
+    final arrivedOnHistory = _notice(3, secure: true);
+    store.add(arrivedOnHistory);
+    container.read(noticeArrivalsProvider).add([arrivedOnHistory]);
+    await settleTv(tester);
+    expect(find.byType(GlitchToast), findsNothing);
+  });
 }

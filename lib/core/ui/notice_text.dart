@@ -423,11 +423,12 @@ class _NoticeTextState extends State<NoticeText> {
     // Over the link where a finger does not cover it; under it where there is
     // no room above, near the top of the area, and on the desktop and the
     // television, as a hint stands.
-    final reserve = NoticeText.bubbleReserve * context.tokens.metrics.scale;
-    final top = render.localToGlobal(Offset(0, lines.first.top)).dy;
     final above =
         !context.shellMode.isDesktopScope &&
-        top - gap - reserve >= MediaQuery.viewPaddingOf(context).top;
+        render.localToGlobal(Offset(0, lines.first.top)).dy -
+                gap -
+                NoticeText.bubbleReserve * context.tokens.metrics.scale >=
+            MediaQuery.viewPaddingOf(context).top;
     final first = lines.first;
     final last = lines.last;
 

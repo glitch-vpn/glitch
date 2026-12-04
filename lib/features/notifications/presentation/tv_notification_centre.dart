@@ -69,7 +69,9 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
   final _seen = <int>{};
   Set<int> _unread = {};
   late final NoticeRepository _repository;
+  late final TvNoticeHistoryPresence _historyPresence;
   late TvPageScope _page;
+  ModalRoute<Object?>? _route;
   _NoticeLevel _level = _NoticeLevel.history;
   TvNoticeControl? _returnTo;
 
@@ -77,16 +79,23 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
   void initState() {
     super.initState();
     _repository = ref.read(noticeRepositoryProvider);
+    _historyPresence = ref.read(tvNoticeHistoryPresenceProvider)
+      ..attach(_isHistoryShown);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _page = TvPageScope.of(context);
+    _route = ModalRoute.of(context);
   }
+
+  bool _isHistoryShown() =>
+      mounted && _level == _NoticeLevel.history && (_route?.isCurrent ?? false);
 
   @override
   void dispose() {
+    _historyPresence.detach(_isHistoryShown);
     if (_page.bodyBack.value == _back) _page.bodyBack.value = null;
     final unreadSeen = _seen.intersection(_unread);
     if (unreadSeen.isNotEmpty) unawaited(_readSeen(unreadSeen));

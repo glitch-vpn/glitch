@@ -23,13 +23,8 @@ import 'notification_centre.dart';
 /// post, which it does while the app is on screen: one toast for one notice,
 /// one for several. A press opens the centre.
 class NoticeToastListener extends ConsumerStatefulWidget {
-  const NoticeToastListener({
-    required this.child,
-    this.centreShown = false,
-    super.key,
-  });
+  const NoticeToastListener({required this.child, super.key});
 
-  final bool centreShown;
   final Widget child;
 
   @override
@@ -60,8 +55,8 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
     ];
     if (!mounted ||
         arrived.isEmpty ||
-        widget.centreShown ||
-        ref.read(noticeCentreOpenProvider)) {
+        ref.read(noticeCentreOpenProvider) ||
+        ref.read(tvNoticeHistoryPresenceProvider).isShown) {
       return;
     }
     void openCentre() => showNotificationCentre(context, ref);

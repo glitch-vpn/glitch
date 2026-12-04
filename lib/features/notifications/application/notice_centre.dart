@@ -129,3 +129,21 @@ class NoticeCentreOpen extends _$NoticeCentreOpen {
 
   void closed() => state = false;
 }
+
+/// Whether the TV notification history is on screen right now: mounted and on
+/// the current route, so neither a sub-level nor a pushed screen covers it.
+class TvNoticeHistoryPresence {
+  bool Function()? _isShown;
+
+  bool get isShown => _isShown?.call() ?? false;
+
+  void attach(bool Function() isShown) => _isShown = isShown;
+
+  void detach(bool Function() isShown) {
+    if (_isShown == isShown) _isShown = null;
+  }
+}
+
+@Riverpod(keepAlive: true)
+TvNoticeHistoryPresence tvNoticeHistoryPresence(Ref ref) =>
+    TvNoticeHistoryPresence();

@@ -91,7 +91,8 @@ components and the containers, and this file does not repeat them.
   the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
   pusher only hands over); an ending or ended notice carries Renew where `renewAddress` finds a page, and a new version
   none (its own window tells of it). While the centre is on screen the notice stands at the top of the history.
-  The drawer reports this through `noticeCentreOpenProvider` and the TV shell reports when its Notifications section is shown.
+  The drawer reports this through `noticeCentreOpenProvider` and the TV centre reports through
+  `tvNoticeHistoryPresenceProvider` while its history is on screen (neither a sub-level nor a pushed screen over it).
 - Android's shade takes the same text as plain text with `styledPlainNoticeText`'s ranges, which `Notices.kt` makes
   `StyleSpan`s of; no markup crosses the channel.
 
