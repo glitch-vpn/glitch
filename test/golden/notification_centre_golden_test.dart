@@ -11,52 +11,74 @@ import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_select.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notification_centre.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
-// K30 in the containers flow U draws it in: US1, UP1 and UM1 (a new and a read
-// announcement under the bell's dot), US2 and UM2 (two at the 300-character
-// limit), UM4 (the empty centre). The frames' home sits under the scrim; here
-// the body is empty, so the centre is the subject of the image. The text is
-// made up, a provider's own.
+// K30's frames (US1, UP1, UM1, US2, UM2, UM4) and K46's history (US8, UM5, UM7,
+// UM13, UM17, UM18, UM19, US13): the centre in its container under the bell's
+// dot. The frames' home sits under the scrim; here the body is empty, so the
+// centre is the subject of the image. The text is made up, a provider's own.
 const _bodyKey = Key('centre-host-body');
 
-final _now = DateTime.utc(2026, 8, 5, 12);
+// A local time, so a date head does not move with the machine's zone.
+final _now = DateTime(2026, 8, 5, 12);
 
-typedef _Announcement =
-    ({SubscriptionWithProvider subscription, NoticeItem notice});
-
-_Announcement _announcement(
+NoticeItem _announcement(
+  int id,
   int providerId,
   String provider,
   String text, {
   required Duration age,
   bool unread = true,
-  String host = 'glitchvpn.net',
-}) => (
-  subscription: subscriptionWithProvider(
-    providerId: providerId,
-    providerName: provider,
-    subscriptionHost: host,
-  ),
-  notice: announcementNotice(
-    id: providerId,
-    providerId: providerId,
-    providerName: provider,
-    text: text,
-    arrivedAt: _now.subtract(age),
-    unread: unread,
-  ),
+}) => announcementNotice(
+  id: id,
+  providerId: providerId,
+  providerName: provider,
+  text: text,
+  arrivedAt: _now.subtract(age),
+  unread: unread,
+);
+
+NoticeItem _notice(
+  int id,
+  NoticeKind kind, {
+  required Duration age,
+  int? providerId,
+  String? provider,
+  String? text,
+  DateTime? endsAt,
+  String? version,
+  bool security = false,
+  int? statusCode,
+  bool unread = true,
+}) => NoticeItem(
+  id: id,
+  kind: kind,
+  providerId: providerId,
+  providerName: provider,
+  text: text,
+  endsAt: endsAt,
+  version: version,
+  security: security,
+  statusCode: statusCode,
+  arrivedAt: _now.subtract(age),
+  readAt: unread ? null : _now.subtract(age),
 );
 
 final _maintenance = _announcement(
+  1,
   1,
   'Glitch VPN',
   'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: '
@@ -67,16 +89,17 @@ final _maintenance = _announcement(
 
 final _newServers = _announcement(
   2,
+  2,
   'SecureNet VPN',
   'New servers in Istanbul and Warsaw are in the list.',
   age: const Duration(days: 3),
   unread: false,
-  host: 'securenet.example',
 );
 
 // The longest text a provider's announcement keeps, in the longest script of
 // the six locales' texts the design measured: 300 characters.
 final _atLimitRussian = _announcement(
+  2,
   2,
   'SecureNet VPN',
   'Плановые работы на серверах в Германии и Нидерландах пройдут в ночь на '
@@ -85,10 +108,10 @@ final _atLimitRussian = _announcement(
       'Новые серверы в Турции и в Казахстане уже в списке. Статус работ: '
       'https://securenet.example/status.',
   age: const Duration(hours: 1),
-  host: 'securenet.example',
 );
 
 final _atLimitEnglish = _announcement(
+  1,
   1,
   'Glitch VPN',
   'Maintenance on our servers in Germany and the Netherlands runs on '
@@ -100,11 +123,122 @@ final _atLimitEnglish = _announcement(
   unread: false,
 );
 
+// K46's history (UM5, US8): a new announcement, an ending, a version, an
+// earlier ending, and the month before.
+final _history = [
+  _announcement(
+    1,
+    1,
+    'SecureNet VPN',
+    'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC.',
+    age: const Duration(minutes: 12),
+  ),
+  _notice(
+    2,
+    NoticeKind.subscriptionEnding,
+    providerId: 1,
+    provider: 'Glitch VPN',
+    endsAt: DateTime(2026, 8, 6, 12),
+    age: const Duration(hours: 2),
+  ),
+  _notice(
+    3,
+    NoticeKind.newVersion,
+    version: '1.4.0',
+    age: const Duration(days: 1),
+    unread: false,
+  ),
+  _notice(
+    4,
+    NoticeKind.subscriptionEnding,
+    providerId: 1,
+    provider: 'Glitch VPN',
+    endsAt: DateTime(2026, 8, 8, 12),
+    age: const Duration(days: 2),
+    unread: false,
+  ),
+  _announcement(
+    5,
+    1,
+    'Glitch VPN',
+    'New servers in Istanbul and Warsaw are in the list.',
+    age: const Duration(days: 3),
+    unread: false,
+  ),
+  _announcement(
+    6,
+    2,
+    'SecureNet VPN',
+    'Hysteria2 servers in Finland are in the list.',
+    age: const Duration(days: 20),
+    unread: false,
+  ),
+];
+
+// UM7 and UM13: a security fix, a refusal with and without an answer, an ended
+// subscription with no site to renew at, a name longer than its line.
+final _corners = [
+  _notice(
+    1,
+    NoticeKind.newVersion,
+    version: '1.4.1',
+    security: true,
+    age: const Duration(hours: 3),
+  ),
+  _notice(
+    2,
+    NoticeKind.updateRefused,
+    providerId: 3,
+    provider: 'VPN Cloud',
+    statusCode: 403,
+    text:
+        'Access denied. This subscription key was revoked by the '
+        'administrator because it was used on more devices than the plan '
+        'allows. Contact support at support@vpncloud.example to get a new key…',
+    age: const Duration(minutes: 5),
+  ),
+  _notice(
+    3,
+    NoticeKind.updateRefused,
+    providerId: 4,
+    provider: 'SpeedyVPN',
+    statusCode: 410,
+    age: const Duration(hours: 1),
+  ),
+  _notice(
+    4,
+    NoticeKind.subscriptionEnded,
+    providerId: 5,
+    provider: 'VPN Cloud',
+    age: const Duration(days: 1),
+    unread: false,
+  ),
+  _announcement(
+    7,
+    6,
+    'Northern Lights Secure Network Premium',
+    'New servers in Oslo.',
+    age: const Duration(hours: 1),
+    unread: false,
+  ),
+];
+
+Map<int, SubscriptionWithProvider> _subscriptionsOf(List<NoticeItem> items) => {
+  for (final item in items)
+    if (item.providerId case final id?)
+      id: subscriptionWithProvider(
+        providerId: id,
+        providerName: item.providerName ?? '',
+        subscriptionHost: id == 2 ? 'securenet.example' : 'glitchvpn.net',
+        webPageUrl: id == 1 ? 'https://glitchvpn.net/account' : null,
+      ),
+};
+
 Future<void> _openCentre(
   WidgetTester tester, {
   required ShellMode mode,
   required ThemeVariant variant,
-  required List<_Announcement> shown,
+  required List<NoticeItem> shown,
 }) async {
   late WidgetRef captured;
   await pumpScreen(
@@ -130,29 +264,65 @@ Future<void> _openCentre(
     overrides: [
       ...homeOverrides(
         vpn: FakeVpnService(),
-        subscriptions: {
-          for (final announcement in shown)
-            announcement.subscription.providerId: announcement.subscription,
-        },
-        notices: [for (final announcement in shown) announcement.notice],
+        subscriptions: _subscriptionsOf(shown),
+        notices: shown,
       ),
       noticeMomentProvider.overrideWithValue(_now),
       // The shell's own consumer sits under muted tickers, where a provider
       // that was loading never rebuilds it; the dot is what is drawn here.
       hasUnreadNoticeProvider.overrideWithValue(
-        shown.any((announcement) => announcement.notice.unread),
+        shown.any((notice) => notice.unread),
       ),
     ],
   );
 
   unawaited(
-    showNotificationCentre(tester.element(find.byKey(_bodyKey)), captured),
+    showNotificationCentre(
+      tester.element(find.byKey(_bodyKey)),
+      captured,
+      onSettings: () {},
+      onUpdate: () {},
+    ),
   );
   await tester.pumpAndSettle();
 }
 
+Future<void> _openMenu(WidgetTester tester) async {
+  await tester.tap(
+    find.bySemanticsLabel(AppLocale.en.translations.accessibility.moreOptions),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openFilter(WidgetTester tester) async {
+  await tester.tap(find.byType(GlitchSelect<int?>));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _filterTo(WidgetTester tester, String provider) async {
+  await _openFilter(tester);
+  await tester.tap(
+    find.descendant(
+      of: find.byType(GlitchSheet),
+      matching: find.text(provider),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+typedef _Scene =
+    ({
+      List<NoticeItem> shown,
+      bool phoneOnly,
+      bool simpleOnly,
+      Future<void> Function(WidgetTester tester)? then,
+    });
+
 void main() {
-  setUpAll(loadAppFonts);
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting();
+  });
 
   // Design golden: US1 goldens/notification_centre_announcements_simple
   // Design golden: UP1 goldens/notification_centre_announcements_advanced
@@ -160,16 +330,78 @@ void main() {
   // Design golden: US2 goldens/notification_centre_at_limit_simple
   // Design golden: UM2 goldens/notification_centre_at_limit_mobile
   // Design golden: UM4 goldens/notification_centre_empty_mobile
-  final scenes = <String, ({List<_Announcement> shown, bool phoneOnly})>{
-    'announcements': (shown: [_maintenance, _newServers], phoneOnly: false),
-    'at_limit': (shown: [_atLimitRussian, _atLimitEnglish], phoneOnly: false),
-    'empty': (shown: const [], phoneOnly: true),
+  // Design golden: US8 goldens/notification_centre_history_simple
+  // Design golden: UM5 goldens/notification_centre_history_mobile
+  // Design golden: UM7 goldens/notification_centre_corners_mobile
+  // Design golden: UM13 goldens/notification_centre_corners_mobile
+  // Design golden: UM17 goldens/notification_centre_menu_mobile
+  // Design golden: UM18 goldens/notification_centre_filter_sheet_mobile
+  // Design golden: UM19 goldens/notification_centre_filtered_mobile
+  // Design golden: US13 goldens/notification_centre_filter_open_simple
+  final scenes = <String, _Scene>{
+    'announcements': (
+      shown: [_maintenance, _newServers],
+      phoneOnly: false,
+      simpleOnly: false,
+      then: null,
+    ),
+    'at_limit': (
+      shown: [_atLimitRussian, _atLimitEnglish],
+      phoneOnly: false,
+      simpleOnly: false,
+      then: null,
+    ),
+    'empty': (
+      shown: const <NoticeItem>[],
+      phoneOnly: true,
+      simpleOnly: false,
+      then: null,
+    ),
+    'history': (
+      shown: _history,
+      phoneOnly: false,
+      simpleOnly: false,
+      then: null,
+    ),
+    'corners': (
+      shown: _corners,
+      phoneOnly: false,
+      simpleOnly: false,
+      then: null,
+    ),
+    'menu': (
+      shown: _history,
+      phoneOnly: true,
+      simpleOnly: false,
+      then: _openMenu,
+    ),
+    'filter_sheet': (
+      shown: _history,
+      phoneOnly: true,
+      simpleOnly: false,
+      then: _openFilter,
+    ),
+    'filtered': (
+      shown: _history,
+      phoneOnly: true,
+      simpleOnly: false,
+      then: (tester) => _filterTo(tester, 'SecureNet VPN'),
+    ),
+    'filter_open': (
+      shown: _history,
+      phoneOnly: false,
+      simpleOnly: true,
+      then: _openFilter,
+    ),
   };
 
   for (final scene in scenes.entries) {
     for (final variant in goldenVariants.entries) {
       for (final shell in goldenShells.entries) {
         if (scene.value.phoneOnly && shell.value != ShellMode.mobile) continue;
+        if (scene.value.simpleOnly && shell.value != ShellMode.desktopSimple) {
+          continue;
+        }
 
         testWidgets('${scene.key} ${shell.key} ${variant.key}', (tester) async {
           await _openCentre(
@@ -178,6 +410,7 @@ void main() {
             variant: variant.value,
             shown: scene.value.shown,
           );
+          await scene.value.then?.call(tester);
 
           await expectLater(
             find.byType(MaterialApp),
