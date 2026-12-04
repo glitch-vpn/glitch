@@ -16,6 +16,14 @@ import 'store_failure.dart';
 /// since the expiry was last judged.
 const endingThresholds = [Duration(days: 3), Duration(days: 1), Duration.zero];
 
+/// How long the scheduler leaves a subscription between fetches on its own:
+/// the user's choice, else the provider's, else [fallback]. A rejected one
+/// waits longer, which the scheduler adds.
+Duration refreshIntervalOf(Subscription row, {required Duration fallback}) {
+  final hours = row.refreshIntervalHours ?? row.updateIntervalHours;
+  return hours == null ? fallback : Duration(hours: hours);
+}
+
 const _refusedKey = 'refused';
 const _paymentRequiredKey = 'payment-required';
 
@@ -189,11 +197,17 @@ class NoticeRepository {
   });
 
   /// Judges a subscription's expiry against [endingThresholds] and notes the
-  /// most severe one crossed since it was last judged: `expires_at − d` has
-  /// come and lies after `expires_at_seen_at`. Several missed thresholds make
-  /// one notice, and a subscription never judged before only records the
-  /// moment, so adding one near its end says nothing. The end itself adds no
-  /// notice beside the one a 402 made ([recordEnded]). No network is involved.
+  /// most severe one crossed: `expires_at − d` has come, and lies later than
+  /// `expires_at_seen_at` plus the subscription's refresh interval. The seen
+  /// time is when the expiry was first read (it moves only when the expiry
+  /// does), and the interval is the scheduler's own, so a plan that renews on
+  /// each refresh, whose expiry is always about a day ahead, never has a
+  /// threshold fall later than the next fetch, and says nothing; a monthly plan
+  /// says 3 days, 1 day and the end once each; one added 2 days before its end
+  /// says 1 day and the end. Several missed thresholds make one notice, and a
+  /// subscription never judged before only records the moment. The end itself
+  /// adds no notice beside the one a 402 made ([recordEnded]). No network is
+  /// involved, and a call that notes nothing writes nothing.
   Future<Result<void, RepositoryFailure>> recordEnding(
     int providerId, {
     required DateTime now,
@@ -206,29 +220,35 @@ class NoticeRepository {
 
       final seen = row.expiresAtSeenAt;
       final end = row.expiresAt;
-      if (end != null && seen != null) {
-        for (final threshold in endingThresholds.reversed) {
-          final due = end.subtract(threshold);
-          if (now.isBefore(due) || !due.isAfter(seen)) continue;
-
-          final ended = threshold == Duration.zero;
-          if (!ended || !await _hasStandingRefusalToPay(providerId)) {
-            await _insert(
-              kind:
-                  ended
-                      ? NoticeKind.subscriptionEnded
-                      : NoticeKind.subscriptionEnding,
-              providerId: providerId,
-              dedupeKey:
-                  '${threshold.inDays}d@${end.toUtc().toIso8601String()}',
-              at: now,
-              endsAt: end,
-            );
-          }
-          break;
-        }
+      if (seen == null) {
+        await _setExpiryJudged(providerId, now);
+        return const Ok(null);
       }
-      await _setExpiryJudged(providerId, now);
+      if (end == null) return const Ok(null);
+
+      final earliest = seen.add(
+        refreshIntervalOf(row, fallback: defaultRefreshInterval),
+      );
+      for (final threshold in endingThresholds.reversed) {
+        final due = end.subtract(threshold);
+        if (now.isBefore(due) || !due.isAfter(earliest)) continue;
+
+        final ended = threshold == Duration.zero;
+        if (!ended || !await _hasStandingRefusalToPay(providerId)) {
+          await _insert(
+            kind:
+                ended
+                    ? NoticeKind.subscriptionEnded
+                    : NoticeKind.subscriptionEnding,
+            providerId: providerId,
+            dedupeKey: '${threshold.inDays}d@${end.toUtc().toIso8601String()}',
+            at: now,
+            endsAt: end,
+          );
+        }
+        await _setExpiryJudged(providerId, now);
+        break;
+      }
       return const Ok(null);
     }),
   );
@@ -288,7 +308,7 @@ class NoticeRepository {
         responseText == null
             ? ''
             : clampedForDisplay(
-              responseText,
+              _withoutMarkup(responseText),
               maximum: Notices.refusedTextLimit,
             );
     return _insert(
@@ -338,6 +358,18 @@ class NoticeRepository {
           ..where((n) => n.kind.equals(NoticeKind.newVersion.name))).go();
         return const Ok(null);
       });
+
+  /// An error page is markup: its text without the tags, and without the
+  /// scripts and styles whose content is not text at all.
+  static String _withoutMarkup(String html) =>
+      html.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' ');
+
+  static final _scriptOrStyle = RegExp(
+    r'<(script|style)\b[^>]*>.*?</\1\s*>',
+    caseSensitive: false,
+    dotAll: true,
+  );
+  static final _tag = RegExp(r'<[^>]*>');
 
   Future<bool> _hasStandingRefusalToPay(int providerId) async =>
       (await _standing(

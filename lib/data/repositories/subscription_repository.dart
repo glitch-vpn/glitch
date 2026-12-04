@@ -281,6 +281,7 @@ class SubscriptionRepository {
   static bool _isDefinitiveRefusal(int statusCode) =>
       statusCode >= 400 &&
       statusCode < 500 &&
+      statusCode != 402 &&
       statusCode != 408 &&
       statusCode != 429;
 

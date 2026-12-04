@@ -18,6 +18,7 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/payload_limit.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
@@ -29,6 +30,7 @@ import '../../support/gated_settings.dart';
 import '../../support/fixtures.dart';
 import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';
+import '../../support/stored_notices.dart';
 
 const _url = 'https://panel.example.com/sub';
 const _moveStored = 'https://panel.example.com/sub/token';
@@ -433,6 +435,16 @@ void main() {
         (await subscriptions.read(id))!.state,
         SubscriptionState.transient,
       );
+    });
+
+    test('a 402 too large to read notes no refusal', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(402, body: 'x' * (maximumPayloadBytes + 1)),
+      ]).refresh(id);
+
+      expect(await storedNotices(db, kind: NoticeKind.updateRefused), isEmpty);
     });
 
     test('a 402 with an empty body clears the list', () async {

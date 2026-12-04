@@ -311,14 +311,21 @@ app's own `newVersion`.
   limit, and the standing one is never pruned. A provider switched off still records; its notices are hidden,
   and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
 - A subscription's end is noted at 3 days and 1 day before `expires_at` and at the end
-  (`recordEnding`, no network): a threshold fires when `now ≥ expires_at − d` and `expires_at − d` lies after
-  `subscriptions.expires_at_seen_at`, several missed thresholds insert only the most severe, and the notice
-  stays after a renewal (notices are final). `applySuccess` moves `expires_at_seen_at` to the response's time
-  whenever the expiry changes, so a daily-renewing plan, a subscription added near its end and the upgrade
-  fire nothing. A `402` is `recordEnded` (`payment-required`), cleared by any later answer that is not one;
-  the end of a subscription is one notice, whether the date or the `402` came first.
-- A definitive refusal of an update (a 4xx but 408 and 429) is `recordUpdateRefused`: the status code and the
-  response's text, plain and cut to `Notices.refusedTextLimit`, one notice per subscription while it keeps
+  (`recordEnding`, no network): a threshold fires when `now ≥ expires_at − d` and `expires_at − d` lies later
+  than `subscriptions.expires_at_seen_at` plus the subscription's refresh interval (`refreshIntervalOf`: the
+  user's, else the provider's, else `defaultRefreshInterval`, the scheduler's own). `expires_at_seen_at` is when
+  the expiry was first read: `applySuccess` moves it only when `expires_at` changes (`isAtSameMomentAs`), and
+  `recordEnding` writes it only for a first judgement or a notice it made, so an idle tick writes nothing. A
+  monthly plan notes 3 days, 1 day and the end once each; a plan added 2 days before its end notes 1 day and
+  the end; a daily-renewing plan, whose expiry moves on each refresh and lies about a day ahead (1 s ahead of
+  the device, or 24–36 h), notes nothing. Several missed thresholds insert only the most severe, and the notice
+  stays after a renewal (notices are final). `applySuccess` judges after each success, and the scheduler on
+  every tick after its fetches, so a plan renewed on the tick is judged by its new date. A `402` is
+  `recordEnded` (`payment-required`), cleared by any later answer that is not one; the end of a subscription is
+  one notice, whether the date or the `402` came first.
+- A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the end) is `recordUpdateRefused`:
+  the status code and the response's text, without tags, scripts and styles, whitespace collapsed and cut to
+  `Notices.refusedTextLimit`, one notice per subscription while it keeps
   failing; a success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
 - `recordNewVersion` keeps one standing release notice, replaced by a newer version, and

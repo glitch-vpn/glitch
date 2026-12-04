@@ -364,7 +364,7 @@ void main() {
       });
 
       test(
-        'is the moment of the last success, whether the expiry moved or stood',
+        'starts over when the expiry moves, and not when it stands',
         () async {
           final providerId = await create();
           await repository.applySuccess(
@@ -377,7 +377,7 @@ void main() {
             at: DateTime(2026, 8, 6),
             expiresAt: DateTime.utc(2026, 9, 1),
           );
-          expect(await seen(providerId), DateTime(2026, 8, 6));
+          expect(await seen(providerId), DateTime(2026, 8, 5));
 
           await repository.applySuccess(
             providerId,
@@ -600,6 +600,14 @@ void main() {
         for (final status in [408, 429, 500, 503, null]) {
           await fail(providerId, status);
         }
+
+        expect(await refusals(), isEmpty);
+      });
+
+      test('a 402 notes nothing: it is the end, not a refusal', () async {
+        final providerId = await create();
+
+        await fail(providerId, 402, 'Pay up');
 
         expect(await refusals(), isEmpty);
       });

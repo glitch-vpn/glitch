@@ -23,6 +23,10 @@ enum NoticeKind {
   newVersion,
 }
 
+/// The cadence used when a subscription names none of its own with
+/// `profile-update-interval`.
+const defaultRefreshInterval = Duration(hours: 12);
+
 /// How often the user lets a subscription refresh on its own. Auto leaves it to
 /// the provider, and to `defaultRefreshInterval` when the provider names none.
 enum RefreshInterval {

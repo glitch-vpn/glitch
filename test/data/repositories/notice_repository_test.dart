@@ -262,6 +262,21 @@ void main() {
       expect((await stored()).single.kind, NoticeKind.subscriptionEnded);
     });
 
+    test('a tick that notes nothing writes nothing', () async {
+      final id = await provider();
+      await expiry(id, expiresAt: end, seen: _start);
+
+      await notices.recordEnding(
+        id,
+        now: end.subtract(const Duration(days: 9)),
+      );
+
+      expect(
+        (await SubscriptionRepository(db).read(id))!.expiresAtSeenAt,
+        _start,
+      );
+    });
+
     test('a subscription never judged only records the moment', () async {
       final id = await provider();
       await expiry(id, expiresAt: end, seen: null);
@@ -430,6 +445,20 @@ void main() {
       expect(notice.kind, NoticeKind.updateRefused);
       expect(notice.statusCode, 403);
       expect(notice.body, 'Forbidden for you');
+    });
+
+    test('reads an error page as its text', () async {
+      final id = await provider();
+      await notices.recordUpdateRefused(
+        id,
+        statusCode: 403,
+        responseText:
+            '<html><head><style>p { color: red }</style></head>\n'
+            '<body> <b>Blocked</b>\n  for you <script>x()</script></body></html>',
+        at: now,
+      );
+
+      expect((await stored()).single.body, 'Blocked for you');
     });
 
     test('is a new notice after a success cleared the run', () async {

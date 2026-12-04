@@ -236,27 +236,32 @@ MoveOffers moveOffers(Ref ref) {
 Stream<MoveOffer?> moveOffer(Ref ref) => ref.watch(moveOffersProvider).watch();
 
 @Riverpod(keepAlive: true)
-SubscriptionRefresher subscriptionRefresher(Ref ref) => SubscriptionRefresher(
-  transport: ref.watch(subscriptionTransportProvider),
-  subscriptions: ref.watch(subscriptionRepositoryProvider),
-  configs: ref.watch(configRepositoryProvider),
-  settings: ref.watch(settingsRepositoryProvider),
-  active: ref.watch(activeConnectionProvider),
-  rules: ref.watch(ruleRepositoryProvider),
-  nowUtc: () => DateTime.now().toUtc(),
-  geoFetcher: ref.watch(geoGroupFetcherProvider),
-  moveOffers: ref.watch(moveOffersProvider),
-);
+SubscriptionRefresher subscriptionRefresher(Ref ref) {
+  final clock = ref.watch(clockProvider);
+  return SubscriptionRefresher(
+    transport: ref.watch(subscriptionTransportProvider),
+    subscriptions: ref.watch(subscriptionRepositoryProvider),
+    configs: ref.watch(configRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    active: ref.watch(activeConnectionProvider),
+    rules: ref.watch(ruleRepositoryProvider),
+    nowUtc: () => clock().toUtc(),
+    geoFetcher: ref.watch(geoGroupFetcherProvider),
+    moveOffers: ref.watch(moveOffersProvider),
+  );
+}
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
 /// lifecycle.
 @Riverpod(keepAlive: true)
 RefreshScheduler refreshScheduler(Ref ref) {
+  final clock = ref.watch(clockProvider);
   final scheduler = RefreshScheduler(
     subscriptions: ref.watch(subscriptionRepositoryProvider),
     refresher: ref.watch(subscriptionRefresherProvider),
-    nowUtc: () => DateTime.now().toUtc(),
+    notices: ref.watch(noticeRepositoryProvider),
+    nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
   );
   ref.onDispose(scheduler.stop);

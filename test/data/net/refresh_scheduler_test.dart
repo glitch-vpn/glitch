@@ -2,7 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/time/clock.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
@@ -10,6 +15,8 @@ import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
@@ -18,6 +25,7 @@ import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/results.dart';
+import '../../support/stored_notices.dart';
 
 Subscription _row({
   DateTime? lastFetchAt,
@@ -309,6 +317,7 @@ void main() {
           rules: RuleRepository(db),
           nowUtc: () => clock,
         ),
+        notices: NoticeRepository(db, clock: () => clock),
         nowUtc: () => clock,
         fallbackInterval: fallbackInterval ?? defaultRefreshInterval,
       );
@@ -544,5 +553,249 @@ void main() {
       expect(held.calls, hasLength(1));
       expect(valueOf(manual).refused, isEmpty);
     });
+
+    group('the end of a subscription', () {
+      setUp(() async {
+        await subscriptions.createSubscription('https://panel.example.com/sub');
+      });
+
+      FetchResponse expiring(DateTime end) => fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {
+          'subscription-userinfo':
+              'upload=0; download=0; total=0; '
+              'expire=${end.millisecondsSinceEpoch ~/ 1000}',
+        },
+      );
+
+      /// Ticks every [step] from [now] for [span], the expiry each fetch sees
+      /// being [expiryAt] of the moment it is made.
+      Future<List<NoticeKind>> run({
+        required Duration span,
+        required DateTime Function(DateTime at) expiryAt,
+        Duration step = const Duration(hours: 12),
+      }) async {
+        final moments = [
+          for (var t = Duration.zero; t <= span; t += step) now.add(t),
+        ];
+        final scheduler = schedulerWith(
+          responses: [for (final at in moments) expiring(expiryAt(at))],
+        );
+        for (final at in moments) {
+          clock = at;
+          await scheduler.refreshDueNow();
+        }
+        return [for (final n in await storedNotices(db)) n.kind];
+      }
+
+      test(
+        'a monthly plan notes 3 days, 1 day and the end once each',
+        () async {
+          final end = now.add(const Duration(days: 30));
+
+          expect(
+            await run(span: const Duration(days: 31), expiryAt: (_) => end),
+            [
+              NoticeKind.subscriptionEnding,
+              NoticeKind.subscriptionEnding,
+              NoticeKind.subscriptionEnded,
+            ],
+          );
+        },
+      );
+
+      test(
+        'a plan added 2 days before its end notes 1 day and the end',
+        () async {
+          final end = now.add(const Duration(days: 2));
+
+          expect(
+            await run(span: const Duration(days: 3), expiryAt: (_) => end),
+            [NoticeKind.subscriptionEnding, NoticeKind.subscriptionEnded],
+          );
+        },
+      );
+
+      for (final ahead in const [
+        Duration(days: 1, seconds: 1),
+        Duration(days: 1, hours: 12),
+        Duration(hours: 24),
+      ]) {
+        test('a daily-renewing plan, $ahead ahead, notes nothing', () async {
+          expect(
+            await run(
+              span: const Duration(days: 6),
+              expiryAt: (at) => at.add(ahead),
+            ),
+            isEmpty,
+          );
+        });
+      }
+
+      test('a plan renewed on the tick its 1-day threshold falls on notes '
+          'nothing', () async {
+        final end = now.add(const Duration(days: 10));
+        final renewed = end.add(const Duration(days: 30));
+        final scheduler = schedulerWith(
+          responses: [expiring(end), expiring(renewed)],
+        );
+        await scheduler.refreshDueNow();
+
+        clock = end.subtract(const Duration(days: 1));
+        await scheduler.refreshDueNow();
+
+        expect(await storedNotices(db), isEmpty);
+      });
+    });
   });
+
+  group('the scheduler on its timer', () {
+    final start = DateTime.utc(2026, 8, 8, 12);
+
+    void run(
+      void Function(
+        FakeAsync async,
+        RefreshScheduler scheduler,
+        _CountingRefresher refresher,
+        _CountingNotices notices,
+      )
+      body, {
+      DateTime? expiresAt,
+    }) {
+      fakeAsync((async) {
+        final container = ProviderContainer(
+          overrides: [
+            clockProvider.overrideWithValue(
+              () => async.getClock(start).now().toUtc(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final refresher = _CountingRefresher();
+        final notices = _CountingNotices();
+        final scheduler = RefreshScheduler(
+          subscriptions: _FakeSubscriptions(expiresAt),
+          refresher: refresher,
+          notices: notices,
+          nowUtc: container.read(clockProvider),
+        );
+        body(async, scheduler, refresher, notices);
+        scheduler.stop();
+      });
+    }
+
+    test('start sweeps at once, then on every tick', () {
+      run((async, scheduler, refresher, notices) {
+        scheduler.start();
+        async.flushMicrotasks();
+        expect(refresher.refreshes, 1);
+
+        async.elapse(defaultSchedulerTick);
+        expect(refresher.refreshes, 2);
+
+        async.elapse(defaultSchedulerTick);
+        expect(refresher.refreshes, 3);
+      });
+    });
+
+    test('stop ends the timer', () {
+      run((async, scheduler, refresher, notices) {
+        scheduler.start();
+        async.flushMicrotasks();
+        scheduler.stop();
+
+        async.elapse(const Duration(hours: 2));
+        expect(refresher.refreshes, 1);
+      });
+    });
+
+    test('start again after stop resumes the ticks', () {
+      run((async, scheduler, refresher, notices) {
+        scheduler.start();
+        scheduler.stop();
+        async.flushMicrotasks();
+        final before = refresher.refreshes;
+
+        scheduler.start();
+        async.elapse(defaultSchedulerTick);
+        expect(refresher.refreshes, greaterThan(before));
+      });
+    });
+
+    test('judges an expiry on every tick', () {
+      run((async, scheduler, refresher, notices) {
+        scheduler.start();
+        async.flushMicrotasks();
+        async.elapse(defaultSchedulerTick);
+
+        expect(notices.judged, [start, start.add(defaultSchedulerTick)]);
+      }, expiresAt: start.add(const Duration(days: 2)));
+    });
+
+    test('judges no subscription that has no expiry', () {
+      run((async, scheduler, refresher, notices) {
+        scheduler.start();
+        async.flushMicrotasks();
+
+        expect(notices.judged, isEmpty);
+      });
+    });
+  });
+}
+
+class _FakeSubscriptions implements SubscriptionRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  _FakeSubscriptions(this.expiresAt);
+
+  final DateTime? expiresAt;
+
+  @override
+  Stream<List<SubscriptionWithProvider>> watchAll() => Stream.value([
+    const SubscriptionWithProvider(
+      providerId: 1,
+      providerName: 'Panel',
+      state: SubscriptionState.ok,
+      hideTraffic: false,
+      insecure: false,
+      subscriptionScheme: 'https',
+      subscriptionHost: 'panel.example.com',
+      announceEnabled: true,
+    ),
+  ]);
+
+  @override
+  Future<Subscription?> read(int providerId) async =>
+      _row().copyWith(expiresAt: Value(expiresAt));
+}
+
+class _CountingRefresher implements SubscriptionRefresher {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  int refreshes = 0;
+
+  @override
+  Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
+    int providerId, {
+    bool background = false,
+  }) async {
+    refreshes++;
+    return const Ok(RefreshOutcome());
+  }
+}
+
+class _CountingNotices implements NoticeRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  final judged = <DateTime>[];
+
+  @override
+  Future<Result<void, RepositoryFailure>> recordEnding(
+    int providerId, {
+    required DateTime now,
+  }) async {
+    judged.add(now);
+    return const Ok(null);
+  }
 }
