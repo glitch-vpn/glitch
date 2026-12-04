@@ -26,7 +26,9 @@ it. The coordinator will split the task.
   situation.
 - Write each file as you finish it, rather than reading everything first.
 - Tests first where natural. Run the analyzer and the tests of the areas your change touched
-  (`docs/map/areas/<domain>.yaml`, or `dart run tool/areas.dart <base>..HEAD`).
+  (`docs/map/areas/<domain>.yaml`, or `dart run tool/areas.dart <base>..HEAD`). Before reporting, run
+  `dart run tool/merge_task.dart <branch> --dry-run --no-tests`; never the whole suite or the goldens of
+  others: the coordinator's merge runs them.
 - Run the generators your change needs (CLAUDE.md, *A build does not run what it did not generate*).
 - Product copy comes from the slang keys the card lists. Never write a new user-facing string
   yourself; report a missing one.

@@ -399,6 +399,38 @@ void main() {
     expect(repository.calls, contains('flutter test test/app'));
   });
 
+  group('--no-tests', () {
+    test('skips the test command and says so', () async {
+      final result = await repository.merge(['--dry-run', '--no-tests']);
+
+      expect(result.code, 0, reason: result.output);
+      expect(
+        repository.calls.where((call) => call.contains('flutter test')),
+        isEmpty,
+      );
+      expect(result.output, contains('tests: skipped'));
+    });
+
+    test('is refused without --dry-run', () async {
+      final before = repository.head('oss');
+
+      final result = await repository.merge(['--no-tests']);
+
+      expect(result.code, 2);
+      expect(result.output, contains('usage:'));
+      expect(repository.head('oss'), before);
+    });
+
+    test('still fails on a per-commit failure', () async {
+      repository.answers['flutter analyze'] =
+          (_) => const CommandResult(1, 'error • broken');
+
+      final result = await repository.merge(['--dry-run', '--no-tests']);
+
+      expect(result.code, 1);
+    });
+  });
+
   test('--keep leaves the check worktree', () async {
     final result = await repository.merge(['--keep']);
 

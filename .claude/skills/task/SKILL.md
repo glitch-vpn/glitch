@@ -178,6 +178,10 @@ redraws what the merged changes moved and looks at every image (the `goldens` sk
 builder draws the goldens of its own frames only; an image its change moved elsewhere is the batch's.
 Until the pass, a golden failure on `oss` outside a builder's frames is not that builder's, and its brief
 says so (the person, 2026-12-02: waiting for every image on every small merge cost more than it caught).
+A builder checks its branch with the tests `dart run tool/areas.dart --files <changed files>` names, then
+`dart run tool/merge_task.dart <branch> --dry-run --no-tests`: per-commit analyze and areas check, and the
+generators' no-diff check. Never the whole suite or the goldens of others: builders running them beside
+the coordinator's merge ran out the machine's memory (2026-12-04). The merge runs the whole suite.
 Remove the worktrees and branches.
 
 ## 8a. Core and plugin changes: walk on a local link, release once

@@ -7,7 +7,7 @@ import 'dart:io';
 
 const _usage = '''
 usage: dart run tool/merge_task.dart <branch> [--worktrees <folder>] [--card B-NNNN]
-                                     [--goldens] [--keep] [--dry-run]''';
+                                     [--goldens] [--keep] [--dry-run [--no-tests]]''';
 
 const _targetBranch = 'oss';
 
@@ -95,7 +95,8 @@ Future<CommandResult> runProcess(String directory, List<String> command) async {
 /// a short summary and writes the full log to a file it names.
 ///
 /// Exits 0 when merged (with `--dry-run`, when every check passed), 1 when a
-/// step failed, 2 when called wrong.
+/// step failed, 2 when called wrong. `--no-tests` is for a dry run only: it
+/// skips the test step, which the real merge runs once.
 Future<int> runMergeTask(
   List<String> arguments, {
   required String root,
@@ -122,6 +123,7 @@ class _Request {
     required this.goldens,
     required this.keep,
     required this.dryRun,
+    required this.noTests,
   });
 
   final String branch;
@@ -130,6 +132,7 @@ class _Request {
   final bool goldens;
   final bool keep;
   final bool dryRun;
+  final bool noTests;
 
   static _Request? parse(List<String> arguments) {
     String? branch;
@@ -138,6 +141,7 @@ class _Request {
     var goldens = false;
     var keep = false;
     var dryRun = false;
+    var noTests = false;
     for (var index = 0; index < arguments.length; index++) {
       final argument = arguments[index];
       switch (argument) {
@@ -147,6 +151,8 @@ class _Request {
           keep = true;
         case '--dry-run':
           dryRun = true;
+        case '--no-tests':
+          noTests = true;
         case '--worktrees' || '--card':
           if (index + 1 >= arguments.length) return null;
           final value = arguments[++index];
@@ -160,7 +166,9 @@ class _Request {
           branch = argument;
       }
     }
-    if (branch == null || (card != null && !_cardId.hasMatch(card))) {
+    if (branch == null ||
+        (noTests && !dryRun) ||
+        (card != null && !_cardId.hasMatch(card))) {
       return null;
     }
     return _Request(
@@ -170,6 +178,7 @@ class _Request {
       goldens: goldens,
       keep: keep,
       dryRun: dryRun,
+      noTests: noTests,
     );
   }
 }
@@ -227,8 +236,12 @@ class _Merge {
       final tip = await _rebaseInCheckWorktree();
       final commitCount = await _checkEveryCommit(tip);
       await _checkGenerators();
-      final testedFolders = await _runTests();
-      _steps.add('tests: ${testedFolders.join(' ')}');
+      if (request.noTests) {
+        _steps.add('tests: skipped (--no-tests)');
+      } else {
+        final testedFolders = await _runTests();
+        _steps.add('tests: ${testedFolders.join(' ')}');
+      }
       if (request.dryRun) {
         await _removeCheckWorktreeUnlessKept();
         _steps.add('dry run: nothing merged, tip $_shortTip');

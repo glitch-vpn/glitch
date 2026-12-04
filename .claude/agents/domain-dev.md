@@ -33,7 +33,9 @@ card cannot be done inside your domain, stop and say what the other domain must 
   stalls an agent.
 - Tests first where natural. Run the analyzer and the tests of the areas your change touched
   (`docs/map/areas/<domain>.yaml`, or `dart run tool/areas.dart <base>..HEAD`). The
-  coordinator runs the whole suite once at the merge.
+  coordinator runs the whole suite once at the merge. Before reporting, run
+  `dart run tool/merge_task.dart <branch> --dry-run --no-tests`; never the whole suite or the goldens of
+  others.
 - Run the generators your change needs (CLAUDE.md, *A build does not run what it did not generate*).
 - Product copy comes from the slang keys the card lists. Never write a new user-facing string
   yourself; report a missing one.
