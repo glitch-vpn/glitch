@@ -15,12 +15,13 @@ Streams:
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
     - B-0648 private
+- [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
+  - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives — (d) the screens
+  - [B-0652](backlog/B-0652-background-refresh-android.md) `data` `platform` Subscriptions refresh in the background on Android, at their interval
+  - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 
 ## Next
 
-- [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
-  - [B-0652](backlog/B-0652-background-refresh-android.md) `data` `platform` Subscriptions refresh in the background on Android, at their interval
-  - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
@@ -74,6 +75,7 @@ Streams:
 
 ## Later
 
+- [B-0657](backlog/B-0657-sliver-cards-hide-their-dismiss-button.md) `app-ui` A screen reader may not reach a card's dismiss button in a sliver list
 - [B-0656](backlog/B-0656-tv-unclipped-groups-corners.md) `app-ui` TV groups built unclipped may draw square corners
 - [B-0654](backlog/B-0654-primary-button-look.md) `design` The primary button sits poorly in the design system (the person)
 - [B-0653](backlog/B-0653-masked-notifications.md) `platform` `app-ui` `design` Notifications that do not give the app away while its launcher is disguised (the person)
@@ -162,7 +164,6 @@ Streams:
 
 ## Done
 
-  - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives — cce735ed
 - [B-0655](backlog/B-0655-play-home-provider-head-alignment.md) `app-ui` On the phone's Home with Play the provider's name and its chevron sit off the icon buttons (the person)
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper
   - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap — 270891cf
