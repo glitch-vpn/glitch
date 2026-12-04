@@ -20,12 +20,11 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/repository_failure.dart';
-import '../../../../data/repositories/settings_repository.dart';
+import '../../../../data/repositories/settings_repository.dart'
+    show AppPreferences;
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/announcement_switches.dart';
 import '../../application/settings_section.dart';
-import '../notifications_section.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../reduce_motion_row.dart';
 import '../routing_changes.dart';
@@ -45,6 +44,7 @@ class TvSettingsMain extends ConsumerStatefulWidget {
   const TvSettingsMain({
     required this.preferences,
     this.onCollectDiagnostics,
+    this.notificationCentre,
     super.key,
   });
 
@@ -52,6 +52,7 @@ class TvSettingsMain extends ConsumerStatefulWidget {
 
   /// Opens the diagnostics wizard; without it About has no Support row.
   final VoidCallback? onCollectDiagnostics;
+  final Widget? notificationCentre;
 
   @override
   ConsumerState<TvSettingsMain> createState() => _TvSettingsMainState();
@@ -143,13 +144,27 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
     TvSettingsChoice.tlsFingerprint => const TvTlsFingerprintLevel(),
     TvSettingsChoice.routingMode => const TvRoutingModeLevel(),
     TvSettingsChoice.dnsServer => const TvDnsServerLevel(),
-    TvSettingsChoice.announcements => const TvAnnouncementsLevel(),
   };
 
   @override
   Widget build(BuildContext context) {
     final scale = context.tokens.metrics.scale;
     final section = ref.watch(shownSettingsSectionProvider);
+    final body = switch (section) {
+      SettingsSection.interface => _InterfaceSection(
+        preferences: widget.preferences,
+      ),
+      SettingsSection.connection => _ConnectionSection(
+        preferences: widget.preferences,
+      ),
+      SettingsSection.routing => const TvRoutingSection(),
+      SettingsSection.notifications =>
+        widget.notificationCentre ?? const SizedBox.shrink(),
+      SettingsSection.about => TvAboutSection(
+        onCollectDiagnostics: widget.onCollectDiagnostics,
+      ),
+    };
+    if (section == SettingsSection.notifications) return body;
     final room = TvLayout.focusRoom * scale;
     final choice = _open;
 
@@ -169,20 +184,7 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
                   child: SingleChildScrollView(
                     key: ValueKey(section),
                     padding: EdgeInsets.all(room),
-                    child: switch (section) {
-                      SettingsSection.interface => _InterfaceSection(
-                        preferences: widget.preferences,
-                      ),
-                      SettingsSection.connection => _ConnectionSection(
-                        preferences: widget.preferences,
-                      ),
-                      SettingsSection.routing => const TvRoutingSection(),
-                      SettingsSection.notifications =>
-                        const _NotificationsSection(),
-                      SettingsSection.about => TvAboutSection(
-                        onCollectDiagnostics: widget.onCollectDiagnostics,
-                      ),
-                    },
+                    child: body,
                   ),
                 ),
       ),
@@ -278,57 +280,6 @@ class _ConnectionSection extends StatelessWidget {
           focusNode: host.rowNode(TvSettingsChoice.tlsFingerprint),
           onSelect: () => host.open(TvSettingsChoice.tlsFingerprint),
         ),
-      ],
-    );
-  }
-}
-
-/// K46's Notifications (TV131): the app's notices as switches, and
-/// Announcements as a row whose value opens the providers' level.
-class _NotificationsSection extends ConsumerWidget {
-  const _NotificationsSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final icons = context.tokens.icons;
-    final host = TvChoiceHost.of(context);
-    final preferences = ref.watch(preferencesProvider).value;
-    final appUpdates = preferences?.appUpdateChecks ?? true;
-    final ending = preferences?.endingNotices ?? true;
-    final summary = ref.watch(announcementsSummaryProvider);
-
-    Future<void> write(
-      Future<Result<void, RepositoryFailure>> Function(SettingsRepository)
-      change,
-    ) async {
-      final report = repositoryFailureReporter(context);
-      report(await change(ref.read(settingsRepositoryProvider)));
-    }
-
-    return TvList(
-      children: [
-        TvSettingsRow(
-          icon: icons.download,
-          label: t.notification.channelUpdates,
-          control: GlitchRowToggle(value: appUpdates),
-          onSelect: () => write((r) => r.setAppUpdateChecks(!appUpdates)),
-        ),
-        TvSettingsRow(
-          icon: icons.sessionTime,
-          label: t.notification.channelEnding,
-          control: GlitchRowToggle(value: ending),
-          onSelect: () => write((r) => r.setEndingNotices(!ending)),
-        ),
-        if (summary.total > 0)
-          TvSettingsRow(
-            icon: icons.notifications,
-            label: t.settings.announcementsSection,
-            value: announcementsValue(t, summary),
-            trail: GlitchRowTrail.link,
-            focusNode: host.rowNode(TvSettingsChoice.announcements),
-            onSelect: () => host.open(TvSettingsChoice.announcements),
-          ),
       ],
     );
   }

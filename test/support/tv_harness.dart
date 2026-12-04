@@ -23,6 +23,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
@@ -190,6 +191,7 @@ Future<FakeVpnService> pumpHomeOver(
   int? liveServerId,
   FakeVpnService? vpn,
   AppDatabase? db,
+  Stream<List<NoticeItem>>? noticesStream,
   List<Override> extraOverrides = const [],
   Widget? root,
   ShellMode mode = ShellMode.television,
@@ -223,6 +225,7 @@ Future<FakeVpnService> pumpHomeOver(
         groups: shown,
         groupsStream: groupsStream,
         subscriptions: subscriptions ?? homeSubscriptions(),
+        noticesStream: noticesStream,
       ),
       statusBarMomentProvider.overrideWithValue(tvMoment),
       if (selection != null)
@@ -255,6 +258,7 @@ Widget tvShell({
   ValueChanged<ShellDestination>? onSelected,
   Widget body = const SizedBox.shrink(),
   Widget? lead,
+  bool unreadNotifications = false,
 }) {
   final destinations = ShellDestination.of(ShellMode.television);
   void select(ShellDestination destination) => onSelected?.call(destination);
@@ -263,12 +267,14 @@ Widget tvShell({
     destinations: destinations,
     selected: selected,
     onSelected: select,
+    unreadNotifications: unreadNotifications,
     home: TvHome(
       destinations: destinations,
       selected: selected,
       onSelected: select,
       onAddConfig: () {},
       animate: false,
+      unreadNotifications: unreadNotifications,
     ),
     lead: lead,
     body: body,

@@ -13,9 +13,7 @@ import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/repositories/repository_failure.dart';
-import '../../../../i18n/translations.g.dart';
 import '../../application/settings_section.dart';
-import '../settings_section_row.dart';
 import 'tv_choice_row.dart';
 
 /// The settings whose choice opens in place in the main column (K35).
@@ -25,8 +23,7 @@ enum TvSettingsChoice {
   connectLook(SettingsSection.interface),
   tlsFingerprint(SettingsSection.connection),
   routingMode(SettingsSection.routing),
-  dnsServer(SettingsSection.routing),
-  announcements(SettingsSection.notifications);
+  dnsServer(SettingsSection.routing);
 
   const TvSettingsChoice(this.section);
 
@@ -121,13 +118,13 @@ class TvChoiceOption {
 /// scrolls with the D-pad.
 class TvChoiceLevel extends StatefulWidget {
   const TvChoiceLevel({
-    required this.choice,
+    required this.above,
     required this.title,
     required this.options,
     super.key,
   });
 
-  final TvSettingsChoice choice;
+  final String above;
   final String title;
   final List<TvChoiceOption> options;
 
@@ -184,10 +181,67 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
 
   @override
   Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final clearBelow = TvLayout.lazyClearBelow * metrics.scale;
+
+    return TvSettingsLevel(
+      above: widget.above,
+      title: widget.title,
+      scroll: _scroll,
+      child: TvList(
+        children: [
+          for (final (index, option) in widget.options.indexed) ...[
+            if (option.switchedOn case final switchedOn?)
+              TvSettingsRow(
+                label: option.label,
+                control: GlitchRowToggle(value: switchedOn),
+                enabled: option.enabled,
+                clearBelow: clearBelow,
+                focusNode: _nodes[index],
+                onSelect: () => unawaited(Future.sync(option.onSelect)),
+              )
+            else
+              TvChoiceRow(
+                label: option.label,
+                selected: option.selected,
+                lead: option.lead,
+                hint: option.hint,
+                description: option.description,
+                enabled: option.enabled,
+                clearBelow: clearBelow,
+                focusNode: _nodes[index],
+                onSelect: () => unawaited(Future.sync(option.onSelect)),
+              ),
+            if (option.setApart)
+              SizedBox(height: metrics.spacingLg - 2 * metrics.spacing2xs),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A level in the settings column, with a heading above its scrolling rows.
+class TvSettingsLevel extends StatelessWidget {
+  const TvSettingsLevel({
+    required this.above,
+    required this.title,
+    required this.scroll,
+    required this.child,
+    super.key,
+  });
+
+  final String above;
+  final String title;
+  final ScrollController scroll;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final room = TvLayout.focusRoom * metrics.scale;
-    final fade = TvLayout.moreBelowFade * metrics.scale;
+    final clearBelow = TvLayout.lazyClearBelow * metrics.scale;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -198,13 +252,13 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
           spacing: metrics.spacing2xs,
           children: [
             Text(
-              settingsSectionLabel(context.t, widget.choice.section),
+              above,
               style: tokens.typography.bodyS.copyWith(
                 color: tokens.colors.mutedFg,
               ),
             ),
             Text(
-              widget.title,
+              title,
               style: tokens.typography.display.copyWith(
                 color: tokens.colors.fg,
               ),
@@ -213,42 +267,11 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
         ),
         Expanded(
           child: TvFocusRoom.fading(
-            scroll: _scroll,
+            scroll: scroll,
             child: SingleChildScrollView(
-              controller: _scroll,
-              padding: EdgeInsets.all(room).copyWith(bottom: room + fade),
-              child: TvList(
-                children: [
-                  for (final (index, option) in widget.options.indexed) ...[
-                    if (option.switchedOn case final switchedOn?)
-                      TvSettingsRow(
-                        label: option.label,
-                        control: GlitchRowToggle(value: switchedOn),
-                        enabled: option.enabled,
-                        clearBelow: fade + room,
-                        focusNode: _nodes[index],
-                        onSelect: () => unawaited(Future.sync(option.onSelect)),
-                      )
-                    else
-                      TvChoiceRow(
-                        label: option.label,
-                        selected: option.selected,
-                        lead: option.lead,
-                        hint: option.hint,
-                        description: option.description,
-                        enabled: option.enabled,
-                        clearBelow: fade + room,
-                        focusNode: _nodes[index],
-                        onSelect: () => unawaited(Future.sync(option.onSelect)),
-                      ),
-                    // The list's own spacing stands on both sides of the gap.
-                    if (option.setApart)
-                      SizedBox(
-                        height: metrics.spacingLg - 2 * metrics.spacing2xs,
-                      ),
-                  ],
-                ],
-              ),
+              controller: scroll,
+              padding: EdgeInsets.all(room).copyWith(bottom: clearBelow),
+              child: child,
             ),
           ),
         ),

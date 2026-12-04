@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/glitch_inbox_card.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
@@ -28,6 +29,7 @@ class SettingsSectionRow extends StatelessWidget {
   const SettingsSectionRow({
     required this.section,
     required this.tone,
+    this.unread = false,
     super.key,
   });
 
@@ -35,6 +37,7 @@ class SettingsSectionRow extends StatelessWidget {
 
   /// The colour of the glyph and the name.
   final Color tone;
+  final bool unread;
 
   static const _glyphSize = 16.0;
 
@@ -61,11 +64,27 @@ class SettingsSectionRow extends StatelessWidget {
         children: [
           GlyphSlot(icon: _glyph(tokens.icons), size: _glyphSize, color: tone),
           Expanded(
-            child: Text(
-              settingsSectionLabel(context.t, section),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.rowTitle.copyWith(color: tone),
+            child: Row(
+              spacing: metrics.spacingXs,
+              children: [
+                Flexible(
+                  child: Text(
+                    settingsSectionLabel(context.t, section),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.rowTitle.copyWith(color: tone),
+                  ),
+                ),
+                if (unread)
+                  Container(
+                    width: GlitchInboxCard.dotSize * metrics.scale,
+                    height: GlitchInboxCard.dotSize * metrics.scale,
+                    decoration: BoxDecoration(
+                      color: tokens.colors.accentPink,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

@@ -6,15 +6,20 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn/app/tv_settings_notifications.dart';
+import 'package:glitch_vpn/features/notifications/application/notices.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch_vpn/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
@@ -96,6 +101,9 @@ Future<void> pumpTvSettings(
   AppLocale locale = AppLocale.en,
   AppUpdateView appUpdate = const AppUpdateView(),
   List<Override> extraOverrides = const [],
+  AppDatabase? db,
+  List<NoticeItem> notices = const [],
+  Stream<List<NoticeItem>>? noticesStream,
 }) async {
   final licences = await licenceCatalogueOverrides(tester, windows: false);
   final preferencesInForce = preferences(
@@ -108,17 +116,26 @@ Future<void> pumpTvSettings(
 
   await pumpHome(
     tester,
-    root: tvShell(
-      selected: ShellDestination.settings,
-      onSelected: chosen,
-      lead: const TvSettingsSections(),
-      body: Builder(
-        builder:
-            (context) => TvSettingsScreen(
-              onCollectDiagnostics:
-                  diagnosticsOpen ? () => pushTvDiagnostics(context) : () {},
-            ),
-      ),
+    root: Consumer(
+      builder: (context, ref, _) {
+        final unread = ref.watch(hasUnreadNoticeProvider);
+        return tvShell(
+          selected: ShellDestination.settings,
+          onSelected: chosen,
+          unreadNotifications: unread,
+          lead: TvSettingsSections(unreadNotifications: unread),
+          body: Builder(
+            builder:
+                (context) => TvSettingsScreen(
+                  notificationCentre: tvSettingsNotifications(),
+                  onCollectDiagnostics:
+                      diagnosticsOpen
+                          ? () => pushTvDiagnostics(context)
+                          : () {},
+                ),
+          ),
+        );
+      },
     ),
     mode: ShellMode.television,
     variant: variant,
@@ -130,13 +147,15 @@ Future<void> pumpTvSettings(
       // The Connect button's default is the television's own.
       shellModeProvider.overrideWithValue(ShellMode.television),
       ...homeOverrides(
-        db: inMemoryStore(),
+        db: db ?? inMemoryStore(),
         vpn:
             FakeVpnService()
               ..emit(sessionUp ? VpnStatus.connected : VpnStatus.disconnected),
         groups: homeGroups(),
         subscriptions: homeSubscriptions(),
         preferences: preferencesInForce,
+        notices: notices,
+        noticesStream: noticesStream,
       ),
       standardRoutingProvider.overrideWith(
         (ref) =>
@@ -156,6 +175,14 @@ Future<void> pumpTvSettings(
       ...extraOverrides,
     ],
   );
+}
+
+/// Opens the switches from the Notifications section in the lead.
+Future<void> openTvNoticeSettings(WidgetTester tester) async {
+  final labels = AppLocale.en.translations.notificationCentre;
+  await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+  await downTo(tester, labels.settings);
+  await pressKeys(tester, [LogicalKeyboardKey.select]);
 }
 
 /// The television's Settings with Collect diagnostics opened from About: the

@@ -33,7 +33,7 @@ class TvLanguageLevel extends ConsumerWidget {
     final current = TranslationProvider.of(context).locale;
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.language,
+      above: context.t.settings.interfaceSection,
       title: context.t.settings.language.title,
       options: [
         for (final locale in localeOrder)
@@ -64,7 +64,7 @@ class TvThemeLevel extends ConsumerWidget {
     final tokens = context.tokens;
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.theme,
+      above: context.t.settings.interfaceSection,
       title: context.t.settings.theme.title,
       options: [
         for (final variant in ThemePicker.variants)
@@ -108,7 +108,7 @@ class TvConnectLookLevel extends ConsumerWidget {
     final current = ref.watch(connectLookChoiceProvider);
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.connectLook,
+      above: context.t.settings.interfaceSection,
       title: context.t.settings.connectButton.title,
       options: [
         for (final look in ConnectLookChoice.values)
@@ -149,7 +149,7 @@ class TvTlsFingerprintLevel extends ConsumerWidget {
     final current = tlsFingerprintInForce(mode, preferences?.tlsFingerprint);
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.tlsFingerprint,
+      above: context.t.settings.tab.connection,
       title: context.t.settings.tlsFingerprint.title,
       options: [
         for (final option in tlsFingerprintOptions(mode, context.t))
@@ -179,7 +179,7 @@ class TvAnnouncementsLevel extends ConsumerWidget {
     final all = ref.watch(announcementsSummaryProvider).allProviders;
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.announcements,
+      above: context.t.notificationCentre.settings,
       title: context.t.settings.announcementsSection,
       options: [
         TvChoiceOption(

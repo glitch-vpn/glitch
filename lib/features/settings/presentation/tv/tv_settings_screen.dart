@@ -10,10 +10,15 @@ import 'tv_settings_main.dart';
 /// Settings on the television (K35): the section's rows, in the body slot
 /// beside the lead column's sections.
 class TvSettingsScreen extends StatelessWidget {
-  const TvSettingsScreen({this.onCollectDiagnostics, super.key});
+  const TvSettingsScreen({
+    this.onCollectDiagnostics,
+    this.notificationCentre,
+    super.key,
+  });
 
   /// Opens the diagnostics wizard; without it About has no Support row.
   final VoidCallback? onCollectDiagnostics;
+  final Widget? notificationCentre;
 
   @override
   Widget build(BuildContext context) => PreferencesScope(
@@ -21,6 +26,7 @@ class TvSettingsScreen extends StatelessWidget {
         (preferences) => TvSettingsMain(
           preferences: preferences,
           onCollectDiagnostics: onCollectDiagnostics,
+          notificationCentre: notificationCentre,
         ),
   );
 }

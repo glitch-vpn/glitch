@@ -3477,6 +3477,13 @@
         "light": "test/golden/goldens/permission_vpn_disclosure_tv_neutral.png"
       }
     },
+    "TV130": {
+      "status": "built test/golden/goldens/tv_notice_history_tv130_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_notice_history_tv130_dark.png",
+        "light": "test/golden/goldens/tv_notice_history_tv130_neutral.png"
+      }
+    },
     "TV131": {
       "status": "built test/golden/goldens/tv_settings_tv131_dark.png",
       "images": {
@@ -3489,6 +3496,27 @@
       "images": {
         "dark": "test/golden/goldens/tv_settings_tv132_dark.png",
         "light": "test/golden/goldens/tv_settings_tv132_neutral.png"
+      }
+    },
+    "TV133": {
+      "status": "built test/golden/goldens/tv_notice_history_tv133_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_notice_history_tv133_dark.png",
+        "light": "test/golden/goldens/tv_notice_history_tv133_neutral.png"
+      }
+    },
+    "TV134": {
+      "status": "built test/golden/goldens/tv_notice_history_tv134_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_notice_history_tv134_dark.png",
+        "light": "test/golden/goldens/tv_notice_history_tv134_neutral.png"
+      }
+    },
+    "TV135": {
+      "status": "built test/golden/goldens/tv_notice_history_tv135_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_notice_history_tv135_dark.png",
+        "light": "test/golden/goldens/tv_notice_history_tv135_neutral.png"
       }
     },
     "TV136": {

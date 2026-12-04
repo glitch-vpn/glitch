@@ -142,9 +142,8 @@ void main() {
 
     await pressKeys(tester, [_down]);
     expect(focusedSpot(), _section('notifications'));
-    expect(find.text(_notices.notification.channelUpdates), findsOneWidget);
-    expect(find.text(_notices.notification.channelEnding), findsOneWidget);
-    expect(find.text(_t.announcementsSection), findsOneWidget);
+    expect(find.text(_notices.connectionInfo.provider), findsOneWidget);
+    expect(find.text(_notices.notificationCentre.settings), findsOneWidget);
 
     await pressKeys(tester, [_down, _down]);
     expect(focusedSpot(), _section('about'), reason: 'the last one holds');
@@ -155,7 +154,8 @@ void main() {
   ) async {
     await pumpTvSettings(tester);
     await _toSection(tester, 'notifications');
-    await pressKeys(tester, [_right, _down]);
+    await openTvNoticeSettings(tester);
+    await pressKeys(tester, [_down]);
     expect(focusedSpot(), _notices.notification.channelEnding);
 
     await pressKeys(tester, [_select]);
@@ -169,7 +169,8 @@ void main() {
     (tester) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'notifications');
-      await pressKeys(tester, [_right, _down, _down, _select]);
+      await openTvNoticeSettings(tester);
+      await pressKeys(tester, [_down, _down, _select]);
 
       expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
       expect(find.text('Glitch VPN'), findsOneWidget);
@@ -179,7 +180,7 @@ void main() {
       expect((await _stored(tester)).announcementsEnabled, isFalse);
 
       await pressBack(tester);
-      expect(focusedSpot(), _t.announcementsSection);
+      expect(focusedSpot(), 'tv notification announcements');
     },
   );
 
@@ -190,7 +191,8 @@ void main() {
     }) async {
       await pumpTvSettings(tester, extraOverrides: overrides);
       await _toSection(tester, 'notifications');
-      await pressKeys(tester, [_right, _down, _down, _select]);
+      await openTvNoticeSettings(tester);
+      await pressKeys(tester, [_down, _down, _select]);
       expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
     }
 
@@ -246,7 +248,7 @@ void main() {
       ('interface', 3),
       ('connection', 1),
       ('routing', 4),
-      ('notifications', 3),
+      ('notifications', 2),
       ('about', 3),
     ]) {
       await _toSection(tester, name);
@@ -267,10 +269,19 @@ void main() {
         'interface': 4,
         'connection': 1,
         'routing': 4,
-        'notifications': 3,
+        'notifications': 2,
         'about': 3,
       },
     );
+    expect(rows['notifications'], [
+      _notices.connectionInfo.provider,
+      _notices.notificationCentre.settings,
+    ]);
+    expect(rows['about'], [
+      _t.about.update.check,
+      _t.about.collectDiagnostics,
+      _t.about.licences.title,
+    ]);
   });
 
   testWidgets(
@@ -755,9 +766,8 @@ void main() {
               tester.element(find.byType(Navigator).first),
             );
             expect((await _stored(tester)).standardDns, StandardDns.custom);
-            final groups = await container
-                .read(ruleRepositoryProvider)
-                .loadGroups();
+            final groups =
+                await container.read(ruleRepositoryProvider).loadGroups();
             expect(dnsResolvers(groups.first.group.dnsServers), ['1.1.1.1']);
           });
         },
@@ -1054,10 +1064,11 @@ void main() {
         windows: false,
       );
       // The screen opens on the first row.
-      final expected = [
-        for (final group in LicenceGroup.values)
-          for (final item in catalogue.groups[group]!) item.name,
-      ].skip(1).toList();
+      final expected =
+          [
+            for (final group in LicenceGroup.values)
+              for (final item in catalogue.groups[group]!) item.name,
+          ].skip(1).toList();
 
       final walked = <String?>[];
       for (var step = 0; step < expected.length; step++) {

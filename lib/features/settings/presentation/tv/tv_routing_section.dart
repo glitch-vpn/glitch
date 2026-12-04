@@ -127,7 +127,7 @@ class TvRoutingModeLevel extends ConsumerWidget {
     final repository = ref.read(settingsRepositoryProvider);
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.routingMode,
+      above: context.t.settings.routing.title,
       title: context.t.settings.routing.mode.title,
       options: [
         for (final mode in _modes)
@@ -216,7 +216,7 @@ class TvDnsServerLevel extends ConsumerWidget {
             : selected;
 
     return TvChoiceLevel(
-      choice: TvSettingsChoice.dnsServer,
+      above: context.t.settings.routing.title,
       title: t.dnsServer.title,
       options: [
         TvChoiceOption(

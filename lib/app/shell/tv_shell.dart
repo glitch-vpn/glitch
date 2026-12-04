@@ -23,6 +23,7 @@ class TvShell extends StatelessWidget {
     required this.home,
     required this.body,
     this.lead,
+    this.unreadNotifications = false,
     super.key,
   });
 
@@ -35,6 +36,7 @@ class TvShell extends StatelessWidget {
 
   /// The page's body for every destination but Home.
   final Widget body;
+  final bool unreadNotifications;
 
   /// What the page keeps in the lead column under the navigation, such as
   /// Settings' sections. It registers the element the D-pad enters the page on
@@ -56,6 +58,7 @@ class TvShell extends StatelessWidget {
                   onSelected: onSelected,
                   lead: lead,
                   body: body,
+                  unreadNotifications: unreadNotifications,
                 ),
       ),
     );
@@ -113,6 +116,7 @@ class _TvPage extends StatefulWidget {
     required this.onSelected,
     required this.lead,
     required this.body,
+    required this.unreadNotifications,
   });
 
   final List<ShellDestination> destinations;
@@ -120,6 +124,7 @@ class _TvPage extends StatefulWidget {
   final ValueChanged<ShellDestination> onSelected;
   final Widget? lead;
   final Widget body;
+  final bool unreadNotifications;
 
   @override
   State<_TvPage> createState() => _TvPageState();
@@ -266,6 +271,7 @@ class _TvPageState extends State<_TvPage> {
                           (context, _) => TvNavigationPill(
                             destinations: widget.destinations,
                             selected: widget.selected,
+                            unreadNotifications: widget.unreadNotifications,
                             focused:
                                 _nodes.entries
                                     .where(

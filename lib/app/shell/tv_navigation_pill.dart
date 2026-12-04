@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/layout/tv_layout.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/glitch_inbox_card.dart';
 import '../../core/ui/keyboard_focus.dart';
 import '../../core/ui/selectable_button_semantics.dart';
 import '../../core/ui/tv_focus.dart';
@@ -25,6 +26,7 @@ class TvNavigationPill extends StatelessWidget {
     required this.nodeOf,
     required this.onKeyEvent,
     required this.onSelected,
+    this.unreadNotifications = false,
     super.key,
   });
 
@@ -37,6 +39,7 @@ class TvNavigationPill extends StatelessWidget {
   final KeyEventResult Function(ShellDestination destination, KeyEvent event)
   onKeyEvent;
   final ValueChanged<ShellDestination> onSelected;
+  final bool unreadNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,9 @@ class TvNavigationPill extends StatelessWidget {
             _Item(
               destination: destination,
               active: destination == selected,
+              unread:
+                  unreadNotifications &&
+                  destination == ShellDestination.settings,
               focused: destination == focused,
               named:
                   focused == null
@@ -80,6 +86,7 @@ class _Item extends StatelessWidget {
   const _Item({
     required this.destination,
     required this.active,
+    required this.unread,
     required this.focused,
     required this.named,
     required this.node,
@@ -89,6 +96,7 @@ class _Item extends StatelessWidget {
 
   final ShellDestination destination;
   final bool active;
+  final bool unread;
   final bool focused;
   final bool named;
   final FocusNode node;
@@ -102,9 +110,17 @@ class _Item extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final foreground = active ? colors.bg : colors.fg;
+    final fill = switch ((active, focused)) {
+      (true, _) => colors.accentBlueFg,
+      (_, true) => colors.surface2,
+      _ => colors.bg,
+    };
 
     return SelectableButtonSemantics(
-      label: destination.label(context.t),
+      label:
+          unread
+              ? '${destination.label(context.t)}, ${context.t.notificationCentre.unread}'
+              : destination.label(context.t),
       selected: active,
       // The ring is part of the item, not an overlay's: the item changes its
       // width in the frame the focus moves, and a ring placed a frame later
@@ -127,13 +143,7 @@ class _Item extends StatelessWidget {
             constraints: BoxConstraints(minWidth: TvLayout.pillItem * scale),
             padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
             decoration: BoxDecoration(
-              color:
-                  active
-                      // F5 fills the active item in accent-blue-fg.
-                      ? colors.accentBlueFg
-                      : focused
-                      ? colors.surface2
-                      : null,
+              color: active || focused ? fill : null,
               borderRadius: BorderRadius.circular(metrics.roundPill),
             ),
             child: Row(
@@ -141,10 +151,38 @@ class _Item extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: metrics.spacingXs,
               children: [
-                GlyphSlot(
-                  icon: destination.icon(tokens.icons),
-                  size: TvLayout.pillIcon,
-                  color: foreground,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    GlyphSlot(
+                      icon: destination.icon(tokens.icons),
+                      size: TvLayout.pillIcon,
+                      color: foreground,
+                    ),
+                    if (unread)
+                      PositionedDirectional(
+                        top: -2 * metrics.focusWidth,
+                        end: -2 * metrics.focusWidth,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: fill,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(metrics.focusWidth),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.accentPink,
+                                shape: BoxShape.circle,
+                              ),
+                              child: SizedBox.square(
+                                dimension: GlitchInboxCard.dotSize * scale,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 if (named)
                   Text(

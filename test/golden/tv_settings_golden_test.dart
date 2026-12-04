@@ -5,6 +5,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/features/notifications/application/notices.dart';
+import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
     show dnsServersStored;
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -208,23 +212,37 @@ void main() {
   // TV131: Notifications, the D-pad on Announcements.
   // Design golden: TV131 goldens/tv_settings_tv131
   _frames('tv131', 'Notifications', (tester, variant) async {
-    await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _down, _right, _down, _down]);
+    await pumpTvSettings(
+      tester,
+      variant: variant,
+      notices: [
+        NoticeItem(
+          id: 1,
+          kind: NoticeKind.newVersion,
+          version: '1.4.0',
+          arrivedAt: tvMoment,
+          readAt: tvMoment,
+        ),
+      ],
+      extraOverrides: [
+        noticeMomentProvider.overrideWithValue(tvMoment),
+        announcementsSummaryProvider.overrideWithValue(
+          const AnnouncementsSummary(on: 13, total: 15, allProviders: true),
+        ),
+      ],
+    );
+    await pressKeys(tester, [_down, _down, _down]);
+    await openTvNoticeSettings(tester);
+    await pressKeys(tester, [_down, _down]);
   });
 
   // TV132: Announcements in place, the D-pad on All providers.
   // Design golden: TV132 goldens/tv_settings_tv132
   _frames('tv132', 'Announcements', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [
-      _down,
-      _down,
-      _down,
-      _right,
-      _down,
-      _down,
-      _select,
-    ]);
+    await pressKeys(tester, [_down, _down, _down]);
+    await openTvNoticeSettings(tester);
+    await pressKeys(tester, [_down, _down, _select]);
   });
 
   // TV27: About, the D-pad on Collect diagnostics, under the update row.

@@ -90,8 +90,8 @@ components and the containers, and this file does not repeat them.
   raises it for what `PlatformNoticePusher` hands over through `noticeArrivals`: a notice a refresh recorded while
   the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
   pusher only hands over); an ending or ended notice carries Renew where `renewAddress` finds a page, and a new version
-  none (its own window tells of it). None is raised while the centre is open (`noticeCentreOpenProvider`, set by
-  `showNotificationCentre`): the notice stands at the top of the centre.
+  none (its own window tells of it). While the centre is on screen the notice stands at the top of the history.
+  The drawer reports this through `noticeCentreOpenProvider` and the TV shell reports when its Notifications section is shown.
 - Android's shade takes the same text as plain text with `styledPlainNoticeText`'s ranges, which `Notices.kt` makes
   `StyleSpan`s of; no markup crosses the channel.
 
@@ -337,8 +337,8 @@ components and the containers, and this file does not repeat them.
   past the one that moved the focus never activates what it landed on.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
   (`TvSettingsSections`: Interface, Connection, Routing, Notifications, About), and
-  `body`, the section's plain list (`TvList` of `TvSettingsRow`s with no block, `TvSettingsMain`, inside `TvSettingsScreen`,
-  which `HomeShell` chooses on the television). The shown
+  `body`, the section's rows (`TvSettingsMain` inside `TvSettingsScreen`, which `HomeShell` chooses on the television).
+  Notifications holds the centre and its levels. Other sections use a plain `TvList` of `TvSettingsRow`s. The shown
   section asked for is `requestedSettingsSectionProvider` (`shownSettingsSectionProvider` is the one drawn), set by a section's focus arriving, so ↑↓ in the lead turn the
   rows at once. A page and its shell talk through `TvPageScope`: the lead registers `leadEntry`, the node ↓ and OK
   in the navigation enter and Back from the body returns to, and the body's first control is read when → is
@@ -1365,10 +1365,23 @@ has no action (`renewAddress`); Update is the `onUpdate` the caller gives (disab
 dismisses exactly the shown ids in one transaction (`NoticeRepository.dismiss(ids)`) and its toast's Undo puts
 those ids back (`restore`). Closing the centre reads what it showed and nothing else. The bell's dot
 (`hasUnreadNoticeProvider`) goes out then; × dismisses. A Settings switch per provider with a subscription is in
-General's Notifications section on the desktop and in a block after INTERFACE on the phone and the
-Announcements section on the television, and writes `announceEnabled`. Month heads and the ending's date read
+Settings › Notifications › Announcements on the phone and desktop, and in the Announcements level under
+Notification settings on the TV. It writes `announceEnabled`. Month heads and the ending's date read
 `intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them loads
 `GlobalMaterialLocalizations.delegate`.
+
+On the television, Settings › Notifications shows `TvNotificationCentre` in the main column (TV130).
+Unread notices light Settings in the navigation and Notifications in the lead. The three controls in the head
+scroll away with the cards under the pinned dates (`TvNoticeHistory`, TV134). The D-pad walks one card at
+a time, including the links of each card in reading order. OK on a link opens the QR screen (TV136–TV138).
+CH+/CH− moves among dates and Back from the history returns to Provider before returning to the lead.
+The provider choices open in place (TV135) and a pick returns to the start of the filtered history.
+Only the history entered with the D-pad accumulates seen notices, and leaving the section marks the unread ids
+from that set together. OK on a version notice opens the update destination.
+Notification settings (TV131) opens the switches and Clear all in place. Clear all dismisses the visible history
+across providers, and its Undo takes the D-pad and restores those ids. Announcements opens the switches for
+each provider one level deeper (TV132). A foreground arrival outside the centre raises F8's push toast at the
+bottom of the safe area and leaves the D-pad where it is (TV133).
 
 ### App updates
 

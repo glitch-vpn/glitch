@@ -80,11 +80,13 @@ class TvHome extends ConsumerStatefulWidget {
     required this.onSelected,
     required this.onAddConfig,
     this.animate = true,
+    this.unreadNotifications = false,
     super.key,
   });
 
   /// False holds Connect's motion still.
   final bool animate;
+  final bool unreadNotifications;
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
@@ -1139,6 +1141,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
                   navigation: TvNavigationPill(
                     destinations: widget.destinations,
                     selected: widget.selected,
+                    unreadNotifications: widget.unreadNotifications,
                     focused: focusedItem,
                     nodeOf:
                         (destination) =>

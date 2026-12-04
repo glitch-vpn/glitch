@@ -20,7 +20,9 @@ import '../settings_section_row.dart';
 /// main column follows it at once. → and OK go into the section's rows; ↑ from
 /// the first section goes to the navigation.
 class TvSettingsSections extends ConsumerStatefulWidget {
-  const TvSettingsSections({super.key});
+  const TvSettingsSections({this.unreadNotifications = false, super.key});
+
+  final bool unreadNotifications;
 
   @override
   ConsumerState<TvSettingsSections> createState() => _TvSettingsSectionsState();
@@ -108,6 +110,9 @@ class _TvSettingsSectionsState extends ConsumerState<TvSettingsSections> {
             section: section,
             node: _nodes[section]!,
             active: section == active,
+            unread:
+                widget.unreadNotifications &&
+                section == SettingsSection.notifications,
             onKeyEvent: (event) => _onKeyEvent(section, sections, event),
           ),
       ],
@@ -120,12 +125,14 @@ class _SectionRow extends StatelessWidget {
     required this.section,
     required this.node,
     required this.active,
+    required this.unread,
     required this.onKeyEvent,
   });
 
   final SettingsSection section;
   final FocusNode node;
   final bool active;
+  final bool unread;
   final KeyEventResult Function(KeyEvent event) onKeyEvent;
 
   @override
@@ -135,8 +142,9 @@ class _SectionRow extends StatelessWidget {
     final metrics = tokens.metrics;
     final radius = TvLayout.rowRadius * metrics.scale;
 
+    final label = settingsSectionLabel(context.t, section);
     return TvFocusBox(
-      label: settingsSectionLabel(context.t, section),
+      label: unread ? '$label, ${context.t.notificationCentre.unread}' : label,
       radius: radius,
       selected: active,
       focusNode: node,
@@ -153,7 +161,11 @@ class _SectionRow extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(radius),
           ),
-          child: SettingsSectionRow(section: section, tone: tone),
+          child: SettingsSectionRow(
+            section: section,
+            tone: tone,
+            unread: unread,
+          ),
         );
       },
     );

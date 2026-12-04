@@ -39,6 +39,7 @@ import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/notices.dart';
 import '../features/notifications/presentation/notice_toast_listener.dart';
 import '../features/notifications/presentation/notification_centre.dart';
+import '../features/settings/application/settings_section.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tablet_settings.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
@@ -58,6 +59,7 @@ import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
 import 'shell/tablet_shell.dart';
 import 'shell/tv_shell.dart';
+import 'tv_settings_notifications.dart';
 
 class HomeShell extends ConsumerWidget {
   const HomeShell({this.animate = true, super.key});
@@ -66,9 +68,20 @@ class HomeShell extends ConsumerWidget {
   final bool animate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppUpdateListener(
-    child: NoticeToastListener(child: _shell(context, ref)),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final centreShown =
+        context.shellMode.isTelevision &&
+        ref.watch(shellControllerProvider).destination ==
+            ShellDestination.settings &&
+        ref.watch(shownSettingsSectionProvider) ==
+            SettingsSection.notifications;
+    return AppUpdateListener(
+      child: NoticeToastListener(
+        centreShown: centreShown,
+        child: _shell(context, ref),
+      ),
+    );
+  }
 
   Widget _shell(BuildContext context, WidgetRef ref) {
     final shell = ref.watch(shellControllerProvider);
@@ -133,20 +146,25 @@ class HomeShell extends ConsumerWidget {
             : null;
 
     if (context.shellMode.isTelevision) {
+      final unread = ref.watch(hasUnreadNoticeProvider);
       return MoveOfferListener(
         child: TvShell(
           destinations: destinations,
           selected: destination,
           onSelected: controller.select,
+          unreadNotifications: unread,
           home: TvHome(
             destinations: destinations,
             selected: destination,
             onSelected: controller.select,
             onAddConfig: () => pushTvAddConfig(context, ref),
             animate: animate,
+            unreadNotifications: unread,
           ),
           lead: switch (destination) {
-            ShellDestination.settings => const TvSettingsSections(),
+            ShellDestination.settings => TvSettingsSections(
+              unreadNotifications: unread,
+            ),
             ShellDestination.info => const TvInfoLinks(),
             ShellDestination.home || ShellDestination.hotspot => null,
           },
@@ -249,6 +267,7 @@ class HomeShell extends ConsumerWidget {
       context.shellMode.isTelevision
           ? TvSettingsScreen(
             onCollectDiagnostics: () => pushTvDiagnostics(context),
+            notificationCentre: tvSettingsNotifications(),
           )
           : SettingsScreen(
             readLauncherIdentity: disguise.supported ? disguise.read : null,

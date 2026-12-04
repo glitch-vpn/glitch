@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/glitch_tokens.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
@@ -15,6 +14,8 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
 import '../application/notice_centre.dart';
 import '../application/notices.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import 'notice_card.dart';
 import 'notice_toast.dart';
 import 'notification_centre.dart';
 
@@ -22,8 +23,13 @@ import 'notification_centre.dart';
 /// post, which it does while the app is on screen: one toast for one notice,
 /// one for several. A press opens the centre.
 class NoticeToastListener extends ConsumerStatefulWidget {
-  const NoticeToastListener({required this.child, super.key});
+  const NoticeToastListener({
+    required this.child,
+    this.centreShown = false,
+    super.key,
+  });
 
+  final bool centreShown;
   final Widget child;
 
   @override
@@ -52,7 +58,10 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       for (final notice in allArrived)
         if (notice.kind != NoticeKind.newVersion) notice,
     ];
-    if (!mounted || arrived.isEmpty || ref.read(noticeCentreOpenProvider)) {
+    if (!mounted ||
+        arrived.isEmpty ||
+        widget.centreShown ||
+        ref.read(noticeCentreOpenProvider)) {
       return;
     }
     void openCentre() => showNotificationCentre(context, ref);
@@ -72,15 +81,11 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
 
     final notice = arrived.single;
     final texts = ref.read(noticePushTextsProvider).of(notice);
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final icons = tokens.icons;
-    final (icon, iconColor) = switch (notice.kind) {
-      NoticeKind.announcement || NoticeKind.newVersion => (null, null),
-      NoticeKind.subscriptionEnding => (icons.noticeEnding, colors.dangerFg),
-      NoticeKind.subscriptionEnded => (icons.noticeEnded, colors.dangerFg),
-      NoticeKind.updateRefused => (icons.noticeRefused, colors.dangerFg),
-    };
+    final (icon, iconColor) = noticeEmblem(
+      notice.kind,
+      notice.security,
+      context.tokens,
+    );
 
     // Renew goes where the centre's card sends it: the provider's page, else its
     // support address, else there is no action.
