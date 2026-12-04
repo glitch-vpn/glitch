@@ -82,3 +82,14 @@ The design is approved (K47, flow V). Build order:
 - platform — the GitHub flavour's self-update: download with progress and Cancel, the SHA-256 check, the first
   «allow installs» step, Android's installer, the failures; after the install, if the VPN was on, connect again
   (MY_PACKAGE_REPLACED) — after B-0651 (b), which also touches MainActivity and Gradle.
+
+## Decisions in the build, 2026-12-04 (the coordinator)
+- The install source is read from `package_info_plus`'s `installerStore` (`com.android.vending` for Play), which the
+  app already depends on and which works in the background run, where the activity's channel does not exist; no
+  platform call of its own.
+- Dismissing the new-version notice in the centre hides the notice, not the fact: About still reads «1.4.0 is
+  available» while a newer version is known, since About answers «is there a newer version», not «is there a
+  notice».
+- The window showing a version marks that version's notice read (K46: a notice already seen arrives read).
+- The stored switch is `app_settings.app_update_checks` (default on), which Settings › Notifications' «App updates»
+  binds to.
