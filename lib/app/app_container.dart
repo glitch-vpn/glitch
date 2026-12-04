@@ -10,6 +10,7 @@ import '../data/data_providers.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../features/home/application/home_notifier.dart';
 import '../features/settings/application/routing_reconnect.dart';
+import 'slang_notice_push_texts.dart';
 
 /// The composition root: the one place the overrides every entry point needs
 /// are listed, shared by the UI and by the isolate Android starts for a
@@ -19,6 +20,7 @@ Future<ProviderContainer> appContainer() async {
   return ProviderContainer(
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
+      noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       routingReconnectProvider.overrideWith(_reconnectHome),
     ],
   );

@@ -11,35 +11,14 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
-import 'package:glitch_vpn/data/notices/notice_push_texts.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../support/fake_transport.dart';
 import '../support/fixtures.dart';
 import '../support/results.dart';
-
-class _Texts implements NoticePushTexts {
-  @override
-  NoticeChannelNames get channelNames => const NoticeChannelNames(
-    announcements: 'Announcements',
-    subscriptionEnding: 'Ending',
-    appUpdates: 'Updates',
-  );
-
-  @override
-  String get lockScreenTitle => 'Notice';
-
-  @override
-  String summary(int count) => '$count notices';
-
-  @override
-  ({String title, String body}) of(NoticeItem notice) => (
-    title: notice.providerName ?? 'App',
-    body: notice.text ?? '',
-  );
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,7 +34,6 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           subscriptionTransportProvider.overrideWithValue(transport),
-          noticePushTextsProvider.overrideWithValue(_Texts()),
         ],
       );
       addTearDown(container.dispose);
@@ -133,5 +111,45 @@ void main() {
         expect(calls.where((call) => call.method == 'post'), isEmpty);
       },
     );
+
+    group('in the stored language', () {
+      late ProviderContainer container;
+
+      setUp(() async {
+        addTearDown(() => LocaleSettings.setLocale(AppLocale.en));
+        container = await start();
+        await container.read(settingsRepositoryProvider).setLocaleCode('ru');
+      });
+
+      test('words a pushed notice', () async {
+        await container
+            .read(noticeRepositoryProvider)
+            .recordNewVersion('9.9.9', at: DateTime.utc(2026, 12, 4));
+
+        await runBackgroundRefresh(container);
+
+        final ru = await AppLocale.ru.build();
+        final version = calls
+            .where((call) => call.method == 'post')
+            .map((call) => call.arguments as Map)
+            .singleWhere(
+              (post) =>
+                  post['title'] == ru.notificationCentre.kind.version.title,
+            );
+        expect(
+          version['text'],
+          ru.notificationCentre.kind.version.text(version: '9.9.9'),
+        );
+      });
+
+      test('loads its month names, which no window loaded', () async {
+        await runBackgroundRefresh(container);
+
+        expect(
+          DateFormat.MMMMd('ru').format(DateTime(2026, 12, 4)),
+          '4 декабря',
+        );
+      });
+    });
   });
 }

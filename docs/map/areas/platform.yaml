@@ -13,6 +13,7 @@ areas:
       - lib/app/launcher_disguise.dart
       - lib/app/reduce_motion.dart
       - lib/app/reduce_motion.g.dart
+      - lib/app/slang_notice_push_texts.dart
       - lib/app/television.dart
       - lib/app/television.g.dart
       - lib/core/launcher_identity.dart
@@ -21,13 +22,14 @@ areas:
       - test/app/background_refresh_test.dart
       - test/app/launcher_disguise_test.dart
       - test/app/reduce_motion_test.dart
+      - test/app/slang_notice_push_texts_test.dart
       - test/app/television_test.dart
       - test/data/net/background_update_routes_test.dart
       - test/data/notices/**
       - test/support/host_says.dart
     tests:
       - flutter build apk --debug
-      - flutter test test/app/background_refresh_test.dart test/app/launcher_disguise_test.dart test/app/reduce_motion_test.dart test/app/television_test.dart test/data/net/background_update_routes_test.dart test/data/notices
+      - flutter test test/app/background_refresh_test.dart test/app/launcher_disguise_test.dart test/app/reduce_motion_test.dart test/app/slang_notice_push_texts_test.dart test/app/television_test.dart test/data/net/background_update_routes_test.dart test/data/notices
     checks: [AF-02]
     checklists: [UC-02]
     risk: high

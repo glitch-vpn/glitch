@@ -163,8 +163,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   starts mid-run is seen), a fetch goes the way the stored choice says (`BackgroundUpdateRoutes`: directly with
   no fallback, through the user's proxy, and through a server not at all: that subscription waits for the
   foreground, since an explicit choice never falls back to direct), and the geo files and the server fallback wait.
-  A fetch that reaches no server is not written to the subscription (`recordsNoAnswer`). Before the push the run
-  notes each subscription's ending (`recordEnding`). `onBackgroundRefresh` is kept in the build only by
+  A fetch that reaches no server is not written to the subscription (`recordsNoAnswer`). The scheduler notes each
+  subscription's ending, as in the foreground. The run sets the stored language and loads its date symbols
+  (`GlobalMaterialLocalizations.delegate.load`) before it pushes: only a window's localizations load them
+  otherwise, and intl's `DateFormat` throws without them. `onBackgroundRefresh` is kept in the build only by
   `main.dart` importing its library. The database opens with
   `PRAGMA busy_timeout = 5000`, since two connections share the file.
 - An exported component, the disconnect action and the headless entry point are never triggerable

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
@@ -66,6 +68,13 @@ class NoticeItem {
   final DateTime? pushedAt;
 
   bool get unread => readAt == null;
+
+  /// The whole days left when an ending notice arrived, rounded up: it arrives
+  /// at one of [endingThresholds], or later when the device was off.
+  int get endingDays {
+    final left = endsAt?.difference(arrivedAt) ?? Duration.zero;
+    return max(1, (left.inMinutes / Duration.minutesPerDay).ceil());
+  }
 }
 
 class NoticeRepository {

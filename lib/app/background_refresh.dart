@@ -6,6 +6,7 @@ import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -18,6 +19,8 @@ import '../data/net/background_update_routes.dart';
 import '../data/net/refresh_scheduler.dart';
 import '../data/net/subscription_refresher.dart';
 import '../data/repositories/carried_servers.dart';
+import '../i18n/translations.g.dart';
+import 'slang_notice_push_texts.dart';
 
 /// Android's background job starts a headless engine here when the interface is
 /// not up: it refreshes the subscriptions that are due, posts the notices that
@@ -59,6 +62,7 @@ Future<ProviderContainer> backgroundContainer({
   return ProviderContainer(
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
+      noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       vpnServiceProvider.overrideWith(
         (ref) =>
             throw StateError('the background refresh never touches the core'),
@@ -81,7 +85,10 @@ Future<ProviderContainer> backgroundContainer({
 /// allowed for it.
 Future<void> runBackgroundRefresh(ProviderContainer container) async {
   final settings = container.read(settingsRepositoryProvider);
-  await applyStoredLocale((await settings.read()).localeCode);
+  final locale = await applyStoredLocale((await settings.read()).localeCode);
+  // An ending notice names its month, and with no window open nothing else
+  // loads the date symbols the foreground's localizations load.
+  await GlobalMaterialLocalizations.delegate.load(locale.flutterLocale);
   final subscriptions = container.read(subscriptionRepositoryProvider);
   final refresher = SubscriptionRefresher(
     transport: container.read(subscriptionTransportProvider),
