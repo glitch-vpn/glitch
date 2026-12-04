@@ -1,12 +1,22 @@
 name: Release
 
-# A `v*` tag builds the APK, the AAB and the Windows installer and attaches the APK, the installer
-# and their SHA-256 sums to a draft GitHub release. Nothing leaves GitHub. A tag with a `-` suffix
-# (`v0.0.0-ci.1`) makes a draft pre-release and never reads the signing secrets.
+# A `v*` tag builds the APKs (the `github` flavour), the AAB (the `play` flavour) and the Windows
+# installer and attaches the APKs, the installer, their SHA-256 sums and `release.json` to a draft
+# GitHub release whose body comes from releases/<version>.json; Play's «What's new» is a workflow
+# artefact. Nothing leaves GitHub. A tag with a `-` suffix (`v0.0.0-ci.1`) makes a draft pre-release
+# and never reads the signing secrets.
+#
+# Run by hand (`play-available`), it rewrites a published release's `release.json` once
+# releases/<version>.json says Google Play offers that version to everyone.
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version whose release.json is rewritten, such as 0.5.0'
+        required: true
 
 permissions:
   contents: read
@@ -18,6 +28,7 @@ env:
 jobs:
   android:
     name: Android
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Check the tag
@@ -85,20 +96,31 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
       # One APK per ABI the core ships for, so a phone downloads one core; Play splits the AAB.
+      # The `github` flavour installs updates itself; the `play` flavour never does.
       - name: Build APKs
-        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64
+        run: flutter build apk --release --flavor github --split-per-abi --target-platform android-arm,android-arm64,android-x64
 
       - name: Build AAB
-        run: flutter build appbundle --release --target-platform android-arm,android-arm64,android-x64
+        run: flutter build appbundle --release --flavor play --target-platform android-arm,android-arm64,android-x64
+
+      # Play's policy forbids REQUEST_INSTALL_PACKAGES in an app that does not need it: only the
+      # `github` flavour's manifest declares it.
+      - name: Check the permission per flavour
+        run: |
+          play=$(find build/app/intermediates -path '*merged_manifest*playRelease*' -name AndroidManifest.xml)
+          github=$(find build/app/intermediates -path '*merged_manifest*githubRelease*' -name AndroidManifest.xml)
+          test -n "$play" && test -n "$github"
+          ! grep -q REQUEST_INSTALL_PACKAGES $play
+          grep -q REQUEST_INSTALL_PACKAGES $github
 
       - name: Name the artefacts
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist/apk dist/aab
           for abi in armeabi-v7a arm64-v8a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-${abi}-release.apk" "dist/apk/GlitchVPN-${VERSION}-${abi}.apk"
+            cp "build/app/outputs/flutter-apk/app-${abi}-github-release.apk" "dist/apk/GlitchVPN-${VERSION}-${abi}.apk"
           done
-          cp build/app/outputs/bundle/release/app-release.aab "dist/aab/GlitchVPN-${VERSION}.aab"
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab "dist/aab/GlitchVPN-${VERSION}.aab"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -114,6 +136,7 @@ jobs:
 
   windows:
     name: Windows
+    if: github.event_name == 'push'
     runs-on: windows-latest
     steps:
       - name: Check the tag
@@ -180,6 +203,10 @@ jobs:
         run: |
           [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
 
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: '{android-apk,windows-installer}'
@@ -192,6 +219,26 @@ jobs:
           sha256sum GlitchVPN-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # The body, release.json and Play's «What's new» all come from releases/<version>.json.
+      - name: Write the release's description
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          dart run tool/release_files.dart --tag "$GITHUB_REF_NAME" --notes "releases/${VERSION%%-*}.json" \
+            --sums dist/SHA256SUMS.txt --out release-files
+          cp release-files/release.json dist/release.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: play-whats-new
+          path: release-files/fastlane/
+          if-no-files-found: error
+
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -200,4 +247,33 @@ jobs:
           case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft $PRERELEASE \
-            --title "Glitch VPN $VERSION" --generate-notes
+            --title "Glitch VPN $VERSION" --notes-file release-files/body.md
+
+  play-available:
+    name: Play offers the version
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Rewrite release.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a version: $VERSION"; exit 1; }
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --dir dist
+          dart run tool/release_files.dart --tag "v$VERSION" --notes "releases/$VERSION.json" \
+            --sums dist/SHA256SUMS.txt --out release-files
+          grep -q '"play": true' release-files/release.json || { echo "releases/$VERSION.json does not say play: true"; exit 1; }
+          gh release upload "v$VERSION" release-files/release.json --repo "$GITHUB_REPOSITORY" --clobber

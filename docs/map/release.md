@@ -9,15 +9,50 @@ Cutting a release on a machine: the `release` skill.
 
 ### Channels
 
-- Google Play is the primary channel (the AAB). GitHub Releases carries the APK, the Windows
-  installer and their SHA-256 sums for sideloading, and the app's update check reads GitHub Releases.
-  There is no S3 upload and no DNS manifest.
+- Google Play is the primary channel (the AAB). GitHub Releases carries the APKs, the Windows
+  installer, their SHA-256 sums and `release.json` for sideloading, and the app's daily update check
+  reads that asset (`releases/latest/download/release.json`, no GitHub API). There is no S3 upload and
+  no DNS manifest.
 - A release is cut by pushing a tag, `v<version>`; CI builds the three artefacts and attaches them to a
-  draft GitHub release, and the workflow sends nothing anywhere else. A tag with a `-` suffix is a
-  pre-release. The AAB is a workflow artefact; nothing uploads it to Play. `pubspec.yaml`'s
+  draft GitHub release whose body comes from the version's notes (*Release notes*), and the workflow
+  sends nothing anywhere else. A tag with a `-` suffix is a pre-release. The AAB and Play's «What's new»
+  are workflow artefacts; nothing uploads them to Play. `pubspec.yaml`'s
   `version:` is the semantic version; the build number is CI's run number.
 - A release job that needs a secret skips cleanly when the secret is absent, so a fork still builds.
   Where the secrets live: CLAUDE.md, *Hard rules*.
+
+### Release notes
+
+`releases/<version>.json` is the one source: the version, a `security` flag, `play` (whether Google Play
+offers the version to everyone) and notes in the six locales, at most 400 characters each. One file per
+version, not one file with a section per version: a release's notes diff and review on their own, and the
+workflow takes the file the tag names. `releases/README.md` holds the template.
+
+`tool/release_files.dart` validates the file against the tag and writes, from it and `SHA256SUMS.txt`:
+the GitHub release's body (English, then the other languages), `release.json` (`version`, `security`,
+`play`, `notes` per locale, `apks` by ABI with each file's name and SHA-256) and Play's «What's new» in
+fastlane's layout (`fastlane/metadata/android/<play locale>/changelogs/default.txt`, uploaded as the
+`play-whats-new` artefact). A tag without its file, or a file with a missing locale or a note over the
+limit, fails the release.
+
+`play` is `false` at the tag. When Play's rollout reaches everyone, commit `play: true` and run the
+release workflow by hand with the version (`play-available`): it rewrites that release's `release.json`,
+so a Play install is not told of a version Play lacks.
+
+A security fix's notes stay generic, in every output: `security: true` and «fixes a security issue», no
+vulnerability, place or trigger, until most users have updated (`releases/README.md`).
+
+### Android flavours
+
+`play` and `github`, one dimension (`distribution`) in `android/app/build.gradle.kts`. The `github` flavour
+alone declares `REQUEST_INSTALL_PACKAGES`, in `android/app/src/github/AndroidManifest.xml`, since it
+installs an update itself; Google Play's policy forbids it in the `play` build, which never installs.
+CI builds the APKs with `--flavor github` and the AAB with `--flavor play`, and a step fails the run if
+the `play` merged manifest holds the permission. The Dart side reads the flavour as `appFlavor`
+(`package:flutter/services.dart`), which `--flavor` sets; it is `null` on Windows. `pubspec.yaml`'s
+`default-flavor: github` keeps a plain `flutter run` and `flutter build apk` on the `github` flavour.
+Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
+`bundle/playRelease/app-play-release.aab`.
 
 ### What a shipped build is
 
@@ -63,8 +98,8 @@ A change to the `.iss` is checked by installing it, which needs the person or an
 ### Commands
 
 ```sh
-flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64
-flutter build appbundle --release --target-platform android-arm,android-arm64,android-x64
+flutter build apk --release --flavor github --split-per-abi --target-platform android-arm,android-arm64,android-x64
+flutter build appbundle --release --flavor play --target-platform android-arm,android-arm64,android-x64
 flutter build windows --release
 ```
 
@@ -93,6 +128,8 @@ Areas: `docs/map/areas/release.yaml`.
 - `.github/workflows/ci.yml` — the checks on every push to `oss` and `main`, every pull request and by
   hand; it needs no secrets. See *What CI runs*.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
+- `releases/` — the notes of each version; `tool/release_files.dart` and its test.
+- `android/app/src/github/AndroidManifest.xml` — the `github` flavour's manifest.
 - `installer/inno/glitch_vpn.iss`.
 - `playstore/` — the store listing in each language, its icons, screenshots and notes.
 - `ReleaseNotes.md`, `NOTICE.md`, `TRADEMARK.md`, `LICENSE`, `assets/LICENSE`, `assets/icons_src/NOTICE`,
@@ -107,4 +144,5 @@ Areas: `docs/map/areas/release.yaml`.
 
 ### Tests
 
-None run here: the workflow runs on GitHub, and the installer is checked by installing it.
+`flutter test test/tool/release_files_test.dart` covers the notes tool. The workflow runs on GitHub
+(`actionlint` reads it), and the installer is checked by installing it.

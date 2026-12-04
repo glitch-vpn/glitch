@@ -18,7 +18,10 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
 
 1. **Bump `version:` in `pubspec.yaml`.** The build number comes from CI's run number, so the committed
    value is the semantic version.
-2. **Update `ReleaseNotes.md`**: a new section at the top with the version and the date, summarising
+2. **Write `releases/<version>.json`** from `releases/README.md`: the security flag, `play: false`, and
+   the notes in six locales (the `copywriter` agent writes them; ask the person for the highlights). A
+   security fix's notes say only «fixes a security issue». The tag fails without this file.
+   **Update `ReleaseNotes.md`**: a new section at the top with the version and the date, summarising
    what changed since the last tag, what a user sees first. Ask the person for the highlights rather than
    inventing them. Write it as the finished product, in the present tense.
 3. **Check — all must pass before anything is built:**
@@ -31,14 +34,17 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    If any fails, stop and report. Do not build on red.
 4. **Build here** (optional, before the tag):
    ```sh
-   flutter build apk --release
-   flutter build appbundle --release
+   flutter build apk --release --flavor github
+   flutter build appbundle --release --flavor play
+   dart run tool/release_files.dart --tag v<version> --notes releases/<version>.json --sums <SHA256SUMS> --out <dir>
    flutter build windows --release
    ```
    The installer compiles from the release build with `ISCC.exe` (`docs/map/release.md`, *Commands*);
    installing it needs an administrator (`docs/qa/user-checklists.md`, UC-04).
-5. **Commit** the version and the notes, as CLAUDE.md says. **Tag and push only when the person asks.**
-6. **Report** the artefacts' paths and sizes, and any analysis or test warning.
+5. **After Play's rollout reaches everyone**, commit `play: true` in the version's file and run the
+   release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
+6. **Commit** the version and the notes, as CLAUDE.md says. **Tag and push only when the person asks.**
+7. **Report** the artefacts' paths and sizes, and any analysis or test warning.
 
 ## Rules
 
