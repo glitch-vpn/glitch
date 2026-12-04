@@ -11,10 +11,11 @@ import '../../../i18n/translations.g.dart';
 
 /// K46's push toast for a notice that arrives while the app is on screen: the
 /// system notification is not posted then. The item's [title] over its text,
-/// which shows without markup and ends in an ellipsis after two lines, since the
-/// links live in the centre; a press opens the centre through [openCentre]. An
-/// app notice carries its kind's [icon]; an announcement none. The
-/// toast reads nothing: the notice stays unread until the centre is open.
+/// which keeps bold and italic, shows a link as its text and ends in an
+/// ellipsis after two lines, since the links live in the centre; a press opens
+/// the centre through [openCentre]. An app notice carries its kind's [icon]; an
+/// announcement none. The toast reads nothing: the notice stays unread until
+/// the centre is open.
 void showNoticeToast(
   BuildContext context, {
   required String title,
@@ -22,27 +23,30 @@ void showNoticeToast(
   required VoidCallback openCentre,
   IconData? icon,
   Color? iconColor,
-}) => GlitchToastMessenger.maybeOf(context)?.show(
-  type: GlitchToastType.warning,
+}) => GlitchToastMessenger.maybeOf(context)?.showPushed(
   title: title,
-  message: plainNoticeText(text),
-  pushed: true,
+  body: [
+    for (final span in parseNoticeMarkup(text))
+      NoticeSpan(span.text, bold: span.bold, italic: span.italic),
+  ],
   icon: icon,
   iconColor: iconColor,
   onTap: openCentre,
 );
 
 /// The toast for several notices that arrived in one update: how many, with the
-/// providers' names as its text.
+/// providers' names as its text. Notices of the app's own have no provider, and
+/// with no name to say the toast has no text line.
 void showSeveralNoticesToast(
   BuildContext context, {
   required List<String> providerNames,
   required int count,
   required VoidCallback openCentre,
-}) => GlitchToastMessenger.maybeOf(context)?.show(
-  type: GlitchToastType.warning,
-  title: context.t.notificationCentre.several(n: count),
-  message: providerNames.map(displayedText).toSet().join(', '),
-  pushed: true,
-  onTap: openCentre,
-);
+}) {
+  final names = providerNames.map(displayedText).toSet().join(', ');
+  GlitchToastMessenger.maybeOf(context)?.showPushed(
+    title: context.t.notificationCentre.several(n: count),
+    body: [if (names.isNotEmpty) NoticeSpan(names)],
+    onTap: openCentre,
+  );
+}

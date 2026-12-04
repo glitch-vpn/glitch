@@ -184,4 +184,43 @@ void main() {
     await tester.pump();
     expect(find.text('Maintenance on Friday'), findsNothing);
   });
+
+  testWidgets('keeps bold and italic and shows a link as its text', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+
+    showNoticeToast(
+      context,
+      title: 'SecureNet VPN',
+      text: 'a **b** _c_ [d](https://x.example/y)',
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    final text = tester.widget<Text>(find.textContaining('a b c d'));
+    final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
+    final byText = {for (final span in spans) span.text!: span.style!};
+    expect(byText['b']!.fontWeight, FontWeight.w500);
+    expect(byText['c']!.fontStyle, FontStyle.italic);
+    expect(byText['d']!.decoration, isNull);
+    expect(byText['d']!.color, isNull);
+  });
+
+  testWidgets('several notices of the app\'s own draw no text line', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+
+    showSeveralNoticesToast(
+      context,
+      providerNames: const [],
+      count: 2,
+      openCentre: () {},
+    );
+    await tester.pump();
+
+    expect(find.text('2 new notifications'), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
+  });
 }

@@ -628,7 +628,6 @@ class _Code extends StatelessWidget {
   });
 
   /// The QR's side in design pixels.
-  static const _qrSide = 200.0;
 
   final ListeningLink<Object> link;
   final String caption;
@@ -665,9 +664,12 @@ class _Code extends StatelessWidget {
           spacing: tokens.metrics.spacingXs,
           children: [
             if (serving != null)
-              _ServingCard(line: serving.line, side: _qrSide)
+              _ServingCard(
+                line: serving.line,
+                side: GlitchQrCode.televisionSide,
+              )
             else
-              GlitchQrCode(data: invitation, side: _qrSide),
+              GlitchQrCode(data: invitation, side: GlitchQrCode.televisionSide),
             _Spent(
               spent: spent,
               child: Text(

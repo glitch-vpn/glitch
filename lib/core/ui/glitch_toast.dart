@@ -9,6 +9,7 @@ import '../../i18n/translations.g.dart';
 import '../layout/tv_layout.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
+import '../format/notice_markup.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
 import 'tv_focus.dart';
@@ -50,13 +51,13 @@ class GlitchToast extends StatelessWidget {
     this.progress = 1,
     this.onDismiss,
     this.textKey,
-    this.onTap,
-    this.pushed = false,
-    this.icon,
-    this.iconColor,
     super.key,
   }) : remote = false,
        actionFocusNode = null,
+       body = null,
+       onTap = null,
+       icon = null,
+       iconColor = null,
        assert(
          title != null || message != null,
          'a toast with neither a title nor a message has nothing to say',
@@ -75,12 +76,12 @@ class GlitchToast extends StatelessWidget {
     this.message,
     this.progress = 1,
     this.textKey,
-    this.pushed = false,
-    this.icon,
-    this.iconColor,
     super.key,
   }) : onDismiss = null,
+       body = null,
        onTap = null,
+       icon = null,
+       iconColor = null,
        remote = true,
        assert(
          title != null || message != null,
@@ -93,6 +94,34 @@ class GlitchToast extends StatelessWidget {
        assert(
          onAction == null || actionFocusNode != null,
          'a remote toast that takes an action needs its focus node',
+       );
+
+  /// K46's push toast for a notice that arrives while the app is on screen: the
+  /// [title] in `label` over the provider's [body], read for its marks
+  /// (bold and italic stay, a link is its text; empty, no line) and ending in an ellipsis after
+  /// [pushedMessageLines]. Pressing it runs [onTap]. [icon] is the kind's glyph
+  /// where the notice is the app's own; an announcement has none, and
+  /// [iconColor] is `muted-fg` unless the kind says otherwise. [remote] is the
+  /// television's: no close button and no tap.
+  const GlitchToast.pushed({
+    required String this.title,
+    required List<NoticeSpan> this.body,
+    this.icon,
+    this.iconColor,
+    this.progress = 1,
+    this.onDismiss,
+    this.onTap,
+    this.textKey,
+    this.remote = false,
+    super.key,
+  }) : type = GlitchToastType.warning,
+       message = null,
+       actionLabel = null,
+       onAction = null,
+       actionFocusNode = null,
+       assert(
+         !remote || (onDismiss == null && onTap == null),
+         'a remote toast is reached by neither a pointer nor a close button',
        );
 
   /// The lines a laid-out text takes, as the toast counts them for its timeout.
@@ -167,19 +196,35 @@ class GlitchToast extends StatelessWidget {
   final FocusNode? actionFocusNode;
   final GlobalKey? textKey;
 
-  /// Runs when the toast's body is pressed: the close button and the action keep
-  /// their own.
+  /// Runs when the toast's body is pressed: the close button keeps its own.
   final VoidCallback? onTap;
 
-  /// K46's push toast: the [title] in `label` over the [message] in `body`,
-  /// which ends in an ellipsis after [pushedMessageLines].
-  final bool pushed;
-
-  /// The kind's glyph before a [pushed] toast's title, where the notice is
-  /// the app's own; an announcement has none. [iconColor] is `muted-fg` unless
-  /// the kind says otherwise.
+  /// What a push toast says, with the provider's marks; null on any other.
+  final List<NoticeSpan>? body;
   final IconData? icon;
   final Color? iconColor;
+
+  bool get pushed => body != null;
+
+  /// The notice's text as spans: bold in `fg`, italic slanted, a link as its
+  /// text alone, since the toast cannot warn before it opens.
+  static List<InlineSpan> _markedSpans(
+    BuildContext context,
+    List<NoticeSpan> spans,
+  ) {
+    final colors = context.tokens.colors;
+    return [
+      for (final span in spans)
+        TextSpan(
+          text: span.text,
+          style: TextStyle(
+            fontWeight: span.bold ? FontWeight.w500 : null,
+            color: span.bold ? colors.fg : null,
+            fontStyle: span.italic ? FontStyle.italic : null,
+          ),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +241,7 @@ class GlitchToast extends StatelessWidget {
     };
 
     final text =
-        pushed && title != null && message != null
+        pushed
             ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,15 +267,16 @@ class GlitchToast extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(
-                  key: textKey,
-                  message!,
-                  maxLines: pushedMessageLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: colors.strongMuted,
+                if (body!.isNotEmpty)
+                  Text.rich(
+                    key: textKey,
+                    TextSpan(children: _markedSpans(context, body!)),
+                    maxLines: pushedMessageLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.bodyS.copyWith(
+                      color: colors.strongMuted,
+                    ),
                   ),
-                ),
               ],
             )
             : Text(
@@ -476,10 +522,6 @@ class GlitchToastMessenger {
     String? message,
     String? actionLabel,
     VoidCallback? onAction,
-    VoidCallback? onTap,
-    bool pushed = false,
-    IconData? icon,
-    Color? iconColor,
     Duration? duration,
   }) {
     _host.add(
@@ -489,12 +531,39 @@ class GlitchToastMessenger {
         message: message,
         actionLabel: actionLabel,
         onAction: onAction,
+        onTap: null,
+        body: null,
+        icon: null,
+        iconColor: null,
+        remote: onTelevision,
+        duration: duration,
+      ),
+    );
+  }
+
+  /// Raises [GlitchToast.pushed]: the toast of a notice that arrived while the
+  /// app is on screen. A press runs [onTap] and closes it; on the television it
+  /// takes no press and no focus.
+  void showPushed({
+    required String title,
+    required List<NoticeSpan> body,
+    required VoidCallback onTap,
+    IconData? icon,
+    Color? iconColor,
+  }) {
+    _host.add(
+      _ToastMessage(
+        type: GlitchToastType.warning,
+        title: title,
+        message: null,
+        actionLabel: null,
+        onAction: null,
         onTap: onTap,
-        pushed: pushed,
+        body: body,
         icon: icon,
         iconColor: iconColor,
         remote: onTelevision,
-        duration: duration,
+        duration: null,
       ),
     );
   }
@@ -508,7 +577,7 @@ class _ToastMessage {
     required this.actionLabel,
     required this.onAction,
     required this.onTap,
-    required this.pushed,
+    required this.body,
     required this.icon,
     required this.iconColor,
     required this.remote,
@@ -521,13 +590,15 @@ class _ToastMessage {
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback? onTap;
-  final bool pushed;
+  final List<NoticeSpan>? body;
   final IconData? icon;
   final Color? iconColor;
   final bool remote;
   final Duration? duration;
 
   /// An action toast and a push toast stay as long as an action toast does.
+  bool get pushed => body != null;
+
   bool get staysLonger => onAction != null || pushed;
 
   /// An action toast on the television holds the D-pad until it is answered.
@@ -899,9 +970,6 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
         type: message.type,
         title: message.title,
         message: message.message,
-        pushed: message.pushed,
-        icon: message.icon,
-        iconColor: message.iconColor,
         actionLabel: message.actionLabel!,
         onAction: _runAction,
         actionFocusNode: _action,
@@ -1082,14 +1150,24 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
               animation: _countdown,
               builder: (context, _) {
                 final progress = 1 - _countdown.value;
+                if (message.pushed) {
+                  return GlitchToast.pushed(
+                    title: message.title!,
+                    body: message.body!,
+                    icon: message.icon,
+                    iconColor: message.iconColor,
+                    progress: progress,
+                    remote: message.remote,
+                    onDismiss: message.remote ? null : _dismiss,
+                    onTap: message.remote ? null : _runTap,
+                    textKey: _textKey,
+                  );
+                }
                 if (message.remote) {
                   return GlitchToast.remote(
                     type: message.type,
                     title: message.title,
                     message: message.message,
-                    pushed: message.pushed,
-                    icon: message.icon,
-                    iconColor: message.iconColor,
                     progress: progress,
                     textKey: _textKey,
                   );
@@ -1100,10 +1178,6 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                   message: message.message,
                   actionLabel: message.actionLabel,
                   onAction: message.onAction == null ? null : _runAction,
-                  onTap: message.onTap == null ? null : _runTap,
-                  pushed: message.pushed,
-                  icon: message.icon,
-                  iconColor: message.iconColor,
                   progress: progress,
                   onDismiss: _dismiss,
                   textKey: _textKey,

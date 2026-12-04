@@ -72,8 +72,8 @@ components and the containers, and this file does not repeat them.
 
 - A provider's text is read by `parseNoticeMarkup` (`core/format/notice_markup.dart`) for italic (`*` or `_`), bold
   (`**` or `__`) and `[text](address)`, and for nothing else; an unclosed mark is text, a bare address is text, and
-  a link whose scheme is not http or https is its text alone. `plainNoticeText` is the one text without marks: the
-  shade's body and the in-app toast both take it, so nothing else strips markup.
+  a link whose scheme is not http or https is its text alone. `plainNoticeText` and `styledPlainNoticeText` are the
+  forms without marks: nothing else strips markup.
 - `NoticeText` (`core/ui/notice_text.dart`) draws the spans (Fira Sans Italic and Medium Italic are bundled) and is
   the only place a link opens from: every link goes through `showLinkWarning` (`core/ui/link_warning.dart`), never
   straight to `openExternalUrl`. Its bubble of the whole address shows on a long press (touch), after the pointer's
@@ -82,9 +82,16 @@ components and the containers, and this file does not repeat them.
 - The warning is F13's dialog in `GlitchDialogTone.leaving` (both buttons ordinary) over `LinkAddressScope`: the host
   on a line of its own, the address wrapped and scrolling past 2.5 lines. The television opens `TvLinkWarning`, a
   screen with the address's QR code and Close, which opens nothing.
-- The in-app toast is `showNoticeToast` and `showSeveralNoticesToast` (`features/notifications/presentation/
-  notice_toast.dart`) over `GlitchToast`'s `titled` and `onTap`; the caller is the pusher's path that marks a notice
-  pushed without posting while the app is on screen.
+- The in-app toast is `GlitchToast.pushed` (raised through the messenger's `showPushed`) over `showNoticeToast` and
+  `showSeveralNoticesToast` (`features/notifications/presentation/notice_toast.dart`): the title, the kind's glyph
+  where the notice is the app's own, the text with its bold and italic and a link as its text, the timer standing
+  under the pointer, and on the desktop its place under the bell. `NoticeToastListener` (wrapped round `HomeShell`)
+  raises it for what `PlatformNoticePusher` hands over through `noticeArrivals`: a notice a refresh recorded while
+  the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
+  pusher only hands over). None is raised while the centre is open (`centreOpenProvider`, set by
+  `showNotificationCentre`): the notice stands at the top of the centre.
+- Android's shade takes the same text as plain text with `styledPlainNoticeText`'s ranges, which `Notices.kt` makes
+  `StyleSpan`s of; no markup crosses the channel.
 
 ### Launcher disguise
 

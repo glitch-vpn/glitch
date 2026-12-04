@@ -195,7 +195,7 @@ field but search, whose hover is its fill (`surface2` to `surface3`, F2 `SEARCH_
 never a ring.
 
 `GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
-swipe (`glitch_toast.dart`), the containers' scrim tap and the sheet's swipe (`glitch_container_route.dart`), the
+swipe and the push toast's tap, which draws no pressed state (`glitch_toast.dart`), the containers' scrim tap and the sheet's swipe (`glitch_container_route.dart`), the
 menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag. The servers table's column
 handle is a `MouseRegion` for the `resizeColumn` cursor over a `GestureDetector` for a horizontal drag and a
 double click, which Material has no control for (`ColumnHandle` in `glitch_table_head.dart`).

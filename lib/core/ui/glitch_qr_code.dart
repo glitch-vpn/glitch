@@ -14,6 +14,9 @@ class GlitchQrCode extends StatelessWidget {
   const GlitchQrCode({required this.data, this.side = defaultSide, super.key});
 
   static const defaultSide = 240.0;
+
+  /// The code's side on a television's screen (K34, K48).
+  static const televisionSide = 200.0;
   static const quietZone = 20.0;
 
   final String data;

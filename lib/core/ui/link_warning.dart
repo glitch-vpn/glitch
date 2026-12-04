@@ -68,8 +68,6 @@ class TvLinkWarning extends StatelessWidget {
     super.key,
   });
 
-  static const qrSide = 200.0;
-
   final LinkAddress link;
 
   /// The page Back returns to.
@@ -95,7 +93,10 @@ class TvLinkWarning extends StatelessWidget {
             child: Column(
               spacing: metrics.spacingXs,
               children: [
-                GlitchQrCode(data: link.address, side: qrSide),
+                GlitchQrCode(
+                  data: link.address,
+                  side: GlitchQrCode.televisionSide,
+                ),
                 Text(
                   translations.common.scanWithPhone,
                   textAlign: TextAlign.center,
