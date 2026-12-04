@@ -95,11 +95,12 @@ areas:
       - test/features/home/server_choice_test.dart
       - test/features/home/permission_flow_test.dart
       - test/features/home/permission_entry_test.dart
+      - test/core/ui/permission_screen_test.dart
       - test/golden/permission_screens_golden_test.dart
       - test/golden/goldens/permission_*
       - lib/core/ui/permission_screen.dart
     tests:
-      - flutter test test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/golden/permission_screens_golden_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart
+      - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/golden/permission_screens_golden_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-03]
     checklists: [UC-07]
     risk: high

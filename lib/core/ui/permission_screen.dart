@@ -262,10 +262,43 @@ class _ColumnPermission extends StatelessWidget {
 /// TV129: a screen opened from Home, whose band's way back is Not now. The
 /// line, the body and what comes next stand in the main column, the two ways
 /// under them side by side, and the focus starts on Continue.
-class _TvPermission extends StatelessWidget {
+class _TvPermission extends StatefulWidget {
   const _TvPermission({required this.screen});
 
   final PermissionScreen screen;
+
+  @override
+  State<_TvPermission> createState() => _TvPermissionState();
+}
+
+class _TvPermissionState extends State<_TvPermission> {
+  final _continue = FocusNode(debugLabel: 'tv permission continue');
+  final _notNow = FocusNode(debugLabel: 'tv permission not now');
+
+  PermissionScreen get screen => widget.screen;
+
+  @override
+  void dispose() {
+    _continue.dispose();
+    _notNow.dispose();
+    super.dispose();
+  }
+
+  /// → from Continue goes to Not now and ← back; at either end the key is
+  /// taken, so it never reaches the screen's order, which walks ↑ and ↓.
+  KeyEventResult _walkWays(KeyEvent event) {
+    switch (tvDirectionOf(event)) {
+      case TvDirection.right:
+        _notNow.requestFocus();
+      case TvDirection.left:
+        _continue.requestFocus();
+      case TvDirection.up || TvDirection.down:
+        return KeyEventResult.ignored;
+      case null:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -296,19 +329,24 @@ class _TvPermission extends StatelessWidget {
                   color: tokens.colors.mutedFg,
                 ),
               ),
-              Row(
-                spacing: metrics.spacingSm,
-                children: [
-                  GlitchButton.primary(
-                    label: screen.continueLabel,
-                    autofocus: true,
-                    onPressed: screen.onContinue,
-                  ),
-                  GlitchButton.secondary(
-                    label: screen.notNowLabel,
-                    onPressed: screen.onNotNow,
-                  ),
-                ],
+              TvKeyRelay(
+                onKeyEvent: _walkWays,
+                child: Row(
+                  spacing: metrics.spacingSm,
+                  children: [
+                    GlitchButton.primary(
+                      label: screen.continueLabel,
+                      focusNode: _continue,
+                      autofocus: true,
+                      onPressed: screen.onContinue,
+                    ),
+                    GlitchButton.secondary(
+                      label: screen.notNowLabel,
+                      focusNode: _notNow,
+                      onPressed: screen.onNotNow,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
