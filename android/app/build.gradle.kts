@@ -47,6 +47,21 @@ android {
         androidResources.localeFilters.addAll(listOf("en", "ru", "tr", "zh-rCN", "es", "de"))
     }
 
+    // The Dart side reads the chosen flavour as `appFlavor` (package:flutter/services.dart), which
+    // `--flavor` sets; the names below are the values it returns.
+    flavorDimensions += "distribution"
+    productFlavors {
+        // Google Play: never installs an update itself.
+        create("play") {
+            dimension = "distribution"
+        }
+        // GitHub Releases: downloads an update's APK and hands it to the installer, so its flavour
+        // manifest alone declares REQUEST_INSTALL_PACKAGES.
+        create("github") {
+            dimension = "distribution"
+        }
+    }
+
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?

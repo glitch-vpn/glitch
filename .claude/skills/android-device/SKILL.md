@@ -16,7 +16,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - The package is `io.github.glitchvpn`; a debug build is `io.github.glitchvpn.debug` (`applicationIdSuffix` in
   `android/app/build.gradle.kts`), so both can be on one device. Check which one a command reaches
   before concluding anything from `dumpsys`, `pm path` or `am start`.
-- Install with `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
+- Install with `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-github-debug.apk`.
   After `flutter clean`, `flutter run` stops at once with «package identifier or launch activity not
   found»: the launcher is an `<activity-alias>` (the icon disguise), which the tool reads only from a
   built APK, not from the manifest. Build once with `flutter build apk --debug`, then `flutter run`.

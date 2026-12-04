@@ -124,7 +124,7 @@ confirmation the paste flow uses, showing the resolved host — never straight f
 #### Release (Google Play)
 
 1. Ensure versioning (`version`/`versionCode`) is bumped in `pubspec.yaml`.
-2. `flutter build appbundle --release` -> creates `build/app/outputs/bundle/release/app-release.aab`.
+2. `flutter build appbundle --release --flavor play` -> creates `build/app/outputs/bundle/playRelease/app-play-release.aab`.
 3. Upload the AAB to the Play Console, run internal testing tracks, then push to production.
 
 ## Note
