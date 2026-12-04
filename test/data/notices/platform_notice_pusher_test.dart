@@ -5,33 +5,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/notices/notice_push_texts.dart';
 import 'package:glitch_vpn/data/notices/platform_notice_pusher.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 
+import '../../support/fake_notice_push_texts.dart';
 import '../../support/results.dart';
-
-class _Texts implements NoticePushTexts {
-  @override
-  NoticeChannelNames get channelNames => const NoticeChannelNames(
-    announcements: 'Announcements',
-    subscriptionEnding: 'Ending',
-    appUpdates: 'Updates',
-  );
-
-  @override
-  String get lockScreenTitle => 'Notice';
-
-  @override
-  String summary(int count) => '$count notices';
-
-  @override
-  ({String title, String body}) of(NoticeItem notice) => (
-    title: notice.providerName ?? 'App',
-    body: notice.text ?? '',
-  );
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -76,7 +55,7 @@ void main() {
 
   PlatformNoticePusher pusher() => PlatformNoticePusher(
     notices: notices,
-    texts: _Texts(),
+    texts: FakeNoticePushTexts(),
     appOnScreen: () => onScreen,
     channel: channel,
   );
@@ -112,6 +91,49 @@ void main() {
 
     expect(posts(), isEmpty);
     expect(await notices.unpushed(), isEmpty);
+  });
+
+  test(
+    'hands what it recorded to the interface while the app is on screen',
+    () async {
+      onScreen = true;
+      await notices.recordAnnouncement(
+        providerId,
+        'Maintenance',
+        at: DateTime(2026, 8, 1),
+      );
+      final arrived = <List<NoticeItem>>[];
+
+      await PlatformNoticePusher(
+        notices: notices,
+        texts: FakeNoticePushTexts(),
+        appOnScreen: () => onScreen,
+        onArrivedOnScreen: arrived.add,
+        channel: channel,
+      ).push();
+
+      expect(arrived.single.single.text, 'Maintenance');
+      expect(posts(), isEmpty);
+    },
+  );
+
+  test('hands the interface nothing for a notice it posted', () async {
+    await notices.recordAnnouncement(
+      providerId,
+      'Maintenance',
+      at: DateTime(2026, 8, 1),
+    );
+    final arrived = <List<NoticeItem>>[];
+
+    await PlatformNoticePusher(
+      notices: notices,
+      texts: FakeNoticePushTexts(),
+      appOnScreen: () => onScreen,
+      onArrivedOnScreen: arrived.add,
+      channel: channel,
+    ).push();
+
+    expect(arrived, isEmpty);
   });
 
   test('records a notice the host declined to post', () async {

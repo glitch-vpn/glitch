@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
@@ -176,13 +177,28 @@ NoticePushTexts noticePushTexts(Ref ref) =>
 bool Function() appOnScreen(Ref ref) =>
     () => WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 
+/// The notices a sweep recorded as pushed without a post because the app is on
+/// screen, which the interface raises its own toast for.
+@Riverpod(keepAlive: true)
+StreamController<List<NoticeItem>> noticeArrivals(Ref ref) {
+  final controller = StreamController<List<NoticeItem>>.broadcast();
+  ref.onDispose(controller.close);
+  return controller;
+}
+
 /// Posts what the sweeps record to the shade.
 @Riverpod(keepAlive: true)
-NoticePusher noticePusher(Ref ref) => PlatformNoticePusher(
-  notices: ref.watch(noticeRepositoryProvider),
-  texts: ref.watch(noticePushTextsProvider),
-  appOnScreen: ref.watch(appOnScreenProvider),
-);
+NoticePusher noticePusher(Ref ref) {
+  final arrivals = ref.watch(noticeArrivalsProvider);
+  return PlatformNoticePusher(
+    notices: ref.watch(noticeRepositoryProvider),
+    texts: ref.watch(noticePushTextsProvider),
+    appOnScreen: ref.watch(appOnScreenProvider),
+    onArrivedOnScreen: (arrived) {
+      if (!arrivals.isClosed) arrivals.add(arrived);
+    },
+  );
+}
 
 @Riverpod(keepAlive: true)
 String appVersion(Ref ref) =>

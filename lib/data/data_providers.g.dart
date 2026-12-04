@@ -777,6 +777,63 @@ final class AppOnScreenProvider
 
 String _$appOnScreenHash() => r'12f76a11c52fc4d6bd9b42e0b6abc80947ea7188';
 
+/// The notices a sweep recorded as pushed without a post because the app is on
+/// screen, which the interface raises its own toast for.
+
+@ProviderFor(noticeArrivals)
+final noticeArrivalsProvider = NoticeArrivalsProvider._();
+
+/// The notices a sweep recorded as pushed without a post because the app is on
+/// screen, which the interface raises its own toast for.
+
+final class NoticeArrivalsProvider
+    extends
+        $FunctionalProvider<
+          StreamController<List<NoticeItem>>,
+          StreamController<List<NoticeItem>>,
+          StreamController<List<NoticeItem>>
+        >
+    with $Provider<StreamController<List<NoticeItem>>> {
+  /// The notices a sweep recorded as pushed without a post because the app is on
+  /// screen, which the interface raises its own toast for.
+  NoticeArrivalsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticeArrivalsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticeArrivalsHash();
+
+  @$internal
+  @override
+  $ProviderElement<StreamController<List<NoticeItem>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  StreamController<List<NoticeItem>> create(Ref ref) {
+    return noticeArrivals(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StreamController<List<NoticeItem>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StreamController<List<NoticeItem>>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$noticeArrivalsHash() => r'3852561f70234ab865de75dad5d9c2e5ba275986';
+
 /// Posts what the sweeps record to the shade.
 
 @ProviderFor(noticePusher)
@@ -821,7 +878,7 @@ final class NoticePusherProvider
   }
 }
 
-String _$noticePusherHash() => r'12e5efbccd154f4213a5304fb79fb608b6011dfd';
+String _$noticePusherHash() => r'3dbd06dee2c635b0ff973d281cd63dc420e1ac76';
 
 @ProviderFor(appVersion)
 final appVersionProvider = AppVersionProvider._();

@@ -4,6 +4,7 @@
 
 import 'package:flutter/services.dart';
 
+import '../../core/format/notice_markup.dart';
 import '../../core/utils/platform_channels.dart';
 import '../db/tables.dart';
 import '../repositories/notice_pusher.dart';
@@ -14,21 +15,25 @@ import 'notice_push_texts.dart';
 /// `io.github.glitchvpn/notices` (`Notices.kt`), which draws them and refuses
 /// while the launcher is disguised. Every notice is decided once: posted, or
 /// recorded as pushed without a post while the app is [appOnScreen] — the
-/// interface shows it itself — and while the system shows none.
+/// interface shows it itself, which [onArrivedOnScreen] hands it — and while
+/// the system shows none.
 class PlatformNoticePusher implements NoticePusher {
   PlatformNoticePusher({
     required NoticeRepository notices,
     required NoticePushTexts texts,
     required bool Function() appOnScreen,
+    void Function(List<NoticeItem> arrived)? onArrivedOnScreen,
     MethodChannel channel = noticesChannel,
   }) : _notices = notices,
        _texts = texts,
        _appOnScreen = appOnScreen,
+       _onArrivedOnScreen = onArrivedOnScreen,
        _channel = channel;
 
   final NoticeRepository _notices;
   final NoticePushTexts _texts;
   final bool Function() _appOnScreen;
+  final void Function(List<NoticeItem> arrived)? _onArrivedOnScreen;
   final MethodChannel _channel;
   Future<void> _running = Future.value();
 
@@ -57,6 +62,7 @@ class PlatformNoticePusher implements NoticePusher {
     if (pending.isEmpty) return;
     if (_appOnScreen()) {
       await _notices.markPushed([for (final notice in pending) notice.id]);
+      _onArrivedOnScreen?.call(pending);
       return;
     }
     await syncChannels();
@@ -109,12 +115,3 @@ class PlatformNoticePusher implements NoticePusher {
     NoticeKind.newVersion => 'updates',
   };
 }
-
-final _link = RegExp(r'\[([^\]]*)\]\([^)]*\)');
-final _emphasis = RegExp(r'(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1');
-
-/// A notice's text as the shade shows it: a link as its text, emphasis without
-/// its marks.
-String plainNoticeText(String markdown) => markdown
-    .replaceAllMapped(_link, (match) => match[1]!)
-    .replaceAllMapped(_emphasis, (match) => match[2]!);
