@@ -29,10 +29,18 @@ import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch_vpn/data/data_providers.dart'
     show appVersionProvider, hotspotServiceProvider;
 import 'package:glitch_vpn/data/updates/app_update.dart'
-    show AppUpdateView, appUpdateViewProvider;
+    show AppUpdate, AppUpdateView, appUpdateProvider, appUpdateViewProvider;
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import 'fake_hotspot_service.dart';
+
+/// The update state of a screen under test: the shell's listener asks for the
+/// daily check at launch, which a test never lets reach the network or the
+/// store.
+class _QuietAppUpdate extends AppUpdate {
+  @override
+  Future<void> checkDaily() async {}
+}
 
 const goldenShells = <String, ShellMode>{
   'mobile': ShellMode.mobile,
@@ -267,6 +275,7 @@ Future<void> pumpScreen(
             (ref) => hotspot ?? FakeHotspotService(),
           ),
           appUpdateViewProvider.overrideWithValue(appUpdate),
+          appUpdateProvider.overrideWith(_QuietAppUpdate.new),
           ...overrides,
         ],
         child: TranslationProvider(

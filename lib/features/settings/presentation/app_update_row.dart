@@ -9,6 +9,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/tv_settings_rows.dart';
 import '../../../data/updates/app_update.dart';
 import '../../../i18n/translations.g.dart';
 
@@ -43,24 +44,23 @@ AppUpdateRowPhase appUpdateRowPhase({
   return AppUpdateRowPhase.upToDate;
 }
 
-/// K47's row, About's first block: «App updates», the state as its second line
-/// and, at the end, «Check now», or «What's new» once a newer version waits.
-class AppUpdateGroup extends ConsumerWidget {
-  const AppUpdateGroup({super.key});
+/// What the row says and what its control does.
+class AppUpdateRowLook {
+  const AppUpdateRowLook({
+    required this.phase,
+    required this.line,
+    required this.color,
+  });
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  factory AppUpdateRowLook.of(BuildContext context, AppUpdateView view) {
     final words = context.t.settings.about.update;
     final colors = context.tokens.colors;
-    final view = ref.watch(appUpdateViewProvider);
     final waiting = view.waiting;
     final phase = appUpdateRowPhase(
       state: view.state,
       waiting: waiting,
       automaticChecks: view.automaticChecks,
     );
-    final notifier = ref.read(appUpdateProvider.notifier);
-
     final (line, color) = switch (phase) {
       AppUpdateRowPhase.upToDate => (words.upToDate, null),
       AppUpdateRowPhase.checking => (words.checking, null),
@@ -75,32 +75,74 @@ class AppUpdateGroup extends ConsumerWidget {
       AppUpdateRowPhase.failed => (words.failed, colors.dangerFg),
       AppUpdateRowPhase.automaticOff => (words.off, null),
     };
-    final opensWindow =
-        phase == AppUpdateRowPhase.available ||
-        phase == AppUpdateRowPhase.security;
+    return AppUpdateRowLook(phase: phase, line: line, color: color);
+  }
+
+  final AppUpdateRowPhase phase;
+  final String line;
+  final Color? color;
+
+  bool get opensWindow =>
+      phase == AppUpdateRowPhase.available ||
+      phase == AppUpdateRowPhase.security;
+}
+
+/// K47's row, About's first block: «App updates», the state as its second line
+/// and, at the end, «Check now», or «What's new» once a newer version waits.
+class AppUpdateGroup extends ConsumerWidget {
+  const AppUpdateGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.t.settings.about.update;
+    final look = AppUpdateRowLook.of(context, ref.watch(appUpdateViewProvider));
+    final notifier = ref.read(appUpdateProvider.notifier);
 
     return GlitchSettingsGroup(
       children: [
         GlitchSettingsRow(
           icon: context.tokens.icons.download,
           label: context.t.notification.channelUpdates,
-          description: line,
-          descriptionColor: color,
+          description: look.line,
+          descriptionColor: look.color,
           control: GlitchButton.secondary(
-            label: opensWindow ? words.whatsNew : words.checkNow,
+            label: look.opensWindow ? words.whatsNew : words.checkNow,
             size:
                 context.shellMode.isDesktopScope
                     ? GlitchButtonSize.regular
                     : GlitchButtonSize.compact,
             onPressed:
-                phase == AppUpdateRowPhase.checking
+                look.phase == AppUpdateRowPhase.checking
                     ? null
-                    : opensWindow
+                    : look.opensWindow
                     ? notifier.showWindow
                     : notifier.checkNow,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The television's row, first in About's plain list (TV143): a remote has no
+/// button in a row, so the row is the action. OK checks, and once a newer
+/// version waits it opens the window's screen.
+class TvAppUpdateRow extends ConsumerWidget {
+  const TvAppUpdateRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final look = AppUpdateRowLook.of(context, ref.watch(appUpdateViewProvider));
+    final notifier = ref.read(appUpdateProvider.notifier);
+
+    return TvSettingsRow(
+      icon: context.tokens.icons.download,
+      label: context.t.settings.about.update.check,
+      description: look.line,
+      descriptionColor: look.color,
+      trail: look.opensWindow ? GlitchRowTrail.link : null,
+      enabled: look.phase != AppUpdateRowPhase.checking,
+      onSelect: look.opensWindow ? notifier.showWindow : notifier.checkNow,
     );
   }
 }

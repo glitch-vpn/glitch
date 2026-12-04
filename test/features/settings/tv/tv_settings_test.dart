@@ -157,7 +157,7 @@ void main() {
       ('connection', 1),
       ('routing', 4),
       ('announcements', 2),
-      ('about', 2),
+      ('about', 3),
     ]) {
       await _toSection(tester, name);
       await pressKeys(tester, [_right]);
@@ -178,7 +178,7 @@ void main() {
         'connection': 1,
         'routing': 4,
         'announcements': 2,
-        'about': 2,
+        'about': 3,
       },
     );
   });
@@ -923,6 +923,9 @@ void main() {
         find.byTooltip(AppLocale.en.translations.accessibility.copy),
         findsNothing,
       );
+      expect(focusedSpot(), _t.about.update.check);
+
+      await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.about.collectDiagnostics);
 
       await pressKeys(tester, [_down]);
@@ -934,7 +937,7 @@ void main() {
     ) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'about');
-      await pressKeys(tester, [_right, _down, _select]);
+      await pressKeys(tester, [_right, _down, _down, _select]);
       await pumpFrames(tester, frames: 3);
 
       expect(find.byType(TvMoreBelow), findsOneWidget);
@@ -952,7 +955,7 @@ void main() {
     ) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'about');
-      await pressKeys(tester, [_right, _down, _select]);
+      await pressKeys(tester, [_right, _down, _down, _select]);
       await pumpFrames(tester, frames: 3);
 
       final catalogue = await readFilledLicenceCatalogue(
@@ -980,7 +983,7 @@ void main() {
           '(${perFrame ?? 'no'} repeats per frame)', (tester) async {
         await pumpTvSettings(tester);
         await _toSection(tester, 'about');
-        await pressKeys(tester, [_right, _down, _select]);
+        await pressKeys(tester, [_right, _down, _down, _select]);
         await pumpFrames(tester, frames: 3);
 
         final catalogue = await readFilledLicenceCatalogue(
@@ -1034,7 +1037,7 @@ void main() {
     ) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'about');
-      await pressKeys(tester, [_right, _down, _select]);
+      await pressKeys(tester, [_right, _down, _down, _select]);
       await pumpFrames(tester, frames: 3);
 
       // The note writes the source's address out: a television has no browser.

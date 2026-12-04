@@ -212,11 +212,11 @@ void main() {
     await pressKeys(tester, [_down, _down, _down, _right, _down]);
   });
 
-  // TV27: About, the D-pad on Collect diagnostics.
+  // TV27: About, the D-pad on Collect diagnostics, under the update row.
   // Design golden: TV27 goldens/tv_settings_tv27
   _frames('tv27', 'About', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _down, _down, _right]);
+    await pressKeys(tester, [_down, _down, _down, _down, _right, _down]);
   });
 
   // TV39: the DNS server in place, the D-pad on Cloudflare, Automatic in force and an
@@ -263,6 +263,7 @@ void main() {
       _down,
       _right,
       _down,
+      _down,
       _select,
     ]);
     await downTo(tester, 'Xray-Core');
@@ -278,6 +279,7 @@ void main() {
       _down,
       _down,
       _right,
+      _down,
       _down,
       _select,
     ]);

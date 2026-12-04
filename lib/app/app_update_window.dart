@@ -15,6 +15,7 @@ import '../data/data_providers.dart';
 import '../data/updates/app_update.dart';
 import '../data/updates/release_manifest.dart';
 import '../i18n/translations.g.dart';
+import 'tv_app_update.dart';
 
 /// K47's window, F13's news kind: «Glitch VPN 1.4.0», what is installed, the
 /// release's notes and where Update leads. The security fix takes the warning
@@ -28,31 +29,32 @@ Future<bool> showAppUpdateWindow(
   final target = await ref.read(appUpdateTargetProvider.future);
   if (!context.mounted) return false;
 
-  final paragraphs = release.paragraphsIn(
-    LocaleSettings.currentLocale.languageCode,
+  final content = AppUpdateContent(
+    installedVersion: ref.read(appVersionProvider),
+    security: release.security,
+    paragraphs: release.paragraphsIn(LocaleSettings.currentLocale.languageCode),
+    opens:
+        target == AppUpdateTarget.play ? words.opens.play : words.opens.release,
   );
-  final update = await showGlitchDialog(
-    context,
-    title: words.title(version: release.version),
-    cancel: words.later,
-    verb: words.update,
-    mode: context.shellMode,
-    icon:
-        release.security
-            ? context.tokens.icons.shieldLock
-            : context.tokens.icons.download,
-    tone:
-        release.security ? GlitchDialogTone.newsWarning : GlitchDialogTone.news,
-    content: _UpdateContent(
-      installedVersion: ref.read(appVersionProvider),
-      security: release.security,
-      paragraphs: paragraphs,
-      opens:
-          target == AppUpdateTarget.play
-              ? words.opens.play
-              : words.opens.release,
-    ),
-  );
+  final update =
+      context.shellMode.isTelevision
+          ? await showTvAppUpdate(context, release: release, content: content)
+          : await showGlitchDialog(
+            context,
+            title: words.title(version: release.version),
+            cancel: words.later,
+            verb: words.update,
+            mode: context.shellMode,
+            icon:
+                release.security
+                    ? context.tokens.icons.shieldLock
+                    : context.tokens.icons.download,
+            tone:
+                release.security
+                    ? GlitchDialogTone.newsWarning
+                    : GlitchDialogTone.news,
+            content: content,
+          );
   if (update) {
     await openExternalUrl(
       target == AppUpdateTarget.play
@@ -63,12 +65,15 @@ Future<bool> showAppUpdateWindow(
   return update;
 }
 
-class _UpdateContent extends StatelessWidget {
-  const _UpdateContent({
+/// What the window carries under its title, on every shell: the security fix's
+/// F5 warning, the installed version, the notes and where Update leads.
+class AppUpdateContent extends StatelessWidget {
+  const AppUpdateContent({
     required this.installedVersion,
     required this.security,
     required this.paragraphs,
     required this.opens,
+    super.key,
   });
 
   final String installedVersion;

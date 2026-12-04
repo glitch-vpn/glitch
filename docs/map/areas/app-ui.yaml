@@ -441,11 +441,13 @@ areas:
     paths:
       - lib/app/app_update_listener.dart
       - lib/app/app_update_window.dart
+      - lib/app/tv_app_update.dart
       - lib/features/settings/presentation/app_update_row.dart
       - test/golden/app_update_golden_test.dart
+      - test/golden/app_update_tv_golden_test.dart
       - test/golden/goldens/app_update_*
     tests:
-      - flutter test test/golden/app_update_golden_test.dart test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
+      - flutter test test/golden/app_update_golden_test.dart test/golden/app_update_tv_golden_test.dart test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02]
 

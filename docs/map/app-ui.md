@@ -1343,7 +1343,12 @@ Announcements section on the television, and writes `announceEnabled`. Month hea
   Couldn't reach GitHub, Automatic checks off. The window is F13's news kind (`GlitchDialogTone.news` and `newsWarning`,
   `content:`), put over Home by `AppUpdateListener` once per version (`appUpdateShownVersion`) as soon as no container
   is open; Check now and What's new open it at once. Update opens the Play page or the release page
-  (`AppUpdateTarget`); the GitHub build's own download is the seam that joins there.
+  (`AppUpdateTarget`); the GitHub build's own download is the seam that joins there. Showing a version's window marks
+  its notice read (`NoticeRepository.readNewVersion`). About reads the newest release notice dismissed or not
+  (`watchNewestVersion`), so the centre hiding a notice does not hide that a newer version is out. On the television the
+  window is a screen over Home (`showTvAppUpdate`, TV140, TV142, Back is Later) and About's first row is
+  `TvAppUpdateRow` (TV143). The background refresh asks the daily check after its refresh, before it pushes
+  (`runBackgroundRefresh`). A screen under test gets a quiet `AppUpdate` and an `AppUpdateView` from `pumpScreen`.
 - A dialog is 358 wide on the tablet, 400 on the desktop, the column elsewhere.
 
 ### Open-source licences

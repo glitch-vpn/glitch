@@ -12,6 +12,7 @@ import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../../licences/presentation/tv/tv_licences_screen.dart';
 import '../about_tab.dart';
+import '../app_update_row.dart';
 
 /// K35's About, a plain list: the versions with no copy buttons, since a remote
 /// has nothing to paste them into and the versions are not stops; Collect
@@ -32,6 +33,7 @@ class TvAboutSection extends ConsumerWidget {
 
     return TvList(
       children: [
+        const TvAppUpdateRow(),
         for (final entry in aboutVersionEntries(
           appVersion: ref.watch(appVersionProvider),
           coreName: about.core,

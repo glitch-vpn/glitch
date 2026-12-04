@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/updates/app_update.dart' show AppUpdateView;
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -106,11 +107,13 @@ Future<void> pumpHome(
   ThemeVariant variant = ThemeVariant.dark,
   bool? reduceMotion = false,
   ShellMode? windowDevice,
+  AppUpdateView appUpdate = const AppUpdateView(),
 }) async {
   await pumpScreen(
     tester,
     root,
     overrides: overrides,
+    appUpdate: appUpdate,
     variant: variant,
     mode: mode,
     size: size,
