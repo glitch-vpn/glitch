@@ -82,8 +82,8 @@ final _maintenance = _announcement(
   1,
   1,
   'Glitch VPN',
-  'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: '
-      'https://glitchvpn.net/status. Partner offer: '
+  'Servers in **Frankfurt** restart tonight from 02:00 to 03:00 UTC. '
+      'Status: [status page](https://glitchvpn.net/status). Partner offer: '
       'https://vpn-deals.example/glitch',
   age: const Duration(hours: 2),
 );

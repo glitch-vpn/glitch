@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -13,8 +14,10 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/link_warning.dart';
 import 'package:glitch_vpn/core/ui/notice_text.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/features/notifications/application/notices.dart';
+import 'package:glitch_vpn/features/notifications/presentation/notice_card.dart';
 import 'package:glitch_vpn/features/notifications/presentation/notice_toast.dart';
 
 import '../support/pump_screen.dart';
@@ -23,8 +26,8 @@ import '../support/pump_screen.dart';
 // pointer's rest and the D-pad's focus show before a link opens (UM21, US14,
 // TV136), and the warning before it opens: one line, two, and 2.5 with a
 // scroll (UM22, UM23, US15, US16), on the television a screen with the QR code
-// (TV137, TV138). The text and the addresses are made up. The text stands in a
-// card of the centre's colours, since the centre draws it.
+// (TV137, TV138). The text and the addresses are made up. The text stands in
+// the centre's own card.
 
 const _statusAddress = 'https://glitch-vpn.github.io/status/2026-12-04';
 
@@ -48,7 +51,6 @@ void main() {
     Builder(
       builder: (context) {
         final tokens = context.tokens;
-        final radius = BorderRadius.circular(tokens.metrics.roundCard);
         return Align(
           alignment: Alignment.topLeft,
           child: Padding(
@@ -60,21 +62,30 @@ void main() {
             ),
             child: SizedBox(
               width: 358 * tokens.metrics.scale,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.colors.surface2,
-                  borderRadius: radius,
-                ),
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: surfaceRing(
-                    tokens.colors.border,
-                    radius,
-                    tokens.metrics.scale,
+              child: ProviderScope(
+                overrides: [
+                  noticeMomentProvider.overrideWithValue(
+                    DateTime.utc(2026, 8, 5, 12),
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.all(tokens.metrics.spacingSm),
-                    child: NoticeText(_markedText, onOpenLink: (_) {}),
+                ],
+                // The page's Material is what a card draws its text on.
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      NoticeCard(
+                        entry: NoticeEntry(
+                          noticeId: 1,
+                          kind: NoticeKind.announcement,
+                          providerName: 'SecureNet VPN',
+                          text: _markedText,
+                          arrivedAt: DateTime.utc(2026, 8, 5, 11, 48),
+                          unread: true,
+                        ),
+                        pulses: false,
+                      ),
+                    ],
                   ),
                 ),
               ),
