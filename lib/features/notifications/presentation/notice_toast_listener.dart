@@ -43,7 +43,12 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
     super.dispose();
   }
 
-  void _raise(List<NoticeItem> arrived) {
+  void _raise(List<NoticeItem> allArrived) {
+    // A new version is told by its own window while the app is on screen.
+    final arrived = [
+      for (final notice in allArrived)
+        if (notice.kind != NoticeKind.newVersion) notice,
+    ];
     if (!mounted || arrived.isEmpty || ref.read(noticeCentreOpenProvider)) return;
     void openCentre() => showNotificationCentre(context, ref);
 
@@ -67,12 +72,7 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
     final icons = tokens.icons;
     // The ending and ended glyphs are the roles that hold avg_time and timer_off.
     final (icon, iconColor) = switch (notice.kind) {
-      NoticeKind.announcement => (null, null),
-      NoticeKind.newVersion when notice.security => (
-        icons.shieldLock,
-        colors.warningMark,
-      ),
-      NoticeKind.newVersion => (icons.download, colors.strongMuted),
+      NoticeKind.announcement || NoticeKind.newVersion => (null, null),
       NoticeKind.subscriptionEnding => (icons.sessionTime, colors.dangerFg),
       NoticeKind.subscriptionEnded => (icons.linkClosed, colors.dangerFg),
       NoticeKind.updateRefused => (icons.blocked, colors.dangerFg),

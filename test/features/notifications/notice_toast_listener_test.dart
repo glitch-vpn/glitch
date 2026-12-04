@@ -92,4 +92,32 @@ void main() {
 
     expect(find.text('SecureNet VPN'), findsOneWidget);
   });
+
+  testWidgets('a new version raises no toast, whatever else arrives', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    final version = NoticeItem(
+      id: 3,
+      kind: NoticeKind.newVersion,
+      version: '1.4.0',
+      text: 'Glitch VPN 1.4.0 is available',
+      arrivedAt: DateTime(2026, 8, 1),
+    );
+
+    container.read(noticeArrivalsProvider).add([version]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('1.4.0'), findsNothing);
+    expect(find.text('App'), findsNothing);
+
+    container.read(noticeArrivalsProvider).add([
+      version,
+      _announcement(1, 'SecureNet VPN', 'Maintenance'),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('SecureNet VPN'), findsOneWidget);
+    expect(find.text('2 new notifications'), findsNothing);
+  });
 }
