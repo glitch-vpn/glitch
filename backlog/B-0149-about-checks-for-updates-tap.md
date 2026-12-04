@@ -46,3 +46,9 @@ Nothing installs by itself: the window links out; the APK and the installer are 
 - release: the notes' source, CI writing the body, `release.json` and Play's «What's new»
   (`docs/map/release.md`, which says today an update check reads GitHub Releases though none is built).
 - code: the install's source, the daily check and its switch, the window, About's row; CLAUDE.md's traffic list.
+
+## Release notes for a security fix
+A version that fixes a security issue says so — «fixes a security issue» — and nothing of how: the notes, the
+GitHub body, `release.json` and Play's «What's new» name no vulnerability, its place or its trigger until most
+users have updated, since a description is a recipe against those still on the old version. The details go in
+a later release's notes or an advisory. (The coordinator, 2026-12-04, from the design round's sample text.)
