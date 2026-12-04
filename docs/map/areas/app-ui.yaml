@@ -428,8 +428,11 @@ areas:
       - test/features/notifications/**
       - test/golden/notification_centre_golden_test.dart
       - test/golden/goldens/notification_centre_*
+      - lib/core/ui/link_address.dart
+      - lib/core/ui/link_warning.dart
+      - test/core/ui/link_warning_test.dart
     tests:
-      - flutter test test/features/notifications test/core/format/notice_markup_test.dart test/golden/notification_centre_golden_test.dart
+      - flutter test test/features/notifications test/core/ui/link_warning_test.dart test/core/format/notice_markup_test.dart test/golden/notification_centre_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02]
 

@@ -81,7 +81,8 @@ class GlitchDialog extends StatelessWidget {
   final String? body;
   final GlitchDialogScope? scope;
 
-  /// What a news dialog carries under its title, in place of [body].
+  /// What a dialog carries under its title and [body]: a news dialog's text, or
+  /// the address a link warning asks about.
   final Widget? content;
   final GlitchDialogTone tone;
   final bool desktop;
