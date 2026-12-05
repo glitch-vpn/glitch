@@ -120,7 +120,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       if (wparam && !ending_session_ && tray_) {
         ending_session_ = true;
         ::EndMenu();
-        tray_->StopForEndSession();
+        tray_->PrepareForEndSession();
         ending_session_ = false;
       }
       return 0;

@@ -7,6 +7,7 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/windows_tray.dart';
@@ -78,7 +79,7 @@ void main() {
   test('only a sign-in launch starts with no window', () {
     expect(startsInWindowsTray([]), isFalse);
     expect(startsInWindowsTray(['--tray']), isTrue);
-    expect(startsInWindowsTray(['--tray', '--glitch-admin-elevated']), isTrue);
+    expect(startsInWindowsTray(['--tray', '--glitch-admin-elevated']), isFalse);
     expect(startsInWindowsTray(['--glitch-admin-elevated']), isFalse);
     expect(startsInWindowsTray(['--tray', 'glitchvpn://example']), isFalse);
   });
@@ -477,21 +478,35 @@ void main() {
     });
 
     test(
-      'session end and Flutter exit share the stop even without an icon',
+      'session end runs the app exit hooks even without a tray icon',
       () async {
         await start(hasIcon: false);
+        final otherCleanup = Completer<void>();
+        var exitRequests = 0;
+        final listener = AppLifecycleListener(
+          onExitRequested: () async {
+            exitRequests++;
+            await otherCleanup.future;
+            return AppExitResponse.exit;
+          },
+        );
+        addTearDown(listener.dispose);
         var acknowledged = false;
         final endSession = trayAction(
           'endSession',
         ).then((_) => acknowledged = true);
-        final flutterExit = binding.handleRequestAppExit();
         await pumpEventQueue();
         expect(acknowledged, isFalse);
         expect(vpn.quits, 1);
         expect(windowCalls, ['setPreventClose']);
         vpn.stopReported.complete();
+        await pumpEventQueue();
+        expect(exitRequests, 1);
+        expect(acknowledged, isFalse);
+        otherCleanup.complete();
         await endSession;
-        expect(await flutterExit, AppExitResponse.exit);
+        expect(await binding.handleRequestAppExit(), AppExitResponse.exit);
+        expect(vpn.quits, 1);
         expect(windowCalls, ['setPreventClose']);
       },
     );

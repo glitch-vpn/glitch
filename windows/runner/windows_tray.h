@@ -14,7 +14,7 @@ class WindowsTray {
   ~WindowsTray();
 
   bool HandleMessage(UINT message, WPARAM wparam, LPARAM lparam);
-  void StopForEndSession();
+  void PrepareForEndSession();
 
  private:
   void HandleCall(

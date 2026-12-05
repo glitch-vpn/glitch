@@ -38,8 +38,8 @@ constexpr wchar_t kRunValue[] = L"GlitchVPN";
 constexpr wchar_t kMinimizeValue[] = L"MinimizeToTrayOnClose";
 constexpr wchar_t kNoticeValue[] = L"FirstTrayCloseNotified";
 
-// Windows gives applications about five seconds; Dart budgets three of these
-// four seconds in VpnService.stopForQuit, leaving time to deliver the reply.
+// The VPN stop in VpnService.stopForQuit can use up to three seconds. Leave
+// time for the rest of Flutter's exit lifecycle before Windows ends the session.
 constexpr DWORD kEndSessionMilliseconds = 4000;
 
 // Each pair is for the Windows taskbar's dark and light modes.
@@ -345,7 +345,7 @@ bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
   return true;
 }
 
-void WindowsTray::StopForEndSession() {
+void WindowsTray::PrepareForEndSession() {
   const auto deadline = GetTickCount64() + kEndSessionMilliseconds;
   const std::weak_ptr<bool> lifetime = lifetime_;
   const auto completed = std::make_shared<bool>(false);

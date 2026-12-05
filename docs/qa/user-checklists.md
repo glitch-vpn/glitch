@@ -69,10 +69,16 @@ No item here has been walked yet.
 - **Run after changes in:** platform, app-ui
 - **Steps:** Close the window while connected; check the tray and restore the window. Quit from the
   tray. Turn Launch at sign-in on in Settings › General and sign out and back in. Repeat with the
-  switch off, and check sign-in on an installation without the Windows service.
+  switch off, and check sign-in on an installation without the Windows service. On that installation,
+  restore the sign-in window, connect and accept UAC. Close the elevated window to the tray, then
+  run the same executable from a non-administrator shell, once without arguments and once with a
+  `glitchvpn://import/aHR0cHM6Ly9leGFtcGxlLmludmFsaWQvc3Vi` link. Hide the window again between
+  the two launches and dismiss the import confirmation without adding the subscription.
 - **Look for:** closing to the tray keeps the tunnel up and shows a notice only once; quitting
   stops the tunnel. With Launch at sign-in enabled, the app opens in the tray with no window, no
-  connection and no elevation prompt. With it disabled the app does not open at sign-in.
+  connection and no elevation prompt. With it disabled the app does not open at sign-in. The
+  elevation relaunch is visible; each non-administrator launch restores the same window, and the
+  link opens the import confirmation there.
 
 ## The network
 

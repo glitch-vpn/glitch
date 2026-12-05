@@ -243,13 +243,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
   window as `WM_COPYDATA` before it exits, and the window lets that message through UIPI so an
   elevated window hears an unelevated shell. The installers register the scheme under `HKA` / `HKMU`
-  because the app installs for everyone. The window has a class of the app's own
-  (`GlitchVpnDesktopWindow`), not the Flutter runner's default, which every Flutter Windows app
-  shares, and a second instance sends only to a window of that class whose process image is its own
-  executable, so a link carrying a subscription address never reaches another app. The single-instance
-  mutex is `Local\GlitchDesktopInstance`, per session: a `Global\` name could be taken first by
-  another user and stop the app from starting. A debug build and an installed one are different
-  executables and do not forward to each other.
+  because the app installs for everyone. A window's class starts with `GlitchVpnDesktopWindow`
+  and includes the executable's file identity. A second instance can find it without opening the
+  first process, which may be elevated. A debug build and an installed copy have different file
+  identities and do not forward to each other. The single-instance mutex is
+  `Local\GlitchDesktopInstance`, per session: a `Global\` name could be taken first by another
+  user and stop the app from starting.
 - The Windows tray is native (`windows/runner/windows_tray.cpp`): Windows draws the menu and the
   first-close notification. The icon follows the connection and `SystemUsesLightTheme`; Explorer's
   `TaskbarCreated` message restores it after a taskbar restart. Run
@@ -260,7 +259,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   the VPN, proxy or hotspot. The first such close asks Windows for a notification and records the
   success per Windows user. Tray Quit, closing with the switch off, and a Flutter exit request
   share one VPN stop (`lib/app/windows_tray.dart`). The runner agrees to `WM_QUERYENDSESSION` without
-  stopping anything; on a committed `WM_ENDSESSION` it waits up to four seconds for the same stop.
+  stopping anything; on a committed `WM_ENDSESSION` it gives Flutter's exit hooks up to four seconds
+  to finish. The VPN gets up to three seconds for startup replay and the stop report together.
   A dead process is a separate case: the service's pipe-close handler must stop the session owned
   by that pipe.
 - Launch at sign-in is off by default. Its value is the current user's Windows Run entry: the
@@ -268,8 +268,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   that does not fit is shortened if the filesystem supplies a short name. The runner loads Flutter
   data relative to the executable, independent of Explorer's working directory. A sign-in launch
   does not open a window or connect; any elevation is deferred to an explicit connection. An
-  elevated relaunch keeps the sign-in flag and waits for the launching process to release the
-  instance mutex. A later normal launch or deep link can reveal the window even across elevation.
+  elevated relaunch waits for the launching process to release the instance mutex and opens a
+  visible window, even if the first launch began at sign-in. A later normal launch or deep link
+  can reveal the window even across elevation.
 - The Wi-Fi hotspot follows the app's life (`lib/app/hotspot_lifecycle.dart`, rules in `docs/map/vpn.md`,
   *The Windows hotspot*). At start, once the core has loaded and with the switch on, it adopts a hotspot a
   previous run left and starts it; with the switch off it stops an adopted one, and never one it did not

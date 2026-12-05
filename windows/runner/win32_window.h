@@ -7,10 +7,8 @@
 #include <memory>
 #include <string>
 
-// The window's own class, not the Flutter runner's default: every Flutter
-// Windows app shares that one, so a second instance looking for it could find
-// another app's window. Exposed so main.cpp can locate this app's window.
-extern const wchar_t kGlitchWindowClassName[];
+// A build finds its own window without opening the process that owns it.
+const std::wstring& GlitchWindowClassName();
 
 constexpr wchar_t kGlitchWindowTitle[] = L"Glitch";
 

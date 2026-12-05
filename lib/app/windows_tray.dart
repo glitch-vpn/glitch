@@ -23,6 +23,7 @@ part 'windows_tray.g.dart';
 
 bool startsInWindowsTray(List<String> arguments) =>
     arguments.contains('--tray') &&
+    !arguments.contains('--glitch-admin-elevated') &&
     arguments.every((argument) => argument.startsWith('-'));
 
 enum WindowsTrayIcon { disconnected, connecting, connected, error }
@@ -262,7 +263,7 @@ class _WindowsTray with WindowListener {
         case 'quit':
           await _reportErrors(_close.quit);
         case 'endSession':
-          await _reportErrors(_close.prepareExit);
+          await WidgetsBinding.instance.handleRequestAppExit();
         case 'connect':
           await _reportErrors(_connect);
         case 'disconnect':

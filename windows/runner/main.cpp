@@ -12,26 +12,7 @@ namespace {
 
 constexpr wchar_t kInstanceMutex[] = L"Local\\GlitchDesktopInstance";
 constexpr DWORD kElevationHandoffMilliseconds = 5000;
-
-// Whether [window] belongs to a process running this same executable, so a
-// link and the restore request only ever go to this app's own first instance.
-bool WindowBelongsToThisExecutable(HWND window) {
-  DWORD process_id = 0;
-  ::GetWindowThreadProcessId(window, &process_id);
-  if (process_id == 0) return false;
-
-  HANDLE process =
-      ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id);
-  if (!process) return false;
-
-  wchar_t other[MAX_PATH];
-  DWORD other_length = MAX_PATH;
-  const bool read =
-      ::QueryFullProcessImageNameW(process, 0, other, &other_length) != 0;
-  ::CloseHandle(process);
-  return read && SameExecutablePath(ExecutablePath(),
-                                    std::wstring(other, other_length));
-}
+constexpr DWORD kLinkDeliveryMilliseconds = 2000;
 
 // The first argument that is not a switch: the link the OS passed when it
 // opened the registered scheme. What it is worth is Dart's to decide.
@@ -43,19 +24,20 @@ std::string FirstLinkArgument(const std::vector<std::string>& args) {
 }
 
 void ForwardToFirstInstance(bool sign_in, const std::string& link) {
-  HWND existing_window = ::FindWindowW(kGlitchWindowClassName, nullptr);
-  if ((sign_in && link.empty()) || !existing_window ||
-      !WindowBelongsToThisExecutable(existing_window)) {
-    return;
-  }
+  if (sign_in && link.empty()) return;
+  HWND existing_window =
+      ::FindWindowW(GlitchWindowClassName().c_str(), nullptr);
+  if (!existing_window) return;
   ::PostMessageW(existing_window, kGlitchVpnRestoreMessage, 0, 0);
-  if (!link.empty()) {
+  if (!link.empty() && link.size() <= kGlitchVpnLinkMaxBytes) {
     COPYDATASTRUCT data = {};
     data.dwData = kGlitchVpnLinkCopyData;
     data.cbData = static_cast<DWORD>(link.size());
     data.lpData = const_cast<char*>(link.data());
-    ::SendMessageW(existing_window, WM_COPYDATA, 0,
-                   reinterpret_cast<LPARAM>(&data));
+    ::SendMessageTimeoutW(existing_window, WM_COPYDATA, 0,
+                          reinterpret_cast<LPARAM>(&data),
+                          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,
+                          kLinkDeliveryMilliseconds, nullptr);
   }
 }
 
@@ -122,7 +104,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     exit_code = RunWindow(std::move(arguments), link);
     ::ReleaseMutex(instance_mutex);
   } else if (instance_mutex || mutex_error == ERROR_ACCESS_DENIED) {
-    ForwardToFirstInstance(sign_in, link);
+    ForwardToFirstInstance(sign_in && !elevation_handoff, link);
     exit_code = EXIT_SUCCESS;
   }
   if (instance_mutex) {

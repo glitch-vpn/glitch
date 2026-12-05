@@ -5,10 +5,38 @@
 #include <shobjidl.h>
 
 #include "resource.h"
-
-const wchar_t kGlitchWindowClassName[] = L"GlitchVpnDesktopWindow";
+#include "utils.h"
 
 namespace {
+
+std::wstring WindowClassForExecutable() {
+  const std::wstring prefix = L"GlitchVpnDesktopWindow.";
+  const std::wstring executable = ExecutablePath();
+  const HANDLE file = CreateFileW(
+      executable.c_str(), FILE_READ_ATTRIBUTES,
+      FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+      OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (file != INVALID_HANDLE_VALUE) {
+    FILE_ID_INFO identity{};
+    const BOOL identified = GetFileInformationByHandleEx(
+        file, FileIdInfo, &identity, sizeof(identity));
+    CloseHandle(file);
+    // The full path and its 8.3 alias name the same file. An installed copy
+    // and a debug build have different identities and never share links.
+    if (identified) {
+      constexpr wchar_t hex_digits[] = L"0123456789abcdef";
+      std::wstring name = prefix + std::to_wstring(identity.VolumeSerialNumber) +
+                          L".";
+      for (const BYTE byte : identity.FileId.Identifier) {
+        name += hex_digits[byte >> 4];
+        name += hex_digits[byte & 0x0F];
+      }
+      return name;
+    }
+  }
+  // The app can still start, but cannot advertise itself to other launches.
+  return prefix + L"process." + std::to_wstring(GetCurrentProcessId());
+}
 
 /// Window attribute that enables dark mode window decorations.
 ///
@@ -78,6 +106,11 @@ void RestoreWindowFromTray(HWND hwnd) {
 
 }  // namespace
 
+const std::wstring& GlitchWindowClassName() {
+  static const std::wstring name = WindowClassForExecutable();
+  return name;
+}
+
 // Manages the Win32Window's window class registration.
 class WindowClassRegistrar {
  public:
@@ -113,7 +146,7 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
   if (!class_registered_) {
     WNDCLASS window_class{};
     window_class.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    window_class.lpszClassName = kGlitchWindowClassName;
+    window_class.lpszClassName = GlitchWindowClassName().c_str();
     window_class.style = CS_HREDRAW | CS_VREDRAW;
     window_class.cbClsExtra = 0;
     window_class.cbWndExtra = 0;
@@ -126,11 +159,11 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
     RegisterClass(&window_class);
     class_registered_ = true;
   }
-  return kGlitchWindowClassName;
+  return GlitchWindowClassName().c_str();
 }
 
 void WindowClassRegistrar::UnregisterWindowClass() {
-  UnregisterClass(kGlitchWindowClassName, nullptr);
+  UnregisterClass(GlitchWindowClassName().c_str(), nullptr);
   class_registered_ = false;
 }
 
