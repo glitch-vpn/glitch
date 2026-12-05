@@ -35,3 +35,7 @@ holds. The pages then draw it.
 - **Start at system start.** Settings › Interface holds a switch «Launch at system start», off by
   default (B-0148). On Android, see B-0474.
 The pages draw the two switches and the tray menu before the code.
+
+## Design approved, 2026-12-05 (q113)
+The person approved K49 (the tray icon in four states, the menu, the tooltip), flow W (WS1–WS4) with WS4, the one-time
+notice on the first close, and NS22 (the two switches in Settings › General).

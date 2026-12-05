@@ -40,3 +40,19 @@ of the setting and its sheet.
 resolves the name plain to `1.1.1.1:53` over Wi-Fi from the app's uid. This happens in a burst at connect
 and once a minute after that, and the log says `[DNS] resolve <server host> … from udp://1.1.1.1:53`. The
 direct resolver the user set is not used.
+
+## Decided, 2026-12-05 (q108–q112, the person)
+- Design B: one setting for the app's own traffic (subscriptions, routing profiles, geo files, resolvers' and servers'
+  names, the release check), resolved in the core along the chosen path, with one disclosed exception for the first
+  hop (analysis: the session scratchpad's `b0460/report.md`).
+- The first hop's name is resolved through the user's DNS (an IP-addressed DoH or DoT, directly, outside the tunnel),
+  else the subscription's DNS, and through the device's resolver only when the user's DNS is the system's (the
+  person's point: the device's resolver is the worst bootstrap — the ISP sees it and may spoof it). One disclosed
+  lookup is acceptable.
+- The daily release check follows the same path.
+- When the chosen path does not answer, the app's own traffic waits (no fallback to direct), and the user gets a
+  toast that the chosen server does not answer, with an action that opens the setting with it highlighted.
+- «Direct» on Windows means the physical network, bound to its interface, whatever the tunnel's routes.
+- Later, after v1 (the person): resolve every host once and keep the address across sessions (the SNI stays the
+  name), re-resolving only when the stored address fails to connect. v1 builds B so its per-session cache can
+  become that store without a rework.
