@@ -337,10 +337,10 @@ function AndroidNotification({ title, text, time, actions = [], expanded = false
 // The shade's notifications: the tunnel's, which is the plugin's and stands apart, and the app's notices.
 const SHADE_NOTICES = {
   status: { title: 'Connected', traffic: [['arrow_downward', '12.4 MB'], ['arrow_upward', '1.1 MB']], actions: ['Disconnect'], expanded: true },
-  security: { title: 'Security update', time: 'now', text: 'Glitch VPN 1.4.1 fixes a security issue.', actions: ['Update'] },
+  security: { title: 'Security update', time: 'now', text: 'Glitch VPN 1.4.1 fixes a security issue', actions: ['Update'] },
   announcement: { title: 'SecureNet VPN', time: '12m', text: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status.' },
-  ending: { title: 'Glitch VPN', time: '2h', text: 'This subscription ends in a day, on 4 December.', actions: ['Renew'] },
-  version: { title: 'New version', time: '1d', text: 'Glitch VPN 1.4.0 is available.', actions: ['Update'] },
+  ending: { title: 'Glitch VPN', time: '2h', text: 'This subscription ends in a day, on 4 December', actions: ['Renew'] },
+  version: { title: 'New version', time: '1d', text: 'Glitch VPN 1.4.0 is available', actions: ['Update'] },
 };
 
 // The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the
