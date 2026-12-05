@@ -394,6 +394,8 @@
       "title": "Reduce motion",
       "description": "Still logo and connect button"
     },
+    "minimizeToTrayOnClose": "Minimize to tray on close",
+    "launchAtSignIn": "Launch at sign-in",
     "homeStyle": {
       "title": "Home style",
       "button": "Button",
@@ -861,6 +863,23 @@
     "retry": "Retry",
     "connecting": "Connecting",
     "disconnecting": "Disconnecting"
+  },
+  "tray": {
+    "status": {
+      "notConnected": "Not connected",
+      "connecting": "Connecting to $server…",
+      "connected": "Connected to $server",
+      "failed": "Connection failed"
+    },
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "showWindow": "Show window",
+    "quit": "Quit Glitch VPN",
+    "tooltip": "Glitch VPN\n$status",
+    "firstClose": {
+      "title": "Still running in the tray",
+      "body": "To quit, use the tray icon's menu."
+    }
   },
   "notification": {
     "title": "Glitch VPN",

@@ -68,6 +68,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$zh routingLink = _Translations$routingLink$zh._(_root);
 	@override late final _Translations$diagnostics$zh diagnostics = _Translations$diagnostics$zh._(_root);
 	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
+	@override late final _Translations$tray$zh tray = _Translations$tray$zh._(_root);
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
 	@override late final _Translations$notificationCentre$zh notificationCentre = _Translations$notificationCentre$zh._(_root);
 	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
@@ -532,6 +533,8 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get connectionSection => '连接';
 	@override String get announcementsSection => '公告';
 	@override late final _Translations$settings$reduceMotion$zh reduceMotion = _Translations$settings$reduceMotion$zh._(_root);
+	@override String get minimizeToTrayOnClose => '关闭时最小化到托盘';
+	@override String get launchAtSignIn => '登录时启动';
 	@override late final _Translations$settings$homeStyle$zh homeStyle = _Translations$settings$homeStyle$zh._(_root);
 	@override late final _Translations$settings$connectButton$zh connectButton = _Translations$settings$connectButton$zh._(_root);
 	@override late final _Translations$settings$advancedSettings$zh advancedSettings = _Translations$settings$advancedSettings$zh._(_root);
@@ -649,6 +652,22 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get retry => '重试';
 	@override String get connecting => '正在连接';
 	@override String get disconnecting => '正在断开';
+}
+
+// Path: tray
+class _Translations$tray$zh extends Translations$tray$en {
+	_Translations$tray$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$tray$status$zh status = _Translations$tray$status$zh._(_root);
+	@override String get connect => '连接';
+	@override String get disconnect => '断开';
+	@override String get showWindow => '显示窗口';
+	@override String get quit => '退出 Glitch VPN';
+	@override String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	@override late final _Translations$tray$firstClose$zh firstClose = _Translations$tray$firstClose$zh._(_root);
 }
 
 // Path: notification
@@ -1537,6 +1556,30 @@ class _Translations$diagnostics$discard$zh extends Translations$diagnostics$disc
 	@override String get title => '放弃报告？';
 	@override String get body => '报告尚未保存或分享。';
 	@override String get verb => '放弃';
+}
+
+// Path: tray.status
+class _Translations$tray$status$zh extends Translations$tray$status$en {
+	_Translations$tray$status$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => '未连接';
+	@override String connecting({required Object server}) => '正在连接 ${server}…';
+	@override String connected({required Object server}) => '已连接到 ${server}';
+	@override String get failed => '连接失败';
+}
+
+// Path: tray.firstClose
+class _Translations$tray$firstClose$zh extends Translations$tray$firstClose$en {
+	_Translations$tray$firstClose$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '仍在托盘中运行';
+	@override String get body => '要退出，请使用托盘图标的菜单。';
 }
 
 // Path: notification.units
@@ -2631,6 +2674,8 @@ extension on TranslationsZh {
 			'settings.announcementsSection' => '公告',
 			'settings.reduceMotion.title' => '减弱动态效果',
 			'settings.reduceMotion.description' => '静态徽标和连接按钮',
+			'settings.minimizeToTrayOnClose' => '关闭时最小化到托盘',
+			'settings.launchAtSignIn' => '登录时启动',
 			'settings.homeStyle.title' => '主页样式',
 			'settings.homeStyle.button' => '按钮',
 			'settings.homeStyle.list' => '列表',
@@ -2861,10 +2906,10 @@ extension on TranslationsZh {
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'settings.about.licences.title' => '开源许可',
-			'settings.about.licences.backLabel' => '许可',
-			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.backLabel' => '许可',
+			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
 			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
@@ -2951,6 +2996,17 @@ extension on TranslationsZh {
 			'accessibility.retry' => '重试',
 			'accessibility.connecting' => '正在连接',
 			'accessibility.disconnecting' => '正在断开',
+			'tray.status.notConnected' => '未连接',
+			'tray.status.connecting' => ({required Object server}) => '正在连接 ${server}…',
+			'tray.status.connected' => ({required Object server}) => '已连接到 ${server}',
+			'tray.status.failed' => '连接失败',
+			'tray.connect' => '连接',
+			'tray.disconnect' => '断开',
+			'tray.showWindow' => '显示窗口',
+			'tray.quit' => '退出 Glitch VPN',
+			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.firstClose.title' => '仍在托盘中运行',
+			'tray.firstClose.body' => '要退出，请使用托盘图标的菜单。',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

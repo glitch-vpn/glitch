@@ -412,6 +412,8 @@
       "title": "Меньше анимации",
       "description": "Логотип и кнопка подключения без анимации"
     },
+    "minimizeToTrayOnClose": "Сворачивать в трей при закрытии",
+    "launchAtSignIn": "Запускать при входе в систему",
     "homeStyle": {
       "title": "Стиль главной",
       "button": "Кнопка",
@@ -906,6 +908,23 @@
     "retry": "Повторить",
     "connecting": "Подключение",
     "disconnecting": "Отключение"
+  },
+  "tray": {
+    "status": {
+      "notConnected": "Не подключено",
+      "connecting": "Подключение к $server…",
+      "connected": "Подключено: $server",
+      "failed": "Не удалось подключиться"
+    },
+    "connect": "Подключиться",
+    "disconnect": "Отключиться",
+    "showWindow": "Показать окно",
+    "quit": "Выйти из Glitch VPN",
+    "tooltip": "Glitch VPN\n$status",
+    "firstClose": {
+      "title": "Работает в трее",
+      "body": "Чтобы выйти, откройте меню значка в трее."
+    }
   },
   "notification": {
     "title": "Glitch VPN",

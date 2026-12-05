@@ -68,6 +68,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$de routingLink = _Translations$routingLink$de._(_root);
 	@override late final _Translations$diagnostics$de diagnostics = _Translations$diagnostics$de._(_root);
 	@override late final _Translations$accessibility$de accessibility = _Translations$accessibility$de._(_root);
+	@override late final _Translations$tray$de tray = _Translations$tray$de._(_root);
 	@override late final _Translations$notification$de notification = _Translations$notification$de._(_root);
 	@override late final _Translations$notificationCentre$de notificationCentre = _Translations$notificationCentre$de._(_root);
 	@override late final _Translations$subscriptionDetails$de subscriptionDetails = _Translations$subscriptionDetails$de._(_root);
@@ -536,6 +537,8 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get connectionSection => 'Verbindung';
 	@override String get announcementsSection => 'Ankündigungen';
 	@override late final _Translations$settings$reduceMotion$de reduceMotion = _Translations$settings$reduceMotion$de._(_root);
+	@override String get minimizeToTrayOnClose => 'Beim Schließen in den Infobereich minimieren';
+	@override String get launchAtSignIn => 'Bei Anmeldung starten';
 	@override late final _Translations$settings$homeStyle$de homeStyle = _Translations$settings$homeStyle$de._(_root);
 	@override late final _Translations$settings$connectButton$de connectButton = _Translations$settings$connectButton$de._(_root);
 	@override late final _Translations$settings$advancedSettings$de advancedSettings = _Translations$settings$advancedSettings$de._(_root);
@@ -657,6 +660,22 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get retry => 'Erneut versuchen';
 	@override String get connecting => 'Verbinde';
 	@override String get disconnecting => 'Trenne';
+}
+
+// Path: tray
+class _Translations$tray$de extends Translations$tray$en {
+	_Translations$tray$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$tray$status$de status = _Translations$tray$status$de._(_root);
+	@override String get connect => 'Verbinden';
+	@override String get disconnect => 'Trennen';
+	@override String get showWindow => 'Fenster anzeigen';
+	@override String get quit => 'Glitch VPN beenden';
+	@override String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	@override late final _Translations$tray$firstClose$de firstClose = _Translations$tray$firstClose$de._(_root);
 }
 
 // Path: notification
@@ -1554,6 +1573,30 @@ class _Translations$diagnostics$discard$de extends Translations$diagnostics$disc
 	@override String get title => 'Bericht verwerfen?';
 	@override String get body => 'Er ist noch nicht gespeichert oder geteilt.';
 	@override String get verb => 'Verwerfen';
+}
+
+// Path: tray.status
+class _Translations$tray$status$de extends Translations$tray$status$en {
+	_Translations$tray$status$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => 'Nicht verbunden';
+	@override String connecting({required Object server}) => 'Verbindung mit ${server} wird hergestellt…';
+	@override String connected({required Object server}) => 'Verbunden mit ${server}';
+	@override String get failed => 'Verbindung fehlgeschlagen';
+}
+
+// Path: tray.firstClose
+class _Translations$tray$firstClose$de extends Translations$tray$firstClose$en {
+	_Translations$tray$firstClose$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Läuft weiter im Infobereich';
+	@override String get body => 'Zum Beenden das Menü des Infobereichssymbols verwenden.';
 }
 
 // Path: notification.units
@@ -2651,6 +2694,8 @@ extension on TranslationsDe {
 			'settings.announcementsSection' => 'Ankündigungen',
 			'settings.reduceMotion.title' => 'Bewegung reduzieren',
 			'settings.reduceMotion.description' => 'Logo und Verbindungsschaltfläche statisch',
+			'settings.minimizeToTrayOnClose' => 'Beim Schließen in den Infobereich minimieren',
+			'settings.launchAtSignIn' => 'Bei Anmeldung starten',
 			'settings.homeStyle.title' => 'Startseiten-Stil',
 			'settings.homeStyle.button' => 'Schaltfläche',
 			'settings.homeStyle.list' => 'Liste',
@@ -2881,10 +2926,10 @@ extension on TranslationsDe {
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
 			'settings.about.licences.title' => 'Open-Source-Lizenzen',
-			'settings.about.licences.backLabel' => 'Lizenzen',
-			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.backLabel' => 'Lizenzen',
+			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Quellcode',
 			'settings.about.licences.goModules' => 'Go-Module',
 			'settings.about.licences.groups.app' => 'App',
@@ -2971,6 +3016,17 @@ extension on TranslationsDe {
 			'accessibility.retry' => 'Erneut versuchen',
 			'accessibility.connecting' => 'Verbinde',
 			'accessibility.disconnecting' => 'Trenne',
+			'tray.status.notConnected' => 'Nicht verbunden',
+			'tray.status.connecting' => ({required Object server}) => 'Verbindung mit ${server} wird hergestellt…',
+			'tray.status.connected' => ({required Object server}) => 'Verbunden mit ${server}',
+			'tray.status.failed' => 'Verbindung fehlgeschlagen',
+			'tray.connect' => 'Verbinden',
+			'tray.disconnect' => 'Trennen',
+			'tray.showWindow' => 'Fenster anzeigen',
+			'tray.quit' => 'Glitch VPN beenden',
+			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.firstClose.title' => 'Läuft weiter im Infobereich',
+			'tray.firstClose.body' => 'Zum Beenden das Menü des Infobereichssymbols verwenden.',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',

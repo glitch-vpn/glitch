@@ -68,6 +68,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$es routingLink = _Translations$routingLink$es._(_root);
 	@override late final _Translations$diagnostics$es diagnostics = _Translations$diagnostics$es._(_root);
 	@override late final _Translations$accessibility$es accessibility = _Translations$accessibility$es._(_root);
+	@override late final _Translations$tray$es tray = _Translations$tray$es._(_root);
 	@override late final _Translations$notification$es notification = _Translations$notification$es._(_root);
 	@override late final _Translations$notificationCentre$es notificationCentre = _Translations$notificationCentre$es._(_root);
 	@override late final _Translations$subscriptionDetails$es subscriptionDetails = _Translations$subscriptionDetails$es._(_root);
@@ -536,6 +537,8 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get connectionSection => 'Conexión';
 	@override String get announcementsSection => 'Anuncios';
 	@override late final _Translations$settings$reduceMotion$es reduceMotion = _Translations$settings$reduceMotion$es._(_root);
+	@override String get minimizeToTrayOnClose => 'Minimizar a la bandeja al cerrar';
+	@override String get launchAtSignIn => 'Iniciar al iniciar sesión';
 	@override late final _Translations$settings$homeStyle$es homeStyle = _Translations$settings$homeStyle$es._(_root);
 	@override late final _Translations$settings$connectButton$es connectButton = _Translations$settings$connectButton$es._(_root);
 	@override late final _Translations$settings$advancedSettings$es advancedSettings = _Translations$settings$advancedSettings$es._(_root);
@@ -657,6 +660,22 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get retry => 'Reintentar';
 	@override String get connecting => 'Conectando';
 	@override String get disconnecting => 'Desconectando';
+}
+
+// Path: tray
+class _Translations$tray$es extends Translations$tray$en {
+	_Translations$tray$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$tray$status$es status = _Translations$tray$status$es._(_root);
+	@override String get connect => 'Conectar';
+	@override String get disconnect => 'Desconectar';
+	@override String get showWindow => 'Mostrar ventana';
+	@override String get quit => 'Salir de Glitch VPN';
+	@override String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	@override late final _Translations$tray$firstClose$es firstClose = _Translations$tray$firstClose$es._(_root);
 }
 
 // Path: notification
@@ -1554,6 +1573,30 @@ class _Translations$diagnostics$discard$es extends Translations$diagnostics$disc
 	@override String get title => '¿Descartar el informe?';
 	@override String get body => 'Aún no se ha guardado ni compartido.';
 	@override String get verb => 'Descartar';
+}
+
+// Path: tray.status
+class _Translations$tray$status$es extends Translations$tray$status$en {
+	_Translations$tray$status$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => 'No conectado';
+	@override String connecting({required Object server}) => 'Conectando a ${server}…';
+	@override String connected({required Object server}) => 'Conectado a ${server}';
+	@override String get failed => 'Error de conexión';
+}
+
+// Path: tray.firstClose
+class _Translations$tray$firstClose$es extends Translations$tray$firstClose$en {
+	_Translations$tray$firstClose$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Sigue activo en la bandeja';
+	@override String get body => 'Para salir, usa el menú del icono de la bandeja.';
 }
 
 // Path: notification.units
@@ -2651,6 +2694,8 @@ extension on TranslationsEs {
 			'settings.announcementsSection' => 'Anuncios',
 			'settings.reduceMotion.title' => 'Reducir movimiento',
 			'settings.reduceMotion.description' => 'Logotipo y botón de conexión fijos',
+			'settings.minimizeToTrayOnClose' => 'Minimizar a la bandeja al cerrar',
+			'settings.launchAtSignIn' => 'Iniciar al iniciar sesión',
 			'settings.homeStyle.title' => 'Estilo de Inicio',
 			'settings.homeStyle.button' => 'Botón',
 			'settings.homeStyle.list' => 'Lista',
@@ -2881,10 +2926,10 @@ extension on TranslationsEs {
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
 			'settings.about.licences.title' => 'Licencias de código abierto',
-			'settings.about.licences.backLabel' => 'Licencias',
-			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.backLabel' => 'Licencias',
+			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
 			'settings.about.licences.goModules' => 'Módulos de Go',
 			'settings.about.licences.groups.app' => 'Aplicación',
@@ -2971,6 +3016,17 @@ extension on TranslationsEs {
 			'accessibility.retry' => 'Reintentar',
 			'accessibility.connecting' => 'Conectando',
 			'accessibility.disconnecting' => 'Desconectando',
+			'tray.status.notConnected' => 'No conectado',
+			'tray.status.connecting' => ({required Object server}) => 'Conectando a ${server}…',
+			'tray.status.connected' => ({required Object server}) => 'Conectado a ${server}',
+			'tray.status.failed' => 'Error de conexión',
+			'tray.connect' => 'Conectar',
+			'tray.disconnect' => 'Desconectar',
+			'tray.showWindow' => 'Mostrar ventana',
+			'tray.quit' => 'Salir de Glitch VPN',
+			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.firstClose.title' => 'Sigue activo en la bandeja',
+			'tray.firstClose.body' => 'Para salir, usa el menú del icono de la bandeja.',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',

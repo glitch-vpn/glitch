@@ -394,6 +394,8 @@
       "title": "Bewegung reduzieren",
       "description": "Logo und Verbindungsschaltfläche statisch"
     },
+    "minimizeToTrayOnClose": "Beim Schließen in den Infobereich minimieren",
+    "launchAtSignIn": "Bei Anmeldung starten",
     "homeStyle": {
       "title": "Startseiten-Stil",
       "button": "Schaltfläche",
@@ -861,6 +863,23 @@
     "retry": "Erneut versuchen",
     "connecting": "Verbinde",
     "disconnecting": "Trenne"
+  },
+  "tray": {
+    "status": {
+      "notConnected": "Nicht verbunden",
+      "connecting": "Verbindung mit $server wird hergestellt…",
+      "connected": "Verbunden mit $server",
+      "failed": "Verbindung fehlgeschlagen"
+    },
+    "connect": "Verbinden",
+    "disconnect": "Trennen",
+    "showWindow": "Fenster anzeigen",
+    "quit": "Glitch VPN beenden",
+    "tooltip": "Glitch VPN\n$status",
+    "firstClose": {
+      "title": "Läuft weiter im Infobereich",
+      "body": "Zum Beenden das Menü des Infobereichssymbols verwenden."
+    }
   },
   "notification": {
     "title": "Glitch VPN",

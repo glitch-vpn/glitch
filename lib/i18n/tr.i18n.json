@@ -388,6 +388,8 @@
       "title": "Hareketi azalt",
       "description": "Logo ve bağlan düğmesi sabit"
     },
+    "minimizeToTrayOnClose": "Kapatınca tepsiye küçült",
+    "launchAtSignIn": "Oturum açınca başlat",
     "homeStyle": {
       "title": "Ana ekran stili",
       "button": "Düğme",
@@ -847,6 +849,23 @@
     "retry": "Yeniden dene",
     "connecting": "Bağlanıyor",
     "disconnecting": "Kesiliyor"
+  },
+  "tray": {
+    "status": {
+      "notConnected": "Bağlı değil",
+      "connecting": "Bağlanılıyor: $server…",
+      "connected": "Bağlı: $server",
+      "failed": "Bağlanılamadı"
+    },
+    "connect": "Bağlan",
+    "disconnect": "Kes",
+    "showWindow": "Pencereyi göster",
+    "quit": "Glitch VPN'den çık",
+    "tooltip": "Glitch VPN\n$status",
+    "firstClose": {
+      "title": "Tepside çalışmaya devam ediyor",
+      "body": "Çıkmak için tepsi simgesinin menüsünü kullanın."
+    }
   },
   "notification": {
     "title": "Glitch VPN",

@@ -68,6 +68,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$tr routingLink = _Translations$routingLink$tr._(_root);
 	@override late final _Translations$diagnostics$tr diagnostics = _Translations$diagnostics$tr._(_root);
 	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
+	@override late final _Translations$tray$tr tray = _Translations$tray$tr._(_root);
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
 	@override late final _Translations$notificationCentre$tr notificationCentre = _Translations$notificationCentre$tr._(_root);
 	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
@@ -532,6 +533,8 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get connectionSection => 'Bağlantı';
 	@override String get announcementsSection => 'Duyurular';
 	@override late final _Translations$settings$reduceMotion$tr reduceMotion = _Translations$settings$reduceMotion$tr._(_root);
+	@override String get minimizeToTrayOnClose => 'Kapatınca tepsiye küçült';
+	@override String get launchAtSignIn => 'Oturum açınca başlat';
 	@override late final _Translations$settings$homeStyle$tr homeStyle = _Translations$settings$homeStyle$tr._(_root);
 	@override late final _Translations$settings$connectButton$tr connectButton = _Translations$settings$connectButton$tr._(_root);
 	@override late final _Translations$settings$advancedSettings$tr advancedSettings = _Translations$settings$advancedSettings$tr._(_root);
@@ -649,6 +652,22 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get retry => 'Yeniden dene';
 	@override String get connecting => 'Bağlanıyor';
 	@override String get disconnecting => 'Kesiliyor';
+}
+
+// Path: tray
+class _Translations$tray$tr extends Translations$tray$en {
+	_Translations$tray$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$tray$status$tr status = _Translations$tray$status$tr._(_root);
+	@override String get connect => 'Bağlan';
+	@override String get disconnect => 'Kes';
+	@override String get showWindow => 'Pencereyi göster';
+	@override String get quit => 'Glitch VPN\'den çık';
+	@override String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	@override late final _Translations$tray$firstClose$tr firstClose = _Translations$tray$firstClose$tr._(_root);
 }
 
 // Path: notification
@@ -1538,6 +1557,30 @@ class _Translations$diagnostics$discard$tr extends Translations$diagnostics$disc
 	@override String get title => 'Rapor silinsin mi?';
 	@override String get body => 'Henüz kaydedilmedi veya paylaşılmadı.';
 	@override String get verb => 'Sil';
+}
+
+// Path: tray.status
+class _Translations$tray$status$tr extends Translations$tray$status$en {
+	_Translations$tray$status$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => 'Bağlı değil';
+	@override String connecting({required Object server}) => 'Bağlanılıyor: ${server}…';
+	@override String connected({required Object server}) => 'Bağlı: ${server}';
+	@override String get failed => 'Bağlanılamadı';
+}
+
+// Path: tray.firstClose
+class _Translations$tray$firstClose$tr extends Translations$tray$firstClose$en {
+	_Translations$tray$firstClose$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Tepside çalışmaya devam ediyor';
+	@override String get body => 'Çıkmak için tepsi simgesinin menüsünü kullanın.';
 }
 
 // Path: notification.units
@@ -2632,6 +2675,8 @@ extension on TranslationsTr {
 			'settings.announcementsSection' => 'Duyurular',
 			'settings.reduceMotion.title' => 'Hareketi azalt',
 			'settings.reduceMotion.description' => 'Logo ve bağlan düğmesi sabit',
+			'settings.minimizeToTrayOnClose' => 'Kapatınca tepsiye küçült',
+			'settings.launchAtSignIn' => 'Oturum açınca başlat',
 			'settings.homeStyle.title' => 'Ana ekran stili',
 			'settings.homeStyle.button' => 'Düğme',
 			'settings.homeStyle.list' => 'Liste',
@@ -2862,10 +2907,10 @@ extension on TranslationsTr {
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
 			'settings.about.licences.title' => 'Açık kaynak lisansları',
-			'settings.about.licences.backLabel' => 'Lisanslar',
-			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.backLabel' => 'Lisanslar',
+			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
 			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
@@ -2952,6 +2997,17 @@ extension on TranslationsTr {
 			'accessibility.retry' => 'Yeniden dene',
 			'accessibility.connecting' => 'Bağlanıyor',
 			'accessibility.disconnecting' => 'Kesiliyor',
+			'tray.status.notConnected' => 'Bağlı değil',
+			'tray.status.connecting' => ({required Object server}) => 'Bağlanılıyor: ${server}…',
+			'tray.status.connected' => ({required Object server}) => 'Bağlı: ${server}',
+			'tray.status.failed' => 'Bağlanılamadı',
+			'tray.connect' => 'Bağlan',
+			'tray.disconnect' => 'Kes',
+			'tray.showWindow' => 'Pencereyi göster',
+			'tray.quit' => 'Glitch VPN\'den çık',
+			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.firstClose.title' => 'Tepside çalışmaya devam ediyor',
+			'tray.firstClose.body' => 'Çıkmak için tepsi simgesinin menüsünü kullanın.',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

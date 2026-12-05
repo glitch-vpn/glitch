@@ -394,6 +394,8 @@
       "title": "Reducir movimiento",
       "description": "Logotipo y botón de conexión fijos"
     },
+    "minimizeToTrayOnClose": "Minimizar a la bandeja al cerrar",
+    "launchAtSignIn": "Iniciar al iniciar sesión",
     "homeStyle": {
       "title": "Estilo de Inicio",
       "button": "Botón",
@@ -861,6 +863,23 @@
     "retry": "Reintentar",
     "connecting": "Conectando",
     "disconnecting": "Desconectando"
+  },
+  "tray": {
+    "status": {
+      "notConnected": "No conectado",
+      "connecting": "Conectando a $server…",
+      "connected": "Conectado a $server",
+      "failed": "Error de conexión"
+    },
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "showWindow": "Mostrar ventana",
+    "quit": "Salir de Glitch VPN",
+    "tooltip": "Glitch VPN\n$status",
+    "firstClose": {
+      "title": "Sigue activo en la bandeja",
+      "body": "Para salir, usa el menú del icono de la bandeja."
+    }
   },
   "notification": {
     "title": "Glitch VPN",

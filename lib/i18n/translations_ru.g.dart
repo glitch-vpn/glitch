@@ -68,6 +68,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$routingLink$ru routingLink = _Translations$routingLink$ru._(_root);
 	@override late final _Translations$diagnostics$ru diagnostics = _Translations$diagnostics$ru._(_root);
 	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
+	@override late final _Translations$tray$ru tray = _Translations$tray$ru._(_root);
 	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
 	@override late final _Translations$notificationCentre$ru notificationCentre = _Translations$notificationCentre$ru._(_root);
 	@override late final _Translations$subscriptionDetails$ru subscriptionDetails = _Translations$subscriptionDetails$ru._(_root);
@@ -548,6 +549,8 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get connectionSection => 'Подключение';
 	@override String get announcementsSection => 'Объявления';
 	@override late final _Translations$settings$reduceMotion$ru reduceMotion = _Translations$settings$reduceMotion$ru._(_root);
+	@override String get minimizeToTrayOnClose => 'Сворачивать в трей при закрытии';
+	@override String get launchAtSignIn => 'Запускать при входе в систему';
 	@override late final _Translations$settings$homeStyle$ru homeStyle = _Translations$settings$homeStyle$ru._(_root);
 	@override late final _Translations$settings$connectButton$ru connectButton = _Translations$settings$connectButton$ru._(_root);
 	@override late final _Translations$settings$advancedSettings$ru advancedSettings = _Translations$settings$advancedSettings$ru._(_root);
@@ -681,6 +684,22 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get retry => 'Повторить';
 	@override String get connecting => 'Подключение';
 	@override String get disconnecting => 'Отключение';
+}
+
+// Path: tray
+class _Translations$tray$ru extends Translations$tray$en {
+	_Translations$tray$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$tray$status$ru status = _Translations$tray$status$ru._(_root);
+	@override String get connect => 'Подключиться';
+	@override String get disconnect => 'Отключиться';
+	@override String get showWindow => 'Показать окно';
+	@override String get quit => 'Выйти из Glitch VPN';
+	@override String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	@override late final _Translations$tray$firstClose$ru firstClose = _Translations$tray$firstClose$ru._(_root);
 }
 
 // Path: notification
@@ -1605,6 +1624,30 @@ class _Translations$diagnostics$discard$ru extends Translations$diagnostics$disc
 	@override String get title => 'Удалить отчёт?';
 	@override String get body => 'Он ещё не сохранён и не отправлен.';
 	@override String get verb => 'Удалить';
+}
+
+// Path: tray.status
+class _Translations$tray$status$ru extends Translations$tray$status$en {
+	_Translations$tray$status$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get notConnected => 'Не подключено';
+	@override String connecting({required Object server}) => 'Подключение к ${server}…';
+	@override String connected({required Object server}) => 'Подключено: ${server}';
+	@override String get failed => 'Не удалось подключиться';
+}
+
+// Path: tray.firstClose
+class _Translations$tray$firstClose$ru extends Translations$tray$firstClose$en {
+	_Translations$tray$firstClose$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Работает в трее';
+	@override String get body => 'Чтобы выйти, откройте меню значка в трее.';
 }
 
 // Path: notification.units
@@ -2711,6 +2754,8 @@ extension on TranslationsRu {
 			'settings.announcementsSection' => 'Объявления',
 			'settings.reduceMotion.title' => 'Меньше анимации',
 			'settings.reduceMotion.description' => 'Логотип и кнопка подключения без анимации',
+			'settings.minimizeToTrayOnClose' => 'Сворачивать в трей при закрытии',
+			'settings.launchAtSignIn' => 'Запускать при входе в систему',
 			'settings.homeStyle.title' => 'Стиль главной',
 			'settings.homeStyle.button' => 'Кнопка',
 			'settings.homeStyle.list' => 'Список',
@@ -2941,10 +2986,10 @@ extension on TranslationsRu {
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'settings.about.licences.title' => 'Лицензии открытого ПО',
-			'settings.about.licences.backLabel' => 'Лицензии',
-			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.backLabel' => 'Лицензии',
+			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
 			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
@@ -3031,6 +3076,17 @@ extension on TranslationsRu {
 			'accessibility.retry' => 'Повторить',
 			'accessibility.connecting' => 'Подключение',
 			'accessibility.disconnecting' => 'Отключение',
+			'tray.status.notConnected' => 'Не подключено',
+			'tray.status.connecting' => ({required Object server}) => 'Подключение к ${server}…',
+			'tray.status.connected' => ({required Object server}) => 'Подключено: ${server}',
+			'tray.status.failed' => 'Не удалось подключиться',
+			'tray.connect' => 'Подключиться',
+			'tray.disconnect' => 'Отключиться',
+			'tray.showWindow' => 'Показать окно',
+			'tray.quit' => 'Выйти из Glitch VPN',
+			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.firstClose.title' => 'Работает в трее',
+			'tray.firstClose.body' => 'Чтобы выйти, откройте меню значка в трее.',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

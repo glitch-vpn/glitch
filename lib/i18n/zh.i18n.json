@@ -388,6 +388,8 @@
       "title": "减弱动态效果",
       "description": "静态徽标和连接按钮"
     },
+    "minimizeToTrayOnClose": "关闭时最小化到托盘",
+    "launchAtSignIn": "登录时启动",
     "homeStyle": {
       "title": "主页样式",
       "button": "按钮",
@@ -846,6 +848,23 @@
     "retry": "重试",
     "connecting": "正在连接",
     "disconnecting": "正在断开"
+  },
+  "tray": {
+    "status": {
+      "notConnected": "未连接",
+      "connecting": "正在连接 $server…",
+      "connected": "已连接到 $server",
+      "failed": "连接失败"
+    },
+    "connect": "连接",
+    "disconnect": "断开",
+    "showWindow": "显示窗口",
+    "quit": "退出 Glitch VPN",
+    "tooltip": "Glitch VPN\n$status",
+    "firstClose": {
+      "title": "仍在托盘中运行",
+      "body": "要退出，请使用托盘图标的菜单。"
+    }
   },
   "notification": {
     "title": "Glitch VPN",

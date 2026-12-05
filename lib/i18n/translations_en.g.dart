@@ -69,6 +69,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$routingLink$en routingLink = Translations$routingLink$en.internal(_root);
 	late final Translations$diagnostics$en diagnostics = Translations$diagnostics$en.internal(_root);
 	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
+	late final Translations$tray$en tray = Translations$tray$en.internal(_root);
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
 	late final Translations$notificationCentre$en notificationCentre = Translations$notificationCentre$en.internal(_root);
 	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
@@ -943,6 +944,13 @@ class Translations$settings$en {
 	String get announcementsSection => 'Announcements';
 
 	late final Translations$settings$reduceMotion$en reduceMotion = Translations$settings$reduceMotion$en.internal(_root);
+
+	/// en: 'Minimize to tray on close'
+	String get minimizeToTrayOnClose => 'Minimize to tray on close';
+
+	/// en: 'Launch at sign-in'
+	String get launchAtSignIn => 'Launch at sign-in';
+
 	late final Translations$settings$homeStyle$en homeStyle = Translations$settings$homeStyle$en.internal(_root);
 	late final Translations$settings$connectButton$en connectButton = Translations$settings$connectButton$en.internal(_root);
 	late final Translations$settings$advancedSettings$en advancedSettings = Translations$settings$advancedSettings$en.internal(_root);
@@ -1168,6 +1176,33 @@ class Translations$accessibility$en {
 
 	/// en: 'Disconnecting'
 	String get disconnecting => 'Disconnecting';
+}
+
+// Path: tray
+class Translations$tray$en {
+	Translations$tray$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$tray$status$en status = Translations$tray$status$en.internal(_root);
+
+	/// en: 'Connect'
+	String get connect => 'Connect';
+
+	/// en: 'Disconnect'
+	String get disconnect => 'Disconnect';
+
+	/// en: 'Show window'
+	String get showWindow => 'Show window';
+
+	/// en: 'Quit Glitch VPN'
+	String get quit => 'Quit Glitch VPN';
+
+	/// en: 'Glitch VPN $status'
+	String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+
+	late final Translations$tray$firstClose$en firstClose = Translations$tray$firstClose$en.internal(_root);
 }
 
 // Path: notification
@@ -2679,6 +2714,42 @@ class Translations$diagnostics$discard$en {
 
 	/// en: 'Discard'
 	String get verb => 'Discard';
+}
+
+// Path: tray.status
+class Translations$tray$status$en {
+	Translations$tray$status$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Not connected'
+	String get notConnected => 'Not connected';
+
+	/// en: 'Connecting to $server…'
+	String connecting({required Object server}) => 'Connecting to ${server}…';
+
+	/// en: 'Connected to $server'
+	String connected({required Object server}) => 'Connected to ${server}';
+
+	/// en: 'Connection failed'
+	String get failed => 'Connection failed';
+}
+
+// Path: tray.firstClose
+class Translations$tray$firstClose$en {
+	Translations$tray$firstClose$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Still running in the tray'
+	String get title => 'Still running in the tray';
+
+	/// en: 'To quit, use the tray icon's menu.'
+	String get body => 'To quit, use the tray icon\'s menu.';
 }
 
 // Path: notification.units
@@ -4280,6 +4351,8 @@ extension on Translations {
 			'settings.announcementsSection' => 'Announcements',
 			'settings.reduceMotion.title' => 'Reduce motion',
 			'settings.reduceMotion.description' => 'Still logo and connect button',
+			'settings.minimizeToTrayOnClose' => 'Minimize to tray on close',
+			'settings.launchAtSignIn' => 'Launch at sign-in',
 			'settings.homeStyle.title' => 'Home style',
 			'settings.homeStyle.button' => 'Button',
 			'settings.homeStyle.list' => 'List',
@@ -4510,10 +4583,10 @@ extension on Translations {
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'settings.about.licences.title' => 'Open-source licences',
-			'settings.about.licences.backLabel' => 'Licences',
-			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			_ => null,
 		} ?? switch (path) {
+			'settings.about.licences.backLabel' => 'Licences',
+			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
 			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
@@ -4600,6 +4673,17 @@ extension on Translations {
 			'accessibility.retry' => 'Retry',
 			'accessibility.connecting' => 'Connecting',
 			'accessibility.disconnecting' => 'Disconnecting',
+			'tray.status.notConnected' => 'Not connected',
+			'tray.status.connecting' => ({required Object server}) => 'Connecting to ${server}…',
+			'tray.status.connected' => ({required Object server}) => 'Connected to ${server}',
+			'tray.status.failed' => 'Connection failed',
+			'tray.connect' => 'Connect',
+			'tray.disconnect' => 'Disconnect',
+			'tray.showWindow' => 'Show window',
+			'tray.quit' => 'Quit Glitch VPN',
+			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.firstClose.title' => 'Still running in the tray',
+			'tray.firstClose.body' => 'To quit, use the tray icon\'s menu.',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
