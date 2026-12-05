@@ -62,3 +62,7 @@ tests.
 - **Found**: defects, one per line, with domain, steps, evidence, and whether this task introduced them
   (compare with the base commit if it matters).
 - **For the person**: the ids of the matching user checklists.
+
+A brief that names its scope is the whole walk: walk what it lists and nothing else, even where the flows below
+would add more (a walk on 5 Dec 2026 walked the install and self-update flows instead of the notifications it was
+given). Screenshots, scripts and notes go to the scratch folder the brief names, never inside the repository.

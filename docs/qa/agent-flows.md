@@ -111,6 +111,11 @@ closing does (`docs/map/platform.md`, *Windows*).
 
 ### AF-01/tray — Close to the tray and quit
 
+Driving the tray from a script (Win32 through `ctypes`): send the app's tray window its callback message to open
+the menu; the menu runs with `TPM_RETURNCMD`, so a `WM_COMMAND` sent to it chooses nothing — pick an item with the
+keyboard (arrows, then Enter). Closing is the main window's `WM_CLOSE`, the same as the header's ×.
+
+
 1. In Settings › General, check that Minimize to tray on close starts on and Launch at sign-in
    starts off on a fresh Windows profile. Connect to the test server.
 2. Close the window, check for the Windows notification, then left-click the tray icon. Close a
