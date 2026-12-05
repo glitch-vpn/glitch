@@ -56,3 +56,13 @@ direct resolver the user set is not used.
 - Later, after v1 (the person): resolve every host once and keep the address across sessions (the SNI stays the
   name), re-resolving only when the stored address fails to connect. v1 builds B so its per-session cache can
   become that store without a rework.
+
+## Design approved, 2026-12-05 (q115, q116)
+- K50 and flow R (RM1–RM5, RS1–RS4, RP1, TV148–TV151), drawn on branch `worktree-agent-a85349192c6675cec`. The
+  English name stays «App's own traffic»; the Russian is «Трафик приложения» (the person). The line under it names
+  what a user recognises: «Subscriptions, geo files and server names» / «Подписки, геофайлы и имена серверов» (the
+  person asked for subscriptions and geo files by name; the coordinator kept it concrete instead of «and the rest»).
+- The default stays «Through a server — Auto». With no subscription and no server yet, Auto has nothing to go
+  through and the app's own traffic goes directly, so the first subscription can be fetched; once a server exists,
+  Auto applies. A server the user chose explicitly that is gone or does not answer makes the traffic wait, with the
+  toast (q111). The old «Download updates» frames (NM17–NM22, NP15–NP17) give way to these.
