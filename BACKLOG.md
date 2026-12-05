@@ -31,7 +31,6 @@ Streams:
   - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
   - [B-0034](backlog/B-0034-window-opens-simple.md) `platform` The desktop window opens at the simple frame and grows when the setting arrives
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
-  - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
   - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
 - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client — v1.1 (the person, 2026-12-03)
   - [B-0603](backlog/B-0603-appimage.md) `release` `platform` The Linux client ships as an AppImage
@@ -162,6 +161,7 @@ Streams:
 
 ## Done
 
+- [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
 - [B-0660](backlog/B-0660-periodic-refresh-stranded-after-clock-rollback.md) `platform` The periodic background refresh can stand hours away after the clock is moved back
 - [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
 - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives — (d) the screens
