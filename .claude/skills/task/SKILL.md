@@ -94,7 +94,9 @@ the designer, the copywriter and QA that needs Marionette's MCP (the person, 202
 other than the builder's; a branch in the core, the plugin or what crosses a trust boundary gets two reviewers of
 two other models. On 4–5 Dec 2026 each model caught bugs the builder and a same-model reviewer had passed (a muted
 shade, a tray close that never closed, a lookalike route left open). A tool's limit runs out mid-task; another
-tool finishes the work from the same brief. Machine facts about each tool — paths, permissions, quotas — are in
+tool finishes the work from the same brief. Work never waits for a limit to reset while another tool or model
+can do it: a limit message names one pool, so try the other models with a one-line prompt before deferring, and a
+review with no other model left runs in Claude Code with a fresh context (the person, 2026-12-05). Machine facts about each tool — paths, permissions, quotas — are in
 `CLAUDE.local.md`.
 
 **One heavy job at a time.** A merge's whole suite, `flutter build windows` with a running app, and a Go build of
