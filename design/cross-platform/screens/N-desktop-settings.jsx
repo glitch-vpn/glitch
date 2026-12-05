@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS21, NP1–NP37 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS22, NP1–NP37 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
 // licences. The window and page are system/settings-pages.jsx.
 
@@ -68,6 +68,15 @@ Object.assign(XP.screens, {
     <SettingsWindow advanced tab="general">
       <SettingsPage>
         <GeneralTab rows={<DesktopGeneralStyled theme={theme} mode="advanced" style="table" look="comet" />} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  // NS22 B-0147's two switches (K49, proposal): their block after the app's look, the page scrolled to its last blocks,
+  // the pointer over Launch at system start.
+  NS22: ({ theme }) => (
+    <SettingsWindow tab="general">
+      <SettingsPage scrolled={0}>
+        <GeneralTab rows={<><DesktopGeneralStyled theme={theme} /><WindowSwitches hover="start" /></>} />
       </SettingsPage>
     </SettingsWindow>
   ),

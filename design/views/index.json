@@ -342,7 +342,8 @@
         "screens/V-phone-update.jsx",
         "screens/V-desktop-update.jsx",
         "screens/V-tablet-update.jsx",
-        "screens/V-tv-update.jsx"
+        "screens/V-tv-update.jsx",
+        "cards/K49-tray.jsx"
       ]
     },
     "info": {
