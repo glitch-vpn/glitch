@@ -3,18 +3,73 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/windows_tray.dart';
 import 'package:glitch_vpn/app/windows_tray_settings.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/fake_vpn_service.dart';
+import '../support/fixtures.dart';
+
+class _TrayHome extends HomeController {
+  _TrayHome([this.selection]);
+
+  final ServerSelection? selection;
+  final connectFinished = Completer<Result<void, ConnectFailure>>();
+  int connects = 0;
+  int disconnects = 0;
+
+  @override
+  HomeState build() => HomeState(selection: selection);
+
+  @override
+  Future<Result<void, ConnectFailure>> connect() {
+    connects++;
+    return connectFinished.future;
+  }
+
+  @override
+  Future<void> disconnect() async {
+    disconnects++;
+  }
+}
+
+class _TrayVpn extends FakeVpnService {
+  final stopReported = Completer<void>();
+  int quits = 0;
+
+  @override
+  Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) {
+    quits++;
+    return stopReported.future;
+  }
+}
+
+final _phaseProvider = NotifierProvider<_TrayPhase, ConnectionPhase>(
+  _TrayPhase.new,
+);
+
+class _TrayPhase extends Notifier<ConnectionPhase> {
+  @override
+  ConnectionPhase build() => ConnectionPhase.disconnected;
+
+  void report(ConnectionPhase phase) => state = phase;
+}
+
+const _windowManagerChannel = MethodChannel('window_manager');
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -69,6 +124,7 @@ void main() {
       final menu = trayMenu((
         phase: phase,
         server: 'Amsterdam 2',
+        poolSize: null,
         hasServers: true,
       ), words);
       expect(menu.icon, icon);
@@ -87,6 +143,7 @@ void main() {
       final menu = trayMenu((
         phase: phase,
         server: null,
+        poolSize: null,
         hasServers: false,
       ), words);
       expect(menu.action, 'Connect');
@@ -96,13 +153,86 @@ void main() {
 
   test('the tray reports failures before the core is asked to connect', () {
     final menu = trayMenu(
-      (phase: ConnectionPhase.disconnected, server: null, hasServers: true),
+      (
+        phase: ConnectionPhase.disconnected,
+        server: null,
+        poolSize: null,
+        hasServers: true,
+      ),
       words,
       failed: true,
     );
     expect(menu.icon, WindowsTrayIcon.error);
     expect(menu.status, 'Connection failed');
     expect(menu.actionEnabled, isTrue);
+  });
+
+  test('the tray names the live server and falls back to the selection', () {
+    final provider = subscriptionProvider(2, 'Provider');
+    final selected = savedServer(1, 'Selected', providerId: 2);
+    final picked = savedServer(2, 'Live pick', providerId: 2);
+    final groups = [
+      ServerGroup(
+        key: const ProviderGroupKey(2),
+        kind: ServerGroupKind.subscription,
+        provider: provider,
+        members: [OwnMember(server: selected, owner: provider)],
+      ),
+    ];
+    for (final (selection, live, name, poolSize, phase) in [
+      (
+        const SelectedBalancer(ProviderGroupKey(2)),
+        LiveSavedServer(provider: provider, server: picked),
+        'Live pick',
+        null,
+        ConnectionPhase.connected,
+      ),
+      (
+        const SelectedServer(1),
+        const LiveUnsavedServer(name: 'Unsaved exit', protocol: null),
+        'Unsaved exit',
+        null,
+        ConnectionPhase.connected,
+      ),
+      (
+        const SelectedBalancer(ProviderGroupKey(2)),
+        const LiveBalancedPool(3),
+        null,
+        3,
+        ConnectionPhase.connected,
+      ),
+      (
+        const SelectedServer(1),
+        null,
+        'Selected',
+        null,
+        ConnectionPhase.connecting,
+      ),
+    ]) {
+      final container = ProviderContainer.test(
+        overrides: [
+          serverGroupsProvider().overrideWith((_) => AsyncData(groups)),
+          homeControllerProvider.overrideWith(() => _TrayHome(selection)),
+          liveConnectionProvider.overrideWithValue(live),
+          connectionPhaseProvider.overrideWithValue(phase),
+        ],
+      );
+      final connection = container.read(trayConnectionProvider);
+      expect(connection, (
+        phase: phase,
+        server: name,
+        poolSize: poolSize,
+        hasServers: true,
+      ));
+      if (poolSize != null) {
+        expect(
+          trayMenu(connection, words).status,
+          words.tray.status.connected(
+            server: words.connectionInfo.live.balancing(n: poolSize),
+          ),
+        );
+      }
+    }
   });
 
   test(
@@ -199,57 +329,172 @@ void main() {
     },
   );
 
-  for (final byMenu in [false, true]) {
+  // The Settings goldens do not exercise events from the native tray or window.
+  group('Windows tray channels', () {
+    final messenger = binding.defaultBinaryMessenger;
+    late _TrayHome home;
+    late _TrayVpn vpn;
+    late List<String> windowCalls;
+    late List<String> trayCalls;
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      home = _TrayHome();
+      vpn = _TrayVpn();
+      windowCalls = [];
+      trayCalls = [];
+      messenger.setMockMethodCallHandler(_windowManagerChannel, (call) async {
+        windowCalls.add(call.method);
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(_windowManagerChannel, null);
+        messenger.setMockMethodCallHandler(windowsTrayChannel, null);
+      });
+    });
+
+    Future<ProviderContainer> start({
+      bool shouldHide = true,
+      bool hasIcon = true,
+      bool hasServers = true,
+    }) async {
+      messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
+        trayCalls.add(call.method);
+        return switch (call.method) {
+          'update' when !hasIcon => throw PlatformException(code: 'NO_ICON'),
+          'update' || 'showFirstCloseNotice' => true,
+          'readSettings' => {'minimizeOnClose': shouldHide},
+          _ => null,
+        };
+      });
+      final container = ProviderContainer.test(
+        overrides: [
+          homeControllerProvider.overrideWith(() => home),
+          vpnServiceProvider.overrideWithValue(vpn),
+          vpnInitializationProvider.overrideWith((_) async => const Ok(null)),
+          trayConnectionProvider.overrideWith(
+            (ref) => (
+              phase: ref.watch(connectionPhaseProvider),
+              server: null,
+              poolSize: null,
+              hasServers: hasServers,
+            ),
+          ),
+          connectionPhaseProvider.overrideWith(
+            (ref) => ref.watch(_phaseProvider),
+          ),
+        ],
+      );
+      expect(await container.read(windowsTrayProvider.future), hasIcon);
+      return container;
+    }
+
+    Future<void> send(MethodChannel channel, MethodCall call) async {
+      final reply = await messenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(call),
+        null,
+      );
+      channel.codec.decodeEnvelope(reply!);
+    }
+
+    Future<void> trayAction(String name) =>
+        send(windowsTrayChannel, MethodCall(name));
+
+    Future<void> closeWindow() => send(
+      _windowManagerChannel,
+      const MethodCall('onEvent', {'eventName': 'close'}),
+    );
+
+    test('connect and disconnect honor the state and quit guards', () async {
+      final container = await start();
+      final phase = container.read(_phaseProvider.notifier);
+      await trayAction('disconnect');
+      expect(home.disconnects, 0);
+      final connecting = trayAction('connect');
+      await pumpEventQueue();
+      await trayAction('connect');
+      expect(home.connects, 1);
+      home.connectFinished.complete(const Ok(null));
+      await connecting;
+      for (final active in [
+        ConnectionPhase.connected,
+        ConnectionPhase.connecting,
+      ]) {
+        phase.report(active);
+        await trayAction('connect');
+        await trayAction('disconnect');
+      }
+      expect(home.connects, 1);
+      expect(home.disconnects, 2);
+      phase.report(ConnectionPhase.disconnecting);
+      await trayAction('disconnect');
+      expect(home.disconnects, 2);
+
+      final quitting = trayAction('quit');
+      await pumpEventQueue();
+      expect(vpn.quits, 1);
+      expect(windowCalls, ['setPreventClose']);
+      phase.report(ConnectionPhase.disconnected);
+      await trayAction('connect');
+      phase.report(ConnectionPhase.connected);
+      await trayAction('disconnect');
+      expect(home.connects, 1);
+      expect(home.disconnects, 2);
+      vpn.stopReported.complete();
+      await quitting;
+      expect(windowCalls, ['setPreventClose', 'setPreventClose', 'close']);
+    });
+
+    test('connect does nothing without servers', () async {
+      await start(hasServers: false);
+      await trayAction('connect');
+      expect(home.connects, 0);
+    });
+
+    test('close with the switch on hides and leaves the VPN alone', () async {
+      await start();
+      await closeWindow();
+      await pumpEventQueue();
+      expect(windowCalls, ['setPreventClose', 'hide']);
+      expect(
+        trayCalls,
+        containsAllInOrder(['showFirstCloseNotice', 'setFirstCloseNotified']),
+      );
+      expect(vpn.quits, 0);
+    });
+
+    test('close with the switch off waits for VPN stop before exit', () async {
+      await start(shouldHide: false);
+      await closeWindow();
+      await pumpEventQueue();
+      expect(vpn.quits, 1);
+      expect(windowCalls, ['setPreventClose']);
+      vpn.stopReported.complete();
+      await pumpEventQueue();
+      expect(windowCalls, ['setPreventClose', 'setPreventClose', 'close']);
+    });
+
     test(
-      '${byMenu ? 'tray Quit' : 'close with the switch off'} waits for the tunnel stop',
+      'session end and Flutter exit share the stop even without an icon',
       () async {
-        final service = FakeVpnService()..stopGate = Completer<void>();
-        final ready = Completer<Result<void, ConnectFailure>>();
-        final events = <String>[];
-        final window = WindowsCloseRequests(
-          shouldHide: () async => byMenu,
-          hide: () async => events.add('hide'),
-          notify: () async => events.add('notice'),
-          stopTunnel: () => service.stopForQuit(ready.future),
-          exit:
-              () async => events.add('exit after ${service.disconnects} stop'),
-        );
-
-        final quitting = byMenu ? window.quit() : window.close();
+        await start(hasIcon: false);
+        var acknowledged = false;
+        final endSession = trayAction(
+          'endSession',
+        ).then((_) => acknowledged = true);
+        final flutterExit = binding.handleRequestAppExit();
         await pumpEventQueue();
-        expect(events, isEmpty);
-        expect(service.disconnects, 0);
-        ready.complete(const Ok(null));
-        await pumpEventQueue();
-        expect(events, isEmpty);
-        service.stopGate!.complete();
-        await quitting;
-
-        expect(events, ['exit after 1 stop']);
+        expect(acknowledged, isFalse);
+        expect(vpn.quits, 1);
+        expect(windowCalls, ['setPreventClose']);
+        vpn.stopReported.complete();
+        await endSession;
+        expect(await flutterExit, AppExitResponse.exit);
+        expect(windowCalls, ['setPreventClose']);
       },
     );
-  }
-
-  testWidgets('a stalled startup still gets a stop before exit', (
-    tester,
-  ) async {
-    final service = FakeVpnService();
-    final ready = Completer<Result<void, ConnectFailure>>();
-    int? disconnectsAtExit;
-    final window = WindowsCloseRequests(
-      shouldHide: () async => false,
-      hide: () async => fail('Quit must not hide to the tray'),
-      notify: () async => fail('Quit must not notify'),
-      stopTunnel: () => service.stopForQuit(ready.future),
-      exit: () async => disconnectsAtExit = service.disconnects,
-    );
-    final completion = expectLater(
-      window.quit(),
-      throwsA(isA<TimeoutException>()),
-    );
-    await tester.pump(const Duration(seconds: 10));
-    await completion;
-    expect(disconnectsAtExit, 1);
   });
 
   test('a refused stop does not strand a quitting app', () async {

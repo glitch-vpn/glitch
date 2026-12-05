@@ -37,6 +37,7 @@ class FlutterWindow : public Win32Window {
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
   std::unique_ptr<WindowsTray> tray_;
+  bool ending_session_ = false;
 
   // The channel Dart reads links from: `io.github.glitchvpn/links`, named also in
   // lib/app/os_link_source.dart and in MainActivity.kt.

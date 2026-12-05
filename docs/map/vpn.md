@@ -10,8 +10,9 @@ the rest of the app: `docs/map/README.md`, *The core and the app*.
 
 ### The plugin is the only way in
 
-`GlitchVpnCore.instance` is the only way to touch the VPN, and only `lib/data/vpn/` calls it. A
-widget or a notifier asks `VpnService` (`lib/data/vpn/vpn_service.dart`), never the plugin.
+Only `lib/data/vpn/` calls the VPN plugin. A widget or a notifier asks `VpnService`
+(`lib/data/vpn/vpn_service.dart`), never the plugin. Session transitions use `GlitchVpnCore.instance`;
+the Windows quit path uses the plugin's FFI stop only if startup has not replayed a live session.
 
 The authority on what the plugin does is its own `CLAUDE.md` and source, in the pub cache under
 `git/glitch_vpn_core_plugin-<ref>/` — not the app's reading of its Dart surface. Two reviews once
@@ -62,10 +63,11 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   same way, so a name the engine that connects does not list is not passed. A pool of providers that disagree has
   no provider fingerprint, and the user's choice then applies to the whole connect.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
-- Explicit Windows quit waits for `VpnService.stopForQuit`: it lets initialization replay any
-  service-owned session, asks the core to disconnect it, and refuses connects that have not yet
-  reached the core. Hiding to the tray is not a quit. A process killed outright needs the
-  pipe-close stop in the service (`docs/map/platform.md`, *Windows*).
+- Windows quit waits for `VpnService.stopForQuit`: it gives initialization a moment to replay a
+  service-owned session, probes the active engine if replay stalls, and waits for the stop report
+  within the session-end budget. It refuses connects that have not yet reached the core. Hiding to
+  the tray is not a quit. A process killed outright needs the pipe-close stop in the service
+  (`docs/map/platform.md`, *Windows*).
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default), and the answer
   arrives on `onExternalIpChanged`. It asks Cloudflare's trace by address (`https://1.1.1.1/cdn-cgi/trace`,
   `https://[2606:4700:4700::1111]/cdn-cgi/trace`) and reads `ip` and `loc`, and only when that fails in a round

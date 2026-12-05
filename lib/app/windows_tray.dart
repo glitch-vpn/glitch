@@ -3,8 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -12,7 +13,6 @@ import '../core/result.dart';
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
 import '../data/live_session.dart';
-import '../data/server_display_name.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../i18n/translations.g.dart';
@@ -28,7 +28,7 @@ bool startsInWindowsTray(List<String> arguments) =>
 enum WindowsTrayIcon { disconnected, connecting, connected, error }
 
 typedef TrayConnection =
-    ({ConnectionPhase phase, String? server, bool hasServers});
+    ({ConnectionPhase phase, String? server, int? poolSize, bool hasServers});
 
 typedef TrayMenu =
     ({
@@ -49,7 +49,12 @@ TrayMenu trayMenu(
   bool failed = false,
 }) {
   final words = translations.tray;
-  final server = connection.server ?? translations.serverSelection.auto.title;
+  final poolSize = connection.poolSize;
+  final server =
+      connection.server ??
+      (poolSize != null
+          ? translations.connectionInfo.live.balancing(n: poolSize)
+          : translations.serverSelection.auto.title);
   final phase =
       failed && connection.phase == ConnectionPhase.disconnected
           ? ConnectionPhase.error
@@ -102,13 +107,18 @@ TrayMenu trayMenu(
 TrayConnection trayConnection(Ref ref) {
   final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final home = ref.watch(homeControllerProvider);
-  final selected = selectionIn(groups, home).server;
+  final selected = selectionIn(groups, home);
+  final node = liveNode(
+    live: ref.watch(liveConnectionProvider),
+    selectedProvider: selected.provider,
+    selectedServer: selected.server,
+    balancerSelected: home.balanced,
+  );
+  final name = node?.name;
   return (
     phase: ref.watch(connectionPhaseProvider),
-    server:
-        selected == null
-            ? null
-            : clampedForDisplay(serverDisplayName(selected), maximum: 96),
+    server: name == null ? null : clampedForDisplay(name, maximum: 96),
+    poolSize: node?.poolSize,
     hasServers: anyServers(groups),
   );
 }
@@ -137,11 +147,14 @@ class WindowsCloseRequests {
   final Future<void> Function() exit;
 
   Future<void>? _closing;
+  Future<void>? _stopping;
   Future<void>? _quitting;
-  bool get quitting => _quitting != null;
+  bool get quitting => _stopping != null;
 
   Future<void> close() =>
-      _quitting ?? (_closing ??= _close().whenComplete(() => _closing = null));
+      _quitting ??
+      _stopping ??
+      (_closing ??= _close().whenComplete(() => _closing = null));
 
   Future<void> _close() async {
     if (!await shouldHide()) {
@@ -155,9 +168,11 @@ class WindowsCloseRequests {
 
   Future<void> quit() => _quitting ??= _quit();
 
+  Future<void> prepareExit() => _stopping ??= Future.sync(stopTunnel);
+
   Future<void> _quit() async {
     try {
-      await stopTunnel();
+      await prepareExit();
     } finally {
       await exit();
     }
@@ -190,6 +205,7 @@ class _WindowsTray with WindowListener {
   _WindowsTray(this._ref);
 
   final Ref _ref;
+  AppLifecycleListener? _exitListener;
   StreamSubscription<AppLocale>? _language;
   TrayMenu? _lastMenu;
   bool _hasIcon = false;
@@ -245,24 +261,35 @@ class _WindowsTray with WindowListener {
       switch (call.method) {
         case 'quit':
           await _reportErrors(_close.quit);
+        case 'endSession':
+          await _reportErrors(_close.prepareExit);
         case 'connect':
           await _reportErrors(_connect);
         case 'disconnect':
           await _reportErrors(_disconnect);
       }
     });
+    _exitListener = AppLifecycleListener(
+      onExitRequested: () async {
+        await _reportErrors(_close.prepareExit);
+        return AppExitResponse.exit;
+      },
+    );
     windowManager.addListener(this);
-    await windowManager.setPreventClose(true);
-    _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
-    _ref.listen(trayConnectionProvider, (previous, next) {
-      if (previous?.phase != next.phase) _failed = false;
-      _refresh();
+    await _reportErrors(() async {
+      await windowManager.setPreventClose(true);
+      _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
+      _ref.listen(trayConnectionProvider, (previous, next) {
+        if (previous?.phase != next.phase) _failed = false;
+        _refresh();
+      });
+      await _publish();
     });
-    await _publish();
     return _hasIcon;
   }
 
   void dispose() {
+    _exitListener?.dispose();
     windowManager.removeListener(this);
     windowsTrayChannel.setMethodCallHandler(null);
     unawaited(_language?.cancel());

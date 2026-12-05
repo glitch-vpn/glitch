@@ -6,12 +6,15 @@
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
 
+#include <memory>
+
 class WindowsTray {
  public:
   WindowsTray(HWND window, flutter::BinaryMessenger* messenger);
   ~WindowsTray();
 
   bool HandleMessage(UINT message, WPARAM wparam, LPARAM lparam);
+  void StopForEndSession();
 
  private:
   void HandleCall(
@@ -23,6 +26,7 @@ class WindowsTray {
   HWND window_;
   UINT taskbar_created_;
   flutter::MethodChannel<flutter::EncodableValue> channel_;
+  std::shared_ptr<bool> lifetime_ = std::make_shared<bool>();
   HICON icon_ = nullptr;
   bool registered_ = false;
   bool action_enabled_ = false;

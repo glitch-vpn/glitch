@@ -118,6 +118,113 @@ void main() {
     answerConnectWith(null);
   });
 
+  test('quit waits for the stop report after disconnect returns', () async {
+    final service = VpnService(core: core);
+    final reports = VpnStatusChannel.instance;
+    reports.emit(VpnStatus.connected);
+    addTearDown(() => reports.emit(VpnStatus.disconnected));
+    when(() => core.status).thenAnswer((_) => reports.value);
+    when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
+    when(() => core.disconnect()).thenAnswer((_) async {
+      reports.emit(VpnStatus.disconnecting);
+    });
+
+    var stopped = false;
+    final quitting = service
+        .stopForQuit(Future.value(const Ok(null)))
+        .then((_) => stopped = true);
+    await pumpEventQueue();
+
+    verify(() => core.disconnect()).called(1);
+    expect(stopped, isFalse);
+    reports.emit(VpnStatus.disconnected);
+    await quitting;
+    expect(stopped, isTrue);
+  });
+
+  test('quit times out when the core never reports its stop', () async {
+    final service = VpnService(core: core);
+    final reports = VpnStatusChannel.instance;
+    reports.emit(VpnStatus.disconnecting);
+    addTearDown(() => reports.emit(VpnStatus.disconnected));
+    when(() => core.status).thenAnswer((_) => reports.value);
+    when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
+
+    await expectLater(
+      service.stopForQuit(Future.value(const Ok(null))),
+      throwsA(isA<TimeoutException>()),
+    );
+    verifyNever(() => core.disconnect());
+  });
+
+  test('quit stops a service tunnel before its startup replay', () async {
+    final reports = VpnStatusChannel.instance;
+    addTearDown(() => reports.emit(VpnStatus.disconnected));
+    when(() => core.status).thenAnswer((_) => reports.value);
+    when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
+    final stopRequest = Completer<String>();
+    final service = VpnService(
+      core: core,
+      readActiveEngine: () => 'xray',
+      stopActiveEngine: (engine) {
+        expect(reports.value.status, VpnStatus.disconnected);
+        stopRequest.complete(engine);
+        return 0;
+      },
+    );
+    final ready = Completer<Result<void, ConnectFailure>>();
+    var stopped = false;
+    final quitting = service
+        .stopForQuit(ready.future)
+        .then((_) => stopped = true);
+    expect(
+      await stopRequest.future.timeout(const Duration(seconds: 2)),
+      'xray',
+    );
+    verifyNever(() => core.disconnect());
+    expect(stopped, isFalse);
+    reports.emit(VpnStatus.disconnecting);
+    reports.emit(VpnStatus.disconnected);
+    await quitting;
+    expect(stopped, isTrue);
+  });
+
+  test(
+    'quit refuses new connects and connects still choosing an engine',
+    () async {
+      final engines = Completer<Set<VpnEngine>>();
+      final ready = Completer<Result<void, ConnectFailure>>();
+      final reports = VpnStatusChannel.instance;
+      when(() => core.status).thenAnswer((_) => reports.value);
+      when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
+      when(() => core.disconnect()).thenAnswer((_) async {});
+      final service = VpnService(
+        core: core,
+        readLinkedEngines: () => engines.future,
+      );
+      Future<Result<void, ConnectFailure>> connect() => service.connect(
+        servers: [_server(ServerProtocol.vless)],
+        notification: testNotificationTexts,
+      );
+
+      final preparing = connect();
+      final quitting = service.stopForQuit(ready.future);
+      engines.complete({VpnEngine.xray});
+      expect(failureOf(await preparing), isA<TunnelSetupFailed>());
+      expect(failureOf(await connect()), isA<TunnelSetupFailed>());
+      ready.complete(const Ok(null));
+      await quitting;
+      verifyNever(
+        () => core.connect(
+          engine: any(named: 'engine'),
+          config: any(named: 'config'),
+          notification: any(named: 'notification'),
+          probeUrl: any(named: 'probeUrl'),
+        ),
+      );
+    },
+  );
+
   test('reads no versions before the core has initialised', () async {
     var reads = 0;
     final service = VpnService(

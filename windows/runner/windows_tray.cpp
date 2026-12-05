@@ -3,6 +3,8 @@
 #include <shellapi.h>
 #include <windowsx.h>
 
+#include <flutter/method_result_functions.h>
+
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -35,6 +37,10 @@ constexpr wchar_t kRunValue[] = L"GlitchVPN";
 #endif
 constexpr wchar_t kMinimizeValue[] = L"MinimizeToTrayOnClose";
 constexpr wchar_t kNoticeValue[] = L"FirstTrayCloseNotified";
+
+// Windows gives applications about five seconds; Dart budgets three of these
+// four seconds in VpnService.stopForQuit, leaving time to deliver the reply.
+constexpr DWORD kEndSessionMilliseconds = 4000;
 
 // Each pair is for the Windows taskbar's dark and light modes.
 constexpr std::array<std::array<int, 2>, 4> kTrayResources = {{
@@ -354,6 +360,35 @@ bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
   return true;
 }
 
+void WindowsTray::StopForEndSession() {
+  const auto deadline = GetTickCount64() + kEndSessionMilliseconds;
+  const std::weak_ptr<bool> lifetime = lifetime_;
+  const auto completed = std::make_shared<bool>(false);
+  const auto finish = [completed](const auto&...) { *completed = true; };
+  channel_.InvokeMethod(
+      "endSession", nullptr,
+      std::make_unique<flutter::MethodResultFunctions<EncodableValue>>(
+          finish, finish, finish));
+
+  // Flutter delivers platform-channel replies on this window thread.
+  while (!*completed && !lifetime.expired()) {
+    const auto now = GetTickCount64();
+    if (now >= deadline) break;
+    MSG message;
+    if (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+      if (message.message == WM_QUIT) {
+        PostQuitMessage(static_cast<int>(message.wParam));
+        break;
+      }
+      TranslateMessage(&message);
+      DispatchMessageW(&message);
+    } else {
+      MsgWaitForMultipleObjectsEx(0, nullptr, static_cast<DWORD>(deadline - now),
+                                  QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+    }
+  }
+}
+
 void WindowsTray::OpenMenu(POINT position) {
   const HMENU menu = CreatePopupMenu();
   if (!menu) return;
@@ -366,22 +401,26 @@ void WindowsTray::OpenMenu(POINT position) {
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   AppendMenuW(menu, MF_STRING, kQuitCommand, quit_label_.c_str());
   if (position.x == -1 && position.y == -1) GetCursorPos(&position);
-  SetForegroundWindow(window_);
+  const HWND window = window_;
+  const std::weak_ptr<bool> lifetime = lifetime_;
+  SetForegroundWindow(window);
   const auto command = TrackPopupMenu(
       menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN |
                 (GetSystemMetrics(SM_MENUDROPALIGNMENT) ? TPM_RIGHTALIGN
                                                        : TPM_LEFTALIGN),
-      position.x, position.y, 0, window_, nullptr);
-  PostMessageW(window_, WM_NULL, 0, 0);
+      position.x, position.y, 0, window, nullptr);
   DestroyMenu(menu);
+  // The popup runs a nested message loop; destroying the window destroys us.
+  if (lifetime.expired()) return;
+  PostMessageW(window, WM_NULL, 0, 0);
   if (command == kShowCommand) {
-    SendMessageW(window_, kGlitchVpnRestoreMessage, 0, 0);
+    SendMessageW(window, kGlitchVpnRestoreMessage, 0, 0);
   } else if (command == kConnectionCommand) {
     channel_.InvokeMethod(disconnects ? "disconnect" : "connect", nullptr);
   } else if (command == kQuitCommand) {
     channel_.InvokeMethod("quit", nullptr);
   } else {
-    auto data = TrayData(window_);
+    auto data = TrayData(window);
     Shell_NotifyIconW(NIM_SETFOCUS, &data);
   }
 }

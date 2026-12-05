@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core_ffi.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -217,6 +218,8 @@ class VpnService {
     Future<void> Function(int level)? setLogsVerbosity,
     Future<void> Function(int lines)? setLogRingLength,
     Future<void> Function(bool on)? setConnectionInspector,
+    String Function()? readActiveEngine,
+    int Function(String engine)? stopActiveEngine,
   }) : _core = core ?? GlitchVpnCore.instance,
        _initializeCore = initializeCore ?? GlitchVpnCore.initialize,
        _setLogsVerbosity = setLogsVerbosity ?? GlitchVpnCore.setLogsVerbosity,
@@ -229,6 +232,10 @@ class VpnService {
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
+       _readActiveEngine = readActiveEngine ?? GlitchVpnCore.activeEngine,
+       _stopActiveEngine =
+           stopActiveEngine ??
+           ((engine) => GlitchVpnCoreFfi.instance.engineStop(engine)),
        _platform = platform ?? defaultRoutingPlatform(),
        _installedAppsSource =
            installedAppsSource ??
@@ -241,6 +248,8 @@ class VpnService {
   final Future<void> Function(bool on) _setConnectionInspector;
   final LinkedEngineReader _readLinkedEngines;
   final CoreVersionsReader _readCoreVersions;
+  final String Function() _readActiveEngine;
+  final int Function(String) _stopActiveEngine;
   final RoutingPlatform _platform;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
@@ -647,16 +656,37 @@ class VpnService {
     await _core.disconnect();
   }
 
-  /// Stops the VPN or proxy on explicit desktop quit. A connect that is still
-  /// preparing must not reach the core after this stop has been requested.
+  /// Stops the VPN or proxy on Windows exit, including when Windows ends the
+  /// session. Waits for the stop report, within the runner's end-session budget.
   Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) async {
     _quitting = true;
+    final replayed = await ready
+        .then((result) => result is Ok, onError: (Object _) => false)
+        .timeout(const Duration(milliseconds: 500), onTimeout: () => false);
+    final stopped = Completer<void>();
+    final reports = onStatusChanged.listen((update) {
+      if (update.status == VpnStatus.disconnected && !stopped.isCompleted) {
+        stopped.complete();
+      }
+    });
+    Future<void> requestAndWait() async {
+      if (!replayed && status.status == VpnStatus.disconnected) {
+        // The plugin's disconnect skips an idle UI even if the replay has not
+        // yet told it about a service-owned tunnel.
+        final engine = _readActiveEngine();
+        if (engine.isEmpty || _stopActiveEngine(engine) != 0) return;
+      } else {
+        if (status.status != VpnStatus.disconnecting) await disconnect();
+        if (status.status != VpnStatus.disconnecting) return;
+      }
+      await stopped.future;
+    }
+
     try {
-      // Initialization replays a service-owned session; a stalled start must
-      // not prevent the stop request from being made.
-      await ready.timeout(const Duration(seconds: 10));
+      await requestAndWait().timeout(const Duration(milliseconds: 2500));
     } finally {
-      await disconnect();
+      await reports.cancel();
+      if (!stopped.isCompleted) stopped.complete();
     }
   }
 

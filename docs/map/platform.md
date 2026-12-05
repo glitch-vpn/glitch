@@ -258,14 +258,18 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   tray surface nor the icon resources.
 - Closing hides the window with Minimize to tray on close enabled (the default), without stopping
   the VPN, proxy or hotspot. The first such close asks Windows for a notification and records the
-  success per Windows user. Tray Quit and closing with the switch off ask the core to stop before
-  allowing exit (`lib/app/windows_tray.dart`). A dead process is a separate case: the service's
-  pipe-close handler must stop the session owned by that pipe.
-- Launch at sign-in is off by default. Its value is the current user's Windows Run entry: a quoted
-  executable path and `--tray`. The runner loads Flutter data relative to the executable, so the
-  sign-in process does not depend on Explorer's working directory. It does not open a window or
-  connect; any elevation is deferred to an explicit connection. A later normal launch or deep link
-  can reveal the existing window.
+  success per Windows user. Tray Quit, closing with the switch off, and a Flutter exit request
+  share one VPN stop (`lib/app/windows_tray.dart`). The runner agrees to `WM_QUERYENDSESSION` without
+  stopping anything; on a committed `WM_ENDSESSION` it waits up to four seconds for the same stop.
+  A dead process is a separate case: the service's pipe-close handler must stop the session owned
+  by that pipe.
+- Launch at sign-in is off by default. Its value is the current user's Windows Run entry: the
+  executable path and `--tray`. Windows limits the entire command to 260 characters, so a path
+  that does not fit is shortened if the filesystem supplies a short name. The runner loads Flutter
+  data relative to the executable, independent of Explorer's working directory. A sign-in launch
+  does not open a window or connect; any elevation is deferred to an explicit connection. An
+  elevated relaunch keeps the sign-in flag and waits for the launching process to release the
+  instance mutex. A later normal launch or deep link can reveal the window even across elevation.
 - The Wi-Fi hotspot follows the app's life (`lib/app/hotspot_lifecycle.dart`, rules in `docs/map/vpn.md`,
   *The Windows hotspot*). At start, once the core has loaded and with the switch on, it adopts a hotspot a
   previous run left and starts it; with the switch off it stops an adopted one, and never one it did not

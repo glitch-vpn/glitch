@@ -113,7 +113,24 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
-  if (tray_ && tray_->HandleMessage(message, wparam, lparam)) return 0;
+  switch (message) {
+    case WM_QUERYENDSESSION:
+      return TRUE;
+    case WM_ENDSESSION:
+      if (wparam && !ending_session_ && tray_) {
+        ending_session_ = true;
+        ::EndMenu();
+        tray_->StopForEndSession();
+        ending_session_ = false;
+      }
+      return 0;
+    case WM_CLOSE:
+      if (ending_session_) return 0;
+      break;
+  }
+  if (!ending_session_ && tray_ && tray_->HandleMessage(message, wparam, lparam)) {
+    return 0;
+  }
 
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {

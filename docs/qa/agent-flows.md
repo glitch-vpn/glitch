@@ -16,7 +16,7 @@ the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, disconnect, reattach, inspector | app-ui, platform, vpn, data | 20 min |
+| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
 | AF-02 | The Android app on the phone or the emulator | install, consent, connect, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
