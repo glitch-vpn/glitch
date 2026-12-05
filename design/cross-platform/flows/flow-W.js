@@ -1,4 +1,4 @@
-// Area: shell | Cross-platform app — flow W, the window and the tray on Windows («Окно и трей», B-0147, proposal): the step
+// Area: shell | Cross-platform app — flow W, the window and the tray on Windows («Окно и трей», B-0147, approved 2026-12-05, q113): the step
 // rules, the frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows;
 // the strings are the page's documentation, in Russian.
 
@@ -17,7 +17,7 @@ const tray = {
   note: 'Только Windows (B-0147, B-0042, B-0148). Пока приложение запущено, его значок стоит в трее; левый клик открывает окно, правый — меню Windows со статусом, Connect или Disconnect, Show window и Quit. Выход всегда останавливает туннель. Кадры — правый край панели задач Windows 11 с часами; значки других приложений — нейтральные плашки; меню, подсказку и уведомление рисует Windows, они нарисованы по её геометрии на токенах темы. Переключатели — в потоке N: NS22.',
   steps: traySteps,
   rows: [
-    { name: 'Windows · панель задач', size: '560 × 280', note: 'Угол рабочего стола: обои (bg), панель задач 48 (surface), справа ^, два чужих значка, значок Glitch VPN, часы.', w: '560px', h: '280px', r: '8px', frames: [1, 2, 3, 4].map((n) => ({ id: 'WS' + n, label: trayLabels[n], status: 'proposal B-0147' })) },
+    { name: 'Windows · панель задач', size: '560 × 280', note: 'Угол рабочего стола: обои (bg), панель задач 48 (surface), справа ^, два чужих значка, значок Glitch VPN, часы.', w: '560px', h: '280px', r: '8px', frames: [1, 2, 3, 4].map((n) => ({ id: 'WS' + n, label: trayLabels[n], status: 'approved 2026-12-05 B-0147' })) },
   ],
 };
 

@@ -1,4 +1,4 @@
-// Area: shell | WS1–WS4 · The tray on Windows (proposal B-0147): the right end of the taskbar with Glitch VPN's icon —
+// Area: shell | WS1–WS4 · The tray on Windows (approved 2026-12-05 B-0147): the right end of the taskbar with Glitch VPN's icon —
 // its menu connected and not connected, its tooltip while connecting, and the notice the first close gives. The pieces
 // are K49's (cards/K49-tray.jsx).
 

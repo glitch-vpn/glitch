@@ -1,4 +1,4 @@
-// Area: shell | K49 · The window and the tray on Windows (proposal B-0147): what closing the window does and the start at
+// Area: shell | K49 · The window and the tray on Windows (approved 2026-12-05 B-0147, q113): what closing the window does and the start at
 // sign-in, two switches in Settings › General; the tray's icon in its four states, its tooltip, its menu on a right click
 // — the status, Connect or Disconnect, Show window, Quit — and the one notice the first close gives. The menu, the
 // tooltip and the notice are Windows' own chrome, drawn at Windows' geometry on the theme's tokens so the frame reads in

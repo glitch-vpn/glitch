@@ -86,7 +86,7 @@ and run `apply.py`, never the card's file.
 - **K46** `design/cross-platform/cards/K46-notification-history.jsx:549` — Центр уведомлений с историей — объявления провайдеров и уведомления приложения (версия, срок подписки), Clear all, настройки уведомлений, каналы и уведомление Android, центр на TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:490` — Обновления приложения — окно «новая версия» по источнику установки и его вариант для исправления безопасности, строка About с Check now, один переключатель в Notifications, самообновление сборки GitHub на Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Простая разметка и ссылки в тексте уведомления — курсив, полужирный, ссылки https и http, полный адрес до открытия, предупреждение с хостом и адресом, QR на TV, простой текст в шторке; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
-- **K49** `design/cross-platform/cards/K49-tray.jsx:243` — Окно и трей (Windows) — переключатели «Minimize to tray on close» и «Launch at system start», значок трея в четырёх состояниях, подсказка, меню по правому клику, уведомление первого закрытия; rules `design/cross-platform/cards/K49-tray.rules.md`; proposal B-0147
+- **K49** `design/cross-platform/cards/K49-tray.jsx:243` — Окно и трей (Windows) — переключатели «Minimize to tray on close» и «Launch at system start», значок трея в четырёх состояниях, подсказка, меню по правому клику, уведомление первого закрытия; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
 
 ## Frames
 
@@ -275,7 +275,7 @@ and run `apply.py`, never the card's file.
 - **NS17** `design/cross-platform/screens/N-desktop-settings.jsx:46` — N Настройки · Desktop · simple · Интерфейс по K43 — Advanced settings выключен отдельным блоком, миниатюры Home style на месте (Button выбран, курсор над Table) и Connect button (Glitch Dog), Interface scale — выпадающий список; built test/golden/goldens/settings_simple_dark.png
 - **NS18** `design/cross-platform/screens/N-desktop-settings.jsx:60` — N Настройки · Desktop · simple · Интерфейс по K43 — Home style: List — строки Connect button нет; built test/golden/goldens/settings_list_simple_dark.png
 - **NS21** `design/cross-platform/screens/N-desktop-settings.jsx:53` — N Настройки · Desktop · simple · Интерфейс по K43 — нажатие на выпадающий список Interface scale — четыре масштаба, 1 отмечен; выбор закрывает список, масштаб меняется после; built test/golden/goldens/settings_scale_select_simple_dark.png
-- **NS22** `design/cross-platform/screens/N-desktop-settings.jsx:76` — N Настройки · Desktop · simple · Окно и трей (K49, поток W) — «Minimize to tray on close» включён и «Launch at system start» выключен отдельным блоком после вида приложения; страница прокручена к последним блокам, курсор над вторым; proposal B-0147
+- **NS22** `design/cross-platform/screens/N-desktop-settings.jsx:76` — N Настройки · Desktop · simple · Окно и трей (K49, поток W) — «Minimize to tray on close» включён и «Launch at system start» выключен отдельным блоком после вида приложения; страница прокручена к последним блокам, курсор над вторым; approved 2026-12-05 B-0147
 - **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Настройки · Desktop · simple · Language; built test/golden/goldens/settings_language_simple_dark.png
 - **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Настройки · Desktop · simple · Mode; unmarked
 - **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:90` — N Настройки · Desktop · simple · Routing, Standard; unmarked
@@ -728,10 +728,10 @@ and run `apply.py`, never the card's file.
 - **TV145** `design/cross-platform/screens/V-tv-update.jsx:10` — V Обновления приложения · Самообновление · Android TV · TV — панель Android TV Unknown sources, Glitch VPN включён; approved 2026-12-04 B-0149
 - **TV146** `design/cross-platform/screens/V-tv-update.jsx:11` — V Обновления приложения · Самообновление · Android TV · TV — загрузка, D-pad на Cancel; built test/golden/goldens/app_update_tv_tv146_dark.png
 - **TV147** `design/cross-platform/screens/V-tv-update.jsx:12` — V Обновления приложения · Самообновление · Android TV · TV — Android не установил: QR выпуска для телефона, Close; built test/golden/goldens/app_update_tv_tv147_dark.png
-- **WS1** `design/cross-platform/screens/W-desktop-tray.jsx:7` — W Окно и трей · Windows · панель задач · Меню, подключено — курсор на Disconnect; proposal B-0147
-- **WS2** `design/cross-platform/screens/W-desktop-tray.jsx:9` — W Окно и трей · Windows · панель задач · Меню, не подключено — курсор на Connect; proposal B-0147
-- **WS3** `design/cross-platform/screens/W-desktop-tray.jsx:11` — W Окно и трей · Windows · панель задач · Подключается — подсказка под курсором; proposal B-0147
-- **WS4** `design/cross-platform/screens/W-desktop-tray.jsx:13` — W Окно и трей · Windows · панель задач · Первое закрытие окна — уведомление Windows; proposal B-0147
+- **WS1** `design/cross-platform/screens/W-desktop-tray.jsx:7` — W Окно и трей · Windows · панель задач · Меню, подключено — курсор на Disconnect; approved 2026-12-05 B-0147
+- **WS2** `design/cross-platform/screens/W-desktop-tray.jsx:9` — W Окно и трей · Windows · панель задач · Меню, не подключено — курсор на Connect; approved 2026-12-05 B-0147
+- **WS3** `design/cross-platform/screens/W-desktop-tray.jsx:11` — W Окно и трей · Windows · панель задач · Подключается — подсказка под курсором; approved 2026-12-05 B-0147
+- **WS4** `design/cross-platform/screens/W-desktop-tray.jsx:13` — W Окно и трей · Windows · панель задач · Первое закрытие окна — уведомление Windows; approved 2026-12-05 B-0147
 
 ## Components
 
