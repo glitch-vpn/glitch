@@ -66,3 +66,14 @@ direct resolver the user set is not used.
   through and the app's own traffic goes directly, so the first subscription can be fetched; once a server exists,
   Auto applies. A server the user chose explicitly that is gone or does not answer makes the traffic wait, with the
   toast (q111). The old «Download updates» frames (NM17–NM22, NP15–NP17) give way to these.
+
+## Plan and the coordinator's decisions, 2026-12-05
+The build plan (contract, parts, risks): the session scratchpad's `b0460-plan/plan.md`, by Cursor's GPT-6.2 Sol. The
+core changes: a per-session resolver with the bootstrap rule, the xray and mihomo adapters, Windows «Direct» bound to
+the physical interface, the service's part; then the plugin; then the app's migration and transports, the copy and
+K50. The biggest risk is an engine or a Windows redial resolving a name outside the chosen path: walks capture packets
+for both the DNS path and the dial. Decided from q108–q116:
+- A user who chose «Direct» for downloads keeps «Direct» after the upgrade (an explicit choice is kept).
+- With the user's DNS on automatic (the system's), the first hop is looked up through the device's resolver (q109).
+- When Auto's first candidate's name does not resolve, the next candidate is looked up by the same first-hop rule —
+  the same disclosed exception, not a fallback to direct.
