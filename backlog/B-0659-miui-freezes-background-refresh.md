@@ -28,3 +28,15 @@ Walk 4 notes and logs: the session scratchpad's `agy-qa/walk4/` (`report.md`, `p
 Not yet known whether a scheduled (unforced) run survives, whether the standby bucket matters (the stick's was 50),
 or whether an exemption from MIUI's battery saver lets the engine start. The `android-device` skill's MIUI section is
 the place for what is found.
+
+## Investigation, 2026-12-05 (Cursor, GPT-6.2 Sol)
+The title's cause is not shown. A forced `cmd jobscheduler run -f` wakes WorkManager's system job, and WorkManager
+checks its own schedule: the work was not due, so it called `jobFinished` within 40–52 ms without starting
+`BackgroundRefreshWorker`, and SmartPower hibernated the process only after that. A battery-optimisation exemption
+changed nothing; with the VPN connected the process was not hibernated, and the work was still deferred. So the
+forced-job walk does not test the worker on any device unless WorkManager also deems it due (the stick happened to).
+Seen and worth its own look: WorkManager's persisted next run was about 16 hours ahead for an hourly periodic job —
+a backoff after failed runs, or the schedule reset when the work is enqueued again (policy UPDATE). Notes and log
+lines: the session scratchpad's `b0659/report.md`. Next: a debug-only trigger that enqueues the worker as one-time
+work now, so walks test it regardless of the schedule; then read the 16-hour schedule's cause, on MIUI and stock
+Android. No prompt to the user before a failure is shown with the worker actually running.
