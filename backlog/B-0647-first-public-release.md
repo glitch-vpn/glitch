@@ -32,3 +32,12 @@ A checklist walked once before the cut-over, each item ticked here with its comm
 ## Notes
 
 A card rather than a skill: it happens once.
+
+## Before the first release: the repository's weight (2026-12-05, the person)
+Measured 5 Dec 2026: the packed repository is 1.07 GiB, of which 11,275 historical golden blobs are 411 MB; the
+current goldens are 1,853 files, 76 MB. GitHub takes it (no file near 100 MB; it recommends under 1 GB), but a public
+clone downloads about a gigabyte. Think it over when the history is edited:
+- Editing the history keeps only the goldens that stand at the cut, which shrinks the pack several times.
+- Lossless recompression of the PNGs (oxipng, typically 30–50 % smaller) only if Flutter's golden comparator compares
+  decoded pixels rather than file bytes; check that first, or every golden fails.
+- Not Git LFS: its free quota (1 GB storage, 1 GB transfer a month) runs out on a public repository's clones.
