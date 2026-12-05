@@ -72,7 +72,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   // NS22 B-0147's two switches (K49, approved 2026-12-05): their block after the app's look, the page scrolled to its last blocks,
-  // the pointer over Launch at system start.
+  // the pointer over Launch at sign-in.
   NS22: ({ theme }) => (
     <SettingsWindow tab="general">
       <SettingsPage scrolled={0}>

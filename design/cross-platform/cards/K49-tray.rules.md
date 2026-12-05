@@ -4,7 +4,7 @@ Status: approved 2026-12-05 B-0147
 ## Окно и переключатели
 
 - Решение человека (2026-11-16, B-0147): Settings › General на desktop — «Minimize to tray on close», включён по
-  умолчанию, и «Launch at system start», выключен (B-0148). Включён первый — × прячет окно, VPN работает дальше;
+  умолчанию, и «Launch at sign-in», выключен (B-0148). Включён первый — × прячет окно, VPN работает дальше;
   выключен — × выходит из приложения. На Android строк нет (там — B-0474).
 - Оба — строки F19 с тоглером F3, отдельный блок после блока вида приложения (Language, App theme, Interface scale,
   Reduce motion), до Announcements; в simple и advanced одинаково (NS22). Значки — download (окно «уходит в лоток») и

@@ -10,7 +10,7 @@
 // label names its behaviour (rules, «Строки»). Drafts until the copywriter.
 const TRAY_SWITCHES = {
   close: { icon: 'download', label: 'Minimize to tray on close' },
-  start: { icon: 'power_settings_new', label: 'Launch at system start' },
+  start: { icon: 'power_settings_new', label: 'Launch at sign-in' },
 };
 
 function TrayCloseRow({ on = true, state }) {
