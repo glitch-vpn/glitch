@@ -15,7 +15,8 @@ const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 // address (`probe`: the stored address, '' for the default), and the row of how updates download (`updates`,
 // the route); the last two open their drawers. An open select hangs over the block's edge, so the block does
 // not clip then.
-function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct' }) {
+// `ownTraffic`: K50's row in the place of how updates download (B-0460, a proposal).
+function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic }) {
   return (
     <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
@@ -23,7 +24,7 @@ function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe 
       ))}
       <FingerprintDesktopRow {...fingerprint} />
       <ProbeAddressDesktopRow stored={probe} />
-      <UpdatesDesktopRow route={updates} />
+      {ownTraffic || <UpdatesDesktopRow route={updates} />}
     </SettingsGroup>
   );
 }
@@ -60,7 +61,8 @@ function WifiOnlyRow({ on = false }) {
 // row of how updates download; `killSwitch`: the state the kill switch row reads (KillSwitchRow); `probe`:
 // the stored ping address, '' for the default (ProbeAddressRow). The Advanced rows are a list, not a fragment:
 // SettingsGroup flattens lists and draws its dividers between the rows it gets, and a fragment is one row.
-function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '' }) {
+// `ownTraffic`: K50's row, last in both modes, in the place of Advanced's updates row (B-0460, a proposal).
+function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '', ownTraffic }) {
   const advancedRows = advanced
     ? [
         Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} on={values[id]} />),
@@ -75,18 +77,19 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
       <KillSwitchRow on={killSwitch} />
       {advancedRows}
       <WifiOnlyRow on={wifiOnly} />
-      {advanced && <UpdatesRouteRow route={updates} />}
+      {ownTraffic || (advanced && <UpdatesRouteRow route={updates} />)}
     </SettingsGroup>
   );
 }
 
 // The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows).
 // Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
-function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, ...rows }) {
+// `simpleGroup`: a block under the mode's in simple (K50's row, B-0460, a proposal).
+function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, simpleGroup, ...rows }) {
   return (
     <Sections>
       <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} {...proxy} />
-      {advanced && <ConnectionRows {...rows} />}
+      {advanced ? <ConnectionRows {...rows} /> : simpleGroup}
     </Sections>
   );
 }

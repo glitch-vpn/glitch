@@ -24,9 +24,9 @@ page = sys.argv[1] if len(sys.argv) > 1 else os.path.join(chrome.DESIGN, 'Cross-
 src = io.open(page, encoding='utf-8').read()
 src = chrome.with_base(src, os.path.dirname(os.path.abspath(page)))
 js = r"""setTimeout(function(){
-var ids=[].slice.call(document.querySelectorAll('[id]')).map(function(e){return e.id}).filter(function(i){return /^(A[SPM]|S[SPM]|N[SPM]|U[SPM]|I[SPM]|D[SPM]|H[SP]|L[MSB]|O[MSB]|V[MSB]|WS|TV|TB)\d+$|^K\d+$/.test(i)});
+var ids=[].slice.call(document.querySelectorAll('[id]')).map(function(e){return e.id}).filter(function(i){return /^(A[SPM]|S[SPM]|N[SPM]|U[SPM]|I[SPM]|D[SPM]|H[SP]|L[MSB]|O[MSB]|V[MSB]|WS|R[MSP]|TV|TB)\d+$|^K\d+$/.test(i)});
 var bad=[],over=[];
-ids.forEach(function(id){if(!/^[SNUIDHTLVW]/.test(id))return;var f=document.getElementById(id);
+ids.forEach(function(id){if(!/^[SNUIDHTLVWR]/.test(id))return;var f=document.getElementById(id);
 f.querySelectorAll('*').forEach(function(el){if(el.children.length===0&&/[•·|]/.test(el.textContent))bad.push(id+': '+el.textContent.trim().slice(0,40));
 var cs=getComputedStyle(el);if(el.scrollWidth>el.clientWidth+1&&(cs.overflowX==='auto'||cs.overflowX==='scroll'))over.push(id);});});
 document.title=JSON.stringify({count:ids.length,ids:ids.join(' '),missing:[].slice.call(document.querySelectorAll("[data-missing]")).map(function(e){var f=e.closest("[id]");return (f?f.id:"?")+":"+e.getAttribute("name")}),separators:bad.slice(0,12),separatorCount:bad.length,sideways:over.slice(0,12)});

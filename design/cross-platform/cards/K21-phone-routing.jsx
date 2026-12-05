@@ -30,13 +30,13 @@ function NavGroup({ ids, hover = null, values = {} }) {
 // its settings' group, then 24 under that the block of Routing — the section's link, which opens a screen of its own;
 // a group's DNS is part of Routing. The other props are ConnectionGroup's (K15).
 // `lead`: a block standing first in the section, the status notification's row (K45).
-function PhoneConnection({ advanced, values, updates, killSwitch, probe, mode = 'vpn', proxy = {}, lead }) {
+function PhoneConnection({ advanced, values, updates, killSwitch, probe, mode = 'vpn', proxy = {}, lead, ownTraffic }) {
   return (
     <Sections>
       <Section title="Connection" gap={24}>
         {lead}
         <ConnectionModeGroup mode={mode} {...proxy} />
-        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} />
+        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} ownTraffic={ownTraffic} />
       </Section>
       <NavGroup ids={['routing']} />
     </Sections>
