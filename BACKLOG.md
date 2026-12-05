@@ -21,6 +21,7 @@ Streams:
 ## Next
 
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
+- [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
   - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it
