@@ -26,13 +26,13 @@ const ownTrafficLabels = {
   TV151: 'TV — тост над Home, D-pad сразу на Settings',
 };
 
-const ownTrafficFrame = (id) => ({ id, label: ownTrafficLabels[id], status: 'proposal B-0460' });
+const ownTrafficFrame = (id) => ({ id, label: ownTrafficLabels[id], status: 'approved 2026-12-05 B-0460' });
 
 XP.flows.R = {
   id: 'R',
   name: 'Собственный трафик приложения',
   short: 'Одна настройка пути для подписок, профилей маршрутизации, geo-файлов, проверки выпуска и имён резолверов и серверов: строка в обеих глубинах, выбор с одним раскрытым исключением, тост, когда путь не отвечает, и найденная строка — телефон, desktop, TV.',
-  note: 'B-0460: решения человека 2026-12-05 (q108–q112); предложение. Решения и отвергнутое — в правилах K50. Кадры K15 «Download updates» (NM17–NM22, NP15–NP17) — построенный рисунок до одобрения.',
+  note: 'B-0460: решения человека 2026-12-05 (q108–q112), рисунок одобрен 2026-12-05 (q115, q116). Решения и отвергнутое — в правилах K50. Заменяет кадры K15 «Download updates» (NM17–NM22, NP15–NP17).',
   steps: ownTrafficSteps,
   rows: [
     { name: 'Телефон', size: '390 × 844', note: 'K50, K15.', w: '390px', h: '844px', r: '24px', frames: ['RM1', 'RM2', 'RM3', 'RM4', 'RM5'].map(ownTrafficFrame) },

@@ -87,7 +87,7 @@ and run `apply.py`, never the card's file.
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:490` — Обновления приложения — окно «новая версия» по источнику установки и его вариант для исправления безопасности, строка About с Check now, один переключатель в Notifications, самообновление сборки GitHub на Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Простая разметка и ссылки в тексте уведомления — курсив, полужирный, ссылки https и http, полный адрес до открытия, предупреждение с хостом и адресом, QR на TV, простой текст в шторке; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
 - **K49** `design/cross-platform/cards/K49-tray.jsx:243` — Окно и трей (Windows) — переключатели «Minimize to tray on close» и «Launch at sign-in», значок трея в четырёх состояниях, подсказка, меню по правому клику, уведомление первого закрытия; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
-- **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — Собственный трафик приложения — одна настройка пути для обновлений, проверки выпуска и имён серверов: строка в обеих глубинах, выбор с одним раскрытым исключением, тост «не отвечает» и найденная строка (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; proposal B-0460
+- **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — Собственный трафик приложения — одна настройка пути для обновлений, проверки выпуска и имён серверов: строка в обеих глубинах, выбор с одним раскрытым исключением, тост «не отвечает» и найденная строка (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; approved 2026-12-05 B-0460
 
 ## Frames
 
@@ -301,9 +301,9 @@ and run `apply.py`, never the card's file.
 - **NP27** `design/cross-platform/screens/N-desktop-settings.jsx:172` — N Настройки · Desktop · advanced · Ping address; built test/golden/goldens/ping_address_panel_default_advanced_dark.png
 - **NP28** `design/cross-platform/screens/N-desktop-settings.jsx:179` — N Настройки · Desktop · advanced · Ping address, свой адрес; built test/golden/goldens/ping_address_panel_own_advanced_dark.png
 - **NP29** `design/cross-platform/screens/N-desktop-settings.jsx:186` — N Настройки · Desktop · advanced · Ping address, адрес не читается; built test/golden/goldens/ping_address_panel_invalid_advanced_dark.png
-- **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:144` — N Настройки · Desktop · advanced · Connection, Download updates, свой прокси; built test/golden/goldens/settings_updates_advanced_dark.png
-- **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:151` — N Настройки · Desktop · advanced · Connection, Download updates, сервер; built test/golden/goldens/settings_updates_server_advanced_dark.png
-- **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:158` — N Настройки · Desktop · advanced · Connection, Download updates, выбор сервера; built test/golden/goldens/settings_updates_picker_advanced_dark.png
+- **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:144` — N Настройки · Desktop · advanced · Connection, Download updates, свой прокси, заменён K50 (B-0460); built test/golden/goldens/settings_updates_advanced_dark.png
+- **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:151` — N Настройки · Desktop · advanced · Connection, Download updates, сервер, заменён K50 (B-0460); built test/golden/goldens/settings_updates_server_advanced_dark.png
+- **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:158` — N Настройки · Desktop · advanced · Connection, Download updates, выбор сервера, заменён K50 (B-0460); built test/golden/goldens/settings_updates_picker_advanced_dark.png
 - **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:334` — N Настройки · Desktop · advanced · Режим подключения, System proxy, панель; unmarked
 - **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:358` — N Настройки · Desktop · advanced · Wi-Fi hotspot недоступна; unmarked
 - **NP3** `design/cross-platform/screens/N-desktop-settings.jsx:193` — N Настройки · Desktop · advanced · Routing, группа провайдера; built test/golden/goldens/routing_advanced_provider_advanced_dark.png
@@ -375,12 +375,12 @@ and run `apply.py`, never the card's file.
 - **NM14** `design/cross-platform/screens/N-phone-settings.jsx:58` — N Настройки · Mobile · Routing, What applies; unmarked
 - **NM15** `design/cross-platform/screens/N-phone-settings.jsx:56` — N Настройки · Mobile · Routing, профиль по http ждёт Apply; unmarked
 - **NM16** `design/cross-platform/screens/N-phone-settings.jsx:57` — N Настройки · Mobile · Routing, записи за бортом; unmarked
-- **NM17** `design/cross-platform/screens/N-phone-settings.jsx:73` — N Настройки · Mobile · Download updates; built test/golden/goldens/settings_updates_sheet_directly_mobile_dark.png
-- **NM18** `design/cross-platform/screens/N-phone-settings.jsx:74` — N Настройки · Mobile · Download updates, свой прокси; built test/golden/goldens/settings_updates_sheet_proxy_mobile_dark.png
-- **NM19** `design/cross-platform/screens/N-phone-settings.jsx:75` — N Настройки · Mobile · Download updates, сервер; built test/golden/goldens/settings_updates_sheet_server_mobile_dark.png
-- **NM20** `design/cross-platform/screens/N-phone-settings.jsx:76` — N Настройки · Mobile · Download updates, выбор сервера; built test/golden/goldens/settings_updates_picker_mobile_dark.png
-- **NM21** `design/cross-platform/screens/N-phone-settings.jsx:77` — N Настройки · Mobile · Download updates, сброс на Auto; built test/golden/goldens/settings_updates_toast_provider_mobile_dark.png
-- **NM22** `design/cross-platform/screens/N-phone-settings.jsx:78` — N Настройки · Mobile · Download updates, сброс на Direct; built test/golden/goldens/settings_updates_toast_own_mobile_dark.png
+- **NM17** `design/cross-platform/screens/N-phone-settings.jsx:73` — N Настройки · Mobile · Download updates, заменён K50 (B-0460); built test/golden/goldens/settings_updates_sheet_directly_mobile_dark.png
+- **NM18** `design/cross-platform/screens/N-phone-settings.jsx:74` — N Настройки · Mobile · Download updates, свой прокси, заменён K50 (B-0460); built test/golden/goldens/settings_updates_sheet_proxy_mobile_dark.png
+- **NM19** `design/cross-platform/screens/N-phone-settings.jsx:75` — N Настройки · Mobile · Download updates, сервер, заменён K50 (B-0460); built test/golden/goldens/settings_updates_sheet_server_mobile_dark.png
+- **NM20** `design/cross-platform/screens/N-phone-settings.jsx:76` — N Настройки · Mobile · Download updates, выбор сервера, заменён K50 (B-0460); built test/golden/goldens/settings_updates_picker_mobile_dark.png
+- **NM21** `design/cross-platform/screens/N-phone-settings.jsx:77` — N Настройки · Mobile · Download updates, сброс на Auto, заменён K50 (B-0460); built test/golden/goldens/settings_updates_toast_provider_mobile_dark.png
+- **NM22** `design/cross-platform/screens/N-phone-settings.jsx:78` — N Настройки · Mobile · Download updates, сброс на Direct, заменён K50 (B-0460); built test/golden/goldens/settings_updates_toast_own_mobile_dark.png
 - **NM44** `design/cross-platform/screens/N-phone-settings.jsx:38` — N Настройки · Mobile · Open-source licences; built test/golden/goldens/licences_list_mobile_dark.png
 - **NM45** `design/cross-platform/screens/N-phone-settings.jsx:39` — N Настройки · Mobile · Open-source licences, пакеты Flutter; built test/golden/goldens/licences_packages_mobile_dark.png
 - **NM46** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Настройки · Mobile · Open-source licences, Mihomo; built test/golden/goldens/licences_text_mobile_dark.png
@@ -733,20 +733,20 @@ and run `apply.py`, never the card's file.
 - **WS2** `design/cross-platform/screens/W-desktop-tray.jsx:9` — W Окно и трей · Windows · панель задач · Меню, не подключено — курсор на Connect; approved 2026-12-05 B-0147
 - **WS3** `design/cross-platform/screens/W-desktop-tray.jsx:11` — W Окно и трей · Windows · панель задач · Подключается — подсказка под курсором; approved 2026-12-05 B-0147
 - **WS4** `design/cross-platform/screens/W-desktop-tray.jsx:13` — W Окно и трей · Windows · панель задач · Первое закрытие окна — уведомление Windows; approved 2026-12-05 B-0147
-- **RM1** `design/cross-platform/screens/R-own-traffic.jsx:10` — R Собственный трафик приложения · Телефон · Settings, Advanced — App's own traffic последней в CONNECTION; proposal B-0460
-- **RM2** `design/cross-platform/screens/R-own-traffic.jsx:11` — R Собственный трафик приложения · Телефон · Шторка, Standard — Through a server, исключение под сервером; proposal B-0460
-- **RM3** `design/cross-platform/screens/R-own-traffic.jsx:12` — R Собственный трафик приложения · Телефон · Шторка, Advanced — три варианта, Through a server; proposal B-0460
-- **RM4** `design/cross-platform/screens/R-own-traffic.jsx:13` — R Собственный трафик приложения · Телефон · Тост над Home — сервер собственного трафика не отвечает, Settings; proposal B-0460
-- **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R Собственный трафик приложения · Телефон · После Settings в тосте — Settings на CONNECTION, строка найдена (F19 found); proposal B-0460
-- **RS1** `design/cross-platform/screens/R-own-traffic.jsx:36` — R Собственный трафик приложения · Desktop · simple · Settings › Connection, simple — строка своим блоком под режимом; proposal B-0460
-- **RS2** `design/cross-platform/screens/R-own-traffic.jsx:37` — R Собственный трафик приложения · Desktop · simple · Дровер, Standard — Through a server, исключение под сервером; proposal B-0460
-- **RS3** `design/cross-platform/screens/R-own-traffic.jsx:38` — R Собственный трафик приложения · Desktop · simple · Тост над главной — не отвечает, Settings; proposal B-0460
-- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:46` — R Собственный трафик приложения · Desktop · simple · После Settings в тосте — Settings › Connection, строка найдена; proposal B-0460
-- **RP1** `design/cross-platform/screens/R-own-traffic.jsx:47` — R Собственный трафик приложения · Desktop · advanced · Settings › Connection, advanced — строка последней и её дровер, три варианта; proposal B-0460
-- **TV148** `design/cross-platform/screens/R-own-traffic.jsx:59` — R Собственный трафик приложения · Android TV · TV — Settings › Connection, строка последней, D-pad на ней; сюда же приводит Settings в тосте; proposal B-0460
-- **TV149** `design/cross-platform/screens/R-own-traffic.jsx:65` — R Собственный трафик приложения · Android TV · TV — выбор на месте: Direct и Through a server с пулом, исключение под вариантами; proposal B-0460
-- **TV150** `design/cross-platform/screens/R-own-traffic.jsx:67` — R Собственный трафик приложения · Android TV · TV — OK на Through a server: пулы на месте, Glitch VPN Auto в силе; proposal B-0460
-- **TV151** `design/cross-platform/screens/R-own-traffic.jsx:69` — R Собственный трафик приложения · Android TV · TV — тост над Home, D-pad сразу на Settings; proposal B-0460
+- **RM1** `design/cross-platform/screens/R-own-traffic.jsx:10` — R Собственный трафик приложения · Телефон · Settings, Advanced — App's own traffic последней в CONNECTION; approved 2026-12-05 B-0460
+- **RM2** `design/cross-platform/screens/R-own-traffic.jsx:11` — R Собственный трафик приложения · Телефон · Шторка, Standard — Through a server, исключение под сервером; approved 2026-12-05 B-0460
+- **RM3** `design/cross-platform/screens/R-own-traffic.jsx:12` — R Собственный трафик приложения · Телефон · Шторка, Advanced — три варианта, Through a server; approved 2026-12-05 B-0460
+- **RM4** `design/cross-platform/screens/R-own-traffic.jsx:13` — R Собственный трафик приложения · Телефон · Тост над Home — сервер собственного трафика не отвечает, Settings; approved 2026-12-05 B-0460
+- **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R Собственный трафик приложения · Телефон · После Settings в тосте — Settings на CONNECTION, строка найдена (F19 found); approved 2026-12-05 B-0460
+- **RS1** `design/cross-platform/screens/R-own-traffic.jsx:36` — R Собственный трафик приложения · Desktop · simple · Settings › Connection, simple — строка своим блоком под режимом; approved 2026-12-05 B-0460
+- **RS2** `design/cross-platform/screens/R-own-traffic.jsx:37` — R Собственный трафик приложения · Desktop · simple · Дровер, Standard — Through a server, исключение под сервером; approved 2026-12-05 B-0460
+- **RS3** `design/cross-platform/screens/R-own-traffic.jsx:38` — R Собственный трафик приложения · Desktop · simple · Тост над главной — не отвечает, Settings; approved 2026-12-05 B-0460
+- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:46` — R Собственный трафик приложения · Desktop · simple · После Settings в тосте — Settings › Connection, строка найдена; approved 2026-12-05 B-0460
+- **RP1** `design/cross-platform/screens/R-own-traffic.jsx:47` — R Собственный трафик приложения · Desktop · advanced · Settings › Connection, advanced — строка последней и её дровер, три варианта; approved 2026-12-05 B-0460
+- **TV148** `design/cross-platform/screens/R-own-traffic.jsx:59` — R Собственный трафик приложения · Android TV · TV — Settings › Connection, строка последней, D-pad на ней; сюда же приводит Settings в тосте; approved 2026-12-05 B-0460
+- **TV149** `design/cross-platform/screens/R-own-traffic.jsx:65` — R Собственный трафик приложения · Android TV · TV — выбор на месте: Direct и Through a server с пулом, исключение под вариантами; approved 2026-12-05 B-0460
+- **TV150** `design/cross-platform/screens/R-own-traffic.jsx:67` — R Собственный трафик приложения · Android TV · TV — OK на Through a server: пулы на месте, Glitch VPN Auto в силе; approved 2026-12-05 B-0460
+- **TV151** `design/cross-platform/screens/R-own-traffic.jsx:69` — R Собственный трафик приложения · Android TV · TV — тост над Home, D-pad сразу на Settings; approved 2026-12-05 B-0460
 
 ## Components
 

@@ -11,7 +11,7 @@
 const OWN_TRAFFIC = {
   icon: 'glitch_icon',
   label: "App's own traffic",
-  description: 'Updates and server name lookups',
+  description: 'Subscriptions, geo files and server names',
   firstHop: "The server's own name is looked up through your DNS",
 };
 const OWN_TRAFFIC_ROUTES = { direct: 'Direct', proxy: 'Through my proxy', server: 'Through a server' };
