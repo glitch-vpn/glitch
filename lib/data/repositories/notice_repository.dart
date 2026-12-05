@@ -10,6 +10,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../net/subscription_refresh_interval.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
 
@@ -17,14 +18,6 @@ import 'store_failure.dart';
 /// first, and the end itself. A notice fires for the first threshold crossed
 /// since the expiry was last judged.
 const endingThresholds = [Duration(days: 3), Duration(days: 1), Duration.zero];
-
-/// How long the scheduler leaves a subscription between fetches on its own:
-/// the user's choice, else the provider's, else [fallback]. A rejected one
-/// waits longer, which the scheduler adds.
-Duration refreshIntervalOf(Subscription row, {required Duration fallback}) {
-  final hours = row.refreshIntervalHours ?? row.updateIntervalHours;
-  return hours == null ? fallback : Duration(hours: hours);
-}
 
 const _refusedKey = 'refused';
 const _paymentRequiredKey = 'payment-required';
@@ -83,11 +76,16 @@ class NoticeItem {
 }
 
 class NoticeRepository {
-  NoticeRepository(this._db, {DateTime Function() clock = DateTime.now})
-    : _clock = clock;
+  NoticeRepository(
+    this._db, {
+    DateTime Function() clock = DateTime.now,
+    Duration? Function() debugInterval = debugRefreshInterval,
+  }) : _clock = clock,
+       _debugInterval = debugInterval;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+  final Duration? Function() _debugInterval;
 
   /// What the centre lists, newest first: every notice not dismissed, leaving
   /// out a provider's announcements while the user has them switched off.
@@ -273,7 +271,11 @@ class NoticeRepository {
       if (end == null) return const Ok(null);
 
       final earliest = seen.add(
-        refreshIntervalOf(row, fallback: defaultRefreshInterval),
+        refreshIntervalOf(
+          row,
+          fallback: defaultRefreshInterval,
+          debugInterval: _debugInterval,
+        ),
       );
       final making = await _endingNoticesOn();
       for (final threshold in endingThresholds.reversed) {

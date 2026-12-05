@@ -550,6 +550,9 @@ break device counting when a provider moves domains.
   (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,
   since a `403` is often a middlebox and a block outlasts any window. Only `410` ends the automatic
   refresh.
+- The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
+  the refresh and retry intervals, the foreground tick, and the interval in the ending threshold.
+  It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.
 - What a response with no server means — empty or unreadable, with a subscription header or without —
   is `responses.md`'s (`ResponseBody`, `_classify`). One mechanic is the app's: an answer no provider
   signed is a transient failure, so it tries the fallback, and a fallback that refuses never leaves

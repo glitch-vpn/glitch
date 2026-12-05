@@ -176,6 +176,7 @@ areas:
       - lib/data/net/subscription_refresher.dart
       - lib/data/net/subscription_move.dart
       - lib/data/net/refresh_scheduler.dart
+      - lib/data/net/subscription_refresh_interval.dart
       - lib/data/net/first_fetch.dart
       - lib/data/pending_removal_sweeper.dart
       - lib/data/pending_removal_sweeper.g.dart

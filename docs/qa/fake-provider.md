@@ -23,6 +23,37 @@ adb -s <serial> reverse tcp:18580 tcp:18580
 
 Every request is logged on stdout in one line. Open `http://127.0.0.1:18580/` for a live index.
 
+## Walking automatic refresh
+
+Set `GLITCH_REFRESH_MINUTES` to a positive whole number of minutes when building. For a two-minute
+interval, build the ordinary app or use the second command for a [Marionette walk](agent-flows.md):
+
+```sh
+flutter build apk --debug --dart-define=GLITCH_REFRESH_MINUTES=2
+flutter build apk --debug -t tool/qa/main_marionette.dart --dart-define=GLITCH_REFRESH_MINUTES=2
+```
+
+In debug builds this sets when a subscription is due, how often the foreground scheduler checks,
+and how long after the app sees an expiry a threshold must fall to qualify for a notice. Profile
+and release builds ignore it.
+
+On Android, the background job still runs on its hourly schedule. Open the app with the fake
+subscription so its refresh job is registered. Press Home to background the app, wait two minutes
+from the last fetch, then change the provider's answer through `POST /control`. In PowerShell,
+select the device and look for
+`io.github.glitchvpn.debug/androidx.work.impl.background.systemjob.SystemJobService` in the
+registered jobs. Enter the job ID (the number after `/` on its `JOB #` line):
+
+```powershell
+$serial = Read-Host 'Android device serial'
+adb -s $serial shell dumpsys jobscheduler
+$jobId = Read-Host 'Background refresh job ID'
+adb -s $serial shell cmd jobscheduler run -f io.github.glitchvpn.debug $jobId
+```
+
+Check the fake provider's log for a new request. Forcing the job runs a due check; it does not
+bypass the interval.
+
 ## Scenarios
 
 | Path | Behaviour |

@@ -12,6 +12,7 @@ import '../repositories/notice_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/subscription_repository.dart';
 import 'response_policy.dart';
+import 'subscription_refresh_interval.dart';
 import 'subscription_refresher.dart';
 
 /// How soon a subscription that has never fetched successfully is tried again,
@@ -26,31 +27,34 @@ const defaultSchedulerTick = Duration(minutes: 15);
 /// Whether a subscription's interval has elapsed and it still refreshes on its
 /// own. Manual refresh ignores this.
 ///
-/// A subscription that never fetched successfully is due every
-/// [firstSuccessRetryInterval] until it does, whatever its last failure was.
+/// A subscription that never fetched successfully uses
+/// [firstSuccessRetryInterval], whatever its last failure was.
 /// Only once it has succeeded does an `ended` subscription stop for good; after
 /// that its interval is the user's, else the provider's, else
-/// [fallbackInterval]. A `rejected` one waits at least [rejectedRetryInterval]
-/// and never stops.
+/// [fallbackInterval]. A `rejected` one waits at least [rejectedRetryInterval].
+/// A debug override replaces the intervals, but does not restart an ended
+/// subscription.
 bool refreshDue(
   Subscription row,
   DateTime now, {
   required Duration fallbackInterval,
+  Duration? Function() debugInterval = debugRefreshInterval,
 }) {
-  final last = row.lastFetchAt;
-  if (row.lastSuccessAt == null) {
-    return last == null || now.difference(last) >= firstSuccessRetryInterval;
-  }
+  final hasSucceeded = row.lastSuccessAt != null;
+  if (hasSucceeded && row.state == SubscriptionState.ended) return false;
+  final lastFetch = row.lastFetchAt;
+  if (lastFetch == null) return true;
 
-  if (row.state == SubscriptionState.ended) return false;
-  if (last == null) return true;
-
-  var interval = refreshIntervalOf(row, fallback: fallbackInterval);
-  if (row.state == SubscriptionState.rejected &&
-      interval < rejectedRetryInterval) {
-    interval = rejectedRetryInterval;
-  }
-  return now.difference(last) >= interval;
+  return now.difference(lastFetch) >=
+      refreshIntervalOf(
+        hasSucceeded ? row : null,
+        fallback: hasSucceeded ? fallbackInterval : firstSuccessRetryInterval,
+        minimum:
+            hasSucceeded && row.state == SubscriptionState.rejected
+                ? rejectedRetryInterval
+                : null,
+        debugInterval: debugInterval,
+      );
 }
 
 /// Drives [SubscriptionRefresher] on the subscription's own schedule: once when
@@ -65,14 +69,24 @@ class RefreshScheduler {
     required DateTime Function() nowUtc,
     Duration tick = defaultSchedulerTick,
     Duration fallbackInterval = defaultRefreshInterval,
+    Duration? Function() debugInterval = debugRefreshInterval,
     GeoGroupFetcher? geoFetcher,
   }) : _geoFetcher = geoFetcher,
        _subscriptions = subscriptions,
        _refresher = refresher,
        _notices = notices,
        _nowUtc = nowUtc,
-       _tick = tick,
-       _fallbackInterval = fallbackInterval;
+       _tick = _debugTick(debugInterval()) ?? tick,
+       _fallbackInterval = fallbackInterval,
+       _debugInterval = debugInterval;
+
+  /// Half the debug interval, and never slower than the release tick, so a
+  /// fetch that ends just after a tick is retried within the interval.
+  static Duration? _debugTick(Duration? interval) {
+    if (interval == null) return null;
+    final half = interval ~/ 2;
+    return half < defaultSchedulerTick ? half : defaultSchedulerTick;
+  }
 
   final SubscriptionRepository _subscriptions;
   final SubscriptionRefresher _refresher;
@@ -80,6 +94,7 @@ class RefreshScheduler {
   final DateTime Function() _nowUtc;
   final Duration _tick;
   final Duration _fallbackInterval;
+  final Duration? Function() _debugInterval;
   final GeoGroupFetcher? _geoFetcher;
 
   Timer? _timer;
@@ -191,7 +206,12 @@ class RefreshScheduler {
       for (final projection in await _subscriptions.watchAll().first) {
         final row = await _subscriptions.read(projection.providerId);
         if (row != null &&
-            refreshDue(row, now, fallbackInterval: _fallbackInterval) &&
+            refreshDue(
+              row,
+              now,
+              fallbackInterval: _fallbackInterval,
+              debugInterval: _debugInterval,
+            ) &&
             !_heldBack(projection.providerId, now)) {
           due.add(projection.providerId);
         }

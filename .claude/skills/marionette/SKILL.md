@@ -62,6 +62,9 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   `adb shell input keyevent KEYCODE_BACK`: on the home screen it ends the activity and the VM service with
   it (`am start -n …` brings the same address back). A settings sub-view such as Routing has no route
   to pop either: Back there ends the activity too, so leave it by its own back control.
+- For a [fake-provider refresh walk](../../../docs/qa/fake-provider.md), add
+  `--dart-define=GLITCH_REFRESH_MINUTES=2` to the `flutter build apk` line above or to `flutter run`
+  on Windows.
 - Android TV: a Marionette tap on the TV's side rail does nothing (seen on the stick, 2026-11-24). Drive
   the TV with D-pad keys, `adb shell input keyevent`, and read it through Marionette's listing and
   screenshots.

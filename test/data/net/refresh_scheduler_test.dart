@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
+import 'package:glitch_vpn/data/net/subscription_refresh_interval.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -48,9 +49,38 @@ Subscription _row({
 void main() {
   final now = DateTime.utc(2026, 8, 8, 12);
   const fallback = defaultRefreshInterval;
+  const debugInterval = Duration(minutes: 2);
+
+  Duration? shortDebugInterval() =>
+      debugRefreshInterval(isDebugMode: true, readMinutes: () => 2);
 
   bool due(Subscription row) =>
       refreshDue(row, now, fallbackInterval: fallback);
+
+  group('the debug interval', () {
+    test('uses the given minutes in debug mode', () {
+      expect(shortDebugInterval(), debugInterval);
+    });
+
+    test('ignores a missing or invalid override', () {
+      for (final minutes in [0, -2, 1 << 62]) {
+        expect(
+          debugRefreshInterval(isDebugMode: true, readMinutes: () => minutes),
+          isNull,
+        );
+      }
+    });
+
+    test('never reads the override outside debug mode', () {
+      expect(
+        debugRefreshInterval(
+          isDebugMode: false,
+          readMinutes: () => throw StateError('read outside debug mode'),
+        ),
+        isNull,
+      );
+    });
+  });
 
   group('refreshDue', () {
     test('is due once the fallback interval has elapsed', () {
@@ -63,6 +93,48 @@ void main() {
     test('is not due before it elapses', () {
       expect(
         due(_row(lastFetchAt: now.subtract(const Duration(hours: 11)))),
+        isFalse,
+      );
+    });
+
+    test('a debug override replaces the intervals for automatic refresh', () {
+      final fetched = now.subtract(debugInterval);
+      final subscriptions = [
+        _row(lastFetchAt: fetched),
+        _row(lastFetchAt: fetched, updateIntervalHours: 6),
+        _row(lastFetchAt: fetched, refreshIntervalHours: 24),
+        _row(lastFetchAt: fetched, everSucceeded: false),
+        _row(lastFetchAt: fetched, state: SubscriptionState.rejected),
+      ];
+
+      for (final subscription in subscriptions) {
+        expect(due(subscription), isFalse);
+        expect(
+          refreshDue(
+            subscription,
+            now.subtract(const Duration(seconds: 1)),
+            fallbackInterval: fallback,
+            debugInterval: shortDebugInterval,
+          ),
+          isFalse,
+        );
+        expect(
+          refreshDue(
+            subscription,
+            now,
+            fallbackInterval: fallback,
+            debugInterval: shortDebugInterval,
+          ),
+          isTrue,
+        );
+      }
+      expect(
+        refreshDue(
+          _row(lastFetchAt: fetched, state: SubscriptionState.ended),
+          now,
+          fallbackInterval: fallback,
+          debugInterval: shortDebugInterval,
+        ),
         isFalse,
       );
     });
@@ -301,6 +373,7 @@ void main() {
       List<FetchResponse> responses = const [],
       FakeSubscriptionTransport? through,
       Duration? fallbackInterval,
+      Duration? Function() debugInterval = debugRefreshInterval,
     }) {
       transport = through ?? FakeSubscriptionTransport(responses);
       return RefreshScheduler(
@@ -320,6 +393,7 @@ void main() {
         notices: NoticeRepository(db, clock: () => clock),
         nowUtc: () => clock,
         fallbackInterval: fallbackInterval ?? defaultRefreshInterval,
+        debugInterval: debugInterval,
       );
     }
 
@@ -344,6 +418,27 @@ void main() {
       expect(transport.calls.map((c) => c.url.toString()), [
         'https://stale.example.com/sub',
       ]);
+    });
+
+    test('a due sweep fetches at the debug interval', () async {
+      final id =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/sub',
+            ),
+          ).providerId;
+      await subscriptions.applySuccess(id, at: now);
+      final scheduler = schedulerWith(
+        debugInterval: shortDebugInterval,
+        responses: [fetchResponse(200)],
+      );
+
+      await scheduler.refreshDueNow();
+      expect(transport.calls, isEmpty);
+
+      clock = now.add(debugInterval);
+      await scheduler.refreshDueNow();
+      expect(transport.calls, hasLength(1));
     });
 
     test('sweeps past a provider whose refresh throws', () async {
@@ -662,6 +757,7 @@ void main() {
       )
       body, {
       DateTime? expiresAt,
+      Duration? Function() debugInterval = debugRefreshInterval,
     }) {
       fakeAsync((async) {
         final container = ProviderContainer(
@@ -679,6 +775,7 @@ void main() {
           refresher: refresher,
           notices: notices,
           nowUtc: container.read(clockProvider),
+          debugInterval: debugInterval,
         );
         body(async, scheduler, refresher, notices);
         scheduler.stop();
@@ -697,6 +794,19 @@ void main() {
         async.elapse(defaultSchedulerTick);
         expect(refresher.refreshes, 3);
       });
+    });
+
+    test('the timer ticks at half the debug interval', () {
+      run((async, scheduler, refresher, notices) {
+        scheduler.start();
+        async.flushMicrotasks();
+        const oneSecond = Duration(seconds: 1);
+        async.elapse(debugInterval ~/ 2 - oneSecond);
+        expect(refresher.refreshes, 1);
+
+        async.elapse(oneSecond);
+        expect(refresher.refreshes, 2);
+      }, debugInterval: shortDebugInterval);
     });
 
     test('stop ends the timer', () {

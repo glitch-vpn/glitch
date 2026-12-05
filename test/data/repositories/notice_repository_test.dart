@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/subscription_refresh_interval.dart';
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
@@ -225,6 +226,27 @@ void main() {
       );
 
       expect(await stored(), isEmpty);
+    });
+
+    test('the ending threshold uses the debug refresh interval', () async {
+      final id = await provider();
+      final threshold = end.subtract(const Duration(days: 3));
+      await expiry(
+        id,
+        expiresAt: end,
+        seen: threshold.subtract(const Duration(minutes: 3)),
+      );
+
+      await notices.recordEnding(id, now: threshold);
+      expect(await stored(), isEmpty);
+
+      final debugNotices = NoticeRepository(
+        db,
+        debugInterval:
+            () => debugRefreshInterval(isDebugMode: true, readMinutes: () => 2),
+      );
+      await debugNotices.recordEnding(id, now: threshold);
+      expect(await noted(), ['3d@${end.toUtc().toIso8601String()}']);
     });
 
     test('notes 3 days, then 1 day, then the end, each once', () async {
