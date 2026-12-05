@@ -1,0 +1,38 @@
+#ifndef RUNNER_WINDOWS_TRAY_H_
+#define RUNNER_WINDOWS_TRAY_H_
+
+#include <windows.h>
+
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
+
+class WindowsTray {
+ public:
+  WindowsTray(HWND window, flutter::BinaryMessenger* messenger);
+  ~WindowsTray();
+
+  bool HandleMessage(UINT message, WPARAM wparam, LPARAM lparam);
+
+ private:
+  void HandleCall(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  bool UpdateIcon();
+  void OpenMenu(POINT position);
+
+  HWND window_;
+  UINT taskbar_created_;
+  flutter::MethodChannel<flutter::EncodableValue> channel_;
+  HICON icon_ = nullptr;
+  bool registered_ = false;
+  bool action_enabled_ = false;
+  bool action_disconnects_ = false;
+  int icon_state_ = 0;
+  std::wstring tooltip_;
+  std::wstring status_;
+  std::wstring action_label_;
+  std::wstring show_label_;
+  std::wstring quit_label_;
+};
+
+#endif  // RUNNER_WINDOWS_TRAY_H_

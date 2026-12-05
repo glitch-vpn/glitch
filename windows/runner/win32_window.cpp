@@ -59,8 +59,10 @@ void RestoreWindowFromTray(HWND hwnd) {
     return;
   }
 
-  ShowWindow(hwnd, SW_SHOWNORMAL);
-  ShowWindow(hwnd, SW_RESTORE);
+  // Showing a tray-hidden window must send WM_SHOWWINDOW so Flutter unmutes
+  // its tickers. Restoring a minimised window also preserves its placement.
+  if (!IsWindowVisible(hwnd)) ShowWindow(hwnd, SW_SHOW);
+  if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
   SetForegroundWindow(hwnd);
 
   ITaskbarList3* taskbar = nullptr;

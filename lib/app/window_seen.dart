@@ -47,6 +47,11 @@ class WindowSeen extends _$WindowSeen with WindowListener {
     return true;
   }
 
+  void startHidden() {
+    _hidden = true;
+    _publish();
+  }
+
   @override
   void onWindowEvent(String eventName) {
     switch (eventName) {

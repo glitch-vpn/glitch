@@ -46,20 +46,25 @@ areas:
       - flutter build windows --profile
       - powershell -NoProfile -File windows/test_data_folder.ps1 Debug
       - powershell -NoProfile -File windows/test_data_folder.ps1 Profile
-    checks: [AF-01/launch, AF-01/window]
+    checks: [AF-01/launch, AF-01/window, AF-01/tray]
     checklists: [UC-03, UC-05]
 
   - id: platform/window
-    what: The desktop window — its frame per shell, its minimum and its own controls
+    what: The desktop window and tray — shell frames, window controls, the tray menu and sign-in preferences
     paths:
       - lib/app/desktop_window.dart
       - lib/app/window_seen.dart
       - lib/app/window_seen.g.dart
+      - lib/app/windows_tray.dart
+      - lib/app/windows_tray.g.dart
+      - lib/app/windows_tray_settings.dart
+      - lib/app/windows_tray_settings.g.dart
       - test/app/desktop_window_test.dart
       - test/app/window_seen_test.dart
+      - test/app/windows_tray_test.dart
     tests:
-      - flutter test test/app/desktop_window_test.dart test/app/window_seen_test.dart test/app/shell
-    checks: [AF-01/launch, AF-01/shells, AF-01/window]
+      - flutter test test/app/desktop_window_test.dart test/app/window_seen_test.dart test/app/windows_tray_test.dart test/app/shell
+    checks: [AF-01/launch, AF-01/shells, AF-01/window, AF-01/tray]
     checklists: [UC-05]
 
   - id: platform/ios

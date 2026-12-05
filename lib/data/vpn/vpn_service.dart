@@ -247,6 +247,7 @@ class VpnService {
   VpnEngine? _sessionEngineChoice;
   bool _unavailable = false;
   bool _initialized = false;
+  bool _quitting = false;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
@@ -506,6 +507,7 @@ class VpnService {
   }) async {
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
+    if (_quitting) return const Err(TunnelSetupFailed());
 
     final available = await availableEngines();
     final protocols = servers.map((s) => s.protocol).toSet();
@@ -561,6 +563,7 @@ class VpnService {
 
     try {
       if (preferences == null) {
+        if (_quitting) return const Err(TunnelSetupFailed());
         await _core.connect(
           engine: engine,
           config: config,
@@ -616,6 +619,7 @@ class VpnService {
             return const Err(RouteTargetsNotInBuild());
           }
         }
+        if (_quitting) return const Err(TunnelSetupFailed());
         await _core.connect(
           engine: engine,
           config: config,
@@ -641,6 +645,19 @@ class VpnService {
 
   Future<void> disconnect() async {
     await _core.disconnect();
+  }
+
+  /// Stops the VPN or proxy on explicit desktop quit. A connect that is still
+  /// preparing must not reach the core after this stop has been requested.
+  Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) async {
+    _quitting = true;
+    try {
+      // Initialization replays a service-owned session; a stalled start must
+      // not prevent the stop request from being made.
+      await ready.timeout(const Duration(seconds: 10));
+    } finally {
+      await disconnect();
+    }
   }
 
   /// The notification follows the session and never decides it, so a refusal

@@ -17,11 +17,13 @@ import 'app/background_refresh.dart' show onBackgroundRefresh;
 // ignore: unused_import
 import 'app/post_update_reconnect.dart' show onPackageReplaced;
 import 'app/desktop_window.dart';
-import 'app/reduce_motion.dart';
 import 'app/glitch_app.dart';
+import 'app/reduce_motion.dart';
 import 'app/system_bars.dart';
 import 'app/system_start.dart';
 import 'app/television.dart';
+import 'app/window_seen.dart';
+import 'app/windows_tray.dart';
 import 'core/l10n/plural_resolvers.dart';
 import 'core/layout/shell_mode.dart';
 import 'core/result.dart';
@@ -30,16 +32,31 @@ import 'features/diagnostics/application/report_files.dart';
 import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
 
-Future<void> main() async {
+Future<void> main([List<String> arguments = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
   unawaited(drawUnderSystemBars());
   registerComponentLicences(windows: Platform.isWindows);
   await applyPluralResolvers();
   await LocaleSettings.useDeviceLocale();
-  await showDesktopWindow(ShellMode.desktopBeforeSettings);
+  await showDesktopWindow(
+    ShellMode.desktopBeforeSettings,
+    reveal: !Platform.isWindows,
+  );
 
   final container = await appContainer();
   adoptUiContainer(container);
+  if (Platform.isWindows) {
+    container.read(windowSeenProvider.notifier).startHidden();
+    var reveal = !startsInWindowsTray(arguments);
+    try {
+      final trayAvailable = await container.read(windowsTrayProvider.future);
+      reveal = reveal || !trayAvailable;
+    } on Object catch (error) {
+      debugPrint('Windows tray startup failed: ${error.runtimeType}');
+      reveal = true;
+    }
+    if (reveal) await revealDesktopWindow();
+  }
   // Read before the first frame, so a television never draws the phone's shell
   // first, and a weak device never starts what Reduce motion then stops.
   await container.read(isTelevisionProvider.future);

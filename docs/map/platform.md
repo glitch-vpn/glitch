@@ -250,8 +250,22 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   mutex is `Local\GlitchDesktopInstance`, per session: a `Global\` name could be taken first by
   another user and stop the app from starting. A debug build and an installed one are different
   executables and do not forward to each other.
-- Closing the window quits the app until the tray exists; what it does then is decided with the tray
-  (B-0042).
+- The Windows tray is native (`windows/runner/windows_tray.cpp`): Windows draws the menu and the
+  first-close notification. The icon follows the connection and `SystemUsesLightTheme`; Explorer's
+  `TaskbarCreated` message restores it after a taskbar restart. Run
+  `python -I tool/windows/render_tray_icons.py` to regenerate the eight resources from
+  `assets/icons_src/glitch_icon.svg` and K49. The Flutter window and Settings use neither a second
+  tray surface nor the icon resources.
+- Closing hides the window with Minimize to tray on close enabled (the default), without stopping
+  the VPN, proxy or hotspot. The first such close asks Windows for a notification and records the
+  success per Windows user. Tray Quit and closing with the switch off ask the core to stop before
+  allowing exit (`lib/app/windows_tray.dart`). A dead process is a separate case: the service's
+  pipe-close handler must stop the session owned by that pipe.
+- Launch at sign-in is off by default. Its value is the current user's Windows Run entry: a quoted
+  executable path and `--tray`. The runner loads Flutter data relative to the executable, so the
+  sign-in process does not depend on Explorer's working directory. It does not open a window or
+  connect; any elevation is deferred to an explicit connection. A later normal launch or deep link
+  can reveal the existing window.
 - The Wi-Fi hotspot follows the app's life (`lib/app/hotspot_lifecycle.dart`, rules in `docs/map/vpn.md`,
   *The Windows hotspot*). At start, once the core has loaded and with the switch on, it adopts a hotspot a
   previous run left and starts it; with the switch off it stops an adopted one, and never one it did not
@@ -290,8 +304,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 The proprietary app is deleted, and `lib/` was written new. Git history is the only reference for
 behaviour the design does not show — permission flows, battery optimisation, UAC, the tray, autostart,
 the glitch SVG animator — and nothing else about it is worth reading. Port each deliberately, rewired
-to tokens and Riverpod; never restore a file whole. Tray, autostart and battery optimisation are not
-built yet.
+to tokens and Riverpod; never restore a file whole. Battery optimisation is not built yet.
 
 ### Live runs
 

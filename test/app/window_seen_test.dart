@@ -54,9 +54,13 @@ void main() {
         }
       });
 
-  Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+  Future<ProviderContainer> pumpApp(
+    WidgetTester tester, {
+    bool startsHidden = false,
+  }) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
+    if (startsHidden) container.read(windowSeenProvider.notifier).startHidden();
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -85,6 +89,19 @@ void main() {
 
     expect(tester.binding.hasScheduledFrame, isTrue);
     expect(animating(tester), isTrue);
+  });
+
+  desktopTest('tickers wait for the first show on a tray launch', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester, startsHidden: true);
+    await tester.pump();
+    expect(container.read(windowSeenProvider), isFalse);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    container.read(windowSeenProvider.notifier).onWindowEvent('show');
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isTrue);
   });
 
   for (final (hide, show) in [('hide', 'show'), ('minimize', 'restore')]) {

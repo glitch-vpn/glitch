@@ -75,8 +75,8 @@ WindowBounds _boundsFor(ShellMode mode) {
 
 /// The Windows runner deliberately leaves the window hidden
 /// (`flutter_window.cpp`) so it is never shown at a stale size before this
-/// runs. Skipping this leaves a running process with no visible window.
-Future<void> showDesktopWindow(ShellMode mode) async {
+/// runs. A sign-in launch prepares the same window without revealing it.
+Future<void> showDesktopWindow(ShellMode mode, {bool reveal = true}) async {
   if (!hasDesktopWindow) return;
 
   await windowManager.ensureInitialized();
@@ -91,11 +91,13 @@ Future<void> showDesktopWindow(ShellMode mode) async {
       // system frame above it would be a second title bar.
       titleBarStyle: TitleBarStyle.hidden,
     ),
-    () async {
-      await windowManager.show();
-      await windowManager.focus();
-    },
   );
+  if (reveal) await revealDesktopWindow();
+}
+
+Future<void> revealDesktopWindow() async {
+  await windowManager.show();
+  await windowManager.focus();
 }
 
 /// Runs resizes one at a time, in the order they were asked for:

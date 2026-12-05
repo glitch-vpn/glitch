@@ -67,10 +67,12 @@ No item here has been walked yet.
 ### UC-05 The tray, the close button and autostart
 
 - **Run after changes in:** platform, app-ui
-- **Steps:** Once the tray and autostart are ported: close the window while connected; sign out and
-  back in.
-- **Look for:** closing does what the design says; the tunnel's state is visible from the tray; the
-  app starts at sign-in only when asked to.
+- **Steps:** Close the window while connected; check the tray and restore the window. Quit from the
+  tray. Turn Launch at sign-in on in Settings › General and sign out and back in. Repeat with the
+  switch off, and check sign-in on an installation without the Windows service.
+- **Look for:** closing to the tray keeps the tunnel up and shows a notice only once; quitting
+  stops the tunnel. With Launch at sign-in enabled, the app opens in the tray with no window, no
+  connection and no elevation prompt. With it disabled the app does not open at sign-in.
 
 ## The network
 

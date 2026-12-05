@@ -41,6 +41,8 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  tray_ = std::make_unique<WindowsTray>(
+      GetHandle(), flutter_controller_->engine()->messenger());
 
   link_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
@@ -95,6 +97,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  tray_.reset();
   device_channel_ = nullptr;
   link_channel_ = nullptr;
   if (flutter_controller_) {
@@ -108,6 +111,8 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (tray_ && tray_->HandleMessage(message, wparam, lparam)) return 0;
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

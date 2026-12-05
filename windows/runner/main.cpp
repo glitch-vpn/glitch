@@ -2,6 +2,9 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include <algorithm>
+#include <filesystem>
+
 #include "flutter_window.h"
 #include "utils.h"
 
@@ -23,11 +26,10 @@ static bool WindowBelongsToThisExecutable(HWND window) {
   ::CloseHandle(process);
   if (!read) return false;
 
-  wchar_t own[MAX_PATH];
-  const DWORD own_length = ::GetModuleFileNameW(nullptr, own, MAX_PATH);
-  if (own_length == 0 || own_length >= MAX_PATH) return false;
+  const auto own = ExecutablePath();
+  if (own.empty()) return false;
 
-  return ::CompareStringOrdinal(own, static_cast<int>(own_length), other,
+  return ::CompareStringOrdinal(own.data(), static_cast<int>(own.size()), other,
                                 static_cast<int>(other_length), TRUE) ==
          CSTR_EQUAL;
 }
@@ -53,6 +55,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
+  auto arguments = GetCommandLineArguments();
+  const bool sign_in = std::find(arguments.begin(), arguments.end(), "--tray") !=
+                       arguments.end();
+  const std::string link = FirstLinkArgument(arguments);
+
   HANDLE instance_mutex =
       ::CreateMutexW(nullptr, FALSE, L"Local\\GlitchDesktopInstance");
   if (!instance_mutex) {
@@ -62,9 +69,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   const DWORD mutex_error = ::GetLastError();
   if (mutex_error == ERROR_ALREADY_EXISTS) {
     HWND existing_window = ::FindWindowW(kGlitchWindowClassName, nullptr);
-    if (existing_window && WindowBelongsToThisExecutable(existing_window)) {
+    if ((!sign_in || !link.empty()) && existing_window &&
+        WindowBelongsToThisExecutable(existing_window)) {
       ::PostMessageW(existing_window, kGlitchVpnRestoreMessage, 0, 0);
-      const std::string link = FirstLinkArgument(GetCommandLineArguments());
       if (!link.empty()) {
         COPYDATASTRUCT data = {};
         data.dwData = kGlitchVpnLinkCopyData;
@@ -79,15 +86,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return 0;
   }
 
-  flutter::DartProject project(L"data");
-
-  std::vector<std::string> command_line_arguments =
-      GetCommandLineArguments();
-
-  project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
+  // Explorer does not start Run entries from the executable's directory.
+  const auto data_path = std::filesystem::path(ExecutablePath()).parent_path() /
+                         L"data";
+  flutter::DartProject project(data_path.wstring());
+  project.set_dart_entrypoint_arguments(std::move(arguments));
 
   FlutterWindow window(project);
-  window.SetInitialLink(FirstLinkArgument(GetCommandLineArguments()));
+  window.SetInitialLink(link);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(kGlitchWindowTitle, origin, size)) {

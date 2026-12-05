@@ -109,6 +109,20 @@ the second launch opens Home with no step, and the screenshots hold as Setup say
 **Passed when** the window moves, minimises and restores, and closing does what the platform map says
 closing does (`docs/map/platform.md`, *Windows*).
 
+### AF-01/tray — Close to the tray and quit
+
+1. In Settings › General, check that Minimize to tray on close starts on and Launch at sign-in
+   starts off on a fresh Windows profile. Connect to the test server.
+2. Close the window, check for the Windows notification, then left-click the tray icon. Close a
+   second time and check that the notification does not repeat.
+3. Right-click the tray icon. Check the server status and Disconnect, Show window and Quit Glitch
+   VPN. Disconnect, then reconnect from the menu. Quit from the menu and repeat by turning off
+   Minimize to tray on close and using the window's close button.
+
+**Passed when** a close to the tray leaves the connection up, both quit paths end it, and the icon,
+tooltip and actions follow the connection on both light and dark Windows taskbars. Use UC-05 for a
+real Windows sign-in.
+
 ### AF-01/connect — Connect
 
 1. Pick the test server; press connect.

@@ -1,0 +1,339 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:window_manager/window_manager.dart';
+
+import '../core/result.dart';
+import '../core/utils/untrusted_input.dart';
+import '../data/data_providers.dart';
+import '../data/live_session.dart';
+import '../data/server_display_name.dart';
+import '../features/home/application/home_notifier.dart';
+import '../features/home/application/live_node.dart';
+import '../i18n/translations.g.dart';
+import 'desktop_window.dart';
+import 'windows_tray_settings.dart';
+
+part 'windows_tray.g.dart';
+
+bool startsInWindowsTray(List<String> arguments) =>
+    arguments.contains('--tray') &&
+    !arguments.contains('--glitch-admin-elevated') &&
+    arguments.every((argument) => argument.startsWith('-'));
+
+enum WindowsTrayIcon { disconnected, connecting, connected, error }
+
+typedef TrayConnection =
+    ({ConnectionPhase phase, String? server, bool hasServers});
+
+typedef TrayMenu =
+    ({
+      WindowsTrayIcon icon,
+      String status,
+      String tooltip,
+      String action,
+      bool actionEnabled,
+      bool actionDisconnects,
+      String showWindow,
+      String quit,
+    });
+
+TrayMenu trayMenu(
+  TrayConnection connection,
+  Translations translations, {
+  bool starting = false,
+  bool failed = false,
+}) {
+  final words = translations.tray;
+  final server = connection.server ?? translations.serverSelection.auto.title;
+  final phase =
+      failed && connection.phase == ConnectionPhase.disconnected
+          ? ConnectionPhase.error
+          : connection.phase;
+  final (icon, status, disconnects, enabled) = switch (phase) {
+    ConnectionPhase.connected => (
+      WindowsTrayIcon.connected,
+      words.status.connected(server: server),
+      true,
+      true,
+    ),
+    ConnectionPhase.disconnecting => (
+      WindowsTrayIcon.connected,
+      words.status.connected(server: server),
+      true,
+      false,
+    ),
+    ConnectionPhase.connecting => (
+      WindowsTrayIcon.connecting,
+      words.status.connecting(server: server),
+      true,
+      true,
+    ),
+    ConnectionPhase.error => (
+      WindowsTrayIcon.error,
+      words.status.failed,
+      false,
+      connection.hasServers && !starting,
+    ),
+    ConnectionPhase.disconnected => (
+      WindowsTrayIcon.disconnected,
+      words.status.notConnected,
+      false,
+      connection.hasServers && !starting,
+    ),
+  };
+  return (
+    icon: icon,
+    status: status,
+    tooltip: words.tooltip(status: status),
+    action: disconnects ? words.disconnect : words.connect,
+    actionEnabled: enabled,
+    actionDisconnects: disconnects,
+    showWindow: words.showWindow,
+    quit: words.quit,
+  );
+}
+
+@riverpod
+TrayConnection trayConnection(Ref ref) {
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+  final home = ref.watch(homeControllerProvider);
+  final selected = selectionIn(groups, home).server;
+  return (
+    phase: ref.watch(connectionPhaseProvider),
+    server:
+        selected == null
+            ? null
+            : clampedForDisplay(serverDisplayName(selected), maximum: 96),
+    hasServers: anyServers(groups),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<bool> windowsTray(Ref ref) async {
+  final tray = _WindowsTray(ref);
+  ref.onDispose(tray.dispose);
+  return tray.start();
+}
+
+/// Hiding never enters the exit lifecycle that stops the tunnel and hotspot.
+class WindowsCloseRequests {
+  WindowsCloseRequests({
+    required this.shouldHide,
+    required this.hide,
+    required this.notify,
+    required this.stopTunnel,
+    required this.exit,
+  });
+
+  final Future<bool> Function() shouldHide;
+  final Future<void> Function() hide;
+  final Future<void> Function() notify;
+  final Future<void> Function() stopTunnel;
+  final Future<void> Function() exit;
+
+  Future<void>? _closing;
+  Future<void>? _quitting;
+  bool get quitting => _quitting != null;
+
+  Future<void> close() =>
+      _quitting ?? (_closing ??= _close().whenComplete(() => _closing = null));
+
+  Future<void> _close() async {
+    if (!await shouldHide()) {
+      await quit();
+      return;
+    }
+    if (quitting) return;
+    await hide();
+    if (!quitting) await notify();
+  }
+
+  Future<void> quit() => _quitting ??= _quit();
+
+  Future<void> _quit() async {
+    try {
+      await stopTunnel();
+    } finally {
+      await exit();
+    }
+  }
+}
+
+class FirstTrayCloseNotice {
+  FirstTrayCloseNotice({
+    required this.wasNotified,
+    required this.show,
+    required this.markNotified,
+  });
+
+  final Future<bool> Function() wasNotified;
+  final Future<bool> Function() show;
+  final Future<void> Function() markNotified;
+
+  bool _notified = false;
+
+  Future<void> afterHide() async {
+    if (_notified || await wasNotified()) return;
+    if (await show()) {
+      _notified = true;
+      await markNotified();
+    }
+  }
+}
+
+class _WindowsTray with WindowListener {
+  _WindowsTray(this._ref);
+
+  final Ref _ref;
+  StreamSubscription<AppLocale>? _language;
+  TrayMenu? _lastMenu;
+  bool _hasIcon = false;
+  bool _starting = false;
+  bool _failed = false;
+
+  late final _notice = FirstTrayCloseNotice(
+    wasNotified:
+        () async =>
+            (await _ref.read(
+              windowsTrayPreferencesProvider.future,
+            )).firstCloseNotified,
+    show: () async {
+      final words = t.tray.firstClose;
+      return await windowsTrayChannel.invokeMethod<bool>(
+            'showFirstCloseNotice',
+            {'title': words.title, 'body': words.body},
+          ) ??
+          false;
+    },
+    markNotified:
+        () => windowsTrayChannel.invokeMethod<void>(
+          'setFirstCloseNotified',
+          true,
+        ),
+  );
+
+  late final _close = WindowsCloseRequests(
+    shouldHide: () async {
+      if (!_hasIcon) return false;
+      try {
+        return (await _ref.read(
+          windowsTrayPreferencesProvider.future,
+        )).minimizeOnClose;
+      } on Object {
+        return defaultWindowsTraySettings.minimizeOnClose;
+      }
+    },
+    hide: hideWindow,
+    notify: _notice.afterHide,
+    stopTunnel:
+        () => _ref
+            .read(vpnServiceProvider)
+            .stopForQuit(_ref.read(vpnInitializationProvider.future)),
+    exit: () async {
+      await windowManager.setPreventClose(false);
+      await closeWindow();
+    },
+  );
+
+  Future<bool> start() async {
+    windowsTrayChannel.setMethodCallHandler((call) async {
+      switch (call.method) {
+        case 'quit':
+          await _reportErrors(_close.quit);
+        case 'connect':
+          await _reportErrors(_connect);
+        case 'disconnect':
+          await _reportErrors(_disconnect);
+      }
+    });
+    windowManager.addListener(this);
+    await windowManager.setPreventClose(true);
+    _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
+    _ref.listen(trayConnectionProvider, (previous, next) {
+      if (previous?.phase != next.phase) _failed = false;
+      _refresh();
+    });
+    await _publish();
+    return _hasIcon;
+  }
+
+  void dispose() {
+    windowManager.removeListener(this);
+    windowsTrayChannel.setMethodCallHandler(null);
+    unawaited(_language?.cancel());
+  }
+
+  @override
+  void onWindowClose() => unawaited(_reportErrors(_close.close));
+
+  void _refresh() => unawaited(_reportErrors(_publish));
+
+  Future<void> _publish() async {
+    final menu = trayMenu(
+      _ref.read(trayConnectionProvider),
+      t,
+      starting: _starting,
+      failed: _failed,
+    );
+    if (_hasIcon && _lastMenu == menu) return;
+    _lastMenu = menu;
+    _hasIcon =
+        await windowsTrayChannel.invokeMethod<bool>('update', {
+          'icon': menu.icon.name,
+          'status': menu.status,
+          'tooltip': menu.tooltip,
+          'action': menu.action,
+          'actionEnabled': menu.actionEnabled,
+          'actionDisconnects': menu.actionDisconnects,
+          'showWindow': menu.showWindow,
+          'quit': menu.quit,
+        }) ??
+        false;
+  }
+
+  Future<void> _connect() async {
+    if (_close.quitting || _starting) return;
+    final connection = _ref.read(trayConnectionProvider);
+    if (!connection.hasServers ||
+        (connection.phase != ConnectionPhase.disconnected &&
+            connection.phase != ConnectionPhase.error)) {
+      return;
+    }
+    _starting = true;
+    _failed = false;
+    _refresh();
+    try {
+      final result = await _ref.read(homeControllerProvider.notifier).connect();
+      _failed = switch (result) {
+        Err() => true,
+        Ok() => false,
+      };
+    } finally {
+      _starting = false;
+      _refresh();
+    }
+  }
+
+  Future<void> _disconnect() async {
+    if (_close.quitting) return;
+    final phase = _ref.read(connectionPhaseProvider);
+    if (phase == ConnectionPhase.connected ||
+        phase == ConnectionPhase.connecting) {
+      await _ref.read(homeControllerProvider.notifier).disconnect();
+    }
+  }
+}
+
+Future<void> _reportErrors(Future<void> Function() action) async {
+  try {
+    await action();
+  } on Object catch (error) {
+    debugPrint('Windows tray action failed: ${error.runtimeType}');
+  }
+}

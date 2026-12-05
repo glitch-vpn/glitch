@@ -11,6 +11,7 @@
 #include <string>
 
 #include "win32_window.h"
+#include "windows_tray.h"
 
 // A window that does nothing but host a Flutter view.
 class FlutterWindow : public Win32Window {
@@ -35,6 +36,7 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+  std::unique_ptr<WindowsTray> tray_;
 
   // The channel Dart reads links from: `io.github.glitchvpn/links`, named also in
   // lib/app/os_link_source.dart and in MainActivity.kt.
