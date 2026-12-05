@@ -7,7 +7,6 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../core/result.dart';
 import '../core/utils/untrusted_input.dart';
@@ -202,7 +201,7 @@ class FirstTrayCloseNotice {
   }
 }
 
-class _WindowsTray with WindowListener {
+class _WindowsTray {
   _WindowsTray(this._ref);
 
   final Ref _ref;
@@ -251,15 +250,14 @@ class _WindowsTray with WindowListener {
         () => _ref
             .read(vpnServiceProvider)
             .stopForQuit(_ref.read(vpnInitializationProvider.future)),
-    exit: () async {
-      await windowManager.setPreventClose(false);
-      await closeWindow();
-    },
+    exit: () => windowsTrayChannel.invokeMethod<void>('finishQuit'),
   );
 
   Future<bool> start() async {
     windowsTrayChannel.setMethodCallHandler((call) async {
       switch (call.method) {
+        case 'windowClose':
+          await _reportErrors(_close.close);
         case 'quit':
           await _reportErrors(_close.quit);
         case 'endSession':
@@ -276,9 +274,8 @@ class _WindowsTray with WindowListener {
         return AppExitResponse.exit;
       },
     );
-    windowManager.addListener(this);
     await _reportErrors(() async {
-      await windowManager.setPreventClose(true);
+      await windowsTrayChannel.invokeMethod<void>('listenForWindowClose');
       _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
       _ref.listen(trayConnectionProvider, (previous, next) {
         if (previous?.phase != next.phase) _failed = false;
@@ -291,13 +288,9 @@ class _WindowsTray with WindowListener {
 
   void dispose() {
     _exitListener?.dispose();
-    windowManager.removeListener(this);
     windowsTrayChannel.setMethodCallHandler(null);
     unawaited(_language?.cancel());
   }
-
-  @override
-  void onWindowClose() => unawaited(_reportErrors(_close.close));
 
   void _refresh() => unawaited(_reportErrors(_publish));
 

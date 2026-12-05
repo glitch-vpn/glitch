@@ -29,6 +29,7 @@ class WindowsTray {
   std::shared_ptr<bool> lifetime_ = std::make_shared<bool>();
   HICON icon_ = nullptr;
   bool registered_ = false;
+  bool handles_window_close_ = false;
   bool action_enabled_ = false;
   bool action_disconnects_ = false;
   int icon_state_ = 0;

@@ -209,6 +209,20 @@ void WindowsTray::HandleCall(
     const flutter::MethodCall<EncodableValue>& call,
     std::unique_ptr<flutter::MethodResult<EncodableValue>> result) {
   const auto& method = call.method_name();
+  if (method == "listenForWindowClose") {
+    handles_window_close_ = true;
+    result->Success();
+    return;
+  }
+  if (method == "finishQuit") {
+    handles_window_close_ = false;
+    if (PostMessageW(window_, WM_CLOSE, 0, 0)) {
+      result->Success();
+    } else {
+      result->Error("WINDOW_CLOSE_FAILED");
+    }
+    return;
+  }
   if (method == "readSettings") {
     result->Success(EncodableValue(EncodableMap{
         {EncodableValue("minimizeOnClose"),
@@ -281,9 +295,8 @@ void WindowsTray::HandleCall(
   } else if (method == "showFirstCloseNotice" && args) {
     auto data = TrayData(window_);
     data.uFlags = NIF_INFO;
-    data.dwInfoFlags = NIIF_USER;
-    data.hBalloonIcon = LoadIconW(GetModuleHandleW(nullptr),
-                                  MAKEINTRESOURCEW(IDI_APP_ICON));
+    // Explorer can refuse a custom balloon icon even with a registered tray icon.
+    data.dwInfoFlags = NIIF_INFO;
     CopyShellText(data.szInfoTitle, WideText(*args, "title"));
     CopyShellText(data.szInfo, WideText(*args, "body"));
     result->Success(EncodableValue(Shell_NotifyIconW(NIM_MODIFY, &data) != FALSE));
@@ -323,6 +336,10 @@ bool WindowsTray::UpdateIcon() {
 }
 
 bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
+  if (message == WM_CLOSE && handles_window_close_) {
+    channel_.InvokeMethod("windowClose", nullptr);
+    return true;
+  }
   if (taskbar_created_ && message == taskbar_created_) {
     registered_ = false;
     UpdateIcon();

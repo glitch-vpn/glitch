@@ -128,6 +128,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       if (ending_session_) return 0;
       break;
   }
+  // Flutter can treat WM_CLOSE as an exit before plugins receive it.
   if (!ending_session_ && tray_ && tray_->HandleMessage(message, wparam, lparam)) {
     return 0;
   }

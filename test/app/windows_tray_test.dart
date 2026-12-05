@@ -403,11 +403,6 @@ void main() {
     Future<void> trayAction(String name) =>
         send(windowsTrayChannel, MethodCall(name));
 
-    Future<void> closeWindow() => send(
-      _windowManagerChannel,
-      const MethodCall('onEvent', {'eventName': 'close'}),
-    );
-
     test('connect and disconnect honor the state and quit guards', () async {
       final container = await start();
       final phase = container.read(_phaseProvider.notifier);
@@ -436,7 +431,7 @@ void main() {
       final quitting = trayAction('quit');
       await pumpEventQueue();
       expect(vpn.quits, 1);
-      expect(windowCalls, ['setPreventClose']);
+      expect(trayCalls, isNot(contains('finishQuit')));
       phase.report(ConnectionPhase.disconnected);
       await trayAction('connect');
       phase.report(ConnectionPhase.connected);
@@ -445,7 +440,8 @@ void main() {
       expect(home.disconnects, 2);
       vpn.stopReported.complete();
       await quitting;
-      expect(windowCalls, ['setPreventClose', 'setPreventClose', 'close']);
+      expect(trayCalls.where((method) => method == 'finishQuit'), hasLength(1));
+      expect(windowCalls, isEmpty);
     });
 
     test('connect does nothing without servers', () async {
@@ -454,28 +450,45 @@ void main() {
       expect(home.connects, 0);
     });
 
-    test('close with the switch on hides and leaves the VPN alone', () async {
-      await start();
-      await closeWindow();
-      await pumpEventQueue();
-      expect(windowCalls, ['setPreventClose', 'hide']);
-      expect(
-        trayCalls,
-        containsAllInOrder(['showFirstCloseNotice', 'setFirstCloseNotified']),
-      );
-      expect(vpn.quits, 0);
-    });
+    test(
+      'native close hides, notifies once and leaves the VPN alone',
+      () async {
+        await start();
+        await trayAction('windowClose');
+        await trayAction('windowClose');
+        expect(windowCalls, ['hide', 'hide']);
+        expect(trayCalls, [
+          'listenForWindowClose',
+          'update',
+          'readSettings',
+          'showFirstCloseNotice',
+          'setFirstCloseNotified',
+        ]);
+        expect(vpn.quits, 0);
+      },
+    );
 
-    test('close with the switch off waits for VPN stop before exit', () async {
-      await start(shouldHide: false);
-      await closeWindow();
-      await pumpEventQueue();
-      expect(vpn.quits, 1);
-      expect(windowCalls, ['setPreventClose']);
-      vpn.stopReported.complete();
-      await pumpEventQueue();
-      expect(windowCalls, ['setPreventClose', 'setPreventClose', 'close']);
-    });
+    for (final (reason, shouldHide, hasIcon) in [
+      ('with the switch off', false, true),
+      ('without a tray icon', true, false),
+    ]) {
+      test('native close $reason waits for VPN stop before exit', () async {
+        await start(shouldHide: shouldHide, hasIcon: hasIcon);
+        final closing = trayAction('windowClose');
+        await pumpEventQueue();
+        expect(vpn.quits, 1);
+        expect(trayCalls, isNot(contains('finishQuit')));
+        vpn.stopReported.complete();
+        await closing;
+        expect(
+          trayCalls.where((method) => method == 'finishQuit'),
+          hasLength(1),
+        );
+        expect(windowCalls, isEmpty);
+        expect(await binding.handleRequestAppExit(), AppExitResponse.exit);
+        expect(vpn.quits, 1);
+      });
+    }
 
     test(
       'session end runs the app exit hooks even without a tray icon',
@@ -498,7 +511,7 @@ void main() {
         await pumpEventQueue();
         expect(acknowledged, isFalse);
         expect(vpn.quits, 1);
-        expect(windowCalls, ['setPreventClose']);
+        expect(windowCalls, isEmpty);
         vpn.stopReported.complete();
         await pumpEventQueue();
         expect(exitRequests, 1);
@@ -507,7 +520,7 @@ void main() {
         await endSession;
         expect(await binding.handleRequestAppExit(), AppExitResponse.exit);
         expect(vpn.quits, 1);
-        expect(windowCalls, ['setPreventClose']);
+        expect(trayCalls, isNot(contains('finishQuit')));
       },
     );
   });

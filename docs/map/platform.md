@@ -257,8 +257,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   tray surface nor the icon resources.
 - Closing hides the window with Minimize to tray on close enabled (the default), without stopping
   the VPN, proxy or hotspot. The first such close asks Windows for a notification and records the
-  success per Windows user. Tray Quit, closing with the switch off, and a Flutter exit request
-  share one VPN stop (`lib/app/windows_tray.dart`). The runner agrees to `WM_QUERYENDSESSION` without
+  success per Windows user. The runner routes `WM_CLOSE` to the tray before Flutter can treat it as
+  an exit request; both Dart entrypoints start this handler through `lib/main.dart`. Tray Quit,
+  closing with the switch off, and a Flutter exit request share one VPN stop
+  (`lib/app/windows_tray.dart`). After that stop, Tray Quit and closing with the switch off let
+  Flutter handle the final `WM_CLOSE`. The runner agrees to `WM_QUERYENDSESSION` without
   stopping anything; on a committed `WM_ENDSESSION` it gives Flutter's exit hooks up to four seconds
   to finish. The VPN gets up to three seconds for startup replay and the stop report together.
   A dead process is a separate case: the service's pipe-close handler must stop the session owned
@@ -275,9 +278,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   *The Windows hotspot*). At start, once the core has loaded and with the switch on, it adopts a hotspot a
   previous run left and starts it; with the switch off it stops an adopted one, and never one it did not
   start (the user's own Mobile hotspot). A quit stops it through
-  `AppLifecycleListener.onExitRequested` (`windowManager.close()` posts
-  `WM_SYSCOMMAND/SC_CLOSE`, which `DefWindowProc` turns into `WM_CLOSE`; closing the window reaches
-  `onExitRequested` and the app waits for it), waiting at most ten seconds (`hotspotQuitGrace`). With the hotspot not off, the window is hidden first
+  `AppLifecycleListener.onExitRequested` once the runner lets Flutter handle the final `WM_CLOSE`,
+  waiting at most ten seconds (`hotspotQuitGrace`). With the hotspot not off, the window is hidden first
   (`hideWindow`, through `quitWindowHiderProvider`), so the stop runs with no window on screen; it is one
   place for the close button, Alt+F4 and the taskbar alike. The switch stays on so the next start brings it
   back. A process killed outright leaves the hotspot running: the next start adopts it, and until then the
