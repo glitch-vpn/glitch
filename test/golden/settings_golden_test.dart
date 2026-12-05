@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/device_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
 import 'package:glitch_vpn/app/update_route_reset_listener.dart';
+import 'package:glitch_vpn/app/windows_tray_settings.dart';
 import 'package:glitch_vpn/core/launcher_identity.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -297,6 +299,43 @@ void main() {
           matchesGoldenFile('goldens/settings_language_$suffix.png'),
         );
       });
+
+      if (shell.value != ShellMode.mobile) {
+        // Design golden: NS22 goldens/settings_windows_tray_simple
+        testWidgets(
+          'NS22 Windows tray $suffix',
+          variant: TargetPlatformVariant.only(TargetPlatform.windows),
+          (tester) async {
+            tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+              windowsTrayChannel,
+              (call) async => <String, bool>{},
+            );
+            addTearDown(() {
+              tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+                windowsTrayChannel,
+                null,
+              );
+            });
+            await pumpSettings(tester, shell.value, variant.value);
+            final launch = find.text(_labels.settings.launchAtSignIn);
+            await tester.ensureVisible(launch);
+            final scrollable = tester.state<ScrollableState>(
+              find
+                  .ancestor(of: launch, matching: find.byType(Scrollable))
+                  .first,
+            );
+            scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+            final mouse = await tester.createGesture(
+              kind: PointerDeviceKind.mouse,
+            );
+            await mouse.addPointer(location: tester.getCenter(launch));
+            await pumpFrames(tester);
+
+            await expectFrame(tester, 'settings_windows_tray_$suffix');
+            await mouse.removePointer();
+          },
+        );
+      }
 
       // The phone opens these choices in a sheet; the desktop stands them
       // inline, where NS17 and NP37 draw them. NM54 and NM55: Home style and

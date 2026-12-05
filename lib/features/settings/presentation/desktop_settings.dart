@@ -6,11 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/home_style.dart';
+import '../../../app/windows_tray_settings.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
+import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -225,7 +228,55 @@ class _GeneralTab extends ConsumerWidget {
             const ReduceMotionRow(),
           ],
         ),
+        if (supportsWindowsTray) const _WindowAndTraySettings(),
         ...notificationsSection(context, ref),
+      ],
+    );
+  }
+}
+
+/// NS22's separate block in Windows Settings › General.
+class _WindowAndTraySettings extends ConsumerWidget {
+  const _WindowAndTraySettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stored = ref.watch(windowsTrayPreferencesProvider).value;
+    final settings = stored ?? defaultWindowsTraySettings;
+    final labels = context.t.settings;
+    final icons = context.tokens.icons;
+    return GlitchSettingsGroup(
+      children: [
+        for (final (setting, icon, label, value) in [
+          (
+            WindowsTraySwitch.minimizeOnClose,
+            icons.download,
+            labels.minimizeToTrayOnClose,
+            settings.minimizeOnClose,
+          ),
+          (
+            WindowsTraySwitch.launchAtSignIn,
+            icons.power,
+            labels.launchAtSignIn,
+            settings.launchAtSignIn,
+          ),
+        ])
+          GlitchSettingsRow(
+            icon: icon,
+            label: label,
+            control: GlitchRowToggle(value: value),
+            onTap:
+                stored == null
+                    ? null
+                    : () async {
+                      final report = repositoryFailureReporter(context);
+                      report(
+                        await ref
+                            .read(windowsTrayPreferencesProvider.notifier)
+                            .set(setting, !value),
+                      );
+                    },
+          ),
       ],
     );
   }

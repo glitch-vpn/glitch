@@ -744,6 +744,9 @@ components and the containers, and this file does not repeat them.
   `showBalancerStrategyPanel` (NP30, NM40): the F12 drawer or the F6 sheet without ×, titled «Xray balancer» or
   «Mihomo balancer», the engine's strategies as `StandardChoiceRow`s. A pick writes through `chooseBalancerStrategy`
   and closes, with no Save.
+- Windows General has K49's separate F19 block (NS22) after the appearance rows and before
+  Announcements, in both desktop shells. The switches read their values from Windows
+  (`windowsTrayPreferencesProvider`); phone, tablet and TV do not draw them.
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).

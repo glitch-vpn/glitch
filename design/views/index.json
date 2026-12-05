@@ -2471,6 +2471,13 @@
         "light": "test/golden/goldens/settings_scale_select_simple_light.png"
       }
     },
+    "NS22": {
+      "status": "built test/golden/goldens/settings_windows_tray_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_tray_simple_dark.png",
+        "light": "test/golden/goldens/settings_windows_tray_simple_light.png"
+      }
+    },
     "NS3": {
       "status": "built test/golden/goldens/standard_routing_add_type_simple_dark.png",
       "images": {

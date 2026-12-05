@@ -2,9 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Rect, SizedBox;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/windows_tray_settings.dart';
 import 'package:glitch_vpn/core/layout/settings_column.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
@@ -116,5 +118,60 @@ void main() {
     final toggle = tester.getRect(find.byType(GlitchRowToggle).first);
 
     expect(group.right - toggle.right, metrics(tester).spacingSm);
+  });
+
+  testWidgets(
+    'the Windows tray rows write and display their stored settings',
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    (tester) async {
+      final stored = <String, bool>{};
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        windowsTrayChannel,
+        (call) async => switch (call.method) {
+          'readSettings' => stored,
+          'setMinimizeOnClose' =>
+            stored['minimizeOnClose'] = call.arguments as bool,
+          'setLaunchAtSignIn' =>
+            stored['launchAtSignIn'] = call.arguments as bool,
+          _ => throw MissingPluginException(),
+        },
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(windowsTrayChannel, null),
+      );
+      await pumpSettings(tester, ShellMode.desktopSimple);
+
+      final minimize = find.text(_labels.settings.minimizeToTrayOnClose);
+      final signIn = find.text(_labels.settings.launchAtSignIn);
+      bool valueOf(Finder label) {
+        final row = find.ancestor(
+          of: label,
+          matching: find.byType(GlitchSettingsRow),
+        );
+        final toggle = find.descendant(
+          of: row,
+          matching: find.byType(GlitchRowToggle),
+        );
+        return tester.widget<GlitchRowToggle>(toggle).value;
+      }
+
+      expect(valueOf(minimize), isTrue);
+      expect(valueOf(signIn), isFalse);
+      for (final row in [minimize, signIn]) {
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await pumpFrames(tester);
+      }
+      expect(stored, {'minimizeOnClose': false, 'launchAtSignIn': true});
+      expect(valueOf(minimize), isFalse);
+      expect(valueOf(signIn), isTrue);
+    },
+  );
+
+  testWidgets('Android General has no Windows tray rows', (tester) async {
+    await pumpSettings(tester, ShellMode.mobile);
+    expect(find.text(_labels.settings.minimizeToTrayOnClose), findsNothing);
+    expect(find.text(_labels.settings.launchAtSignIn), findsNothing);
   });
 }
