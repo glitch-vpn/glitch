@@ -86,3 +86,15 @@ sandbox. Clear before the capability is enabled (Core B/C or the plugin): `activ
 stops lending without an invalidation (`path.go:71-76`); `RegisterOwnTrafficBackend` attaches the process to the live
 service's event stream (`owntraffic.go:37`); the reopen branch skips the resolvability check (`path.go:347-359`); an
 older client DLL relays the new frame as status code 0. Reviews: the session scratchpad's `b0460-core-a/`.
+
+## Core B, in review, 2026-12-05
+Branch `b0460-core-b` in libglitchcore: Core A's four leftovers fixed with tests, and xray's own connects routed
+through Core A behind the capability. Built by Cursor's GPT-6.2 Sol, finished by Gemini 4 Neon in agy when Cursor's
+limit ran out; the core's gate and CI's extra variants (service integration, `with_tun2socks`) passed. Claude's review
+found no blocker; its should-fix items went back to Gemini. Two of them the coordinator decided, from the plan:
+- A later chain hop's name is resolved through the previous hop, never by the device's resolver, under «Direct» too:
+  the previous hop is its transport, and the local network must not learn the exit server's name.
+- Server dials accept private, loopback and 100.64/10 addresses as the tunnel does today (a server on the user's own
+  network); rejecting such answers stays with origin requests (subscriptions, geo files and other downloads).
+An established engine transport is not closed when the own-traffic generation changes (the plan); only later lookups
+and redials take the new one.
