@@ -176,6 +176,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   otherwise, and intl's `DateFormat` throws without them. `onBackgroundRefresh` is kept in the build only by
   `main.dart` importing its library. The database opens with
   `PRAGMA busy_timeout = 5000`, since two connections share the file.
+  The debug build alone has a receiver guarded by `android.permission.DUMP`. It enqueues the same
+  worker as separate one-time work with the same network constraint, leaving the periodic schedule
+  alone (`docs/qa/fake-provider.md`, *Walking automatic refresh*).
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 - **Self-update lives in the `github` flavour only** (`android/app/src/github/AndroidManifest.xml`,

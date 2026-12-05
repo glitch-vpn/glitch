@@ -39,8 +39,18 @@ and release builds ignore it.
 
 On Android, the background job still runs on its hourly schedule. Open the app with the fake
 subscription so its refresh job is registered. Press Home to background the app, wait two minutes
-from the last fetch, then change the provider's answer through `POST /control`. In PowerShell,
-select the device and look for
+from the last fetch, then change the provider's answer through `POST /control`. In a debug build,
+enqueue a one-time run of the same worker without changing the periodic schedule:
+
+```powershell
+$serial = Read-Host 'Android device serial'
+adb -s $serial shell am broadcast -a io.github.glitchvpn.action.RUN_BACKGROUND_REFRESH -p io.github.glitchvpn.debug
+```
+
+The one-time work still needs a network and only fetches subscriptions that are due. Check the
+fake provider's log for a new request.
+
+To check the periodic job itself, look for
 `io.github.glitchvpn.debug/androidx.work.impl.background.systemjob.SystemJobService` in the
 registered jobs. Enter the job ID (the number after `/` on its `JOB #` line):
 
@@ -51,8 +61,8 @@ $jobId = Read-Host 'Background refresh job ID'
 adb -s $serial shell cmd jobscheduler run -f io.github.glitchvpn.debug $jobId
 ```
 
-Check the fake provider's log for a new request. Forcing the job runs a due check; it does not
-bypass the interval.
+`cmd jobscheduler run -f` wakes WorkManager's system job, but does not run the worker unless
+WorkManager deems the periodic work due.
 
 ## Scenarios
 

@@ -133,6 +133,8 @@ object BackgroundRefresh {
     const val CHANNEL = "io.github.glitchvpn/background"
     private const val WORK_NAME = "background_refresh"
 
+    internal val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
     @Volatile
     var attachedEngine: FlutterEngine? = null
 
@@ -158,7 +160,7 @@ object BackgroundRefresh {
     // UPDATE keeps the period's place while it is already enqueued, so a launch does not restart the hour.
     private fun schedule(context: Context) {
         val request = PeriodicWorkRequestBuilder<BackgroundRefreshWorker>(1, TimeUnit.HOURS, 15, TimeUnit.MINUTES)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(constraints)
             .build()
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
