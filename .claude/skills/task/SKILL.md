@@ -101,6 +101,10 @@ tool finishes the work from the same brief. Machine facts about each tool — pa
 the core each take several gigabytes; two of them beside each other and the session's harness stops background
 jobs for low memory (it stopped three on 5 Dec 2026). Reviews, analyses and design run beside one heavy job.
 Stop the Gradle daemons after an APK build (`android/gradlew --stop`): idle, they hold about 2.5 GB.
+A builder in another tool that runs the core's gate is a heavy job too, for as long as it runs. A job the harness
+stopped for low memory is started again without asking once what crowded it has ended (the person, 2026-12-05);
+look first for what survived, since the harness ends the shell and a merge's own process may run on, and start a
+builder again in its worktree, its brief told to continue from the work there.
 
 Blocking review findings go back to the agent that wrote the change, once. If its next round still has
 one, or it reports it is stuck, a new agent continues on the same branch, given the card, the branch
