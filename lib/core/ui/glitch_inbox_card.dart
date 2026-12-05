@@ -84,134 +84,141 @@ class GlitchInboxCard extends StatelessWidget {
     final scale = metrics.scale;
     final radius = BorderRadius.circular(metrics.roundCard);
 
-    return GlitchFocusGroup(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color:
-              warning
-                  ? colors.accentBgYellow
-                  : unread
-                  ? colors.surface2
-                  : colors.surface,
-          borderRadius: radius,
-        ),
+    // A list item merges the card's text and its buttons into one label, and
+    // the buttons lose their actions. The boundary keeps each button a node
+    // of its own.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: GlitchFocusGroup(
         child: DecoratedBox(
-          decoration: surfaceRing(
-            warning
-                ? colors.warningMark
-                : unread
-                ? colors.border
-                : colors.surface3,
-            radius,
-            scale,
+          decoration: BoxDecoration(
+            color:
+                warning
+                    ? colors.accentBgYellow
+                    : unread
+                    ? colors.surface2
+                    : colors.surface,
+            borderRadius: radius,
           ),
-          position: DecorationPosition.foreground,
-          child: Padding(
-            padding: EdgeInsets.all(metrics.spacingSm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: metrics.spacingXs,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: warning ? colors.border : colors.surface3,
-                        width: scale,
+          child: DecoratedBox(
+            decoration: surfaceRing(
+              warning
+                  ? colors.warningMark
+                  : unread
+                  ? colors.border
+                  : colors.surface3,
+              radius,
+              scale,
+            ),
+            position: DecorationPosition.foreground,
+            child: Padding(
+              padding: EdgeInsets.all(metrics.spacingSm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: metrics.spacingXs,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: warning ? colors.border : colors.surface3,
+                          width: scale,
+                        ),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: metrics.spacingXs),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: metrics.spacingXs,
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: remote ? metrics.iconButtonDense : 0,
+                            ),
+                            child: Row(
+                              spacing: metrics.spacingXs,
+                              children: [
+                                if (icon != null)
+                                  GlyphSlot(
+                                    icon: icon!,
+                                    size: iconSize,
+                                    color: iconColor ?? colors.mutedFg,
+                                  ),
+                                Expanded(
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: tokens.typography.label.copyWith(
+                                      color: colors.fg,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox.square(
+                                  dimension: dotSlot * scale,
+                                  child:
+                                      unread
+                                          ? Semantics(
+                                            label: unreadLabel,
+                                            child: _UnreadDot(pulses: pulses),
+                                          )
+                                          : null,
+                                ),
+                                if (!remote)
+                                  GlitchButton.dismiss(
+                                    icon: tokens.icons.close,
+                                    semanticLabel: dismissLabel,
+                                    onPressed: onDismiss,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (body case final body?)
+                            DefaultTextStyle.merge(
+                              style: tokens.typography.body.copyWith(
+                                color: colors.strongMuted,
+                              ),
+                              child: body,
+                            ),
+                          if (detail case final detail?)
+                            DefaultTextStyle.merge(
+                              style: tokens.typography.bodyS.copyWith(
+                                color: colors.mutedFg,
+                              ),
+                              child: detail,
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: metrics.spacingXs),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: metrics.controlCompact,
+                    ),
+                    child: Row(
                       spacing: metrics.spacingXs,
                       children: [
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: remote ? metrics.iconButtonDense : 0,
-                          ),
-                          child: Row(
-                            spacing: metrics.spacingXs,
-                            children: [
-                              if (icon != null)
-                                GlyphSlot(
-                                  icon: icon!,
-                                  size: iconSize,
-                                  color: iconColor ?? colors.mutedFg,
-                                ),
-                              Expanded(
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: tokens.typography.label.copyWith(
-                                    color: colors.fg,
-                                  ),
-                                ),
-                              ),
-                              SizedBox.square(
-                                dimension: dotSlot * scale,
-                                child:
-                                    unread
-                                        ? Semantics(
-                                          label: unreadLabel,
-                                          child: _UnreadDot(pulses: pulses),
-                                        )
-                                        : null,
-                              ),
-                              if (!remote)
-                                GlitchButton.dismiss(
-                                  icon: tokens.icons.close,
-                                  semanticLabel: dismissLabel,
-                                  onPressed: onDismiss,
-                                ),
-                            ],
-                          ),
-                        ),
-                        if (body case final body?)
-                          DefaultTextStyle.merge(
-                            style: tokens.typography.body.copyWith(
-                              color: colors.strongMuted,
-                            ),
-                            child: body,
-                          ),
-                        if (detail case final detail?)
-                          DefaultTextStyle.merge(
-                            style: tokens.typography.bodyS.copyWith(
+                        Expanded(
+                          child: Text(
+                            time,
+                            style: tokens.typography.codeS.copyWith(
                               color: colors.mutedFg,
                             ),
-                            child: detail,
+                          ),
+                        ),
+                        if (action case final action?)
+                          GlitchButton.secondary(
+                            label: action.label,
+                            onPressed: action.onPressed,
+                            size: GlitchButtonSize.compact,
                           ),
                       ],
                     ),
                   ),
-                ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: metrics.controlCompact,
-                  ),
-                  child: Row(
-                    spacing: metrics.spacingXs,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          time,
-                          style: tokens.typography.codeS.copyWith(
-                            color: colors.mutedFg,
-                          ),
-                        ),
-                      ),
-                      if (action case final action?)
-                        GlitchButton.secondary(
-                          label: action.label,
-                          onPressed: action.onPressed,
-                          size: GlitchButtonSize.compact,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

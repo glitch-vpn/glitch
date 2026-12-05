@@ -155,24 +155,17 @@ class _NoticeListState extends State<NoticeList> {
                                     separatorBuilder:
                                         (_, _) =>
                                             SizedBox(height: metrics.spacingSm),
-                                    itemBuilder:
-                                    // Without its own boundary the card's × merges
-                                    // into the card's one label and loses its action.
-                                    (_, i) {
+                                    itemBuilder: (_, i) {
                                       final entry = group.entries[i];
-                                      return Semantics(
-                                        explicitChildNodes: true,
-                                        child: NoticeCard(
-                                          key: ValueKey(entry.noticeId),
-                                          entry: entry,
-                                          onUpdate:
-                                              entry.canUpdate &&
-                                                      widget.onUpdate != null
-                                                  ? () =>
-                                                      widget.onUpdate!(entry)
-                                                  : null,
-                                          pulses: _built.add(entry.noticeId),
-                                        ),
+                                      return NoticeCard(
+                                        key: ValueKey(entry.noticeId),
+                                        entry: entry,
+                                        onUpdate:
+                                            entry.canUpdate &&
+                                                    widget.onUpdate != null
+                                                ? () => widget.onUpdate!(entry)
+                                                : null,
+                                        pulses: _built.add(entry.noticeId),
                                       );
                                     },
                                   ),
