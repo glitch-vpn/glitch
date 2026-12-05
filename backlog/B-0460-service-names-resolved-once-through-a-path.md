@@ -98,3 +98,14 @@ found no blocker; its should-fix items went back to Gemini. Two of them the coor
   network); rejecting such answers stays with origin requests (subscriptions, geo files and other downloads).
 An established engine transport is not closed when the own-traffic generation changes (the plan); only later lookups
 and redials take the new one.
+
+A second Claude review and Grok's found more, and the third round (Gemini) answers them. A later hop's name now goes
+to the previous hop as a name and that server resolves it, so a chain needs no DoH and works under «Direct»: the
+coordinator chose this over the in-path lookup of the round before, open to the person's objection. The first hop's
+answer is kept for the whole generation (q109). xhttp with `extra` is managed in full, `downloadSettings`' own address
+and h3 included, and one outbound that cannot be managed fails alone. The same round fixes a defect of the released
+core, in its own commit: a link's xhttp `extra` was decoded twice, so a `+` in it became a space and a `%` dropped the
+whole `extra` without a word; it is decoded once now, and an invalid one is an error.
+
+Left for the platform step: on Windows the app's `OwnTrafficCommand` never reaches the service, so the policy the
+service's engines use is never the app's until that IPC lands.
