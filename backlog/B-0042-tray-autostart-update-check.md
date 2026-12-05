@@ -29,3 +29,10 @@ Until the tray lands, closing the window quits the app (B-0009).
 
 This card is now the tray only. What closing the window does is B-0147, the start at sign-in B-0148,
 the update check B-0149, and Android's battery-optimisation request B-0151.
+
+## Built, 2026-12-05
+The Windows tray, closing to the tray with the one-time notice, quitting that stops the VPN through the service and
+waits for its stop (also on Windows shutdown and sign-out), launch at sign-in with and without the service, and the
+two switches in Settings › General merged at 767a1ce7 (Cursor's GPT-6.2 Sol, three rounds of Gemini review). Left:
+the live walk (UC-05: tray clicks, the notice, sign-in, UAC on a machine without the service) and the core's own
+stop when the app's pipe closes (libglitchcore).
