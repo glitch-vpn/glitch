@@ -30,7 +30,8 @@
     "flows/flow-H.js",
     "flows/flow-L.js",
     "flows/flow-O.js",
-    "flows/flow-V.js"
+    "flows/flow-V.js",
+    "flows/flow-W.js"
   ],
   "menu": [
     "system/F1-buttons.jsx",
@@ -66,12 +67,14 @@
         "K4",
         "K5",
         "K9",
-        "K40"
+        "K40",
+        "K49"
       ],
       "files": [
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
         "system/F2-config-editor.jsx",
+        "system/F3-toggles.jsx",
         "system/F4-connect-button.jsx",
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
@@ -103,7 +106,9 @@
         "cards/K33-tv-home.jsx",
         "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "cards/K49-tray.jsx",
+        "screens/W-desktop-tray.jsx"
       ]
     },
     "add": {
@@ -834,7 +839,8 @@
         "K45",
         "K46",
         "K47",
-        "K48"
+        "K48",
+        "K49"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -933,7 +939,8 @@
         "cards/K46-notification-history.jsx",
         "cards/K47-app-update.jsx",
         "data/notify-link-samples.js",
-        "cards/K48-notice-links.jsx"
+        "cards/K48-notice-links.jsx",
+        "cards/K49-tray.jsx"
       ]
     }
   },

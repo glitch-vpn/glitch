@@ -86,6 +86,7 @@ and run `apply.py`, never the card's file.
 - **K46** `design/cross-platform/cards/K46-notification-history.jsx:549` — Центр уведомлений с историей — объявления провайдеров и уведомления приложения (версия, срок подписки), Clear all, настройки уведомлений, каналы и уведомление Android, центр на TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:490` — Обновления приложения — окно «новая версия» по источнику установки и его вариант для исправления безопасности, строка About с Check now, один переключатель в Notifications, самообновление сборки GitHub на Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Простая разметка и ссылки в тексте уведомления — курсив, полужирный, ссылки https и http, полный адрес до открытия, предупреждение с хостом и адресом, QR на TV, простой текст в шторке; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
+- **K49** `design/cross-platform/cards/K49-tray.jsx:243` — Окно и трей (Windows) — переключатели «Minimize to tray on close» и «Launch at system start», значок трея в четырёх состояниях, подсказка, меню по правому клику, уведомление первого закрытия; rules `design/cross-platform/cards/K49-tray.rules.md`; proposal B-0147
 
 ## Frames
 
@@ -726,18 +727,22 @@ and run `apply.py`, never the card's file.
 - **TV145** `design/cross-platform/screens/V-tv-update.jsx:10` — V Обновления приложения · Самообновление · Android TV · TV — панель Android TV Unknown sources, Glitch VPN включён; approved 2026-12-04 B-0149
 - **TV146** `design/cross-platform/screens/V-tv-update.jsx:11` — V Обновления приложения · Самообновление · Android TV · TV — загрузка, D-pad на Cancel; built test/golden/goldens/app_update_tv_tv146_dark.png
 - **TV147** `design/cross-platform/screens/V-tv-update.jsx:12` — V Обновления приложения · Самообновление · Android TV · TV — Android не установил: QR выпуска для телефона, Close; built test/golden/goldens/app_update_tv_tv147_dark.png
+- **WS1** `design/cross-platform/screens/W-desktop-tray.jsx:7` — W Окно и трей · Windows · панель задач · Меню, подключено — курсор на Disconnect; proposal B-0147
+- **WS2** `design/cross-platform/screens/W-desktop-tray.jsx:9` — W Окно и трей · Windows · панель задач · Меню, не подключено — курсор на Connect; proposal B-0147
+- **WS3** `design/cross-platform/screens/W-desktop-tray.jsx:11` — W Окно и трей · Windows · панель задач · Подключается — подсказка под курсором; proposal B-0147
+- **WS4** `design/cross-platform/screens/W-desktop-tray.jsx:13` — W Окно и трей · Windows · панель задач · Первое закрытие окна — уведомление Windows; proposal B-0147
 
 ## Components
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 670 more (47 cards, 635 frames)
-- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 663 more (45 cards, 630 frames)
-- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 35 more (47 cards, 0 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 675 more (48 cards, 639 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 664 more (46 cards, 630 frames)
+- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 36 more (48 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 7 more (19 cards, 0 frames)
-- `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 28 more (40 cards, 0 frames)
-- `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 35 more (47 cards, 0 frames)
-- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 35 more (47 cards, 0 frames)
+- `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 29 more (41 cards, 0 frames)
+- `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 36 more (48 cards, 0 frames)
+- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 36 more (48 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -745,8 +750,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K1-window-header.jsx`
 
-- `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 265 more (4 cards, 273 frames)
-- `ArtGlyph` :26 — used by K1, K21, K23, K24, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 265 more (4 cards, 273 frames)
+- `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, K49, AM0, AM1, AM2, AM3, AM4, AM5, AM15 and 270 more (5 cards, 277 frames)
+- `ArtGlyph` :26 — used by K1, K21, K23, K24, K49, AM0, AM1, AM2, AM3, AM4, AM5, AM15 and 270 more (5 cards, 277 frames)
 - `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 518 more (2 cards, 528 frames)
 - `WindowControl` :50 — ── Desktop win-header: top-bar + window controls ── — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 211 more (1 cards, 222 frames)
 - `HeaderBell` :65 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP0 and 435 more (1 cards, 446 frames)
@@ -1480,10 +1485,10 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/cards/K43-home-style.jsx`
 
 - `homeStylesFor` :16 — used by K43, NS17, NS18, NS21, NP37, NM54
-- `block` :32 — used by K2, K3, K4, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 642 more (43 cards, 611 frames)
+- `block` :32 — used by K2, K3, K4, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 643 more (44 cards, 611 frames)
 - `connectDot` :35 — used by K43, K44, NS17, NS18, NS21, NP37, NM54, OM1, OM2, OM3, OM4, OM5 and 5 more (2 cards, 15 frames)
 - `playDot` :38 — used by K43, K44, NS17, NS18, NS21, NP37, NM54, OM1, OM2, OM3, OM4, OM5 and 5 more (2 cards, 15 frames)
-- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 364 more (39 cards, 337 frames)
+- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 365 more (40 cards, 337 frames)
 - `HomeStyleThumb` :57 — `scale` draws the same scheme larger, for the first run's Home style (K44, 2): the blocks grow with it, the screen's ring stays 1. — used by K43, K44, NS17, NS18, NS21, NP37, NM54, OM1, OM2, OM3, OM4, OM5 and 5 more (2 cards, 15 frames)
 - `ConnectLookThumb` :76 — used by K43, NS17, NS18, NS21, NP37, NM55, TV120
 - `homeStyleLabel` :109 — On the phone Home style and Connect button are value rows, as Language is (K14): the choice in force under the label and › at the row's end; a tap opens the… — used by K43, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59, NM60, OM13
@@ -1611,6 +1616,27 @@ and run `apply.py`, never the card's file.
 - `MarkdownShade` :77 — The shade with one provider's announcement that had markdown, expanded (BigTextStyle) under the tunnel's notification. — used by UM24
 - `linkStage` :85 — used by K48
 - `dialogStage` :86 — used by K48
+
+### `design/cross-platform/cards/K49-tray.jsx`
+
+- `TrayCloseRow` :16 — used by K49
+- `LaunchAtStartRow` :20 — used by K49
+- `WindowSwitches` :25 — `hover`: the row under the pointer, `close` or `start`. — used by K49
+- `TrayBadge` :47 — used by K49, WS1, WS2, WS3, WS4
+- `TrayIcon` :68 — `cut`: the colour the icon stands on, which the badge cuts out of the head; `zoom` enlarges a specimen. — used by K49, WS1, WS2, WS3, WS4
+- `trayStatus` :94 — used by K49, WS1, WS2, WS3
+- `trayAction` :98 — What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting attempt; Show window; Quit, after a separ… — used by K49, WS1, WS2
+- `TrayMenuItem` :100 — used by K49, WS1, WS2
+- `TrayMenuSeparator` :120 — used by K49, WS1, WS2
+- `TrayMenu` :124 — Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32 before the label, Segoe UI 12. — used by K49, WS1, WS2
+- `TrayTooltip` :139 — The icon's tooltip: the app's name over the status line. — used by K49, WS3
+- `TrayFirstCloseNotice` :152 — used by K49, WS4
+- `OtherTrayIcon` :168 — Another app's icon in the tray: a neutral plate, so the eye goes to ours. — used by WS1, WS2, WS3, WS4
+- `TraySlot` :172 — A slot of the tray: 24 × 40, a `surface2` plate under the pointer or while its menu is open. — used by WS1, WS2, WS3, WS4
+- `Taskbar` :183 — The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch VPN's icon, the clock. — used by WS1, WS2, WS3, WS4
+- `TrayCorner` :200 — A frame of the desktop's corner: the wallpaper (`bg`), the taskbar, and what stands over it. — used by WS1, WS2, WS3, WS4
+- `TrayIconRow` :219 — One taskbar theme's four icons, at 16 as the tray shows them and at 64 to read the form. — used by K49
+- `onTheme` :237 — used by K49
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
@@ -1829,7 +1855,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 659 more (41 cards, 630 frames)
+- `ring` :4 — used by K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 664 more (42 cards, 634 frames)
 - `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 641 more (41 cards, 612 frames)
 - `aberration` :37 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, K45, K47, K48 and 187 more (12 cards, 187 frames)
 - `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 570 more (29 cards, 553 frames)
@@ -1849,8 +1875,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F19-settings-group.jsx`
 
-- `SettingsGroup` :28 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24, K29 and 265 more (24 cards, 253 frames)
-- `SettingsGroupRow` :55 — used by K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31, K34 and 220 more (20 cards, 212 frames)
+- `SettingsGroup` :28 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24, K29 and 266 more (25 cards, 253 frames)
+- `SettingsGroupRow` :55 — used by K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31, K34 and 221 more (21 cards, 212 frames)
 - `SettingsGroupValueRow` :98 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 114 more (7 cards, 119 frames)
 - `SettingsGroupFactsRow` :116 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
@@ -1888,7 +1914,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F3-toggles.jsx`
 
-- `Toggle` :8 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K14, K15, K16, K21, K30, K31, K35, K37, K42, K43, K46 and 171 more (13 cards, 170 frames)
+- `Toggle` :8 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K14, K15, K16, K21, K30, K31, K35, K37, K42, K43, K46 and 172 more (14 cards, 170 frames)
 - `Checkbox` :38 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, K38, K44, AS21, AS22, AS26 and 118 more (9 cards, 121 frames)
 - `Radio` :66 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, K38, K44, AS11, AS21 and 132 more (10 cards, 134 frames)
 
@@ -2040,7 +2066,7 @@ and run `apply.py`, never the card's file.
 - `SimpleHome` :58 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
 - `AdvancedHome` :90 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
 - `MobileHome` :120 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM10, AM16 and 4 more (0 cards, 16 frames)
-- `Stage` :139 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 28 more (40 cards, 0 frames)
+- `Stage` :139 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 29 more (41 cards, 0 frames)
 
 ### `design/cross-platform/system/tv-stage.jsx`
 
@@ -2310,3 +2336,11 @@ and run `apply.py`, never the card's file.
 - :10 — 5 · Заметки: крайние случаи
 - :11 — 6 · TV
 - :12 — 7 · Сборка GitHub обновляется сама
+
+### `design/cross-platform/flows/flow-W.js` — W Окно и трей
+
+- :6 — 1 · Переключатели в Settings
+- :7 — 2 · Закрытие окна
+- :8 — 3 · Значок
+- :9 — 4 · Меню
+- :10 — 5 · Выход
