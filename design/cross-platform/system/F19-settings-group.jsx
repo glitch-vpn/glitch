@@ -10,6 +10,7 @@ const GROUP_ROW_LOOK = {
   pressed: { background: 'var(--surface3)' },
   focus: { outline: 'var(--focus-width, 2px) solid var(--focus)', outlineOffset: -2 },
   disabled: { opacity: 0.4 },
+  found: { background: 'var(--accent-bg-blue)' },
 };
 
 // The trailing glyph, 12 in muted-fg at the row's right padding: › opens a screen, ⌄ a row that
@@ -47,7 +48,8 @@ function SettingsGroup({ children, style }) {
 // never cut: the row grows by 20 for each further line of the label and 16 for each of the second line.
 // `children` is a large control (theme swatches, the scale, Mimic's tiles): the row grows to padding 12 —
 // the label line 24, the control 12 under it — and stays in the block. state: calm | hover | pressed |
-// focus | disabled; hover and pressed only on a row that navigates or acts. `danger` paints the icon and
+// focus | disabled | found; hover and pressed only on a row that navigates or acts; found the row another place's
+// action led to (K50), accent-bg-blue for 2 s, then fading over 400 ms. `danger` paints the icon and
 // the label (Log out).
 const GROUP_ROW_HEIGHT = { phone: { plain: 48, described: 56 }, popup: { plain: 40, described: 48 }, desktop: { plain: 40, described: 48 } };
 const GROUP_ROW_PAD = { phone: 8, popup: 4, desktop: 4 };

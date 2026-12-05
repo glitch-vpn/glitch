@@ -1876,10 +1876,10 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system/F19-settings-group.jsx`
 
-- `SettingsGroup` :28 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24, K29 and 267 more (25 cards, 254 frames)
-- `SettingsGroupRow` :55 — used by K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31, K34 and 222 more (21 cards, 213 frames)
-- `SettingsGroupValueRow` :98 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 114 more (7 cards, 119 frames)
-- `SettingsGroupFactsRow` :116 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24, K29 and 267 more (25 cards, 254 frames)
+- `SettingsGroupRow` :57 — used by K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31, K34 and 222 more (21 cards, 213 frames)
+- `SettingsGroupValueRow` :100 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 114 more (7 cards, 119 frames)
+- `SettingsGroupFactsRow` :118 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
 ### `design/cross-platform/system/F2-config-editor.jsx`
 

@@ -187,6 +187,7 @@ UIKIT.cards.F19 = () => (
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>hover — surface2, pressed — surface3, только у строки, что ведёт или действует (переход, тоглер — по всей строке).</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>focus — кольцо F1 2px focus (strong-muted) внутрь строки (offset −2). disabled — 0.4, без hover.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>found — строка, к которой привело действие из другого места (Change в тосте, K50): заливка accent-bg-blue, 2 с после прихода, затем тает за 400 мс в calm; касание или наведение снимают её сразу. Не surface3 — то pressed и выбранная строка, читается как залипшее нажатие; не кольцо — то фокус клавиатуры; не жёлтый — строка не ошибка. На TV своего вида нет: туда приходит фокус пульта (proposal B-0460).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>destructive</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -303,6 +304,23 @@ UIKIT.cards.F19 = () => (
               </div>
             </div>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>disabled · 0.4</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
+            <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--accent-bg-blue)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
+                    </div>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>found · accent-bg-blue, тает</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>

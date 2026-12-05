@@ -11,6 +11,7 @@ ROW_LOOK = {
     'pressed': 'background:var(--surface3);',
     'focus': 'outline:2px solid var(--focus);outline-offset:-2px;',
     'disabled': 'opacity:0.4;',
+    'found': 'background:var(--accent-bg-blue);',
 }
 THUMB_H = 148
 TRAIL = {'link': 'arrow_forward_ios', 'collapsed': 'keyboard_arrow_down', 'expanded': 'keyboard_arrow_up', 'external': 'arrow_outward'}
@@ -162,7 +163,8 @@ def constraints():
         ('line', ['1px border между строками, от левого края на 12 — padding строки, до правого края.']),
         ('tall', ['Крупный контрол — темы, масштаб, Mimic, раскрытый список языков — высокая строка того же блока: padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки.']),
         ('states', ['hover — surface2, pressed — surface3, только у строки, что ведёт или действует (переход, тоглер — по всей строке).',
-                    'focus — кольцо F1 2px focus (strong-muted) внутрь строки (offset −2). disabled — 0.4, без hover.']),
+                    'focus — кольцо F1 2px focus (strong-muted) внутрь строки (offset −2). disabled — 0.4, без hover.',
+                    'found — строка, к которой привело действие из другого места (Settings в тосте, K50): заливка accent-bg-blue, 2 с после прихода, затем тает за 400 мс в calm; касание или наведение снимают её сразу. Не surface3 — то pressed и выбранная строка, читается как залипшее нажатие; не кольцо — то фокус клавиатуры; не жёлтый — строка не ошибка. На TV своего вида нет: туда приходит фокус пульта (proposal B-0460).']),
         ('destructive', ['Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.']),
         ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
         ('desktop', ['В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),
@@ -181,6 +183,7 @@ def states():
         ('pressed · surface3', row('Language', 'language', value='English', trail='collapsed', state='pressed')),
         ('focus · кольцо F1 внутрь', row('Language', 'language', value='English', trail='collapsed', state='focus')),
         ('disabled · 0.4', row('Language', 'language', value='English', trail='collapsed', state='disabled')),
+        ('found · accent-bg-blue, тает', row('Language', 'language', value='English', trail='collapsed', state='found')),
         ('destructive · danger', row('Выйти', 'logout', danger=True)),
         ('попап · 40', row('Мои устройства', 'devices', trail='link', popup=True)),
         ('попап · с описанием 48', row('Тема', 'dark_mode', 'Dark', trail='link', popup=True)),
