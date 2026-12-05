@@ -5,13 +5,16 @@
 package io.github.glitchvpn
 
 import android.content.Context
+import android.util.Log
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.await
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -22,11 +25,23 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+
+private const val REFRESH_PERIOD_MINUTES = 60L
+private const val REFRESH_FLEX_MINUTES = 15L
+
+private fun isRefreshStranded(nextRunMillis: Long, nowMillis: Long): Boolean =
+    nextRunMillis != Long.MAX_VALUE &&
+        nextRunMillis > nowMillis + TimeUnit.MINUTES.toMillis(REFRESH_PERIOD_MINUTES + REFRESH_FLEX_MINUTES)
 
 /**
  * Refreshes the subscriptions that are due while the app is not on screen: a periodic job, every hour
@@ -132,6 +147,8 @@ object BackgroundRefresh {
     // The same name is `backgroundChannel` in `platform_channels.dart`.
     const val CHANNEL = "io.github.glitchvpn/background"
     private const val WORK_NAME = "background_refresh"
+    private val schedulingScope = CoroutineScope(Dispatchers.Main.immediate)
+    private val schedulingLock = Mutex()
 
     internal val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
@@ -145,24 +162,56 @@ object BackgroundRefresh {
 
     private fun handle(context: Context, call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "schedule" -> {
-                schedule(context)
-                result.success(null)
-            }
-            "cancel" -> {
-                WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+            "schedule", "cancel" -> {
+                schedulingScope.launch {
+                    // Cancellation must not overtake the read and leave a new schedule behind.
+                    schedulingLock.withLock {
+                        try {
+                            val workManager = WorkManager.getInstance(context)
+                            if (call.method == "schedule") {
+                                schedule(workManager)
+                            } else {
+                                workManager.cancelUniqueWork(WORK_NAME).await()
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            Log.w(
+                                "BackgroundRefresh",
+                                "Could not ${call.method} background refresh: ${failure.javaClass.simpleName}",
+                            )
+                        }
+                    }
+                }
                 result.success(null)
             }
             else -> result.notImplemented()
         }
     }
 
-    // UPDATE keeps the period's place while it is already enqueued, so a launch does not restart the hour.
-    private fun schedule(context: Context) {
-        val request = PeriodicWorkRequestBuilder<BackgroundRefreshWorker>(1, TimeUnit.HOURS, 15, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-        WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+    private suspend fun schedule(workManager: WorkManager) {
+        // A failed read keeps the schedule as it is rather than leaving no schedule at all.
+        val work = try {
+            workManager.getWorkInfosForUniqueWorkFlow(WORK_NAME).first()
+        } catch (error: Exception) {
+            emptyList()
+        }
+        val nowMillis = System.currentTimeMillis()
+        // Only enqueued work has a next run; UPDATE preserves its place and leaves an active run alone.
+        val hasStrandedRefresh = work.any {
+            it.state == WorkInfo.State.ENQUEUED && isRefreshStranded(it.nextScheduleTimeMillis, nowMillis)
+        }
+        val policy = if (hasStrandedRefresh) {
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE
+        } else {
+            ExistingPeriodicWorkPolicy.UPDATE
+        }
+        val request = PeriodicWorkRequestBuilder<BackgroundRefreshWorker>(
+            REFRESH_PERIOD_MINUTES,
+            TimeUnit.MINUTES,
+            REFRESH_FLEX_MINUTES,
+            TimeUnit.MINUTES,
+        ).setConstraints(constraints).build()
+        workManager.enqueueUniquePeriodicWork(WORK_NAME, policy, request).await()
     }
 }
