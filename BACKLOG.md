@@ -29,7 +29,6 @@ Streams:
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
   - [B-0148](backlog/B-0148-app-starts-at-sign.md) `platform` The app starts at sign-in
   - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
-  - [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
   - [B-0034](backlog/B-0034-window-opens-simple.md) `platform` The desktop window opens at the simple frame and grows when the setting arrives
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
   - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
@@ -164,6 +163,7 @@ Streams:
 
 ## Done
 
+- [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
 - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives — (d) the screens
 - [B-0652](backlog/B-0652-background-refresh-android.md) `data` `platform` Subscriptions refresh in the background on Android, at their interval
 - [B-0659](backlog/B-0659-miui-freezes-background-refresh.md) `platform` On MIUI the background refresh's process is frozen before it fetches

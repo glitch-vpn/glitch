@@ -16,3 +16,7 @@ The notification's words are the plugin's English.
 ## What should happen
 
 The app hands its texts to the plugin in the user's locale.
+
+## Done, 2026-12-05
+The notification's texts in six locales are wired on connect and on a language change (B-0087); the M11 audit
+found nothing left. Closed.
