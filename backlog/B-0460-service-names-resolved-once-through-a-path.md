@@ -77,3 +77,12 @@ for both the DNS path and the dial. Decided from q108–q116:
 - With the user's DNS on automatic (the system's), the first hop is looked up through the device's resolver (q109).
 - When Auto's first candidate's name does not resolve, the next candidate is looked up by the same first-hop rule —
   the same disclosed exception, not a fallback to direct.
+
+## Core A landed, 2026-12-05
+libglitchcore main at 98dee25 (13 commits, behind the disabled `ownTrafficV1` capability): the policy, the first
+hop's bootstrap rule, the per-generation cache, the authenticated relay and the path-unavailable result. Built by
+Codex (four rounds), reviewed by Gemini and Claude (through agy, then Cursor); the core's gate passed outside the
+sandbox. Clear before the capability is enabled (Core B/C or the plugin): `activePolicy` stays set if a lent server
+stops lending without an invalidation (`path.go:71-76`); `RegisterOwnTrafficBackend` attaches the process to the live
+service's event stream (`owntraffic.go:37`); the reopen branch skips the resolvability check (`path.go:347-359`); an
+older client DLL relays the new frame as status code 0. Reviews: the session scratchpad's `b0460-core-a/`.
