@@ -88,16 +88,11 @@ Effort buys reasoning at each step; what an agent reads costs the same whatever 
 where something must be thought through — a review, a change where a mistake is quiet — and not where
 something must be carried over carefully. `max` is for the person to ask for.
 
-**Which tool.** Builders run by default in another tool — Codex, Antigravity or Cursor, on the role's
-`codex-model`, `agy-model` or `cursor-model` (AGENTS.md, *How work runs*) — so Claude's limits go to coordinating,
-the designer, the copywriter and QA that needs Marionette's MCP (the person, 2026-12-04). A reviewer is a model
-other than the builder's; a branch in the core, the plugin or what crosses a trust boundary gets two reviewers of
-two other models. On 4–5 Dec 2026 each model caught bugs the builder and a same-model reviewer had passed (a muted
-shade, a tray close that never closed, a lookalike route left open). A tool's limit runs out mid-task; another
-tool finishes the work from the same brief. Work never waits for a limit to reset while another tool or model
-can do it: a limit message names one pool, so try the other models with a one-line prompt before deferring, and a
-review with no other model left runs in Claude Code with a fresh context (the person, 2026-12-05). Machine facts about each tool — paths, permissions, quotas — are in
-`CLAUDE.local.md`.
+**Who reviews.** A reviewer is a model other than the builder's; a branch in the core, the plugin or what crosses
+a trust boundary gets two reviewers of two other models. On 4–5 Dec 2026 each model caught bugs the builder and a
+same-model reviewer had passed (a muted shade, a tray close that never closed, a lookalike route left open).
+Builders run in another agent's CLI by default; how, and what to do when one's limit runs out: the `agent-clis`
+skill.
 
 **One heavy job at a time.** A merge's whole suite, `flutter build windows` with a running app, and a Go build of
 the core each take several gigabytes; two of them beside each other and the session's harness stops background
@@ -105,8 +100,8 @@ jobs for low memory (it stopped three on 5 Dec 2026). Reviews, analyses and desi
 Stop the Gradle daemons after an APK build (`android/gradlew --stop`): idle, they hold about 2.5 GB.
 A builder in another tool that runs the core's gate is a heavy job too, for as long as it runs. A job the harness
 stopped for low memory is started again without asking once what crowded it has ended (the person, 2026-12-05);
-look first for what survived, since the harness ends the shell and a merge's own process may run on, and start a
-builder again in its worktree, its brief told to continue from the work there.
+look first for what survived, since the harness ends the shell and a merge's own process may run on (a builder:
+`agent-clis`, *A run that stops part-way*).
 
 Blocking review findings go back to the agent that wrote the change, once. If its next round still has
 one, or it reports it is stuck, a new agent continues on the same branch, given the card, the branch
