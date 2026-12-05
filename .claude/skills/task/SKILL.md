@@ -88,6 +88,20 @@ Effort buys reasoning at each step; what an agent reads costs the same whatever 
 where something must be thought through — a review, a change where a mistake is quiet — and not where
 something must be carried over carefully. `max` is for the person to ask for.
 
+**Which tool.** Builders run by default in another tool — Codex, Antigravity or Cursor, on the role's
+`codex-model`, `agy-model` or `cursor-model` (AGENTS.md, *How work runs*) — so Claude's limits go to coordinating,
+the designer, the copywriter and QA that needs Marionette's MCP (the person, 2026-12-04). A reviewer is a model
+other than the builder's; a branch in the core, the plugin or what crosses a trust boundary gets two reviewers of
+two other models. On 4–5 Dec 2026 each model caught bugs the builder and a same-model reviewer had passed (a muted
+shade, a tray close that never closed, a lookalike route left open). A tool's limit runs out mid-task; another
+tool finishes the work from the same brief. Machine facts about each tool — paths, permissions, quotas — are in
+`CLAUDE.local.md`.
+
+**One heavy job at a time.** A merge's whole suite, `flutter build windows` with a running app, and a Go build of
+the core each take several gigabytes; two of them beside each other and the session's harness stops background
+jobs for low memory (it stopped three on 5 Dec 2026). Reviews, analyses and design run beside one heavy job.
+Stop the Gradle daemons after an APK build (`android/gradlew --stop`): idle, they hold about 2.5 GB.
+
 Blocking review findings go back to the agent that wrote the change, once. If its next round still has
 one, or it reports it is stuck, a new agent continues on the same branch, given the card, the branch
 and the findings. A builder whose context has passed about 300k tokens hands its review round to a new agent
@@ -183,6 +197,11 @@ A builder checks its branch with the tests `dart run tool/areas.dart --files <ch
 generators' no-diff check. Never the whole suite or the goldens of others: builders running them beside
 the coordinator's merge ran out the machine's memory (2026-12-04). The merge runs the whole suite.
 Remove the worktrees and branches.
+
+Nothing is committed to `oss` while a merge runs: the merge fast-forwards `oss` at its end and fails if `oss`
+moved. A branch and its worktree are removed only after the merge printed `merged:`; a merge that failed leaves the
+branch as the only copy of its commits (both broken on 5 Dec 2026, recovered from the commit's SHA). `--card` moves
+the card to Done on the board: pass it only when the merge finishes the card.
 
 ## 8a. Core and plugin changes: walk on a local link, release once
 

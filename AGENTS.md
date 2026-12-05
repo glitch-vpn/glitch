@@ -69,7 +69,9 @@ file write by its own tool is refused. The brief names the role's file to read f
 run stays on this machine: no remote or cloud agents (the person, 2026-12-04). agy's headless mode
 refuses any command its user settings do not allow, and the refusal ends the run with no answer:
 `--settings` replaces those settings rather than adding to them, so leave it out, and have the brief
-list the commands the role may run, one per call, since a compound command matches no rule.
+list the commands the role may run, one per call, since a compound command matches no rule. A command
+holding `<` or `>` is refused too, and Dart is full of them, so the brief tells the agent to search code with
+its own file tools, never `git grep`.
 `codex exec` waits for more input on an open stdin, so a background run closes it (`< /dev/null`). Codex's
 `workspace-write` sandbox keeps git's metadata read-only, and a worktree's lives in the main checkout's
 `.git`: a Codex builder writes its commits as a plan (the paths of each and a message file), and the
