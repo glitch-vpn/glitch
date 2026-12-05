@@ -53,6 +53,14 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
+IDI_TRAY_DISCONNECTED_DARK  ICON "resources\\tray_disconnected_dark.ico"
+IDI_TRAY_DISCONNECTED_LIGHT ICON "resources\\tray_disconnected_light.ico"
+IDI_TRAY_CONNECTING_DARK    ICON "resources\\tray_connecting_dark.ico"
+IDI_TRAY_CONNECTING_LIGHT   ICON "resources\\tray_connecting_light.ico"
+IDI_TRAY_CONNECTED_DARK     ICON "resources\\tray_connected_dark.ico"
+IDI_TRAY_CONNECTED_LIGHT    ICON "resources\\tray_connected_light.ico"
+IDI_TRAY_ERROR_DARK         ICON "resources\\tray_error_dark.ico"
+IDI_TRAY_ERROR_LIGHT        ICON "resources\\tray_error_light.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////

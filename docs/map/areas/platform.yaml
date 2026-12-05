@@ -40,7 +40,7 @@ areas:
     what: The Windows runner, its resources and CMake, and the tray art
     paths:
       - windows/**
-      - assets/images/tray_*.ico
+      - tool/windows/render_tray_icons.py
     tests:
       - flutter build windows --debug
       - flutter build windows --profile
