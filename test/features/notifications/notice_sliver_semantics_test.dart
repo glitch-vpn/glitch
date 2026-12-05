@@ -114,6 +114,72 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets(
+    'a television row with no tap reads the card and keeps update a button',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpScreen(
+        tester,
+        TvNoticeHistory(
+          groups: [
+            NoticeGroup(NoticeDay.today, null, [
+              NoticeEntry(
+                noticeId: _noticeId,
+                kind: NoticeKind.newVersion,
+                arrivedAt: DateTime(2026, 12, 5, 11),
+                unread: false,
+                version: '2.0.0',
+                canUpdate: true,
+              ),
+            ]),
+          ],
+          now: _now,
+          filterLabel: 'All',
+          onFilter: () {},
+          onRead: () {},
+          onSettings: () {},
+          onLeave: () {},
+          onNavigation: () {},
+        ),
+        mode: ShellMode.television,
+        overrides: [noticeMomentProvider.overrideWithValue(_now)],
+      );
+
+      // A row that accepts OK keeps Update apart by that tap alone. This row
+      // has none, so the action's boundary is what keeps Update a button.
+      final row = find.byKey(const ValueKey<Object>(_noticeId));
+      tester
+          .widget<Focus>(
+            find.descendant(of: row, matching: find.byType(Focus)).first,
+          )
+          .focusNode!
+          .requestFocus();
+      await tester.pump();
+      await tester.pump();
+
+      final rowSemantics =
+          tester.getSemantics(find.text(_version.title)).getSemanticsData();
+      expect(rowSemantics.flagsCollection.isFocused, Tristate.isTrue);
+      expect(rowSemantics.flagsCollection.isButton, isFalse);
+      expect(rowSemantics.flagsCollection.isEnabled, isNot(Tristate.isFalse));
+      expect(rowSemantics.label, contains(_version.title));
+      expect(rowSemantics.label, contains(_version.text(version: '2.0.0')));
+      expect(rowSemantics.label, contains(_centre.time.hours(n: 1)));
+      expect(rowSemantics.label, isNot(contains(_update)));
+      expect(rowSemantics.hasAction(SemanticsAction.tap), isFalse);
+
+      final updateButton =
+          tester
+              .getSemantics(find.bySemanticsLabel(_update))
+              .getSemanticsData();
+      expect(updateButton.label, _update);
+      expect(updateButton.flagsCollection.isButton, isTrue);
+      expect(updateButton.flagsCollection.isEnabled, Tristate.isFalse);
+      expect(updateButton.hasAction(SemanticsAction.tap), isFalse);
+      semantics.dispose();
+    },
+  );
 }
 
 void _expectOwnNode(WidgetTester tester, String label, {bool tap = false}) {
