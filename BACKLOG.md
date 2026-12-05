@@ -72,7 +72,6 @@ Streams:
 
 ## Later
 
-- [B-0660](backlog/B-0660-periodic-refresh-stranded-after-clock-rollback.md) `platform` The periodic background refresh can stand hours away after the clock is moved back
 - [B-0658](backlog/B-0658-home-status-bar-moment-frozen.md) `app-ui` Home's subscription line counts its dates from the moment Home was first built
 - [B-0657](backlog/B-0657-sliver-cards-hide-their-dismiss-button.md) `app-ui` A screen reader may not reach a card's dismiss button in a sliver list
 - [B-0656](backlog/B-0656-tv-unclipped-groups-corners.md) `app-ui` TV groups built unclipped may draw square corners
@@ -163,6 +162,7 @@ Streams:
 
 ## Done
 
+- [B-0660](backlog/B-0660-periodic-refresh-stranded-after-clock-rollback.md) `platform` The periodic background refresh can stand hours away after the clock is moved back
 - [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
 - [B-0651](backlog/B-0651-announcement-history.md) `data` `app-ui` `design` `copy` Notifications: their settings, a centre with history, and a push when one arrives — (d) the screens
 - [B-0652](backlog/B-0652-background-refresh-android.md) `data` `platform` Subscriptions refresh in the background on Android, at their interval
