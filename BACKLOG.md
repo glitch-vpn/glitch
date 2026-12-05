@@ -75,6 +75,7 @@ Streams:
 
 ## Later
 
+- [B-0659](backlog/B-0659-miui-freezes-background-refresh.md) `platform` On MIUI the background refresh's process is frozen before it fetches
 - [B-0658](backlog/B-0658-home-status-bar-moment-frozen.md) `app-ui` Home's subscription line counts its dates from the moment Home was first built
 - [B-0657](backlog/B-0657-sliver-cards-hide-their-dismiss-button.md) `app-ui` A screen reader may not reach a card's dismiss button in a sliver list
 - [B-0656](backlog/B-0656-tv-unclipped-groups-corners.md) `app-ui` TV groups built unclipped may draw square corners

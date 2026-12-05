@@ -259,3 +259,6 @@ push. Not checked: the shade post on the phone, which posts nothing while the la
 disguised as Fast Weather, so a walk turns that off first), and the stick's background refresh, whose subscription was
 not yet due. Seen: with the announcements channel at low importance, Android's page names a sound (Капли) while the
 app's row reads Silent, which is true (a low-importance channel plays none) but may read as a contradiction.
+Walk 4 (5 Dec 2026): the stick's background refresh fetched and posted (announcements channel, private with a public
+version, the group summary) and the centre showed it; auto-ping runs right after a subscription is added on both
+devices; the phone's background post did not come, because MIUI froze the process before the engine ran (B-0659).
