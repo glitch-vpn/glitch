@@ -262,3 +262,8 @@ app's row reads Silent, which is true (a low-importance channel plays none) but 
 Walk 4 (5 Dec 2026): the stick's background refresh fetched and posted (announcements channel, private with a public
 version, the group summary) and the centre showed it; auto-ping runs right after a subscription is added on both
 devices; the phone's background post did not come, because MIUI froze the process before the engine ran (B-0659).
+
+## Done, 2026-12-05
+Walk 5, with the debug trigger, saw a provider's announcement posted to the phone's shade in the background and with
+the VPN connected, and to the stick: the background path is walked on both devices, as the foreground was in walks
+1–4. B-0652's background refresh is walked with it.
