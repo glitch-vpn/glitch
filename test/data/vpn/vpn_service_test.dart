@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -157,36 +158,67 @@ void main() {
     verifyNever(() => core.disconnect());
   });
 
-  test('quit stops a service tunnel before its startup replay', () async {
-    final reports = VpnStatusChannel.instance;
-    addTearDown(() => reports.emit(VpnStatus.disconnected));
-    when(() => core.status).thenAnswer((_) => reports.value);
-    when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
-    final stopRequest = Completer<String>();
+  test('quit leaves an unavailable core untouched', () async {
     final service = VpnService(
       core: core,
-      readActiveEngine: () => 'xray',
-      stopActiveEngine: (engine) {
-        expect(reports.value.status, VpnStatus.disconnected);
-        stopRequest.complete(engine);
-        return 0;
-      },
+      initializeCore: () async => throw ArgumentError('Missing DLL'),
     );
-    final ready = Completer<Result<void, ConnectFailure>>();
-    var stopped = false;
-    final quitting = service
-        .stopForQuit(ready.future)
-        .then((_) => stopped = true);
-    expect(
-      await stopRequest.future.timeout(const Duration(seconds: 2)),
-      'xray',
-    );
-    verifyNever(() => core.disconnect());
-    expect(stopped, isFalse);
-    reports.emit(VpnStatus.disconnecting);
-    reports.emit(VpnStatus.disconnected);
-    await quitting;
-    expect(stopped, isTrue);
+    final ready = service.initialize();
+    expect(await ready, isA<Err<void, ConnectFailure>>());
+    await service.stopForQuit(ready);
+    verifyZeroInteractions(core);
+  });
+
+  test(
+    'quit waits for a slow startup replay and a terminal stop report',
+    () async {
+      final service = VpnService(core: core);
+      final reports = VpnStatusChannel.instance;
+      addTearDown(() => reports.emit(VpnStatus.disconnected));
+      when(() => core.status).thenAnswer((_) => reports.value);
+      when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
+      when(() => core.disconnect()).thenAnswer((_) async {
+        reports.emit(VpnStatus.disconnecting);
+        // A connected event already in flight cannot finish the stop.
+        reports.emit(VpnStatus.connected);
+      });
+
+      final ready = Completer<Result<void, ConnectFailure>>();
+      var stopped = false;
+      final quitting = service
+          .stopForQuit(ready.future)
+          .then((_) => stopped = true);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      verifyZeroInteractions(core);
+      expect(stopped, isFalse);
+      reports.emit(VpnStatus.connected);
+      ready.complete(const Ok(null));
+      await pumpEventQueue();
+      verify(() => core.disconnect()).called(1);
+      expect(stopped, isFalse);
+
+      reports.emit(VpnStatus.error, reason: 'Engine failed while stopping');
+      await quitting;
+      expect(stopped, isTrue);
+    },
+  );
+
+  test('quit times out even if startup never reports', () {
+    fakeAsync((clock) {
+      final service = VpnService(core: core);
+      final ready = Completer<Result<void, ConnectFailure>>();
+      Object? failure;
+      unawaited(
+        service.stopForQuit(ready.future).catchError((Object error) {
+          failure = error;
+        }),
+      );
+      clock.elapse(const Duration(seconds: 3));
+      expect(failure, isA<TimeoutException>());
+      ready.complete(const Ok(null));
+      clock.flushMicrotasks();
+      verifyZeroInteractions(core);
+    });
   });
 
   test(
