@@ -74,13 +74,6 @@ bool WriteSetting(const wchar_t* key, const wchar_t* name, DWORD type,
   return status == ERROR_SUCCESS || (!value && status == ERROR_FILE_NOT_FOUND);
 }
 
-std::wstring ShortExecutablePath(const std::wstring& executable) {
-  wchar_t path[MAX_PATH];
-  const DWORD length = GetShortPathNameW(executable.c_str(), path, MAX_PATH);
-  return length > 0 && length < MAX_PATH ? std::wstring(path, length)
-                                         : std::wstring{};
-}
-
 std::wstring SignInCommand() {
   const auto executable = ExecutablePath();
   if (executable.empty()) return {};
@@ -103,14 +96,6 @@ std::wstring SignInCommand() {
   return command.size() <= kRunCommandLimit ? command : std::wstring{};
 }
 
-bool SameExecutable(const wchar_t* registered, const std::wstring& executable) {
-  const auto matches = [registered](const std::wstring& path) {
-    return CompareStringOrdinal(registered, -1, path.c_str(), -1, TRUE) ==
-           CSTR_EQUAL;
-  };
-  return matches(executable) || matches(ShortExecutablePath(executable));
-}
-
 bool LaunchAtSignIn() {
   const auto executable = ExecutablePath();
   if (executable.empty()) return false;
@@ -123,9 +108,9 @@ bool LaunchAtSignIn() {
   int count = 0;
   auto* arguments = CommandLineToArgvW(command, &count);
   if (!arguments) return false;
-  const bool enabled = count == 2 && *arguments[0] &&
+  const bool enabled = count == 2 &&
                        std::wstring_view(arguments[1]) == L"--tray" &&
-                       SameExecutable(arguments[0], executable);
+                       SameExecutablePath(arguments[0], executable);
   LocalFree(arguments);
   return enabled;
 }

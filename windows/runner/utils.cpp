@@ -27,6 +27,26 @@ std::wstring ExecutablePath() {
   return length > 0 && length < MAX_PATH ? std::wstring(path, length) : L"";
 }
 
+std::wstring ShortExecutablePath(const std::wstring& executable) {
+  wchar_t path[MAX_PATH];
+  const DWORD length = GetShortPathNameW(executable.c_str(), path, MAX_PATH);
+  return length > 0 && length < MAX_PATH ? std::wstring(path, length)
+                                        : std::wstring{};
+}
+
+bool SameExecutablePath(const std::wstring& first, const std::wstring& second) {
+  if (first.empty() || second.empty()) return false;
+  const auto matches = [](const std::wstring& left, const std::wstring& right) {
+    return CompareStringOrdinal(left.c_str(), -1, right.c_str(), -1, TRUE) ==
+           CSTR_EQUAL;
+  };
+  if (matches(first, second)) return true;
+  const auto first_short_path = ShortExecutablePath(first);
+  const auto second_short_path = ShortExecutablePath(second);
+  return !first_short_path.empty() && !second_short_path.empty() &&
+         matches(first_short_path, second_short_path);
+}
+
 std::vector<std::string> GetCommandLineArguments() {
   // Convert the UTF-16 command line arguments to UTF-8 for the Engine to use.
   int argc;

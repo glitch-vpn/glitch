@@ -13,6 +13,8 @@ void CreateAndAttachConsole();
 std::string Utf8FromUtf16(const wchar_t* utf16_string);
 
 std::wstring ExecutablePath();
+std::wstring ShortExecutablePath(const std::wstring& executable);
+bool SameExecutablePath(const std::wstring& first, const std::wstring& second);
 
 // Gets the command line arguments passed in as a std::vector<std::string>,
 // encoded in UTF-8. Returns an empty std::vector<std::string> on failure.

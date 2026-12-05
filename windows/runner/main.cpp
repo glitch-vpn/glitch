@@ -29,12 +29,8 @@ bool WindowBelongsToThisExecutable(HWND window) {
   const bool read =
       ::QueryFullProcessImageNameW(process, 0, other, &other_length) != 0;
   ::CloseHandle(process);
-  const auto own = ExecutablePath();
-  if (!read || own.empty()) return false;
-
-  return ::CompareStringOrdinal(own.data(), static_cast<int>(own.size()), other,
-                                static_cast<int>(other_length), TRUE) ==
-         CSTR_EQUAL;
+  return read && SameExecutablePath(ExecutablePath(),
+                                    std::wstring(other, other_length));
 }
 
 // The first argument that is not a switch: the link the OS passed when it
