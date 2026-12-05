@@ -46,3 +46,7 @@ waits for its stop (also on Windows shutdown and sign-out), launch at sign-in wi
 two switches in Settings › General merged at 767a1ce7 (Cursor's GPT-6.2 Sol, three rounds of Gemini review). Left:
 the live walk (UC-05: tray clicks, the notice, sign-in, UAC on a machine without the service) and the core's own
 stop when the app's pipe closes (libglitchcore).
+
+A QA walk of the built app then found that closing the window ignored Minimize to tray on close: Flutter took
+WM_CLOSE first and window_manager would not replay it. Every close (title bar, Alt+F4, taskbar) now goes through one
+native handler before Flutter, and the notice uses the standard icon; merged at 9a331ba4b (Gemini review clean).
