@@ -23,7 +23,8 @@ void main() {
   test('only a sign-in launch starts with no window', () {
     expect(startsInWindowsTray([]), isFalse);
     expect(startsInWindowsTray(['--tray']), isTrue);
-    expect(startsInWindowsTray(['--tray', '--glitch-admin-elevated']), isFalse);
+    expect(startsInWindowsTray(['--tray', '--glitch-admin-elevated']), isTrue);
+    expect(startsInWindowsTray(['--glitch-admin-elevated']), isFalse);
     expect(startsInWindowsTray(['--tray', 'glitchvpn://example']), isFalse);
   });
 

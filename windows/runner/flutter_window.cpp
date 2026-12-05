@@ -80,10 +80,12 @@ bool FlutterWindow::OnCreate() {
         animations_disabled_ = ClientAreaAnimationsDisabled();
         result->Success(flutter::EncodableValue(animations_disabled_));
       });
-  // A second instance run by an unelevated shell reaches an elevated window
-  // only if the window lets WM_COPYDATA through.
+  // An unelevated second instance can only restore this window and send a
+  // link. Neither message takes a tray action.
   ::ChangeWindowMessageFilterEx(GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
                                 nullptr);
+  ::ChangeWindowMessageFilterEx(GetHandle(), kGlitchVpnRestoreMessage,
+                                MSGFLT_ALLOW, nullptr);
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   // Window visibility is managed by window_manager from Dart

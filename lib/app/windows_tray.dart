@@ -23,7 +23,6 @@ part 'windows_tray.g.dart';
 
 bool startsInWindowsTray(List<String> arguments) =>
     arguments.contains('--tray') &&
-    !arguments.contains('--glitch-admin-elevated') &&
     arguments.every((argument) => argument.startsWith('-'));
 
 enum WindowsTrayIcon { disconnected, connecting, connected, error }

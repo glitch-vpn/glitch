@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <string_view>
 
 #include "resource.h"
 #include "utils.h"
@@ -21,6 +22,7 @@ constexpr UINT kTrayIcon = 1;
 constexpr UINT kConnectionCommand = 1;
 constexpr UINT kShowCommand = 2;
 constexpr UINT kQuitCommand = 3;
+constexpr size_t kRunCommandLimit = 260;
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kPersonalizeKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
@@ -66,17 +68,60 @@ bool WriteSetting(const wchar_t* key, const wchar_t* name, DWORD type,
   return status == ERROR_SUCCESS || (!value && status == ERROR_FILE_NOT_FOUND);
 }
 
+std::wstring ShortExecutablePath(const std::wstring& executable) {
+  wchar_t path[MAX_PATH];
+  const DWORD length = GetShortPathNameW(executable.c_str(), path, MAX_PATH);
+  return length > 0 && length < MAX_PATH ? std::wstring(path, length)
+                                         : std::wstring{};
+}
+
 std::wstring SignInCommand() {
   const auto executable = ExecutablePath();
-  return executable.empty() ? L"" : L"\"" + executable + L"\" --tray";
+  if (executable.empty()) return {};
+
+  const auto command_for = [](const std::wstring& path) {
+    auto command = L"\"" + path + L"\" --tray";
+    if (command.size() > kRunCommandLimit &&
+        path.find_first_of(L" \t") == std::wstring::npos) {
+      command = path + L" --tray";
+    }
+    return command;
+  };
+  auto command = command_for(executable);
+  if (command.size() <= kRunCommandLimit) return command;
+
+  // The Run key limits the whole command, not just the executable path.
+  const auto short_path = ShortExecutablePath(executable);
+  if (short_path.empty()) return {};
+  command = command_for(short_path);
+  return command.size() <= kRunCommandLimit ? command : std::wstring{};
+}
+
+bool SameExecutable(const wchar_t* registered, const std::wstring& executable) {
+  const auto matches = [registered](const std::wstring& path) {
+    return CompareStringOrdinal(registered, -1, path.c_str(), -1, TRUE) ==
+           CSTR_EQUAL;
+  };
+  return matches(executable) || matches(ShortExecutablePath(executable));
 }
 
 bool LaunchAtSignIn() {
-  wchar_t value[MAX_PATH + 16] = {};
-  DWORD size = sizeof(value);
-  return RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ,
-                      nullptr, value, &size) == ERROR_SUCCESS &&
-         value == SignInCommand();
+  const auto executable = ExecutablePath();
+  if (executable.empty()) return false;
+  wchar_t command[kRunCommandLimit + 1] = {};
+  DWORD size = sizeof(command);
+  if (RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ,
+                   nullptr, command, &size) != ERROR_SUCCESS || !*command) {
+    return false;
+  }
+  int count = 0;
+  auto* arguments = CommandLineToArgvW(command, &count);
+  if (!arguments) return false;
+  const bool enabled = count == 2 && *arguments[0] &&
+                       std::wstring_view(arguments[1]) == L"--tray" &&
+                       SameExecutable(arguments[0], executable);
+  LocalFree(arguments);
+  return enabled;
 }
 
 std::wstring WideText(const EncodableMap& args, const char* key) {
@@ -194,7 +239,7 @@ void WindowsTray::HandleCall(
     bool written = false;
     if (method == "setLaunchAtSignIn") {
       const auto command = SignInCommand();
-      written = !*enabled || (!command.empty() && command.size() < 260);
+      written = !*enabled || !command.empty();
       if (written) {
         written = WriteSetting(kRunKey, kRunValue, REG_SZ,
                                *enabled ? command.c_str() : nullptr,
