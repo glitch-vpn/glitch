@@ -88,11 +88,13 @@ Effort buys reasoning at each step; what an agent reads costs the same whatever 
 where something must be thought through — a review, a change where a mistake is quiet — and not where
 something must be carried over carefully. `max` is for the person to ask for.
 
-**Who reviews.** A reviewer is a model other than the builder's; a branch in the core, the plugin or what crosses
-a trust boundary gets two reviewers of two other models. On 4–5 Dec 2026 each model caught bugs the builder and a
-same-model reviewer had passed (a muted shade, a tray close that never closed, a lookalike route left open).
-Builders run in another agent's CLI by default; how, and what to do when one's limit runs out: the `agent-clis`
-skill.
+**Who reviews.** A reviewer is never the agent that built the change: it is a fresh agent, given the card, the
+branch and the commit range, and nothing of the build's context. Where the contributor has another model
+(`AGENTS.local.md`), the reviewer runs on it: on 4–5 Dec 2026 each other model caught bugs the builder and a
+same-model reviewer had passed (a muted shade, a tray close that never closed, a lookalike route left open). A
+branch in the core, the plugin or what crosses a trust boundary gets a second fresh reviewer, on yet another model
+where there is one, and not shown the first review. No review waits for a limit to reset (`agent-clis`, *Which
+tool*).
 
 **One heavy job at a time.** A merge's whole suite, `flutter build windows` with a running app, and a Go build of
 the core each take several gigabytes; two of them beside each other and the session's harness stops background

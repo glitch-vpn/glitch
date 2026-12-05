@@ -2,9 +2,6 @@
 name: style-reviewer
 model: claude-opus-5-5
 effort: medium
-codex-model: gpt-6.2-sol
-agy-model: gemini-4-neon-medium
-cursor-model: claude-sonnet-5-thinking-high
 description: Review a diff against docs/code-style.md — interactive-state ladder, icon sizing and design numbers, widget composition, Result and sealed switches, test and golden conventions, comments
 tools: Read, Grep, Glob, Bash
 ---

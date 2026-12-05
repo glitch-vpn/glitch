@@ -27,9 +27,10 @@ A rule every session needs is here. A rule of one domain is in `docs/map/<domain
 `## Rules and traps`. How code is written once it is allowed — the interactive-state ladder, design
 numbers, `Result`, tests, comments — is `docs/code-style.md`, which the `style-reviewer` agent holds a
 diff to. A how-to for a situation — a kind of machine, a phone, a merge, the goldens, a release — is a
-skill in `.claude/skills/`, loaded when the situation comes up. Facts of this one machine — its paths,
-its SDKs, the phone on it — are in `CLAUDE.local.md`, which is not committed; the `environment-detect`
-skill lists what it records. A defect not fixed now is in `BACKLOG.md`, filed through the `backlog`
+skill in `.claude/skills/`, loaded when the situation comes up. Facts of this one machine and the person
+working on it — its paths, its SDKs, the phone on it, the agent tools and models they have and how they want
+them used — are in `AGENTS.local.md`, which is not committed: read it first where it exists. The `setup` skill
+asks for them and writes it. A defect not fixed now is in `BACKLOG.md`, filed through the `backlog`
 skill.
 
 Skills and agent roles live where Claude Code finds them: a skill is `.claude/skills/<name>/SKILL.md`,
@@ -54,14 +55,13 @@ per-test results, the images looked at and the options rejected go into `report.
 scratch folder, and the report names that file. Before reporting, an agent stops every background
 command it started: one still running delivers the report again when it ends.
 
-A role names its Claude model in its frontmatter (`model`, `effort`) and its model in each other tool
-(`codex-model`, `agy-model`, `cursor-model`): the coordinator runs roles in Codex, Antigravity and Cursor as well as
-in Claude Code, and the `agent-clis` skill says when and how. Every run stays on this machine: no remote or cloud
-agents (the person, 2026-12-04).
+A role names its Claude model and effort in its frontmatter, which also say what it needs anywhere else: a
+strong model thinking hard, or a lighter one. Which model runs it in another agent's CLI is the contributor's choice,
+in `AGENTS.local.md`; the `agent-clis` skill says how to run it there.
 
 ## Environment
 
-Before running anything, load the `environment-detect` skill; on Windows also `windows-host`. Running
+Before running anything, load the `setup` skill; on Windows also `windows-host`. Running
 the thing and finding out is part of the work, not something to hand back: this kind of machine builds
 and runs the Windows app and drives a phone, so do not hedge with "if the toolchain is set up".
 
@@ -144,7 +144,7 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   keeps their rules itself, and never edits those files.
 - **No machine-specific paths.** An absolute path naming somebody's home directory is not a secret, but
   it is permanent once committed and this repository is public. Take a path from the environment or
-  pass it in; this machine's paths are in `CLAUDE.local.md`.
+  pass it in; this machine's paths are in `AGENTS.local.md`.
 - **No scratch files under `lib/` or `test/`.** A probe, a preview renderer, a one-off script lives in
   the scratchpad: those two are tracked, and `git add -A` sweeps them in. Render, look, delete in the
   same step, and list any file you made that is not part of the deliverable.

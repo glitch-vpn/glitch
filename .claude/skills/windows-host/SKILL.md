@@ -50,12 +50,12 @@ it ends the script with a `UnicodeEncodeError`: run it with `PYTHONIOENCODING=ut
 Windows in another locale names its built-in accounts in that language: on a Russian one
 `BUILTIN\Administrators` is `BUILTIN\Администраторы` and `NT AUTHORITY\SYSTEM` is localised too, even
 where the display language is English. A command that names a built-in account names it by SID
-(`icacls … /grant *S-1-5-32-544:F`). `CLAUDE.local.md` says what this machine's are.
+(`icacls … /grant *S-1-5-32-544:F`). `AGENTS.local.md` says what this machine's are.
 
 ## One path to the checkout
 
 Where a junction or a symlink reaches the checkout by a second path, build from one path only
-(`CLAUDE.local.md` names it). Flutter records each build's outputs as path strings and deletes the last
+(`AGENTS.local.md` names it). Flutter records each build's outputs as path strings and deletes the last
 build's that the new one did not write, so a build from one path deletes the files another path just
 wrote: the app builds without `kernel_blob.bin` and the window fails to start, or without
 `AssetManifest.bin` and the fonts, and every icon is a blank box. An editor or another session opened
@@ -87,7 +87,7 @@ at once is capped in `dart_test.yaml` (`docs/map/app-ui.md`, *Tests*).
 - `flutter run -d windows` builds and launches the app here. `flutter build windows --debug` writes
   `build\windows\x64\runner\Debug\glitch.exe` for a separate launch;
   running it is part of the work (AGENTS.md, *Environment*).
-- An installed Glitch VPN runs the `GlitchVpnCore` service from startup (`CLAUDE.local.md` says
+- An installed Glitch VPN runs the `GlitchVpnCore` service from startup (`AGENTS.local.md` says
   whether this machine has one). Look before starting anything —
   `Get-Process glitch -ErrorAction SilentlyContinue`, `Get-Service GlitchVpnCore` — and never stop,
   restart or reconfigure a service you did not start.

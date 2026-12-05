@@ -1,26 +1,24 @@
 ---
 name: agent-clis
-description: Running a Glitch VPN role in another agent's CLI — Codex, Antigravity (agy) or Cursor — instead of Claude Code — which tool and model to pick, writing the brief, each tool's command line and the traps that end a run with no answer, Codex's commit plan, what to do when a tool's limit runs out part-way, and never waiting for a reset. Load it before launching a builder or a reviewer in Codex, agy or Cursor, and when one of their runs fails or stalls.
+description: Running a Glitch VPN role in another agent's CLI — Codex, Antigravity (agy) or Cursor — instead of Claude Code — picking the tool and model from AGENTS.local.md, writing the brief, each tool's command line and the traps that end a run with no answer, Codex's commit plan, what to do when a tool's limit runs out part-way, and never waiting for a reset. Load it before launching a builder or a reviewer in Codex, agy or Cursor, and when one of their runs fails or stalls.
 ---
 
 # Roles in other agents' CLIs
 
-A role in `.claude/agents/<role>.md` names its Claude model (`model`, `effort`) and its model in each other tool
-(`codex-model`, `agy-model`, `cursor-model`). The `task` skill says which roles a task needs; this skill says how one
-runs outside Claude Code. Paths, permissions and quotas of this machine's tools are in `CLAUDE.local.md`.
+A role in `.claude/agents/<role>.md` names its Claude model and effort; which model runs it in each other tool, and
+whether the contributor has that tool at all, is in `AGENTS.local.md` (the `setup` skill writes it). The `task` skill
+says which roles a task needs; this skill says how one runs outside Claude Code.
 
 ## Which tool
 
-Builders run in Codex, Antigravity or Cursor by default, so Claude's limits go to coordinating, the designer, the
-copywriter and QA that needs Marionette's MCP (the person, 2026-12-04). A reviewer runs where its model is: it must
-differ from the builder's (`task`, §2a *Who reviews*), so a branch built in GPT and Gemini is read by Claude and Grok.
-
-Every run stays on this machine: no remote or cloud agents (the person, 2026-12-04).
+The contributor's `AGENTS.local.md` says which tools they have and how they want them used: which builds by
+default, which reviews. Where it says nothing, a role runs in Claude Code. A reviewer runs on a model other than the
+builder's where the contributor has one (`task`, §2a *Who reviews*).
 
 Work never waits for a limit to reset while another tool or model can do it (the person, 2026-12-05). A limit
-message names one pool, not the whole tool — Cursor keeps Grok apart from the third-party models — so before
-deferring, send the other models a one-line prompt and see who answers. A review with no other model left runs in
-Claude Code, in an agent with a fresh context and none of the earlier reviews' conclusions.
+message names one pool, not always the whole tool, so before deferring, send the other models a one-line prompt and
+see who answers. A review with no other model left runs in Claude Code, in an agent with a fresh context and none of
+the earlier reviews' conclusions.
 
 ## The brief
 

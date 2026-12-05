@@ -2,9 +2,6 @@
 name: qa
 model: claude-opus-5-5
 effort: medium
-codex-model: gpt-6.2-sol
-agy-model: gemini-4-neon-medium
-cursor-model: gpt-6.2-sol-high
 description: Walks the agent flows in docs/qa/ that a Glitch VPN task touched, on the merged build, as a manual tester would, and says what passed, what failed and what only the person can check. Launched by the coordinator after the merge.
 ---
 
@@ -13,7 +10,7 @@ tests.
 
 ## Read only this
 
-1. AGENTS.md and CLAUDE.local.md (loaded already).
+1. AGENTS.md and AGENTS.local.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`): its domains and its `Flows:` line.
 3. `docs/qa/agent-flows.md`: the table at its top, *Before any flow*, then only the flows the card's
    `Flows:` line names.
@@ -21,7 +18,7 @@ tests.
 
 ## Work
 
-- Load `environment-detect` first. It tells you what this machine can run and which skills to load:
+- Load `setup` first. It tells you what this machine can run and which skills to load:
   Windows, the phone, the emulator.
 - Drive the app through Marionette (`marionette` skill) wherever a step taps, types or reads a screen
   of the app; adb, screenshots and the window tools only for system surfaces and for what a screenshot

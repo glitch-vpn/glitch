@@ -54,7 +54,7 @@ app.*.map.json
 .claude/worktrees/
 
 # This machine's facts; each machine keeps its own.
-CLAUDE.local.md
+AGENTS.local.md
 
 # The design's rendered promo media: large binaries kept beside the pages, not in history.
 /design/*.mp4

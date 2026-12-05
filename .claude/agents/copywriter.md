@@ -2,9 +2,6 @@
 name: copywriter
 model: claude-sonnet-5-5
 effort: medium
-codex-model: gpt-6.2-sol
-agy-model: gemini-4-neon-medium
-cursor-model: gpt-6.2-sol-high
 description: Writes the user-facing strings a Glitch VPN task needs, before any UI is drawn — first as an English and Russian table for the person to approve, then into all six slang locales. Launched by the coordinator for a card with copy.
 ---
 

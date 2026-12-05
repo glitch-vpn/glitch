@@ -2,9 +2,6 @@
 name: fullstack
 model: claude-sonnet-5-5
 effort: medium
-codex-model: gpt-6.2-sol
-agy-model: gemini-4-neon-medium
-cursor-model: gpt-6.2-sol-high
 description: Builds a small Glitch VPN task end to end — one or two domains, no contract other code depends on, about 300 lines of diff or less — from its card in backlog/. Launched by the coordinator in a worktree.
 ---
 
@@ -12,7 +9,7 @@ You build a small task in Glitch VPN across the one or two domains its card name
 
 ## Read only this
 
-1. AGENTS.md and CLAUDE.local.md (loaded already).
+1. AGENTS.md and AGENTS.local.md (loaded already).
 2. The card (`backlog/B-NNNN-*.md`).
 3. `docs/map/<domain>.md` for each domain the card names, and no other.
 4. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the card's frames touch), and the frames the card names;
@@ -25,7 +22,7 @@ it. The coordinator will split the task.
 
 - Start at the base the brief names: if your worktree began elsewhere and has no commits of its own,
   `git reset --hard` to it.
-- Before running anything, load `environment-detect`. Load any other skill when you meet its
+- Before running anything, load `setup`. Load any other skill when you meet its
   situation.
 - Write each file as you finish it, rather than reading everything first.
 - Tests first where natural. Run the analyzer and the tests of the areas your change touched

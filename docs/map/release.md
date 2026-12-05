@@ -108,7 +108,7 @@ The Android builds name the three ABIs the core ships for (armeabi-v7a, arm64-v8
 for any other ABI would install and fail to load the core. The GitHub release carries one APK per ABI,
 since the core is about 70 MB in each; Play splits the AAB by itself.
 
-The Inno script compiles with `ISCC.exe` (`CLAUDE.local.md` says where it is); from Git Bash its
+The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); from Git Bash its
 `/D…` and `/O…` options need `MSYS2_ARG_CONV_EXCL='*'` (`windows-host`).
 
 ### What CI runs

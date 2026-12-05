@@ -11,7 +11,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - One agent drives a device at a time. Another agent's install or `am start` takes the foreground
   mid-walk and its keys land in the wrong app (2026-11-19); a brief that installs, starts or presses
   keys on a device is launched only while no other run holds that device.
-  `CLAUDE.local.md` names this machine's phone.
+  `AGENTS.local.md` names this machine's phone.
 - From Git Bash, adb paths need `MSYS_NO_PATHCONV=1` (`windows-host`).
 - The package is `io.github.glitchvpn`; a debug build is `io.github.glitchvpn.debug` (`applicationIdSuffix` in
   `android/app/build.gradle.kts`), so both can be on one device. Check which one a command reaches
@@ -86,7 +86,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 ## The emulator
 
 The core ships for `arm64-v8a` and `x86_64`, so an emulator runs an `x86_64` image. Start one with
-`<Android SDK>/emulator/emulator -avd <name>`; `-list-avds` names them, and `CLAUDE.local.md` lists this
+`<Android SDK>/emulator/emulator -avd <name>`; `-list-avds` names them, and `AGENTS.local.md` lists this
 machine's.
 
 ## MIUI
@@ -96,7 +96,7 @@ machine's.
 - `adb install -r` completes only after a confirmation MIUI raises some seconds later. Run the install
   in the background, poll `adb shell dumpsys window | grep mCurrentFocus` for `AdbInstallActivity`, and
   tap its install button with `adb shell input tap <x> <y>`: read the coordinates off a screenshot once,
-  and keep them in `CLAUDE.local.md`. `input tap` needs "USB debugging (Security settings)", which the
+  and keep them in `AGENTS.local.md`. `input tap` needs "USB debugging (Security settings)", which the
   person switches on by hand. The prompt counts down about ten seconds and then cancels itself
   (`INSTALL_FAILED_USER_RESTRICTED`), and the focus poll does not always see it: what holds is tapping
   the button every second and a half for about twenty seconds while the install runs.

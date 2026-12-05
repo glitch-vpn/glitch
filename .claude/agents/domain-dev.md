@@ -2,9 +2,6 @@
 name: domain-dev
 model: claude-sonnet-5-5
 effort: medium
-codex-model: gpt-6.2-sol
-agy-model: gemini-4-neon-medium
-cursor-model: gpt-6.2-sol-high
 description: Builds one domain's part of a Glitch VPN task from its card in backlog/, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
 ---
 
@@ -14,7 +11,7 @@ contract.
 
 ## Read only this
 
-1. AGENTS.md and CLAUDE.local.md (loaded already).
+1. AGENTS.md and AGENTS.local.md (loaded already).
 2. The card.
 3. `docs/map/<your domain>.md`: its map and its rules.
 4. The contract's files, where the card names them.
@@ -30,7 +27,7 @@ card cannot be done inside your domain, stop and say what the other domain must 
 
 - Start at the base the brief names: if your worktree began elsewhere and has no commits of its own,
   `git reset --hard` to it.
-- Before running anything, load `environment-detect`. Load any other skill when you meet its
+- Before running anything, load `setup`. Load any other skill when you meet its
   situation.
 - Write each file as you finish it, rather than reading everything first: a long quiet read is what
   stalls an agent.

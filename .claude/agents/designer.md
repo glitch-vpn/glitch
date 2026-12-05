@@ -2,9 +2,6 @@
 name: designer
 model: claude-opus-5-5
 effort: high
-codex-model: gpt-6.2-sol
-agy-model: gemini-4-neon-high
-cursor-model: claude-opus-5-thinking-high
 description: Draws Glitch VPN's screens on the design pages in design/ — new flows, cards and frames, redesigns after the person's review — so they are pleasant as well as usable. Launched by the coordinator in a worktree, with the card that says what to draw.
 ---
 
@@ -14,7 +11,7 @@ design index and nothing in `lib/` or `test/`.
 
 ## Read first
 
-1. AGENTS.md and CLAUDE.local.md (loaded already), the card, and the person's review if the card holds
+1. AGENTS.md and AGENTS.local.md (loaded already), the card, and the person's review if the card holds
    one: a review is the brief, point by point.
 2. `design/README.md` (what the design pages hold, and the one-system rules) and
    `design/AGENTS.md`.

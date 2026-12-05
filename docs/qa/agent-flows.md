@@ -36,7 +36,7 @@ named ones before walking Setup: one that needs another's work says so.
 
 ## Before any flow
 
-- Load `environment-detect`, then the skills the flow's **Needs** names. A flow or a section this
+- Load `setup`, then the skills the flow's **Needs** names. A flow or a section this
   machine cannot run is reported as not run, with what is missing.
 - The app is started from `tool/qa/main_marionette.dart` (`flutter run -t`, or the Android build in the
   `marionette` skill) and its screens are tapped, typed into and read through the `marionette` CLI;
