@@ -13,7 +13,6 @@ import '../sources/config_blob.dart';
 import '../sources/link_label.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
-import '../sources/payload_limit.dart';
 import 'carried_servers.dart';
 import 'repository_failure.dart';
 import 'server_group.dart';
@@ -150,8 +149,15 @@ class ConfigRepository {
 
   /// A refused insert takes the whole transaction with it, so a store failure
   /// reports every parsed entry as unstored rather than singling one out.
-  Future<AddConfigsResult> addConfigs(String blob, {int? providerId}) async {
-    final parsed = await parseOnWorker(blob, parseConfigBlob);
+  Future<AddConfigsResult> addConfigs(
+    String blob, {
+    int? providerId,
+    String? wireguardConfigName,
+  }) async {
+    final parsed = await readConfigBlob(
+      blob,
+      wireguardConfigName: wireguardConfigName,
+    );
     if (parsed == null) {
       return const AddConfigsResult(
         added: [],

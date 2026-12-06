@@ -88,7 +88,7 @@ class _Run {
       onCreated?.call(7);
       return fetch(url);
     },
-    addConfigs: (blob) async {
+    addConfigs: (blob, {wireguardConfigName}) async {
       storedBlobs.add(blob);
       return outcome;
     },

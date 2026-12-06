@@ -48,6 +48,20 @@ void main() {
 
   tearDown(() => db.close());
 
+  test(
+    'a named config file keeps its name and original text when stored',
+    () async {
+      const config =
+          '[Interface]\r\nAddress = 10.8.0.2/32\r\n'
+          '[Peer]\r\nEndpoint = 198.51.100.24:51820\r\n';
+      await repository.addConfigs(config, wireguardConfigName: 'Home router');
+
+      final saved = await db.select(db.servers).getSingle();
+      expect(saved.name, 'Home router');
+      expect(saved.rawLink, config);
+    },
+  );
+
   Future<int> insertSubscriptionProvider() => db
       .into(db.providers)
       .insert(

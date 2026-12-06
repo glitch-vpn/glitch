@@ -111,7 +111,7 @@ class _GalleryAddStepperState extends State<GalleryAddStepper> {
             const Ok(FirstFetchFailed(0, FetchFailure(FetchFailureKind.other))),
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:
-        (_) async => const AddConfigOutcome(
+        (_, {wireguardConfigName}) async => const AddConfigOutcome(
           added: 0,
           duplicates: 0,
           rejected: [],

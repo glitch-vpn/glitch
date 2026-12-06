@@ -91,6 +91,11 @@ final class ConfigsStored extends AddConfigSubmission {
 const unreadableErrorDelay = Duration(milliseconds: 600);
 
 typedef PastedLinkReader = Future<ImportedLink> Function(String text);
+typedef StoreConfigs =
+    Future<AddConfigOutcome> Function(
+      String blob, {
+      String? wireguardConfigName,
+    });
 
 /// Reads what was pasted, and counts text that is neither an address nor a
 /// config that parses as unreadable: [readImportedLink] hands such text on as
@@ -119,7 +124,7 @@ class AddConfigFlow extends ChangeNotifier {
     addSubscription,
     required Future<Result<void, RepositoryFailure>> Function(int providerId)
     deleteSubscription,
-    required Future<AddConfigOutcome> Function(String blob) addConfigs,
+    required StoreConfigs addConfigs,
     PastedLinkReader readLink = readPastedLink,
     String? incomingServersText,
     IncomingImport? incoming,
@@ -150,7 +155,7 @@ class AddConfigFlow extends ChangeNotifier {
   _addSubscription;
   final Future<Result<void, RepositoryFailure>> Function(int providerId)
   _deleteSubscription;
-  final Future<AddConfigOutcome> Function(String blob) _addConfigs;
+  final StoreConfigs _addConfigs;
   final PastedLinkReader _readLink;
 
   /// Called with the profile's JSON when a routing link is pasted or scanned,
@@ -614,10 +619,17 @@ class AddConfigFlow extends ChangeNotifier {
 
   Future<AddConfigSubmission> _submit() async {
     final ImportedLink link;
+    String? wireguardConfigName;
     switch (_incoming) {
-      case IncomingServer(:final server, :final details, :final blob):
+      case IncomingServer(
+        :final server,
+        :final details,
+        :final blob,
+        wireguardConfigName: final receivedName,
+      ):
         if (_isReceivedConfirmation) {
           link = ImportedConfigs(blob);
+          wireguardConfigName = receivedName;
         } else {
           link = ImportedConfigs(
             _fingerprintPicked && details.setsFingerprint
@@ -671,7 +683,10 @@ class AddConfigFlow extends ChangeNotifier {
         _storing = true;
         notifyListeners();
         try {
-          final outcome = await _addConfigs(blob);
+          final outcome = await _addConfigs(
+            blob,
+            wireguardConfigName: wireguardConfigName,
+          );
           return ConfigsStored(outcome);
         } finally {
           _storing = false;

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
+import '../net/device_link/config_transfer.dart';
 import '../net/device_link/link_invitation.dart';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
@@ -66,6 +67,7 @@ final class IncomingServer extends IncomingImport {
     required this.server,
     required this.details,
     required this.blob,
+    this.wireguardConfigName,
   });
 
   final ParsedServer server;
@@ -73,6 +75,7 @@ final class IncomingServer extends IncomingImport {
 
   /// The config the import read, which may contain more than the server link.
   final String blob;
+  final String? wireguardConfigName;
 
   @override
   String toString() => 'IncomingServer(${server.badgeLabel})';
@@ -232,8 +235,12 @@ Future<IncomingLink> readReceivedConfig(String text) async =>
     await parseOnWorker(text, receivedConfigFrom) ??
     const IncomingRefused(IncomingRefusal.unreadable);
 
-IncomingLink receivedConfigFrom(String text) =>
-    _incomingFromImported(importedLinkFrom(text));
+IncomingLink receivedConfigFrom(String text) {
+  final (:config, :wireguardConfigName) = readConfigTransfer(text);
+  return wireguardConfigName == null
+      ? _incomingFromImported(importedLinkFrom(config))
+      : _server(config, wireguardConfigName: wireguardConfigName);
+}
 
 IncomingLink _subscription(String url) {
   final address = Uri.tryParse(url.trim());
@@ -262,8 +269,11 @@ String maskedSubscriptionAddress({
 }) =>
     '${displayedText('$scheme://${hostAndPort(host, port)}/')}$subscriptionAddressMask';
 
-IncomingLink _server(String blob) {
-  final result = parseConfigBlob(blob);
+IncomingLink _server(String blob, {String? wireguardConfigName}) {
+  final result = parseConfigBlob(
+    blob,
+    wireguardConfigName: wireguardConfigName,
+  );
   if (result.servers.isEmpty) {
     return const IncomingRefused(IncomingRefusal.unreadable);
   }
@@ -281,6 +291,7 @@ IncomingLink _server(String blob) {
   return IncomingServer(
     server: server,
     blob: blob,
+    wireguardConfigName: wireguardConfigName,
     details: IncomingServerDetails(
       name: name.isEmpty ? address : name,
       address: address,

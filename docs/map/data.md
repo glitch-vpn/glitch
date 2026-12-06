@@ -779,6 +779,13 @@ The link opens as soon as the code is read, names both ends, and only then moves
 
   The listener fakes hand the screen a `FakeListeningLink`, the connection fakes a `FakeSendingLink` or
   `FakeReceivingLink`; the two connection openers are one `FakeLinkOpener<Link>`.
+- **What a phone or desktop sends is UTF-8 config text.** A WireGuard or AmneziaWG file has no name
+  field, so `config_transfer.dart` can put the saved server name in a leading `# Glitch VPN server name: `
+  comment in the same encrypted payload. The name is cleaned for display, and the sender omits
+  the comment if it would put the file over the parser's link limit. A TV that only reads INI ignores
+  the comment; a file without the comment still opens and uses the endpoint as its name. A TV that
+  reads the name separates it before parsing, shows it on confirmation, and stores it separately from
+  the original config text on Add. Server links and subscription addresses keep their own format.
 - **What a TV sends is an envelope** (`link_envelope.dart`): the kind's name (`report`, `logs` or `connections`),
   a line feed, then the body, which is exactly what the phone's own Save or Share of the same thing writes: the
   report's file, the shared log text, the shared connections text. Every sender writes through
@@ -822,7 +829,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   device's interfaces (`listOwnAddresses`, `NetworkInterface.list`) as `LinkPeerNotReached`, with nothing
   connected, as they do any address `isLinkAddress` does not allow; the list is read for each link under
   `connectionDeadline`, and a list that fails or does not answer in time refuses too.
-- **Names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
+- **Device names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
   cleaned on both ends (`cleanLinkName`): controls and format characters become a space, a character keeps at most
   `maximumCombiningMarks` (two) combining marks, and the name is cut to `maximumNameCharacters`, since a name
   with stacked marks would run through the address drawn under it. `platformDeviceName` is Android's device name through the

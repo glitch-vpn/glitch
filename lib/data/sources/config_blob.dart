@@ -6,9 +6,18 @@ import 'clash_document.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'payload_limit.dart';
 import 'share_link_server.dart' show isBareHttpAddress, unreadHttpEntry;
 
-BlobParseResult parseConfigBlob(String blob) {
+Future<BlobParseResult?> readConfigBlob(
+  String blob, {
+  String? wireguardConfigName,
+}) => parseOnWorker(
+  blob,
+  (text) => parseConfigBlob(text, wireguardConfigName: wireguardConfigName),
+);
+
+BlobParseResult parseConfigBlob(String blob, {String? wireguardConfigName}) {
   // A Clash document is one thing rather than a list of links, so it is read
   // whole before the blob is split into entries.
   final clash = parseClashProxies(blob);
@@ -17,8 +26,12 @@ BlobParseResult parseConfigBlob(String blob) {
   final servers = <ParsedServer>[];
   final failures = <ParseFailure>[];
 
-  for (final entry in splitBlobEntries(blob)) {
-    switch (parseLink(entry)) {
+  final entries =
+      wireguardConfigName != null && isRawWireguardConfig(blob)
+          ? [blob]
+          : splitBlobEntries(blob);
+  for (final entry in entries) {
+    switch (parseLink(entry, wireguardConfigName: wireguardConfigName)) {
       // A pasted `http(s)://host:port` alone is a subscription address.
       case LinkParsed() when isBareHttpAddress(entry):
         failures.add(unreadHttpEntry(entry));
@@ -37,7 +50,7 @@ BlobParseResult parseConfigBlob(String blob) {
 List<String> splitBlobEntries(String blob) {
   final trimmed = blob.trim();
   if (trimmed.isEmpty) return const [];
-  if (trimmed.contains('[Interface]')) return [trimmed];
+  if (isRawWireguardConfig(trimmed)) return [trimmed];
 
   return trimmed
       .split('\n')

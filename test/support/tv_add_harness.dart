@@ -13,9 +13,11 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_motion.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
+import 'package:glitch_vpn/data/db/app_database.dart' show SavedServer;
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/config_file_picker.dart';
 import 'package:glitch_vpn/features/home/application/config_receiver.dart';
@@ -28,6 +30,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import 'fake_listening_link.dart';
 import 'fake_vpn_service.dart';
+import 'fixtures.dart';
 import 'home_harness.dart';
 import 'pump_screen.dart';
 import 'subscription_details_fixture.dart';
@@ -62,12 +65,20 @@ Endpoint = 198.51.100.24:51820
 AllowedIPs = 0.0.0.0/0
 ''';
 
+final SavedServer tvReceivedFileServer = savedServer(1, 'Home router').copyWith(
+  protocol: ServerProtocol.amneziaWg,
+  rawLink: tvReceivedAmneziaConfig,
+  host: '198.51.100.24',
+  port: 51820,
+);
+
 const tvAddOpener = Key('tv add opener');
 
 /// A home controller that records the blobs it is asked to store, and holds a
 /// subscription's first fetch until a test completes [firstFetch].
 class RecordingAddController extends HomeController {
   static final stored = <String>[];
+  static final storedWireguardNames = <String>[];
   static final subscribed = <String>[];
   static final deleted = <int>[];
   static var firstFetch = Completer<Result<FirstFetch, RepositoryFailure>>();
@@ -103,8 +114,14 @@ class RecordingAddController extends HomeController {
   HomeState build() => const HomeState();
 
   @override
-  Future<AddConfigOutcome> addConfigs(String blob) async {
+  Future<AddConfigOutcome> addConfigs(
+    String blob, {
+    String? wireguardConfigName,
+  }) async {
     stored.add(blob);
+    if (wireguardConfigName != null) {
+      storedWireguardNames.add(wireguardConfigName);
+    }
     return addConfigsOutcome;
   }
 }
@@ -162,6 +179,7 @@ Future<void> pumpTvAdd(
   AppLocale locale = AppLocale.en,
 }) async {
   RecordingAddController.stored.clear();
+  RecordingAddController.storedWireguardNames.clear();
   RecordingAddController.subscribed.clear();
   RecordingAddController.deleted.clear();
   RecordingAddController.firstFetch = Completer();

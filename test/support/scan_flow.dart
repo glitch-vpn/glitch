@@ -30,7 +30,9 @@ AddConfigFlow stubFlow({
       (_, {onCreated, cancelled}) async =>
           throw StateError('a stub flow adds nothing'),
   deleteSubscription: (_) async => const Ok(null),
-  addConfigs: (_) async => throw StateError('a stub flow adds nothing'),
+  addConfigs:
+      (_, {wireguardConfigName}) async =>
+          throw StateError('a stub flow adds nothing'),
   readLink: stubLinkReader,
   scanner: scanner,
   scanHost: scanHost,

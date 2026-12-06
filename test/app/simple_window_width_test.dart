@@ -251,7 +251,7 @@ Future<void> _addConfig(WidgetTester tester, _Run run) async {
     addSubscription: (_, {onCreated, cancelled}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:
-        (_) async => const AddConfigOutcome(
+        (_, {wireguardConfigName}) async => const AddConfigOutcome(
           added: 0,
           duplicates: 0,
           rejected: [],

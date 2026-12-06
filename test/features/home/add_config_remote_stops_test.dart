@@ -19,7 +19,7 @@ void main() {
       addSubscription:
           (url, {onCreated, cancelled}) => throw UnimplementedError(),
       deleteSubscription: (providerId) => throw UnimplementedError(),
-      addConfigs: (blob) => throw UnimplementedError(),
+      addConfigs: (blob, {wireguardConfigName}) => throw UnimplementedError(),
     );
     addTearDown(flow.dispose);
     final remote = FakeRemoteControls();

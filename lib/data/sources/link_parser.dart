@@ -66,7 +66,7 @@ String awgLinkFor(String config, {String? name}) {
   return 'awg://$payload${name == null ? '' : '#${Uri.encodeComponent(name)}'}';
 }
 
-LinkParseResult parseLink(String input) {
+LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
   if (input.length > maximumLinkLength) {
     return LinkFailed(MalformedLink(redactEntry(input), 'too long'));
   }
@@ -76,7 +76,13 @@ LinkParseResult parseLink(String input) {
     return const LinkFailed(UnsupportedScheme('<empty>', ''));
   }
 
-  if (isRawWireguardConfig(trimmed)) return _parseWireguardIni(trimmed);
+  if (isRawWireguardConfig(trimmed)) {
+    return _parseWireguardIni(
+      trimmed,
+      rawLink: wireguardConfigName == null ? null : input,
+      wireguardConfigName: wireguardConfigName,
+    );
+  }
 
   final schemeEnd = trimmed.indexOf('://');
   if (schemeEnd <= 0) {
@@ -291,6 +297,7 @@ LinkParseResult _parseWireguardIni(
   String ini, {
   String? rawLink,
   String? name,
+  String? wireguardConfigName,
 }) {
   final config = readWireguardIni(ini);
   if (config == null) {
@@ -306,7 +313,10 @@ LinkParseResult _parseWireguardIni(
           config.isAmnezia
               ? ServerProtocol.amneziaWg
               : ServerProtocol.wireguard,
-      name: displayName.nullIfEmpty ?? hostAndPort(config.host, config.port),
+      name:
+          wireguardConfigName ??
+          displayName.nullIfEmpty ??
+          hostAndPort(config.host, config.port),
       host: config.host,
       port: config.port,
       countryCode: countryCode,

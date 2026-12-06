@@ -8,13 +8,14 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/send_to_tv_step.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
+import '../support/results.dart';
 import '../support/tv_add_harness.dart';
 import '../support/tv_harness.dart';
 
@@ -180,11 +181,10 @@ void main() {
 
   // Design golden: TV152 goldens/tv_add_tv152
   _frames('tv152', 'a received AmneziaWG config', (tester, receiver) async {
-    await _receive(
-      tester,
-      receiver,
-      awgLinkFor(tvReceivedAmneziaConfig, name: 'Home router'),
+    final payload = valueOf(
+      await serverSendChoice(tvReceivedFileServer).read(),
     );
+    await _receive(tester, receiver, payload);
   });
 
   // Design golden: TV153 goldens/tv_add_tv153

@@ -56,7 +56,8 @@ void main() {
         addSubscription:
             (_, {onCreated, cancelled}) async => throw UnimplementedError(),
         deleteSubscription: (_) async => throw UnimplementedError(),
-        addConfigs: (_) async => throw UnimplementedError(),
+        addConfigs:
+            (_, {wireguardConfigName}) async => throw UnimplementedError(),
         readLink: (text) async => read(text),
       );
       addTearDown(flow.dispose);
@@ -149,7 +150,7 @@ void main() {
           );
         },
         deleteSubscription: (_) async => const Ok(null),
-        addConfigs: (blob) async {
+        addConfigs: (blob, {wireguardConfigName}) async {
           await beforeStoring?.call();
           storedBlobs.add(blob);
           return const AddConfigOutcome(

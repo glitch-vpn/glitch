@@ -19,6 +19,7 @@ import '../../../core/ui/link_form.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart' show SavedServer;
 import '../../../data/db/tables.dart' show ProviderKind;
+import '../../../data/net/device_link/config_transfer.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/store_failure.dart';
@@ -254,11 +255,14 @@ SendChoice subscriptionSendChoice(
   read: () => _readSubscriptionAddress(subscriptions, providerId),
 );
 
-/// A server of the user's own as a config to send: the link it was added from.
+/// A server's share link or its config file with a name for the receiving TV.
 SendChoice serverSendChoice(SavedServer server) => SendChoice(
   key: (kind: SendChoiceKind.server, id: server.id),
   name: serverDisplayName(server),
-  read: () async => Ok(sharedLinkOf(server)),
+  read:
+      () async => Ok(
+        writeConfigTransfer(sharedLinkOf(server), serverName: server.name),
+      ),
 );
 
 Future<Result<String, RepositoryFailure>> _readSubscriptionAddress(

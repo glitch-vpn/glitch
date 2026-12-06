@@ -46,7 +46,7 @@ Future<void> _openAddedStep(WidgetTester tester) async {
     addSubscription:
         (_, {onCreated, cancelled}) async => Ok(FirstFetchLanded(_summary)),
     addConfigs:
-        (_) async => const AddConfigOutcome(
+        (_, {wireguardConfigName}) async => const AddConfigOutcome(
           added: 0,
           duplicates: 0,
           rejected: [],

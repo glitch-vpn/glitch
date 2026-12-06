@@ -100,7 +100,10 @@ final _summary = AddedSubscription(
 
 const _hostBodyKey = Key('add-stepper-host-body');
 
-Future<AddConfigOutcome> _storeNothing(String blob) async =>
+Future<AddConfigOutcome> _storeNothing(
+  String blob, {
+  String? wireguardConfigName,
+}) async =>
     const AddConfigOutcome(added: 0, duplicates: 0, rejected: [], unstored: []);
 
 /// The camera the phone's frames stand beside Paste with; the desktop has none.

@@ -14,10 +14,12 @@ import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
+import 'package:glitch_vpn/features/home/presentation/send_to_tv_step.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/fake_listening_link.dart';
 import '../../../support/pump_screen.dart';
+import '../../../support/results.dart';
 import '../../../support/semantics_expectations.dart';
 import '../../../support/tv_add_harness.dart';
 import '../../../support/tv_harness.dart';
@@ -146,6 +148,39 @@ void main() {
   });
 
   group('what arrives', () {
+    testWidgets(
+      'a file transfer shows the saved server name and adds its file',
+      (tester) async {
+        await underAndroid(() async {
+          final receiver = await _openTv19(tester);
+          final payload = valueOf(
+            await serverSendChoice(tvReceivedFileServer).read(),
+          );
+          await _settle(tester, receiver.latest, Ok(receivedText(payload)));
+
+          expect(find.text('Home router', findRichText: true), findsOneWidget);
+          expect(
+            find.text('198.51.100.24:51820', findRichText: true),
+            findsOneWidget,
+          );
+          expect(find.byType(EditableText), findsNothing);
+          expect(
+            find.textContaining(tvReceivedPrivateKey, findRichText: true),
+            findsNothing,
+          );
+          expect(
+            find.textContaining(tvReceivedPresharedKey, findRichText: true),
+            findsNothing,
+          );
+          expect(RecordingAddController.stored, isEmpty);
+
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+          expect(RecordingAddController.stored, [tvReceivedAmneziaConfig]);
+          expect(RecordingAddController.storedWireguardNames, ['Home router']);
+        });
+      },
+    );
+
     for (final (label, config, address, hidden) in [
       (
         'AmneziaWG config',

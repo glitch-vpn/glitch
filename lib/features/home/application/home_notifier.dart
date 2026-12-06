@@ -375,8 +375,13 @@ class HomeController extends _$HomeController {
   /// change that only a new session picks up.
   Future<Result<void, ConnectFailure>> reconnect() => _reconnect();
 
-  Future<AddConfigOutcome> addConfigs(String blob) async {
-    final result = await ref.read(configRepositoryProvider).addConfigs(blob);
+  Future<AddConfigOutcome> addConfigs(
+    String blob, {
+    String? wireguardConfigName,
+  }) async {
+    final result = await ref
+        .read(configRepositoryProvider)
+        .addConfigs(blob, wireguardConfigName: wireguardConfigName);
     final added = result.added.firstOrNull;
     if (added != null) unawaited(_measureAfterAdd(added.providerId));
     return AddConfigOutcome(
