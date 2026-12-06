@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
+import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
@@ -233,27 +234,75 @@ void main() {
     }
 
     testWidgets(
-      'a received server list shows its count and adds as one config',
+      'TV155 and TV156 let the remote read each server before adding all',
       (tester) async {
         await underAndroid(() async {
           final receiver = await _openTv19(tester);
-          const config = '$tvAddedServer\n$tvReceivedServer\n';
-          await _settle(tester, receiver.latest, Ok(receivedText(config)));
+          await _settle(
+            tester,
+            receiver.latest,
+            Ok(receivedText(tvReceivedServers)),
+          );
 
-          expect(
-            find.text(_t.serverSelection.serverCount(n: 2)),
-            findsOneWidget,
+          final count = find.text(
+            _t.serverSelection.serverCount(n: 7).toUpperCase(),
           );
+          final fade = find.descendant(
+            of: find.byType(TvMoreBelow),
+            matching: find.byType(AnimatedOpacity),
+          );
+          final countTop = tester.getTopLeft(count);
+          expect(tester.widget<AnimatedOpacity>(fade).opacity, 1);
+          expect(focusedSpot(), _t.addConfig.submit);
           expect(find.byType(EditableText), findsNothing);
-          expect(
-            find.textContaining('vless://', findRichText: true),
-            findsNothing,
-          );
+          expect(find.text(_t.serverSelection.unencrypted), findsOneWidget);
+
+          for (final (name, address) in [
+            ('Frankfurt 1', 'de1.example.net:443'),
+            ('Frankfurt 2', 'de2.example.net:443'),
+            ('Amsterdam', 'nl.example.net:443'),
+            ('Home proxy', '192.168.1.20:1080'),
+            ('Helsinki', 'fi.example.net:8443'),
+            ('Warsaw', 'pl.example.net:443'),
+            ('Tokyo', '198.51.100.7:8388'),
+          ]) {
+            await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+            expect(focusedSpot(), name);
+            expect(semanticsRead(tester, address), isTrue);
+            expect(tester.getTopLeft(count), countTop);
+            // A golden cannot catch a credential exposed only to accessibility.
+            for (final secret in [
+              '://',
+              '11111111-2222-3333-4444-555555555555',
+              'example-proxy-password',
+              'example-trojan',
+              'example-hysteria',
+              'YWVzLTEyOC1nY206ZXhhbXBsZS1zcw',
+            ]) {
+              expect(
+                find.textContaining(secret, findRichText: true),
+                findsNothing,
+              );
+              expect(semanticsRead(tester, secret), isFalse);
+            }
+          }
+          expect(tester.widget<AnimatedOpacity>(fade).opacity, 0);
 
           await pressKeys(tester, [LogicalKeyboardKey.select]);
-          expect(RecordingAddController.stored, [config]);
+          expect(RecordingAddController.stored, isEmpty);
+          await pressKeys(tester, [
+            LogicalKeyboardKey.arrowLeft,
+            LogicalKeyboardKey.arrowRight,
+            LogicalKeyboardKey.arrowDown,
+          ]);
+          expect(focusedSpot(), 'Frankfurt 1');
+          await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+          expect(focusedSpot(), _t.addConfig.submit);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+          expect(RecordingAddController.stored, [tvReceivedServers]);
         });
       },
+      semanticsEnabled: true,
     );
 
     testWidgets('a received subscription stays masked and adds on OK', (

@@ -127,7 +127,7 @@ class AddConfigFlow extends ChangeNotifier {
     required StoreConfigs addConfigs,
     PastedLinkReader readLink = readPastedLink,
     String? incomingServersText,
-    IncomingImport? incoming,
+    IncomingConfig? incoming,
     this.onRoutingProfile,
     QrScanner? scanner,
     QrScanHost? scanHost,
@@ -265,7 +265,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// A link from outside needs an empty field, since any app or web page can
   /// send one: text the person typed, or a single server that reads from it, is
   /// left as it is, and the link can be opened again from where it came.
-  bool confirmIncoming(IncomingImport link, {required bool replacing}) {
+  bool confirmIncoming(IncomingConfig link, {required bool replacing}) {
     if (!_idle) return false;
     if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
@@ -453,14 +453,19 @@ class AddConfigFlow extends ChangeNotifier {
   bool get fieldLocked =>
       step == AddConfigStep.fetching || step == AddConfigStep.fetchFailed;
 
-  /// Closing asks before dropping a transfer, a subscription link from the
-  /// editor, or a subscription whose first fetch has not landed.
-  bool get asksBeforeClosing =>
-      (_isDeviceTransfer && _incoming != null) ||
-      step == AddConfigStep.subscription ||
-      step == AddConfigStep.warnedLink ||
-      step == AddConfigStep.fetching ||
-      step == AddConfigStep.fetchFailed;
+  /// Closing asks before dropping a transfer, a batch on confirmation, a
+  /// subscription link from the editor, or an unfinished first fetch.
+  bool get asksBeforeClosing => switch (_incoming) {
+    IncomingConfigs() => true,
+    IncomingImport() => _isDeviceTransfer,
+    null => switch (step) {
+      AddConfigStep.subscription ||
+      AddConfigStep.warnedLink ||
+      AddConfigStep.fetching ||
+      AddConfigStep.fetchFailed => true,
+      _ => false,
+    },
+  };
 
   /// The close dialog's Stop over the loader: the retries end and the
   /// subscription that was not yet confirmed is deleted, whether or not the

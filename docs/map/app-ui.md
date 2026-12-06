@@ -430,7 +430,7 @@ components and the containers, and this file does not repeat them.
   way out, the strip and Back and the app going to the background included (TV22 is what the person finds on return).
   An arrival leaves the code at once and is classified by `readReceivedConfig` without filling the editor (blank
   or unreadable text closes the code with `configImport.malformedLink`, a crypt link with
-  `addConfig.cryptUnsupported`). Only while TV19 still stands does it open the confirmation (TV152–TV154) or,
+  `addConfig.cryptUnsupported`). Only while TV19 still stands does it open the confirmation (TV152–TV156) or,
   for a routing link, return to TV18 and hand off to the routing import. A closed code
   offers New code, in focus, and a new code opens a new listener. A TV that cannot listen (`LinkCannotListen`) shows the same card with the
   `wifi_off` glyph and `deviceLink.noNetworkHint` under the reason (TV69, TV70; every sending screen too). While a proven
@@ -447,27 +447,29 @@ components and the containers, and this file does not repeat them.
   TV18 (`typeIntoAddConfig`, `add_config_typing.dart`, through the `RemoteControls` it is given, wide, taking what is saved as a paste is taken: one that
   reads goes on to TV21, one that does not keeps the overlay open, and any text that does not read leaves the flow
   with the text it had). A close on text the flow already holds leaves it: `AddConfigFlow.load` drops the
-  read it has before it puts the text back. TV21's config text, which a link
-  from outside reaches too (`pushTvIncomingConfig`, below), is `AddConfigField` given a `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
+  read it has before it puts the text back. TV21's config text is `AddConfigField` given a
+  `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop, and a failed fetch starts
   on Keep, never on Delete. Two steps are their own `TvScreen` with their one action in the band, holding the opening
   focus (`_bandAction`). Step 4 (TV84), titled K7's «Subscription added», is `TvAddedSubscriptionDetails`: two columns like TV63, `lead` K7's `AddedSummary` and
   the masked address, `main` TV63's blocks (Update, Interval and the two reading stops), Done at the band's right end and
   ↓ from it walking the blocks. The details are read on their own and may arrive after the step is drawn, a loader
-  in `main` until then. The confirmation for an outside link (TV85, TV86) or a device transfer (TV152–TV154)
+  in `main` until then. The confirmation for an outside link or a device transfer (TV85, TV86, TV152–TV156)
   is `LinkConfirmBody` given the television's parameters: a
   subscription's masked address with no show or copy (`showAddressControls`), a server's Server block alone (`serverBlock`, no
   `showFingerprint`: the TLS fingerprint is a general setting on the TV) as one reading stop that scrolls inside itself on ↑ and ↓, and
-  Add in the band. A received server file is submitted as received, and a transfer with several servers shows a
-  count without exposing their configs. Leaving a transfer's confirmation via Home or Back asks «Stop adding?»
-  through `confirmAddConfigExit`, the same guard that asks before dropping a typed subscription from TV21.
+  Add in the band. With several servers (TV155, TV156), a pinned count stands over one lazy F19 group; each
+  row shows only its name, K8 protocol and endpoint, and is a reading stop with no OK action. ↑ from the first row
+  returns to Add; ← goes to Home. The fade clears at the end of the list. Add submits the whole batch as received,
+  as it does a received server file. Leaving a transfer or a batch via Home or Back asks «Stop adding?» through
+  `confirmAddConfigExit`, the same guard that asks before dropping a typed subscription from TV21.
   Every close (`AddConfigActions.close`) returns to the page that opened the flow. While TV18 to TV21 are
-  open the flow is in `openAddConfigProvider`. A subscription, a server or several servers from outside open TV21 on
+  open the flow is in `openAddConfigProvider`. A subscription, a server or several servers from outside open confirmation on
   the television, never the phone's panel: `openIncomingLink` calls `pushTvIncomingConfig`, which registers a new
   flow built from the link and holds its input like the panel does (`_TvInputHold`; Add takes the focus when the guard
-  has passed). A flow already open takes the link as the phone's stepper does (`fillIncomingServers`,
-  `confirmIncoming`, then `holdInput`), and TV18 goes on to TV21 when the hold rises (`_onFlowChanged`), but only while
+  has passed). A flow already open uses `confirmIncoming` then `holdInput`, and TV18 goes on to confirmation when the
+  hold rises (`_onFlowChanged`), but only while
   TV18 is the screen shown with no file being picked (`OpenAddConfig.takesLinkFromOutside`, set by TV18): over TV19, the typing overlay or TV21 the
   person is handing the flow something of their own, and the link is left out, as it is from a flow in use
   (`AddConfigFlow.isInUse`). `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper

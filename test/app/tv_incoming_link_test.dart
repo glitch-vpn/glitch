@@ -27,9 +27,8 @@ import '../support/send_to_tv_options.dart';
 import '../support/tv_add_harness.dart';
 import '../support/tv_harness.dart';
 
-// A config link from outside on the television opens TV21 and never the
-// phone's panel. Over TV18 with nothing begun it goes on to TV21; over TV19, the
-// typing overlay, a file being picked or TV21 it leaves what is there.
+// Outside links open the TV confirmation. A link can enter over an idle TV18
+// but cannot interrupt a transfer, typing, file picking or an active add.
 
 final _t = AppLocale.en.translations;
 final _labels = _t.addConfig;
@@ -37,6 +36,7 @@ const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=tcp&security=none#Amsterdam%201';
 final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
+final _serverListLink = 'glitchvpn://import/${base64Text(tvReceivedServers)}';
 final _subscriptionLink =
     'glitchvpn://import/${base64Text('https://sub.example.invalid/api/token123')}';
 const _typedServer =
@@ -149,6 +149,29 @@ void main() {
 
     expect(find.text(_t.configImport.malformedLink), findsOneWidget);
     expect(find.byType(TvScreen), findsNothing);
+  });
+
+  _tvTest('an outside server list opens TV155 without exposing its text', (
+    tester,
+  ) async {
+    await app.pump(tester, ShellMode.television);
+    await app.deliver(tester, _serverListLink);
+
+    final flow = openAddConfigOf(tester).flow!;
+    expect(flow.step, AddConfigStep.linkConfirm);
+    expect(flow.input.text, isEmpty);
+    expect(find.text('7 SERVERS'), findsOneWidget);
+    expect(find.text('Frankfurt 1'), findsOneWidget);
+
+    await passGuard(tester);
+    expect(_focused(), _labels.submit);
+    await pressKeys(tester, [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.select,
+    ]);
+    expect(find.text(_labels.exit.title), findsOneWidget);
+    expect(await _storedServerCount(tester), 0);
   });
 
   Future<void> openTvAddFlow(

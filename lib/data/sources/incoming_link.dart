@@ -92,12 +92,15 @@ final class IncomingRoutingProfile extends IncomingLink {
 }
 
 /// Several servers in one config. An outside link can fill the editor with
-/// [blob]; a device transfer can describe it by [serverCount].
+/// [blob]; a confirmation describes the parsed [servers].
 final class IncomingConfigs extends IncomingConfig {
-  const IncomingConfigs(this.blob, {required this.serverCount});
+  IncomingConfigs(this.blob, {required List<ParsedServer> servers})
+    : servers = List.unmodifiable(servers);
 
   final String blob;
-  final int serverCount;
+  final List<ParsedServer> servers;
+
+  int get serverCount => servers.length;
 
   @override
   String toString() => 'IncomingConfigs';
@@ -168,6 +171,18 @@ const _fingerprintProtocols = {
 
 /// The longest a transport name is drawn.
 const maximumDisplayedTransport = 24;
+
+/// The transport named in a received server list. A Trojan badge in the
+/// saved list has no transport, but the confirmation can show its declaration.
+String? incomingServerTransport(ParsedServer server) {
+  final transport =
+      server.transport ??
+      (server.protocol == ServerProtocol.trojan
+          ? trimLikeGo(_linkParameters(server)?['type'] ?? '').toLowerCase()
+          : null);
+  if (transport == null || transport.isEmpty) return null;
+  return clampedForDisplay(transport, maximum: maximumDisplayedTransport);
+}
 
 /// Reads [raw] on a worker: over [maximumIncomingLinkLength] or not finished is
 /// [IncomingRefused].
@@ -278,7 +293,7 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
     return const IncomingRefused(IncomingRefusal.unreadable);
   }
   if (result.servers.length > 1) {
-    return IncomingConfigs(blob, serverCount: result.servers.length);
+    return IncomingConfigs(blob, servers: result.servers);
   }
 
   final server = result.servers.single;

@@ -25,7 +25,7 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// confirmation, several servers to its field, a routing profile to its import.
 ///
 /// On the television a subscription, a server or several servers open the TV's
-/// own add flow at its step 2.2 (`pushTvIncomingConfig`); an open flow that is
+/// own confirmation (`pushTvIncomingConfig`); an open flow that is
 /// in use, or whose first screen is not the one shown, stays as it is.
 ///
 /// A device link's invitation differs between the two. From outside it only
@@ -59,7 +59,7 @@ Future<void> openIncomingLink(
       await showAddConfig(context, ref, incoming: link, replacing: fromScanner);
     case final IncomingConfigs servers:
       if (context.shellMode.isTelevision) {
-        await pushTvIncomingConfig(context, ref, incomingServers: servers);
+        await pushTvIncomingConfig(context, ref, incoming: servers);
         break;
       }
       await showAddConfig(

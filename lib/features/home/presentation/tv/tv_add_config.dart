@@ -10,19 +10,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_link_screen.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
+import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/net/device_link/link_listener.dart';
 import '../../../../data/sources/incoming_link.dart';
+import '../../../../data/sources/link_syntax.dart';
+import '../../../../data/sources/parsed_server.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
@@ -63,19 +68,18 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   );
 }
 
-/// A link from outside, opened at TV21 with its text already read and Add
-/// holding the ring, taking no input until it has settled
+/// A link from outside, opened on its confirmation with Add holding the ring,
+/// taking no input until it has settled
 /// (`AddConfigFlow.holdInput`). A flow already open takes it as the phone's
 /// stepper does, while TV18 is the screen shown and the flow is not in use
-/// (`AddConfigFlow.isInUse`): the link is shown and TV18 goes on to TV21. With
+/// (`AddConfigFlow.isInUse`): TV18 goes on to the confirmation. With
 /// TV19, the typing overlay, the file picker or TV21 over TV18 the person is
 /// handing the flow something of their own, so the link is left out, as it is
 /// from a flow in use; any app or web page can send a link.
 Future<void> pushTvIncomingConfig(
   BuildContext context,
   WidgetRef ref, {
-  IncomingImport? incoming,
-  IncomingConfigs? incomingServers,
+  required IncomingConfig incoming,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
@@ -83,12 +87,7 @@ Future<void> pushTvIncomingConfig(
     if (existing.isInUse || !(open.takesLinkFromOutside?.call() ?? false)) {
       return;
     }
-    if (incomingServers != null &&
-        existing.fillIncomingServers(incomingServers.blob, replacing: false)) {
-      existing.holdInput();
-    }
-    if (incoming != null &&
-        existing.confirmIncoming(incoming, replacing: false)) {
+    if (existing.confirmIncoming(incoming, replacing: false)) {
       existing.holdInput();
     }
     return;
@@ -98,7 +97,6 @@ Future<void> pushTvIncomingConfig(
     context,
     ref,
     incoming: incoming,
-    incomingServers: incomingServers,
     start: (flow, actions) async {
       flow.holdInput();
       return _TvAddConfigReadStep(flow: flow, actions: actions);
@@ -152,15 +150,10 @@ Future<void> _runTvAddFlow(
   WidgetRef ref, {
   required Future<Widget> Function(AddConfigFlow flow, AddConfigActions actions)
   start,
-  IncomingImport? incoming,
-  IncomingConfigs? incomingServers,
+  IncomingConfig? incoming,
 }) async {
   final open = ref.read(openAddConfigProvider);
-  final flow = newAddConfigFlow(
-    ref,
-    incoming: incoming,
-    incomingServers: incomingServers,
-  );
+  final flow = newAddConfigFlow(ref, incoming: incoming);
   open.flow = flow;
 
   final navigator = Navigator.of(context);
@@ -239,8 +232,7 @@ class _TvAddWaysState extends State<_TvAddWays> {
     super.dispose();
   }
 
-  /// A link from outside filled the flow while TV18 is the screen shown: it
-  /// goes on to TV21, as a typed or imported link does.
+  /// An outside link opens its confirmation only while TV18 is still shown.
   void _onFlowChanged() {
     final held = _flow.inputHeld;
     final rose = held && !_wasHeld;
@@ -290,7 +282,7 @@ class _TvAddWaysState extends State<_TvAddWays> {
     (_) => _TvAddConfigReadStep(flow: _flow, actions: widget.actions),
   );
 
-  /// TV19 listens. A config that reads goes on to confirmation (TV152–TV154)
+  /// TV19 listens. A config that reads goes on to confirmation (TV152–TV156)
   /// while TV19 is still shown; nothing is stored before Add.
   void _receive(BuildContext context) => unawaited(
     pushTvScreen<void>(
@@ -378,19 +370,47 @@ class _TvAddWaysState extends State<_TvAddWays> {
 
 /// TV21: K7's step 2.2 and what follows it, without Paste or the camera. Back
 /// ends the adding, asking first where K7 does. Step 4 (TV84) and the
-/// confirmation (TV85, TV86, TV152–TV154) put their one action in the band,
+/// confirmation (TV85, TV86, TV152–TV156) put their one action in the band,
 /// where it holds the focus.
-class _TvAddConfigReadStep extends StatelessWidget {
+class _TvAddConfigReadStep extends StatefulWidget {
   const _TvAddConfigReadStep({required this.flow, required this.actions});
 
   final AddConfigFlow flow;
   final AddConfigActions actions;
+
+  @override
+  State<_TvAddConfigReadStep> createState() => _TvAddConfigReadStepState();
+}
+
+class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
+  final _home = FocusNode(debugLabel: 'tv screen back');
+  final _add = FocusNode();
+  final _serverList = GlobalKey<_TvServerListState>();
+
+  AddConfigFlow get flow => widget.flow;
+  AddConfigActions get actions => widget.actions;
+
+  @override
+  void dispose() {
+    _home.dispose();
+    _add.dispose();
+    super.dispose();
+  }
 
   Future<void> _leave(BuildContext context, bool didPop) async {
     if (didPop) return;
     if (!flow.asksBeforeClosing || await confirmAddConfigExit(context, flow)) {
       actions.close();
     }
+  }
+
+  KeyEventResult _readServers(KeyEvent event) {
+    final serverList = _serverList.currentState;
+    if (serverList == null || tvDirectionOf(event) != TvDirection.down) {
+      return KeyEventResult.ignored;
+    }
+    serverList.focusFirstServer();
+    return KeyEventResult.handled;
   }
 
   @override
@@ -426,6 +446,7 @@ class _TvAddConfigReadStep extends StatelessWidget {
                 AddConfigStep.linkConfirm => TvScreen(
                   key: const ValueKey('confirm'),
                   backLabel: t.navigation.home,
+                  backFocusNode: _home,
                   title: t.addConfig.title,
                   actions: [
                     _bandAction(
@@ -434,6 +455,8 @@ class _TvAddConfigReadStep extends StatelessWidget {
                       icon: context.tokens.icons.add,
                       onSelect: flow.canSubmit ? actions.submit : null,
                       loading: flow.storing,
+                      focusNode: _add,
+                      onKeyEvent: _readServers,
                     ),
                   ],
                   child: TvFocusRoom(
@@ -450,6 +473,14 @@ class _TvAddConfigReadStep extends StatelessWidget {
                               serverBlock:
                                   (title, rows) =>
                                       _TvServerBlock(title: title, rows: rows),
+                              serverList:
+                                  (title, servers) => _TvServerList(
+                                    key: _serverList,
+                                    title: title,
+                                    servers: servers,
+                                    home: _home,
+                                    add: _add,
+                                  ),
                             ),
                           ),
                         ],
@@ -500,12 +531,16 @@ class _TvAddConfigReadStep extends StatelessWidget {
     required IconData icon,
     required VoidCallback? onSelect,
     bool loading = false,
+    FocusNode? focusNode,
+    KeyEventResult Function(KeyEvent)? onKeyEvent,
   }) => _remote.stop(
     label: label,
     radius: context.tokens.metrics.roundControl,
     autofocus: true,
     enabled: onSelect != null || loading,
     onSelect: onSelect,
+    focusNode: focusNode,
+    onKeyEvent: onKeyEvent,
     builder:
         (focused) => GlitchButton.secondary(
           label: label,
@@ -569,8 +604,184 @@ class _TvServerBlockState extends State<_TvServerBlock> {
   }
 }
 
-/// Keeps TV21 from taking a key or a pointer while a link from outside has it
-/// held, so an OK meant for the screen that stood there does not press Add.
+/// TV155 and TV156: the count stays above the list while the remote reads
+/// each server. Only Add submits the batch.
+class _TvServerList extends StatefulWidget {
+  const _TvServerList({
+    required this.title,
+    required this.servers,
+    required this.home,
+    required this.add,
+    super.key,
+  });
+
+  final String title;
+  final List<ParsedServer> servers;
+  final FocusNode home;
+  final FocusNode add;
+
+  @override
+  State<_TvServerList> createState() => _TvServerListState();
+}
+
+class _TvServerListState extends State<_TvServerList> {
+  final _scroll = ScrollController();
+  final _walk = TvLazyWalk();
+
+  void focusFirstServer() {
+    if (_scroll.hasClients) _walk.goToStart(_scroll.position);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _walk.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    switch (tvDirectionOf(event)) {
+      case TvDirection.up when _walk.isOnFirstRow:
+        widget.add.requestFocus();
+      case TvDirection.left:
+        widget.home.requestFocus();
+      default:
+        return isTvSelect(event)
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    final reach = TvLayout.focusRoom * scale;
+    final servers = widget.servers;
+    _walk.update(List.generate(servers.length, (index) => index));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        GlitchSectionTitle(widget.title),
+        Expanded(
+          child: TvFocusRoom.fading(
+            scroll: _scroll,
+            child: Focus(
+              canRequestFocus: false,
+              onKeyEvent: _onKey,
+              child: TvLazyAnchor(
+                walk: _walk,
+                child: Stack(
+                  children: [
+                    CustomScrollView(
+                      controller: _scroll,
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.all(reach),
+                          sliver: GlitchSettingsGroupSliver.unclipped(
+                            itemCount: servers.length,
+                            itemBuilder:
+                                (context, index) => _TvServerListRow(
+                                  walk: _walk,
+                                  server: servers[index],
+                                  index: index,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: reach,
+                      child: IgnorePointer(
+                        child: ListenableBuilder(
+                          listenable: _scroll,
+                          builder:
+                              (context, _) => ColoredBox(
+                                color:
+                                    _scroll.hasClients && _scroll.offset > 0
+                                        ? tokens.colors.bg
+                                        : Colors.transparent,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TvServerListRow extends StatelessWidget {
+  const _TvServerListRow({
+    required this.walk,
+    required this.server,
+    required this.index,
+  });
+
+  final TvLazyWalk walk;
+  final ParsedServer server;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    final address = hostAndPort(displayedText(server.host), server.port);
+    final name = displayedText(server.name);
+    final label = name.isEmpty ? address : name;
+    return TvLazyRow(
+      walk: walk,
+      itemKey: index,
+      debugLabel: label,
+      keepChildSemantics: true,
+      radius: tokens.metrics.roundCard,
+      clearAbove: TvLayout.focusRoom * scale,
+      clearBelow: TvLayout.moreBelowFade * scale,
+      builder:
+          (context, focused) => LayoutBuilder(
+            builder:
+                (context, constraints) => ClipRRect(
+                  borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
+                  child: GlitchSettingsRow(
+                    label: label,
+                    fill: focused ? tokens.colors.surface2 : null,
+                    detail: ProtocolLine(
+                      protocol: server.protocol,
+                      rawLink: server.rawLink,
+                      transport: incomingServerTransport(server),
+                    ),
+                    control: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth / 2,
+                      ),
+                      child: Text(
+                        address,
+                        textAlign: TextAlign.end,
+                        style: tokens.typography.codeS.copyWith(
+                          color: tokens.colors.strongMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          ),
+    );
+  }
+}
+
+/// Keeps the confirmation from taking a key or pointer while a link from
+/// outside holds input, so an OK meant for the screen below does not press Add.
 /// The screen is built afresh when the hold ends, so that Add takes the focus
 /// it asks for.
 class _TvInputHold extends StatelessWidget {

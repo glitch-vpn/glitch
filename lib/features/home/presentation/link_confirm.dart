@@ -11,6 +11,7 @@ import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/sources/incoming_link.dart';
+import '../../../data/sources/parsed_server.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import 'address_rows.dart';
@@ -20,7 +21,7 @@ import 'address_rows.dart';
 /// unreadable and a key makes secret. The add stepper's Add action stores it;
 /// nothing is stored or fetched before.
 ///
-/// On TV (TV85, TV86, TV152–TV154), [showAddressControls] leaves the address
+/// On TV (TV85, TV86, TV152–TV156), [showAddressControls] leaves the address
 /// masked with no show or copy when false, [showFingerprint] leaves out the
 /// TLS fingerprint when false, and [serverBlock] gives Server a reading stop.
 class LinkConfirmBody extends StatelessWidget {
@@ -29,6 +30,7 @@ class LinkConfirmBody extends StatelessWidget {
     this.showAddressControls = true,
     this.showFingerprint = true,
     this.serverBlock,
+    this.serverList,
     super.key,
   });
 
@@ -39,6 +41,8 @@ class LinkConfirmBody extends StatelessWidget {
   /// Draws the Server section's [title] and its [rows]; the plain section
   /// without it.
   final Widget Function(String title, List<Widget> rows)? serverBlock;
+
+  final Widget Function(String title, List<ParsedServer> servers)? serverList;
 
   @override
   Widget build(BuildContext context) => switch (flow.confirming) {
@@ -52,12 +56,15 @@ class LinkConfirmBody extends StatelessWidget {
       showFingerprint: showFingerprint,
       serverBlock: serverBlock,
     ),
-    IncomingConfigs(:final serverCount) => Text(
-      context.t.serverSelection.serverCount(n: serverCount),
-      style: context.tokens.typography.body,
-    ),
+    final IncomingConfigs configs => _serverList(context, configs),
     null => const SizedBox.shrink(),
   };
+
+  Widget _serverList(BuildContext context, IncomingConfigs configs) {
+    final title = context.t.serverSelection.serverCount(n: configs.serverCount);
+    return serverList?.call(title, configs.servers) ??
+        Text(title, style: context.tokens.typography.body);
+  }
 }
 
 class _SubscriptionConfirm extends StatefulWidget {

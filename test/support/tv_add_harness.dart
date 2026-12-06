@@ -48,6 +48,17 @@ const tvReceivedServer =
     'vless://11111111-2222-3333-4444-555555555555@203.0.113.40:443'
     '?type=tcp&security=tls&sni=office.example.net#Office%20Frankfurt';
 
+/// The seven servers in TV155 and TV156, with made-up credentials.
+const tvReceivedServers = '''
+vless://11111111-2222-3333-4444-555555555555@de1.example.net:443?type=tcp#Frankfurt%201
+vless://11111111-2222-3333-4444-555555555555@de2.example.net:443?type=xhttp#Frankfurt%202
+trojan://example-trojan@nl.example.net:443?type=ws#Amsterdam
+socks://example-user:example-proxy-password@192.168.1.20:1080#Home%20proxy
+hysteria2://example-hysteria@fi.example.net:8443#Helsinki
+vmess://11111111-2222-3333-4444-555555555555@pl.example.net:443?type=grpc#Warsaw
+ss://YWVzLTEyOC1nY206ZXhhbXBsZS1zcw@198.51.100.7:8388#Tokyo
+''';
+
 const tvReceivedPrivateKey = 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=';
 const tvReceivedPresharedKey = 'CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=';
 const tvReceivedAmneziaConfig = '''

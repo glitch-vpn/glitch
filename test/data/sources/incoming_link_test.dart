@@ -238,13 +238,22 @@ void main() {
       expect(server.details.setsFingerprint, isFalse);
     });
 
-    test('hands a payload with two servers on to be read as a paste', () {
-      final blob = '$_vless\n${_vless.replaceAll('ams1', 'ams2')}';
+    test('keeps the payload and ordered servers for a batch', () {
+      const blob =
+          '$_vless\ntrojan://example-password@ams2.example.invalid:443'
+          '?type=ws#Amsterdam%202';
 
       final link = _read('glitchvpn://import/${base64Text(blob)}');
 
       final configs = link as IncomingConfigs;
       expect(configs.blob, blob);
+      expect(configs.serverCount, 2);
+      expect(configs.servers.map((server) => server.host), [
+        'ams1.example.invalid',
+        'ams2.example.invalid',
+      ]);
+      expect(incomingServerTransport(configs.servers.last), 'ws');
+      expect(configs.servers.last.transport, isNull);
     });
   });
 

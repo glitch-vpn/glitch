@@ -121,7 +121,7 @@ Future<void> showAddConfig(
 AddConfigFlow newAddConfigFlow(
   WidgetRef ref, {
   IncomingConfigs? incomingServers,
-  IncomingImport? incoming,
+  IncomingConfig? incoming,
   QrScanner? scanner,
   QrScanHost? scanHost,
   ConfigSenderOpener? openSender,
