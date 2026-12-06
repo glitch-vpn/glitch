@@ -26,3 +26,6 @@ The review of B-0666, claim 2, read against mihomo v1.19.33's source.
 ## Notes
 The REALITY list (`mihomoconfig.go:1092-1096`) already refuses it; only TLS and none get through. Same class as
 B-0224, done on xray.
+
+## Core landed, 2026-12-06
+In libglitchcore v0.2.41 with B-0667: `splithttp` is xhttp on mihomo, as on xray. Reaches the app with B-0669's pin.

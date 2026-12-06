@@ -44,3 +44,14 @@ Repository: libglitchcore, branch `b0667-mihomo-xhttp` in `F:/projects/Glitch-VP
 Done when: tests per mapped field, per refused field, splithttp, and links without `extra` unchanged; the core's gate
 passes; two reviewers on other models find nothing blocking; then the chain (release, plugin, app pin; the app's
 `mihomoCarries` follows until B-0669 replaces it).
+
+## Core landed, 2026-12-06
+libglitchcore `b6c8473` on main, released as v0.2.41, after two rounds (GPT in Cursor) and reviews by Claude and Gemini
+that measured each field on xray and mihomo. On mihomo a VLESS xhttp link now carries its `extra` with the meaning xray
+gives it (upload headers, padding, placement, POST sizes, XMUX; a download leg with its own address, transport, TLS or
+REALITY identity, fingerprint, XMUX and keep-alive), and a field mihomo cannot carry with that meaning refuses the link on
+mihomo with its reason (`sockopt`, `finalmask`, download trust certificates, `allowInsecure`, padding or placement it
+cannot keep off the download leg). `extra` is decoded by the same code as on xray. `splithttp` is xhttp (B-0668). A later
+HTTP/3 hop resolves through the previous hop; a VLESS REALITY link without its public key is refused on both engines
+(B-0674). The app's pin moves with B-0669, which replaces the app's copy of the engines' rules, so no copy has to learn
+these refusals by hand.
