@@ -11,6 +11,7 @@ import '../sources/link_syntax.dart';
 import '../sources/parsed_server.dart';
 import '../sources/share_link_server.dart' show httpProxyPinIsReadable;
 import '../sources/vmess_link.dart';
+import 'xray_xhttp_extra.dart';
 
 enum EngineMode { auto, xray, mihomo }
 
@@ -355,7 +356,10 @@ bool xrayCarries(ParsedServer server) {
     linkParameters = _linkParameters(server);
   }
 
-  if (!_xrayTransports.contains(_normalised(linkParameters['type']))) {
+  final transport = _normalised(linkParameters['type']);
+  if (!_xrayTransports.contains(transport)) return false;
+  if ((transport == 'xhttp' || transport == 'splithttp') &&
+      !xrayTakesXhttpExtra(linkParameters['extra'])) {
     return false;
   }
   if (server.protocol == ServerProtocol.vless &&
@@ -369,9 +373,7 @@ bool xrayCarries(ParsedServer server) {
     return false;
   }
   if (_normalised(linkParameters['security']) == 'reality' &&
-      _xrayRealityRefusedTransports.contains(
-        _normalised(linkParameters['type']),
-      )) {
+      _xrayRealityRefusedTransports.contains(transport)) {
     return false;
   }
   return !_skipVerificationKeys.any(
@@ -405,7 +407,7 @@ const _mihomoVlessSecurities = {'', 'none', 'tls', 'reality'};
 const _mihomoTrojanRealityTransports = {..._plainTcpTransports, 'grpc'};
 
 Map<String, String> _linkParameters(ParsedServer server) =>
-    firstQueryValues(Uri.tryParse(server.rawLink)?.query ?? '');
+    firstQueryValues(rawLinkQuery(server.rawLink));
 
 const _encryptedClientHelloSwitches = {'', '0', 'false', '1', 'true'};
 
@@ -472,6 +474,7 @@ bool mihomoCarries(ParsedServer server) {
       return _mihomoTakesCertChecks(_linkParameters(server));
     case ServerProtocol.vmess:
       final vmess = readVmessLink(server.rawLink);
+      if (vmess?.params['type'] == 'xhttp') return false;
       if (vmess == null || vmess.params['security'] != 'tls') return true;
       return _mihomoTakesCertChecks(vmess.params);
     case ServerProtocol.shadowsocks:

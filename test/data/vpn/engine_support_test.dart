@@ -294,6 +294,148 @@ void main() {
     });
   });
 
+  group('XHTTP extra', () {
+    const vless = 'vless://u@h.example.com:443?security=tls';
+    const endpoint = '"address":"dl.example.test","port":443,"network":"xhttp"';
+    const nested = '"downloadSettings":{"address":"env:TEST_HOST"}';
+
+    ParsedServer withExtra(String extra) => parsedServer(
+      '$vless&type=xhttp&extra=${Uri.encodeQueryComponent(extra)}',
+    );
+
+    test('xray accepts absent, once-encoded and twice-encoded objects', () {
+      const extra = '{"headers":{"X-Literal":"a+b=c; 100%"}}';
+      for (final query in [
+        '',
+        '&extra=+',
+        '&extra=null',
+        '&extra=${Uri.encodeQueryComponent(extra)}',
+        '&extra=${Uri.encodeQueryComponent(Uri.encodeQueryComponent(extra))}',
+        '&extra={"headers":{"X-Literal":"raw+plus; 100%"}}',
+      ]) {
+        expect(xrayCarries(parsedServer('$vless&type=xhttp$query')), isTrue);
+      }
+    });
+
+    test('xray rejects invalid extra and mihomo ignores it on VLESS', () {
+      for (final extra in ['not-json', '{"truncated":', '%ZZnotjson', '[]']) {
+        final server = withExtra(extra);
+        expect(xrayCarries(server), isFalse, reason: extra);
+        expect(mihomoCarries(server), isTrue, reason: extra);
+      }
+      for (final extra in ['{"a":"50%off', '%ZZnotjson', 'bad;extra']) {
+        expect(
+          xrayCarries(parsedServer('$vless&type=xhttp&extra=$extra&extra={}')),
+          isFalse,
+          reason: extra,
+        );
+      }
+      expect(xrayCarries(parsedServer('$vless&type=ws&extra=bad')), isTrue);
+    });
+
+    test(
+      'xray requires the download endpoint and prefers method to network',
+      () {
+        for (final settings in [
+          '{"network":"xhttp","port":443}',
+          '{$endpoint,"Address":null}',
+          '{"address":"dl.test","network":"xhttp"}',
+          '{$endpoint,"port":0}',
+          '{$endpoint,"port":65536}',
+          '{$endpoint,"port":443.0}',
+          '{"port":-0,$endpoint}',
+          '{"address":"dl.test","port":443}',
+          '{$endpoint,"Network":null}',
+          '{$endpoint,"method":"tcp"}',
+          '{$endpoint,"method":" xhttp "}',
+        ]) {
+          final server = withExtra('{"DownloadSettings":$settings}');
+          expect(xrayCarries(server), isFalse, reason: settings);
+          expect(mihomoCarries(server), isTrue, reason: settings);
+        }
+        for (final settings in [
+          '{$endpoint}',
+          '{$endpoint,"method":"SplitHTTP","network":"tcp"}',
+          '{$endpoint,"method":null}',
+          '{$endpoint,"Port":null}',
+        ]) {
+          expect(
+            xrayCarries(withExtra('{"DownloadSettings":$settings}')),
+            isTrue,
+            reason: settings,
+          );
+        }
+      },
+    );
+
+    test('xray refuses env references only where the core expands them', () {
+      for (final settings in [
+        '{$endpoint,"address":"env:TEST_HOST"}',
+        '{$endpoint,"Address":${r'"\u0065nv:TEST_HOST"'}}',
+        '{"address":"env:TEST_HOST",$endpoint}',
+        '{$endpoint,"xhttpSettings":{$nested}}',
+        '{$endpoint,"SPLITHTTPSettings":{$nested}}',
+        '{$endpoint,"xhttpSettings":{"extra":{$nested}}}',
+        '{$endpoint,"finalmask":{"udp":[{"type":"UDPHop",'
+            '"settings":{"remotePorts":"443, env:TEST_PORT"}}]}}',
+        '{$endpoint,"finalmask":{"udp":[{"type":"udphop",'
+            '"settings":{"remotePorts":"env:TEST_PORT"}}],"UDP":[null]}}',
+      ]) {
+        final server = withExtra('{"DownloadSettings":$settings}');
+        expect(xrayCarries(server), isFalse, reason: settings);
+        expect(mihomoCarries(server), isTrue, reason: settings);
+      }
+      expect(
+        xrayCarries(
+          withExtra(
+            '{"headers":{"X-Literal":"env:example"},'
+            '"downloadSettings":{$endpoint,"path":"env:example"}}',
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('mihomo refuses XHTTP on Trojan and both VMess link forms', () {
+      for (final scheme in ['trojan', 'vmess']) {
+        for (final type in ['xhttp', 'splithttp']) {
+          final link = '$scheme://u@h.example.com:443?type=$type';
+          expect(xrayCarries(parsedServer(link)), isTrue);
+          expect(mihomoCarries(parsedServer(link)), isFalse);
+          expect(xrayCarries(parsedServer('$link&extra=invalid')), isFalse);
+        }
+      }
+      final shared = parsedServer(
+        vmessJsonLink({
+          'add': 'vm.example.com',
+          'port': '443',
+          'id': 'u',
+          'net': 'xhttp',
+          'extra': 'invalid',
+        }),
+      );
+      expect(xrayCarries(shared), isTrue);
+      expect(mihomoCarries(shared), isFalse);
+    });
+
+    test('Auto switches the whole group only when mihomo can carry it', () {
+      final refused = withExtra('{"downloadSettings":{"port":443}}');
+      final ordinary = parsedServer('$vless&type=ws&path=/a;b');
+      expect(
+        engineForServers([ordinary, refused], _all, EngineMode.auto),
+        VpnEngine.mihomo,
+      );
+      expect(
+        engineForServers(
+          [ordinary, refused],
+          {VpnEngine.xray},
+          EngineMode.auto,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('what xray refuses of a vless link without tls', () {
     test('turns away a public host in the clear', () {
       for (final raw in const [

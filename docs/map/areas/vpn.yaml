@@ -98,6 +98,7 @@ areas:
     what: The per-engine lists connect() is validated against, and engine selection
     paths:
       - lib/data/vpn/engine_support.dart
+      - lib/data/vpn/xray_xhttp_extra.dart
       - test/data/vpn/engine_support_test.dart
     tests:
       - flutter test test/data/vpn/engine_support_test.dart

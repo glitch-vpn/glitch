@@ -865,6 +865,28 @@ void main() {
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
     });
 
+    test('leaves out invalid XHTTP extra when the pool runs on xray', () {
+      final refused = vless.copyWith(
+        rawLink:
+            'vless://u@h.example.com:443?security=tls&type=xhttp'
+            '&extra={"downloadSettings":{"port":443}}',
+      );
+      final pool =
+          connectPoolFor(const SelectedAllProviders(), [
+            ProviderWithServers(provider: manualProvider, servers: [plain]),
+            ProviderWithServers(provider: subscription, servers: [refused]),
+          ])!;
+
+      for (final (mode, engines) in [
+        (EngineMode.auto, {VpnEngine.xray}),
+        (EngineMode.xray, {VpnEngine.xray, VpnEngine.mihomo}),
+      ]) {
+        final narrowed = narrowToEngine(pool, available: engines, mode: mode)!;
+        expect(narrowed.serverIds, [plain.id]);
+        expect(narrowed.leftOut.map((server) => server.saved.id), [refused.id]);
+      }
+    });
+
     test('settles on the engine carrying most when a link fits none', () {
       final carried = parsedServer('trojan://p@h.example.com:443?type=ws');
       final hysteria = parsedServer('hysteria2://p@h.example.com:443');

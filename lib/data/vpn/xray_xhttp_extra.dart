@@ -1,0 +1,209 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import '../sources/link_syntax.dart';
+
+/// The link-level checks in `parseXHTTPExtra` and `validateXHTTPDownload`
+/// (`internal/xrayconfig`), before xray builds the transport.
+bool xrayTakesXhttpExtra(String? extra) {
+  final written = trimLikeGo(extra ?? '');
+  if (written.isEmpty) return true;
+  try {
+    final Object? document;
+    try {
+      document = _decodeKeepingMembers(written);
+    } on FormatException {
+      final decoded = unescapeShareText(written, plusIsSpace: true);
+      if (decoded == null) return false;
+      return _validDownload(_decodeKeepingMembers(decoded));
+    }
+    return _validDownload(document);
+  } on FormatException {
+    return false;
+  } on StackOverflowError {
+    return false;
+  }
+}
+
+bool _validDownload(Object? document) {
+  final extra = _readObject(document, null, _XhttpObject.extra);
+  final download = extra?['downloadsettings'] as Map<String, Object?>?;
+  if (download == null) return true;
+  final address = download['address'] as String?;
+  final transport = (download['method'] ?? download['network']) as String?;
+  if (address == null ||
+      trimLikeGo(_withoutBrackets(address)).isEmpty ||
+      (download['port'] ?? 0) == 0 ||
+      !const {'xhttp', 'splithttp'}.contains(transport?.toLowerCase())) {
+    return false;
+  }
+  return !_hasEnvironmentPort(download);
+}
+
+String _withoutBrackets(String address) =>
+    address.startsWith('[') && address.endsWith(']')
+        ? address.substring(1, address.length - 1)
+        : address;
+
+bool _hasEnvironmentPort(_Fields? download) {
+  while (download != null) {
+    final mask = download['finalmask'] as _Fields?;
+    final udp = mask?['udp'] as _Masks?;
+    for (final entry in udp?.active ?? const <_Fields?>[]) {
+      final type = entry?['type'] as String?;
+      final settings = entry?['settings'];
+      if (type?.toLowerCase() != 'udphop' ||
+          settings is! Map<String, Object?>) {
+        continue;
+      }
+      for (final (name, value) in _members(settings)) {
+        if (name == 'remoteports' &&
+            value is String &&
+            value
+                .split(',')
+                .any((port) => trimLikeGo(port).startsWith('env:'))) {
+          return true;
+        }
+      }
+    }
+    final transport =
+        (download['xhttpsettings'] ?? download['splithttpsettings'])
+            as _Fields?;
+    final settings =
+        transport != null && transport.containsKey('extra')
+            ? _readObject(transport['extra'], null, _XhttpObject.extra)
+            : transport;
+    download = settings?['downloadsettings'] as _Fields?;
+  }
+  return false;
+}
+
+enum _XhttpObject { extra, download, finalMask, mask }
+
+typedef _Fields = Map<String, Object?>;
+
+class _Masks {
+  final _entries = <_Fields?>[];
+  var _count = 0;
+
+  Iterable<_Fields?> get active => _entries.take(_count);
+
+  void read(List<Object?> masks) {
+    if (masks.isEmpty) _entries.clear();
+    for (final (index, mask) in masks.indexed) {
+      if (index == _entries.length) _entries.add(null);
+      // Go reuses slice elements and leaves a struct untouched by null.
+      if (mask != null) {
+        _entries[index] = _readObject(mask, _entries[index], _XhttpObject.mask);
+      }
+    }
+    _count = masks.length;
+  }
+}
+
+const _invalid = FormatException('Invalid XHTTP download settings');
+
+_Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
+  if (object == null) return null;
+  if (object is! _Fields) throw _invalid;
+  final fields = previous ?? <String, Object?>{};
+  for (final (name, member) in _members(object)) {
+    final previousMember = fields[name];
+    final nestedKind = switch ((kind, name)) {
+      (_XhttpObject.extra, 'downloadsettings') => _XhttpObject.download,
+      (_XhttpObject.download, 'xhttpsettings' || 'splithttpsettings') =>
+        _XhttpObject.extra,
+      (_XhttpObject.download, 'finalmask') => _XhttpObject.finalMask,
+      _ => null,
+    };
+    if (nestedKind != null) {
+      fields[name] = _readObject(
+        member,
+        previousMember as _Fields?,
+        nestedKind,
+      );
+      continue;
+    }
+    switch ((kind, name)) {
+      case (_XhttpObject.download, 'address' || 'network' || 'method'):
+        if (member != null && member is! String) throw _invalid;
+        if (name == 'address' &&
+            member is String &&
+            member.startsWith('env:')) {
+          throw _invalid;
+        }
+        fields[name] = member;
+      case (_XhttpObject.download, 'port'):
+        if (member == null) break;
+        if (member is! int || (member != 0 && !isValidPort(member))) {
+          throw _invalid;
+        }
+        fields[name] = member;
+      case (_XhttpObject.finalMask, 'tcp' || 'udp'):
+        if (member == null) {
+          fields[name] = null;
+        } else if (member is List<Object?>) {
+          fields[name] = (previousMember as _Masks? ?? _Masks())..read(member);
+        } else {
+          throw _invalid;
+        }
+      case (_XhttpObject.mask, 'type'):
+        if (member != null && member is! String) throw _invalid;
+        if (member != null) fields[name] = member;
+      case (_XhttpObject.extra, 'extra'):
+      case (_XhttpObject.mask, 'settings'):
+        fields[name] = member;
+    }
+  }
+  return fields;
+}
+
+Iterable<(String, Object?)> _members(_Fields object) sync* {
+  for (final MapEntry(:key, :value) in object.entries) {
+    final name = key
+        .substring(0, key.lastIndexOf('#'))
+        .replaceAll('\u017f', 's')
+        .replaceAll('\u212a', 'k');
+    if (name.codeUnits.every((unit) => unit < 128)) {
+      yield (name.toLowerCase(), value);
+    }
+  }
+}
+
+final _jsonMember = RegExp(r'[ \t\r\n]*:');
+final _negativeZero = RegExp(r'-0(?=[,}\] \t\r\n]|$)');
+
+// Go decodes struct fields in source order, even a member later overwritten.
+// Make keys unique for jsonDecode. Keep -0 distinct from 0 for unsigned ports.
+Object? _decodeKeepingMembers(String json) {
+  final unique = StringBuffer();
+  var copied = 0;
+  for (var index = 0; index < json.length; index++) {
+    final character = json.codeUnitAt(index);
+    if (character != 0x22) {
+      if (character == 0x2d &&
+          _negativeZero.matchAsPrefix(json, index) != null) {
+        unique.write(json.substring(copied, index));
+        unique.write('-0.0');
+        copied = index + 2;
+        index++;
+      }
+      continue;
+    }
+    index++;
+    while (index < json.length && json.codeUnitAt(index) != 0x22) {
+      index += json.codeUnitAt(index) == 0x5c ? 2 : 1;
+    }
+    if (index >= json.length) throw _invalid;
+    if (_jsonMember.matchAsPrefix(json, index + 1) != null) {
+      unique.write(json.substring(copied, index));
+      unique.write('#$index');
+      copied = index;
+    }
+  }
+  unique.write(json.substring(copied));
+  return jsonDecode(unique.toString());
+}

@@ -210,11 +210,12 @@ judged as the core does and any name off xray's private domain list counts as pu
 
 xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
 `insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none, an unknown
-security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool. Since core
-v0.2.39 it also refuses an xhttp link whose `extra` is not JSON (decoded once; a doubly encoded one is still read),
-whose `downloadSettings` lacks an address, a port or an xhttp transport, or whose `extra` holds an `env:` value; the
-app's checks below do not know these three yet (B-0666). Every link parser in the core reads a query pair Go would drop
-(a raw `%`, a `;`) instead of losing it.
+security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool.
+For XHTTP, xray reads `extra` after one query decode, trying a second only if the result is not JSON.
+It refuses an unreadable `extra`, a `downloadSettings` without an address, a port or an XHTTP transport,
+and `env:` references in download addresses and UDP hop ports. The app checks these before choosing
+an engine. The shared query reader splits only at `&`, reads `+` as space and keeps invalid `%` escapes
+literal, so it does not discard a pair containing a raw `%` or `;`.
 mihomo refuses a link too, one it cannot build: a Trojan link over anything but plain TCP with header none,
 WebSocket, HTTPUpgrade and gRPC (HTTP/2, an HTTP TCP header, xhttp, mKCP and QUIC fail), Trojan REALITY
 without a public key, with a `spx` or over anything but plain TCP and gRPC, and VLESS REALITY over
@@ -223,7 +224,8 @@ security is none of `tls`, `reality`, `none` or empty (`xtls`, `ssl`), which xra
 certificate checks (`applyCertChecks`) refuse more than one `pcs` or `hpkp` pin, more than one `vcn` name
 and an `ech` that is neither a switch nor padded base64, on Trojan, AnyTLS and TUIC links, and on VLESS and
 VMess links under `tls`; xray takes such a Trojan, VLESS or VMess link, and a TUIC or AnyTLS one runs on
-neither. `auto` therefore counts an engine only when it carries every link of the group (`xrayCarries`, `mihomoCarries`, `engineCarries` in
+neither. mihomo ignores `extra` on VLESS XHTTP and refuses XHTTP on VMess. `auto` therefore counts an
+engine only when it carries every link of the group (`xrayCarries`, `mihomoCarries`, `engineCarries` in
 `lib/data/vpn/engine_support.dart`): a group holding a link xray refuses runs on mihomo, and one holding a
 link neither carries runs on neither. A pinned engine is left as the user chose it, and a pool across
 providers leaves such a link out, as below.
