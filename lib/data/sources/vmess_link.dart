@@ -109,7 +109,7 @@ VmessLink? _readUri(String link) {
   if (uri == null || !hasWellFormedAuthority(link) || !uri.hasPort) return null;
   if (!isValidPort(uri.port)) return null;
 
-  final params = firstQueryValues(uri.query);
+  final params = firstQueryValues(rawLinkQuery(link));
   final cipher = trimLikeGo(params['encryption'] ?? '');
   _normalise(params);
 

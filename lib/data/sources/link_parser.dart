@@ -144,8 +144,10 @@ LinkParseResult _parseAuthorityLink(
 
   final transport =
       protocol == ServerProtocol.vless
-          ? (uri.queryParameters['type']?.trim().toLowerCase().nullIfEmpty ??
-              'tcp')
+          ? trimLikeGo(
+                firstQueryValues(rawLinkQuery(link))['type'] ?? '',
+              ).toLowerCase().nullIfEmpty ??
+              'tcp'
           : null;
 
   final host = hostInCoreSpelling(uri.host);

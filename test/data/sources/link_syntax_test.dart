@@ -35,6 +35,37 @@ const _goSpace = <int>{
 };
 
 void main() {
+  test(
+    'reads raw query pairs like the core, keeping the first exact-case key',
+    () {
+      expect(
+        firstQueryValues(
+          '&&keyonly&=valonly&a=1&a=2&A=3&b=hello+world&c=x%2By&d=1=2'
+          '&path=/a;b&extra={"header":"50%off 100% a+b"}&tail=%2&valid=%25+%2B'
+          '&utf8=%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82&%ZZ=literal&bom=%EF%BB%BFx',
+        ),
+        {
+          'keyonly': '',
+          '': 'valonly',
+          'a': '1',
+          'A': '3',
+          'b': 'hello world',
+          'c': 'x+y',
+          'd': '1=2',
+          'path': '/a;b',
+          'extra': '{"header":"50%off 100% a b"}',
+          'tail': '%2',
+          'valid': '% +',
+          'utf8': 'привет',
+          '%ZZ': 'literal',
+          'bom': '\ufeffx',
+        },
+      );
+      expect(rawLinkQuery('vless://u@h:443#name?type=ws'), '');
+      expect(rawLinkQuery('vless://u@h:443?path=/a?b#name'), 'path=/a?b');
+    },
+  );
+
   group('hostAndPort', () {
     test('brackets an IPv6 literal and leaves a name alone', () {
       expect(hostAndPort('::1', 443), '[::1]:443');

@@ -295,13 +295,7 @@ Map<String, String>? _linkParameters(ParsedServer server) {
     return readVmessLink(server.rawLink)?.params;
   }
 
-  final link = server.rawLink;
-  final question = link.indexOf('?');
-  if (question < 0) return null;
-  final hash = link.indexOf('#', question);
-  return firstQueryValues(
-    link.substring(question + 1, hash < 0 ? link.length : hash),
-  );
+  return firstQueryValues(rawLinkQuery(server.rawLink));
 }
 
 /// [rawLink] with its `fp` set to [fingerprint], or dropped when that is null,

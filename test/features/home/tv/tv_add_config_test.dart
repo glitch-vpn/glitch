@@ -788,8 +788,16 @@ void main() {
       await underAndroid(() async {
         final path = '/${List.filled(24, 'segment').join('/')}';
         final blob =
-            '$tvAddedServer?type=ws&security=tls&sni=cdn.example.net'
-            '&path=${Uri.encodeComponent(path)}';
+            Uri.parse(tvAddedServer)
+                .replace(
+                  queryParameters: {
+                    'type': 'ws',
+                    'security': 'tls',
+                    'sni': 'cdn.example.net',
+                    'path': path,
+                  },
+                )
+                .toString();
         final long = incomingImportFrom(
           'glitchvpn://import/${base64Text(blob)}',
         );

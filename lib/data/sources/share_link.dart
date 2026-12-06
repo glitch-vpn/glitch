@@ -226,30 +226,6 @@ List<int>? decodeShareBase64(String input) {
 final _standardAlphabet = RegExp(r'^[A-Za-z0-9+/]*$');
 final _urlAlphabet = RegExp(r'^[A-Za-z0-9_-]*$');
 
-/// Go's `url.PathUnescape`, or `url.QueryUnescape` with [plusIsSpace]; null on
-/// a bad escape. A byte that is not UTF-8 reads as U+FFFD, which is no control
-/// character.
-String? unescapeShareText(String text, {required bool plusIsSpace}) {
-  if (!text.contains('%') && !(plusIsSpace && text.contains('+'))) return text;
-  final bytes = <int>[];
-  final runes = text.runes.toList();
-  for (var index = 0; index < runes.length; index++) {
-    final rune = runes[index];
-    if (rune == 0x25) {
-      if (index + 2 >= runes.length) return null;
-      final digits = String.fromCharCodes(runes.sublist(index + 1, index + 3));
-      if (!hexPair.hasMatch(digits)) return null;
-      bytes.add(int.parse(digits, radix: 16));
-      index += 2;
-    } else if (rune == 0x2b && plusIsSpace) {
-      bytes.add(0x20);
-    } else {
-      bytes.addAll(utf8.encode(String.fromCharCode(rune)));
-    }
-  }
-  return utf8.decode(bytes, allowMalformed: true);
-}
-
 /// Go's `url.ParseQuery`, the first value of each key; null where it fails on a
 /// `;` or a bad escape.
 Map<String, String>? parseShareQuery(String rawQuery) {

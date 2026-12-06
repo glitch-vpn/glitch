@@ -48,30 +48,60 @@ bool isGoSpace(int unit) =>
     unit == 0x205f ||
     unit == 0x3000;
 
-/// Go's `url.Values.Get` over a raw query: the first value of an exact-case
-/// key, where [Uri.queryParameters] keeps the last. A pair that does not
-/// decode, or holds a `;`, is dropped as `url.ParseQuery` drops it.
+String rawLinkQuery(String link) {
+  final text = trimLikeGo(link);
+  final question = text.indexOf('?');
+  final hash = text.indexOf('#');
+  if (question < 0 || (hash >= 0 && hash < question)) return '';
+  return text.substring(question + 1, hash < 0 ? text.length : hash);
+}
+
+/// Go's `url.Values.Get` over `sharelink.ParseQuery`: the first value of an
+/// exact-case key, with `&` as the only separator and malformed `%` kept.
 Map<String, String> firstQueryValues(String rawQuery) {
+  String decode(String part) =>
+      unescapeShareText(
+        part.replaceAll(_literalPercent, '%25'),
+        plusIsSpace: true,
+      )!;
+
   final values = <String, String>{};
   for (final pair in rawQuery.split('&')) {
-    if (pair.isEmpty || pair.contains(';')) continue;
+    if (pair.isEmpty) continue;
     final equals = pair.indexOf('=');
-    try {
-      final key = Uri.decodeQueryComponent(
-        equals < 0 ? pair : pair.substring(0, equals),
-      );
-      final value =
-          equals < 0
-              ? ''
-              : Uri.decodeQueryComponent(pair.substring(equals + 1));
-      values.putIfAbsent(key, () => value);
-    } on ArgumentError {
-      continue;
-    } on FormatException {
-      continue;
-    }
+    final key = decode(equals < 0 ? pair : pair.substring(0, equals));
+    values.putIfAbsent(
+      key,
+      () => equals < 0 ? '' : decode(pair.substring(equals + 1)),
+    );
   }
   return values;
+}
+
+final _literalPercent = RegExp(r'%(?![0-9A-Fa-f]{2})');
+
+/// Go's `url.PathUnescape`, or `url.QueryUnescape` with [plusIsSpace]; null on
+/// a bad escape. Invalid UTF-8 bytes read as U+FFFD.
+String? unescapeShareText(String text, {required bool plusIsSpace}) {
+  if (!text.contains('%') && !(plusIsSpace && text.contains('+'))) return text;
+  // The decoder consumes a leading BOM; a query component keeps that text.
+  final bytes = <int>[0x20];
+  final runes = text.runes.toList();
+  for (var index = 0; index < runes.length; index++) {
+    final rune = runes[index];
+    if (rune == 0x25) {
+      if (index + 2 >= runes.length) return null;
+      final digits = String.fromCharCodes(runes.sublist(index + 1, index + 3));
+      if (!hexPair.hasMatch(digits)) return null;
+      bytes.add(int.parse(digits, radix: 16));
+      index += 2;
+    } else if (rune == 0x2b && plusIsSpace) {
+      bytes.add(0x20);
+    } else {
+      bytes.addAll(utf8.encode(String.fromCharCode(rune)));
+    }
+  }
+  return utf8.decode(bytes, allowMalformed: true).substring(1);
 }
 
 /// Whether Go's `url.Parse` takes the authority of [link]. [Uri] takes what Go
