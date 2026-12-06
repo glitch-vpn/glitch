@@ -1,4 +1,4 @@
-// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV156 · Android TV, the device link (K34): adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV157 · Android TV, the device link (K34): adding a config without a
 // keyboard, and sending the diagnostics report or the logs to another device of the user's. Every screen's band
 // names the page Back returns to (K32, TvBack).
 
@@ -109,9 +109,9 @@ function ReceivedServers({ servers, focus = null, scroll = 0, end = false }) {
   );
 }
 
-const ReceivedServersConfirm = ({ focus = null, scroll = 0, end = false }) => (
+const ReceivedServersConfirm = ({ servers = TV_RECEIVED_SERVERS, focus = null, scroll = 0, end = false }) => (
   <TvScreen back="Home" title={ADD_TITLE} actions={<BtnSecondary label="Add" icon="add" state={focus == null ? 'focus' : 'calm'} />} main>
-    <ReceivedServers servers={TV_RECEIVED_SERVERS} focus={focus} scroll={scroll} end={end} />
+    <ReceivedServers servers={servers} focus={focus} scroll={scroll} end={end} />
   </TvScreen>
 );
 
@@ -122,6 +122,10 @@ XP.screens.TV155 = () => <ReceivedServersConfirm />;
 XP.screens.TV156 = () => <ReceivedServersConfirm focus={TV_RECEIVED_SERVERS.length - 1} scroll={TV156_SCROLL} end />;
 
 const TV156_SCROLL = 48;
+
+// TV157 (proposal B-0675) TV155 with the link's security on each K8 line: «vless reality tcp», «vless tls xhttp» — the
+// security word in the protocol's colour, the transport muted — and a plain VLESS link with the unencrypted mark, no word.
+XP.screens.TV157 = () => <ReceivedServersConfirm servers={TV_RECEIVED_SERVERS_SECURITY} />;
 
 // TV84 step 4 on the TV (B-0574): the subscription has been fetched and added; two columns like TV63 — K7's summary
 // and masked address (without show or copy) stay in view in lead, while main holds TV63's Updates, Routing profile
