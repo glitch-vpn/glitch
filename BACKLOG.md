@@ -70,6 +70,7 @@ Streams:
 
 ## Later
 
+- [B-0676](backlog/B-0676-core-pipe-test-hangs-under-race.md) `vpn` A core service test hung for ten minutes under the race detector once
 - [B-0675](backlog/B-0675-protocol-line-shows-security.md) `design` `app-ui` The protocol line shows the link's security, not only its transport (the person)
 - [B-0673](backlog/B-0673-tv-update-no-progress-before-installer.md) `app-ui` `platform` On the TV the update shows no progress for minutes between the download and the installer
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
