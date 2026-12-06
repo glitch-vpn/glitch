@@ -19,7 +19,6 @@ Streams:
 
 ## Next
 
-- [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
@@ -73,6 +72,8 @@ Streams:
 
 ## Later
 
+- [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers
+- B-0671 private
 - [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app's engine checks and the core's parsers drift apart with no shared cases
 - [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
 - [B-0665](backlog/B-0665-core-sniff-access-test-reads-too-early.md) `vpn` A core test reads the access log before the flow's own line arrives
@@ -166,6 +167,7 @@ Streams:
 
 ## Done
 
+- [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray — 4d979f44
 - [B-0555](backlog/B-0555-link-reaches-local-vm-addresses.md) `data` A device link can reach a virtual machine's address on this computer — closed without a change
 - [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window — 511bcb7b
 - [B-0664](backlog/B-0664-link-address-read-from-environment.md) `vpn` A link can make the core dial a value from the machine's environment
