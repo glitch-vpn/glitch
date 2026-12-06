@@ -60,3 +60,25 @@ Order: core (shared WFP layer; the block, event, service hooks, clear verb; the 
 then plugin (event 601, a state stream, `connect(blockOutsideTunnel:)`, release in `disconnect()`), then app (B-0186,
 B-0187, the installer's clear verb, B-0188).
 Decisions for the person: q121 on the questions page (2026-12-06).
+
+## Plan revised after the person's review, 2026-12-06
+The person sent the first decisions back: a reboot must not open a hole, Disconnect must not open traffic (no internet
+without the VPN while the switch is on, as Android's «Block connections without VPN»), the hotspot keeps its own guests'
+toggle (K37), and a change applies at once. So:
+- The switch is a setting of the whole PC, held by the core in WFP, not an `EngineStart` option: a new export
+  `SetTrafficBlock({on, localNetworks})` (a header change, a `set_traffic_block` service command, refused without the
+  service), applied at once in both directions; event 601 `TrafficBlockEvent {on, localNetworks[, error]}` after every
+  change and at service start, replayed by `replaySession`; capability `trafficBlock`.
+- A persistent provider (service name GlitchVpnCore) and sublayer; the persistent set as before (service App ID and
+  LocalSystem, TUN LUID, loopback, port 53 blocked, DHCP/NDP, the LAN when allowed and the hotspot's DHCP/DNS to the PC,
+  block all) and a boot-time set (loopback, DHCP/NDP, LAN if allowed, block all) from tcpip.sys until BFE, handed over
+  atomically (Microsoft Learn, *WFP Operation*); the installer adds `depend= BFE`.
+- It holds through Disconnect, Quit, engine or service failure, updates and reboots. Escapes: the app's switch; a
+  Start-menu repair item running the service binary as administrator that deletes our objects with no service or
+  network; the uninstaller's repair, and BFE skips our persistent filters once the service is gone.
+- The first hop is resolved by the service (Dnscache is blocked); the app's own traffic, pings and relays move into the
+  service (C4, part of B-0460's Windows step) so they work under the block when encrypted through a server.
+- Hotspot guests' traffic is forwarded by ICS and not seen by these filters: their toggle stays the only control.
+- Order: core C1 (shared WFP layer), C2 (the block, export, command, event, repair), C3 (first-hop lookup), C4 (own
+  traffic in the service), a release; plugin; installer; app (B-0186, B-0187, B-0188 on a VM).
+- The person's remaining decisions: q121 on the questions page (eight situations, 2026-12-06).
