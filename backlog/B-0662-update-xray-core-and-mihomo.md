@@ -28,3 +28,14 @@ Take it after B-0460's Core B lands on main and before its Core C (mihomo), so C
 Core B did not touch go.mod. Read both engines' changelogs for changed config fields (xray's xhttp `extra`, mihomo's
 proxy and DNS options): a renamed or dropped field is a parser change in `internal/xrayconfig` or
 `internal/mihomoconfig`, with a test.
+
+## Card
+Goal: xray-core at its latest main commit (no tag after v1.260327.0) and mihomo at its latest release, with
+`glitch-vpn/sing-tun` and `glitch-vpn/tun2socks` still matching what they wrap, every changed config field the engines'
+changelogs name carried by `internal/xrayconfig` and `internal/mihomoconfig` with a test, the third-party notices
+regenerated (`make notices` or its `go run ./tools/gonotices …` line), and the core's gate and CI matrix green.
+Out of scope: mihomo's xhttp `extra` (B-0667, next, on the new mihomo); B-0460's Core C.
+Repository: libglitchcore, branch `b0662-engines` in `F:/projects/Glitch-VPN/libglitchcore-wt-b0662`, off main c792ce0.
+Done when: `go mod tidy` leaves no diff; the notices check passes; the coordinator's gate passes (every tag set, the
+smoke suite, `service integration`, `-race`, root cgo vet, gofmt); two reviewers on other models find nothing blocking;
+then the chain: push main, CI, tag, plugin pin, app pin.
