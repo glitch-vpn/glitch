@@ -55,7 +55,7 @@ XP.screens.TV21 = () => (
   </TvScreen>
 );
 
-// TV152–TV154 the config Send to TV delivered, without its text (proposal B-0648): the TV's confirmation of a link
+// TV152–TV154 the config Send to TV delivered, without its text (approved 2026-12-06, B-0648): the TV's confirmation of a link
 // opened from outside (TV85, TV86) in TV21's place — Add at the band's right holding the focus, in main a server's
 // Server block with no Connection, or the subscription masked with neither show nor copy. A room sees the screen, so
 // no key, UUID or password stands on it. The way up keeps TV21's: the link has closed, so leaving asks «Stop adding?».
