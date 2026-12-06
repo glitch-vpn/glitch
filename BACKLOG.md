@@ -15,7 +15,6 @@ Streams:
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
     - B-0648 private
-- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 
@@ -165,6 +164,7 @@ Streams:
 
 ## Done
 
+- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window — 511bcb7b
 - [B-0664](backlog/B-0664-link-address-read-from-environment.md) `vpn` A link can make the core dial a value from the machine's environment
 - [B-0657](backlog/B-0657-sliver-cards-hide-their-dismiss-button.md) `app-ui` A screen reader may not reach a card's dismiss button in a sliver list
 - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
