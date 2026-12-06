@@ -24,3 +24,17 @@ Rare: K38 sends one config at a time; several servers arrive only when one confi
 TV155 (seven servers arrived: the count on top, each server's name, protocol and address, no secret; Add in focus adds
 them all) and TV156 (the D-pad on the last row, the count pinned), merged as proposals in `f23c40db5`; the person
 approved them on 6 Dec 2026 (q122). Next: the code follows them in the shared confirmation.
+
+## Card
+Goal: when what arrives on the TV holds several servers, the shared confirmation shows TV155/TV156: the count overline
+(`serverSelection.serverCount`), each server as an F19 row (name over its protocol line, the unencrypted mark on socks
+and http, host:port at the right), each row a reading stop for the D-pad, the count pinned while the list scrolls, a fade
+at the foot while more rows follow; Add in focus at the right of the band adds them all. No key, UUID, password or link
+text on screen or in the accessibility tree.
+Domains: app-ui (TV) — `lib/features/home/presentation/link_confirm.dart` and the TV confirmation B-0648 and B-0574 built.
+Design: TV155, TV156 (approved 2026-12-06, q122); the B-0670 bullet of `design/cross-platform/cards/K34-tv-link.rules.md`.
+Copy: none new.
+Done when: a test pumps several servers and walks the D-pad to the last row and checks no secret is in the tree; goldens for
+TV155 and TV156, looked at; `flutter analyze` clean; areas `--check` and the named tests pass;
+`dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
+Base: oss at 4baeccef3
