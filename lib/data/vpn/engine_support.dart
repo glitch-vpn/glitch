@@ -249,7 +249,7 @@ final _addressLiteralCharacters = RegExp(r'^[0-9a-fA-F.:]+$');
 List<int>? _addressLiteralBytes(String literal) {
   // Go's net.ParseIP does not accept an IPv6 zone identifier.
   if (!_addressLiteralCharacters.hasMatch(literal)) return null;
-  // Native parsing on Windows can accept leading zeroes in a dotted IPv6 tail.
+  // Go refuses leading zeroes and an embedded NUL; Uri's parsers match it.
   try {
     return literal.contains(':')
         ? Uri.parseIPv6Address(literal)
@@ -259,7 +259,9 @@ List<int>? _addressLiteralBytes(String literal) {
   }
 }
 
-/// The core checks its dial address; the app does not pre-resolve names.
+/// The core checks its dial address; the app does not pre-resolve names, so a
+/// name off xray's private list counts as public, and a name that resolves to a
+/// private address goes to mihomo.
 bool _isPrivateHost(String host) {
   final unbracketed =
       host.startsWith('[') && host.endsWith(']')
