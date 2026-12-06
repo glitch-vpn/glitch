@@ -344,13 +344,11 @@ Future<void> showConnectionDetails(
 Future<void> _showRecordPanel(
   BuildContext context,
   _Record Function(BuildContext) recordFor,
-) {
-  GlitchPanelContent contentFor(BuildContext context) =>
-      _recordPanelContent(context, recordFor(context));
-  return context.shellMode == ShellMode.desktopSimple
-      ? showGlitchDrawer<void>(context, builder: contentFor)
-      : showGlitchSheet<void>(context, builder: contentFor);
-}
+) => showGlitchPanel<void>(
+  context,
+  mode: context.shellMode,
+  builder: (context) => _recordPanelContent(context, recordFor(context)),
+);
 
 /// The selected K25 record. Table renders its details inline and owns the
 /// close action; in the other layouts the panel's dismissal clears selection.
@@ -359,9 +357,12 @@ mixin RecordDetailsOpener<T extends ConsumerStatefulWidget>
   VpnLog? shownLog;
   VpnConnEvent? shownConnection;
 
+  bool get showsRecordDetailsInline =>
+      context.shellMode == ShellMode.desktopAdvanced;
+
   Future<void> showLog(VpnLog log) async {
     setState(() => shownLog = log);
-    if (context.shellMode == ShellMode.desktopAdvanced) return;
+    if (showsRecordDetailsInline) return;
     await showLogDetails(context, ref, log);
     if (mounted && identical(shownLog, log)) {
       setState(() => shownLog = null);
@@ -370,7 +371,7 @@ mixin RecordDetailsOpener<T extends ConsumerStatefulWidget>
 
   Future<void> showConnection(VpnConnEvent event) async {
     setState(() => shownConnection = event);
-    if (context.shellMode == ShellMode.desktopAdvanced) return;
+    if (showsRecordDetailsInline) return;
     await showConnectionDetails(context, ref, event);
     if (mounted && identical(shownConnection, event)) {
       setState(() => shownConnection = null);

@@ -48,6 +48,21 @@ void main() {
   });
 
   for (final variant in goldenVariants.entries) {
+    Future<void> expectRecordDrawer(
+      WidgetTester tester, {
+      required String rowText,
+      required String frame,
+    }) async {
+      await tester.tap(find.text(rowText).hitTestable());
+      await pumpFrames(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          'goldens/tablet_info_${frame}_drawer_${variant.key}.png',
+        ),
+      );
+    }
+
     // Design golden: TB11 goldens/tablet_settings_tb11
     testWidgets('tb11 Settings, Interface, ${variant.key}', (tester) async {
       await underAndroid(() async {
@@ -103,6 +118,11 @@ void main() {
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/tablet_info_tb14_${variant.key}.png'),
+        );
+        await expectRecordDrawer(
+          tester,
+          rowText: 'connection reset by peer',
+          frame: 'tb14',
         );
       });
     });
@@ -179,6 +199,11 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/tablet_info_tb24_${variant.key}.png'),
         );
+        await expectRecordDrawer(
+          tester,
+          rowText: 'netflix.com:443',
+          frame: 'tb24',
+        );
       });
     });
 
@@ -229,6 +254,13 @@ void main() {
                 'goldens/tablet_info_tb25${suffix}_${variant.key}.png',
               ),
             );
+            if (suffix.isEmpty) {
+              await expectRecordDrawer(
+                tester,
+                rowText: 'netflix.com:443',
+                frame: 'tb25',
+              );
+            }
           });
         },
       );

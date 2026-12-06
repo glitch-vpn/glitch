@@ -60,7 +60,6 @@ class _DesktopInfoState extends ConsumerState<_DesktopInfo>
 
   @override
   Widget build(BuildContext context) {
-    final simple = context.shellMode == ShellMode.desktopSimple;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -76,7 +75,7 @@ class _DesktopInfoState extends ConsumerState<_DesktopInfo>
               toolbar: const LogsToolbar(),
               table: LogsView(selected: shownLog, onSelected: showLog),
               details: switch (shownLog) {
-                final log? when !simple => LogDetailsColumn(
+                final log? when showsRecordDetailsInline => LogDetailsColumn(
                   log: log,
                   onClose: () => setState(() => shownLog = null),
                 ),
@@ -86,15 +85,16 @@ class _DesktopInfoState extends ConsumerState<_DesktopInfo>
             InfoTab.inspector => InfoTabBody(
               toolbar: const InspectorToolbar(),
               table: InspectorView(
-                compact: simple,
+                compact: context.shellMode == ShellMode.desktopSimple,
                 selected: shownConnection,
                 onSelect: showConnection,
               ),
               details: switch (shownConnection) {
-                final event? when !simple => ConnectionDetailsColumn(
-                  event: event,
-                  onClose: () => setState(() => shownConnection = null),
-                ),
+                final event? when showsRecordDetailsInline =>
+                  ConnectionDetailsColumn(
+                    event: event,
+                    onClose: () => setState(() => shownConnection = null),
+                  ),
                 _ => null,
               },
             ),

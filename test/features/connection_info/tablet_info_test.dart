@@ -7,12 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/info_tabs.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tablet_info.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../support/connection_info_fixtures.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/inspector_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tablet_harness.dart';
 
@@ -24,16 +31,17 @@ final _labels = AppLocale.en.translations;
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<void> pumpInfo(WidgetTester tester, {Size? size}) => pumpTabletPage(
-    tester,
-    ThemeVariant.dark,
-    ShellDestination.info,
-    const TabletPage(
-      lead: TabletInfoLead(selection: ConnectionSelection.none),
-      main: TabletInfoMain(),
-    ),
-    size: size,
-  );
+  Future<FakeVpnService> pumpInfo(WidgetTester tester, {Size? size}) =>
+      pumpTabletPage(
+        tester,
+        ThemeVariant.dark,
+        ShellDestination.info,
+        const TabletPage(
+          lead: TabletInfoLead(selection: ConnectionSelection.none),
+          main: TabletInfoMain(),
+        ),
+        size: size,
+      );
 
   testWidgets('Info tabs switch the stream and its actions', (tester) async {
     await pumpInfo(tester);
@@ -44,6 +52,72 @@ void main() {
 
     expect(find.text(_labels.logs.search), findsNothing);
     expect(find.text(_labels.inspector.search), findsOneWidget);
+  });
+
+  // The goldens cannot show whether closing the drawer clears the selection.
+  testWidgets('a tablet log opens in the right drawer', (tester) async {
+    await pumpInfo(tester);
+    final log = sampleLogs[1];
+    final row = find.text(log.message);
+    final logs = find.byType(LogsView);
+    final listSize = tester.getSize(logs);
+    final drawer = find.byType(GlitchDrawer);
+
+    await tester.tap(row);
+    await pumpFrames(tester);
+
+    expect(drawer, findsOneWidget);
+    expect(
+      tester.getTopRight(drawer).dx,
+      tester.getTopRight(find.byType(TabletShell)).dx,
+    );
+    expect(tester.getSize(logs), listSize);
+    expect(tester.widget<LogsView>(logs).selected, same(log));
+    expect(find.descendant(of: drawer, matching: row), findsOneWidget);
+    expect(
+      find.descendant(of: drawer, matching: find.text(_labels.record.copyJson)),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: drawer,
+        matching: find.byIcon(const AppIcons().close),
+      ),
+    );
+    await pumpFrames(tester);
+    expect(drawer, findsNothing);
+    expect(row, findsOneWidget);
+    expect(tester.widget<LogsView>(logs).selected, isNull);
+  });
+
+  // The goldens cannot show a tap on the scrim clearing the selection.
+  testWidgets('a compact tablet keeps a connection selected in the drawer', (
+    tester,
+  ) async {
+    final vpn = await pumpInfo(tester, size: tabletCompact);
+    await tester.tap(find.text(_labels.inspector.title));
+    await pumpFrames(tester);
+    await startInspectorRecording(tester);
+    final connection = connectionSamples[2];
+    vpn.emitConnection(connection);
+    await pumpFrames(tester);
+
+    final row = find.widgetWithText(TouchInspectorRow, 'netflix.com:443');
+    final drawer = find.byType(GlitchDrawer);
+    await tester.tap(row);
+    await pumpFrames(tester);
+
+    expect(
+      find.descendant(of: drawer, matching: find.text(connection.host)),
+      findsOneWidget,
+    );
+    expect(tester.widget<TouchInspectorRow>(row).selected, isTrue);
+
+    await tester.tapAt(tester.getCenter(find.byType(TabletInfoLead)));
+    await pumpFrames(tester);
+    expect(drawer, findsNothing);
+    expect(tester.widget<TouchInspectorRow>(row).selected, isFalse);
   });
 
   testWidgets('the Inspector toolbar is one line: its tabs and its search', (
