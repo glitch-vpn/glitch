@@ -2,17 +2,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/features/home/application/config_receiver.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/link_confirm.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
+import '../support/fake_listening_link.dart';
 import '../support/fake_os_link_source.dart';
 import '../support/first_run_host.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
+import '../support/tv_add_harness.dart';
+import '../support/tv_harness.dart';
 
 final _t = AppLocale.en.translations;
 
@@ -115,6 +124,62 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
+    });
+
+    // The first-run frame cannot show whether closing a confirmation disposes
+    // its flow or starts a new listener.
+    testWidgets('TV confirms a transfer and starts fresh after Add and Back', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        final receiver = FakeConfigReceiver();
+        final stored = RecordingAddController.stored..clear();
+        addTearDown(stored.clear);
+        final settings = await pumpFirstRun(
+          tester,
+          mode: ShellMode.television,
+          overrides: [
+            configReceiverOpenerProvider.overrideWithValue(receiver.opener),
+            receivedConfigReaderProvider.overrideWithValue(readReceivedAtOnce),
+            homeControllerProvider.overrideWith(RecordingAddController.new),
+          ],
+        );
+        await pumpFrames(tester);
+
+        Future<LinkConfirmBody> receive(String config, int round) async {
+          expect(receiver.opened, hasLength(round));
+          expect(receiver.latest.closed, isFalse);
+          receiver.latest.settle(Ok(receivedText(config)));
+          await pumpFrames(tester);
+          expect(receiver.latest.closed, isTrue);
+          expect(find.byType(EditableText), findsNothing);
+          expect(focusedSpot(), _t.addConfig.submit);
+          return tester.widget<LinkConfirmBody>(find.byType(LinkConfirmBody));
+        }
+
+        final first = await receive(tvReceivedAmneziaConfig, 1);
+        expect(stored, isEmpty);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        expect(stored, [tvReceivedAmneziaConfig]);
+        expect(first.flow.isDisposed, isTrue);
+        expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
+
+        final discarded = await receive(tvReceivedServer, 2);
+        expect(discarded.flow, isNot(same(first.flow)));
+        await pressBack(tester);
+        expect(find.text(_t.addConfig.exit.title), findsOneWidget);
+        await _tap(tester, _t.addConfig.exit.verb);
+        expect(stored, [tvReceivedAmneziaConfig]);
+        expect(discarded.flow.isDisposed, isTrue);
+        expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
+
+        final retry = await receive(tvAddedServer, 3);
+        expect(retry.flow, isNot(same(discarded.flow)));
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        expect(stored, [tvReceivedAmneziaConfig, tvAddedServer]);
+        expect(retry.flow.isDisposed, isTrue);
+        expect(settings.done, isFalse);
+      });
     });
 
     testWidgets('a launch through an import link starts after the add step', (
