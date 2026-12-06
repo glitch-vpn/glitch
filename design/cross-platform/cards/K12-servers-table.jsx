@@ -28,7 +28,8 @@ const EMPTY_ACTIONS = <span style={{ width: TABLE_ACTIONS, flexShrink: 0 }} />;
 // the actions cell that every line keeps included, holds the head's width; the server cell gives way only
 // where the head's does. `spanned` takes the Server through Updated columns in their place (rename).
 // `pinging`: the one-server ping runs, the F1 loader at the ping column's right edge.
-function TableLine({ height, state = 'default', selected = false, server, ping, pinging = false, protocol, updated, spanned, actions = EMPTY_ACTIONS }) {
+// `protocolWidth`: the Protocol column's width where a K8 specimen draws it wider than TABLE_COLUMNS (proposal B-0675).
+function TableLine({ height, state = 'default', selected = false, server, ping, pinging = false, protocol, protocolWidth = PROTOCOL_COLUMN, updated, spanned, actions = EMPTY_ACTIONS }) {
   if (spanned) {
     return (
       <div style={{ height, boxSizing: 'border-box', padding: '0 16px 0 8px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: TABLE_GAP, flexShrink: 0, color: 'var(--fg)', ...rowLook(state, selected, TABLE_TINT) }}>
@@ -60,7 +61,7 @@ function TableLine({ height, state = 'default', selected = false, server, ping, 
       ) : (
         <Ping ms={ping} unit={false} style={{ width: PING_COLUMN, textAlign: 'right' }} />
       )}
-      <span style={{ width: PROTOCOL_COLUMN, flexShrink: 0, display: 'flex', minWidth: 0 }}>
+      <span style={{ width: protocolWidth, flexShrink: 0, display: 'flex', minWidth: 0 }}>
         <ProtocolLine {...protocol} compact />
       </span>
       <span style={{ ...T.codeS, width: UPDATED_COLUMN, flexShrink: 0, textAlign: 'right', color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{updated}</span>
@@ -74,7 +75,7 @@ function TableLine({ height, state = 'default', selected = false, server, ping, 
 // it in body-s muted-fg, in Favourites, which gathers several providers' servers; it gives way before the name.
 // `rename`: the F2 rename field after the flag spans the Server through Updated columns, so a long name is never
 // edited in the narrow Server column.
-function TableRow({ flag = 'nl', name, provider, ping, protocol, updated, state, selected, options = false, rename = false, menuOpen = false, favourite = false, pinging = false }) {
+function TableRow({ flag = 'nl', name, provider, ping, protocol, protocolWidth, updated, state, selected, options = false, rename = false, menuOpen = false, favourite = false, pinging = false }) {
   const actions = <TableActions favourite={favourite} own={options} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} />;
   if (rename) {
     const spanned = (
@@ -92,7 +93,7 @@ function TableRow({ flag = 'nl', name, provider, ping, protocol, updated, state,
       {provider && <span style={{ ...ROW_META, flexShrink: 100 }}>{provider}</span>}
     </>
   );
-  return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} pinging={pinging} protocol={protocol} updated={updated} actions={actions} />;
+  return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} pinging={pinging} protocol={protocol} protocolWidth={protocolWidth} updated={updated} actions={actions} />;
 }
 
 // Single-line Auto row (K39). The ping, protocol and action slots align with server rows.
