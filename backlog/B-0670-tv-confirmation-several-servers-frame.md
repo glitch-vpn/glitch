@@ -38,3 +38,15 @@ Done when: a test pumps several servers and walks the D-pad to the last row and 
 TV155 and TV156, looked at; `flutter analyze` clean; areas `--check` and the named tests pass;
 `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
 Base: oss at 4baeccef3
+
+## Done
+`8dd52f317..88a8f45e4` (five commits), merged with the whole suite and the goldens. When what arrives on the TV holds
+several servers, the confirmation lists them as TV155/TV156 draw: the count pinned, each server's name, protocol line and
+address, each row a stop for the D-pad, the fade while more rows follow, Add adding all; no secret on screen or in the
+accessibility tree. On the way the protocol line got one rule from the parser: a Trojan link's transport now shows as
+K8 says («trojan ws»), on new and refreshed rows alike (a subscription update carries the transport). Not walked live: a
+transfer of several servers needs a config whose text holds several links.
+
+## Cost
+fullstack (GPT-6.2 Sol in Cursor), three rounds; domain-reviewer (Claude Opus), review about 134k tokens and 35 calls,
+recheck about 150k and 12 calls.
