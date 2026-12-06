@@ -20,3 +20,10 @@ For the design: the person's example is `reality|tcp`; the pages ban separator g
 form is for the designer to propose; whether TLS, the common case, is named or only what differs from it (REALITY,
 none); the line's length on the narrowest phone and in the desktop table; what the line says for protocols without a
 TLS layer (ss, hysteria2, tuic, wg, awg).
+
+## First proposal rejected, 2026-12-06 (q123)
+K8 «protocol security transport» with the transport cut when the line is short (`834c19a23`, `1d3eaf354`, `97ec5f45a`):
+the person rejected it as drawn — on the 320 phone the line and the row's name are cut, and on the TV with the country
+column open even the protocol is. Kept: the security on the line, graphically distinct from the transport, no glyph
+separator; the unencrypted mark on VLESS with no TLS and no VLESS encryption. New constraint: nothing on the line is
+cut on the 320 phone or the TV with countries open. Redrawn as a second proposal.
