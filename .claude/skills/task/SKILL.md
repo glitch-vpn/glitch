@@ -202,7 +202,8 @@ the coordinator's merge ran out the machine's memory (2026-12-04). The merge run
 Remove the worktrees and branches.
 
 Nothing is committed to `oss` while a merge runs: the merge fast-forwards `oss` at its end and fails if `oss`
-moved. A branch and its worktree are removed only after the merge printed `merged:`; a merge that failed leaves the
+moved. Nor is `BACKLOG.md` left edited then: `--card` commits the whole file, so a board line added meanwhile lands in
+the merge's commit while the card it links to stays untracked (6 Dec 2026). A branch and its worktree are removed only after the merge printed `merged:`; a merge that failed leaves the
 branch as the only copy of its commits (both broken on 5 Dec 2026, recovered from the commit's SHA). `--card` moves
 the card to Done on the board: pass it only when the merge finishes the card.
 
