@@ -107,5 +107,5 @@ waits for a release to download from.
 
 ## The walk's release, decided 2026-12-06 (q120)
 The person: walk `AF-02/self-update-reconnect` before the first release, through a public sandbox repository the
-coordinator makes with `gh` and deletes after the checks («Сделай через gh и после проверок удали»). A local test build
+coordinator makes with `gh` and deletes after the checks. A local test build
 (never committed) points the update check at the sandbox; the sandbox's release carries a higher version.

@@ -5,7 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-10-20, the v1 implementation plan
 Related: B-0180
-Milestone: after v1 (the person, 2026-12-06: «линукс и макось после релиза»; on 2026-11-30 they had called it «an important platform» for v1)
+Milestone: after v1 (the person, 2026-12-06: Linux and macOS come after the release; on 2026-11-30 they had called it «an important platform» for v1)
 Depends on: nothing
 Size: L
 Lands in: glitch_vpn_core_plugin, libglitchcore, then a new ref here
