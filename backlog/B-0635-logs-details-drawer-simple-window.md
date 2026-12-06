@@ -36,3 +36,15 @@ it); the Table window still opens the column; goldens for the Logs tab with a lo
 and looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
 `dart run tool/merge_task.dart <branch> --dry-run` passes.
 Base: oss at ad659a2f4
+
+## Done
+`25bb8c386..511bcb7b1` (three commits), merged with the whole suite and the goldens. In the simple window a log's
+details open in the F12 drawer, as a connection's do; on the tablet a log's and a connection's open in the drawer too
+(K36: TB14, TB24, TB25), which they had not; the phone keeps its sheet and the Table window its column. The record
+panel picks its container through `showGlitchPanel(mode:)`, and one getter, `showsRecordDetailsInline`, decides where
+details go inline. A golden no longer taps the log level by mistake. Not walked live: goldens and widget tests cover it,
+and nothing here touches the connection.
+
+## Cost
+fullstack (GPT-6.2 Sol in Cursor), two rounds; domain-reviewer (Claude Opus), review about 113k tokens and 44 calls,
+recheck about 135k and 7 calls.
