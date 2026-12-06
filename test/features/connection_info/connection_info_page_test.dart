@@ -8,11 +8,12 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/record_details.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/record_details.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -147,6 +148,92 @@ void main() {
     await tester.tap(find.text('netflix.com:443'));
     await pumpFrames(tester);
     expect(find.byType(GlitchDrawer), findsNothing);
+  });
+
+  final firstLog = VpnLog(
+    at: DateTime.utc(2026, 11, 11, 12, 47, 4),
+    level: VpnLogLevel.info,
+    component: 'proxy',
+    message: 'connection established',
+  );
+  final secondLog = VpnLog(
+    at: DateTime.utc(2026, 11, 11, 12, 47, 5),
+    level: VpnLogLevel.warn,
+    component: 'dns',
+    message: 'lookup timed out',
+  );
+
+  // The golden shows the open drawer, not what each dismissal clears.
+  testWidgets('Simple Logs keeps the table full width under its drawer', (
+    tester,
+  ) async {
+    vpn.loggedLines.addAll([firstLog, secondLog]);
+    await pumpPage(tester, ShellMode.desktopSimple);
+    await pumpFrames(tester);
+
+    final table = find.byType(LogsView);
+    final tableSize = tester.getSize(table);
+    final row = find.widgetWithText(LogRow, firstLog.message);
+    final drawer = find.byType(GlitchDrawer);
+
+    Future<void> openLog() async {
+      await tester.tap(row);
+      await pumpFrames(tester);
+      expect(drawer, findsOneWidget);
+      expect(find.byType(LogDetailsColumn), findsNothing);
+      expect(tester.getSize(table), tableSize);
+      expect(tester.widget<LogRow>(row).selected, isTrue);
+      expect(
+        find.descendant(of: drawer, matching: find.text(firstLog.message)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: drawer, matching: find.text('Copy JSON')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }
+
+    Future<void> expectLogClosed() async {
+      await pumpFrames(tester);
+      expect(drawer, findsNothing);
+      expect(tester.widget<LogRow>(row).selected, isFalse);
+    }
+
+    await openLog();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await expectLogClosed();
+
+    await openLog();
+    await tester.tap(
+      find.descendant(
+        of: drawer,
+        matching: find.byIcon(const AppIcons().close),
+      ),
+    );
+    await expectLogClosed();
+
+    await openLog();
+    await tester.tapAt(tester.getTopLeft(table) + const Offset(8, 8));
+    await expectLogClosed();
+  });
+
+  testWidgets('Table Logs lets another row replace the open details', (
+    tester,
+  ) async {
+    vpn.loggedLines.addAll([firstLog, secondLog]);
+    await pumpPage(tester, ShellMode.desktopAdvanced);
+    await pumpFrames(tester);
+
+    final details = find.byType(LogDetailsColumn);
+    for (final log in [firstLog, secondLog]) {
+      final row = find.widgetWithText(LogRow, log.message);
+      await tester.tap(row);
+      await pumpFrames(tester);
+      expect(find.byType(GlitchDrawer), findsNothing);
+      expect(tester.widget<LogDetailsColumn>(details).log, same(log));
+      expect(tester.widget<LogRow>(row).selected, isTrue);
+    }
   });
 
   testWidgets('Logs opens on the newest line and follows it at the end', (

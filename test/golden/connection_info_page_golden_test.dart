@@ -4,8 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/glitch_shell.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/format/subscription_usage.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
 
@@ -34,23 +38,46 @@ void main() {
   Future<FakeVpnService> pumpPage(
     WidgetTester tester,
     ShellMode mode,
-    ThemeVariant variant,
-  ) async {
+    ThemeVariant variant, {
+    bool showWindowChrome = false,
+  }) async {
     final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
     now = epoch;
     reduceMotion(tester);
+    final page = framed(
+      const Material(
+        type: MaterialType.transparency,
+        child: ConnectionInfoPage(),
+      ),
+    );
     await pumpScreen(
       tester,
-      framed(
-        const Material(
-          type: MaterialType.transparency,
-          child: ConnectionInfoPage(),
-        ),
-      ),
+      showWindowChrome
+          ? GlitchShell(
+            selected: ShellDestination.info,
+            onSelected: (_) {},
+            onToggleTheme: () {},
+            onAdd: () {},
+            onNotifications: () {},
+            onMinimize: () {},
+            onClose: () {},
+            statusBar: SubscriptionStatusBar(
+              mode: mode,
+              status: const SubscriptionStatus(
+                providerName: 'Glitch VPN',
+                usage: SubscriptionUsage(used: 10737418240, total: 21474836480),
+              ),
+              sessionDuration: '00:23:58',
+              onToggleDetails: () {},
+            ),
+            statusBarHeight: SubscriptionStatusBar.height,
+            body: page,
+          )
+          : page,
       mode: mode,
-      size: switch (mode) {
-        ShellMode.mobile => null,
-        ShellMode.desktopSimple => simpleBody,
+      size: switch ((showWindowChrome, mode)) {
+        (true, _) || (_, ShellMode.mobile) => null,
+        (_, ShellMode.desktopSimple) => simpleBody,
         _ => advancedBody,
       },
       variant: variant,
@@ -111,6 +138,24 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile('goldens/info_log_open_advanced_${variant.key}.png'),
+      );
+    });
+
+    // K25 defines the Simple Logs drawer without a separate design frame.
+    testWidgets('info log open simple ${variant.key}', (tester) async {
+      await pumpPage(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+        showWindowChrome: true,
+      );
+      await tester.tap(find.text('Info'));
+      await pumpFrames(tester);
+      await tester.tap(find.text('connection reset by peer'));
+      await pumpFrames(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/info_log_open_simple_${variant.key}.png'),
       );
     });
 

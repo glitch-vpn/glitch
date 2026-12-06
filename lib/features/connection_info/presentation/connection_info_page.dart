@@ -4,8 +4,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/vpn_conn_channel.dart';
-import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -25,9 +23,6 @@ import 'logs_view.dart';
 import 'record_details.dart';
 import 'recording_status.dart';
 
-/// The Info destination (flow I): on the advanced desktop the connection strip
-/// over the Logs and Routing Inspector tabs, on the phone the connection card
-/// and the entries to its pushed screens. The simple desktop has none.
 /// [selection] is the home's, which names the node until the core reports one.
 class ConnectionInfoPage extends StatelessWidget {
   const ConnectionInfoPage({
@@ -40,42 +35,28 @@ class ConnectionInfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       context.shellMode.isDesktopScope
-          ? _AdvancedInfo(selection: selection)
+          ? _DesktopInfo(selection: selection)
           : _PhoneInfo(selection: selection);
 }
 
-/// IP1–IP3, and IS1 and IS2 in the simple window, where a connection's details
-/// open in the F12 drawer over the page instead of a column beside the table.
-/// Each tab's view is in the tree only while its tab is open, so the core's
-/// inspector runs only then; changing the tab drops the open record.
-class _AdvancedInfo extends ConsumerStatefulWidget {
-  const _AdvancedInfo({required this.selection});
+class _DesktopInfo extends ConsumerStatefulWidget {
+  const _DesktopInfo({required this.selection});
 
   final ConnectionSelection selection;
 
   @override
-  ConsumerState<_AdvancedInfo> createState() => _AdvancedInfoState();
+  ConsumerState<_DesktopInfo> createState() => _DesktopInfoState();
 }
 
-class _AdvancedInfoState extends ConsumerState<_AdvancedInfo> {
+class _DesktopInfoState extends ConsumerState<_DesktopInfo>
+    with RecordDetailsOpener<_DesktopInfo> {
   InfoTab _tab = InfoTab.logs;
-  VpnLog? _log;
-  VpnConnEvent? _connection;
 
   void _selectTab(InfoTab tab) => setState(() {
     _tab = tab;
-    _log = null;
-    _connection = null;
+    shownLog = null;
+    shownConnection = null;
   });
-
-  Future<void> _selectConnection(VpnConnEvent event) async {
-    setState(() => _connection = event);
-    if (context.shellMode != ShellMode.desktopSimple) return;
-    await showConnectionDrawer(context, ref, event);
-    if (mounted && identical(_connection, event)) {
-      setState(() => _connection = null);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,29 +74,26 @@ class _AdvancedInfoState extends ConsumerState<_AdvancedInfo> {
           child: switch (_tab) {
             InfoTab.logs => InfoTabBody(
               toolbar: const LogsToolbar(),
-              table: LogsView(
-                selected: _log,
-                onSelected: (line) => setState(() => _log = line),
-              ),
-              details: switch (_log) {
-                final line? => LogDetailsColumn(
-                  log: line,
-                  onClose: () => setState(() => _log = null),
+              table: LogsView(selected: shownLog, onSelected: showLog),
+              details: switch (shownLog) {
+                final log? when !simple => LogDetailsColumn(
+                  log: log,
+                  onClose: () => setState(() => shownLog = null),
                 ),
-                null => null,
+                _ => null,
               },
             ),
             InfoTab.inspector => InfoTabBody(
               toolbar: const InspectorToolbar(),
               table: InspectorView(
                 compact: simple,
-                selected: _connection,
-                onSelect: _selectConnection,
+                selected: shownConnection,
+                onSelect: showConnection,
               ),
-              details: switch (_connection) {
+              details: switch (shownConnection) {
                 final event? when !simple => ConnectionDetailsColumn(
                   event: event,
-                  onClose: () => setState(() => _connection = null),
+                  onClose: () => setState(() => shownConnection = null),
                 ),
                 _ => null,
               },

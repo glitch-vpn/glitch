@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -15,6 +16,7 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
+import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_recording.dart';
 import 'inspector_rows.dart';
@@ -125,8 +127,6 @@ class _CopyJsonButton extends StatelessWidget {
   );
 }
 
-/// What one record shows, in either container: its name, its fields and what
-/// Copy JSON copies.
 class _Record {
   const _Record({
     required this.title,
@@ -139,7 +139,7 @@ class _Record {
   final String Function() json;
 }
 
-_Record _logRecord(BuildContext context, WidgetRef ref, VpnLog log) {
+_Record _logRecord(BuildContext context, VpnService vpn, VpnLog log) {
   final colors = context.tokens.colors;
   final translations = context.t.record;
   return _Record(
@@ -156,22 +156,19 @@ _Record _logRecord(BuildContext context, WidgetRef ref, VpnLog log) {
         child: _Value(log.message, wraps: true),
       ),
     ],
-    json: () => copyJson(ref.read(vpnServiceProvider).recordRedactor.log(log)),
+    json: () => copyJson(vpn.recordRedactor.log(log)),
   );
 }
 
 _Record _connectionRecord(
   BuildContext context,
-  WidgetRef ref,
+  VpnService vpn,
   VpnConnEvent event,
 ) {
   final translations = context.t.record;
   final record = InspectorRecord(
     event: event,
-    outcome: routeOutcomeOf(
-      event,
-      poolNames: ref.read(vpnServiceProvider).sessionPoolNames,
-    ),
+    outcome: routeOutcomeOf(event, poolNames: vpn.sessionPoolNames),
   );
   final engine = _engineName(event.engine);
   return _Record(
@@ -205,10 +202,7 @@ _Record _connectionRecord(
                 ),
       ),
     ],
-    json:
-        () => copyJson(
-          ref.read(vpnServiceProvider).recordRedactor.connection(event),
-        ),
+    json: () => copyJson(vpn.recordRedactor.connection(event)),
   );
 }
 
@@ -293,7 +287,7 @@ class LogDetailsColumn extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _RecordDetailsColumn(
-    record: _logRecord(context, ref, log),
+    record: _logRecord(context, ref.read(vpnServiceProvider), log),
     onClose: onClose,
   );
 }
@@ -311,12 +305,12 @@ class ConnectionDetailsColumn extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _RecordDetailsColumn(
-    record: _connectionRecord(context, ref, event),
+    record: _connectionRecord(context, ref.read(vpnServiceProvider), event),
     onClose: onClose,
   );
 }
 
-GlitchPanelContent _sheetContent(_Record record, BuildContext context) {
+GlitchPanelContent _recordPanelContent(BuildContext context, _Record record) {
   final metrics = context.tokens.metrics;
   return GlitchPanelContent(
     title: record.title,
@@ -330,60 +324,56 @@ GlitchPanelContent _sheetContent(_Record record, BuildContext context) {
   );
 }
 
-/// K25 on the phone (IM3): the F6 sheet of [log]; resolves when it closes.
-Future<void> showLogDetails(BuildContext context, WidgetRef ref, VpnLog log) =>
-    showGlitchSheet<void>(
-      context,
-      builder:
-          (sheetContext) =>
-              _sheetContent(_logRecord(sheetContext, ref, log), sheetContext),
-    );
+Future<void> showLogDetails(BuildContext context, WidgetRef ref, VpnLog log) {
+  final vpn = ref.read(vpnServiceProvider);
+  return _showRecordPanel(context, (context) => _logRecord(context, vpn, log));
+}
 
-/// K25 on the phone (IM5): the F6 sheet of [event]; resolves when it closes.
 Future<void> showConnectionDetails(
   BuildContext context,
   WidgetRef ref,
   VpnConnEvent event,
-) => showGlitchSheet<void>(
-  context,
-  builder:
-      (sheetContext) => _sheetContent(
-        _connectionRecord(sheetContext, ref, event),
-        sheetContext,
-      ),
-);
+) {
+  final vpn = ref.read(vpnServiceProvider);
+  return _showRecordPanel(
+    context,
+    (context) => _connectionRecord(context, vpn, event),
+  );
+}
 
-/// K25 in the simple desktop window (IS2): the F12 drawer of [event]; resolves
-/// when it closes.
-Future<void> showConnectionDrawer(
+Future<void> _showRecordPanel(
   BuildContext context,
-  WidgetRef ref,
-  VpnConnEvent event,
-) => showGlitchDrawer<void>(
-  context,
-  builder:
-      (drawerContext) => _sheetContent(
-        _connectionRecord(drawerContext, ref, event),
-        drawerContext,
-      ),
-);
+  _Record Function(BuildContext) recordFor,
+) {
+  GlitchPanelContent contentFor(BuildContext context) =>
+      _recordPanelContent(context, recordFor(context));
+  return context.shellMode == ShellMode.desktopSimple
+      ? showGlitchDrawer<void>(context, builder: contentFor)
+      : showGlitchSheet<void>(context, builder: contentFor);
+}
 
-/// A record's details in the F6 sheet or the tablet's drawer, with the record
-/// drawn as selected while the container is open and cleared when it closes.
+/// The selected K25 record. Table renders its details inline and owns the
+/// close action; in the other layouts the panel's dismissal clears selection.
 mixin RecordDetailsOpener<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
   VpnLog? shownLog;
   VpnConnEvent? shownConnection;
 
-  Future<void> showLog(VpnLog line) async {
-    setState(() => shownLog = line);
-    await showLogDetails(context, ref, line);
-    if (mounted) setState(() => shownLog = null);
+  Future<void> showLog(VpnLog log) async {
+    setState(() => shownLog = log);
+    if (context.shellMode == ShellMode.desktopAdvanced) return;
+    await showLogDetails(context, ref, log);
+    if (mounted && identical(shownLog, log)) {
+      setState(() => shownLog = null);
+    }
   }
 
   Future<void> showConnection(VpnConnEvent event) async {
     setState(() => shownConnection = event);
+    if (context.shellMode == ShellMode.desktopAdvanced) return;
     await showConnectionDetails(context, ref, event);
-    if (mounted) setState(() => shownConnection = null);
+    if (mounted && identical(shownConnection, event)) {
+      setState(() => shownConnection = null);
+    }
   }
 }
