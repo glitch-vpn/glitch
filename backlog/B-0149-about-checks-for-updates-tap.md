@@ -109,3 +109,13 @@ waits for a release to download from.
 The person: walk `AF-02/self-update-reconnect` before the first release, through a public sandbox repository the
 coordinator makes with `gh` and deletes after the checks. A local test build
 (never committed) points the update check at the sandbox; the sandbox's release carries a higher version.
+
+## Walked, 2026-12-06
+`AF-02/self-update-reconnect` through a public sandbox repository (made and deleted by the coordinator with `gh`), with
+local debug builds pointed at it: the update window, the download through the tunnel, the SHA-256 check and
+`PackageInstaller` worked on both devices. On the Mi TV Stick the tunnel came back on its own about 27 s after the
+replace, on the same server, without the UI (`PackageReplacedReceiver`, «Post-update reconnect completed»); the stick has
+no Always-on screen, so run 2 was not walked there. On the MIUI phone it did not come back, with or without Always-on:
+MIUI refuses to start the app for `MY_PACKAGE_REPLACED` while its Autostart is off (B-0672). On the TV the window shows
+nothing for minutes between the download and the installer, and whether a remote confirms Android's installer dialog
+is the person's to check (B-0673). The walk's TV wait is now about 40 s.

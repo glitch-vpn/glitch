@@ -25,5 +25,10 @@ shows no VPN and logcat shows the line above.
 ## Evidence
 `phone-run1-logcat.txt` in the session scratchpad's `selfupdate/`.
 
+2026-12-06, run 2: with Always-on VPN on for the app, Android logged `VpnManagerService: Restarting always-on VPN package
+app.glitch.vpn.debug` at the package replace, yet no process started, and MIUI refused the broadcast again; no VPN at
+15 s or 40 s (`phone-run2-logcat.txt`). Always-on does not get round MIUI's refusal.
+
 ## Notes
-Whether Always-on VPN brings it back despite the refusal: the walk's second run (B-0149's card).
+The app never started, so nothing in it ran or failed: the fix is to get the process started (MIUI's Autostart, asked
+for with a reason) or to tell the user before the update that they will reconnect by hand.
