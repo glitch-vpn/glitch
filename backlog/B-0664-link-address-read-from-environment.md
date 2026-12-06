@@ -29,5 +29,5 @@ Older than Core B: xray's decoder has expanded `env:` since before the core read
 
 ## Done
 libglitchcore `5fda65a` refuses an `env:` value in every field of `extra` that xray expands (the address and the
-UDP-hop `remotePorts`, nested settings included), at parse time, capability on and off; released in core v0.2.38 on
-2026-12-06. The app has it once its plugin pin moves to a plugin built against v0.2.38.
+UDP-hop `remotePorts`, nested settings included), at parse time, capability on and off; released in core v0.2.39 on
+2026-12-06 (the v0.2.38 tag's release build failed) and in the app with plugin v0.2.41.

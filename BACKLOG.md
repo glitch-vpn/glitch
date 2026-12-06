@@ -20,6 +20,7 @@ Streams:
 
 ## Next
 
+- [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
