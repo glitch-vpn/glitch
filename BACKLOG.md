@@ -72,7 +72,6 @@ Streams:
 
 ## Later
 
-- B-0664 private
 - [B-0663](backlog/B-0663-shadowsocks-links-plugin-dropped.md) `vpn` A Shadowsocks link's plugin is dropped without a word
 - [B-0661](backlog/B-0661-single-instance-forward-on-fat-volumes.md) `platform` A second launch cannot reach the first on a FAT32 or exFAT volume
 - [B-0658](backlog/B-0658-home-status-bar-moment-frozen.md) `app-ui` Home's subscription line counts its dates from the moment Home was first built
@@ -164,6 +163,7 @@ Streams:
 
 ## Done
 
+- [B-0664](backlog/B-0664-link-address-read-from-environment.md) `vpn` A link can make the core dial a value from the machine's environment
 - [B-0657](backlog/B-0657-sliver-cards-hide-their-dismiss-button.md) `app-ui` A screen reader may not reach a card's dismiss button in a sliver list
 - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
 - [B-0660](backlog/B-0660-periodic-refresh-stranded-after-clock-rollback.md) `platform` The periodic background refresh can stand hours away after the clock is moved back

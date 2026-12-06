@@ -109,3 +109,29 @@ whole `extra` without a word; it is decoded once now, and an invalid one is an e
 
 Left for the platform step: on Windows the app's `OwnTrafficCommand` never reaches the service, so the policy the
 service's engines use is never the app's until that IPC lands.
+
+## Core B landed, 2026-12-06
+Pushed to libglitchcore `main` at `a31e23a` after eight rounds (builders Gemini, then GPT in Codex and Cursor;
+reviewers Claude, Grok, GPT and Gemini, two or three a round, each on a model other than the builder's), the core's
+gate with `go test -race` added, and CI.
+
+Round 6 changed how a managed socket's life ends, as the coordinator decided after three rounds of races: no flow
+decides it. Shared xhttp and gRPC connections are dialled under one request and handed to others, and nothing xray,
+net/http or quic-go offers marks that handoff reliably. A socket now closes on its own TCP I/O error, after the setup
+budget with no reply where the server speaks during the handshake (TLS, REALITY, QUIC, WebSocket, HTTPUpgrade, gRPC),
+after QUIC's idle timeout with nothing received, when the runtime collects one xray dropped (the session holds it
+weakly), and at session release. A socket left by a failed handshake closes seconds later instead of at once, as with
+the capability off.
+
+The branch also fixes the released core, each in its own commit: xhttp `extra` was decoded twice (a `+` became a space,
+a `%` dropped it); `u.Query()` silently dropped a pair holding a raw `%` or `;`, now read through one reader in every
+link parser; a `downloadSettings` with no address crashed the core on its first dial; an `env:` address in `extra`
+made the core dial a value from the machine's environment (B-0664).
+
+Clear before the capability is enabled: the recursion guard for lookups through `ActiveServer` still has gaps the
+last reviews measured (a cycle across two endpoint keys, a retry after a failed dial, a gRPC connection that keeps its
+first flow's identity, a rejoin on the same key that drops the other family's answer). Each ends at the lookup
+timeout (5 s) and fails closed, nothing leaks, and no shipped code sets `ActiveServer` yet. Three rounds of dynamic
+detection kept finding new paths, so settle it with a structural rule before then (an instance never resolves its own
+server names through itself, or a lookup's carrier dial uses only resolved endpoints) rather than another detector.
+Reviews and briefs: the session scratchpad's `b0460-core-b/`.
