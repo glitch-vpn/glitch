@@ -8,6 +8,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
+import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 
 import '../support/base64_text.dart';
@@ -23,7 +24,8 @@ import '../support/tv_harness.dart';
 // waiting with its code (TV19), closed (TV22), with no network (TV69) and
 // serving a proven peer (TV71), K7's step 2.2 with Add
 // holding the ring (TV21), step 4 with Done in the band holding it (TV84), and an
-// outside link's confirmation with Add in the band (TV85, TV86). The system keyboard over the overlay is Android TV's own and
+// outside link's confirmation (TV85, TV86) and confirmations for device
+// transfers (TV152–TV154), with Add in the band. The system keyboard over the overlay is Android TV's own and
 // not drawn, so TV20's image shows the panel above the empty half the keyboard
 // covers.
 
@@ -175,4 +177,34 @@ void main() {
       'glitchvpn://import/${base64Text(_serverWithFiveRows)}',
     ),
   );
+
+  // Design golden: TV152 goldens/tv_add_tv152
+  _frames('tv152', 'a received AmneziaWG config', (tester, receiver) async {
+    await _receive(
+      tester,
+      receiver,
+      awgLinkFor(tvReceivedAmneziaConfig, name: 'Home router'),
+    );
+  });
+
+  // Design golden: TV153 goldens/tv_add_tv153
+  _frames('tv153', 'a received server link', (tester, receiver) async {
+    await _receive(tester, receiver, tvReceivedServer);
+  });
+
+  // Design golden: TV154 goldens/tv_add_tv154
+  _frames('tv154', 'a received subscription', (tester, receiver) async {
+    await _receive(tester, receiver, tvAddedLink);
+  });
+}
+
+Future<void> _receive(
+  WidgetTester tester,
+  FakeConfigReceiver receiver,
+  String config,
+) async {
+  await openReceive(tester);
+  await pumpFrames(tester);
+  receiver.latest.settle(Ok(receivedText(config)));
+  await pumpFrames(tester);
 }

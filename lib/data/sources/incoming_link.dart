@@ -28,8 +28,13 @@ sealed class IncomingLink {
   const IncomingLink();
 }
 
-/// What the add stepper confirms and then adds: a subscription or one server.
-sealed class IncomingImport extends IncomingLink {
+/// A subscription or server payload the add stepper can store.
+sealed class IncomingConfig extends IncomingLink {
+  const IncomingConfig();
+}
+
+/// What an outside link or a scan opens on a detailed confirmation.
+sealed class IncomingImport extends IncomingConfig {
   const IncomingImport();
 }
 
@@ -57,10 +62,17 @@ final class IncomingSubscription extends IncomingImport {
 /// One server config. [server] keeps the link, which holds the server's key, so
 /// only [details] is drawn.
 final class IncomingServer extends IncomingImport {
-  const IncomingServer({required this.server, required this.details});
+  const IncomingServer({
+    required this.server,
+    required this.details,
+    required this.blob,
+  });
 
   final ParsedServer server;
   final IncomingServerDetails details;
+
+  /// The config the import read, which may contain more than the server link.
+  final String blob;
 
   @override
   String toString() => 'IncomingServer(${server.badgeLabel})';
@@ -76,12 +88,13 @@ final class IncomingRoutingProfile extends IncomingLink {
   String toString() => 'IncomingRoutingProfile';
 }
 
-/// Several servers in one link. [blob] is their decoded text, which the add
-/// stepper's field takes as a paste of it would.
-final class IncomingConfigs extends IncomingLink {
-  const IncomingConfigs(this.blob);
+/// Several servers in one config. An outside link can fill the editor with
+/// [blob]; a device transfer can describe it by [serverCount].
+final class IncomingConfigs extends IncomingConfig {
+  const IncomingConfigs(this.blob, {required this.serverCount});
 
   final String blob;
+  final int serverCount;
 
   @override
   String toString() => 'IncomingConfigs';
@@ -214,6 +227,14 @@ IncomingLink scannedImportFrom(String raw) {
   return _incomingFromImported(importedLinkFrom(text));
 }
 
+/// Reads a device transfer on a worker under the config payload limit.
+Future<IncomingLink> readReceivedConfig(String text) async =>
+    await parseOnWorker(text, receivedConfigFrom) ??
+    const IncomingRefused(IncomingRefusal.unreadable);
+
+IncomingLink receivedConfigFrom(String text) =>
+    _incomingFromImported(importedLinkFrom(text));
+
 IncomingLink _subscription(String url) {
   final address = Uri.tryParse(url.trim());
   if (address == null) return const IncomingRefused(IncomingRefusal.unreadable);
@@ -247,7 +268,7 @@ IncomingLink _server(String blob) {
     return const IncomingRefused(IncomingRefusal.unreadable);
   }
   if (result.servers.length > 1) {
-    return IncomingConfigs(blob);
+    return IncomingConfigs(blob, serverCount: result.servers.length);
   }
 
   final server = result.servers.single;
@@ -259,6 +280,7 @@ IncomingLink _server(String blob) {
 
   return IncomingServer(
     server: server,
+    blob: blob,
     details: IncomingServerDetails(
       name: name.isEmpty ? address : name,
       address: address,

@@ -428,9 +428,10 @@ components and the containers, and this file does not repeat them.
   link. Receive from phone or computer is TV19, `TvLinkScreen`
   (`core/ui/tv_link_screen.dart`, which the sending screens reuse): the listener opens on entry and closes on every
   way out, the strip and Back and the app going to the background included (TV22 is what the person finds on return).
-  An arrival leaves the code at once, is read by `AddConfigFlow.load` (blank text and text that does not read close
-  the code with `configImport.malformedLink`, a crypt link with `addConfig.cryptUnsupported`), and goes to TV21 only
-  while TV19 is still shown; a routing link returns to TV18 and the routing import asks for itself. A closed code
+  An arrival leaves the code at once and is classified by `readReceivedConfig` without filling the editor (blank
+  or unreadable text closes the code with `configImport.malformedLink`, a crypt link with
+  `addConfig.cryptUnsupported`). Only while TV19 still stands does it open the confirmation (TV152–TV154) or,
+  for a routing link, return to TV18 and hand off to the routing import. A closed code
   offers New code, in focus, and a new code opens a new listener. A TV that cannot listen (`LinkCannotListen`) shows the same card with the
   `wifi_off` glyph and `deviceLink.noNetworkHint` under the reason (TV69, TV70; every sending screen too). While a proven
   peer is served (`peerNames`) a card with the loader and `deviceLink.receivingFrom` or `sendingTo` stands in the QR's
@@ -454,11 +455,14 @@ components and the containers, and this file does not repeat them.
   focus (`_bandAction`). Step 4 (TV84), titled K7's «Subscription added», is `TvAddedSubscriptionDetails`: two columns like TV63, `lead` K7's `AddedSummary` and
   the masked address, `main` TV63's blocks (Update, Interval and the two reading stops), Done at the band's right end and
   ↓ from it walking the blocks. The details are read on their own and may arrive after the step is drawn, a loader
-  in `main` until then. An outside link's confirmation (TV85, TV86) is `LinkConfirmBody` given the television's parameters: a
+  in `main` until then. The confirmation for an outside link (TV85, TV86) or a device transfer (TV152–TV154)
+  is `LinkConfirmBody` given the television's parameters: a
   subscription's masked address with no show or copy (`showAddressControls`), a server's Server block alone (`serverBlock`, no
   `showFingerprint`: the TLS fingerprint is a general setting on the TV) as one reading stop that scrolls inside itself on ↑ and ↓, and
-  Add in the band. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
-  does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
+  Add in the band. A received server file is submitted as received, and a transfer with several servers shows a
+  count without exposing their configs. Leaving a transfer's confirmation via Home or Back asks «Stop adding?»
+  through `confirmAddConfigExit`, the same guard that asks before dropping a typed subscription from TV21.
+  Every close (`AddConfigActions.close`) returns to the page that opened the flow. While TV18 to TV21 are
   open the flow is in `openAddConfigProvider`. A subscription, a server or several servers from outside open TV21 on
   the television, never the phone's panel: `openIncomingLink` calls `pushTvIncomingConfig`, which registers a new
   flow built from the link and holds its input like the panel does (`_TvInputHold`; Add takes the focus when the guard

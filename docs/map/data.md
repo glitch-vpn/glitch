@@ -343,11 +343,14 @@ app's own `newVersion`.
 `incomingLinkFrom` (`incoming_link.dart`, read on a worker by `readIncomingLink`) is what the OS
 listener turns a `glitchvpn://` link into: `IncomingSubscription` (the address, and the same masked
 past its host, never with userinfo), `IncomingServer` (the parsed server and the fields its link sets,
-each cut and cleaned by `clampedForDisplay`, which drops format and control characters; a name empty after that is the address), `IncomingConfigs` (several servers: the payload
-for Add, and each server's name, protocol and host cleaned for display), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitchvpn://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted). A link over
+each cleaned for display; a name empty after that is the address), `IncomingConfigs` (several servers: the payload
+for Add and its server count), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitchvpn://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted). A link over
 `maximumIncomingLinkLength` (64 KiB), one holding a CR or LF, another scheme, a payload with no server that reads, and
 `autorouting/` are refused. `serverShareLink` (or `serverShareLinkOrNull`, null for what it throws on) writes one server's link (several, a subscription address or nothing is an `ArgumentError`) as `glitchvpn://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
 drops a link's `fp` as text, so everything else of the link stays as it came.
+
+`readReceivedConfig` uses the same classification for a device transfer, under the config payload limit rather
+than the OS link limit. It retains the imported config text separately from the facts shown in confirmation.
 
 ### A routing link
 

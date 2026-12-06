@@ -20,11 +20,9 @@ import 'address_rows.dart';
 /// unreadable and a key makes secret. The add stepper's Add action stores it;
 /// nothing is stored or fetched before.
 ///
-/// The television's confirmation (TV85, TV86) drops what a remote has no use
-/// for: [showAddressControls] false leaves a subscription's address masked
-/// with no show or copy, [showFingerprint] false leaves out the TLS
-/// fingerprint, a general setting there, and [serverBlock] draws the Server
-/// section as the screen's own stop.
+/// On TV (TV85, TV86, TV152–TV154), [showAddressControls] leaves the address
+/// masked with no show or copy when false, [showFingerprint] leaves out the
+/// TLS fingerprint when false, and [serverBlock] gives Server a reading stop.
 class LinkConfirmBody extends StatelessWidget {
   const LinkConfirmBody({
     required this.flow,
@@ -53,6 +51,10 @@ class LinkConfirmBody extends StatelessWidget {
       link: server,
       showFingerprint: showFingerprint,
       serverBlock: serverBlock,
+    ),
+    IncomingConfigs(:final serverCount) => Text(
+      context.t.serverSelection.serverCount(n: serverCount),
+      style: context.tokens.typography.body,
     ),
     null => const SizedBox.shrink(),
   };

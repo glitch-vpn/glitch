@@ -41,6 +41,27 @@ const tvAddedLink =
 const tvAddedServer =
     'vless://11111111-2222-3333-4444-555555555555@a.example.net:443#Alpha';
 
+const tvReceivedServer =
+    'vless://11111111-2222-3333-4444-555555555555@203.0.113.40:443'
+    '?type=tcp&security=tls&sni=office.example.net#Office%20Frankfurt';
+
+const tvReceivedPrivateKey = 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=';
+const tvReceivedPresharedKey = 'CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=';
+const tvReceivedAmneziaConfig = '''
+[Interface]
+PrivateKey = $tvReceivedPrivateKey
+Address = 10.8.0.2/32
+Jc = 4
+Jmin = 40
+Jmax = 70
+
+[Peer]
+PublicKey = CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=
+PresharedKey = $tvReceivedPresharedKey
+Endpoint = 198.51.100.24:51820
+AllowedIPs = 0.0.0.0/0
+''';
+
 const tvAddOpener = Key('tv add opener');
 
 /// A home controller that records the blobs it is asked to store, and holds a
@@ -117,6 +138,9 @@ class FakeConfigFilePicker implements ConfigFilePicker {
 Future<ImportedLink> readLinkAtOnce(String text) async =>
     classifyPastedLink(text);
 
+Future<IncomingLink> readReceivedAtOnce(String text) async =>
+    receivedConfigFrom(text);
+
 /// The profiles the routing import was handed.
 final routingProfilesHandedOn = <String>[];
 
@@ -132,7 +156,7 @@ Future<void> pumpTvAdd(
   PickedTextFile picked = const NothingPicked(),
   bool canPickFile = true,
   FakeConfigReceiver? receiver,
-  PastedLinkReader reader = readLinkAtOnce,
+  ReceivedConfigReader readReceived = readReceivedAtOnce,
   ValueNotifier<SubscriptionDetails?>? lateDetails,
   IncomingImport? incoming,
   AppLocale locale = AppLocale.en,
@@ -181,7 +205,8 @@ Future<void> pumpTvAdd(
       configReceiverOpenerProvider.overrideWithValue(
         (receiver ?? FakeConfigReceiver()).opener,
       ),
-      pastedLinkReaderProvider.overrideWithValue(reader),
+      pastedLinkReaderProvider.overrideWithValue(readLinkAtOnce),
+      receivedConfigReaderProvider.overrideWithValue(readReceived),
       routingLinkHandlerProvider.overrideWithValue(
         RoutingLinkHandler()
           ..open = (json) async => routingProfilesHandedOn.add(json),

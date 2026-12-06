@@ -56,6 +56,7 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
         open: open,
         picker: picker,
         openReceiver: ref.read(configReceiverOpenerProvider),
+        readReceived: ref.read(receivedConfigReaderProvider),
         canImport: canImport,
       );
     },
@@ -105,61 +106,43 @@ Future<void> pushTvIncomingConfig(
   );
 }
 
-/// Puts what arrived in the flow and answers what TV19 does next.
+/// A transfer is handed to the flow only while the link screen is still open.
 Future<LinkHandOff> _receivedConfig(
   BuildContext context,
   AddConfigFlow flow,
   LinkReceived received, {
+  required ReceivedConfigReader readReceived,
   required Future<void> Function(BuildContext context) pushReadStep,
 }) async {
-  LinkHandOff unreadable(LinkReason reason) {
-    flow.input.clear();
-    return Refuse(reason);
-  }
-
   final String text;
   try {
     text = utf8.decode(received.payload);
   } on FormatException {
-    return unreadable((t) => t.configImport.malformedLink);
+    return Refuse((t) => t.configImport.malformedLink);
   }
-  if (text.trim().isEmpty) {
-    return unreadable((t) => t.configImport.malformedLink);
-  }
-
-  final loaded = await flow.load(text, holdRoutingProfile: true);
-  switch (loaded) {
-    case LoadedText.reads:
-      return GoOn(
-        go: () {
-          if (context.mounted) unawaited(pushReadStep(context));
-        },
-        discard: flow.input.clear,
-      );
-    case LoadedText.unreadable:
-      final encrypted = flow.fieldError == AddConfigFieldError.encrypted;
-      return unreadable(
-        (t) =>
-            encrypted
-                ? t.addConfig.cryptUnsupported
-                : t.configImport.malformedLink,
-      );
-    case LoadedText.nothing:
-      // A routing link: the import asks for itself, once TV19 still stands.
-      flow.input.clear();
-      final profile = flow.takeHeldRoutingProfile();
-      return profile == null
-          ? const LeaveScreen()
-          : GoOn(
-            go: () {
-              if (!context.mounted) return;
-              // TV19 goes back to TV18, and the import asks for itself.
-              unawaited(Navigator.of(context).maybePop());
-              flow.onRoutingProfile?.call(profile);
-            },
-            discard: () {},
-          );
-  }
+  return switch (await readReceived(text)) {
+    final IncomingConfig config => GoOn(
+      go: () {
+        if (!context.mounted || flow.isDisposed) return;
+        flow.confirmReceived(config);
+        unawaited(pushReadStep(context));
+      },
+      discard: () {},
+    ),
+    IncomingRoutingProfile(:final json) => GoOn(
+      go: () {
+        if (!context.mounted || flow.isDisposed) return;
+        unawaited(Navigator.of(context).maybePop());
+        flow.onRoutingProfile?.call(json);
+      },
+      discard: () {},
+    ),
+    IncomingRefused(reason: IncomingRefusal.encrypted) => Refuse(
+      (t) => t.addConfig.cryptUnsupported,
+    ),
+    IncomingRefused() ||
+    IncomingDeviceLink() => Refuse((t) => t.configImport.malformedLink),
+  };
 }
 
 /// Registers a new flow in `openAddConfigProvider` for as long as the screen
@@ -210,6 +193,7 @@ class _TvAddWays extends StatefulWidget {
     required this.open,
     required this.picker,
     required this.openReceiver,
+    required this.readReceived,
     required this.canImport,
   });
 
@@ -218,6 +202,7 @@ class _TvAddWays extends StatefulWidget {
   final OpenAddConfig open;
   final ConfigFilePicker picker;
   final ConfigReceiverOpener openReceiver;
+  final ReceivedConfigReader readReceived;
 
   final bool canImport;
 
@@ -305,9 +290,8 @@ class _TvAddWaysState extends State<_TvAddWays> {
     (_) => _TvAddConfigReadStep(flow: _flow, actions: widget.actions),
   );
 
-  /// TV19: the TV listens. What arrives enters the flow as a loaded file does,
-  /// through the same reader and its caps, and a config that reads goes on to
-  /// step 2.2 while TV19 is still shown; nothing is stored before Add.
+  /// TV19 listens. A config that reads goes on to confirmation (TV152–TV154)
+  /// while TV19 is still shown; nothing is stored before Add.
   void _receive(BuildContext context) => unawaited(
     pushTvScreen<void>(
       context,
@@ -330,6 +314,7 @@ class _TvAddWaysState extends State<_TvAddWays> {
               context,
               _flow,
               received,
+              readReceived: widget.readReceived,
               pushReadStep: _pushReadStep,
             ),
       ),
@@ -392,9 +377,9 @@ class _TvAddWaysState extends State<_TvAddWays> {
 }
 
 /// TV21: K7's step 2.2 and what follows it, without Paste or the camera. Back
-/// ends the adding, asking first where K7 does. Step 4 (TV84) and an outside
-/// link's confirmation (TV85, TV86) put their one action in the band, where it
-/// holds the focus.
+/// ends the adding, asking first where K7 does. Step 4 (TV84) and the
+/// confirmation (TV85, TV86, TV152–TV154) put their one action in the band,
+/// where it holds the focus.
 class _TvAddConfigReadStep extends StatelessWidget {
   const _TvAddConfigReadStep({required this.flow, required this.actions});
 
@@ -670,9 +655,12 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     final actions = _actionsFor(context);
     await pushTvScreen<void>(
       context,
-      (_) => _TvAddConfigReadStep(flow: _receivingFlow, actions: actions),
+      (_) => _TvAddConfigReadStep(flow: actions.flow, actions: actions),
     );
-    if (mounted) setState(() => _listenerRound++);
+    if (!mounted) return;
+    _flow?.dispose();
+    _flow = null;
+    setState(() => _listenerRound++);
   }
 
   Future<void> _openWays(BuildContext context) async {
@@ -726,6 +714,7 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
             context,
             _receivingFlow,
             received,
+            readReceived: ref.read(receivedConfigReaderProvider),
             pushReadStep: _pushReadStep,
           ),
       extra: Padding(

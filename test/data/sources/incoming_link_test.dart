@@ -320,6 +320,25 @@ void main() {
     });
   });
 
+  test(
+    'a received config can exceed the OS link limit without losing text',
+    () async {
+      final config = '$_vless\n${' ' * maximumIncomingLinkLength}';
+      final incoming = await readReceivedConfig(config);
+
+      expect(
+        incoming,
+        isA<IncomingServer>()
+            .having((server) => server.blob, 'config text', config)
+            .having(
+              (server) => server.details.address,
+              'display address',
+              'ams1.example.invalid:443',
+            ),
+      );
+    },
+  );
+
   group('a server share link', () {
     test('reads back as the server it was written from', () {
       final link = _read(serverShareLink(_vless));

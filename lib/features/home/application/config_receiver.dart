@@ -9,6 +9,7 @@ import '../../../data/net/device_link/link_address.dart';
 import '../../../data/net/device_link/link_failure.dart';
 import '../../../data/net/device_link/link_listener.dart';
 import '../../../data/net/device_link/link_name.dart';
+import '../../../data/sources/incoming_link.dart';
 
 part 'config_receiver.g.dart';
 
@@ -16,6 +17,11 @@ part 'config_receiver.g.dart';
 /// naming this device to the sender. It is the seam a test overrides, since a
 /// listener binds a socket.
 typedef ConfigReceiverOpener = ListeningLinkOpener<LinkReceived>;
+
+typedef ReceivedConfigReader = Future<IncomingLink> Function(String text);
+
+@Riverpod(keepAlive: true)
+ReceivedConfigReader receivedConfigReader(Ref ref) => readReceivedConfig;
 
 @Riverpod(keepAlive: true)
 ConfigReceiverOpener configReceiverOpener(Ref ref) => () async {

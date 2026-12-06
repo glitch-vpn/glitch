@@ -158,9 +158,8 @@ class AddConfigFlow extends ChangeNotifier {
   /// import.
   final void Function(String profileJson)? onRoutingProfile;
 
-  /// What a link from outside carries while its confirmation stands: nothing of
-  /// it is stored before [submit] accepts it.
-  IncomingImport? _incoming;
+  IncomingConfig? _incoming;
+  bool _isReceivedConfirmation = false;
 
   /// The fingerprint the confirmation's select holds: the link's own until
   /// another is picked, null for the setting's.
@@ -210,10 +209,8 @@ class AddConfigFlow extends ChangeNotifier {
   int _reads = 0;
   Timer? _errorTimer;
 
-  /// The subscription or server a link from outside names, while its
-  /// confirmation shows; null once accepted or when the stepper was opened by
-  /// hand.
-  IncomingImport? get confirming => _incoming;
+  /// What the confirmation describes. Nothing is stored before [submit].
+  IncomingConfig? get confirming => _incoming;
 
   String? get fingerprintChoice => _chosenFingerprint;
 
@@ -268,14 +265,23 @@ class AddConfigFlow extends ChangeNotifier {
     if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
     _leaveScanningSendToTv();
-    _incoming = link;
-    _chosenFingerprint = switch (link) {
+    _confirm(link);
+    return true;
+  }
+
+  /// A completed device transfer is not available again if it is discarded.
+  void confirmReceived(IncomingConfig config) =>
+      _confirm(config, isDeviceTransfer: true);
+
+  void _confirm(IncomingConfig config, {bool isDeviceTransfer = false}) {
+    _incoming = config;
+    _isReceivedConfirmation = isDeviceTransfer;
+    _chosenFingerprint = switch (config) {
       IncomingServer(:final details) => details.fingerprint,
-      IncomingSubscription() => null,
+      IncomingSubscription() || IncomingConfigs() => null,
     };
     _fingerprintPicked = false;
     notifyListeners();
-    return true;
   }
 
   /// Takes no input until a link from outside has settled what it opened or
@@ -442,10 +448,10 @@ class AddConfigFlow extends ChangeNotifier {
   bool get fieldLocked =>
       step == AddConfigStep.fetching || step == AddConfigStep.fetchFailed;
 
-  /// A recognised subscription link is work the user has done, a running fetch
-  /// is a group not yet confirmed, and one whose first fetch failed is a group
-  /// left to decide on: closing over any of them asks first.
+  /// Closing asks before dropping a transfer, a subscription link from the
+  /// editor, or a subscription whose first fetch has not landed.
   bool get asksBeforeClosing =>
+      (_isReceivedConfirmation && _incoming != null) ||
       step == AddConfigStep.subscription ||
       step == AddConfigStep.warnedLink ||
       step == AddConfigStep.fetching ||
@@ -503,9 +509,6 @@ class AddConfigFlow extends ChangeNotifier {
   /// sends no notification.
   Future<LoadedText> _recognition = Future.value(LoadedText.nothing);
 
-  bool _holdRoutingProfile = false;
-  String? _heldRoutingProfile;
-
   /// Whether [load] is putting its text in the field, which is a paste whatever
   /// its length.
   bool _loading = false;
@@ -520,12 +523,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Puts [text], which arrived in one piece as a paste does, in the field and
   /// answers what the flow made of it. What an earlier text read as is dropped
   /// first, so the answer is this text's alone.
-  ///
-  /// With [holdRoutingProfile] a routing link is not handed to
-  /// [onRoutingProfile]: the profile waits in [takeHeldRoutingProfile] for a
-  /// caller that decides whether the import still opens.
-  Future<LoadedText> load(String text, {bool holdRoutingProfile = false}) {
-    _holdRoutingProfile = holdRoutingProfile;
+  Future<LoadedText> load(String text) {
     _dropRead();
     _fieldError = null;
     _readText = '';
@@ -535,16 +533,8 @@ class AddConfigFlow extends ChangeNotifier {
       input.text = text;
     } finally {
       _loading = false;
-      _holdRoutingProfile = false;
     }
     return _recognition;
-  }
-
-  /// The routing profile [load] held back, once, or null.
-  String? takeHeldRoutingProfile() {
-    final profile = _heldRoutingProfile;
-    _heldRoutingProfile = null;
-    return profile;
   }
 
   /// Says the field's text is not one the flow reads, for a file that could
@@ -562,7 +552,6 @@ class AddConfigFlow extends ChangeNotifier {
     int read, {
     required bool typed,
   }) async {
-    final holdRouting = _holdRoutingProfile;
     final link = await _readLink(text);
     // A newer edit, or a submit already under way, owns the answer.
     if (_disposed || read != _reads || _fetching || _added != null) {
@@ -570,11 +559,7 @@ class AddConfigFlow extends ChangeNotifier {
     }
 
     if (link case ImportedRoutingProfile(:final json) when !typed) {
-      if (holdRouting) {
-        _heldRoutingProfile = json;
-      } else {
-        onRoutingProfile?.call(json);
-      }
+      onRoutingProfile?.call(json);
       return LoadedText.nothing;
     }
 
@@ -630,12 +615,18 @@ class AddConfigFlow extends ChangeNotifier {
   Future<AddConfigSubmission> _submit() async {
     final ImportedLink link;
     switch (_incoming) {
-      case IncomingServer(:final server, :final details):
-        return _addIncomingServer(
-          _fingerprintPicked && details.setsFingerprint
-              ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
-              : server.rawLink,
-        );
+      case IncomingServer(:final server, :final details, :final blob):
+        if (_isReceivedConfirmation) {
+          link = ImportedConfigs(blob);
+        } else {
+          link = ImportedConfigs(
+            _fingerprintPicked && details.setsFingerprint
+                ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
+                : server.rawLink,
+          );
+        }
+      case IncomingConfigs(:final blob):
+        link = ImportedConfigs(blob);
       case IncomingSubscription(:final url, :final maskedAddress):
         // The field shows the address masked, so it is not what is read.
         link = ImportedSubscription(url);
@@ -700,18 +691,6 @@ class AddConfigFlow extends ChangeNotifier {
   void _setFieldText(String text) {
     _readText = text;
     input.text = text;
-  }
-
-  Future<AddConfigSubmission> _addIncomingServer(String rawLink) async {
-    _storing = true;
-    notifyListeners();
-    try {
-      final outcome = await _addConfigs(rawLink);
-      return ConfigsStored(outcome);
-    } finally {
-      _storing = false;
-      if (!_disposed) notifyListeners();
-    }
   }
 
   @override

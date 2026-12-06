@@ -23,8 +23,10 @@ import '../../../support/tv_add_harness.dart';
 import '../../../support/tv_harness.dart';
 
 // TV19 and TV22: Receive from phone or computer. The listener opens with the
-// screen and closes with it, what arrives is read as a typed link is and waits
-// on TV21 for Add, and a code that closed offers New code.
+// screen and closes with it, what arrives waits for Add (TV152–TV154), and a
+// code that closed offers New code.
+// The confirmation must keep credentials out of text widgets, not just out of
+// the visible area captured by a golden.
 
 final _t = AppLocale.en.translations;
 
@@ -144,43 +146,132 @@ void main() {
   });
 
   group('what arrives', () {
-    testWidgets('a config that reads goes to TV21, and nothing is stored '
-        'before Add', (tester) async {
-      await underAndroid(() async {
-        final receiver = await _openTv19(tester);
+    for (final (label, config, address, hidden) in [
+      (
+        'AmneziaWG config',
+        tvReceivedAmneziaConfig,
+        '198.51.100.24:51820',
+        [tvReceivedPrivateKey, tvReceivedPresharedKey],
+      ),
+      (
+        'server link',
+        tvReceivedServer,
+        '203.0.113.40:443',
+        ['11111111-2222-3333-4444-555555555555'],
+      ),
+      (
+        'proxy link',
+        'http://user:example-password@proxy.example.net:8080#Example',
+        'proxy.example.net:8080',
+        ['example-password'],
+      ),
+    ]) {
+      testWidgets('a received $label shows server details and adds on OK', (
+        tester,
+      ) async {
+        await underAndroid(() async {
+          final receiver = await _openTv19(tester);
+          await _settle(tester, receiver.latest, Ok(receivedText(config)));
 
-        await _settle(tester, receiver.latest, Ok(receivedText(tvAddedServer)));
+          expect(
+            find.text(_t.linkConfirm.section.server.toUpperCase()),
+            findsOneWidget,
+          );
+          expect(find.text(address, findRichText: true), findsWidgets);
+          expect(find.byType(EditableText), findsNothing);
+          for (final value in hidden) {
+            expect(
+              find.textContaining(value, findRichText: true),
+              findsNothing,
+            );
+          }
+          expect(focusedSpot(), _t.addConfig.submit);
+          expect(RecordingAddController.stored, isEmpty);
+          expect(receiver.latest.closed, isTrue);
 
-        expect(find.text(_t.addConfig.submit), findsOneWidget);
-        expect(focusedSpot(), _t.addConfig.submit);
-        expect(RecordingAddController.stored, isEmpty);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
 
-        await pressKeys(tester, [LogicalKeyboardKey.select]);
-
-        expect(RecordingAddController.stored, [tvAddedServer]);
-        expect(find.byKey(tvAddOpener), findsOneWidget);
+          expect(RecordingAddController.stored, [config]);
+          expect(find.byKey(tvAddOpener), findsOneWidget);
+        });
       });
-    });
+    }
 
-    testWidgets('a subscription address is read as a typed one is', (
+    testWidgets(
+      'a received server list shows its count and adds as one config',
+      (tester) async {
+        await underAndroid(() async {
+          final receiver = await _openTv19(tester);
+          const config = '$tvAddedServer\n$tvReceivedServer\n';
+          await _settle(tester, receiver.latest, Ok(receivedText(config)));
+
+          expect(
+            find.text(_t.serverSelection.serverCount(n: 2)),
+            findsOneWidget,
+          );
+          expect(find.byType(EditableText), findsNothing);
+          expect(
+            find.textContaining('vless://', findRichText: true),
+            findsNothing,
+          );
+
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+          expect(RecordingAddController.stored, [config]);
+        });
+      },
+    );
+
+    testWidgets('a received subscription stays masked and adds on OK', (
       tester,
     ) async {
       await underAndroid(() async {
         final receiver = await _openTv19(tester);
-
         await _settle(tester, receiver.latest, Ok(receivedText(tvAddedLink)));
 
-        expect(find.text(_t.addConfig.submit), findsOneWidget);
-        expect(RecordingAddController.stored, isEmpty);
+        expect(find.text('https://sub.example.net/********'), findsOneWidget);
+        expect(
+          find.textContaining('token=ab12', findRichText: true),
+          findsNothing,
+        );
+        expect(find.byType(EditableText), findsNothing);
+        expect(focusedSpot(), _t.addConfig.submit);
+        expect(RecordingAddController.subscribed, isEmpty);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        expect(RecordingAddController.subscribed, [tvAddedLink]);
+        expect(
+          find.textContaining('token=ab12', findRichText: true),
+          findsNothing,
+        );
+        landFirstFetch();
+        await pumpFrames(tester);
+        expect(find.text(_t.addConfig.addedTitle), findsOneWidget);
       });
     });
 
-    testWidgets('Back from TV21 leaves the whole add', (tester) async {
+    testWidgets('Home and Back ask before dropping the received config', (
+      tester,
+    ) async {
       await underAndroid(() async {
         final receiver = await _openTv19(tester);
         await _settle(tester, receiver.latest, Ok(receivedText(tvAddedServer)));
 
+        await pressKeys(tester, [
+          LogicalKeyboardKey.arrowLeft,
+          LogicalKeyboardKey.select,
+        ]);
+        expect(find.text(_t.addConfig.exit.title), findsOneWidget);
+        await tester.tap(find.text(_t.common.cancel));
+        await pumpFrames(tester);
+        expect(
+          find.text(_t.linkConfirm.section.server.toUpperCase()),
+          findsOneWidget,
+        );
+
         await pressBack(tester);
+        expect(find.text(_t.addConfig.exit.title), findsOneWidget);
+        await tester.tap(find.text(_t.addConfig.exit.verb));
+        await pumpFrames(tester);
 
         expect(find.byKey(tvAddOpener), findsOneWidget);
         expect(RecordingAddController.stored, isEmpty);
@@ -235,9 +326,9 @@ void main() {
         await pumpTvAdd(
           tester,
           receiver: receiver,
-          reader: (text) async {
+          readReceived: (text) async {
             await gate.future;
-            return readLinkAtOnce(text);
+            return readReceivedAtOnce(text);
           },
         );
         await openReceive(tester);
@@ -276,9 +367,9 @@ void main() {
           await pumpTvAdd(
             tester,
             receiver: receiver,
-            reader: (text) async {
+            readReceived: (text) async {
               await gate.future;
-              return readLinkAtOnce(text);
+              return readReceivedAtOnce(text);
             },
           );
           await openReceive(tester);
