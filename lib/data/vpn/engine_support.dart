@@ -314,9 +314,11 @@ bool _isTruthy(String value) {
 ///
 /// xray refuses a TLS link that skips certificate verification, a transport it
 /// has no mapping for (mKCP, HTTP/2, QUIC), a TCP header other than none, an
-/// unknown security and REALITY over WebSocket or HTTPUpgrade, and one refused
-/// link fails the whole pool it sits in. mihomo carries most of them, so a
-/// group holding one runs there unless [mihomoCarries] refuses it too.
+/// unknown security, and REALITY over WebSocket or HTTPUpgrade. It also refuses
+/// malformed XHTTP `extra`, incomplete or mistyped download settings, and
+/// `env:` references in download addresses or UDP hop ports. One refused link
+/// fails its whole pool. mihomo carries most of them, so a group holding one
+/// runs there unless [mihomoCarries] refuses it too.
 ///
 /// The lists mirror the core's `sharelink.SkipsVerification`
 /// (`internal/sharelink/sharelink.go`) and `buildStreamSettings`

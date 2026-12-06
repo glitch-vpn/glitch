@@ -6,8 +6,8 @@ import 'dart:convert';
 
 import '../sources/link_syntax.dart';
 
-/// The link-level checks in `parseXHTTPExtra` and `validateXHTTPDownload`
-/// (`internal/xrayconfig`), before xray builds the transport.
+/// A second copy of the core's `parseXHTTPExtra`, `validateXHTTPDownload` and
+/// `validateEnvironment` (`internal/xrayconfig`), before xray builds the transport.
 bool xrayTakesXhttpExtra(String? extra) {
   final written = trimLikeGo(extra ?? '');
   if (written.isEmpty) return true;
@@ -138,10 +138,11 @@ _Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
         fields[name] = member;
       case (_XhttpObject.download, 'port'):
         if (member == null) break;
-        if (member is! int || (member != 0 && !isValidPort(member))) {
+        final port = member is _JsonInteger ? member.unsignedPort : null;
+        if (port == null || (port != 0 && !isValidPort(port))) {
           throw _invalid;
         }
-        fields[name] = member;
+        fields[name] = port;
       case (_XhttpObject.finalMask, 'tcp' || 'udp'):
         if (member == null) {
           fields[name] = null;
@@ -150,6 +151,8 @@ _Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
         } else {
           throw _invalid;
         }
+      case (_XhttpObject.finalMask, 'quicparams'):
+        _checkQuicParams(member);
       case (_XhttpObject.mask, 'type'):
         if (member != null && member is! String) throw _invalid;
         if (member != null) fields[name] = member;
@@ -159,6 +162,35 @@ _Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
     }
   }
   return fields;
+}
+
+void _checkQuicParams(Object? object) {
+  if (object == null) return;
+  if (object is! _Fields) throw _invalid;
+  for (final (name, member) in _members(object)) {
+    if (member == null) continue;
+    final matches = switch (name) {
+      'congestion' ||
+      'bbrprofile' ||
+      'brutalup' ||
+      'brutaldown' => member is String,
+      'debug' ||
+      'brutaldisablelosscompensation' ||
+      'disablepathmtudiscovery' ||
+      'disablechromeparrot' ||
+      'disablegso' ||
+      'disablestatelessreset' => member is bool,
+      'initstreamreceivewindow' ||
+      'maxstreamreceivewindow' ||
+      'initconnectionreceivewindow' ||
+      'maxconnectionreceivewindow' =>
+        member is _JsonInteger && member.fits64Bits(signed: false),
+      'maxidletimeout' || 'keepaliveperiod' || 'maxincomingstreams' =>
+        member is _JsonInteger && member.fits64Bits(signed: true),
+      _ => true,
+    };
+    if (!matches) throw _invalid;
+  }
 }
 
 Iterable<(String, Object?)> _members(_Fields object) sync* {
@@ -173,23 +205,43 @@ Iterable<(String, Object?)> _members(_Fields object) sync* {
   }
 }
 
+class _JsonInteger {
+  const _JsonInteger(this.literal);
+
+  final String literal;
+
+  bool get _hasMinus => literal.startsWith('-');
+
+  int? get unsignedPort =>
+      !_hasMinus && literal.length <= 5 ? int.parse(literal) : null;
+
+  bool fits64Bits({required bool signed}) {
+    if (literal.length > 20 || (!signed && _hasMinus)) return false;
+    final bits = BigInt.parse(literal).bitLength;
+    return signed ? bits < 64 : bits <= 64;
+  }
+}
+
 final _jsonMember = RegExp(r'[ \t\r\n]*:');
-final _negativeZero = RegExp(r'-0(?=[,}\] \t\r\n]|$)');
+final _jsonNumber = RegExp(r'-?(?:0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?');
 
 // Go decodes struct fields in source order, even a member later overwritten.
-// Make keys unique for jsonDecode. Keep -0 distinct from 0 for unsigned ports.
+// Make keys unique and reserve the unsuffixed empty key for exact integers.
 Object? _decodeKeepingMembers(String json) {
   final unique = StringBuffer();
   var copied = 0;
   for (var index = 0; index < json.length; index++) {
     final character = json.codeUnitAt(index);
     if (character != 0x22) {
-      if (character == 0x2d &&
-          _negativeZero.matchAsPrefix(json, index) != null) {
-        unique.write(json.substring(copied, index));
-        unique.write('-0.0');
-        copied = index + 2;
-        index++;
+      if (character == 0x2d || (character >= 0x30 && character <= 0x39)) {
+        final number = _jsonNumber.matchAsPrefix(json, index);
+        if (number == null) continue;
+        if (number[1] == null && number[2] == null) {
+          unique.write(json.substring(copied, index));
+          unique.write('{"":"${number[0]}"}');
+          copied = number.end;
+        }
+        index = number.end - 1;
       }
       continue;
     }
@@ -205,5 +257,12 @@ Object? _decodeKeepingMembers(String json) {
     }
   }
   unique.write(json.substring(copied));
-  return jsonDecode(unique.toString());
+  return jsonDecode(
+    unique.toString(),
+    reviver:
+        (_, member) => switch (member) {
+          {'': final String literal} => _JsonInteger(literal),
+          _ => member,
+        },
+  );
 }

@@ -368,6 +368,92 @@ void main() {
       },
     );
 
+    test('xray folds long s and Kelvin sign in JSON member names', () {
+      expect(
+        xrayCarries(
+          withExtra(
+            r'{"download\u017fettings":{"addre\u017fs":"dl.example.test",'
+            r'"port":443,"networ\u212a":"xhttp"}}',
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        xrayCarries(withExtra(r'{"download\u017fettings":{"port":443}}')),
+        isFalse,
+      );
+    });
+
+    ParsedServer withQuicParams(String params) => withExtra(
+      '{"downloadSettings":{$endpoint,"finalmask":{"quicParams":$params}}}',
+    );
+
+    test('xray requires an object or null for QUIC parameters', () {
+      expect(xrayCarries(withQuicParams('5')), isFalse);
+      expect(mihomoCarries(withQuicParams('5')), isTrue);
+      expect(xrayCarries(withQuicParams('null')), isTrue);
+    });
+
+    test('xray checks the types of known QUIC parameters', () {
+      const byInvalidValue = {
+        '"yes"': [
+          'debug',
+          'brutalDisableLossCompensation',
+          'disablePathMTUDiscovery',
+          'disableChromeParrot',
+          'disableGSO',
+          'disableStatelessReset',
+        ],
+        '5': ['congestion', 'bbrProfile', 'brutalUp', 'brutalDown'],
+        '1.0': [
+          'initStreamReceiveWindow',
+          'maxStreamReceiveWindow',
+          'initConnectionReceiveWindow',
+          'maxConnectionReceiveWindow',
+          'maxIdleTimeout',
+          'keepAlivePeriod',
+          'maxIncomingStreams',
+        ],
+      };
+      for (final entry in byInvalidValue.entries) {
+        for (final name in entry.value) {
+          final params = '{"$name":${entry.key}}';
+          expect(xrayCarries(withQuicParams(params)), isFalse, reason: params);
+        }
+      }
+      const overwritten = '{"DEBUG":"yes","debug":false}';
+      expect(xrayCarries(withQuicParams(overwritten)), isFalse);
+      expect(mihomoCarries(withQuicParams(overwritten)), isTrue);
+      expect(
+        xrayCarries(
+          withQuicParams(
+            '{"congestion":"bbr","brutalUp":"10mbps","debug":false,'
+            '"disableGSO":null,"": "ignored","unknown":5}',
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('xray enforces signed and unsigned 64-bit QUIC integer bounds', () {
+      for (final (name, literal, carried) in [
+        ('maxIdleTimeout', '-9223372036854775808', true),
+        ('maxIdleTimeout', '9223372036854775807', true),
+        ('maxIdleTimeout', '-9223372036854775809', false),
+        ('maxIdleTimeout', '9223372036854775808', false),
+        ('maxIdleTimeout', '-0', true),
+        ('maxStreamReceiveWindow', '9223372036854775808', true),
+        ('maxStreamReceiveWindow', '18446744073709551615', true),
+        ('maxStreamReceiveWindow', '18446744073709551616', false),
+        ('maxStreamReceiveWindow', '-1', false),
+        ('maxStreamReceiveWindow', '-0', false),
+        ('maxStreamReceiveWindow', '1e0', false),
+      ]) {
+        final params = '{"$name":$literal}';
+        expect(xrayCarries(withQuicParams(params)), carried, reason: params);
+      }
+    });
+
     test('xray refuses env references only where the core expands them', () {
       for (final settings in [
         '{$endpoint,"address":"env:TEST_HOST"}',

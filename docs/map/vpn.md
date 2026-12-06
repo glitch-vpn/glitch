@@ -213,7 +213,8 @@ xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling 
 security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool.
 For XHTTP, xray reads `extra` after one query decode, trying a second only if the result is not JSON.
 It refuses an unreadable `extra`, a `downloadSettings` without an address, a port or an XHTTP transport,
-and `env:` references in download addresses and UDP hop ports. The app checks these before choosing
+mistyped download settings (including QUIC parameters in `finalmask`), and `env:` references in
+download addresses and UDP hop ports. The app checks these before choosing
 an engine. The shared query reader splits only at `&`, reads `+` as space and keeps invalid `%` escapes
 literal, so it does not discard a pair containing a raw `%` or `;`.
 mihomo refuses a link too, one it cannot build: a Trojan link over anything but plain TCP with header none,
