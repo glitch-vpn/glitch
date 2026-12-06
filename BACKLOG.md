@@ -74,7 +74,6 @@ Streams:
 - [B-0675](backlog/B-0675-protocol-line-shows-security.md) `design` `app-ui` The protocol line shows the link's security, not only its transport (the person)
 - [B-0673](backlog/B-0673-tv-update-no-progress-before-installer.md) `app-ui` `platform` On the TV the update shows no progress for minutes between the download and the installer
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
-- [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers
 - B-0671 private
 - [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
 - [B-0665](backlog/B-0665-core-sniff-access-test-reads-too-early.md) `vpn` A core test reads the access log before the flow's own line arrives
@@ -168,6 +167,7 @@ Streams:
 
 ## Done
 
+- [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers — 88a8f45e
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
