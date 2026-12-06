@@ -22,6 +22,10 @@ differences above are settled case by case against the core.
 B-0666's reviewer ran the core's own functions and the app's code over 107 raw queries (`cases.json` with a Go and a
 Dart runner, session scratchpad `b0666-review/`): the shape of the shared test.
 
+2026-12-06, the review of B-0662's app step: the core lets a VLESS link through without TLS when its `encryption` is
+anything but none (VLESS encryption; `internal/xrayconfig/xrayconfig.go` ~277 at v0.2.40), and the app never reads
+`encryption`, so such a link to a public address stays off xray. The app is stricter there, which is safe.
+
 ## Notes
 The core is a pinned dependency: the case file lives in the core, and the app reads it at the pinned version, or each
 side keeps a copy checked against the other's tag; decide when the card is taken.
