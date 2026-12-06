@@ -21,7 +21,10 @@ Goal: in the simple desktop window a log's details open in the F12 drawer, as a 
 same drawer, title (the log's time, up to two lines), fields in its body and «Copy JSON» as its footer; ×, Esc and a
 click on the scrim close it, and the row stays selected while it is open. The Table window keeps the column beside
 the list.
-Out of scope: the Inspector (done in B-0632); the phone's sheet and the tablet's drawer, which already follow K25.
+Out of scope: the Inspector's columns (done in B-0632); the phone's sheet.
+Widened in review, 2026-12-06: the tablet opened a record's details in the F6 sheet, though K36 (TB24, TB25, approved
+2026-12-01, B-0477) and K25 give it the drawer; the card wrongly said it already followed. The record panel picks its
+container through the tree's one choice, `showGlitchPanel(mode:)`, so the tablet opens the drawer too.
 Domains: app-ui — `lib/features/connection_info/presentation/` (the Logs tab and `record_details.dart`), reusing the
 drawer path B-0632 built for the Inspector: one mechanism, no second drawer.
 Design: K25's rules, «Simple-окно» (approved 2026-12-02, B-0632): «лог в simple-окне открывается тем же дровером»;
