@@ -39,3 +39,22 @@ Repository: libglitchcore, branch `b0662-engines` in `F:/projects/Glitch-VPN/lib
 Done when: `go mod tidy` leaves no diff; the notices check passes; the coordinator's gate passes (every tag set, the
 smoke suite, `service integration`, `-race`, root cgo vet, gofmt); two reviewers on other models find nothing blocking;
 then the chain: push main, CI, tag, plugin pin, app pin.
+
+## Core landed, 2026-12-06
+libglitchcore `5eef1d7` on main, released as v0.2.40 (xray-core main of 30 Nov 2026, mihomo v1.19.34), after two rounds
+(GPT in Cursor) and reviews by Claude and Gemini; plugin v0.2.42 builds against it. What the engines changed and the
+core now carries: flat outbound settings; xray's native `multiplex` on VLESS and VMess only (Trojan, Shadowsocks, SOCKS
+and HTTP no longer multiplex; UDP/443 is still refused when mux is asked for); freedom's `firewall` for the block and
+direct tiers; and VLESS or Trojan without TLS now allowed only to a private (10/8, 172.16/12, 192.168/16, fc00::/7),
+loopback or link-local address, as xray's own check: CGNAT, test-net, multicast and unspecified addresses are refused.
+
+## Card (app step)
+Goal: the app builds against plugin v0.2.42 (core v0.2.40), and its checks follow the core: `_isPrivateHost` in
+`lib/data/vpn/engine_support.dart` calls an address private exactly when Go's `IsPrivate`, `IsLoopback` or
+`IsLinkLocalUnicast` does (the core's `isPublicHost` in `internal/xrayconfig/transportsecurity.go` at v0.2.40), names
+unchanged; `docs/map/vpn.md` says mux and XUDP apply to VLESS and VMess only, and states the address rule.
+Domains: vpn — `pubspec.yaml`, `pubspec.lock`, `lib/data/vpn/engine_support.dart`, `test/data/vpn/engine_support_test.dart`,
+`docs/map/vpn.md`.
+Done when: a test per address class (each private, loopback and link-local range allowed; 100.64/10, 0/8, the three
+test-nets, 198.18/15, 192.0.0/24, 192.88.99/24, multicast, `::` and `ff00::` refused) matching the core's own test
+cases; `flutter analyze` clean; areas `--check` and the named tests pass; a walk of `AF-02/connect` on xray after the merge.
