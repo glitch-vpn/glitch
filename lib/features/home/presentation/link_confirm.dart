@@ -23,7 +23,8 @@ import 'address_rows.dart';
 ///
 /// On TV (TV85, TV86, TV152–TV156), [showAddressControls] leaves the address
 /// masked with no show or copy when false, [showFingerprint] leaves out the
-/// TLS fingerprint when false, and [serverBlock] gives Server a reading stop.
+/// TLS fingerprint when false, [serverBlock] gives one server a reading stop,
+/// and [serverList] gives each server in a batch its own stop.
 class LinkConfirmBody extends StatelessWidget {
   const LinkConfirmBody({
     required this.flow,
@@ -42,6 +43,7 @@ class LinkConfirmBody extends StatelessWidget {
   /// without it.
   final Widget Function(String title, List<Widget> rows)? serverBlock;
 
+  /// Draws the batch's count and servers. Without it only the count is shown.
   final Widget Function(String title, List<ParsedServer> servers)? serverList;
 
   @override

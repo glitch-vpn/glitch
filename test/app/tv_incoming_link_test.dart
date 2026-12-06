@@ -214,6 +214,32 @@ void main() {
     expect(_focused(), _labels.submit);
   });
 
+  _tvTest(
+    'an outside server list reuses the open TV18 flow and waits for Add',
+    (tester) async {
+      await openTvAddFlow(tester);
+      final flow = openAddConfigOf(tester).flow!;
+      expect(find.text(_labels.tvTypeLink), findsOneWidget);
+
+      await app.deliver(tester, _serverListLink);
+
+      expect(openAddConfigOf(tester).flow, same(flow));
+      expect(flow.step, AddConfigStep.linkConfirm);
+      expect(flow.input.text, isEmpty);
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('7 SERVERS'), findsOneWidget);
+
+      await passGuard(tester);
+      expect(_focused(), _labels.submit);
+      expect(await _storedServerCount(tester), 0);
+
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+      expect(await _storedServerCount(tester), 7);
+      expect(openAddConfigOf(tester).flow, isNull);
+    },
+  );
+
   _tvTest('over TV21 on a typed subscription, a flow in use, leaves the '
       'text', (tester) async {
     await openTvAddFlow(tester);

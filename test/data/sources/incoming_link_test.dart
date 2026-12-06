@@ -149,6 +149,23 @@ void main() {
       expect(server.details.address, '[2001:db8::2]:8443');
     });
 
+    test(
+      'keeps the port on a long host and uses the address as a fallback',
+      () {
+        final host = [
+          ...List.filled(3, 'a' * 63),
+          'a' * 53,
+          'invalid',
+        ].join('.');
+        final link = 'trojan://pw@$host:65535#%E2%80%8B';
+        final server =
+            _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+
+        expect(server.details.address, '$host:65535');
+        expect(server.details.name, server.details.address);
+      },
+    );
+
     test('cleans a name and a path an attacker wrote for the screen', () {
       final link =
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'

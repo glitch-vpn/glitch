@@ -23,10 +23,8 @@ import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
-import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/net/device_link/link_listener.dart';
 import '../../../../data/sources/incoming_link.dart';
-import '../../../../data/sources/link_syntax.dart';
 import '../../../../data/sources/parsed_server.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
@@ -737,13 +735,11 @@ class _TvServerListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final address = hostAndPort(displayedText(server.host), server.port);
-    final name = displayedText(server.name);
-    final label = name.isEmpty ? address : name;
+    final (:name, :address) = displayedIncomingServerNameAndAddress(server);
     return TvLazyRow(
       walk: walk,
       itemKey: index,
-      debugLabel: label,
+      debugLabel: name,
       keepChildSemantics: true,
       radius: tokens.metrics.roundCard,
       clearAbove: TvLayout.focusRoom * scale,
@@ -754,7 +750,7 @@ class _TvServerListRow extends StatelessWidget {
                 (context, constraints) => ClipRRect(
                   borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
                   child: GlitchSettingsRow(
-                    label: label,
+                    label: name,
                     fill: focused ? tokens.colors.surface2 : null,
                     detail: ProtocolLine(
                       protocol: server.protocol,

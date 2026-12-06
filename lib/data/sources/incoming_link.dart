@@ -183,6 +183,15 @@ String? displayedIncomingTransport(ParsedServer server) {
   return displayed.isEmpty ? null : displayed;
 }
 
+/// Clamp the host before appending the port so the port remains readable.
+({String name, String address}) displayedIncomingServerNameAndAddress(
+  ParsedServer server,
+) {
+  final address = hostAndPort(displayedText(server.host), server.port);
+  final name = displayedText(server.name);
+  return (name: name.isEmpty ? address : name, address: address);
+}
+
 /// Reads [raw] on a worker: over [maximumIncomingLinkLength] or not finished is
 /// [IncomingRefused].
 Future<IncomingLink> readIncomingLink(String raw) async {
@@ -298,16 +307,14 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
   final server = result.servers.single;
   final params = _linkParameters(server) ?? const <String, String>{};
   final fingerprint = params['fp'];
-
-  final address = displayedText(hostAndPort(server.host, server.port));
-  final name = displayedText(server.name);
+  final (:name, :address) = displayedIncomingServerNameAndAddress(server);
 
   return IncomingServer(
     server: server,
     blob: blob,
     wireguardConfigName: wireguardConfigName,
     details: IncomingServerDetails(
-      name: name.isEmpty ? address : name,
+      name: name,
       address: address,
       security: _parameter(params, 'security'),
       serverName: _parameter(params, 'sni'),

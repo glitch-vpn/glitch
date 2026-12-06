@@ -26,8 +26,9 @@ import '../support/tv_harness.dart';
 // serving a proven peer (TV71), K7's step 2.2 with Add
 // holding the ring (TV21), step 4 with Done in the band holding it (TV84), and an
 // outside link's confirmation (TV85, TV86) and confirmations for device
-// transfers (TV152–TV156), with Add in the band. Android TV draws the system
-// keyboard, so TV20 shows the panel above the empty half the keyboard covers.
+// transfers (TV152–TV156), with Add in the band. The system keyboard over the overlay is Android TV's own and
+// not drawn, so TV20's image shows the panel above the empty half the keyboard
+// covers.
 
 /// A made-up vless link long enough to wrap, as K34's sample.
 const _longLink =

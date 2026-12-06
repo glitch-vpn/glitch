@@ -274,6 +274,7 @@ void main() {
             for (final secret in [
               '://',
               '11111111-2222-3333-4444-555555555555',
+              'example-user',
               'example-proxy-password',
               'example-trojan',
               'example-hysteria',
