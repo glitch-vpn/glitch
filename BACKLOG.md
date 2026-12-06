@@ -72,6 +72,8 @@ Streams:
 
 ## Later
 
+- [B-0673](backlog/B-0673-tv-update-no-progress-before-installer.md) `app-ui` `platform` On the TV the update shows no progress for minutes between the download and the installer
+- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
 - [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers
 - B-0671 private
 - [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app's engine checks and the core's parsers drift apart with no shared cases
