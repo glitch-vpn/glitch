@@ -48,6 +48,7 @@ bool isGoSpace(int unit) =>
     unit == 0x205f ||
     unit == 0x3000;
 
+/// Takes the query before the fragment and before [Uri] normalizes escapes.
 String rawLinkQuery(String link) {
   final text = trimLikeGo(link);
   final question = text.indexOf('?');
@@ -84,7 +85,7 @@ final _literalPercent = RegExp(r'%(?![0-9A-Fa-f]{2})');
 /// a bad escape. Invalid UTF-8 bytes read as U+FFFD.
 String? unescapeShareText(String text, {required bool plusIsSpace}) {
   if (!text.contains('%') && !(plusIsSpace && text.contains('+'))) return text;
-  // The decoder consumes a leading BOM; a query component keeps that text.
+  // The UTF-8 decoder consumes a leading BOM; a share-link component keeps it.
   final bytes = <int>[0x20];
   final runes = text.runes.toList();
   for (var index = 0; index < runes.length; index++) {
