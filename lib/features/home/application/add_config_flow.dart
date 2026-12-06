@@ -164,7 +164,7 @@ class AddConfigFlow extends ChangeNotifier {
   final void Function(String profileJson)? onRoutingProfile;
 
   IncomingConfig? _incoming;
-  bool _isReceivedConfirmation = false;
+  bool _isDeviceTransfer = false;
 
   /// The fingerprint the confirmation's select holds: the link's own until
   /// another is picked, null for the setting's.
@@ -275,12 +275,12 @@ class AddConfigFlow extends ChangeNotifier {
   }
 
   /// A completed device transfer is not available again if it is discarded.
-  void confirmReceived(IncomingConfig config) =>
+  void confirmDeviceTransfer(IncomingConfig config) =>
       _confirm(config, isDeviceTransfer: true);
 
   void _confirm(IncomingConfig config, {bool isDeviceTransfer = false}) {
     _incoming = config;
-    _isReceivedConfirmation = isDeviceTransfer;
+    _isDeviceTransfer = isDeviceTransfer;
     _chosenFingerprint = switch (config) {
       IncomingServer(:final details) => details.fingerprint,
       IncomingSubscription() || IncomingConfigs() => null,
@@ -456,7 +456,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Closing asks before dropping a transfer, a subscription link from the
   /// editor, or a subscription whose first fetch has not landed.
   bool get asksBeforeClosing =>
-      (_isReceivedConfirmation && _incoming != null) ||
+      (_isDeviceTransfer && _incoming != null) ||
       step == AddConfigStep.subscription ||
       step == AddConfigStep.warnedLink ||
       step == AddConfigStep.fetching ||
@@ -627,7 +627,7 @@ class AddConfigFlow extends ChangeNotifier {
         :final blob,
         wireguardConfigName: final receivedName,
       ):
-        if (_isReceivedConfirmation) {
+        if (_isDeviceTransfer) {
           link = ImportedConfigs(blob);
           wireguardConfigName = receivedName;
         } else {

@@ -124,7 +124,7 @@ Future<LinkHandOff> _receivedConfig(
     final IncomingConfig config => GoOn(
       go: () {
         if (!context.mounted || flow.isDisposed) return;
-        flow.confirmReceived(config);
+        flow.confirmDeviceTransfer(config);
         unawaited(pushReadStep(context));
       },
       discard: () {},
