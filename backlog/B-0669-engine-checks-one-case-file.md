@@ -31,3 +31,29 @@ anything but none (VLESS encryption; `internal/xrayconfig/xrayconfig.go` ~277 at
 ## Notes
 The core is a pinned dependency: the case file lives in the core, and the app reads it at the pinned version, or each
 side keeps a copy checked against the other's tag; decide when the card is taken.
+
+## Plan, 2026-12-06 (read at core v0.2.40, xray 919d0ae8eb54, mihomo v1.19.34)
+Where engines refuse a link: xray in the core's build (`xrayconfig`), in xray's own conf Build (REALITY keys and
+transports, link `fp`, `pcs`, VLESS flow and UUID, SS empty password) and at `core.New` (an invalid SS-2022 key); mihomo
+in the core's build (`mihomoconfig`) and in `config.ParseRawConfig` → `adapter.ParseProxy` (REALITY pbk/sid, long flow,
+SS cipher, hy2 obfs/pin/hop, TUIC pin, WireGuard keys/reserved/address). Engine start refuses nothing per link. Some links
+are refused by nothing and fail at dial (B-0667, B-0668, an unknown fp falling back to plain TLS, a bad VLESS pin): the
+core's builder refuses those itself first. The app's copy misses many real refusals on both engines (each fails a pool)
+and is stricter in a few places.
+Export: `CheckLinks(requestJSON)` in `main.go`, in the calling process, capability `linkCheck`; input
+`{"links":[...],"fingerprint":""}` (the fingerprint is the one setting that changes a verdict); output per link per
+engine `{carried, laterHop, code, detail}` with codes `not_in_build`, `protocol`, `malformed`, `unsupported`, `unsafe`,
+`invalid`, `engine` (an engine refusal the core gave no reason for: a core gap). The same path as a start:
+`xrayconfig.CheckLink` = outbound build + `ApplyFingerprint` + `Build()` + `core.New`, never started; `mihomoconfig.CheckLink`
+= the shared proxy build + `ParseProxy` + `Close` (as the pinger does). A case file in the core (seeded with the 107
+queries of B-0666's review and every refusal above), each verdict checked against the full start build; a benchmark
+(under 1 ms per link per engine). No network, no lookup, no engine start.
+App: the group rules stay (`selectEngine`, `poolEngine`, the pinned engine, `sessionEngine`, `asPoolLink`); verdicts
+come from a provider fed by the config groups and the fingerprints in use, cached by (link, fingerprint); a connect
+awaits a fresh check. `engine_support.dart` loses `xrayCarries`, `mihomoCarries` and every reader; `xray_xhttp_extra.dart`
+and `httpProxyPinIsReadable` go; `_xrayChainProtocols` becomes `laterHop`; the tests become policy tests over verdicts.
+Order: B-0667 and B-0668 in the core first, then this card's core part and a release, then the plugin (ffigen, a
+`checkLinks` wrapper), then the app.
+Decided by the coordinator, open to the person's objection (2026-12-06): a new export rather than a flag on
+`MeasurePings`; names are not looked up (as the app does today); nothing is shown as left out until the core answers,
+a connect waits for the answer, and no fallback copy is kept.
