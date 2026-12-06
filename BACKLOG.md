@@ -21,6 +21,7 @@ Streams:
 ## Next
 
 - [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray
+- [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
@@ -73,6 +74,8 @@ Streams:
 
 ## Later
 
+- [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app's engine checks and the core's parsers drift apart with no shared cases
+- [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
 - [B-0665](backlog/B-0665-core-sniff-access-test-reads-too-early.md) `vpn` A core test reads the access log before the flow's own line arrives
 - [B-0663](backlog/B-0663-shadowsocks-links-plugin-dropped.md) `vpn` A Shadowsocks link's plugin is dropped without a word
 - [B-0661](backlog/B-0661-single-instance-forward-on-fat-volumes.md) `platform` A second launch cannot reach the first on a FAT32 or exFAT volume
