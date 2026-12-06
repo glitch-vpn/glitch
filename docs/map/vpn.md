@@ -210,7 +210,11 @@ judged as the core does and any name off xray's private domain list counts as pu
 
 xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
 `insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none, an unknown
-security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool.
+security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool. Since core
+v0.2.39 it also refuses an xhttp link whose `extra` is not JSON (decoded once; a doubly encoded one is still read),
+whose `downloadSettings` lacks an address, a port or an xhttp transport, or whose `extra` holds an `env:` value; the
+app's checks below do not know these three yet (B-0666). Every link parser in the core reads a query pair Go would drop
+(a raw `%`, a `;`) instead of losing it.
 mihomo refuses a link too, one it cannot build: a Trojan link over anything but plain TCP with header none,
 WebSocket, HTTPUpgrade and gRPC (HTTP/2, an HTTP TCP header, xhttp, mKCP and QUIC fail), Trojan REALITY
 without a public key, with a `spx` or over anything but plain TCP and gRPC, and VLESS REALITY over
