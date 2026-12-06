@@ -1,4 +1,4 @@
-# B-0669: The app's engine checks and the core's parsers drift apart with no shared cases
+# B-0669: The app asks the core which engine carries a link, instead of keeping a copy of its rules
 
 Domain: vpn
 Kind: debt
@@ -14,9 +14,11 @@ encryption checks; on mihomo VLESS encryption and VMess outside xhttp. One refus
 difference is a pool that fails instead of leaving a link out.
 
 ## What should happen
-One case file both sides run: raw links with the verdict per engine, read by a Go test in the core (its parsers) and a
-Dart test in the app (`xrayCarries`, `mihomoCarries`), so a change on either side that disagrees fails a test. The
-differences above are settled case by case against the core.
+Decided by the person on 2026-12-06 («if it makes the code simpler, yes; make sure mihomo comes out the same»): the
+core answers, for a list of links, which engines carry each one and why not, from the same path an engine start takes
+(xray's and mihomo's own config builds, without starting an engine), exported through the plugin; the app calls it and
+the second copy in `lib/data/vpn/engine_support.dart` (`xrayCarries`, `mihomoCarries`, its own readers of queries,
+`extra` and addresses) goes. Before v1. mihomo must come out exactly as a mihomo start would.
 
 ## How to see it
 B-0666's reviewer ran the core's own functions and the app's code over 107 raw queries (`cases.json` with a Go and a

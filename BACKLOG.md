@@ -17,6 +17,7 @@ Streams:
 ## Next
 
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
+- [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
@@ -73,7 +74,6 @@ Streams:
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
 - [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers
 - B-0671 private
-- [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app's engine checks and the core's parsers drift apart with no shared cases
 - [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
 - [B-0665](backlog/B-0665-core-sniff-access-test-reads-too-early.md) `vpn` A core test reads the access log before the flow's own line arrives
 - [B-0663](backlog/B-0663-shadowsocks-links-plugin-dropped.md) `vpn` A Shadowsocks link's plugin is dropped without a word
