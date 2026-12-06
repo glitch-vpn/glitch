@@ -243,7 +243,7 @@ an older version and a newer version (bumped `versionCode` and `versionName`).
 1. Install the older `github` debug APK (`adb install -r`), connect to the test server (`AF-02/connect`),
    and start the update to the newer APK through the app's update window (granting «Install unknown apps»
    if prompted and confirming Android's installer). Do not reopen the app after the install finishes.
-2. Wait 15 s and check `adb shell dumpsys connectivity` and logcat.
+2. Wait 15 s (about 40 s on a TV, where the first start alone takes about 15 s) and check `adb shell dumpsys connectivity` and logcat.
 3. Enable «Always-on VPN» for Glitch VPN in Android's VPN settings, confirm it is connected, and repeat
    the in-app update to a newer `versionCode` without reopening the app; check `dumpsys connectivity` and
    logcat after 15 s. Disable always-on VPN afterwards.
