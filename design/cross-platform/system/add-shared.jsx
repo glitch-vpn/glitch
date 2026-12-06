@@ -107,7 +107,7 @@ function ToneAddress({ tone, message, children }) {
   );
 }
 
-function LinkConfirm({ kind = 'subscription', height = 308, insecure = false, focusAction = false, controls = true, fingerprint = true, action = true, serverGroupStyle }) {
+function LinkConfirm({ kind = 'subscription', server, height = 308, insecure = false, focusAction = false, controls = true, fingerprint = true, action = true, serverGroupStyle }) {
   const { address, host } = LINKED.subscription;
   const grows = kind === 'server' && typeof height === 'number';
   const subscription = (
@@ -119,7 +119,7 @@ function LinkConfirm({ kind = 'subscription', height = 308, insecure = false, fo
     <div style={{ width: '100%', height: grows ? 'auto' : height, minHeight: grows ? height : undefined, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: kind === 'server' ? 'var(--spacing-lg)' : 'var(--spacing-sm)' }}>
       <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column' }}>
         {kind === 'server' ? (
-          <ServerConfirm fingerprint={fingerprint} groupStyle={serverGroupStyle} />
+          <ServerConfirm server={server} fingerprint={fingerprint} groupStyle={serverGroupStyle} />
         ) : (
           insecure ? <ToneAddress tone="warning" message={INSECURE_MESSAGE}>{subscription}</ToneAddress> : subscription
         )}

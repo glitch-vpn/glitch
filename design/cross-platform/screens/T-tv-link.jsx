@@ -1,4 +1,4 @@
-// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86 · Android TV, the device link (K34): adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV154 · Android TV, the device link (K34): adding a config without a
 // keyboard, and sending the diagnostics report or the logs to another device of the user's. Every screen's band
 // names the page Back returns to (K32, TvBack).
 
@@ -54,6 +54,25 @@ XP.screens.TV21 = () => (
     <AddConfigStepper step="2.2" qr={false} paste={false} width={TV_MAIN} focusAction />
   </TvScreen>
 );
+
+// TV152–TV154 the config Send to TV delivered, without its text (proposal B-0648): the TV's confirmation of a link
+// opened from outside (TV85, TV86) in TV21's place — Add at the band's right holding the focus, in main a server's
+// Server block with no Connection, or the subscription masked with neither show nor copy. A room sees the screen, so
+// no key, UUID or password stands on it. The way up keeps TV21's: the link has closed, so leaving asks «Stop adding?».
+const ReceivedConfirm = ({ kind, server }) => (
+  <TvScreen back="Home" title={ADD_TITLE} actions={<BtnSecondary label="Add" icon="add" state="focus" />} main>
+    <LinkConfirm kind={kind} server={server} height="auto" controls={false} fingerprint={false} action={false} />
+  </TvScreen>
+);
+
+// TV152 an AmneziaWG config of the user's own: no link, so its name, protocol and endpoint.
+XP.screens.TV152 = () => <ReceivedConfirm kind="server" server={TV_RECEIVED_AWG} />;
+
+// TV153 a server's link: TV86's Server block, its address, security and SNI.
+XP.screens.TV153 = () => <ReceivedConfirm kind="server" server={TV_RECEIVED_LINK} />;
+
+// TV154 a subscription: TV85's masked address; Add fetches it into step 3, then step 4 (TV84).
+XP.screens.TV154 = () => <ReceivedConfirm kind="subscription" />;
 
 // TV84 step 4 on the TV (B-0574): the subscription has been fetched and added; two columns like TV63 — K7's summary
 // and masked address (without show or copy) stay in view in lead, while main holds TV63's Updates, Routing profile

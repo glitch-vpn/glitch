@@ -186,7 +186,8 @@ const CHOSEN_SUBSCRIPTION = LINK_SUBSCRIPTIONS[0];
 const CHOSEN_OWN = { id: 'new-york', label: 'Abred New York', description: <ProtocolLine transport="awg" /> };
 
 // Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body
-// muted-fg — the config waits at the TV's K7 step 2.2 until Add there (TV21), so nothing is stored before it.
+// muted-fg — the config waits at the TV's K7 step 2.2 until Add there (TV21; proposal B-0648: a confirmation with no
+// config text, TV152–TV154), so nothing is stored before it.
 function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
   return (
     <div style={LINK_STATE}>

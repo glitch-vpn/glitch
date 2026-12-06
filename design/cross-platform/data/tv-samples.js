@@ -99,6 +99,24 @@ const TV_SPEEDY_SUBSCRIPTION = {
 // The TV's address and code on the device link (K34); K38's LINKED_TV repeats them.
 const TV_LINK = { address: '192.168.1.24:41873', code: 'K7Q-M2X' };
 
+// The servers of the user's own a phone sends by Send to TV (K38's LINK_OWN), as the TV's confirmation reads them
+// (TV152, TV153): an AmneziaWG config has no link, so only its name, protocol and endpoint; a vless link its
+// address, security and SNI. The keys, the UUID and the password stay out of the sample as they stay off the screen.
+const TV_RECEIVED_AWG = {
+  name: 'Home router',
+  protocol: { transport: 'awg' },
+  settings: [['Address', '198.51.100.24:51820']],
+};
+const TV_RECEIVED_LINK = {
+  name: 'Office Frankfurt',
+  protocol: { transport: 'vless', network: 'tcp' },
+  settings: [
+    ['Address', '203.0.113.40:443'],
+    ['Security', 'tls'],
+    ['SNI', 'office.example.net'],
+  ],
+};
+
 // The apps by name; `list` is the list that holds the app, if any.
 const TV_APPS = [
   { name: 'Kodi', id: 'org.xbmc.kodi', list: 'direct' },
@@ -133,6 +151,8 @@ Object.assign(window, {
   TV_MORE_COUNTRIES,
   TV_LAST_COUNTRY,
   TV_LINK,
+  TV_RECEIVED_AWG,
+  TV_RECEIVED_LINK,
   TV_APPS,
   TV_ALL_PACKAGES,
 });
