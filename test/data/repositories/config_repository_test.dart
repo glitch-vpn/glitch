@@ -48,6 +48,14 @@ void main() {
 
   tearDown(() => db.close());
 
+  test('a saved Trojan server keeps its declared transport', () async {
+    await repository.addConfigs(_trojan.replaceFirst('#', '?type=ws#'));
+
+    final saved = await db.select(db.servers).getSingle();
+    expect(saved.protocol, ServerProtocol.trojan);
+    expect(saved.transport, 'ws');
+  });
+
   test(
     'a named config file keeps its name and original text when stored',
     () async {

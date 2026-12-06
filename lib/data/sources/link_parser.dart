@@ -148,13 +148,15 @@ LinkParseResult _parseAuthorityLink(
     return LinkFailed(MalformedLink(redactEntry(link), 'no credential'));
   }
 
+  final declaredTransport = switch (protocol) {
+    ServerProtocol.vless || ServerProtocol.trojan =>
+      trimLikeGo(
+        firstQueryValues(rawLinkQuery(link))['type'] ?? '',
+      ).toLowerCase().nullIfEmpty,
+    _ => null,
+  };
   final transport =
-      protocol == ServerProtocol.vless
-          ? trimLikeGo(
-                firstQueryValues(rawLinkQuery(link))['type'] ?? '',
-              ).toLowerCase().nullIfEmpty ??
-              'tcp'
-          : null;
+      declaredTransport ?? (protocol == ServerProtocol.vless ? 'tcp' : null);
 
   final host = hostInCoreSpelling(uri.host);
   final (:name, :countryCode) = splitCountryFlag(

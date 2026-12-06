@@ -172,16 +172,15 @@ const _fingerprintProtocols = {
 /// The longest a transport name is drawn.
 const maximumDisplayedTransport = 24;
 
-/// The transport named in a received server list. A Trojan badge in the
-/// saved list has no transport, but the confirmation can show its declaration.
-String? incomingServerTransport(ParsedServer server) {
-  final transport =
-      server.transport ??
-      (server.protocol == ServerProtocol.trojan
-          ? trimLikeGo(_linkParameters(server)?['type'] ?? '').toLowerCase()
-          : null);
-  if (transport == null || transport.isEmpty) return null;
-  return clampedForDisplay(transport, maximum: maximumDisplayedTransport);
+/// The parsed transport, cleaned and limited to fit the confirmation's line.
+String? displayedIncomingTransport(ParsedServer server) {
+  final transport = server.transport;
+  if (transport == null) return null;
+  final displayed = clampedForDisplay(
+    transport,
+    maximum: maximumDisplayedTransport,
+  );
+  return displayed.isEmpty ? null : displayed;
 }
 
 /// Reads [raw] on a worker: over [maximumIncomingLinkLength] or not finished is
@@ -317,13 +316,7 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
           fingerprint == null || fingerprint.isEmpty
               ? null
               : displayedText(fingerprint),
-      transport:
-          server.transport == null
-              ? null
-              : clampedForDisplay(
-                server.transport!,
-                maximum: maximumDisplayedTransport,
-              ),
+      transport: displayedIncomingTransport(server),
       setsFingerprint: _fingerprintProtocols.contains(server.protocol),
     ),
   );

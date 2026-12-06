@@ -170,10 +170,18 @@ void main() {
   });
 
   group('trojan and hysteria2', () {
-    test('trojan shows no transport', () {
+    test('trojan shows no transport when the link omits it', () {
       final server = parsedServer('trojan://pass@t.example.com:443#T');
       expect(server.protocol, ServerProtocol.trojan);
+      expect(server.transport, isNull);
       expect(server.badgeLabel, 'trojan');
+    });
+
+    test('trojan uses the first declared transport', () {
+      final server = parsedServer(
+        'trojan://pass@t.example.com:443?type=%20WS%20&type=grpc#T',
+      );
+      expect(server.transport, 'ws');
     });
 
     test('hysteria2 parses', () {

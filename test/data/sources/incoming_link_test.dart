@@ -252,8 +252,12 @@ void main() {
         'ams1.example.invalid',
         'ams2.example.invalid',
       ]);
-      expect(incomingServerTransport(configs.servers.last), 'ws');
-      expect(configs.servers.last.transport, isNull);
+      expect(configs.servers.last.transport, 'ws');
+
+      final single =
+          _read('glitchvpn://import/${base64Text(blob.split('\n').last)}')
+              as IncomingServer;
+      expect(single.details.transport, configs.servers.last.transport);
     });
   });
 
