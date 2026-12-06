@@ -104,3 +104,8 @@ Later the same evening the self-update merged (5dea36745): both centres' Update 
 known version only, and the self-update installs exactly that version; the receiver reads and clears the reconnect
 flag itself and the worker retries a failed connect twice. Left: the walk `AF-02/self-update-reconnect`, which
 waits for a release to download from.
+
+## The walk's release, decided 2026-12-06 (q120)
+The person: walk `AF-02/self-update-reconnect` before the first release, through a public sandbox repository the
+coordinator makes with `gh` and deletes after the checks («Сделай через gh и после проверок удали»). A local test build
+(never committed) points the update check at the sandbox; the sandbox's release carries a higher version.
