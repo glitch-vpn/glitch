@@ -889,6 +889,9 @@ The link opens as soon as the code is read, names both ends, and only then moves
   and passed as `ownAddresses`, which tests fill with `noOwnAddresses`): a private address on this device
   reaches a service of its own. A list that cannot be read refuses the link. The rule lives in the client, so a
   link from outside meets it too; the listener binds its own address on purpose and takes no such rule.
+  A virtual machine on this device behind a host-only switch (WSL, Docker, Hyper-V) is another host on the network,
+  not this device: the link reaches its address as it reaches any LAN host, which the feature does by design, and a
+  wrong code ends it after one handshake message (the person, 2026-12-06, B-0555).
 - The listener binds the device's own LAN address, never the unspecified one: `findLinkAddress` serves the TV
   only and takes a private IPv4 address of an interface whose name is not a tunnel or a cellular link (the TUN's
   10.0.0.2 is private too), `wlan` and `eth` before a hotspot or Wi-Fi Direct interface; it is null when none
