@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/format/subscription_usage.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
 
@@ -40,8 +41,10 @@ void main() {
     ShellMode mode,
     ThemeVariant variant, {
     bool showWindowChrome = false,
+    LogLevelChoice initialLogLevel = LogLevelChoice.off,
   }) async {
-    final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
+    final vpn = FakeVpnService(initialLogLevel: initialLogLevel)
+      ..loggedLines.addAll(sampleLogs);
     now = epoch;
     reduceMotion(tester);
     final page = framed(
@@ -143,16 +146,19 @@ void main() {
 
     // K25 defines the Simple Logs drawer without a separate design frame.
     testWidgets('info log open simple ${variant.key}', (tester) async {
-      await pumpPage(
+      final vpn = await pumpPage(
         tester,
         ShellMode.desktopSimple,
         variant.value,
         showWindowChrome: true,
+        initialLogLevel: LogLevelChoice.info,
       );
-      await tester.tap(find.text('Info'));
+      // The window wordmark's glitch is tied to the pumped frames.
       await pumpFrames(tester);
       await tester.tap(find.text('connection reset by peer'));
       await pumpFrames(tester);
+      // The image cannot distinguish an initial level from a command to set it.
+      expect(vpn.logLevelsSet, isEmpty);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/info_log_open_simple_${variant.key}.png'),

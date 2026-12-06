@@ -29,7 +29,11 @@ final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
 /// Stands in for the plugin, which needs a loaded native library the moment it
 /// is asked anything. Records what a connection was asked to carry.
 class FakeVpnService extends VpnService {
-  FakeVpnService({this.engines = const {VpnEngine.xray}, this.failure});
+  FakeVpnService({
+    this.engines = const {VpnEngine.xray},
+    this.failure,
+    LogLevelChoice initialLogLevel = LogLevelChoice.off,
+  }) : _level = initialLogLevel;
 
   final Set<VpnEngine> engines;
   ConnectFailure? failure;
@@ -186,7 +190,7 @@ class FakeVpnService extends VpnService {
   final logLevelsSet = <LogLevelChoice>[];
   final inspectorSwitches = <bool>[];
 
-  LogLevelChoice _level = LogLevelChoice.off;
+  LogLevelChoice _level;
 
   @override
   LogLevelChoice get logLevel => _level;
