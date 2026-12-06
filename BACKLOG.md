@@ -7,9 +7,9 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0635. The phone for walks.
-- **core** — B-0666, then B-0662 and B-0460's Core C. The phone.
-- **tv** — B-0469's other children: B-0473 (camera reads wait on the person). The stick.
+- **home** — nothing open; B-0672 (MIUI after an update) next. The phone for walks.
+- **core** — B-0662, then B-0667 and B-0460's Core C; B-0179 with B-0458 once q121 is answered. The phone.
+- **tv** — B-0473 (camera reads wait on the person); B-0670 drawn, waits on q122. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
