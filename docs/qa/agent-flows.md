@@ -171,7 +171,8 @@ on reopening. Nothing prints when the inspector is turned off, so the console is
 **Setup**
 
 1. `adb devices -l`; with more than one device, every command names `-s <serial>`.
-2. `flutter build apk --debug -t tool/qa/main_marionette.dart`, then `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
+2. `flutter build apk --debug -t tool/qa/main_marionette.dart`, then `adb install -r build\app\outputs\flutter-apk\app-github-debug.apk`
+   (the `github` flavour is the default: `docs/map/release.md`).
 3. Start the app; keep `adb logcat` for its process running into a file.
 
 **Ready when** the app's main screen is drawn.
@@ -192,7 +193,9 @@ on reopening. Nothing prints when the inspector is turned off, so the console is
 
 ### AF-02/connect — Connect
 
-1. Pick the test server; press connect.
+1. Pick the test server. Where the change concerns one engine, set it first in Settings › Engine (advanced
+   settings on); the engine that ran shows only in the core's log, under Info › Logs with a level above Off.
+2. Press connect.
 
 **Passed when** the status reaches connected, `adb shell dumpsys connectivity` reads «VPN CONNECTED»
 (Android 10 and older: `type: VPN[], state: CONNECTED`), the IPv4 on Info is the server's exit rather than the device's own, and logcat holds no exception from
