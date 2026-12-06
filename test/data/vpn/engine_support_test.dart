@@ -571,15 +571,66 @@ void main() {
       }
     });
 
-    test('takes a host xray calls private', () {
+    for (final (addressClass, host) in const [
+      ('10/8', '10.0.0.5'),
+      ('172.16/12', '172.31.255.1'),
+      ('192.168/16', '192.168.1.10'),
+      ('IPv4 loopback', '127.255.255.254'),
+      ('IPv4 link-local unicast', '169.254.1.1'),
+      ('unique local IPv6', '[fc00::1]'),
+      ('unique local IPv6 at the upper edge', '[fdff::1]'),
+      ('IPv6 loopback', '[::1]'),
+      ('IPv6 link-local unicast', '[febf::1]'),
+      ('IPv4-mapped private IPv6', '[::ffff:192.168.1.10]'),
+      ('IPv4-mapped loopback', '[::ffff:7f00:1]'),
+      ('IPv4-mapped link-local unicast', '[::ffff:a9fe:101]'),
+    ]) {
+      test('takes $addressClass', () {
+        expect(xrayCarries(parsedServer('vless://u@$host:443')), isTrue);
+      });
+    }
+
+    for (final (addressClass, host) in const [
+      ('unspecified IPv4', '0.0.0.0'),
+      ('the rest of 0/8', '0.1.2.3'),
+      ('shared address space', '100.64.0.9'),
+      ('IETF protocol assignments', '192.0.0.8'),
+      ('TEST-NET-1', '192.0.2.10'),
+      ('TEST-NET-2', '198.51.100.10'),
+      ('TEST-NET-3', '203.0.113.10'),
+      ('benchmarking space', '198.19.0.1'),
+      ('192.88.99/24', '192.88.99.2'),
+      ('IPv4 multicast', '224.0.0.1'),
+      ('IPv4 limited broadcast', '255.255.255.255'),
+      ('unspecified IPv6', '[::]'),
+      ('IPv6 multicast', '[ff00::1]'),
+      ('IPv6 link-local with a zone', '[fe80::1%253]'),
+      ('IPv4-mapped shared address space', '[::ffff:100.64.0.9]'),
+      ('IPv4-compatible address without the mapped prefix', '[::a00:1]'),
+    ]) {
+      test('turns away $addressClass', () {
+        expect(xrayCarries(parsedServer('vless://u@$host:443')), isFalse);
+      });
+    }
+
+    test('turns away a saved address with an embedded NUL', () {
+      final server = vlessServer(
+        'vless://u@10.0.0.1%00invalid:443',
+        host: '10.0.0.1\u0000invalid',
+      );
+      expect(xrayCarries(server), isFalse);
+    });
+
+    test('turns away a saved IPv4-mapped literal with a leading zero', () {
+      final server = vlessServer(
+        'vless://u@[::ffff:10.00.0.1]:443',
+        host: '::ffff:10.00.0.1',
+      );
+      expect(xrayCarries(server), isFalse);
+    });
+
+    test('takes names on the private domain list and dotless names', () {
       for (final raw in const [
-        'vless://u@10.0.0.5:443',
-        'vless://u@192.0.2.10:443',
-        'vless://u@172.31.255.1:443',
-        'vless://u@100.64.0.9:443',
-        'vless://u@127.0.0.1:443',
-        'vless://u@[fd00::1]:443',
-        'vless://u@[::1]:443',
         'vless://u@nas.local:443',
         'vless://u@host.example.invalid:443',
         'vless://u@router:443',
@@ -590,13 +641,30 @@ void main() {
 
     test('keeps the edges of a private range apart from public hosts', () {
       for (final raw in const [
+        'vless://u@172.15.255.255:443',
         'vless://u@172.32.0.1:443',
-        'vless://u@100.128.0.1:443',
         'vless://u@11.0.0.1:443',
+        'vless://u@[fe7f::1]:443',
+        'vless://u@[fec0::1]:443',
         'vless://u@localhost.example.org:443',
       ]) {
         expect(xrayCarries(parsedServer(raw)), isFalse, reason: raw);
       }
+    });
+
+    test('under Auto keeps link-local addresses on xray and CGNAT off it', () {
+      final linkLocal = parsedServer('vless://u@169.254.1.1:443?security=none');
+      final sharedAddress = parsedServer(
+        'vless://u@100.64.0.9:443?security=none',
+      );
+      expect(
+        engineForServers([linkLocal], _all, EngineMode.auto),
+        VpnEngine.xray,
+      );
+      expect(
+        engineForServers([linkLocal, sharedAddress], _all, EngineMode.auto),
+        VpnEngine.mihomo,
+      );
     });
 
     test('takes a public host with tls or reality, and trojan', () {

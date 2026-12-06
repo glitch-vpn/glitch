@@ -172,7 +172,7 @@ build ships mihomo alone.
 | Proxy mode (`proxyPort`) | yes | yes |
 | Balancer strategies | `balancerStrategiesFor(engine)` | the same |
 | uTLS fingerprints | `fingerprintsFor(engine)` | the same |
-| `mux` / `xudp` | yes | no |
+| `mux` / `xudp` | VLESS and VMess only | no |
 
 Each engine keeps its own strategy for its Autos: xray's (`app_settings.balancer_strategy`) and mihomo's (`mihomo_balancer_strategy`). The settings
 list `balancerStrategyChoices(engine)`, one row per engine in `strategyEnginesShown(engineMode)`: both
@@ -204,9 +204,17 @@ checks read a link as the core does: exact-case keys, the first value of a repea
 `lib/data/sources/vmess_link.dart`).
 
 An `ss://` link whose method is outside xray's AEAD and 2022-blake3 list (case-insensitive, with its
-aliases) stays off xray too, and so does a VLESS link with security empty or `none` to a host xray does
-not call private: the core judges the host pre-resolved to IPv4, which the app cannot, so a literal is
-judged as the core does and any name off xray's private domain list counts as public.
+aliases) stays off xray too.
+
+For VLESS with `security` empty or `none`, the app only marks a link as supported by xray if the host
+is private. An address literal is private if Go's `net.IP` classifies it as private, loopback or
+link-local unicast:
+`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, `169.254.0.0/16`,
+`fc00::/7`, `::1` or `fe80::/10`. IPv4-mapped IPv6 literals follow the IPv4 rule. Shared address
+space (CGNAT), documentation ranges, multicast and unspecified addresses do not qualify. The app
+does not resolve names here; it keeps xray's dotless-name and private-domain rules. When TLS, REALITY
+and VLESS encryption are all absent, the core judges the dial address, using the pre-resolved IPv4
+address when available.
 
 xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
 `insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none, an unknown

@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:io';
-
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../sources/flexible_base64.dart';
@@ -200,24 +198,15 @@ const _xrayShadowsocksMethods = {
   '2022-blake3-chacha20-poly1305',
 };
 
-/// xray's private IPv4 ranges as (address, prefix length), from its
-/// `GetPrivateIPMatcher` (`common/geodata/consts.go`); the IPv6 ones are in
-/// [_isPrivateIpv6].
+/// The IPv4 ranges from Go's `net.IP.IsPrivate`, `IsLoopback` and
+/// `IsLinkLocalUnicast`, as used by the core's `isPublicHost`
+/// (`internal/xrayconfig/transportsecurity.go`); IPv6 is in [_isPrivateIpv6].
 const _privateIpv4Ranges = <(List<int>, int)>[
-  ([0, 0, 0, 0], 8),
   ([10, 0, 0, 0], 8),
-  ([100, 64, 0, 0], 10),
   ([127, 0, 0, 0], 8),
   ([169, 254, 0, 0], 16),
   ([172, 16, 0, 0], 12),
-  ([192, 0, 0, 0], 24),
-  ([192, 0, 2, 0], 24),
-  ([192, 88, 99, 0], 24),
   ([192, 168, 0, 0], 16),
-  ([198, 18, 0, 0], 15),
-  ([198, 51, 100, 0], 24),
-  ([203, 0, 113, 0], 24),
-  ([224, 0, 0, 0], 3),
 ];
 
 /// xray's `GetPrivateDomainMatcher` suffixes; a dotless name is private too.
@@ -248,32 +237,50 @@ bool _prefixMatches(List<int> bytes, List<int> network, int prefixLength) {
 }
 
 bool _isPrivateIpv6(List<int> bytes) {
-  final unspecifiedOrLoopback =
-      bytes.take(15).every((byte) => byte == 0) && bytes[15] <= 1;
-  return unspecifiedOrLoopback ||
+  final isLoopback =
+      bytes[15] == 1 && bytes.take(15).every((byte) => byte == 0);
+  return isLoopback ||
       (bytes[0] & 0xfe) == 0xfc ||
-      (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80) ||
-      bytes[0] == 0xff;
+      (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80);
 }
 
-/// Whether xray's own matchers call [host] private, so that it may carry a
-/// VLESS link without TLS or REALITY to it. The core judges the host
-/// pre-resolved to IPv4, which the app cannot do: a literal is judged as the
-/// core does, and any name off xray's private domain list counts as public, so
-/// a name resolving to a private address goes to mihomo.
+final _addressLiteralCharacters = RegExp(r'^[0-9a-fA-F.:]+$');
+
+List<int>? _addressLiteralBytes(String literal) {
+  // Go's net.ParseIP does not accept an IPv6 zone identifier.
+  if (!_addressLiteralCharacters.hasMatch(literal)) return null;
+  // Native parsing on Windows can accept leading zeroes in a dotted IPv6 tail.
+  try {
+    return literal.contains(':')
+        ? Uri.parseIPv6Address(literal)
+        : Uri.parseIPv4Address(literal);
+  } on FormatException {
+    return null;
+  }
+}
+
+/// The core checks its dial address; the app does not pre-resolve names.
 bool _isPrivateHost(String host) {
   final unbracketed =
       host.startsWith('[') && host.endsWith(']')
           ? host.substring(1, host.length - 1)
           : host;
-  final address = InternetAddress.tryParse(unbracketed);
-  if (address != null) {
-    final bytes = address.rawAddress;
-    return address.type == InternetAddressType.IPv4
-        ? _privateIpv4Ranges.any(
-          (range) => _prefixMatches(bytes, range.$1, range.$2),
-        )
-        : _isPrivateIpv6(bytes);
+  final bytes = _addressLiteralBytes(trimLikeGo(unbracketed));
+  if (bytes != null) {
+    final List<int> ipv4Bytes;
+    if (bytes.length == 4) {
+      ipv4Bytes = bytes;
+    } else if (bytes[10] == 0xff &&
+        bytes[11] == 0xff &&
+        bytes.take(10).every((byte) => byte == 0)) {
+      // Go's net.IP.To4 applies the IPv4 rules to ::ffff:0:0/96.
+      ipv4Bytes = bytes.sublist(12);
+    } else {
+      return _isPrivateIpv6(bytes);
+    }
+    return _privateIpv4Ranges.any(
+      (range) => _prefixMatches(ipv4Bytes, range.$1, range.$2),
+    );
   }
   final name = host.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
   return _dotlessName.hasMatch(name) ||
