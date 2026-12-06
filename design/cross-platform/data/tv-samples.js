@@ -117,6 +117,18 @@ const TV_RECEIVED_LINK = {
   ],
 };
 
+// One config's text holding several server links, as the TV's confirmation reads them (TV155, TV156): each by its name,
+// its K8 protocol and its address, nothing more; a socks proxy carries the unencrypted mark wherever its protocol shows.
+const TV_RECEIVED_SERVERS = [
+  { name: 'Frankfurt 1', protocol: { transport: 'vless', network: 'tcp' }, address: 'de1.example.net:443' },
+  { name: 'Frankfurt 2', protocol: { transport: 'vless', network: 'xhttp' }, address: 'de2.example.net:443' },
+  { name: 'Amsterdam', protocol: { transport: 'trojan', network: 'ws' }, address: 'nl.example.net:443' },
+  { name: 'Home proxy', protocol: { transport: 'socks', unencrypted: true }, address: '192.168.1.20:1080' },
+  { name: 'Helsinki', protocol: { transport: 'hysteria2' }, address: 'fi.example.net:8443' },
+  { name: 'Warsaw', protocol: { transport: 'vmess', network: 'grpc' }, address: 'pl.example.net:443' },
+  { name: 'Tokyo', protocol: { transport: 'ss' }, address: '198.51.100.7:8388' },
+];
+
 // The apps by name; `list` is the list that holds the app, if any.
 const TV_APPS = [
   { name: 'Kodi', id: 'org.xbmc.kodi', list: 'direct' },
@@ -153,6 +165,7 @@ Object.assign(window, {
   TV_LINK,
   TV_RECEIVED_AWG,
   TV_RECEIVED_LINK,
+  TV_RECEIVED_SERVERS,
   TV_APPS,
   TV_ALL_PACKAGES,
 });

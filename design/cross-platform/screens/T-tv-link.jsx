@@ -1,4 +1,4 @@
-// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV154 · Android TV, the device link (K34): adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV156 · Android TV, the device link (K34): adding a config without a
 // keyboard, and sending the diagnostics report or the logs to another device of the user's. Every screen's band
 // names the page Back returns to (K32, TvBack).
 
@@ -73,6 +73,55 @@ XP.screens.TV153 = () => <ReceivedConfirm kind="server" server={TV_RECEIVED_LINK
 
 // TV154 a subscription: TV85's masked address; Add fetches it into step 3, then step 4 (TV84).
 XP.screens.TV154 = () => <ReceivedConfirm kind="subscription" />;
+
+// TV155, TV156 (proposal B-0670) a sent config's text holds several server links: the same confirmation, its Server block
+// become a list. The count, K10's «N servers», is the list's overline and stays at main's top while the list scrolls
+// under it; each server is an F19 row of the block — its name over its K8 protocol line (the unencrypted mark with it),
+// its address at the right in code-s, wrapping at its tokens and never cut. No key, UUID, password or link text: the
+// room sees the screen. Each row is a stop for reading, as TV63's blocks: the hover fill and the ring, OK does nothing;
+// ↓ from Add enters the first row, the list scrolls to hold the focused row clear of the fade, which goes at the end.
+// Scrolled, the list is cut flush under the overline: the room the ring keeps above it is covered, so no sliver of a
+// hidden row shows there, and the focused row's ring stands over the cover.
+// `focus` the row the D-pad holds (null: Add holds it), `scroll` how far the list has moved up, `end` the last row in view.
+function ReceivedServers({ servers, focus = null, scroll = 0, end = false }) {
+  return (
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <SectionOverline>{`${servers.length} servers`}</SectionOverline>
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+        <div style={{ marginTop: -scroll }}>
+          <TvGroup>
+            {servers.map((server, i) => (
+              <TvFocusRow key={server.name} on={i === focus}>
+                <SettingsGroupRow
+                  density="desktop"
+                  label={server.name}
+                  value={<ProtocolLine {...server.protocol} />}
+                  control={<span style={{ ...T.codeS, color: 'var(--strong-muted)', maxWidth: '50%', textAlign: 'right', overflowWrap: 'anywhere', flexShrink: 0 }}>{server.address}</span>}
+                />
+              </TvFocusRow>
+            ))}
+          </TvGroup>
+        </div>
+        {scroll > 0 && <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: FOCUS_ROOM, background: 'var(--bg)', zIndex: 1 }} />}
+        {!end && <MoreBelow />}
+      </div>
+    </div>
+  );
+}
+
+const ReceivedServersConfirm = ({ focus = null, scroll = 0, end = false }) => (
+  <TvScreen back="Home" title={ADD_TITLE} actions={<BtnSecondary label="Add" icon="add" state={focus == null ? 'focus' : 'calm'} />} main>
+    <ReceivedServers servers={TV_RECEIVED_SERVERS} focus={focus} scroll={scroll} end={end} />
+  </TvScreen>
+);
+
+// TV155 seven servers arrive: Add holds the focus, the list from its top, the fade over the rows below.
+XP.screens.TV155 = () => <ReceivedServersConfirm />;
+
+// TV156 the D-pad has walked the list to its last server: the list stands at its end, the fade gone, the count still over it.
+XP.screens.TV156 = () => <ReceivedServersConfirm focus={TV_RECEIVED_SERVERS.length - 1} scroll={TV156_SCROLL} end />;
+
+const TV156_SCROLL = 48;
 
 // TV84 step 4 on the TV (B-0574): the subscription has been fetched and added; two columns like TV63 — K7's summary
 // and masked address (without show or copy) stay in view in lead, while main holds TV63's Updates, Routing profile
