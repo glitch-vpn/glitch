@@ -10,6 +10,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/sources/config_blob.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -132,6 +133,47 @@ void main() {
       );
     });
   });
+
+  test(
+    'a subscription refresh fills in a kept Trojan server’s transport',
+    () async {
+      const link = 'trojan://pass@relay.example.com:443?type=ws#Relay';
+      final subscriptionId = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      final serverId = await db
+          .into(db.servers)
+          .insert(
+            ServersCompanion.insert(
+              providerId: subscriptionId,
+              rawLink: link,
+              protocol: ServerProtocol.trojan,
+              name: 'Relay',
+              host: 'relay.example.com',
+              port: 443,
+              addedAt: DateTime.utc(2026),
+            ),
+          );
+      expect((await db.select(db.servers).getSingle()).transport, isNull);
+
+      valueOf(
+        await repository.refreshServers(
+          subscriptionId,
+          parseConfigBlob(link).servers,
+          isConnected: isNotConnected,
+        ),
+      );
+
+      final retainedServer = await db.select(db.servers).getSingle();
+      expect(retainedServer.id, serverId);
+      expect(retainedServer.transport, 'ws');
+    },
+  );
 
   group('a kept row and the names the provider sets', () {
     test('takes the fresh name and country on a subscription row', () async {

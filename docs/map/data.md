@@ -136,11 +136,10 @@ keeps a subscription's row when the link is the same, or when a dropped row and 
 same without their names (`linkWithoutName`: the fragment, or VMess `ps`, and nothing else; a
 reordered query is another server) and that text is one dropped row and one new link, none other on
 either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
-rename, and takes the fresh link, name and, when the fresh name carries a flag, its country, so a stored name
-heals on the next refresh; a fresh name with no flag keeps the country the row holds. A
-changed credential, host, port or any other part is another server, and an ambiguous pair is two
-deletions and two inserts: never guess which id became which link. A row of the user's own is never
-rewritten or paired.
+rename. It takes the fresh link, name and transport from the parse. A flag in the fresh name
+sets the country; without a flag the row keeps its country. A changed credential, host, port or any
+other part is another server, and an ambiguous pair is two deletions and two inserts: never guess which
+id became which link. A row of the user's own is never rewritten or paired.
 A server whose link carries no flag takes the country of the session's exit, which the core's echo names with
 the address (`ExternalAddresses.country`: the IPv4's, else the IPv6's, lower-cased). `exitCountryLearning`
 (`lib/data/exit_country_learning.dart`) stores it in `servers.country_code` through

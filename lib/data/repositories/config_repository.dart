@@ -378,6 +378,7 @@ class ConfigRepository {
           row.id,
           ServersCompanion(
             rawLink: Value(fresh.rawLink),
+            transport: Value(fresh.transport),
             name: namedByProvider ? Value(fresh.name) : const Value.absent(),
             countryCode:
                 namedByProvider && fresh.countryCode != null
