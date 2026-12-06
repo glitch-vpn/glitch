@@ -36,3 +36,9 @@ announcement that changes, a version that is released).
 - Ping after an add: `addConfigs` pings (`home_notifier.dart:378-399`); `addSubscription` (`:409-429`) never
   does, on any way in (link, QR, import, send to TV).
 - Updates: nothing built; `docs/map/release.md:13` says an update check reads GitHub Releases.
+
+## Done
+All four cards are done: B-0650 (a subscription just added is pinged), B-0651 (notifications: settings, a centre with
+history, a push), B-0652 (the background refresh on Android) and B-0149 (the app tells the user a new version is out,
+and updates itself on the GitHub flavour), walked on 5 and 6 Dec 2026. Found on the way and filed for later: B-0672,
+B-0673.

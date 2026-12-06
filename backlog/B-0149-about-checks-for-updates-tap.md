@@ -119,3 +119,8 @@ no Always-on screen, so run 2 was not walked there. On the MIUI phone it did not
 MIUI refuses to start the app for `MY_PACKAGE_REPLACED` while its Autostart is off (B-0672). On the TV the window shows
 nothing for minutes between the download and the installer, and whether a remote confirms Android's installer dialog
 is the person's to check (B-0673). The walk's TV wait is now about 40 s.
+
+## Done
+Built and merged on 4 Dec 2026 (the daily check, K47 over Home and on the TV, About's row, the background job's check,
+the GitHub flavour's self-update: `5dea36745` and before) and walked on 6 Dec 2026 as above. What the walk found is filed
+on its own: B-0672 (MIUI keeps the VPN down after an update) and B-0673 (the TV's silent minutes before the installer).

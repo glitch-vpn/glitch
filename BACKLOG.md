@@ -13,8 +13,6 @@ Streams:
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
-- [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
-  - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 
 ## Next
 
@@ -168,6 +166,8 @@ Streams:
 
 ## Done
 
+- [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
+  - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 - [B-0648](backlog/B-0648-tv-shows-received-config-key.md) `app-ui` The TV's accept screen showed a received config's private key
 - [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray — 4d979f44
 - [B-0555](backlog/B-0555-link-reaches-local-vm-addresses.md) `data` A device link can reach a virtual machine's address on this computer — closed without a change
