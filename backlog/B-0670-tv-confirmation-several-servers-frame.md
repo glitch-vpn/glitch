@@ -19,3 +19,8 @@ Send to TV a server whose link text holds two links; the TV's confirmation shows
 
 ## Notes
 Rare: K38 sends one config at a time; several servers arrive only when one config's text holds several links.
+
+## Drawn and approved, 2026-12-06
+TV155 (seven servers arrived: the count on top, each server's name, protocol and address, no secret; Add in focus adds
+them all) and TV156 (the D-pad on the last row, the count pinned), merged as proposals in `f23c40db5`; the person
+approved them on 6 Dec 2026 (q122). Next: the code follows them in the shared confirmation.

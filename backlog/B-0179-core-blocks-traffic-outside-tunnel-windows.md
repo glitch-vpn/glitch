@@ -82,3 +82,14 @@ toggle (K37), and a change applies at once. So:
 - Order: core C1 (shared WFP layer), C2 (the block, export, command, event, repair), C3 (first-hop lookup), C4 (own
   traffic in the service), a release; plugin; installer; app (B-0186, B-0187, B-0188 on a VM).
 - The person's remaining decisions: q121 on the questions page (eight situations, 2026-12-06).
+
+## Decided by the person, 2026-12-06 (q121)
+All eight recommendations accepted, with these additions:
+- 4 (the app's own traffic while disconnected under the block): when the user asked for it (a refresh, a check), a
+  toast says the kill switch holds it; when it was automatic, it waits silently.
+- 5 (the escape path): the app tells the user about the Start-menu item at the moment they turn the switch on.
+- 6 (hotspot guests' name lookups): as recommended.
+- 7 (captive portals): if a sign-in page of a public Wi-Fi can be detected while the switch holds, a toast that does
+  not hide by itself says to turn the kill switch off to sign in, with an action that opens the setting focused. Open
+  for the plan: Windows' own detection (NCSI) is blocked by the switch, so detection may need a probe from the service
+  outside the tunnel — new traffic under AGENTS.md's hard rules, to be put to the person before it is built.

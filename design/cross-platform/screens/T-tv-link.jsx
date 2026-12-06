@@ -74,7 +74,7 @@ XP.screens.TV153 = () => <ReceivedConfirm kind="server" server={TV_RECEIVED_LINK
 // TV154 a subscription: TV85's masked address; Add fetches it into step 3, then step 4 (TV84).
 XP.screens.TV154 = () => <ReceivedConfirm kind="subscription" />;
 
-// TV155, TV156 (proposal B-0670) a sent config's text holds several server links: the same confirmation, its Server block
+// TV155, TV156 (approved 2026-12-06, B-0670) a sent config's text holds several server links: the same confirmation, its Server block
 // become a list. The count, K10's «N servers», is the list's overline and stays at main's top while the list scrolls
 // under it; each server is an F19 row of the block — its name over its K8 protocol line (the unencrypted mark with it),
 // its address at the right in code-s, wrapping at its tokens and never cut. No key, UUID, password or link text: the
