@@ -72,6 +72,7 @@ Streams:
 
 ## Later
 
+- [B-0665](backlog/B-0665-core-sniff-access-test-reads-too-early.md) `vpn` A core test reads the access log before the flow's own line arrives
 - [B-0663](backlog/B-0663-shadowsocks-links-plugin-dropped.md) `vpn` A Shadowsocks link's plugin is dropped without a word
 - [B-0661](backlog/B-0661-single-instance-forward-on-fat-volumes.md) `platform` A second launch cannot reach the first on a FAT32 or exFAT volume
 - [B-0658](backlog/B-0658-home-status-bar-moment-frozen.md) `app-ui` Home's subscription line counts its dates from the moment Home was first built
