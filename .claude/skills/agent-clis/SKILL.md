@@ -20,6 +20,19 @@ message names one pool, not always the whole tool, so before deferring, send the
 see who answers. A review with no other model left runs in Claude Code, in an agent with a fresh context and none of
 the earlier reviews' conclusions.
 
+A limit comes back on its own, and nobody should have to say so (the person, 2026-12-06). When one runs out, write in
+`AGENTS.local.md` when it resets, as the tool says it:
+
+- Codex logs `rate_limits` on every turn, each window with `resets_at` in Unix seconds, in its rollout file under
+  `~/.codex/sessions/<yyyy>/<mm>/<dd>/` (and in `--json` output); a workspace out of credits gives no time.
+- Cursor names a date with no hour ("return on 12/6/2026 when your usage resets").
+- agy names the hours left ("resets about 143 hours later").
+
+Before choosing a tool for a role, every tool whose reset has passed, falls today or was never given gets a one-line
+prompt (`codex exec -C <worktree> -s read-only "Reply with the single word OK." < /dev/null`, the same through
+`cursor-agent.ps1 --model <m>` or `agy -p … --model <m>`), and what answers goes back into the choice and into
+`AGENTS.local.md`.
+
 ## The brief
 
 A file in the role's scratch folder, in English, holding everything: the role's file to read first (as Claude Code
