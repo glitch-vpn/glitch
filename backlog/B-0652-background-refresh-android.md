@@ -27,3 +27,10 @@ user gave). The geo files keep `backgroundWifiOnly`.
 Plan first: a background Dart isolate on Android (WorkManager through a plugin, licence checked, or the VPN
 service's own process while it runs) that opens the database and runs the refresher; what happens while the
 VPN is connected (the fetch goes through the tunnel) and while it is not; the battery and Doze limits.
+
+## Done
+Built in `64964058c` (a WorkManager worker in the app's Kotlin, `BackgroundRefreshWorker.kt`, running the same
+refresher through `lib/app/background_refresh.dart`) and walked end to end on 5 Dec 2026 with B-0651: the worker fetched
+and posted on the phone, with and without the VPN, and on the stick (`6664bd3d5`; B-0651's card, walk 4 and after).
+B-0659 turned out to be the earlier walk never reaching the worker; B-0660 (a schedule stranded after the clock goes
+back) was fixed in `1150214d9`.

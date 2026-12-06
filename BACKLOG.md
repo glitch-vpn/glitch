@@ -7,14 +7,15 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0646, B-0635; the golden pass. The phone for walks.
-- **core** — the core's release chain. The phone.
-- **tv** — B-0469's other children: B-0473. The stick.
+- **home** — B-0635. The phone for walks.
+- **core** — B-0666, then B-0662 and B-0460's Core C. The phone.
+- **tv** — B-0469's other children: B-0473 (B-0648 drawn, waits on q117 and q118; B-0555 waits on q119). The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
     - B-0555 private
     - B-0648 private
+- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 
@@ -83,7 +84,6 @@ Streams:
 - [B-0647](backlog/B-0647-first-public-release.md) `release` `repo` The first public release: what the cut-over from oss to main needs (the person)
 - [B-0645](backlog/B-0645-sweeps-stop-when-desktop-hidden.md) `data` `platform` On macOS and Linux a hidden window would stop the subscriptions' refresh
 - [B-0636](backlog/B-0636-one-glitch-painter.md) `app-ui` The brand glitch is drawn two ways
-- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window
 - [B-0633](backlog/B-0633-language-golden-chinese-tofu.md) `app-ui` The Language goldens draw Chinese as boxes
 - [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card
 - [B-0596](backlog/B-0596-held-wordmark-save-layers.md) `app-ui` The held wordmark draws about four layers every time the page repaints
