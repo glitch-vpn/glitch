@@ -50,3 +50,17 @@ Done when: a test per rule and per engine, with the core's own cases (a raw `+`,
 `narrowToEngine` leaves such a link out of an xray pool in a test; `flutter analyze` clean; areas `--check` and the
 named tests outside `test/golden` pass; `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
 Base: oss at f58d14543
+
+## Done
+`d2dadcbed..4d979f444` (five commits), merged with the whole suite. The app reads a link's query as the core's shared
+reader does and refuses on xray what core v0.2.39 refuses there: an xhttp `extra` that is not JSON (a doubly encoded one
+read), a `downloadSettings` without an address, a port or an xhttp transport or with a mistyped field (`finalmask`'s
+`quicParams` typed as xray's struct), an `env:` value where xray expands it, and JSON nested past Go's 10000 levels. A
+Claude reviewer ran the core's own functions and the app's code over 147 raw queries: all agree. `auto` moves such a group
+to mihomo when it carries the whole group, and a pool leaves the link out and names it. Found on the way: B-0667
+(mihomo drops an xhttp link's extra), B-0668 (splithttp on mihomo dials TCP), B-0669 (no shared cases between the app's
+checks and the core's parsers).
+
+## Cost
+fullstack (GPT-6.2 Sol in Cursor), two rounds; domain-reviewer (Claude Opus), review about 147k tokens and 47 calls,
+recheck about 163k and 5 calls.
