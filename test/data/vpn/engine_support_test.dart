@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/xray_xhttp_extra.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/fixtures.dart';
@@ -452,6 +453,41 @@ void main() {
         final params = '{"$name":$literal}';
         expect(xrayCarries(withQuicParams(params)), carried, reason: params);
       }
+    });
+
+    test('xray reads deeply nested typed download settings', () {
+      // The full chain exceeds the share-link import size limit.
+      String downloadChain(int levels, String leaf) =>
+          '{"downloadSettings":{$endpoint,"xhttpSettings":'
+          '${'{"downloadSettings":{"xhttpSettings":' * (levels - 1)}'
+          '$leaf${'}}' * levels}';
+
+      expect(xrayTakesXhttpExtra(downloadChain(3000, '{}')), isTrue);
+      expect(
+        xrayTakesXhttpExtra(downloadChain(4999, '{"downloadSettings":{}}')),
+        isTrue,
+      );
+      expect(
+        xrayTakesXhttpExtra(
+          downloadChain(4999, '{"downloadSettings":{"port":"443"}}'),
+        ),
+        isFalse,
+      );
+    });
+
+    test('xray accepts exactly 10000 nested JSON containers', () {
+      String withArray(int levels, String leaf) =>
+          '{"ignored":${'[' * levels}$leaf${']' * levels}}';
+
+      const escapedQuote = r'\"';
+      final bracketText = '"$escapedQuote${'[' * 10001}"';
+      expect(xrayTakesXhttpExtra(withArray(9999, bracketText)), isTrue);
+      expect(xrayTakesXhttpExtra(withArray(9999, '0')), isTrue);
+      final tooDeep = withArray(10000, '0');
+      final server = withExtra(tooDeep);
+      expect(xrayCarries(server), isFalse);
+      expect(mihomoCarries(server), isTrue);
+      expect(xrayTakesXhttpExtra(Uri.encodeQueryComponent(tooDeep)), isFalse);
     });
 
     test('xray refuses env references only where the core expands them', () {

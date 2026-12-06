@@ -23,8 +23,6 @@ bool xrayTakesXhttpExtra(String? extra) {
     return _validDownload(document);
   } on FormatException {
     return false;
-  } on StackOverflowError {
-    return false;
   }
 }
 
@@ -106,11 +104,18 @@ class _Masks {
 
 const _invalid = FormatException('Invalid XHTTP download settings');
 
-_Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
+_Fields? _readObject(Object? object, _Fields? previous, _XhttpObject rootKind) {
   if (object == null) return null;
   if (object is! _Fields) throw _invalid;
-  final fields = previous ?? <String, Object?>{};
-  for (final (name, member) in _members(object)) {
+  final rootFields = previous ?? <String, Object?>{};
+  final pendingObjects = [(rootKind, rootFields, _members(object).iterator)];
+  while (pendingObjects.isNotEmpty) {
+    final (kind, fields, members) = pendingObjects.last;
+    if (!members.moveNext()) {
+      pendingObjects.removeLast();
+      continue;
+    }
+    final (name, member) = members.current;
     final previousMember = fields[name];
     final nestedKind = switch ((kind, name)) {
       (_XhttpObject.extra, 'downloadsettings') => _XhttpObject.download,
@@ -120,11 +125,19 @@ _Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
       _ => null,
     };
     if (nestedKind != null) {
-      fields[name] = _readObject(
-        member,
-        previousMember as _Fields?,
-        nestedKind,
-      );
+      if (member == null) {
+        fields[name] = null;
+      } else if (member is _Fields) {
+        final nestedFields = previousMember as _Fields? ?? <String, Object?>{};
+        fields[name] = nestedFields;
+        pendingObjects.add((
+          nestedKind,
+          nestedFields,
+          _members(member).iterator,
+        ));
+      } else {
+        throw _invalid;
+      }
       continue;
     }
     switch ((kind, name)) {
@@ -161,7 +174,7 @@ _Fields? _readObject(Object? object, _Fields? previous, _XhttpObject kind) {
         fields[name] = member;
     }
   }
-  return fields;
+  return rootFields;
 }
 
 void _checkQuicParams(Object? object) {
@@ -225,14 +238,25 @@ class _JsonInteger {
 final _jsonMember = RegExp(r'[ \t\r\n]*:');
 final _jsonNumber = RegExp(r'-?(?:0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?');
 
+// A second copy of Go's encoding/json scanner.maxNestingDepth.
+const _maximumJsonDepth = 10000;
+
 // Go decodes struct fields in source order, even a member later overwritten.
 // Make keys unique and reserve the unsuffixed empty key for exact integers.
 Object? _decodeKeepingMembers(String json) {
   final unique = StringBuffer();
   var copied = 0;
+  var depth = 0;
   for (var index = 0; index < json.length; index++) {
     final character = json.codeUnitAt(index);
     if (character != 0x22) {
+      switch (character) {
+        case 0x7b || 0x5b: // { [
+          depth++;
+          if (depth > _maximumJsonDepth) throw _invalid;
+        case 0x7d || 0x5d: // } ]
+          depth--;
+      }
       if (character == 0x2d || (character >= 0x30 && character <= 0x39)) {
         final number = _jsonNumber.matchAsPrefix(json, index);
         if (number == null) continue;
