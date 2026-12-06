@@ -133,6 +133,21 @@ function TwoLines({ title, sub }) {
   );
 }
 
+// Proposal B-0675: a server's two lines with the ping on the name's line, at its right end, 12 after the name, so the
+// protocol line under them runs the block's whole width, up to the row's actions. The name keeps the width it has beside
+// a ping that stands in a column of its own, and the pings still align at the block's right edge from row to row.
+function TwoLinesPingAbove({ title, ping, sub }) {
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <span style={{ ...ROW_TITLE, flex: 1, minWidth: 0 }}>{title}</span>
+        {ping}
+      </span>
+      {sub}
+    </div>
+  );
+}
+
 // The F2 rename field in place of a row's text, focused; the row keeps its height, so the field
 // drops its message line.
 // `touch`: the phone's rename, its ✓ and × at the touch target's size beside the field (F2).
@@ -252,6 +267,7 @@ Object.assign(window, {
   ROW_META,
   ChoiceListRow,
   TwoLines,
+  TwoLinesPingAbove,
   RowRename,
   TrailingSlot,
   AutoRow,

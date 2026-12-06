@@ -35,8 +35,9 @@ const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed:
 // Delete): `focus` 'menu' keeps the row lit, surface2 with its buttons and no ring, since the ring has gone into the
 // menu, and `menu` stands the F18 panel at the row (TvOptionsMenu), 8 from the row's right edge, as F18 does on the
 // phone. `run` is the long name's marquee under the D-pad (K32): 'mid' a frame of the run, 'end' its pause at the
-// end; `mark` draws the run's marker under it.
-function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density }) {
+// end; `mark` draws the run's marker under it. `pingAbove` (proposal B-0675): the ping on the name's line, 12 after the
+// name, and the buttons at the row's end, so the protocol line runs to the buttons (K11's TwoLinesPingAbove).
+function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density, pingAbove = false }) {
   const d = useDensity(density);
   const live = focus != null || d.touch;
   const held = React.useContext(TvListHeld) || live;
@@ -79,10 +80,19 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
     <div style={{ position: 'relative', height: LIST_ROW_TALL, boxSizing: 'border-box', padding: d.touch ? '0 8px 0 12px' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <Flag code={flag} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {run ? <TvMarquee text={name} run={run} mark={mark} /> : <span style={ROW_TEXT}>{name}</span>}
+        {pingAbove ? (
+          <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+            {run ? <TvMarquee text={name} run={run} mark={mark} /> : <span style={{ ...ROW_TEXT, flex: 1 }}>{name}</span>}
+            {pingSlot}
+          </span>
+        ) : run ? (
+          <TvMarquee text={name} run={run} mark={mark} />
+        ) : (
+          <span style={ROW_TEXT}>{name}</span>
+        )}
         {sub}
       </div>
-      {d.touch ? <>{pingSlot}{buttons}</> : <>{buttons}{pingSlot}</>}
+      {pingAbove ? buttons : d.touch ? <>{pingSlot}{buttons}</> : <>{buttons}{pingSlot}</>}
       {menu}
     </div>
   );
@@ -278,6 +288,7 @@ function TvPoolPane({ name, facts, update = 'Update', ping = true, focus, busy, 
 }
 
 Object.assign(window, {
+  TvListHeld,
   TvPoolPane,
   TvServerRow,
   TvAutoRow,

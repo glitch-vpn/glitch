@@ -50,7 +50,8 @@ function ProviderProtocolLine({ provider, protocol }) {
 // the one-server ping chosen from the options runs, and the F1 loader holds the ping's slot until its number comes.
 // `longPress`: the phone's long press, the row pressed and the server's options under it; `menuUp` opens the options
 // above the row where the container ends sooner (F18 place).
-function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, menuUp = false, home = false, desktop = false, favourite = false, pinging = false, longPress = false }) {
+// `pingAbove` (proposal B-0675): the ping on the name's line (TwoLinesPingAbove), so the protocol line runs to the actions.
+function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, menuUp = false, home = false, desktop = false, favourite = false, pinging = false, longPress = false, pingAbove = false }) {
   if (rename && touch) {
     return (
       <ChoiceListRow state={state} selected={selected}>
@@ -60,11 +61,12 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
     );
   }
   const sub = provider ? <ProviderProtocolLine provider={provider} protocol={protocol} /> : <ProtocolLine {...protocol} />;
+  const pingSlot = pinging ? <Loader bars={3} /> : <Ping ms={ping} />;
   return (
     <ChoiceListRow state={longPress ? 'pressed' : state} selected={selected}>
       <Flag code={flag} />
-      {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={sub} />}
-      {pinging ? <Loader bars={3} /> : <Ping ms={ping} />}
+      {rename ? <RowRename value={name} /> : pingAbove ? <TwoLinesPingAbove title={name} ping={pingSlot} sub={sub} /> : <TwoLines title={name} sub={sub} />}
+      {(rename || !pingAbove) && pingSlot}
       {home ? (
         <RowActions favourite={favourite} own={mine} desktop={desktop} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} menuUp={menuUp} />
       ) : (

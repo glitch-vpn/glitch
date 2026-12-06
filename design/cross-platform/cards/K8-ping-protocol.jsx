@@ -38,9 +38,9 @@ function UnencryptedMark({ compact = false }) {
 // space between the words, the transport in muted-fg; security and transport are optional. `security` (proposal
 // B-0675) is the link's TLS layer where the link chooses one — `reality` or `tls` for vless, vmess and trojan — and is
 // absent where the protocol fixes it (hysteria2, tuic, anytls, https) or has none (wg, awg, ss, socks, http, a vless
-// or vmess link without TLS). Where the line is short the transport gives way first, down to its ellipsis; the
-// protocol and its security word do not shrink, and are cut only where they alone do not fit, as a protocol is today
-// beside the unencrypted mark.
+// or vmess link without TLS). The line is never cut: the rows that carry it give it the room (K11's and K33's ping on
+// the name's line, TwoLinesPingAbove; the advanced table's Protocol column of 160), and the transport's ellipsis is
+// only a guard for a surface narrower than the ones measured on the card.
 // `unencrypted` adds the mark in a slot of its own, 8 after the line; `compact` is the advanced table's Protocol
 // column, where the word does not fit in every locale: the glyph alone, the word in its tooltip.
 function ProtocolLine({ transport, security, network, unencrypted = false, compact = false, style }) {
@@ -61,25 +61,29 @@ function ProtocolLine({ transport, security, network, unencrypted = false, compa
 
 // ── B-0675, proposal: the link's security on the line ──
 
-// The phone's narrowest list (a 320 phone: K11's sheet body there), the advanced table's Protocol column as proposed —
-// 160 holds 22 code-s characters, the longest line «trojan tls httpupgrade» — and the TV's server list beside the
-// country column, open (148) and folded to its flags while the D-pad is in the list (40), 16 from the list.
+// The surfaces the line is measured on, at their real widths: the phone's Home list on a 320 phone (K11's sheet body
+// there) and on a 390 one, the advanced table's Protocol column as proposed — 160 holds 22 code-s characters, the
+// longest line «trojan tls httpupgrade» — and the TV's server list beside the country column, folded to its flags while
+// the D-pad is in the list (40) and open while it is in the countries (148), 16 from the list.
 const SECURITY_PHONE_BODY = 288;
 const SECURITY_TABLE_PROTOCOL = 160;
 const securityTvList = (column) => TV_MAIN - column - 16;
 
+// The longest real cases: the longest line with tls, the longest with reality, a VLESS link with neither TLS nor VLESS
+// encryption and its mark, a four-figure ping, a long server name, and a Favourites row with its provider.
 const SECURITY_SERVERS = [
-  { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', protocol: { transport: 'vless', security: 'reality', network: 'xhttp' }, ping: 87 },
+  { flag: 'nl', name: 'Amsterdam 1 Amsterdam Premium 2', protocol: { transport: 'vless', security: 'reality', network: 'xhttp' }, ping: 87 },
   { flag: 'de', name: 'Sindre Germany', protocol: { transport: 'trojan', security: 'tls', network: 'httpupgrade' }, ping: 320 },
-  { flag: 'tr', name: 'Mira Istanbul', protocol: { transport: 'vmess', network: 'ws' }, ping: 140 },
-  { flag: 'fi', name: 'Ragadas Helsinki 4', protocol: { transport: 'vless', network: 'tcp', unencrypted: true }, ping: 720 },
+  { flag: 'fi', name: 'Ragadas Helsinki 4', protocol: { transport: 'vless', network: 'tcp', unencrypted: true }, ping: 1200 },
+  { flag: 'tr', name: 'Mira Istanbul', protocol: { transport: 'vmess', security: 'tls', network: 'grpc' }, ping: 140 },
+  { flag: 'us', name: 'Chicago 3', protocol: { transport: 'hysteria2' }, ping: 96 },
 ];
 const SECURITY_FAVOURITE = { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', protocol: { transport: 'vless', security: 'reality', network: 'tcp' }, ping: 87 };
 const SECURITY_TABLE_ROWS = [
-  { flag: 'nl', name: 'Drexel', ping: 140, protocol: { transport: 'vless', security: 'reality', network: 'xhttp' }, updated: '01.11.2026' },
-  { flag: 'de', name: 'QuantumGuard', ping: 320, protocol: { transport: 'trojan', security: 'tls', network: 'httpupgrade' }, updated: '12.01.2027' },
-  { flag: 'tr', name: 'BrightWave', ping: 410, protocol: { transport: 'vmess', network: 'ws' }, updated: '15.03.2026' },
-  { flag: 'fi', name: 'Office', ping: 720, protocol: { transport: 'vless', network: 'tcp', unencrypted: true }, updated: '22.04.2026' },
+  { flag: 'nl', name: 'Amsterdam 1 Amsterdam Premium 2', ping: 87, protocol: { transport: 'vless', security: 'reality', network: 'xhttp' }, updated: '01.11.2026' },
+  { flag: 'de', name: 'Sindre Germany', ping: 320, protocol: { transport: 'trojan', security: 'tls', network: 'httpupgrade' }, updated: '12.01.2027' },
+  { flag: 'fi', name: 'Ragadas Helsinki 4', ping: 1200, protocol: { transport: 'vless', network: 'tcp', unencrypted: true }, updated: '22.04.2026' },
+  { flag: 'tr', name: 'Mira Istanbul', ping: 140, protocol: { transport: 'vmess', security: 'tls', network: 'grpc' }, updated: '15.03.2026' },
 ];
 
 // The looks the proposal set aside, drawn beside the chosen one so the person compares them on one line.
@@ -92,29 +96,37 @@ function RejectedSecurityLook({ securityColor }) {
   );
 }
 
-const securityRows = (body) => (
+// `pingAbove` false draws the row with the ping in a column of its own beside both lines: the rejected first proposal's
+// row, where the line gives way.
+const securityRows = (body, pingAbove = true) => (
   <Stage width={body + 24} padding={12} style={{ ...SURFACE_STAGE, display: 'flex', flexDirection: 'column', gap: 8 }}>
     {SECURITY_SERVERS.map((s) => (
-      <ServerRow key={s.name} {...s} home />
+      <ServerRow key={s.name} {...s} home pingAbove={pingAbove} />
     ))}
-    <ServerRow {...SECURITY_FAVOURITE} home />
+    <ServerRow {...SECURITY_FAVOURITE} home pingAbove={pingAbove} />
   </Stage>
 );
 
-const securityTvRows = (column, focused) => (
+// The D-pad in the list (the column folded) holds every row's button slots; in the countries (the column open) it
+// does not, and a row keeps only its star's slot.
+const securityTvRows = (column, focused, pingAbove = true) => (
   <TvZoom width={securityTvList(column)} style={{ background: 'var(--bg)', padding: 12, boxSizing: 'content-box' }}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {SECURITY_SERVERS.map((s, i) => (
-        <TvServerRow key={s.name} {...s} focus={i === focused ? 'row' : null} />
-      ))}
-    </div>
+    <TvListHeld.Provider value={focused != null}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {SECURITY_SERVERS.map((s, i) => (
+          <TvServerRow key={s.name} {...s} favourite={i === 3} focus={i === focused ? 'row' : null} pingAbove={pingAbove} />
+        ))}
+      </div>
+    </TvListHeld.Provider>
   </TvZoom>
 );
+
+const SECURITY_ROW = { display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' };
 
 function SecuritySpecimens() {
   return (
     <>
-      <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <div style={SECURITY_ROW}>
         <Specimen caption="B-0675 предложение · строка со словом защиты">
           <Stage padding={16}>
             <SpecGrid
@@ -154,11 +166,15 @@ function SecuritySpecimens() {
           </Stage>
         </Specimen>
       </div>
-      <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption={`B-0675 · строки K11 на Home, телефон 320 (${SECURITY_PHONE_BODY}): транспорт уступает первым`}>{securityRows(SECURITY_PHONE_BODY)}</Specimen>
-        <Specimen caption={`B-0675 · строки K11 на Home, телефон 390 (${SHEET_BODY})`}>{securityRows(SHEET_BODY)}</Specimen>
+      <div style={SECURITY_ROW}>
+        <Specimen caption={`B-0675 · K11 на Home, телефон 320 (${SECURITY_PHONE_BODY}): пинг в строке имени, строке протокола 192 до звезды`}>{securityRows(SECURITY_PHONE_BODY)}</Specimen>
+        <Specimen caption={`B-0675 · K11 на Home, телефон 390 (${SHEET_BODY}): то же, строке протокола 262`}>{securityRows(SHEET_BODY)}</Specimen>
       </div>
-      <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <div style={SECURITY_ROW}>
+        <Specimen caption="B-0675 · K33 на TV: D-pad в списке, колонка стран свёрнута (40), строка до кнопок">{securityTvRows(40, 1)}</Specimen>
+        <Specimen caption="B-0675 · K33 на TV: колонка стран открыта (148), строке 167 до слота звезды">{securityTvRows(148, null)}</Specimen>
+      </div>
+      <div style={SECURITY_ROW}>
         <Specimen caption={`B-0675 · строки K12 (${TABLE_INNER}): Protocol ${SECURITY_TABLE_PROTOCOL}, Server уступает 40`}>
           {serverTableStage(
             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -170,9 +186,9 @@ function SecuritySpecimens() {
         </Specimen>
         <Specimen caption={`отклонено · Protocol как сейчас, ${PROTOCOL_COLUMN}: строка режется`}>{serverTableStage(<TableRow {...SECURITY_TABLE_ROWS[0]} />)}</Specimen>
       </div>
-      <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="B-0675 · строки K33 на TV: D-pad в списке, колонка стран свёрнута (40)">{securityTvRows(40, 1)}</Specimen>
-        <Specimen caption="B-0675 · строки K33 на TV: колонка стран открыта (148), транспорт уступает">{securityTvRows(148, null)}</Specimen>
+      <div style={SECURITY_ROW}>
+        <Specimen caption={`отклонено · первое предложение, 320 (${SECURITY_PHONE_BODY}): пинг своей колонкой, строка режется`}>{securityRows(SECURITY_PHONE_BODY, false)}</Specimen>
+        <Specimen caption="отклонено · первое предложение на TV, колонка стран открыта: режется и протокол">{securityTvRows(148, null, false)}</Specimen>
       </div>
     </>
   );

@@ -130,13 +130,14 @@ const TV_RECEIVED_SERVERS = [
 ];
 
 // TV157 (proposal B-0675): the same config's servers with the link's security on the K8 line — reality or tls where the
-// link chooses it, nothing where the protocol fixes it — and a plain VLESS link (no TLS, no VLESS encryption) with the
-// unencrypted mark, as the socks proxy has.
+// link chooses it, nothing where the protocol fixes it — at the longest real cases: «vless reality xhttp», «trojan tls
+// httpupgrade», a long name, and a plain VLESS link (no TLS, no VLESS encryption) with the unencrypted mark, as the
+// socks proxy has.
 const TV_RECEIVED_SERVERS_SECURITY = [
-  { name: 'Frankfurt 1', protocol: { transport: 'vless', security: 'reality', network: 'tcp' }, address: 'de1.example.net:443' },
-  { name: 'Frankfurt 2', protocol: { transport: 'vless', security: 'tls', network: 'xhttp' }, address: 'de2.example.net:443' },
+  { name: 'Frankfurt Premium Reality 1', protocol: { transport: 'vless', security: 'reality', network: 'xhttp' }, address: 'de1.example.net:443' },
+  { name: 'Frankfurt 2', protocol: { transport: 'trojan', security: 'tls', network: 'httpupgrade' }, address: 'de2.example.net:443' },
   { name: 'Office', protocol: { transport: 'vless', network: 'tcp', unencrypted: true }, address: '203.0.113.40:8080' },
-  { name: 'Amsterdam', protocol: { transport: 'trojan', security: 'tls', network: 'ws' }, address: 'nl.example.net:443' },
+  { name: 'Amsterdam', protocol: { transport: 'vless', security: 'tls', network: 'ws' }, address: 'nl.example.net:443' },
   { name: 'Home proxy', protocol: { transport: 'socks', unencrypted: true }, address: '192.168.1.20:1080' },
   { name: 'Helsinki', protocol: { transport: 'hysteria2' }, address: 'fi.example.net:8443' },
   { name: 'Warsaw', protocol: { transport: 'vmess', security: 'tls', network: 'grpc' }, address: 'pl.example.net:443' },
