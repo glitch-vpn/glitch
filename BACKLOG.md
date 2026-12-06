@@ -8,7 +8,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 
 Streams:
 - **home** — nothing open; B-0672 (MIUI after an update) next. The phone for walks.
-- **core** — B-0662, then B-0667 and B-0460's Core C; B-0179 with B-0458 once q121 is answered. The phone.
+- **core** — B-0667 and B-0668, then B-0669 and B-0460's Core C; B-0179 with B-0458 once q121 is answered. The phone.
 - **tv** — B-0473 (camera reads wait on the person); B-0670 drawn, waits on q122. The stick.
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
@@ -19,7 +19,6 @@ Streams:
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
-- [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
   - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it
@@ -166,6 +165,7 @@ Streams:
 
 ## Done
 
+- [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 - [B-0648](backlog/B-0648-tv-shows-received-config-key.md) `app-ui` The TV's accept screen showed a received config's private key

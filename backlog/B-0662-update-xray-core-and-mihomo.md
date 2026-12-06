@@ -58,3 +58,14 @@ Domains: vpn — `pubspec.yaml`, `pubspec.lock`, `lib/data/vpn/engine_support.da
 Done when: a test per address class (each private, loopback and link-local range allowed; 100.64/10, 0/8, the three
 test-nets, 198.18/15, 192.0.0/24, 192.88.99/24, multicast, `::` and `ff00::` refused) matching the core's own test
 cases; `flutter analyze` clean; areas `--check` and the named tests pass; a walk of `AF-02/connect` on xray after the merge.
+
+## Done
+Core v0.2.40 (`5eef1d7`), plugin v0.2.42, the app's pin and its address rule (`b8b86bab9..3169f19f7`), merged with the
+whole suite. Walked on 6 Dec 2026 on the phone with xray: VLESS over xhttp and over gRPC connected and carried traffic
+with no config error in the core's log («Xray 26.11.9 started»), a reconnect started cleanly, Auto on the provider
+balanced across 24 servers with every outbound alive, and a disconnect left nothing behind; About read core v0.2.40,
+Xray-Core v1.260327.1-0.20261130155309, Mihomo v1.19.34.
+
+## Cost
+Core: builder GPT-6.2 Sol in Cursor, two rounds; reviewers Claude Opus (about 338k tokens, 111 calls; recheck 390k, 23
+calls) and Gemini 4 Neon High in agy. App step: builder GPT in Cursor; reviewer Claude Opus (about 88k, 29 calls).
