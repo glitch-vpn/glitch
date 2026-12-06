@@ -349,8 +349,8 @@ bool xrayCarries(ParsedServer server) {
         _xrayShadowsocksMethods.contains(method.toLowerCase());
   }
 
-  // Read off the link itself: `ParsedServer.transport` is a badge label that a
-  // trojan link never sets, and the header and security have no field at all.
+  // Engine checks use the link parameters; `ParsedServer.transport` is for
+  // display, and the header and security have no field at all.
   // The keys are the core's, exact-case, and the first value of one wins.
   final Map<String, String> linkParameters;
   if (server.protocol == ServerProtocol.vmess) {
