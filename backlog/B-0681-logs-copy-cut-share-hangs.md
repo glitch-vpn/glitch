@@ -59,3 +59,17 @@ Base: oss at `2bdc3046a`.
 Weighed (the coordinator on Copy): a clipboard is for a few lines, not a 2000-line log — Share as a file carries the
 whole one; keeping the newest lines is right because a log is read from its end, and Copy saying nothing new avoids a
 string for a corner case, since Share is where a whole log goes.
+
+## Done
+`a6ff28d8c..1ad669294` on oss, merged 2026-12-07. Info › Logs and the Routing Inspector hand a share over as a UTF-8
+`.txt` file (`glitch-logs-<UTC>.txt`, `glitch-routes-<UTC>.txt`) through `lib/core/utils/share_cache.dart`, which
+the diagnostics report uses too; every line is redacted on the way, as before. Copy keeps the newest whole lines
+within 64 KB of UTF-8 (`clipboardCopyByteLimit`) and stays off when the newest line alone does not fit. A full buffer
+is joined and trimmed on another isolate; the preview is redacted once per sheet open; a second Share while one is
+handed over is ignored. The cut to about 115 lines was not the app's: a test showed `Clipboard.setData` receiving
+all 2000 lines, and the person's pastes stopped mid-line at 23–30 KB, the size this chat's paste keeps.
+Left: redacting a full buffer off the UI thread (the redactor does not cross an isolate today).
+
+## Cost
+fullstack (Grok 4.7 in Cursor), two rounds; domain-reviewer (Gemini 4 Neon High in agy), a review and a recheck; the
+coordinator's two fixes after the recheck.
