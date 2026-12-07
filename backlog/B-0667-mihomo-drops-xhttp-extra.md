@@ -55,3 +55,11 @@ cannot keep off the download leg). `extra` is decoded by the same code as on xra
 HTTP/3 hop resolves through the previous hop; a VLESS REALITY link without its public key is refused on both engines
 (B-0674). The app's pin moves with B-0669, which replaces the app's copy of the engines' rules, so no copy has to learn
 these refusals by hand.
+
+## Done
+In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `c9e033f69`, 2026-12-07); the app's copy of the
+mihomo rules went with B-0669, so the core's refusals are the app's.
+
+## Cost
+fullstack (GPT-6.2 Sol in Cursor), two rounds; domain-reviewer (Claude Opus in Claude Code) and (Gemini 4 Neon High in
+agy), a review each and a recheck.

@@ -100,3 +100,20 @@ removes; the exact answer belongs to the core (B-0680). The stand-in is stricter
 lookup or a browser dialer goes to block — but it can never send a start the core refuses, which is the failure that
 costs a user their connection.
 
+
+## Done
+Core: libglitchcore v0.2.42 (`0d648ea`), the `CheckLinks` export with its case file, checked against the full start
+build. Plugin: glitch_vpn_core_plugin v0.2.43 (`43c43bf`), `GlitchVpnCore.checkLinks` and `LinkEngineVerdict.tryFromMap`.
+App: `c9e033f69..9eed42f86` on oss, merged 2026-12-07. The app asks the core per link and engine; `xrayCarries`,
+`mihomoCarries` and `xray_xhttp_extra.dart` are gone; a connect waits for the check (15 s at most) and a refused check is
+an error; a rule's mark stays while verdicts reload. The first merge stopped on the settings tests, which hung for ten
+minutes: the verdict source keeps the stored groups' drift query alive past the tree, and the test hosts now stand in for
+those groups. `tool/areas.dart` named both tests for the changed files; the last rounds had not run the whole list.
+Left: the core's exact first-hop verdict (B-0680), and timing the check on the TV stick.
+
+## Cost
+Core: fullstack (GPT-6.2 Sol in Cursor), four rounds; domain-reviewer (Claude Opus in Claude Code) and (Gemini 4 Neon
+High in agy), two reviews and four rechecks between them. Plugin: two rounds in Cursor; Claude and Gemini, a review each
+and a recheck. App: a first build in agy (Gemini 4 Neon High) that stopped at its five-hour quota, a round in Codex
+(GPT-6.2 Sol) that stopped when the workspace ran out of credits, then two rounds of GPT-6.2 Sol in Cursor; reviews by
+Claude, Gemini and Grok, a style review (Gemini 4 Neon Medium), and one rerun of the merge.
