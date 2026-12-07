@@ -2464,7 +2464,7 @@ final class LinkVerdictsProvider
   }
 }
 
-String _$linkVerdictsHash() => r'390a66fe470e12acbe69fafd338d915a76463943';
+String _$linkVerdictsHash() => r'd252fd13550ee0be2a424e8dc6646f69613a31f1';
 
 @ProviderFor(themeVariant)
 final themeVariantProvider = ThemeVariantProvider._();

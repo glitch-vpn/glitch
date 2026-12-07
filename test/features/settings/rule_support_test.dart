@@ -15,6 +15,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/application/rule_support.dart';
@@ -491,4 +492,140 @@ void main() {
     expect(container.read(linkVerdictsProvider).isLoading, isFalse);
     expect(container.read(linkVerdictsProvider).hasError, isFalse);
   });
+
+  RoutingState rulesForMarks() => RoutingState(
+    groups: [
+      group(1, 0, [
+        route(
+          1,
+          'a.example',
+          const RouteTarget.server(serverId: 4, name: 'hysteria'),
+          1,
+        ),
+        ruleView(2, RuleKind.process, 'chrome.exe', RuleOutcome.direct),
+      ]),
+    ],
+  );
+
+  test('a reload keeps the marks from the verdicts already in hand', () async {
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    final vpn = FakeVpnService(
+      engines: const {VpnEngine.xray, VpnEngine.mihomo},
+    );
+    final container = ProviderContainer(
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(rulesForMarks()),
+        ),
+        configGroupsProvider.overrideWith((ref) => groups.stream),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              engineMode: EngineMode.xray,
+              desktopAdvanced: true,
+              selection: const SelectedServer(1),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    groups.add(providers);
+    await container.read(linkVerdictsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      container.read(ruleSupportProvider).states[1],
+      RuleSupportState.notCarried,
+    );
+    expect(
+      container.read(ruleSupportProvider).states[2],
+      RuleSupportState.notCarried,
+    );
+
+    vpn.linkCheckGate = Completer<void>();
+    groups.add([
+      ProviderWithServers(
+        provider: providers.first.provider,
+        servers: [carried, savedServer(9, 'extra', providerId: 1)],
+      ),
+      providers.last,
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
+
+    expect(container.read(linkVerdictsProvider).isLoading, isTrue);
+    expect(
+      container.read(ruleSupportProvider).states[1],
+      RuleSupportState.notCarried,
+    );
+    expect(
+      container.read(ruleSupportProvider).states[2],
+      RuleSupportState.notCarried,
+    );
+  });
+
+  test(
+    'a failed check leaves a route unmarked and keeps a mark that does not depend on a link',
+    () async {
+      final vpn = FakeVpnService(
+        engines: const {VpnEngine.xray, VpnEngine.mihomo},
+      )..linkCheckFailed = true;
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          routingControllerProvider.overrideWith(
+            () => StaticRoutingController(rulesForMarks()),
+          ),
+          configGroupsProvider.overrideWith((ref) => Stream.value(providers)),
+          availableEnginesProvider.overrideWith(
+            (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+          ),
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(
+              preferences(
+                engineMode: EngineMode.xray,
+                desktopAdvanced: true,
+                selection: const SelectedServer(1),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(ruleSupportProvider, (_, _) {});
+      await expectLater(
+        container.read(linkVerdictsProvider.future),
+        throwsA(isA<LinkCheckRefused>()),
+      );
+
+      expect(
+        container.read(ruleSupportProvider).states.containsKey(1),
+        isFalse,
+      );
+      expect(
+        container.read(ruleSupportProvider).states[2],
+        RuleSupportState.notCarried,
+      );
+
+      vpn.linkCheckFailed = false;
+      await vpn.ensureLinkVerdicts([carried.rawLink, mihomoOnly.rawLink]);
+      await pumpEventQueue();
+      await container.read(linkVerdictsProvider.future);
+      expect(
+        container.read(ruleSupportProvider).states[1],
+        RuleSupportState.notCarried,
+      );
+      expect(
+        container.read(ruleSupportProvider).states[2],
+        RuleSupportState.notCarried,
+      );
+    },
+  );
 }

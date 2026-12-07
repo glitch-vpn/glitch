@@ -479,6 +479,12 @@ LinkCheckBatches? _storedLinkChecks(Ref ref) {
 Future<LinkVerdicts> linkVerdicts(Ref ref) async {
   final vpn = ref.watch(vpnServiceProvider);
   final batches = ref.watch(_storedLinkChecksProvider);
+  // A connect that stores verdicts after this read failed replaces the error.
+  var failed = false;
+  final laterCheck = vpn.onLinkVerdicts.listen((_) {
+    if (failed) ref.invalidateSelf();
+  });
+  ref.onDispose(laterCheck.cancel);
   if (batches == null) {
     final stored = ref.watch(configGroupsProvider);
     // Groups are still being read. Completing with the service's cache would
@@ -491,10 +497,13 @@ Future<LinkVerdicts> linkVerdicts(Ref ref) async {
   }
   if (batches.isEmpty) return vpn.linkVerdicts;
 
-  return switch (await vpn.ensureLinkVerdictBatches(batches.byFingerprint)) {
-    Ok(:final value) => value,
-    Err(:final failure) => throw failure,
-  };
+  switch (await vpn.ensureLinkVerdictBatches(batches.byFingerprint)) {
+    case Ok(:final value):
+      return value;
+    case Err(:final failure):
+      failed = true;
+      throw failure;
+  }
 }
 
 @Riverpod(keepAlive: true)

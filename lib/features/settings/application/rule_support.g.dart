@@ -67,4 +67,4 @@ final class RuleSupportProvider
   }
 }
 
-String _$ruleSupportHash() => r'86cc265f330b3d08c8597688a5c888175a598941';
+String _$ruleSupportHash() => r'5fe735234f9a343c92e680bac6a10d71ef93059c';

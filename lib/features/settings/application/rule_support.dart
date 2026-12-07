@@ -7,9 +7,11 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart' show RuleOutcome;
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/vpn/engine_support.dart';
+import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/route_targets.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -31,8 +33,11 @@ RuleSupportReport ruleSupport(Ref ref) {
   }
 
   final checked = ref.watch(linkVerdictsProvider);
-  final verdicts = checked.asData?.value;
-  if (checked.isLoading || verdicts == null) {
+  // A reload keeps the verdicts already in hand. A failed check has not said
+  // whether a route's link is carried, so that route is left unmarked.
+  final routesKnown = !checked.hasError;
+  final verdicts = routesKnown ? checked.value : LinkVerdicts.empty;
+  if (verdicts == null) {
     return const RuleSupportReport(states: {}, engines: {});
   }
 
@@ -120,6 +125,20 @@ RuleSupportReport ruleSupport(Ref ref) {
     for (final entry in assembled.ruleSupport) {
       support[entry.ruleId] = entry.support;
       engines[entry.ruleId] = engine;
+    }
+  }
+  if (!routesKnown) {
+    for (final group in groups) {
+      for (final view in group.rules) {
+        if (view.rule.outcome != RuleOutcome.route) continue;
+        final state = support[view.rule.id];
+        if (state == RuleSupportState.targetMissing ||
+            state == RuleSupportState.geoFileMissing) {
+          continue;
+        }
+        support.remove(view.rule.id);
+        engines.remove(view.rule.id);
+      }
     }
   }
   return RuleSupportReport(states: support, engines: engines);
