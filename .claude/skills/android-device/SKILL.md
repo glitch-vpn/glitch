@@ -79,6 +79,8 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   while it is disconnected.
 - Which plugin methods a connect calls: turn on `ext.flutter.profilePlatformChannels` on the running
   debug app (Marionette's VM service) and read each method call's bytes in logcat.
+- The core's per-second `Generic: Stats` line (`rx`, `tx`, `linkUp`) is not in logcat: it shows in Info › Logs
+  only at log level Debug, read on screen or through Marionette; set the level back to Off after.
 - `adb logcat --pid=$(adb shell pidof io.github.glitchvpn.debug)` follows the app alone. `debugPrint`
   lands there in a release build too, which is why no raw store error is ever printed
   (`docs/map/data.md`, *The encrypted database*).
@@ -87,7 +89,13 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 
 The core ships for `arm64-v8a` and `x86_64`, so an emulator runs an `x86_64` image. Start one with
 `<Android SDK>/emulator/emulator -avd <name>`; `-list-avds` names them, and `AGENTS.local.md` lists this
-machine's.
+machine's. An AVD whose skin is missing (the `pixel_8` one) starts with `-skin 1080x2400`. The image has no `curl`: an
+HTTP GET piped through `nc` stands in.
+
+Its cellular (`eth0`, 10.0.2.15) and Wi-Fi (`wlan0`, 10.0.2.16) are one NAT with one gateway, and no radio degrades,
+so a network change there is not a phone's: a socket left on the cellular network once Wi-Fi is the default is reset
+on its first write, where a phone's can go silent (B-0678, walked 2026-12-07). Network-change behaviour is checked on a
+phone with a SIM.
 
 ## MIUI
 
