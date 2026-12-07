@@ -24,3 +24,7 @@ The reviewer's note in the B-0669 round-2 review (session scratchpad `b0669/revi
 ## Notes
 Inline `#` comments are stripped for `PersistentKeepalive` only; whether other keys should strip them too, as wg(8)
 does, belongs here as well.
+
+2026-12-07, the round-3 review: an INI whose section reads `[interface]` in lower case answers `protocol` on both
+engines, so nothing carries it, where wg(8) compares section names without regard to case. The same wg(8) reading
+belongs here.
