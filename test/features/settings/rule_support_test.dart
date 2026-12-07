@@ -23,7 +23,7 @@ import '../../support/routing_fixtures.dart';
 /// follow the engine the connect settles on and the caps it counts across every
 /// group in force.
 void main() {
-  final carried = tlsServer(1, 'carried', 1);
+  final carried = savedServer(1, 'carried', providerId: 1);
   final mihomoOnly = hysteriaServer(4, 'hysteria', providerId: 2);
   final providers = [
     ProviderWithServers(
@@ -143,7 +143,9 @@ void main() {
       'counts them', () async {
     // Eight groups of eight chains over distinct servers: 64 servers fit the
     // core's cap exactly, and one more server in any group does not.
-    final many = [for (var i = 0; i < 70; i++) tlsServer(100 + i, 's$i', 1)];
+    final many = [
+      for (var i = 0; i < 70; i++) savedServer(100 + i, 's$i', providerId: 1),
+    ];
     RoutingGroupView groupOf(int id, List<int> serverIds) => group(id, id, [
       for (final serverId in serverIds)
         route(

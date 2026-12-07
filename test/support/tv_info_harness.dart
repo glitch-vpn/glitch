@@ -8,38 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_main.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_links.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
-import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
+import 'connection_info_fixtures.dart';
 import 'fake_vpn_service.dart';
-import 'fixtures.dart';
 import 'home_harness.dart';
 import 'inspector_host.dart';
 import 'pump_screen.dart';
 import 'tv_harness.dart';
-
-/// K22's sample as TV31 draws it: Amsterdam 1 over xhttp, the tunnel up.
-final tvConnectionInfo = ConnectionInfo(
-  phase: ConnectionPhase.connected,
-  node: LiveNode(
-    name: 'Amsterdam 1',
-    countryCode: 'nl',
-    protocol: ServerProtocol.vless,
-    rawLink: 'vless://uuid@fasgot.example.com:443',
-    transport: 'xhttp',
-    provider: subscriptionProvider(2, 'Glitch VPN'),
-  ),
-  stats: VpnStats.now(4404019, 439398, 23 * 60000 + 58000),
-  ipv4: const AddressReported('198.51.100.43'),
-  ipv6: const AddressReported('2001:db8:381:76cb::'),
-);
 
 VpnLog _line(int second, VpnLogLevel level, String component, String text) =>
     VpnLog(
@@ -98,7 +79,7 @@ Future<FakeVpnService> pumpTvInfo(
       ),
       connectionInfoProvider(
         ConnectionSelection.none,
-      ).overrideWithValue(tvConnectionInfo),
+      ).overrideWithValue(connectedInfo()),
       ...extraOverrides,
     ],
   );

@@ -208,7 +208,10 @@ SavedServer savedServer(
 }) => SavedServer(
   id: id,
   providerId: providerId,
-  rawLink: '${protocol.label}://uuid@$name.example.com:443#$name',
+  rawLink:
+      protocol == ServerProtocol.vless
+          ? xrayCarriedLink(protocol.label, name)
+          : '${protocol.label}://uuid@$name.example.com:443#$name',
   protocol: protocol,
   name: name,
   host: '$name.example.com',
@@ -223,13 +226,6 @@ SavedServer savedServer(
 /// A link xray carries, which one with no security to a public host is not.
 String xrayCarriedLink(String scheme, String name) =>
     '$scheme://uuid@$name.example.com:443?security=tls#$name';
-
-/// A VLESS server xray carries.
-SavedServer tlsServer(int id, String name, int providerId) => savedServer(
-  id,
-  name,
-  providerId: providerId,
-).copyWith(rawLink: xrayCarriedLink('vless', name));
 
 /// One entry of the pool as the core names it. [host] defaults to the one
 /// [savedServer] gives the row of the same name, so the two match.

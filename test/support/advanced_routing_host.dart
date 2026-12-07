@@ -400,25 +400,25 @@ List<ProviderWithServers> routeProviders() => [
   ProviderWithServers(
     provider: subscriptionProvider(42, 'Glitch VPN'),
     servers: [
-      tlsServer(
+      savedServer(
         101,
         'Amsterdam',
-        42,
+        providerId: 42,
       ).copyWith(countryCode: const Value('nl'), lastPingMs: const Value(87)),
-      tlsServer(
+      savedServer(
         102,
         'Frankfurt',
-        42,
+        providerId: 42,
       ).copyWith(countryCode: const Value('de'), lastPingMs: const Value(120)),
     ],
   ),
   ProviderWithServers(
     provider: subscriptionProvider(43, 'NotAVPN'),
     servers: [
-      tlsServer(
+      savedServer(
         103,
         'Warsaw',
-        43,
+        providerId: 43,
       ).copyWith(countryCode: const Value('pl'), lastPingMs: const Value(210)),
     ],
   ),

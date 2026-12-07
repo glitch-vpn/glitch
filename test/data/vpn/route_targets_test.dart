@@ -16,9 +16,9 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/fixtures.dart';
 
-final _berlin = tlsServer(1, 'berlin', 1);
-final _oslo = tlsServer(2, 'oslo', 1);
-final _riga = tlsServer(3, 'riga', 1);
+final _berlin = savedServer(1, 'berlin', providerId: 1);
+final _oslo = savedServer(2, 'oslo', providerId: 1);
+final _riga = savedServer(3, 'riga', providerId: 1);
 final _hysteria = hysteriaServer(4, 'hysteria');
 
 final _providers = [
@@ -156,7 +156,7 @@ void main() {
 
   group('a server a profile named', () {
     test('is every server of the provider with that name', () {
-      final twin = tlsServer(5, 'berlin', 1);
+      final twin = savedServer(5, 'berlin', providerId: 1);
       final routes = resolveRoutes(
         groups: [
           _groupOf({

@@ -1614,7 +1614,7 @@ void main() {
   });
 
   group('a rule that routes to a named server', () {
-    final named = tlsServer(1, 'berlin', 1);
+    final named = savedServer(1, 'berlin', providerId: 1);
     final groups = [
       ruleGroupWithRules(
         rules: [

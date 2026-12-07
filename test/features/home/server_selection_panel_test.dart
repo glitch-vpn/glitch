@@ -437,11 +437,11 @@ void main() {
     final groups = [
       ProviderWithServers(
         provider: manualProvider,
-        servers: [tlsServer(1, 'A', 1)],
+        servers: [savedServer(1, 'A', providerId: 1)],
       ),
       ProviderWithServers(
         provider: subscriptionProvider(2, 'Remote'),
-        servers: [tlsServer(2, 'B', 2)],
+        servers: [savedServer(2, 'B', providerId: 2)],
       ),
     ];
 
@@ -546,8 +546,16 @@ void main() {
       await openRemote(
         tester,
         servers: [
-          tlsServer(1, 'Slow', 2).copyWith(lastPingMs: const Value(720)),
-          tlsServer(2, 'Fast', 2).copyWith(lastPingMs: const Value(87)),
+          savedServer(
+            1,
+            'Slow',
+            providerId: 2,
+          ).copyWith(lastPingMs: const Value(720)),
+          savedServer(
+            2,
+            'Fast',
+            providerId: 2,
+          ).copyWith(lastPingMs: const Value(87)),
         ],
       );
 

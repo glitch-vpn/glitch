@@ -26,12 +26,12 @@ final _labels = AppLocale.en.translations;
 List<ProviderWithServers> _pool({int hysteriaServers = 2}) => [
   ProviderWithServers(
     provider: manualProvider,
-    servers: [tlsServer(1, 'Alpha', 1)],
+    servers: [savedServer(1, 'Alpha', providerId: 1)],
   ),
   ProviderWithServers(
     provider: subscriptionProvider(2, 'Remote'),
     servers: [
-      tlsServer(2, 'Beta', 2),
+      savedServer(2, 'Beta', providerId: 2),
       for (var index = 0; index < hysteriaServers; index++)
         hysteriaServer(
           3 + index,

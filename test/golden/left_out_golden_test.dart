@@ -30,7 +30,7 @@ import '../support/pump_screen.dart';
 final _now = DateTime(2026, 8, 26, 13, 4);
 
 SavedServer _carried(int id, String name, String country, int ping) =>
-    tlsServer(id, name, 2).copyWith(
+    savedServer(id, name, providerId: 2).copyWith(
       rawLink: xrayCarriedLink('vless', name.replaceAll(' ', '')),
       countryCode: Value(country),
       lastPingMs: Value(ping),

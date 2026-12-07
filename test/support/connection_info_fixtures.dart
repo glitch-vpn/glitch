@@ -10,7 +10,7 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import 'fixtures.dart';
 
-/// K22's sample: a vless server over xhttp with the tunnel up.
+/// K22's sample: a VLESS server over XHTTP and TLS with the tunnel up.
 ConnectionInfo connectedInfo({
   String name = 'Amsterdam 1',
   String host = 'fasgot.example.com',
@@ -20,7 +20,7 @@ ConnectionInfo connectedInfo({
     name: name,
     countryCode: 'nl',
     protocol: ServerProtocol.vless,
-    rawLink: 'vless://uuid@$host:443',
+    rawLink: 'vless://uuid@$host:443?security=tls&type=xhttp',
     transport: 'xhttp',
     provider: subscriptionProvider(2, 'Glitch VPN'),
   ),

@@ -257,7 +257,7 @@ class _Components extends StatelessWidget {
                 ServerChoiceRow(
                   name: 'Amsterdam 1',
                   protocol: ServerProtocol.vless,
-                  rawLink: 'vless://id@example.com:443',
+                  rawLink: 'vless://id@example.com:443?security=tls&type=xhttp',
                   transport: 'xhttp',
                   countryCode: 'nl',
                   pingMilliseconds: 87,

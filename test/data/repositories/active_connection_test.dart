@@ -701,8 +701,8 @@ void main() {
   });
   group('the pool of auto across providers', () {
     final subscription = subscriptionProvider(2, 'Mug VPN');
-    final plain = tlsServer(1, 'own', 1);
-    final vless = tlsServer(2, 'vl', 2);
+    final plain = savedServer(1, 'own', providerId: 1);
+    final vless = savedServer(2, 'vl', providerId: 2);
     final hysteria = savedServer(
       3,
       'hy',

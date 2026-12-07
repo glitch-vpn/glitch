@@ -56,7 +56,12 @@ class _Harness {
        client = _FakeCheckClient(),
        provider = ProviderWithServers(
          provider: manualProvider,
-         servers: [for (var i = 1; i <= servers; i++) savedServer(i, 's$i')],
+         servers: [
+           for (var i = 1; i <= servers; i++)
+             savedServer(i, 's$i').copyWith(
+               rawLink: 'vless://uuid@s$i.example.com:443?security=none#s$i',
+             ),
+         ],
        );
 
   final FakeVpnService vpn;
@@ -182,7 +187,7 @@ void main() {
   test('a ping that answers gives its delay', () {
     fakeAsync((async) {
       final harness = _Harness(servers: 1);
-      harness.vpn.pingDelays = {'vless://uuid@s1.example.com:443#s1': 42};
+      harness.vpn.pingDelays = {harness.linkOf(1): 42};
       harness.start();
       _settle(async);
       final answered = harness.latest.servers.single as ServerAnswered;

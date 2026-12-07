@@ -36,7 +36,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../support/advanced_routing_host.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart'
-    show hysteriaServer, subscriptionProvider, tlsServer;
+    show hysteriaServer, savedServer, subscriptionProvider;
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -709,8 +709,12 @@ void main() {
         ProviderWithServers(
           provider: subscriptionProvider(42, 'Glitch VPN'),
           servers: [
-            tlsServer(101, 'Amsterdam', 42).copyWith(favourite: true),
-            tlsServer(102, 'Frankfurt', 42),
+            savedServer(
+              101,
+              'Amsterdam',
+              providerId: 42,
+            ).copyWith(favourite: true),
+            savedServer(102, 'Frankfurt', providerId: 42),
           ],
         ),
       ],
@@ -740,7 +744,7 @@ void main() {
         providers: [
           ProviderWithServers(
             provider: subscriptionProvider(42, 'Glitch VPN'),
-            servers: [tlsServer(101, 'Amsterdam', 42)],
+            servers: [savedServer(101, 'Amsterdam', providerId: 42)],
           ),
           ProviderWithServers(
             provider: subscriptionProvider(43, 'NotAVPN'),
