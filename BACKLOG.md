@@ -7,17 +7,18 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — nothing open; B-0672 (MIUI after an update) next. The phone for walks.
-- **core** — B-0667 and B-0668, then B-0669 and B-0460's Core C; B-0179 with B-0458 once q121 is answered. The phone.
-- **tv** — B-0473 (camera reads wait on the person); B-0670 drawn, waits on q122. The stick.
+- **home** — B-0675's code (Cursor, GPT); its mark word waits on q125. Then B-0672 (MIUI after an update). The phone.
+- **core** — B-0669 round 2 under recheck, then core v0.2.42, the plugin bump and the app step; then B-0678 (core reset,
+  Android's network callback), then B-0179 with B-0458. The phone and the emulator.
+- **tv** — B-0473 (camera reads wait on the person). The stick.
 
+- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
 ## Next
 
 - [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person)
-- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person)
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - B-0674 private
 - B-0677 private
