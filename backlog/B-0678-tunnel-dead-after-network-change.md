@@ -102,3 +102,12 @@ both engines; a liveness test of the reset and its backoff schedule; the core's 
 cgo vets, gofmt) and two reviewers. Plugin — its own gate and CI, the service's callback unregistered when the tunnel
 stops. App — `flutter analyze` clean, areas `--check` and the named tests, the emulator walk above.
 Base: core main after B-0669's release; plugin main after its B-0669 bump; app oss at the pin of that plugin.
+
+2026-12-07, the person asked whether the emulator reproduces it without the fix: nobody had checked. Expected:
+mobile data → Wi-Fi should reproduce there — the tunnel's socket stays on the cellular network, which Android keeps up
+as a background network once Wi-Fi is the default, and app traffic on a background network is blocked, so the socket
+stays open while its packets vanish (the person's log: rx frozen, `grpc: creating connection` with no dial error). That
+is Android's own logic, not the radio's. Walking out of Wi-Fi probably does not: on the emulator `svc wifi disable`
+removes the interface's address and its sockets fail at once, while in the field Wi-Fi degrades first, the default
+moves to cellular, and the socket on the still-connected, dead Wi-Fi dies silently. That direction is checked on the
+person's phone. The emulator is first walked on the current build, without the fix, before the walk counts as a check.
