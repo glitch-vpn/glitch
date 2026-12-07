@@ -1,18 +1,18 @@
-// Area: settings | K51 · Start automatically (B-0672, a proposal): the switch that lets the system's own starts bring the
-// tunnel back — after an in-app update on every Android, and at startup on Android TV — and, only while it is on, what it
-// needs from the system, each with the state read from it and the way to grant what is missing; the update window's two
-// lines that follow from it. Its rules: K51-autostart.rules.md.
+// Area: settings | K51 · Start automatically (B-0672, a proposal): the switch that lets the system start the
+// app — at power-on on the phone, the tablet and the TV, at sign-in on Windows (K49), and an in-app update counts as such a
+// start — and, only while it is on, what it needs from the system, each with the state read from it and the way to grant
+// what is missing; the update window's lines that follow from it. Its rules: K51-autostart.rules.md.
 
 // ── K51: the switch and what it needs ──
 
 // The strings are drafts for the copywriter. Alone, the switch brings back the tunnel that was up before the system's
-// start and otherwise does nothing; with Connect on launch on it connects at every start (AUTOSTART_CASES). The phone's
-// description names the one start it owns there (at boot a phone has Always-on VPN, K15's Kill switch row); the TV's
-// names both, since a TV has no Always-on to reach (B-0474).
+// start and otherwise does nothing; with Connect on launch on it connects at every start (AUTOSTART_CASES). The
+// description names the system's start alone, the same on every device (the person, 2026-12-07, q127): an in-app update
+// is a start the switch helps, and the update window says so.
 const AUTOSTART = {
   icon: 'power_settings_new',
   label: 'Start automatically',
-  description: { phone: 'Restores the VPN after app updates', tv: 'Restores the VPN after power-on and app updates' },
+  description: 'Starts when the device turns on',
 };
 
 // The block's other switch (B-0474): connect to the selected server at every start of the app — the user opening it,
@@ -83,8 +83,8 @@ function AutostartNeedRow({ id, status = 'granted', density, state }) {
 
 // The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3
 // toggler; the whole row toggles. `state` found: the row the update window's link led to (F19).
-function AutostartSwitchRow({ on = false, form = 'phone', density, state }) {
-  return <SettingsGroupRow density={density} icon={AUTOSTART.icon} label={AUTOSTART.label} description={AUTOSTART.description[form === 'tv' ? 'tv' : 'phone']} control={<Toggle on={on} />} state={state} />;
+function AutostartSwitchRow({ on = false, density, state }) {
+  return <SettingsGroupRow density={density} icon={AUTOSTART.icon} label={AUTOSTART.label} description={AUTOSTART.description} control={<Toggle on={on} />} state={state} />;
 }
 
 // Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles.
@@ -117,7 +117,7 @@ function TvAutostartRows({ connect = false, on = false, states = AUTOSTART_STATE
         <ConnectOnLaunchRow on={connect} density="desktop" />
       </TvListRow>
       <TvListRow on={focus === 'autostart'}>
-        <AutostartSwitchRow on={on} form="tv" density="desktop" />
+        <AutostartSwitchRow on={on} density="desktop" />
       </TvListRow>
       {on &&
         AUTOSTART_PLATFORM_NEEDS.tv.map((id) => (
@@ -210,7 +210,7 @@ XP.specs.K51 = () => (
     <span style={SPEC_HEAD}>Два переключателя вместе — кто запустил приложение · proposal B-0672</span>
     <Stage width={920} padding={16}>
       <SpecGrid
-        columns={['система (после обновления, при включении TV, вход в Windows)', 'пользователь открыл приложение']}
+        columns={['система: включение устройства, вход в Windows; обновление в приложении — тоже', 'пользователь открыл приложение']}
         labelWidth={160}
         colWidth={360}
         align="start"
