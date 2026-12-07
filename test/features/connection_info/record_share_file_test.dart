@@ -364,6 +364,42 @@ void main() {
       isNotNull,
     );
   });
+
+  testWidgets('the sheet redacts both lists once when it opens', (
+    tester,
+  ) async {
+    final cache = Directory.systemTemp.createTempSync('record_share_once');
+    addTearDown(() => cache.deleteSync(recursive: true));
+    var calls = 0;
+
+    await _pumpOpener(
+      tester,
+      cache: cache,
+      handed: [],
+      overrides: const [],
+      keep: (_) {},
+      open:
+          (context, ref) => showRecordShare(
+            context,
+            linesFor: ({required hideAppNames}) {
+              calls++;
+              return [hideAppNames ? 'hidden name' : 'chrome.exe'];
+            },
+            filePrefix: logsShareFilePrefix,
+          ),
+    );
+    await tester.tap(find.text('Open'));
+    await pumpFrames(tester);
+
+    expect(calls, 2);
+    expect(find.textContaining('chrome.exe'), findsWidgets);
+
+    await tester.tap(find.text('Hide app names'));
+    await pumpFrames(tester);
+
+    expect(calls, 2);
+    expect(find.textContaining('hidden name'), findsWidgets);
+  });
 }
 
 void _expectMaximalSuffix(String text, List<String> lines) {

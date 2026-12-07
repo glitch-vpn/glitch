@@ -24,8 +24,9 @@ import '../application/record_share_file.dart';
 /// K31, opened by Share in Logs and the Routing Inspector: a drawer on the
 /// desktop (IP4, IP5), a sheet without × on the phone (IM6, IM7). [linesFor]
 /// is what would leave for either position of «Hide app names», which is off
-/// every time the container opens. [filePrefix] is [logsShareFilePrefix] or
-/// [routesShareFilePrefix].
+/// every time the container opens. Both lists are taken once at that
+/// opening; a later rebuild, a resize included, shows the list already
+/// taken. [filePrefix] is [logsShareFilePrefix] or [routesShareFilePrefix].
 ///
 /// Nothing leaves the device before Copy or Share, and closing hands nothing
 /// over. Share writes every line to a file. Copy puts on the clipboard the
@@ -37,12 +38,14 @@ Future<void> showRecordShare(
   required String filePrefix,
 }) {
   final hideAppNames = ValueNotifier(false);
+  final shown = linesFor(hideAppNames: false);
+  final hidden = linesFor(hideAppNames: true);
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
     rebuildOn: hideAppNames,
     builder: (panelContext) {
-      final lines = linesFor(hideAppNames: hideAppNames.value);
+      final lines = hideAppNames.value ? hidden : shown;
       return GlitchPanelContent(
         title: panelContext.t.serverSelection.share,
         focusesField: false,
