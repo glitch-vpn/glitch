@@ -26,10 +26,11 @@ A limit comes back on its own, and nobody should have to say so (the person, 202
 - Codex logs `rate_limits` on every turn, each window with `resets_at` in Unix seconds, in its rollout file under
   `~/.codex/sessions/<yyyy>/<mm>/<dd>/` (and in `--json` output); a workspace out of credits gives no time.
 - Cursor names a date with no hour ("return on 12/6/2026 when your usage resets").
-- agy names the hours left ("resets about 143 hours later").
+- agy names the hours left ("resets about 143 hours later"), and `agy usage` lists every limit at any time: per model
+  family (Gemini; Claude and GPT) the weekly and the five-hour window, the share left and the reset in UTC.
 
-Before choosing a tool for a role, every tool whose reset has passed, falls today or was never given gets a one-line
-prompt (`codex exec -C <worktree> -s read-only "Reply with the single word OK." < /dev/null`, the same through
+Before choosing a tool for a role, `agy usage` answers for agy without spending a request; every other tool whose reset
+has passed, falls today or was never given gets a one-line prompt (`codex exec -C <worktree> -s read-only "Reply with the single word OK." < /dev/null`, the same through
 `cursor-agent.ps1 --model <m>` or `agy -p … --model <m>`), and what answers goes back into the choice and into
 `AGENTS.local.md`.
 
