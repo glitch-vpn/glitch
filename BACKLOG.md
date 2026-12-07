@@ -17,7 +17,6 @@ Streams:
 
 ## Next
 
-- [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card
 - [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
@@ -166,6 +165,7 @@ Streams:
 
 ## Done
 
+- [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card — 2ea88ecb
 - [B-0681](backlog/B-0681-logs-copy-cut-share-hangs.md) `app-ui` `platform` Logs' Copy hands over about 115 lines, and Share of a full buffer hangs the app (the person) — 1ad66929
 - [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person) — f7d95e27
 - [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules — 9eed42f8
