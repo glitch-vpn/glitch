@@ -148,3 +148,16 @@ by the person's account; the pasted log ends at the break (`software caused conn
 16:53:33), so the recovery time is not measured yet. Suspected: xray keeps one gRPC `ClientConn` per server and
 reconnects it with its own backoff (0.5 s × 1.5 up to 19 s, `transport/internet/grpc/dial.go`), which the dials that
 fail during the switch grow and the core's reset does not clear; to be confirmed from the log after the break.
+
+2026-12-07, the cause of the slow gRPC return, found on the Pixel 9: plugin v0.2.44's `registerDefaultNetworkCallback`
+was satisfied by the VPN network itself (`dumpsys connectivity`: the app's TRACK_DEFAULT request under network 172,
+`tun0`, though the VPN's UID ranges left the app's UID out), so the service never saw Wi-Fi or LTE change and set the
+VPN as its own underlying network (`underlying{[172]}`). Wi-Fi → LTE recovered anyway, since Android aborts the sockets
+of a network that goes away (Android's log: Wi-Fi lost 17:33:02.37, traffic back by 17:33:04); LTE → Wi-Fi left the gRPC
+connection silent on the still-connected LTE (Wi-Fi joined 17:33:14.30, rx frozen 17:33:15–30) until the core's
+liveness reset it 15 s later. The backoff suspected above was not it: after each reset gRPC redialled within a second.
+The fix (plugin `8375fbe`): the best network that is not a VPN (`registerBestMatchingNetworkCallback` from Android 12,
+`requestNetwork` on 9–11 with `CHANGE_NETWORK_STATE`). Walked on the same phone with a trial build (the app at oss and
+the plugin at `8375fbe` through a path override): the request reads LISTEN_FOR_BEST under Wi-Fi, the VPN's underlying
+network follows Wi-Fi (178, then 180 after Wi-Fi came back), and a per-second HTTP check through the tunnel lost one
+request at Wi-Fi off (18:09:50) and one at Wi-Fi on (18:10:19). The person confirmed it on the phone.
