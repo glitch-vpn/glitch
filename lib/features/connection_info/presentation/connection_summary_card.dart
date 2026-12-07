@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
@@ -105,11 +108,15 @@ class ConnectionSummaryCard extends ConsumerWidget {
       ],
       (
         labels.ipv4,
-        info.live ? AddressValue(reading: info.ipv4) : const NoValue(),
+        info.live
+            ? AddressValue(reading: info.ipv4, wraps: true)
+            : const NoValue(),
       ),
       (
         labels.ipv6,
-        info.live ? AddressValue(reading: info.ipv6) : const NoValue(),
+        info.live
+            ? AddressValue(reading: info.ipv6, wraps: true)
+            : const NoValue(),
       ),
       (
         labels.downloaded,
@@ -176,6 +183,8 @@ class ConnectionSummaryCard extends ConsumerWidget {
   }
 }
 
+bool _addressWraps(Widget value) => value is AddressValue && value.wraps;
+
 class _Row extends StatelessWidget {
   const _Row({required this.label, required this.value});
 
@@ -186,29 +195,171 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-
-    return SizedBox(
-      height: textRowExtent(
+    final labelStyle = tokens.typography.labelS.copyWith(
+      color: tokens.colors.mutedFg,
+    );
+    return _FactLine(
+      gap: metrics.spacingSm,
+      minHeight: textRowExtent(
         context: context,
         designHeight: ConnectionSummaryCard.rowHeight * metrics.scale,
-        style: tokens.typography.labelS,
+        style: labelStyle,
         lines: 1,
       ),
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            style: tokens.typography.labelS.copyWith(
-              color: tokens.colors.mutedFg,
-            ),
-          ),
-          Expanded(
-            child: Align(alignment: Alignment.centerRight, child: value),
-          ),
-        ],
+      wrapValue: _addressWraps(value),
+      label: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: labelStyle,
       ),
+      value: value,
     );
   }
+}
+
+/// The label at the left and the value at the right edge. A label that does
+/// not fit yields with an ellipsis and the value keeps its width. An address
+/// that does not fit takes the room beside the label and wraps onto another
+/// line, because an address is never cut.
+class _FactLine extends MultiChildRenderObjectWidget {
+  _FactLine({
+    required this.gap,
+    required this.minHeight,
+    required this.wrapValue,
+    required Widget label,
+    required Widget value,
+  }) : super(children: [label, value]);
+
+  final double gap;
+  final double minHeight;
+  final bool wrapValue;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFactLine(gap: gap, minHeight: minHeight, wrapValue: wrapValue);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFactLine renderObject) {
+    renderObject
+      ..gap = gap
+      ..minHeight = minHeight
+      ..wrapValue = wrapValue;
+  }
+}
+
+class _FactLineParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFactLine extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FactLineParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FactLineParentData> {
+  _RenderFactLine({
+    required double gap,
+    required double minHeight,
+    required bool wrapValue,
+  }) : _gap = gap,
+       _minHeight = minHeight,
+       _wrapValue = wrapValue;
+
+  double _gap;
+  double get gap => _gap;
+  set gap(double value) {
+    if (_gap == value) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  double _minHeight;
+  double get minHeight => _minHeight;
+  set minHeight(double value) {
+    if (_minHeight == value) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  bool _wrapValue;
+  bool get wrapValue => _wrapValue;
+  set wrapValue(bool value) {
+    if (_wrapValue == value) return;
+    _wrapValue = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FactLineParentData) {
+      child.parentData = _FactLineParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final label = firstChild!;
+    final value = childAfter(label)!;
+    final maxWidth = constraints.maxWidth;
+    final labelWidth = label.getMaxIntrinsicWidth(double.infinity);
+    final rawValueWidth = value.getMaxIntrinsicWidth(double.infinity);
+    final valueWidth = rawValueWidth.isFinite ? rawValueWidth : maxWidth;
+
+    final double labelMax;
+    final double valueMax;
+    if (!maxWidth.isFinite) {
+      labelMax = labelWidth;
+      valueMax = rawValueWidth.isFinite ? rawValueWidth : 0;
+    } else if (labelWidth + _gap + valueWidth <= maxWidth) {
+      labelMax = labelWidth;
+      valueMax = valueWidth;
+    } else if (_wrapValue && rawValueWidth.isFinite) {
+      labelMax = math.min(labelWidth, math.max(0, maxWidth - _gap));
+      valueMax = math.max(0, maxWidth - _gap - labelMax);
+    } else if (labelWidth + _gap <= maxWidth) {
+      labelMax = labelWidth;
+      valueMax = maxWidth - _gap - labelWidth;
+    } else {
+      final room = math.max(0.0, maxWidth - _gap);
+      valueMax = math.min(valueWidth, room);
+      labelMax = math.max(0.0, room - valueMax);
+    }
+
+    label.layout(
+      BoxConstraints(maxWidth: labelMax, maxHeight: constraints.maxHeight),
+      parentUsesSize: true,
+    );
+    value.layout(
+      BoxConstraints(
+        maxWidth: valueMax,
+        maxHeight: _wrapValue ? double.infinity : constraints.maxHeight,
+      ),
+      parentUsesSize: true,
+    );
+
+    // The frame's padding is what [minHeight] keeps around one line of the label.
+    final padding = math.max(0.0, _minHeight - label.size.height);
+    final content = math.max(label.size.height, value.size.height);
+    final height = math.max(_minHeight, content + padding);
+    final width =
+        maxWidth.isFinite
+            ? maxWidth
+            : label.size.width + _gap + value.size.width;
+    size = constraints.constrain(Size(width, height));
+
+    (label.parentData! as _FactLineParentData).offset = Offset(
+      0,
+      (size.height - label.size.height) / 2,
+    );
+    (value.parentData! as _FactLineParentData).offset = Offset(
+      size.width - value.size.width,
+      (size.height - value.size.height) / 2,
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    defaultPaint(context, offset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

@@ -2,14 +2,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tablet_shell.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
+import 'package:glitch_vpn/core/ui/measure_line_width.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_summary_card.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/info_tabs.dart';
@@ -202,4 +205,76 @@ void main() {
       greaterThan(ConnectionSummaryCard.rowHeight),
     );
   });
+
+  for (final locale in [
+    AppLocale.en,
+    AppLocale.ru,
+    AppLocale.de,
+    AppLocale.tr,
+    AppLocale.es,
+  ]) {
+    testWidgets(
+      'the connection card holds at text ×2.0 in ${locale.languageCode}',
+      (tester) async {
+        final collector = OverflowCollector();
+        await collector.collecting(() async {
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await pumpTabletPage(
+            tester,
+            ThemeVariant.dark,
+            ShellDestination.info,
+            const TabletPage(
+              lead: TabletInfoLead(selection: ConnectionSelection.none),
+              main: TabletInfoMain(),
+            ),
+            locale: locale,
+            size: tabletCompact,
+          );
+        });
+
+        expect(collector.overflows, isEmpty);
+      },
+    );
+  }
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('the IPv6 address is whole in the 240 lead at text ×$scale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpTabletPage(
+        tester,
+        ThemeVariant.dark,
+        ShellDestination.info,
+        const TabletPage(
+          lead: TabletInfoLead(selection: ConnectionSelection.none),
+          main: TabletInfoMain(),
+        ),
+        locale: AppLocale.ru,
+        size: tabletCompact,
+      );
+
+      const address = '2001:db8:381:76cb::';
+      final addressText = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.semanticsLabel?.replaceAll('\u200B', '') == address,
+      );
+      final richText = find.descendant(
+        of: addressText,
+        matching: find.byType(RichText),
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(richText);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(paragraph.text.toPlainText().replaceAll('\u200B', ''), address);
+      final line = lineHeightOf(
+        tester.element(addressText),
+        tester.element(addressText).tokens.typography.codeS,
+      );
+      final height = tester.getSize(richText).height;
+      expect(height, scale == 1 ? line : greaterThan(line));
+    });
+  }
 }

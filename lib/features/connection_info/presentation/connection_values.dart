@@ -52,11 +52,17 @@ class NoValue extends StatelessWidget {
 }
 
 /// An exit address in code-s `fg`, or its family's phrase in body-s `muted-fg`.
-/// One line, ellipsised: an address gives way first.
+///
+/// [wraps] is the connection card: a reported address takes another line when
+/// it does not fit, because an address is read by eye and is never cut. The
+/// strip leaves it false; that slot is one line high.
 class AddressValue extends StatelessWidget {
-  const AddressValue({required this.reading, super.key});
+  const AddressValue({required this.reading, this.wraps = false, super.key});
 
   final AddressReading reading;
+
+  /// Whether a reported address may take another line instead of an ellipsis.
+  final bool wraps;
 
   @override
   Widget build(BuildContext context) {
@@ -71,13 +77,31 @@ class AddressValue extends StatelessWidget {
         tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
       ),
     };
+    final breakLine = wraps && reading is AddressReported;
     return Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      breakLine ? _withBreakOpportunities(text) : text,
+      maxLines: breakLine ? null : 1,
+      softWrap: breakLine,
+      overflow: breakLine ? TextOverflow.clip : TextOverflow.ellipsis,
+      textAlign: TextAlign.end,
       style: style,
+      semanticsLabel: text,
     );
   }
+}
+
+/// Break opportunities between the characters of an address, so a line that
+/// cannot hold it continues on the next line instead of cutting it. An
+/// address is one token, so it breaks only when it is wider than the line.
+String _withBreakOpportunities(String text) {
+  if (text.length < 2) return text;
+  final buffer = StringBuffer(text[0]);
+  for (var index = 1; index < text.length; index++) {
+    buffer
+      ..write('\u200B')
+      ..write(text[index]);
+  }
+  return buffer.toString();
 }
 
 /// A session figure in code-s `fg`.
