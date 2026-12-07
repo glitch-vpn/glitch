@@ -952,7 +952,7 @@ void main() {
       final hysteria = parsedServer('hysteria2://p@h.example.com:443');
       final refused = parsedServer('trojan://p@h.example.com:443?type=h2');
       const both = {VpnEngine.xray, VpnEngine.mihomo};
-      final mixedVerdicts = LinkVerdicts.forLinks({
+      final mixedVerdicts = verdictsForLinks({
         carried.rawLink: linkVerdictResult(xray: true, mihomo: true),
         hysteria.rawLink: linkVerdictResult(xray: false, mihomo: true),
         refused.rawLink: linkVerdictResult(xray: false, mihomo: false),

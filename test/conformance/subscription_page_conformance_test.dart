@@ -32,7 +32,6 @@ import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../support/fake_transport.dart';
@@ -165,7 +164,7 @@ void main() {
           commonLinks,
           _everyEngine,
           EngineMode.auto,
-          verdicts: LinkVerdicts.forLinks({
+          verdicts: verdictsForLinks({
             for (final server in commonLinks)
               server.rawLink: linkVerdictResult(),
           }),
@@ -183,7 +182,7 @@ void main() {
             [...commonLinks, other],
             _everyEngine,
             EngineMode.auto,
-            verdicts: LinkVerdicts.forLinks({
+            verdicts: verdictsForLinks({
               for (final server in commonLinks)
                 server.rawLink: linkVerdictResult(),
               other.rawLink: linkVerdictResult(xray: false),

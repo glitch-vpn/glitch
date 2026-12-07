@@ -45,17 +45,6 @@ class LinkVerdicts {
   factory LinkVerdicts.of(Map<(String, String), LinkCheckResult> entries) =>
       LinkVerdicts._(Map.unmodifiable(entries));
 
-  factory LinkVerdicts.forLinks(
-    Map<String, LinkCheckResult> results, {
-    String fingerprint = '',
-  }) {
-    final normalized = fingerprint.trim();
-    return LinkVerdicts._({
-      for (final MapEntry(:key, :value) in results.entries)
-        (key, normalized): value,
-    });
-  }
-
   final Map<(String, String), LinkCheckResult> _entries;
 
   /// The verdict of [engine] for [rawLink] under a pool's [fingerprint],

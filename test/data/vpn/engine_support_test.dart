@@ -169,7 +169,7 @@ void main() {
       xrayOnly = parsedServer('http://u:p@http.example.com:8080');
       mihomoOnly = parsedServer('hysteria2://p@hy.example.com:443');
       neither = parsedServer('trojan://p@bad.example.com:443?type=kcp');
-      verdicts = LinkVerdicts.forLinks({
+      verdicts = verdictsForLinks({
         both.rawLink: linkVerdictResult(xray: true, mihomo: true),
         xrayOnly.rawLink: linkVerdictResult(
           xray: true,
