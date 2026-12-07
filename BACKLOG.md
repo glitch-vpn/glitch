@@ -18,6 +18,7 @@ Streams:
 
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - B-0674 private
+- B-0677 private
 - [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
