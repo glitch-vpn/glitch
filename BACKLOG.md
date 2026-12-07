@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0675's code (Cursor, GPT); its mark word waits on q125. Then B-0672 (MIUI after an update). The phone.
+- **home** — B-0675's code (Cursor, GPT), then the copywriter's mark word (q125). Then B-0672 (MIUI after an update). The phone.
 - **core** — B-0669 round 2 under recheck, then core v0.2.42, the plugin bump and the app step; then B-0678 (core reset,
   Android's network callback), then B-0179 with B-0458. The phone and the emulator.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
