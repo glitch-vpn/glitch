@@ -312,7 +312,7 @@ class ProviderProtocolLine extends StatelessWidget {
   final String? transport;
 
   @override
-  Widget build(BuildContext context) => ProtocolLine(
+  Widget build(BuildContext context) => ProtocolLine.withLeading(
     protocol: protocol,
     rawLink: rawLink,
     transport: transport,

@@ -36,8 +36,7 @@ class AdvancedHome extends ConsumerWidget {
   /// False holds Connect's motion still.
   final bool animate;
 
-  /// The details column: what the 1180 frame leaves beside the 76 rail, the
-  /// 8 left padding and the table's 672. A wider window gives the table the rest.
+  /// The details column's cap when the table has its preferred width.
   static const detailsWidth = 424.0;
 
   /// F4's D on this shell: the width of Connect's slot, whatever it wears.

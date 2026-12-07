@@ -291,6 +291,7 @@ class _TvServerRowState extends State<TvServerRow> {
             ),
           ),
         ),
+        // The extra inset keeps the buttons 12 from the edge and the menu 8.
         SizedBox(width: metrics.spacingSm - metrics.spacingXs),
       ],
     );

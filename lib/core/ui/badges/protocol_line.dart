@@ -46,11 +46,21 @@ class ProtocolLine extends StatelessWidget {
     this.transport,
     this.compact = false,
     this.muted = false,
-    this.leading,
-    this.alignEnd = false,
     this.style,
     super.key,
-  });
+  }) : leading = null,
+       alignEnd = false;
+
+  const ProtocolLine.withLeading({
+    required this.protocol,
+    required Widget this.leading,
+    this.rawLink,
+    this.transport,
+    this.alignEnd = false,
+    super.key,
+  }) : compact = false,
+       muted = false,
+       style = null;
 
   final ServerProtocol protocol;
   final String? rawLink;

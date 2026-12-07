@@ -20,6 +20,7 @@ void main() {
   });
 
   const frame = Size(300, 224);
+  const narrowPhoneWidth = 320;
 
   for (final variant in goldenVariants.entries) {
     testWidgets('protocol line ${variant.key}', (tester) async {
@@ -89,7 +90,10 @@ void main() {
       );
     });
 
-    for (final width in [320, ShellMode.mobile.frame.width.toInt()]) {
+    for (final width in [
+      narrowPhoneWidth,
+      ShellMode.mobile.frame.width.toInt(),
+    ]) {
       testWidgets('K11 protocol at $width ${variant.key}', (tester) async {
         await pumpScreen(
           tester,
@@ -166,7 +170,7 @@ void main() {
             ),
           ),
           mode: ShellMode.mobile,
-          size: Size(width.toDouble(), 224),
+          size: Size(width.toDouble(), frame.height),
           variant: variant.value,
         );
         for (final text in [

@@ -147,7 +147,7 @@ class _ServerConfirm extends StatelessWidget {
     final rows = [
       GlitchSettingsValueRow(
         label: labels.row.name,
-        child: ProtocolLine(
+        child: ProtocolLine.withLeading(
           protocol: link.server.protocol,
           rawLink: link.server.rawLink,
           transport: details.transport,

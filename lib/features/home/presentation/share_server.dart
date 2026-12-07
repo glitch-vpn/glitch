@@ -110,7 +110,7 @@ class ShareServerRows extends StatelessWidget {
       children: [
         GlitchSettingsValueRow(
           label: translations.serverSelection.shareRows.server,
-          child: ProtocolLine(
+          child: ProtocolLine.withLeading(
             protocol: server.protocol,
             rawLink: server.rawLink,
             transport: server.transport,
