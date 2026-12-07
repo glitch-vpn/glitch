@@ -155,3 +155,14 @@ is never called to read. Both reviewers found overlapping system starts racing: 
 Weighed: the system has no public read of VPN consent; the app op is the record the consent dialog writes, and
 reading it for the app's own package needs no permission; where an OEM hides it, saying so beats a read that can take
 another app's tunnel down.
+
+## Decision, 2026-12-07 (step A's review)
+«A tunnel was left up» is the user's last explicit intent that the tunnel be on: set when a connect is asked for, and
+cleared only by an explicit stop — Disconnect in the app or in the notification, Quit. A connect that fails (the
+network not up yet at boot, a server down, `BUSY`, `DENIED`) does not clear it, nor does Android ending the VPN for
+another app, nor Windows ending the session. «Disconnected by hand» lasts as long as the process, across a recreated
+activity and its new isolate. The Autostart row and read are for MIUI and HyperOS only, told by their system
+properties, not by the maker alone.
+Weighed: the reviewer found the notification's Disconnect handled as a drop, so a tunnel the user turned off came
+back at the next boot, and one failed boot connect clearing the restore for good; Android's own Always-on keeps trying
+until the user turns it off, which is the expectation this switch inherits.
