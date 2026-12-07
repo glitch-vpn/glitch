@@ -161,3 +161,25 @@ The fix (plugin `8375fbe`): the best network that is not a VPN (`registerBestMat
 the plugin at `8375fbe` through a path override): the request reads LISTEN_FOR_BEST under Wi-Fi, the VPN's underlying
 network follows Wi-Fi (178, then 180 after Wi-Fi came back), and a per-second HTTP check through the tunnel lost one
 request at Wi-Fi off (18:09:50) and one at Wi-Fi on (18:10:19). The person confirmed it on the phone.
+
+## Done
+Core: libglitchcore v0.2.43 (`f0d718a`) — the reset of the engine's server connections (xray: the managed dialer's
+sockets; mihomo: the session's config parsed again and applied in place, server flows closed) and the liveness that
+calls it when the link reads down, at once and after 10 s, 30 s and 60 s, cleared after 60 s up; a JNI export for the
+same reset. Plugin: v0.2.44 (`dc79f83`) and v0.2.45 (`c29c214`) — the service follows the best network that is not a
+VPN while it holds a tunnel, names it as the VPN's underlying network, and resets about 1 s after it changes. App: pins
+at `39a954e0f` and `f7d95e275`, the domain notes at `603a0c875` and `5056b9b2c`, the phone skill's checks at
+`5056b9b2c`. Walked on the person's Pixel 9: a return to Wi-Fi from mobile data costs one request, Wi-Fi to mobile data
+one; the person confirmed it.
+Known limits, not built: QUIC transports (hysteria2, TUIC, xhttp over h3) have no recovery test of their own; Android
+7–8.1 keep `registerDefaultNetworkCallback`, inferred to name the network beneath there and not walked; a work profile's
+or an OEM's per-app network preference could route the app over a network the request does not follow (Android 12+);
+after a request the system cannot keep (Android 9–11, `onUnavailable`) the last underlying network stays set for the
+session; desktop has no network monitor (proposal item 6). The log saying when the network changed and when a reset
+ran is B-0682.
+
+## Cost
+Core: three rounds in Codex (GPT-6.2 Sol) and three in Cursor, six review rounds by Claude (Claude Code) and Gemini
+(agy), the coordinator's gate twice. Plugin: one round in Cursor (Grok 4.7), the coordinator's fixes for two review
+rounds and for the cause the phone walk found; Claude and Gemini reviewed and rechecked each. App: the coordinator.
+Walks: the emulator (did not reproduce), then the person's Pixel 9 with two trial builds and `dumpsys connectivity`.
