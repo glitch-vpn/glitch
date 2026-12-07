@@ -122,7 +122,7 @@ final class SubscriptionDetailsProvider
 }
 
 String _$subscriptionDetailsHash() =>
-    r'9ba717e514b6fb7a9b747bc2715ac3471ea0821c';
+    r'f6dd756634249bc2dfaf3797e51d920e39a1a1e9';
 
 /// Null while any of the stores is loading, and for a provider with no
 /// subscription.

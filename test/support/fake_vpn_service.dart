@@ -19,10 +19,13 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart'
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/server_relay.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+
+import 'link_verdicts.dart';
 
 final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
 
@@ -266,6 +269,37 @@ class FakeVpnService extends VpnService {
     );
     reportedExternalIp = report;
     _externalIp.add(report);
+  }
+
+  /// Every link-check batch asked of this fake, in order.
+  final checkedLinkBatches = <({List<String> links, String fingerprint})>[];
+
+  /// Per-link stub verdicts; overrides [defaultStubVerdict] when set.
+  final Map<String, LinkCheckResult> stubVerdicts = {};
+
+  /// Custom verdict callback when a test wants fingerprint-dependent answers.
+  LinkCheckResult Function(String link, String fingerprint)? verdictAnswer;
+
+  /// The core refusing a whole link check, as `LINK_CHECK_FAILED`.
+  bool linkCheckFailed = false;
+
+  /// Holds every link check open until it completes.
+  Completer<void>? linkCheckGate;
+
+  @override
+  Future<Result<List<LinkCheckResult>, LinkCheckRefused>> checkLinks(
+    List<String> links, {
+    String fingerprint = '',
+  }) async {
+    checkedLinkBatches.add((links: List.of(links), fingerprint: fingerprint));
+    await linkCheckGate?.future;
+    if (linkCheckFailed) return const Err(LinkCheckRefused());
+    return Ok([
+      for (final link in links)
+        verdictAnswer?.call(link, fingerprint) ??
+            stubVerdicts[link] ??
+            defaultStubVerdict(link),
+    ]);
   }
 
   @override

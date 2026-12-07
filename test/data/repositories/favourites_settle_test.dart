@@ -20,6 +20,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/results.dart';
 
 const _favourites = SelectedBalancer(GroupKey.favourites);
@@ -240,12 +241,17 @@ void main() {
         await star(name);
       }
 
+      final groups = await repository.loadProviders();
       final pool =
           sessionPoolFor(
             _favourites,
-            await repository.loadProviders(),
+            groups,
             available: {VpnEngine.xray},
             mode: EngineMode.auto,
+            verdicts: stubLinkVerdicts([
+              for (final group in groups)
+                for (final server in group.servers) server.rawLink,
+            ]),
           )!;
 
       expect([for (final s in pool.servers) s.saved.name], ['A', 'C']);

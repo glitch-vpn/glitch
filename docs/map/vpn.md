@@ -65,7 +65,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
 - The user's own choice (`app_settings.tls_fingerprint`, in `AppPreferences.tlsFingerprint`) stands where a
   provider has none: `VpnService.connect` takes `fingerprint ?? preferences.tlsFingerprint` and validates it the
   same way, so a name the engine that connects does not list is not passed. A pool of providers that disagree has
-  no provider fingerprint, and the user's choice then applies to the whole connect.
+  no provider fingerprint, and the user's choice then applies to the whole connect, even if some
+  providers' links are left out when the pool is narrowed.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
 - Windows quit waits for `VpnService.stopForQuit`: it gives initialization a moment to replay a
   service-owned session, probes the active engine if replay stalls, and waits for the stop report
@@ -191,67 +192,44 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 
 ### Choosing an engine
 
-A group runs on one engine, and `auto` picks the engine that accepts every link in it, so no link is
-ever dropped. xray takes `vless://`, `vmess://`, `ss://`, `trojan://` and the socks and http proxies
-(`socks://`, `socks5://`, `socks5h://`, `http://`, `https://`); mihomo takes all of them but the http
-proxies, `hysteria2://` / `hy2://`, `tuic://` and `anytls://` included, and runs AmneziaWG and WireGuard
-(`awg://`, `wireguard://` / `wg://`, raw `[Interface]`) through its WireGuard outbound. An http proxy carries no UDP, which mihomo would send direct where xray drops it, so
-mihomo refuses it. The core refuses a raw `[Interface]` config that shares a pool, so `connectPoolFor` hands a pasted one over as an `awg://` link. A group of vless, vmess, ss, trojan, socks and http alone runs on xray with `leastping`; any other
-mix runs on mihomo with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with `availableEngines()`, and mihomo is the
-fallback, since a solo build carries nothing else. The balancer hands the whole group to one
-`connect()`, links newline-separated.
+A group runs on one engine, and `auto` picks the engine that carries every link in it, preferring xray
+when both do, so no link is ever dropped. The core itself decides what each engine carries through
+`GlitchVpnCore.checkLinks` (`LinkCheckResult`: per-engine `carried` for a single outbound and
+`laterHop` for a hop after the first in a chain), and the app keeps no second copy of those rules.
+The core refuses a raw `[Interface]` config that shares a pool, so `connectPoolFor` hands a pasted one
+over as an `awg://` link. A pool that xray carries runs with `leastping`; one that needs mihomo runs
+with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with
+`availableEngines()`, and mihomo is the fallback, since a solo build carries nothing else. The balancer
+hands the whole group to one `connect()`, links newline-separated.
 
-A `vmess://` link also keeps xray out when it names an alterId above 0 (JSON form only), a cipher outside
-auto, aes-128-gcm and chacha20-poly1305 (none and zero are refused), security `reality`, or TLS with `ech=1` / `true`. The
-checks read a link as the core does: exact-case keys, the first value of a repeated key
-(`firstQueryValues`, `lib/data/sources/link_syntax.dart`), and either vmess form (`readVmessLink`,
-`lib/data/sources/vmess_link.dart`).
+`LinkVerdictCache` (`lib/data/vpn/link_verdicts.dart`, held by `VpnService`) batches uncached links per
+fingerprint, caches verdicts in memory by `(link, fingerprint)` for the life of the process, shares
+in-flight checks across overlapping callers, and never caches a failure. `effectiveFingerprintFor`
+passes a session fingerprint only to engines whose `fingerprintsFor(engine)` lists it, checking other
+engines under the link's own fingerprint (`''`), matching what `connect()` sends.
+`linkVerdictsProvider` (`lib/data/data_providers.dart`) supplies verdicts for stored groups and active
+fingerprints to the picker, provider details and routing screens; until the core has answered for a
+link, `LinkVerdicts` answers null and nothing marks the link left out or not carried. A connect waits
+for the pool's verdicts under its session fingerprint and the route targets' verdicts under `''`.
+Named route targets keep their own fingerprints. `HomeController` also waits for verdicts before
+narrowing a cross-provider pool. A failed check returns `LinkCheckFailed` through the connect error
+path. Diagnostics checks each relay's link under its own fingerprint and reports a failed check
+as a server error.
 
-An `ss://` link whose method is outside xray's AEAD and 2022-blake3 list (case-insensitive, with its
-aliases) stays off xray too.
-
-For VLESS with `security` empty or `none`, the app only marks a link as supported by xray if the host
-is private. An address literal is private if Go's `net.IP` classifies it as private, loopback or
-link-local unicast:
-`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, `169.254.0.0/16`,
-`fc00::/7`, `::1` or `fe80::/10`. IPv4-mapped IPv6 literals follow the IPv4 rule. Shared address
-space (CGNAT), documentation ranges, multicast and unspecified addresses do not qualify. The app
-does not resolve names here; it keeps xray's dotless-name and private-domain rules. When TLS, REALITY
-and VLESS encryption are all absent, the core judges the dial address, using the pre-resolved IPv4
-address when available.
-
-xray refuses a VLESS or Trojan link with TLS and any skip-verification spelling (`allowInsecure`, `allow_insecure`,
-`insecure`), a transport it does not map (mKCP, HTTP/2, QUIC), a TCP header other than none, an unknown
-security and REALITY over WebSocket or HTTPUpgrade, and one refused link fails the whole xray pool.
-For XHTTP, xray reads `extra` after one query decode, trying a second only if the result is not JSON.
-It refuses an unreadable `extra`, a `downloadSettings` without an address, a port or an XHTTP transport,
-mistyped download settings (including QUIC parameters in `finalmask`), and `env:` references in
-download addresses and UDP hop ports. The app checks these before choosing
-an engine. The shared query reader splits only at `&`, reads `+` as space and keeps invalid `%` escapes
-literal, so it does not discard a pair containing a raw `%` or `;`.
-mihomo refuses a link too, one it cannot build: a Trojan link over anything but plain TCP with header none,
-WebSocket, HTTPUpgrade and gRPC (HTTP/2, an HTTP TCP header, xhttp, mKCP and QUIC fail), Trojan REALITY
-without a public key, with a `spx` or over anything but plain TCP and gRPC, and VLESS REALITY over
-WebSocket or HTTPUpgrade (it runs only on TCP, gRPC, xhttp, HTTP/2 and HTTP), and a VLESS link whose
-security is none of `tls`, `reality`, `none` or empty (`xtls`, `ssl`), which xray refuses too. Its
-certificate checks (`applyCertChecks`) refuse more than one `pcs` or `hpkp` pin, more than one `vcn` name
-and an `ech` that is neither a switch nor padded base64, on Trojan, AnyTLS and TUIC links, and on VLESS and
-VMess links under `tls`; xray takes such a Trojan, VLESS or VMess link, and a TUIC or AnyTLS one runs on
-neither. mihomo ignores `extra` on VLESS XHTTP and refuses XHTTP on VMess. `auto` therefore counts an
-engine only when it carries every link of the group (`xrayCarries`, `mihomoCarries`, `engineCarries` in
-`lib/data/vpn/engine_support.dart`): a group holding a link xray refuses runs on mihomo, and one holding a
-link neither carries runs on neither. A pinned engine is left as the user chose it, and a pool across
-providers leaves such a link out, as below.
+`auto` counts an engine only when `engineCarriesAll` (`lib/data/vpn/engine_support.dart`) sees every
+link of the group carried by that engine: a group holding a link xray refuses runs on mihomo, and one
+holding a link neither carries runs on neither. A pinned engine is left as the user chose it, and a
+pool across providers leaves such a link out, as below.
 
 Auto across every provider, and Favourites' Auto (its members' links, across providers), pool links of any protocol, so the group-wide rule above cannot hold:
 `narrowToEngine` (`lib/data/repositories/active_connection.dart`) settles the engine first, as `auto`
 does over the pool's links, or the available one carrying the most links when none carries them
-all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, by the same checks
-included. The links left out are not in the connect's record of ids, so they take no position. The
-picker and the table name them before any connect (`autoLeftOut`,
-`lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A pool of several providers passes a fingerprint only when every provider
-names the same, and reads only the groups that apply to every provider of the pool (*Both rule sets
-always reach the engine*).
+all, and leaves out the links it cannot carry (`carried == false`; unanswered links stay in the pool).
+A pinned engine keeps what it carries, by the same verdicts. The links left out are not in the connect's
+record of ids, so they take no position. The picker and the table name them before any connect
+(`autoLeftOut`, `lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A
+pool of several providers passes a fingerprint only when every provider names the same, and reads only
+the groups that apply to every provider of the pool (*Both rule sets always reach the engine*).
 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
@@ -471,14 +449,15 @@ rather than implying it took effect.
 group `g<providers.id>` over that provider's servers the engine carries, a name a profile gave
 `n<rule id>` over the servers of that provider with that name, a chain `c<rule id>`. A target that is
 gone (a deleted server, a chain that lost a hop, a provider with no servers, a name no server answers
-to) or that the engine cannot carry (a link it refuses, a hop xray does not dial through — a chain
-runs on xray over vless, vmess, ss and trojan only — or the core's caps) never becomes a proxy or
+to) or that the engine cannot carry (a link whose `carried` verdict is false, a hop after the first
+whose `laterHop` verdict is false — read apart from `carried` — or the core's caps) never becomes a proxy or
 direct rule and a chain is never shortened: the rule's matchers go into the same tier's `block`, and
 `ruleSupport` marks the rule `targetMissing` or `notCarried`. A route rule that was never resolved
 blocks too.
 
-`connect` chooses the engine over the pool and the servers rules name one by one; with none carrying
-both, the pool decides and those rules are marked. It checks `GlitchVpnCore.routeTargetsSupported()`
+`connect` chooses the engine over the pool and the servers rules name one by one, using `laterHop`
+for the hops after the first. If no engine can build both, the pool decides and those rules are
+marked. It checks `GlitchVpnCore.routeTargetsSupported()`
 before sending a route and refuses with `RouteTargetsNotInBuild`, as it does the core's own
 `ROUTE_TARGETS_NOT_IN_BUILD`. An engine of its own for AmneziaWG does not exist here, since awg and
 WireGuard links run on mihomo.
@@ -761,9 +740,9 @@ Areas: `docs/map/areas/vpn.yaml`.
 ### Where it is
 
 - `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
-  `availableEngines`, `measurePings`, `updateNotificationTexts`, `registerSystemStartHandler`; the
-  one class that holds `GlitchVpnCore`. It registers no disconnect-pressed handler: the plugin's default
-  stands.
+  `availableEngines`, `checkLinks`, `ensureLinkVerdicts`, `measurePings`, `updateNotificationTexts`,
+  `registerSystemStartHandler`; the one class that holds `GlitchVpnCore`. It registers no
+  disconnect-pressed handler: the plugin's default stands.
 - `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
   `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
 - `lib/data/vpn/diagnostics_report.dart` — `DiagnosticsReport.of`: a run as the JSON file the user saves,
@@ -784,11 +763,13 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
 - `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`,
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
-- `lib/data/vpn/route_targets.dart` — `resolveRoutes`, `namedServerLinks`, `ResolvedRoutes`: the
+- `lib/data/vpn/route_targets.dart` — `resolveRoutes`, `routeTargetLinks`, `ResolvedRoutes`: the
   targets a session's `route` rules send to the core, and the rules sent as a block instead.
 - `lib/data/vpn/routing_plan.dart` — `groupsInForce`, `planRouting`, `RoutingPlan`, `ServerScope`,
   `RoutingDepth`: what a session reads and where each DNS field comes from.
-- `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
+- `lib/data/vpn/link_verdicts.dart` — `LinkVerdicts`, `LinkVerdictCache`, `effectiveFingerprintFor`,
+  `verdictBatchesForConnect`: cached per-engine verdicts from `GlitchVpnCore.checkLinks`.
+- `lib/data/vpn/engine_support.dart` — the per-engine lists and verdict-driven engine selection.
 - `lib/data/vpn/hotspot_service.dart` — `HotspotService`, `HotspotSnapshot`, `HotspotReason`: the hotspot
   (above). `lib/app/hotspot_lifecycle.dart` starts it with the app and stops it on quit.
 - `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
@@ -817,7 +798,7 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `test/data/vpn/` — `vpn_service_test`, `routing_rules_service_test`, `engine_support_test`,
   `installed_apps_source_test`, `hotspot_service_test`.
 - `test/data/geo/` — one file per `lib/data/geo` source.
-- `test/support/fake_vpn_service.dart`, `routing_fixtures.dart`, `geo_dat_fixtures.dart`.
+- `test/support/fake_vpn_service.dart`, `link_verdicts.dart`, `routing_fixtures.dart`, `geo_dat_fixtures.dart`.
 
 ```sh
 flutter test test/data/vpn

@@ -361,23 +361,6 @@ int? _unsigned32(String text) {
   return value != null && value <= 0xffffffff ? value : null;
 }
 
-/// Whether xray's TLS builder takes the `pcs` of an `https://` proxy link:
-/// comma-separated SHA-256 hashes as 64 hex digits, colons allowed, empty
-/// entries skipped (`TLSConfig.Build`). A link with no `pcs` is taken.
-bool httpProxyPinIsReadable(String rawLink) {
-  final pin = switch (splitShareLink(rawLink)) {
-    ShareLinkCut(:final parts) => parseShareQuery(parts.rawQuery)?['pcs'],
-    ShareLinkRefused() => null,
-  };
-  if (pin == null) return true;
-  for (final entry in trimLikeGo(pin).split(',')) {
-    final digits = trimLikeGo(entry).replaceAll(':', '');
-    if (digits.isEmpty) continue;
-    if (digits.length != 64 || !_hexDigits.hasMatch(digits)) return false;
-  }
-  return true;
-}
-
 /// Whether an http-protocol link is an `https://` proxy, a proxy over TLS.
 bool isTlsProxyLink(ServerProtocol protocol, String rawLink) =>
     protocol == ServerProtocol.http &&

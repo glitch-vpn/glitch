@@ -25,6 +25,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
+import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
@@ -186,6 +187,9 @@ class _PreviewBody extends ConsumerWidget {
               providers,
               available: ref.watch(availableEnginesProvider).value ?? const {},
               mode: preferences.engineMode,
+              verdicts:
+                  ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+              globalFingerprint: preferences.tlsFingerprint,
             );
     final plan =
         resolved == null || pool == null

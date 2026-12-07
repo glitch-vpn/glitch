@@ -10,6 +10,7 @@ import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../../../data/vpn/engine_support.dart';
+import '../../../data/vpn/link_verdicts.dart';
 
 part 'subscription_details.g.dart';
 
@@ -66,10 +67,13 @@ SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
           .where((candidate) => candidate.group.providerId == providerId)
           .firstOrNull
           ?.group;
+  final preferences = ref.watch(preferencesProvider).value;
   final engine = autoPoolEngine(
     group.servers,
-    ref.watch(preferencesProvider).value?.engineMode ?? EngineMode.auto,
+    preferences?.engineMode ?? EngineMode.auto,
     available: ref.watch(availableEnginesProvider).value ?? const {},
+    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+    fingerprint: group.provider.fingerprint ?? preferences?.tlsFingerprint,
   );
 
   return SubscriptionDetails(

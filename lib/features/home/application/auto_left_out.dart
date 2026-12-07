@@ -12,6 +12,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
+import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/server_choice.dart';
 import 'home_notifier.dart';
 
@@ -27,11 +28,19 @@ List<SavedServer> serversLeftOutOfAuto(
   List<ProviderWithServers> groups, {
   required Set<VpnEngine> available,
   required EngineMode mode,
+  required LinkVerdicts verdicts,
+  String? globalFingerprint,
   ServerSelection selection = const SelectedAllProviders(),
 }) {
   final pool = connectPoolFor(selection, groups);
   if (pool == null) return const [];
-  final narrowed = narrowToEngine(pool, available: available, mode: mode);
+  final narrowed = narrowToEngine(
+    pool,
+    available: available,
+    mode: mode,
+    verdicts: verdicts,
+    fingerprint: pool.fingerprint ?? globalFingerprint,
+  );
   if (narrowed == null) return const [];
   return serversByPing([for (final pooled in narrowed.leftOut) pooled.saved]);
 }
@@ -62,11 +71,14 @@ LeftOutServers groupAutoLeftOut(Ref ref, GroupKey group) =>
 LeftOutServers _leftOut(Ref ref, ServerSelection selection) {
   final groups = ref.watch(configGroupsProvider).value;
   if (groups == null) return const LeftOutServers([]);
+  final preferences = ref.watch(preferencesProvider).value;
   return LeftOutServers(
     serversLeftOutOfAuto(
       groups,
       available: ref.watch(availableEnginesProvider).value ?? const {},
-      mode: ref.watch(preferencesProvider).value?.engineMode ?? EngineMode.auto,
+      mode: preferences?.engineMode ?? EngineMode.auto,
+      verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+      globalFingerprint: preferences?.tlsFingerprint,
       selection: selection,
     ),
   );

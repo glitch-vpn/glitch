@@ -45,6 +45,7 @@ import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
 import 'vpn/hotspot_service.dart';
 import 'vpn/installed_apps_source.dart';
+import 'vpn/link_verdicts.dart';
 import 'vpn/running_processes.dart';
 import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
@@ -454,6 +455,31 @@ Stream<TableColumnWidths> tableColumnWidths(Ref ref, StoredTable table) =>
 @Riverpod(keepAlive: true)
 Future<Set<VpnEngine>> availableEngines(Ref ref) =>
     ref.watch(vpnServiceProvider).availableEngines();
+
+@Riverpod(keepAlive: true)
+String? _globalTlsFingerprint(Ref ref) =>
+    ref.watch(preferencesProvider).value?.tlsFingerprint;
+
+/// The core's per-engine verdicts for every stored server under the
+/// fingerprints in use, cached in memory by `(link, fingerprint)`.
+@Riverpod(keepAlive: true)
+Future<LinkVerdicts> linkVerdicts(Ref ref) async {
+  final vpn = ref.watch(vpnServiceProvider);
+  final groups = ref.watch(configGroupsProvider).value;
+  final globalFingerprint = ref.watch(_globalTlsFingerprintProvider);
+  if (groups == null) return vpn.linkVerdicts;
+
+  final batches = linkCheckBatchesFor(
+    groups,
+    globalFingerprint: globalFingerprint,
+  );
+  if (batches.isEmpty) return vpn.linkVerdicts;
+
+  return switch (await vpn.ensureLinkVerdictBatches(batches)) {
+    Ok(:final value) => value,
+    Err(:final failure) => throw failure,
+  };
+}
 
 @Riverpod(keepAlive: true)
 ThemeVariant themeVariant(Ref ref) =>

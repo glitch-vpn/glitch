@@ -13,6 +13,7 @@ import '../sources/link_parser.dart';
 import '../sources/link_syntax.dart' show hostInCoreSpelling;
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
+import '../vpn/link_verdicts.dart';
 import '../vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers, ServerScope;
 import '../vpn/vpn_service.dart';
@@ -81,6 +82,7 @@ final class ConnectPool {
     required this.servers,
     required this.xrayBalancerStrategy,
     required this.mihomoBalancerStrategy,
+    required this.fingerprint,
     this.leftOut = const [],
   });
 
@@ -100,12 +102,8 @@ final class ConnectPool {
 
   List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
 
-  /// A provider's uTLS fingerprint goes to the engine for the whole call, so a
-  /// pool of several providers passes one only when they all name the same.
-  String? get fingerprint {
-    final names = {for (final provider in providers) provider.fingerprint};
-    return names.length == 1 ? names.single : null;
-  }
+  /// The fingerprint agreed by the providers that made this pool.
+  final String? fingerprint;
 }
 
 /// Null when [selection] names nothing stored or no link of it parses. A link
@@ -156,11 +154,13 @@ ConnectPool? connectPoolFor(
   }
   if (servers.isEmpty) return null;
 
+  final fingerprints = {for (final provider in providers) provider.fingerprint};
   return ConnectPool(
     providers: providers,
     servers: servers,
     xrayBalancerStrategy: balances ? xrayBalancerStrategy : null,
     mihomoBalancerStrategy: balances ? mihomoBalancerStrategy : null,
+    fingerprint: fingerprints.length == 1 ? fingerprints.single : null,
   );
 }
 
@@ -174,10 +174,18 @@ ConnectPool? sessionPoolFor(
   List<ProviderWithServers> groups, {
   required Set<VpnEngine> available,
   required EngineMode mode,
+  required LinkVerdicts verdicts,
+  String? globalFingerprint,
 }) {
   final pool = connectPoolFor(selection, groups);
   if (pool == null || !selection.poolsAcrossProviders) return pool;
-  return narrowToEngine(pool, available: available, mode: mode);
+  return narrowToEngine(
+    pool,
+    available: available,
+    mode: mode,
+    verdicts: verdicts,
+    fingerprint: pool.fingerprint ?? globalFingerprint,
+  );
 }
 
 /// The servers the routing groups are read against for a session on [pool].
@@ -204,35 +212,91 @@ ParsedServer asPoolLink(ParsedServer server) {
   );
 }
 
+/// Builds the `(fingerprint -> links)` batches for every stored server across
+/// [groups] under the fingerprints in use: empty (the link's own, also needed
+/// for named route targets and for an engine that does not list a setting's
+/// name), each provider's own fingerprint, and [globalFingerprint].
+Map<String, Set<String>> linkCheckBatchesFor(
+  List<ProviderWithServers> groups, {
+  String? globalFingerprint,
+}) {
+  final batches = <String, Set<String>>{};
+  for (final group in groups) {
+    final links = <String>[
+      for (final saved in group.servers)
+        if (parseLink(saved.rawLink) case LinkParsed(:final server))
+          asPoolLink(server).rawLink,
+    ];
+    if (links.isEmpty) continue;
+    final fingerprints = effectiveFingerprintsFor([
+      null,
+      group.provider.fingerprint,
+      globalFingerprint,
+    ]);
+    for (final fingerprint in fingerprints) {
+      batches.putIfAbsent(fingerprint, () => <String>{}).addAll(links);
+    }
+  }
+  return batches;
+}
+
 /// The pool of [SelectedAllProviders], and of a group that holds servers of
 /// several providers (`ServerSelection.poolsAcrossProviders`), mixes protocols,
 /// and a group runs on one engine, so the engine is settled first and the links
 /// it cannot carry are left out rather than refusing the whole pool.
 ///
-/// Under [EngineMode.auto] that is the engine [engineForServers] picks over every
-/// protocol in the pool, xray counted only when it carries every link. When no
-/// engine carries them all, the available one carrying the most links, mihomo
-/// before xray. A pinned engine keeps what it carries; one this build does not
-/// link leaves the pool whole for the connect to refuse.
+/// Under [EngineMode.auto] that is the engine [engineForServers] picks over
+/// every link in the pool, xray counted only when it carries every link. When
+/// no engine carries them all, the available one carrying the most links,
+/// mihomo before xray. A pinned engine keeps what it carries; one this build
+/// does not link leaves the pool whole for the connect to refuse.
 ///
-/// Null when nothing is left. [available] is empty when the build's engines are
-/// unknown, which means every engine is a candidate.
+/// Until the core has answered for a link nothing calls it left out. Null when
+/// every answered link is refused and nothing is left. [available] is empty
+/// when the build's engines are unknown, which means every engine is a
+/// candidate.
 ConnectPool? narrowToEngine(
   ConnectPool pool, {
   required Set<VpnEngine> available,
   required EngineMode mode,
+  required LinkVerdicts verdicts,
+  String? fingerprint,
 }) {
+  final parsed = [for (final pooled in pool.servers) pooled.parsed];
+  final candidates = candidateEngines(available);
+  if (mode == EngineMode.auto &&
+      !parsed.every(
+        (server) => candidates.every(
+          (engine) =>
+              verdicts.carries(
+                engine,
+                server.rawLink,
+                fingerprint: fingerprint,
+              ) !=
+              null,
+        ),
+      )) {
+    return pool;
+  }
+
   final engine = poolEngine(
-    [for (final pooled in pool.servers) pooled.parsed],
+    parsed,
     available,
     mode,
+    verdicts: verdicts,
+    fingerprint: fingerprint,
   );
   if (engine == null) return pool;
 
   final kept = <PooledServer>[];
   final leftOut = <PooledServer>[];
   for (final pooled in pool.servers) {
-    (engineCarries(engine, pooled.parsed) ? kept : leftOut).add(pooled);
+    final carried = verdicts.carries(
+      engine,
+      pooled.parsed.rawLink,
+      fingerprint: fingerprint,
+    );
+    (carried == false ? leftOut : kept).add(pooled);
   }
   if (kept.isEmpty) return null;
   if (leftOut.isEmpty) return pool;
@@ -246,6 +310,7 @@ ConnectPool? narrowToEngine(
     servers: kept,
     xrayBalancerStrategy: pool.xrayBalancerStrategy,
     mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
+    fingerprint: pool.fingerprint,
     leftOut: leftOut,
   );
 }
@@ -257,15 +322,20 @@ ConnectPool? narrowToEngine(
 VpnEngine autoPoolEngine(
   Iterable<SavedServer> servers,
   EngineMode mode, {
+  required LinkVerdicts verdicts,
   Set<VpnEngine> available = const {},
+  String? fingerprint,
 }) =>
     poolEngine(
       [
         for (final saved in servers)
-          if (parseLink(saved.rawLink) case LinkParsed(:final server)) server,
+          if (parseLink(saved.rawLink) case LinkParsed(:final server))
+            asPoolLink(server),
       ],
       available,
       mode,
+      verdicts: verdicts,
+      fingerprint: fingerprint,
     ) ??
     VpnEngine.xray;
 
@@ -275,9 +345,17 @@ VpnEngine autoPoolEngine(
 VpnEngine? poolEngine(
   List<ParsedServer> parsed,
   Set<VpnEngine> available,
-  EngineMode mode,
-) {
-  final wholePool = engineForServers(parsed, available, mode);
+  EngineMode mode, {
+  required LinkVerdicts verdicts,
+  String? fingerprint,
+}) {
+  final wholePool = engineForServers(
+    parsed,
+    available,
+    mode,
+    verdicts: verdicts,
+    fingerprint: fingerprint,
+  );
   if (wholePool != null || mode != EngineMode.auto) return wholePool;
 
   final candidates = candidateEngines(available);
@@ -286,7 +364,16 @@ VpnEngine? poolEngine(
   for (final engine in [VpnEngine.mihomo, VpnEngine.xray]) {
     if (!candidates.contains(engine)) continue;
     final count =
-        parsed.where((server) => engineCarries(engine, server)).length;
+        parsed
+            .where(
+              (server) => engineCarries(
+                engine,
+                server,
+                verdicts,
+                fingerprint: fingerprint,
+              ),
+            )
+            .length;
     if (count > bestCount) {
       best = engine;
       bestCount = count;

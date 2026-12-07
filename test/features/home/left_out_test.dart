@@ -2,12 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn/features/home/application/auto_left_out.dart';
 import 'package:glitch_vpn/features/home/presentation/left_out_line.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
@@ -19,6 +22,7 @@ import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
@@ -43,11 +47,18 @@ List<ProviderWithServers> _pool({int hysteriaServers = 2}) => [
   ),
 ];
 
+LinkVerdicts _verdictsFor(List<ProviderWithServers> groups) =>
+    stubLinkVerdicts([
+      for (final group in groups)
+        for (final server in group.servers) server.rawLink,
+    ]);
+
 Future<void> _pumpPicker(
   WidgetTester tester,
   List<ProviderWithServers> groups, {
   Set<VpnEngine> engines = const {VpnEngine.xray},
   ServerSelection selection = const SelectedAllProviders(),
+  FakeVpnService? vpn,
 }) => pumpHome(
   tester,
   root: SingleChildScrollView(
@@ -61,7 +72,10 @@ Future<void> _pumpPicker(
     ),
   ),
   overrides: [
-    ...homeOverrides(vpn: FakeVpnService(engines: engines), groups: groups),
+    ...homeOverrides(
+      vpn: vpn ?? FakeVpnService(engines: engines),
+      groups: groups,
+    ),
     homeControllerProvider.overrideWith(
       () => SelectedHomeController(selection),
     ),
@@ -73,34 +87,52 @@ void main() {
 
   group('the servers Auto would leave out', () {
     test('are the links the only available engine cannot carry, by ping', () {
+      final groups = _pool();
       final left = serversLeftOutOfAuto(
-        _pool(),
+        groups,
         available: {VpnEngine.xray},
         mode: EngineMode.auto,
+        verdicts: _verdictsFor(groups),
       );
 
       expect(left.map((server) => server.name), ['Hy2', 'Hy1']);
     });
 
     test('are none when an engine carries the whole pool', () {
+      final groups = _pool();
       expect(
         serversLeftOutOfAuto(
-          _pool(),
+          groups,
           available: {VpnEngine.xray, VpnEngine.mihomo},
           mode: EngineMode.auto,
+          verdicts: _verdictsFor(groups),
         ),
         isEmpty,
       );
     });
 
     test('follow the pinned engine', () {
+      final groups = _pool();
       final left = serversLeftOutOfAuto(
-        _pool(),
+        groups,
         available: {VpnEngine.xray, VpnEngine.mihomo},
         mode: EngineMode.xray,
+        verdicts: _verdictsFor(groups),
       );
 
       expect(left.map((server) => server.name), ['Hy2', 'Hy1']);
+    });
+
+    test('are none before the core has answered', () {
+      expect(
+        serversLeftOutOfAuto(
+          _pool(),
+          available: {VpnEngine.xray},
+          mode: EngineMode.auto,
+          verdicts: LinkVerdicts.empty,
+        ),
+        isEmpty,
+      );
     });
 
     test('are none for a pool with nothing stored', () {
@@ -109,6 +141,7 @@ void main() {
           const [],
           available: {VpnEngine.xray},
           mode: EngineMode.auto,
+          verdicts: LinkVerdicts.empty,
         ),
         isEmpty,
       );
@@ -153,6 +186,22 @@ void main() {
       await _pumpPicker(tester, _pool(), engines: {VpnEngine.mihomo});
 
       expect(find.textContaining('left out'), findsNothing);
+    });
+
+    testWidgets('stays absent until the core answers', (tester) async {
+      final vpn = FakeVpnService(engines: const {VpnEngine.xray})
+        ..linkCheckGate = Completer<void>();
+      await _pumpPicker(tester, _pool(), vpn: vpn);
+
+      expect(find.byType(LeftOutLine), findsNothing);
+
+      vpn.linkCheckGate!.complete();
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.serverSelection.auto.leftOut(n: 2)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('is absent when another choice is selected', (tester) async {

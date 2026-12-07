@@ -16,6 +16,7 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/results.dart';
 
 void main() {
@@ -155,6 +156,7 @@ void main() {
             await repository.loadProviders(),
             available: const {},
             mode: EngineMode.auto,
+            verdicts: stubLinkVerdicts([a.rawLink, c.rawLink]),
           )!;
 
       expect(pool.servers, hasLength(2));

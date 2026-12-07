@@ -16,6 +16,7 @@ import '../repositories/settings_repository.dart';
 import '../sources/link_parser.dart';
 import 'diagnostics.dart';
 import 'engine_support.dart' show engineFor;
+import 'link_verdicts.dart';
 import 'record_redaction.dart';
 import 'route_targets.dart' show sessionEngine;
 import 'server_relay.dart';
@@ -255,11 +256,24 @@ final class _Run implements DiagnosticsRun {
       });
 
       final available = await _unlessStopped(vpn.availableEngines());
+      final LinkVerdicts verdicts;
+      switch (await _unlessStopped(vpn.ensureLinkVerdicts([link.rawLink]))) {
+        case Ok(:final value):
+          verdicts = value;
+        case Err():
+          return ServerFailed(
+            server: described,
+            pingMilliseconds: pingMilliseconds,
+            failure: const DiagnosticFailure(kind: DiagnosticFailureKind.other),
+            log: List.of(log),
+          );
+      }
       engine = sessionEngine(
         pool: [link],
         named: const [],
         available: available,
         mode: preferences.engineMode,
+        verdicts: verdicts,
       );
       if (engine == null) return _notCarried(described, pingMilliseconds);
 

@@ -30,6 +30,12 @@ RuleSupportReport ruleSupport(Ref ref) {
     return const RuleSupportReport(states: {}, engines: {});
   }
 
+  final checked = ref.watch(linkVerdictsProvider);
+  final verdicts = checked.asData?.value;
+  if (checked.isLoading || verdicts == null) {
+    return const RuleSupportReport(states: {}, engines: {});
+  }
+
   final available =
       ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
   final every = [for (final group in groups) group.source];
@@ -46,6 +52,8 @@ RuleSupportReport ruleSupport(Ref ref) {
             providers,
             available: available,
             mode: preferences.engineMode,
+            verdicts: verdicts,
+            globalFingerprint: preferences.tlsFingerprint,
           );
   final inForce =
       pool == null
@@ -57,12 +65,17 @@ RuleSupportReport ruleSupport(Ref ref) {
   final poolServers = [
     for (final pooled in pool?.servers ?? const <PooledServer>[]) pooled.parsed,
   ];
+  final wantedFingerprint = pool?.fingerprint ?? preferences.tlsFingerprint;
+  final targets = routeTargetLinks(inForce, providers);
   final sessionEngineChoice =
       sessionEngine(
         pool: poolServers,
-        named: namedServerLinks(inForce, providers),
+        named: targets.named,
+        laterHops: targets.laterHops,
         available: available,
         mode: preferences.engineMode,
+        verdicts: verdicts,
+        fingerprint: wantedFingerprint,
       ) ??
       engineFor(preferences.engineMode) ??
       VpnEngine.xray;
@@ -70,6 +83,7 @@ RuleSupportReport ruleSupport(Ref ref) {
     groups: inForce,
     providers: providers,
     engine: sessionEngineChoice,
+    verdicts: verdicts,
   );
   final inForceIds = {for (final group in inForce) group.group.id};
 
@@ -99,6 +113,7 @@ RuleSupportReport ruleSupport(Ref ref) {
                 groups: [group.source],
                 providers: providers,
                 engine: engine,
+                verdicts: verdicts,
               ),
     );
     for (final entry in assembled.ruleSupport) {

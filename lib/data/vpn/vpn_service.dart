@@ -21,6 +21,7 @@ import '../repositories/settings_repository.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
 import 'installed_apps_source.dart';
+import 'link_verdicts.dart';
 import 'record_redaction.dart';
 import 'routing_plan.dart';
 import 'route_targets.dart';
@@ -100,6 +101,11 @@ final class EngineStartFailed extends ConnectFailure {
   const EngineStartFailed(this.engine);
 
   final VpnEngine engine;
+}
+
+/// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
+final class LinkCheckFailed extends ConnectFailure {
+  const LinkCheckFailed();
 }
 
 /// The native library never loaded, so nothing this service offers can work for
@@ -248,6 +254,10 @@ class VpnService {
   bool _unavailable = false;
   bool _initialized = false;
   bool _quitting = false;
+  late final _verdictCache = LinkVerdictCache(checkLinks);
+
+  /// The verdicts this service has cached in memory so far.
+  LinkVerdicts get linkVerdicts => _verdictCache.snapshot;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
@@ -510,22 +520,45 @@ class VpnService {
     if (_quitting) return const Err(TunnelSetupFailed());
 
     final available = await availableEngines();
+    if (_quitting) return const Err(TunnelSetupFailed());
     final protocols = servers.map((s) => s.protocol).toSet();
     final mode = preferences?.engineMode ?? EngineMode.auto;
+    final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
     // The engine also has to carry the servers a rule names one by one; when no
     // engine does, the pool decides and those rules are marked not carried.
-    final named =
+    final inForce =
         preferences == null
-            ? const <ParsedServer>[]
-            : namedServerLinks(
-              groupsInForce(groups: groups, scope: scope),
-              providers,
-            );
+            ? const <RuleGroupWithRules>[]
+            : groupsInForce(groups: groups, scope: scope);
+    final targets = routeTargetLinks(inForce, providers);
+
+    final LinkVerdicts verdicts;
+    switch (await ensureLinkVerdictBatches(
+      verdictBatchesForConnect(
+        pool: servers,
+        routeTargets: [
+          ...targets.named,
+          ...targets.laterHops,
+          ...targets.groupMembers,
+        ],
+        wantedFingerprint: wantedFingerprint,
+      ),
+    )) {
+      case Ok(:final value):
+        verdicts = value;
+      case Err():
+        return const Err(LinkCheckFailed());
+    }
+    if (_quitting) return const Err(TunnelSetupFailed());
+
     final engine = sessionEngine(
       pool: servers,
-      named: named,
+      named: targets.named,
+      laterHops: targets.laterHops,
       available: available,
       mode: mode,
+      verdicts: verdicts,
+      fingerprint: wantedFingerprint,
     );
     if (engine == null) {
       return Err(
@@ -534,7 +567,10 @@ class VpnService {
     }
 
     _sessionEngineChoice = engine;
-    _knowSession(pool: servers, named: named);
+    _knowSession(
+      pool: servers,
+      named: [...targets.named, ...targets.laterHops],
+    );
     if (providers.isNotEmpty) {
       rememberStored(
         providers: providers,
@@ -551,12 +587,10 @@ class VpnService {
       ),
     );
 
-    final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
-    final acceptedFingerprint =
-        wantedFingerprint != null &&
-                fingerprintsFor(engine).contains(wantedFingerprint)
-            ? wantedFingerprint
-            : '';
+    final acceptedFingerprint = effectiveFingerprintFor(
+      engine,
+      wantedFingerprint,
+    );
 
     final config = servers.map((s) => s.rawLink).join('\n');
     final effectiveStrategy = servers.length > 1 ? strategy : '';
@@ -603,6 +637,7 @@ class VpnService {
           groups: plan.groups,
           providers: providers,
           engine: engine,
+          verdicts: verdicts,
         );
         final assembled = const RoutingRulesService().assemble(
           engine: engine,
@@ -688,6 +723,30 @@ class VpnService {
       await _core.updateNotification(texts: texts);
     } catch (_) {}
   }
+
+  /// Per link, whether each engine can build it under [fingerprint]. A check
+  /// the core refuses as a whole is [LinkCheckRefused].
+  Future<Result<List<LinkCheckResult>, LinkCheckRefused>> checkLinks(
+    List<String> links, {
+    String fingerprint = '',
+  }) async {
+    try {
+      return Ok(
+        await GlitchVpnCore.checkLinks(links, fingerprint: fingerprint),
+      );
+    } catch (_) {
+      return const Err(LinkCheckRefused());
+    }
+  }
+
+  Future<Result<LinkVerdicts, LinkCheckRefused>> ensureLinkVerdicts(
+    Iterable<String> links, {
+    Iterable<String?> fingerprints = const [null],
+  }) => _verdictCache.ensure(links, fingerprints: fingerprints);
+
+  Future<Result<LinkVerdicts, LinkCheckRefused>> ensureLinkVerdictBatches(
+    Map<String, Set<String>> linksByFingerprint,
+  ) => _verdictCache.ensureBatches(linksByFingerprint);
 
   /// A run the core refuses as a whole is [PingRunFailed]; a single link that
   /// fails arrives as a result of its own. With a pinned [engine] a link it

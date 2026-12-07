@@ -31,6 +31,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../support/fake_vpn_service.dart' show testNotificationTexts;
 import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/results.dart';
 
 class _CoreSpy extends Mock implements GlitchVpnCore {}
@@ -117,6 +118,13 @@ void main() {
   setUp(() {
     core = _CoreSpy();
     answerConnectWith(null);
+    GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson(
+      (link, _) => defaultStubVerdict(link),
+    );
+  });
+
+  tearDown(() {
+    GlitchVpnCore.debugCheckLinksJsonProvider = null;
   });
 
   test('quit waits for the stop report after disconnect returns', () async {
@@ -562,6 +570,11 @@ void main() {
     });
 
     test('send a link xray refuses to mihomo, though xray is linked', () async {
+      const link =
+          'vless://uuid@vless.example.com:443?security=tls&allowInsecure=1';
+      GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson(
+        (_, _) => linkVerdictResult(xray: false, mihomo: true),
+      );
       final service = _Build(const {
         VpnEngine.xray,
         VpnEngine.mihomo,
@@ -571,8 +584,7 @@ void main() {
         notification: testNotificationTexts,
         servers: [
           ParsedServer(
-            rawLink:
-                'vless://uuid@vless.example.com:443?security=tls&allowInsecure=1',
+            rawLink: link,
             protocol: ServerProtocol.vless,
             name: 'vless',
             host: 'vless.example.com',
@@ -596,11 +608,13 @@ void main() {
     });
 
     test('leave every engine a candidate rather than none', () {
+      final server = _server(ServerProtocol.hysteria2);
       expect(
         engineForServers(
-          [_server(ServerProtocol.hysteria2)],
+          [server],
           const {},
           EngineMode.auto,
+          verdicts: stubLinkVerdicts([server.rawLink]),
         ),
         VpnEngine.mihomo,
       );
@@ -1711,5 +1725,208 @@ void main() {
         isA<RouteTargetsNotInBuild>(),
       );
     });
+  });
+
+  group('verdicts from the core before connecting', () {
+    test('waits for checkLinks before starting the tunnel', () async {
+      final gate = Completer<void>();
+      GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
+        await gate.future;
+        return stubCheckLinksJson(
+          (_, _) => linkVerdictResult(xray: false, mihomo: true),
+        )(requestJson);
+      };
+
+      final service = _Build(const {
+        VpnEngine.xray,
+        VpnEngine.mihomo,
+      }, core: core);
+      final connecting = service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+      );
+      await pumpEventQueue();
+      verifyNever(
+        () => core.connect(
+          engine: any(named: 'engine'),
+          config: any(named: 'config'),
+          notification: any(named: 'notification'),
+          balancerStrategy: any(named: 'balancerStrategy'),
+          fingerprint: any(named: 'fingerprint'),
+          probeUrl: any(named: 'probeUrl'),
+        ),
+      );
+
+      gate.complete();
+      expect(await connecting, isA<Ok<void, ConnectFailure>>());
+      expect(
+        verify(
+          () => core.connect(
+            engine: captureAny(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            probeUrl: any(named: 'probeUrl'),
+          ),
+        ).captured.single,
+        VpnEngine.mihomo,
+      );
+    });
+
+    test(
+      'returns LinkCheckFailed without falling back when checkLinks fails',
+      () async {
+        GlitchVpnCore.debugCheckLinksJsonProvider =
+            (_) async => jsonEncode({'error': 'core check failed'});
+        final service = _Build(const {
+          VpnEngine.xray,
+          VpnEngine.mihomo,
+        }, core: core);
+
+        final result = await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+        );
+
+        expect(failureOf(result), isA<LinkCheckFailed>());
+        verifyNever(
+          () => core.connect(
+            engine: any(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            fingerprint: any(named: 'fingerprint'),
+            probeUrl: any(named: 'probeUrl'),
+          ),
+        );
+      },
+    );
+
+    test('judges the pool under each engine’s accepted fingerprint', () async {
+      final seenFingerprints = <String>[];
+      GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
+        final decoded = jsonDecode(requestJson) as Map<String, Object?>;
+        final fingerprint = (decoded['fingerprint'] as String?) ?? '';
+        seenFingerprints.add(fingerprint);
+        return stubCheckLinksJson(
+          (_, requested) =>
+              linkVerdictResult(xray: requested != 'chrome', mihomo: true),
+        )(requestJson);
+      };
+
+      final service = _Build(const {
+        VpnEngine.xray,
+        VpnEngine.mihomo,
+      }, core: core);
+      final result = await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        fingerprint: 'chrome',
+      );
+
+      expect(result, isA<Ok<void, ConnectFailure>>());
+      expect(seenFingerprints, ['chrome']);
+      expect(
+        verify(
+          () => core.connect(
+            engine: captureAny(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            fingerprint: any(named: 'fingerprint'),
+            probeUrl: any(named: 'probeUrl'),
+          ),
+        ).captured.single,
+        VpnEngine.mihomo,
+      );
+    });
+
+    test(
+      'checks route targets under their own fingerprint and reads laterHop',
+      () async {
+        GlitchVpnCore.debugCapabilitiesJsonProvider =
+            () async => jsonEncode({
+              'engines': ['xray', 'mihomo'],
+              'features': ['routeTargets'],
+            });
+        GlitchVpnCore.debugResetCapabilitiesCache();
+        addTearDown(() {
+          GlitchVpnCore.debugCapabilitiesJsonProvider = null;
+          GlitchVpnCore.debugResetCapabilitiesCache();
+        });
+
+        final hop1 = savedServer(1, 'first', providerId: 1);
+        final hop2 = savedServer(2, 'second', providerId: 1);
+        GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson((
+          link,
+          fingerprint,
+        ) {
+          if (link == hop2.rawLink && fingerprint.isEmpty) {
+            return linkVerdictResult(
+              xray: false,
+              xrayLaterHop: true,
+              mihomo: true,
+              mihomoLaterHop: true,
+            );
+          }
+          return linkVerdictResult(xray: true, mihomo: true);
+        });
+
+        final service = _Build(const {
+          VpnEngine.xray,
+          VpnEngine.mihomo,
+        }, core: core);
+        final result = await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          fingerprint: 'chrome',
+          groups: [
+            ruleGroupWithRules(
+              rules: [
+                routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.route),
+              ],
+              targets: const {
+                1: RouteTarget.chain([
+                  RouteHop(serverId: 1, label: 'first'),
+                  RouteHop(serverId: 2, label: 'second'),
+                ]),
+              },
+            ),
+          ],
+          preferences: preferences(
+            desktopAdvanced: true,
+            engineMode: EngineMode.xray,
+          ),
+          providers: [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [hop1, hop2],
+            ),
+          ],
+        );
+
+        expect(result, isA<Ok<void, ConnectFailure>>());
+        final routing =
+            verify(
+                  () => core.connect(
+                    engine: any(named: 'engine'),
+                    config: any(named: 'config'),
+                    notification: any(named: 'notification'),
+                    balancerStrategy: any(named: 'balancerStrategy'),
+                    fingerprint: any(named: 'fingerprint'),
+                    routing: captureAny(named: 'routing'),
+                    dns: any(named: 'dns'),
+                    domainStrategy: any(named: 'domainStrategy'),
+                    splitTunnelingType: any(named: 'splitTunnelingType'),
+                    splitTunnelingApps: any(named: 'splitTunnelingApps'),
+                    geoAssetsDir: any(named: 'geoAssetsDir'),
+                    probeUrl: any(named: 'probeUrl'),
+                  ),
+                ).captured.single
+                as VpnRouting;
+        expect(routing.tiers.single.routes.single.to, 'c1');
+        expect(routing.targets!.chains.single.hops, ['s1', 's2']);
+      },
+    );
   });
 }

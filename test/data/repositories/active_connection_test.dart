@@ -14,6 +14,7 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -23,6 +24,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/gated_settings.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/results.dart';
 
 List<ProviderWithServers> _groups(List<SavedServer> servers) => [
@@ -713,6 +715,11 @@ void main() {
       ProviderWithServers(provider: manualProvider, servers: [plain]),
       ProviderWithServers(provider: subscription, servers: [vless, hysteria]),
     ];
+    final verdicts = stubLinkVerdicts([
+      plain.rawLink,
+      vless.rawLink,
+      hysteria.rawLink,
+    ]);
 
     ConnectPool poolOf([String? strategy]) =>
         connectPoolFor(
@@ -738,6 +745,7 @@ void main() {
             groups,
             available: {VpnEngine.xray},
             mode: EngineMode.auto,
+            verdicts: verdicts,
           )!;
       final scope = serverScopeOf(const SelectedAllProviders(), pool);
 
@@ -757,6 +765,7 @@ void main() {
             lone,
             available: {VpnEngine.xray},
             mode: EngineMode.xray,
+            verdicts: verdicts,
           )!;
 
       expect(
@@ -774,6 +783,7 @@ void main() {
             groups,
             available: {VpnEngine.xray},
             mode: EngineMode.xray,
+            verdicts: verdicts,
           )!;
 
       expect(pool.serverIds, [2, 3]);
@@ -846,6 +856,7 @@ void main() {
             poolOf(),
             available: {VpnEngine.xray, VpnEngine.mihomo},
             mode: EngineMode.auto,
+            verdicts: verdicts,
           )!;
 
       expect(pool.serverIds, [1, 2, 3]);
@@ -858,6 +869,7 @@ void main() {
             poolOf(),
             available: {VpnEngine.xray},
             mode: EngineMode.auto,
+            verdicts: verdicts,
           )!;
 
       expect(pool.serverIds, [1, 2]);
@@ -865,23 +877,71 @@ void main() {
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
     });
 
-    test('leaves out invalid XHTTP extra when the pool runs on xray', () {
+    test('does not change the checked fingerprint after narrowing', () {
+      final pool =
+          connectPoolFor(const SelectedAllProviders(), [
+            ProviderWithServers(
+              provider: manualProvider.copyWith(
+                fingerprint: const Value('chrome'),
+              ),
+              servers: [plain],
+            ),
+            ProviderWithServers(provider: subscription, servers: [hysteria]),
+          ])!;
+      final narrowed =
+          narrowToEngine(
+            pool,
+            available: {VpnEngine.xray},
+            mode: EngineMode.auto,
+            verdicts: verdicts,
+          )!;
+
+      expect(narrowed.serverIds, [plain.id]);
+      expect(narrowed.fingerprint, pool.fingerprint);
+      expect(narrowed.fingerprint, isNull);
+    });
+
+    test('leaves out nothing before the core has answered', () {
+      for (final mode in [EngineMode.auto, EngineMode.xray]) {
+        final pool =
+            narrowToEngine(
+              poolOf(),
+              available: {VpnEngine.xray},
+              mode: mode,
+              verdicts: LinkVerdicts.empty,
+            )!;
+        expect(pool.serverIds, [1, 2, 3], reason: mode.name);
+        expect(pool.leftOut, isEmpty, reason: mode.name);
+      }
+    });
+
+    test('leaves out a link the core refuses for xray', () {
       final refused = vless.copyWith(
-        rawLink:
-            'vless://u@h.example.com:443?security=tls&type=xhttp'
-            '&extra={"downloadSettings":{"port":443}}',
+        rawLink: 'vless://u@h.example.com:443?security=tls&type=xhttp',
       );
       final pool =
           connectPoolFor(const SelectedAllProviders(), [
             ProviderWithServers(provider: manualProvider, servers: [plain]),
             ProviderWithServers(provider: subscription, servers: [refused]),
           ])!;
+      final refusedVerdicts = stubLinkVerdicts(
+        [plain.rawLink],
+        overrides: {
+          refused.rawLink: linkVerdictResult(xray: false, mihomo: false),
+        },
+      );
 
       for (final (mode, engines) in [
         (EngineMode.auto, {VpnEngine.xray}),
         (EngineMode.xray, {VpnEngine.xray, VpnEngine.mihomo}),
       ]) {
-        final narrowed = narrowToEngine(pool, available: engines, mode: mode)!;
+        final narrowed =
+            narrowToEngine(
+              pool,
+              available: engines,
+              mode: mode,
+              verdicts: refusedVerdicts,
+            )!;
         expect(narrowed.serverIds, [plain.id]);
         expect(narrowed.leftOut.map((server) => server.saved.id), [refused.id]);
       }
@@ -892,12 +952,25 @@ void main() {
       final hysteria = parsedServer('hysteria2://p@h.example.com:443');
       final refused = parsedServer('trojan://p@h.example.com:443?type=h2');
       const both = {VpnEngine.xray, VpnEngine.mihomo};
+      final mixedVerdicts = LinkVerdicts.forLinks({
+        carried.rawLink: linkVerdictResult(xray: true, mihomo: true),
+        hysteria.rawLink: linkVerdictResult(xray: false, mihomo: true),
+        refused.rawLink: linkVerdictResult(xray: false, mihomo: false),
+      });
 
       expect(
-        poolEngine([carried, hysteria, refused], both, EngineMode.auto),
+        poolEngine(
+          [carried, hysteria, refused],
+          both,
+          EngineMode.auto,
+          verdicts: mixedVerdicts,
+        ),
         VpnEngine.mihomo,
       );
-      expect(poolEngine([refused], both, EngineMode.auto), isNull);
+      expect(
+        poolEngine([refused], both, EngineMode.auto, verdicts: mixedVerdicts),
+        isNull,
+      );
     });
 
     test('keeps a pinned engine to what it carries', () {
@@ -906,6 +979,7 @@ void main() {
             poolOf(),
             available: {VpnEngine.xray, VpnEngine.mihomo},
             mode: EngineMode.xray,
+            verdicts: verdicts,
           )!;
 
       expect(pool.serverIds, [1, 2]);
@@ -922,6 +996,7 @@ void main() {
             connectPoolFor(const SelectedAllProviders(), onlyHysteria)!,
             available: {VpnEngine.xray},
             mode: EngineMode.auto,
+            verdicts: verdicts,
           )!;
 
       expect(pool.providers.map((provider) => provider.id), [1]);
@@ -938,6 +1013,7 @@ void main() {
           pool,
           available: {VpnEngine.xray, VpnEngine.mihomo},
           mode: EngineMode.xray,
+          verdicts: verdicts,
         ),
         isNull,
       );
@@ -949,6 +1025,7 @@ void main() {
             poolOf(),
             available: {VpnEngine.mihomo},
             mode: EngineMode.xray,
+            verdicts: verdicts,
           )!;
 
       expect(pool.serverIds, [1, 2, 3]);

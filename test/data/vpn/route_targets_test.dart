@@ -9,12 +9,15 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn/data/vpn/route_targets.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 
 final _berlin = savedServer(1, 'berlin', providerId: 1);
 final _oslo = savedServer(2, 'oslo', providerId: 1);
@@ -51,13 +54,22 @@ const _chain = RouteTarget.chain([
   RouteHop(serverId: 2, label: 'oslo'),
 ]);
 
+final _defaultVerdicts = stubLinkVerdicts([
+  _berlin.rawLink,
+  _oslo.rawLink,
+  _riga.rawLink,
+  _hysteria.rawLink,
+]);
+
 ResolvedRoutes _resolve(
   Map<RoutingRule, RouteTarget?> routes,
-  VpnEngine engine,
-) => resolveRoutes(
+  VpnEngine engine, {
+  LinkVerdicts? verdicts,
+}) => resolveRoutes(
   groups: [_groupOf(routes)],
   providers: _providers,
   engine: engine,
+  verdicts: verdicts ?? _defaultVerdicts,
 );
 
 void main() {
@@ -173,6 +185,11 @@ void main() {
           ),
         ],
         engine: VpnEngine.xray,
+        verdicts: stubLinkVerdicts([
+          _berlin.rawLink,
+          twin.rawLink,
+          _oslo.rawLink,
+        ]),
       );
 
       expect(routes.targets.groups.single.servers, ['s1', 's5']);
@@ -190,6 +207,7 @@ void main() {
         ],
         providers: _providers,
         engine: VpnEngine.xray,
+        verdicts: _defaultVerdicts,
       );
 
       expect(routes.faultOf(1), RouteFault.missing);
@@ -204,6 +222,7 @@ void main() {
           ],
           providers: _providers,
           engine: VpnEngine.xray,
+          verdicts: _defaultVerdicts,
         );
 
         expect(routes.faultOf(1), RouteFault.missing, reason: '$owner');
@@ -258,10 +277,45 @@ void main() {
           ),
         ],
         engine: engine,
+        verdicts: stubLinkVerdicts([_berlin.rawLink, socks.rawLink]),
       );
 
       expect(resolve(VpnEngine.xray).faultOf(1), RouteFault.notCarried);
       expect(resolve(VpnEngine.mihomo).faultOf(1), isNull);
+    });
+
+    test('reads laterHop apart from carried on hops after the first', () {
+      final verdicts = LinkVerdicts.forLinks({
+        _berlin.rawLink: linkVerdictResult(
+          xray: true,
+          xrayLaterHop: false,
+          mihomo: true,
+          mihomoLaterHop: false,
+        ),
+        _oslo.rawLink: linkVerdictResult(
+          xray: false,
+          xrayLaterHop: true,
+          mihomo: true,
+          mihomoLaterHop: false,
+        ),
+      });
+
+      expect(
+        _resolve(
+          {_route(1, 'a.example'): _chain},
+          VpnEngine.xray,
+          verdicts: verdicts,
+        ).faultOf(1),
+        isNull,
+      );
+      expect(
+        _resolve(
+          {_route(1, 'a.example'): _chain},
+          VpnEngine.mihomo,
+          verdicts: verdicts,
+        ).faultOf(1),
+        RouteFault.notCarried,
+      );
     });
 
     test('with a hop the engine cannot carry is not carried', () {
@@ -300,6 +354,7 @@ void main() {
           groups: [group],
           providers: _providers,
           engine: engine,
+          verdicts: _defaultVerdicts,
         ),
       );
     }
@@ -388,8 +443,8 @@ void main() {
   });
 
   group('the links that choose the engine', () {
-    test('are the servers a rule names and the hops of a chain', () {
-      final links = namedServerLinks([
+    test('preserves hop positions and keeps group members for filtering', () {
+      final links = routeTargetLinks([
         _groupOf({
           _route(1, 'a.example'): _chain,
           _route(2, 'b.example'): const RouteTarget.server(
@@ -403,7 +458,40 @@ void main() {
         }),
       ], _providers);
 
-      expect(links.map((l) => l.name), ['berlin', 'oslo', 'hysteria']);
+      expect(links.named.map((link) => link.name), ['berlin', 'hysteria']);
+      expect(links.laterHops.map((link) => link.name), ['oslo']);
+      expect(links.groupMembers.map((link) => link.name), [
+        'berlin',
+        'oslo',
+        'riga',
+        'hysteria',
+      ]);
+    });
+
+    test('chooses the engine that can build the named link as a later hop', () {
+      final servers = routeTargetLinks([
+        _groupOf({_route(1, 'a.example'): _chain}),
+      ], _providers);
+      final verdicts = LinkVerdicts.forLinks({
+        _berlin.rawLink: linkVerdictResult(),
+        _oslo.rawLink: linkVerdictResult(
+          xray: false,
+          xrayLaterHop: false,
+          mihomo: false,
+          mihomoLaterHop: true,
+        ),
+      });
+      expect(
+        sessionEngine(
+          pool: servers.named,
+          named: servers.named,
+          laterHops: servers.laterHops,
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          mode: EngineMode.auto,
+          verdicts: verdicts,
+        ),
+        VpnEngine.mihomo,
+      );
     });
   });
 }

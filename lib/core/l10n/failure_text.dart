@@ -179,6 +179,7 @@ extension ConnectFailureText on ConnectFailure {
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,
     ),
+    LinkCheckFailed() => t.connectFailure.other,
     EngineRefused(:final kind, :final engine) => switch (kind) {
       EngineRefusalKind.invalidOptions => t.connectFailure.invalidOptions,
       EngineRefusalKind.invalidConfig => t.connectFailure.invalidConfig,

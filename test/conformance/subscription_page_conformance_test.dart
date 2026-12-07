@@ -23,6 +23,8 @@ import 'package:glitch_vpn/data/net/address_policy.dart';
 import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
 import 'package:glitch_vpn/data/net/subscription_move.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart'
+    show asPoolLink;
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
@@ -30,9 +32,11 @@ import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../support/fake_transport.dart';
+import '../support/link_verdicts.dart';
 import '../support/results.dart';
 import '../support/routing_fixtures.dart';
 import '../support/scripted_server.dart';
@@ -130,33 +134,6 @@ void main() {
       });
     });
 
-    test('the engines carry exactly what the table says', () {
-      const carriedBy = {
-        ServerProtocol.vless: {VpnEngine.xray, VpnEngine.mihomo},
-        ServerProtocol.trojan: {VpnEngine.xray, VpnEngine.mihomo},
-        ServerProtocol.vmess: {VpnEngine.xray, VpnEngine.mihomo},
-        ServerProtocol.shadowsocks: {VpnEngine.xray, VpnEngine.mihomo},
-        ServerProtocol.hysteria2: {VpnEngine.mihomo},
-        ServerProtocol.tuic: {VpnEngine.mihomo},
-        ServerProtocol.anytls: {VpnEngine.mihomo},
-        ServerProtocol.amneziaWg: {VpnEngine.mihomo},
-        ServerProtocol.wireguard: {VpnEngine.mihomo},
-        ServerProtocol.socks: {VpnEngine.xray, VpnEngine.mihomo},
-        ServerProtocol.http: {VpnEngine.xray},
-      };
-
-      for (final protocol in ServerProtocol.values) {
-        expect(
-          {
-            for (final engine in VpnEngine.values)
-              if (supportsProtocol(engine, protocol)) engine,
-          },
-          carriedBy[protocol],
-          reason: protocol.name,
-        );
-      }
-    });
-
     test('every unsupported scheme is a skipped entry and the rest of the '
         'subscription loads normally', () async {
       const unsupported = [
@@ -177,40 +154,43 @@ void main() {
   });
 
   group('What you mix decides which engine runs the whole subscription', () {
-    VpnEngine? engineOf(Set<ServerProtocol> protocols, [EngineMode? mode]) =>
-        selectEngine(
-          protocols: protocols,
-          available: _everyEngine,
-          mode: mode ?? EngineMode.auto,
-        );
+    final commonLinks = [
+      for (final raw in [_vless, _trojan, _shadowsocks])
+        asPoolLink(parseSubscriptionBody(raw).servers.single),
+    ];
 
-    test('only VLESS, Trojan and Shadowsocks run on xray', () {
+    test('uses xray when both engines carry the whole group', () {
       expect(
-        engineOf({
-          ServerProtocol.vless,
-          ServerProtocol.trojan,
-          ServerProtocol.shadowsocks,
-        }),
+        engineForServers(
+          commonLinks,
+          _everyEngine,
+          EngineMode.auto,
+          verdicts: LinkVerdicts.forLinks({
+            for (final server in commonLinks)
+              server.rawLink: linkVerdictResult(),
+          }),
+        ),
         VpnEngine.xray,
       );
     });
 
     test('a single Hysteria2, WireGuard or AmneziaWG entry moves all the '
         'servers to mihomo', () {
-      for (final other in const [
-        ServerProtocol.hysteria2,
-        ServerProtocol.wireguard,
-        ServerProtocol.amneziaWg,
-      ]) {
+      for (final raw in [_hysteria2, _wireguardConf(), _awgLink]) {
+        final other = asPoolLink(parseSubscriptionBody(raw).servers.single);
         expect(
-          engineOf({
-            ServerProtocol.vless,
-            ServerProtocol.trojan,
-            ServerProtocol.shadowsocks,
-            other,
-          }),
+          engineForServers(
+            [...commonLinks, other],
+            _everyEngine,
+            EngineMode.auto,
+            verdicts: LinkVerdicts.forLinks({
+              for (final server in commonLinks)
+                server.rawLink: linkVerdictResult(),
+              other.rawLink: linkVerdictResult(xray: false),
+            }),
+          ),
           VpnEngine.mihomo,
-          reason: other.name,
+          reason: other.protocol.name,
         );
       }
     });
@@ -220,17 +200,6 @@ void main() {
       expect(
         balancerStrategiesFor(VpnEngine.xray).toSet(),
         isNot(balancerStrategiesFor(VpnEngine.mihomo).toSet()),
-      );
-    });
-  });
-
-  group('WireGuard and AmneziaWG run on mihomo', () {
-    const wireguardOnly = {ServerProtocol.wireguard, ServerProtocol.amneziaWg};
-
-    test('the client picks mihomo for WireGuard and AmneziaWG', () {
-      expect(
-        selectEngine(protocols: wireguardOnly, available: _everyEngine),
-        VpnEngine.mihomo,
       );
     });
   });

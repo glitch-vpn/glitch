@@ -39,8 +39,8 @@ A provider is a source of servers, and every server came from one:
    the same way (`share_link.dart`, `share_link_server.dart`), not through `Uri`: the userinfo runs to
    the last `@` before the query, and one holding `/` or `@` is read only as bare base64 of a login (or of
    a 32-byte WireGuard key), else the link is refused, so the app names the host the core dials. A
-   WireGuard link keeps the INI path's naming: any AmneziaWG key makes it `awg`, otherwise `wg`. A link the
-   core refuses is refused at parse: `socks4://` and `socks4a://` (counted as a provider's own unread
+   WireGuard link keeps the INI path's naming: any AmneziaWG key makes it `awg`, otherwise `wg`. Import rejects
+   `socks4://` and `socks4a://` (counted as a provider's own unread
    line), an `https` proxy asking to skip verification, a login that is neither `user:pass` nor its
    base64. An `http(s)://` line is a server only in the strict shape of a proxy link (explicit port, empty
    path or `/`, no query but `sni` and `pcs`), and then only in a subscription body a provider vouched for
@@ -52,7 +52,8 @@ A provider is a source of servers, and every server came from one:
    `ParsedServer.security` names the TLS layer chosen by a VLESS, VMess or Trojan link. Only VLESS
    and Trojan can name `reality`; Trojan defaults to `tls`. `ParsedServer.isUnencrypted` marks a
    plain SOCKS or HTTP proxy and VLESS links with neither a recognized TLS layer nor a non-empty
-   `encryption` option other than `none`. The core validates the encryption option itself.
+   `encryption` option other than `none`. For stored links, the core's link check determines what
+   each engine can carry. See [Engine selection](vpn.md#engines-are-not-interchangeable).
 4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
 

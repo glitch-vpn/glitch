@@ -2319,6 +2319,95 @@ final class AvailableEnginesProvider
 
 String _$availableEnginesHash() => r'ff3c7f6eb5f4ffa5c2909525b0e08be5809d2e2f';
 
+@ProviderFor(_globalTlsFingerprint)
+final _globalTlsFingerprintProvider = _GlobalTlsFingerprintProvider._();
+
+final class _GlobalTlsFingerprintProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  _GlobalTlsFingerprintProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'_globalTlsFingerprintProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$_globalTlsFingerprintHash();
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    return _globalTlsFingerprint(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
+String _$_globalTlsFingerprintHash() =>
+    r'4c7c5a57251b110d7cc6f514a9938e6728a4208e';
+
+/// The core's per-engine verdicts for every stored server under the
+/// fingerprints in use, cached in memory by `(link, fingerprint)`.
+
+@ProviderFor(linkVerdicts)
+final linkVerdictsProvider = LinkVerdictsProvider._();
+
+/// The core's per-engine verdicts for every stored server under the
+/// fingerprints in use, cached in memory by `(link, fingerprint)`.
+
+final class LinkVerdictsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<LinkVerdicts>,
+          LinkVerdicts,
+          FutureOr<LinkVerdicts>
+        >
+    with $FutureModifier<LinkVerdicts>, $FutureProvider<LinkVerdicts> {
+  /// The core's per-engine verdicts for every stored server under the
+  /// fingerprints in use, cached in memory by `(link, fingerprint)`.
+  LinkVerdictsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'linkVerdictsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$linkVerdictsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<LinkVerdicts> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<LinkVerdicts> create(Ref ref) {
+    return linkVerdicts(ref);
+  }
+}
+
+String _$linkVerdictsHash() => r'11b9b930bfdc9b2517db872d3e16e4f60e657d15';
+
 @ProviderFor(themeVariant)
 final themeVariantProvider = ThemeVariantProvider._();
 

@@ -26,6 +26,7 @@ import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/engine_support.dart' show engineFor;
+import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/session_geo.dart';
@@ -778,14 +779,28 @@ class HomeController extends _$HomeController {
     );
     if (pool == null) return const Err(NothingSelected());
     if (selection.poolsAcrossProviders) {
-      final available = await ref.read(vpnServiceProvider).availableEngines();
+      final vpn = ref.read(vpnServiceProvider);
+      final available = await vpn.availableEngines();
       final protocols = {
         for (final pooled in pool.servers) pooled.parsed.protocol,
       };
+      final wantedFingerprint = pool.fingerprint ?? preferences.tlsFingerprint;
+      final LinkVerdicts verdicts;
+      switch (await vpn.ensureLinkVerdicts(
+        [for (final pooled in pool.servers) pooled.parsed.rawLink],
+        fingerprints: [wantedFingerprint],
+      )) {
+        case Ok(:final value):
+          verdicts = value;
+        case Err():
+          return const Err(LinkCheckFailed());
+      }
       pool = narrowToEngine(
         pool,
         available: available,
         mode: preferences.engineMode,
+        verdicts: verdicts,
+        fingerprint: wantedFingerprint,
       );
       if (pool == null) {
         return Err(

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
@@ -16,6 +18,7 @@ import 'package:glitch_vpn/features/settings/application/rule_support.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/advanced_routing_host.dart';
+import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/routing_fixtures.dart';
 
@@ -65,8 +68,10 @@ void main() {
     EngineMode mode = EngineMode.auto,
     List<ProviderWithServers>? stored,
   }) async {
+    final vpn = FakeVpnService();
     final container = ProviderContainer(
       overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
         routingControllerProvider.overrideWith(
           () => StaticRoutingController(state),
         ),
@@ -93,6 +98,7 @@ void main() {
     await container.read(configGroupsProvider.future);
     await container.read(preferencesProvider.future);
     await container.read(availableEnginesProvider.future);
+    await container.read(linkVerdictsProvider.future);
     await Future<void>.delayed(Duration.zero);
     return container.read(ruleSupportProvider).states;
   }
@@ -183,6 +189,9 @@ void main() {
       'settles, and the report names it', () async {
     final container = ProviderContainer(
       overrides: [
+        vpnServiceProvider.overrideWithValue(
+          FakeVpnService(engines: const {VpnEngine.xray}),
+        ),
         routingControllerProvider.overrideWith(
           () => StaticRoutingController(
             RoutingState(
@@ -220,10 +229,67 @@ void main() {
     await container.read(configGroupsProvider.future);
     await container.read(preferencesProvider.future);
     await container.read(availableEnginesProvider.future);
+    await container.read(linkVerdictsProvider.future);
     await Future<void>.delayed(Duration.zero);
 
     final report = container.read(ruleSupportProvider);
     expect(report.states[1], RuleSupportState.notCarried);
     expect(report.engines[1], VpnEngine.xray);
+  });
+
+  test('marks nothing notCarried before the core has answered', () async {
+    final vpn = FakeVpnService()..linkCheckGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(
+            RoutingState(
+              groups: [
+                group(1, 0, [
+                  route(
+                    1,
+                    'a.example',
+                    const RouteTarget.server(serverId: 4, name: 'hysteria'),
+                    1,
+                  ),
+                ]),
+              ],
+            ),
+          ),
+        ),
+        configGroupsProvider.overrideWith((ref) => Stream.value(providers)),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              engineMode: EngineMode.xray,
+              desktopAdvanced: true,
+              selection: const SelectedServer(1),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    await container.read(routingControllerProvider.future);
+    await container.read(configGroupsProvider.future);
+    await container.read(preferencesProvider.future);
+    await container.read(availableEnginesProvider.future);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(container.read(ruleSupportProvider).states, isEmpty);
+
+    vpn.linkCheckGate!.complete();
+    await container.read(linkVerdictsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      container.read(ruleSupportProvider).states[1],
+      RuleSupportState.notCarried,
+    );
   });
 }

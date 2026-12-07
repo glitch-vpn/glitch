@@ -13,6 +13,7 @@ import '../repositories/rule_repository.dart';
 import '../sources/link_parser.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
+import 'link_verdicts.dart';
 
 /// Why a rule that routes to a named target is sent to the core as a block.
 enum RouteFault {
@@ -24,15 +25,6 @@ enum RouteFault {
   /// spent.
   notCarried,
 }
-
-/// The protocols xray dials a chain's hops over: its `dialerProxy` takes
-/// outbound handlers only.
-const _xrayChainProtocols = {
-  ServerProtocol.vless,
-  ServerProtocol.vmess,
-  ServerProtocol.shadowsocks,
-  ServerProtocol.trojan,
-};
 
 /// What the `route` rules in force name, settled for one session: the targets
 /// the core is handed, the id each rule's matchers go to, and the rules that go
@@ -88,40 +80,95 @@ String? routeIdOfOutboundTag(String tag) =>
 VpnEngine? sessionEngine({
   required List<ParsedServer> pool,
   required List<ParsedServer> named,
+  List<ParsedServer> laterHops = const [],
   required Set<VpnEngine> available,
   required EngineMode mode,
-}) =>
-    (named.isEmpty
-        ? null
-        : engineForServers([...pool, ...named], available, mode)) ??
-    engineForServers(pool, available, mode);
+  required LinkVerdicts verdicts,
+  String? fingerprint,
+}) {
+  if (named.isNotEmpty || laterHops.isNotEmpty) {
+    final combined = selectEngine(
+      available: candidateEngines(available),
+      carriesAll:
+          (engine) =>
+              engineCarriesAll(
+                engine,
+                pool,
+                verdicts,
+                fingerprint: fingerprint,
+              ) &&
+              engineCarriesAll(engine, named, verdicts) &&
+              laterHops.every(
+                (hop) => engineCarriesLaterHop(engine, hop, verdicts),
+              ),
+      mode: mode,
+    );
+    if (combined != null) return combined;
+  }
+  return engineForServers(
+    pool,
+    available,
+    mode,
+    verdicts: verdicts,
+    fingerprint: fingerprint,
+  );
+}
 
-/// The links of the servers the `route` rules in [groups] name one by one, a
-/// chain's hops included: the engine that runs the session has to carry them
-/// along with the pool's own.
-List<ParsedServer> namedServerLinks(
+/// Links judged by [resolveRoutes]. Individually named servers and chain hops
+/// influence the engine choice, while group members are filtered on that engine.
+({
+  List<ParsedServer> named,
+  List<ParsedServer> laterHops,
+  List<ParsedServer> groupMembers,
+})
+routeTargetLinks(
   List<RuleGroupWithRules> groups,
   List<ProviderWithServers> providers,
 ) {
   final lookup = _ServerLookup(providers);
-  final links = <int, ParsedServer>{};
+  final named = <int>{};
+  final laterHops = <int>{};
+  final groupMembers = <int>{};
   for (final group in groups) {
     for (final rule in group.rules) {
       if (rule.outcome != RuleOutcome.route) continue;
       final target = group.targets[rule.id];
       if (target == null) continue;
-      final ids = switch (target.kind) {
-        RuleTargetKind.server => [target.serverId],
-        RuleTargetKind.chain => [for (final hop in target.hops) hop.serverId],
-        RuleTargetKind.group || RuleTargetKind.providerName => const <int?>[],
-      };
-      for (final id in ids) {
-        final parsed = id == null ? null : lookup.parsed(id);
-        if (id != null && parsed != null) links[id] = parsed;
+      switch (target.kind) {
+        case RuleTargetKind.server:
+          if (target.serverId case final id?) named.add(id);
+        case RuleTargetKind.chain:
+          if (target.hops.firstOrNull?.serverId case final id?) named.add(id);
+          laterHops.addAll(
+            target.hops.skip(1).map((hop) => hop.serverId).nonNulls,
+          );
+        case RuleTargetKind.group:
+        case RuleTargetKind.providerName:
+          final providerId = target.providerId;
+          if (providerId == null) continue;
+          if (target.kind == RuleTargetKind.providerName &&
+              group.group.providerId != providerId) {
+            continue;
+          }
+          groupMembers.addAll(
+            lookup
+                .serversOf(providerId)
+                .where(
+                  (saved) =>
+                      target.kind == RuleTargetKind.group ||
+                      saved.name == target.name,
+                )
+                .map((saved) => saved.id),
+          );
       }
     }
   }
-  return links.values.toList();
+
+  return (
+    named: named.map(lookup.parsed).nonNulls.toList(),
+    laterHops: laterHops.map(lookup.parsed).nonNulls.toList(),
+    groupMembers: groupMembers.map(lookup.parsed).nonNulls.toList(),
+  );
 }
 
 /// Settles every `route` rule of [groups] against what is stored and what
@@ -132,6 +179,7 @@ ResolvedRoutes resolveRoutes({
   required List<RuleGroupWithRules> groups,
   required List<ProviderWithServers> providers,
   required VpnEngine engine,
+  required LinkVerdicts verdicts,
 }) {
   final lookup = _ServerLookup(providers);
   final servers = <String, VpnRouteServer>{};
@@ -148,7 +196,7 @@ ResolvedRoutes resolveRoutes({
   VpnRouteServer? serverTarget(int id) {
     final parsed = lookup.parsed(id);
     if (parsed == null) return null;
-    return VpnRouteServer(id: 's$id', link: asPoolLink(parsed).rawLink);
+    return VpnRouteServer(id: 's$id', link: parsed.rawLink);
   }
 
   void settle(RuleGroupWithRules group, RoutingRule rule) {
@@ -164,7 +212,7 @@ ResolvedRoutes resolveRoutes({
         final parsed = id == null ? null : lookup.parsed(id);
         if (id == null || parsed == null) {
           faultOfRule[rule.id] = RouteFault.missing;
-        } else if (!engineCarries(engine, parsed)) {
+        } else if (!engineCarries(engine, parsed, verdicts)) {
           faultOfRule[rule.id] = RouteFault.notCarried;
         } else if (!roomFor(['s$id'])) {
           faultOfRule[rule.id] = RouteFault.notCarried;
@@ -199,7 +247,7 @@ ResolvedRoutes resolveRoutes({
         final carried = [
           for (final saved in members)
             if (lookup.parsed(saved.id) case final parsed?
-                when engineCarries(engine, parsed))
+                when engineCarries(engine, parsed, verdicts))
               saved.id,
         ];
         final id =
@@ -232,12 +280,11 @@ ResolvedRoutes resolveRoutes({
           faultOfRule[rule.id] = RouteFault.missing;
           return;
         }
-        final carried = parsed.every(
-          (link) =>
-              engineCarries(engine, link) &&
-              (engine != VpnEngine.xray ||
-                  _xrayChainProtocols.contains(link.protocol)),
-        );
+        final carried =
+            engineCarries(engine, parsed.first, verdicts) &&
+            parsed
+                .skip(1)
+                .every((hop) => engineCarriesLaterHop(engine, hop, verdicts));
         final hopIds = [for (final id in ids) 's$id'];
         if (!carried ||
             chains.length >= VpnRouteTargets.maxChains ||
@@ -293,7 +340,7 @@ class _ServerLookup {
     final saved = _byId[id];
     if (saved == null) return null;
     return switch (parseLink(saved.rawLink)) {
-      LinkParsed(:final server) => server,
+      LinkParsed(:final server) => asPoolLink(server),
       _ => null,
     };
   });

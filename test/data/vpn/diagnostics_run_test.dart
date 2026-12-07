@@ -19,6 +19,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 
 const _addresses = ['https://one.example/ok', 'https://two.example/ip'];
 
@@ -52,7 +53,9 @@ class _Harness {
     int servers = 2,
     this.addresses = _addresses,
     Set<VpnEngine> engines = const {VpnEngine.xray, VpnEngine.mihomo},
-  }) : vpn = FakeVpnService(engines: engines),
+  }) : vpn = FakeVpnService(engines: engines)
+         ..verdictAnswer =
+             ((_, _) => linkVerdictResult(xray: false, mihomo: true)),
        client = _FakeCheckClient(),
        provider = ProviderWithServers(
          provider: manualProvider,
@@ -207,6 +210,19 @@ void main() {
       }
       expect(harness.vpn.relayLinks, isEmpty);
       expect(harness.client.requested, isEmpty);
+    });
+  });
+
+  test('a failed link check fails the server rather than falling back', () {
+    fakeAsync((async) {
+      final harness = _Harness(servers: 1);
+      harness.vpn.linkCheckFailed = true;
+      harness.start();
+      _settle(async);
+      final failed = harness.latest.servers.single as ServerFailed;
+      expect(failed.failure.kind, DiagnosticFailureKind.other);
+      expect(failed.engine, isNull);
+      expect(harness.vpn.relayLinks, isEmpty);
     });
   });
 

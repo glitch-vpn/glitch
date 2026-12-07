@@ -95,11 +95,12 @@ areas:
     risk: high
 
   - id: vpn/engines
-    what: The per-engine lists connect() is validated against, and engine selection
+    what: The per-engine lists connect() is validated against, core link verdicts and engine selection
     paths:
       - lib/data/vpn/engine_support.dart
-      - lib/data/vpn/xray_xhttp_extra.dart
+      - lib/data/vpn/link_verdicts.dart
       - test/data/vpn/engine_support_test.dart
+      - test/support/link_verdicts.dart
     tests:
       - flutter test test/data/vpn/engine_support_test.dart
     checks: [AF-01/connect, AF-03/accepted]

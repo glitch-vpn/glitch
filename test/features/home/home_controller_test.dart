@@ -2361,4 +2361,59 @@ void main() {
       },
     );
   });
+
+  group('auto across providers waits on core verdicts', () {
+    test(
+      'holds connect until link check completes and narrows with its answers',
+      () async {
+        final gate = Completer<void>();
+        final narrowVpn = FakeVpnService(engines: const {VpnEngine.xray})
+          ..linkCheckGate = gate;
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(narrowVpn)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        await notifier.addConfigs(
+          'vless://uuid@a.example.com:443?security=tls#A\n'
+          'hysteria2://pass@h.example.com:443#H',
+        );
+        await other
+            .read(settingsRepositoryProvider)
+            .setSelection(const SelectedAllProviders());
+
+        final connecting = notifier.connect();
+        await pumpEventQueue();
+        expect(narrowVpn.connected, isNull);
+
+        gate.complete();
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        expect(narrowVpn.connected!.map((server) => server.name), ['A']);
+      },
+    );
+
+    test(
+      'returns LinkCheckFailed without connecting when link check fails',
+      () async {
+        final failingVpn = FakeVpnService(engines: const {VpnEngine.xray})
+          ..linkCheckFailed = true;
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(failingVpn)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        await notifier.addConfigs(
+          'vless://uuid@a.example.com:443?security=tls#A',
+        );
+        await other
+            .read(settingsRepositoryProvider)
+            .setSelection(const SelectedAllProviders());
+
+        final result = await notifier.connect();
+
+        expect(failureOf(result), isA<LinkCheckFailed>());
+        expect(failingVpn.connected, isNull);
+      },
+    );
+  });
 }
