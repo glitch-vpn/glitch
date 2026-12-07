@@ -67,3 +67,11 @@ reboot (on Windows it opens the app in the tray); «Connect on launch» alone co
 connect at every start, even when the VPN was off before — except with no server chosen, or after the user
 disconnected by hand during the session.
 
+## Design approved with a change, 2026-12-07 (q127)
+The person approved K51, GM1–GM7, GB1 and TV158–TV161 with one change: «Start automatically» means the app starts when
+the system starts — power-on on phone, tablet and TV, sign-in on Windows — and the in-app update is secondary (the switch
+helps it). So the description names the system start, and on a phone too the app starts itself at power-on (a
+`BOOT_COMPLETED` start of the VPN service once the VPN consent is granted, MIUI's Autostart on Xiaomi), no longer leaving
+boot to Always-on VPN alone. The designer's three questions were left as recommended: no battery or notification rows
+on TV, no second warning before the download, no manual confirmation of MIUI's Autostart.
+

@@ -36,4 +36,6 @@ the switch therefore means «connect at boot», not «open the app».
 (after an in-app update, at boot on TV) bring the tunnel back only when it is on and its permissions are granted. This
 card's «Connect on launch» builds on that switch rather than adding a second boot path.
 2026-12-07, the person: «Connect on launch» is drawn in B-0672's block beside «Start automatically», and built with it.
+2026-12-07, the person (q127): «Start automatically» starts the app at power-on on phones too, so the phone's boot no
+longer rests on Always-on VPN alone; the notes above about phones are superseded by B-0672's card.
 
