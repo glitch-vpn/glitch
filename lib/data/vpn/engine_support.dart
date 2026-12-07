@@ -148,6 +148,30 @@ bool engineCarriesLaterHop(
     ) ??
     false;
 
+/// Whether [engine] carries [server] as the first hop of a chain.
+///
+/// xray builds a chain only when every hop, the first included, is one it can
+/// chain, and that is `laterHop` as well as `carried`. A first hop it would
+/// dial alone but not chain — an ECH lookup, a browser dialer — is left out,
+/// so the connect is never handed a chain xray refuses. mihomo counts the
+/// first hop by the single-outbound verdict.
+bool engineCarriesFirstHop(
+  VpnEngine engine,
+  ParsedServer server,
+  LinkVerdicts verdicts, {
+  String? fingerprint,
+}) {
+  final carried = engineCarries(
+    engine,
+    server,
+    verdicts,
+    fingerprint: fingerprint,
+  );
+  if (engine != VpnEngine.xray) return carried;
+  return carried &&
+      engineCarriesLaterHop(engine, server, verdicts, fingerprint: fingerprint);
+}
+
 /// mihomo has no `leastping`; `url-test` is its least-ping equivalent.
 String balancerStrategyFor(VpnEngine engine) => switch (engine) {
   VpnEngine.xray => 'leastping',

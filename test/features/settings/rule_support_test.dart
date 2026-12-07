@@ -7,7 +7,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart' show SavedServer;
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
@@ -291,5 +293,130 @@ void main() {
       container.read(ruleSupportProvider).states[1],
       RuleSupportState.notCarried,
     );
+  });
+
+  Future<RuleSupportReport> chainReport({
+    required RouteTarget target,
+    required List<SavedServer> servers,
+    Set<VpnEngine> engines = const {VpnEngine.xray},
+  }) async {
+    final container = ProviderContainer(
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService(engines: engines)),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(
+            RoutingState(
+              groups: [
+                group(1, 0, [route(1, 'a.example', target, 1)]),
+              ],
+            ),
+          ),
+        ),
+        configGroupsProvider.overrideWith(
+          (ref) => Stream.value([
+            ProviderWithServers(
+              provider: subscriptionProvider(1, 'One'),
+              servers: servers,
+            ),
+          ]),
+        ),
+        availableEnginesProvider.overrideWith((ref) async => engines),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              desktopAdvanced: true,
+              selection: const SelectedServer(1),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    await container.read(routingControllerProvider.future);
+    await container.read(configGroupsProvider.future);
+    await container.read(preferencesProvider.future);
+    await container.read(availableEnginesProvider.future);
+    await container.read(linkVerdictsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    return container.read(ruleSupportProvider);
+  }
+
+  test(
+    'a socks or http first hop before a vless hop is not carried on xray',
+    () async {
+      final pool = savedServer(1, 'pool', providerId: 1);
+      final next = savedServer(2, 'next', providerId: 1);
+      final hops = [
+        savedServer(
+          6,
+          'socks',
+          providerId: 1,
+          protocol: ServerProtocol.socks,
+        ).copyWith(rawLink: 'socks5://u:p@socks.example.com:1080#socks'),
+        savedServer(
+          7,
+          'http',
+          providerId: 1,
+          protocol: ServerProtocol.http,
+        ).copyWith(rawLink: 'http://u:p@http.example.com:8080#http'),
+      ];
+      for (final first in hops) {
+        final report = await chainReport(
+          target: RouteTarget.chain([
+            RouteHop(serverId: first.id, label: first.name),
+            const RouteHop(serverId: 2, label: 'next'),
+          ]),
+          servers: [pool, next, first],
+        );
+
+        expect(
+          report.states[1],
+          RuleSupportState.notCarried,
+          reason: first.name,
+        );
+        expect(report.engines[1], VpnEngine.xray, reason: first.name);
+      }
+    },
+  );
+
+  test('a socks first hop before a vless hop runs on mihomo', () async {
+    final pool = savedServer(1, 'pool', providerId: 1);
+    final next = savedServer(2, 'next', providerId: 1);
+    final socks = savedServer(
+      6,
+      'socks',
+      providerId: 1,
+      protocol: ServerProtocol.socks,
+    ).copyWith(rawLink: 'socks5://u:p@socks.example.com:1080#socks');
+    final report = await chainReport(
+      target: const RouteTarget.chain([
+        RouteHop(serverId: 6, label: 'socks'),
+        RouteHop(serverId: 2, label: 'next'),
+      ]),
+      servers: [pool, next, socks],
+      engines: {VpnEngine.xray, VpnEngine.mihomo},
+    );
+
+    expect(report.states[1], RuleSupportState.supported);
+    expect(report.engines[1], VpnEngine.mihomo);
+  });
+
+  test('a vless first hop before a vless hop is carried on xray', () async {
+    final report = await chainReport(
+      target: const RouteTarget.chain([
+        RouteHop(serverId: 2, label: 'first'),
+        RouteHop(serverId: 3, label: 'next'),
+      ]),
+      servers: [
+        savedServer(1, 'pool', providerId: 1),
+        savedServer(2, 'first', providerId: 1),
+        savedServer(3, 'next', providerId: 1),
+      ],
+      engines: {VpnEngine.xray, VpnEngine.mihomo},
+    );
+
+    expect(report.states[1], RuleSupportState.supported);
+    expect(report.engines[1], VpnEngine.xray);
   });
 }

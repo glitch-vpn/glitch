@@ -538,6 +538,7 @@ class VpnService {
         pool: servers,
         routeTargets: [
           ...targets.named,
+          ...targets.firstHops,
           ...targets.laterHops,
           ...targets.groupMembers,
         ],
@@ -554,6 +555,7 @@ class VpnService {
     final engine = sessionEngine(
       pool: servers,
       named: targets.named,
+      firstHops: targets.firstHops,
       laterHops: targets.laterHops,
       available: available,
       mode: mode,
@@ -569,7 +571,7 @@ class VpnService {
     _sessionEngineChoice = engine;
     _knowSession(
       pool: servers,
-      named: [...targets.named, ...targets.laterHops],
+      named: [...targets.named, ...targets.firstHops, ...targets.laterHops],
     );
     if (providers.isNotEmpty) {
       rememberStored(

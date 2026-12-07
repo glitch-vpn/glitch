@@ -120,13 +120,26 @@ LinkCheckResult defaultStubVerdict(String rawLink) {
   );
 }
 
+/// Verdicts for [results] under one fingerprint. Tests build these directly;
+/// the app's cache keys the same pairs.
+LinkVerdicts verdictsForLinks(
+  Map<String, LinkCheckResult> results, {
+  String fingerprint = '',
+}) {
+  final normalized = fingerprint.trim();
+  return LinkVerdicts.of({
+    for (final MapEntry(:key, :value) in results.entries)
+      (key, normalized): value,
+  });
+}
+
 /// Builds a [LinkVerdicts] over [links], using [overrides] first and
 /// [defaultStubVerdict] for the rest.
 LinkVerdicts stubLinkVerdicts(
   Iterable<String> links, {
   Map<String, LinkCheckResult> overrides = const {},
   String fingerprint = '',
-}) => LinkVerdicts.forLinks({
+}) => verdictsForLinks({
   for (final link in links) link: overrides[link] ?? defaultStubVerdict(link),
   ...overrides,
 }, fingerprint: fingerprint);

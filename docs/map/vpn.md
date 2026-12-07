@@ -196,6 +196,8 @@ A group runs on one engine, and `auto` picks the engine that carries every link 
 when both do, so no link is ever dropped. The core itself decides what each engine carries through
 `GlitchVpnCore.checkLinks` (`LinkCheckResult`: per-engine `carried` for a single outbound and
 `laterHop` for a hop after the first in a chain), and the app keeps no second copy of those rules.
+On xray a chain's first hop counts only when both are true (`engineCarriesFirstHop`): a hop xray
+would dial alone but not chain is left out. mihomo's first hop stays `carried`.
 The core refuses a raw `[Interface]` config that shares a pool, so `connectPoolFor` hands a pasted one
 over as an `awg://` link. A pool that xray carries runs with `leastping`; one that needs mihomo runs
 with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with
@@ -449,14 +451,18 @@ rather than implying it took effect.
 group `g<providers.id>` over that provider's servers the engine carries, a name a profile gave
 `n<rule id>` over the servers of that provider with that name, a chain `c<rule id>`. A target that is
 gone (a deleted server, a chain that lost a hop, a provider with no servers, a name no server answers
-to) or that the engine cannot carry (a link whose `carried` verdict is false, a hop after the first
-whose `laterHop` verdict is false — read apart from `carried` — or the core's caps) never becomes a proxy or
+to) or that the engine cannot carry (a link whose `carried` verdict is false, on xray a chain's first
+hop unless both `carried` and `laterHop` are true, a hop after the first whose `laterHop` verdict is
+false — read apart from `carried` — or the core's caps) never becomes a proxy or
 direct rule and a chain is never shortened: the rule's matchers go into the same tier's `block`, and
 `ruleSupport` marks the rule `targetMissing` or `notCarried`. A route rule that was never resolved
 blocks too.
 
-`connect` chooses the engine over the pool and the servers rules name one by one, using `laterHop`
-for the hops after the first. If no engine can build both, the pool decides and those rules are
+`connect` chooses the engine over the pool, the servers rules name one by one, and a chain's hops.
+On xray the first hop counts only when `carried` and `laterHop` are both true, so a first hop that
+would look up ECH or dial through the browser is left out with the rule, and the connect is never
+handed a chain xray refuses. mihomo still counts the first hop by `carried` and every later hop by
+`laterHop`. If no engine can build the pool and the hops, the pool decides and those rules are
 marked. It checks `GlitchVpnCore.routeTargetsSupported()`
 before sending a route and refuses with `RouteTargetsNotInBuild`, as it does the core's own
 `ROUTE_TARGETS_NOT_IN_BUILD`. An engine of its own for AmneziaWG does not exist here, since awg and

@@ -71,6 +71,7 @@ RuleSupportReport ruleSupport(Ref ref) {
       sessionEngine(
         pool: poolServers,
         named: targets.named,
+        firstHops: targets.firstHops,
         laterHops: targets.laterHops,
         available: available,
         mode: preferences.engineMode,

@@ -285,10 +285,10 @@ void main() {
     });
 
     test('reads laterHop apart from carried on hops after the first', () {
-      final verdicts = LinkVerdicts.forLinks({
+      final verdicts = verdictsForLinks({
         _berlin.rawLink: linkVerdictResult(
           xray: true,
-          xrayLaterHop: false,
+          xrayLaterHop: true,
           mihomo: true,
           mihomoLaterHop: false,
         ),
@@ -315,6 +315,143 @@ void main() {
           verdicts: verdicts,
         ).faultOf(1),
         RouteFault.notCarried,
+      );
+    });
+
+    test(
+      'a socks or http first hop before a vless hop does not go to xray',
+      () {
+        final second = _oslo;
+        final hops = [
+          savedServer(
+            6,
+            'socks',
+            protocol: ServerProtocol.socks,
+          ).copyWith(rawLink: 'socks5://u:p@socks.example.com:1080#socks'),
+          savedServer(
+            7,
+            'http',
+            protocol: ServerProtocol.http,
+          ).copyWith(rawLink: 'http://u:p@http.example.com:8080#http'),
+        ];
+        for (final first in hops) {
+          final providers = [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [_berlin, second, first],
+            ),
+          ];
+          final chain = RouteTarget.chain([
+            RouteHop(serverId: first.id, label: first.name),
+            RouteHop(serverId: second.id, label: second.name),
+          ]);
+          final group = _groupOf({_route(1, 'a.example'): chain});
+          final verdicts = stubLinkVerdicts([
+            first.rawLink,
+            second.rawLink,
+            _berlin.rawLink,
+          ]);
+          ResolvedRoutes on(VpnEngine engine) => resolveRoutes(
+            groups: [group],
+            providers: providers,
+            engine: engine,
+            verdicts: verdicts,
+          );
+
+          expect(
+            on(VpnEngine.xray).faultOf(1),
+            RouteFault.notCarried,
+            reason: first.name,
+          );
+          expect(
+            on(VpnEngine.xray).targets.chains,
+            isEmpty,
+            reason: first.name,
+          );
+          expect(
+            on(VpnEngine.mihomo).faultOf(1),
+            first.protocol == ServerProtocol.socks
+                ? isNull
+                : RouteFault.notCarried,
+            reason: first.name,
+          );
+
+          final links = routeTargetLinks([group], providers);
+          expect(
+            sessionEngine(
+              pool: links.laterHops,
+              named: links.named,
+              firstHops: links.firstHops,
+              laterHops: links.laterHops,
+              available: {VpnEngine.xray, VpnEngine.mihomo},
+              mode: EngineMode.auto,
+              verdicts: verdicts,
+            ),
+            first.protocol == ServerProtocol.socks
+                ? VpnEngine.mihomo
+                : VpnEngine.xray,
+            reason: first.name,
+          );
+        }
+      },
+    );
+
+    test('a vless first hop before a vless hop still goes to xray', () {
+      final links = routeTargetLinks([
+        _groupOf({_route(1, 'a.example'): _chain}),
+      ], _providers);
+
+      expect(
+        sessionEngine(
+          pool: links.laterHops,
+          named: links.named,
+          firstHops: links.firstHops,
+          laterHops: links.laterHops,
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          mode: EngineMode.auto,
+          verdicts: _defaultVerdicts,
+        ),
+        VpnEngine.xray,
+      );
+      expect(
+        _resolve({_route(1, 'a.example'): _chain}, VpnEngine.xray).faultOf(1),
+        isNull,
+      );
+      expect(
+        _resolve({
+          _route(1, 'a.example'): _chain,
+        }, VpnEngine.xray).targets.chains,
+        isNotEmpty,
+      );
+    });
+
+    test('a first hop xray carries alone but not in a chain is not carried '
+        'on xray', () {
+      final verdicts = verdictsForLinks({
+        _berlin.rawLink: linkVerdictResult(
+          xray: true,
+          xrayLaterHop: false,
+          mihomo: true,
+          mihomoLaterHop: false,
+        ),
+        _oslo.rawLink: linkVerdictResult(),
+      });
+
+      expect(
+        _resolve(
+          {_route(1, 'a.example'): _chain},
+          VpnEngine.xray,
+          verdicts: verdicts,
+        ).faultOf(1),
+        RouteFault.notCarried,
+      );
+      expect(
+        _resolve(
+          {_route(1, 'a.example'): _chain},
+          VpnEngine.mihomo,
+          verdicts: verdicts,
+        ).faultOf(1),
+        isNull,
       );
     });
 
@@ -458,7 +595,8 @@ void main() {
         }),
       ], _providers);
 
-      expect(links.named.map((link) => link.name), ['berlin', 'hysteria']);
+      expect(links.named.map((link) => link.name), ['hysteria']);
+      expect(links.firstHops.map((link) => link.name), ['berlin']);
       expect(links.laterHops.map((link) => link.name), ['oslo']);
       expect(links.groupMembers.map((link) => link.name), [
         'berlin',
@@ -472,7 +610,7 @@ void main() {
       final servers = routeTargetLinks([
         _groupOf({_route(1, 'a.example'): _chain}),
       ], _providers);
-      final verdicts = LinkVerdicts.forLinks({
+      final verdicts = verdictsForLinks({
         _berlin.rawLink: linkVerdictResult(),
         _oslo.rawLink: linkVerdictResult(
           xray: false,
@@ -483,8 +621,9 @@ void main() {
       });
       expect(
         sessionEngine(
-          pool: servers.named,
+          pool: servers.firstHops,
           named: servers.named,
+          firstHops: servers.firstHops,
           laterHops: servers.laterHops,
           available: {VpnEngine.xray, VpnEngine.mihomo},
           mode: EngineMode.auto,

@@ -73,20 +73,21 @@ final _xrayRouteTag = RegExp(r'^(?:rt|rb|rg|rc)-([a-z0-9]{1,16})(?:-\d+)?$');
 String? routeIdOfOutboundTag(String tag) =>
     _xrayRouteTag.firstMatch(tag)?.group(1);
 
-/// The engine a session runs: one that carries the pool and the servers rules
-/// name one by one, else the pool's own, whose named servers are then marked
-/// not carried. The connect and the marks on the rules table both settle it
-/// here, so a row says what the connect will do.
+/// The engine a session runs: one that carries the pool, the servers a rule
+/// names one by one and every hop of a chain, else the pool's own, whose
+/// named servers are then marked not carried. The connect and the marks on
+/// the rules table both settle it here, so a row says what the connect will do.
 VpnEngine? sessionEngine({
   required List<ParsedServer> pool,
   required List<ParsedServer> named,
+  List<ParsedServer> firstHops = const [],
   List<ParsedServer> laterHops = const [],
   required Set<VpnEngine> available,
   required EngineMode mode,
   required LinkVerdicts verdicts,
   String? fingerprint,
 }) {
-  if (named.isNotEmpty || laterHops.isNotEmpty) {
+  if (named.isNotEmpty || firstHops.isNotEmpty || laterHops.isNotEmpty) {
     final combined = selectEngine(
       available: candidateEngines(available),
       carriesAll:
@@ -98,6 +99,9 @@ VpnEngine? sessionEngine({
                 fingerprint: fingerprint,
               ) &&
               engineCarriesAll(engine, named, verdicts) &&
+              firstHops.every(
+                (hop) => engineCarriesFirstHop(engine, hop, verdicts),
+              ) &&
               laterHops.every(
                 (hop) => engineCarriesLaterHop(engine, hop, verdicts),
               ),
@@ -114,10 +118,13 @@ VpnEngine? sessionEngine({
   );
 }
 
-/// Links judged by [resolveRoutes]. Individually named servers and chain hops
-/// influence the engine choice, while group members are filtered on that engine.
+/// Links [sessionEngine] and [resolveRoutes] judge. A chain's first hop is
+/// kept apart from the servers a rule names one by one: on xray the first hop
+/// has to be chainable, and a named server does not. Group members are
+/// filtered on the engine those settle, not counted toward it.
 ({
   List<ParsedServer> named,
+  List<ParsedServer> firstHops,
   List<ParsedServer> laterHops,
   List<ParsedServer> groupMembers,
 })
@@ -127,6 +134,7 @@ routeTargetLinks(
 ) {
   final lookup = _ServerLookup(providers);
   final named = <int>{};
+  final firstHops = <int>{};
   final laterHops = <int>{};
   final groupMembers = <int>{};
   for (final group in groups) {
@@ -138,7 +146,9 @@ routeTargetLinks(
         case RuleTargetKind.server:
           if (target.serverId case final id?) named.add(id);
         case RuleTargetKind.chain:
-          if (target.hops.firstOrNull?.serverId case final id?) named.add(id);
+          if (target.hops.firstOrNull?.serverId case final id?) {
+            firstHops.add(id);
+          }
           laterHops.addAll(
             target.hops.skip(1).map((hop) => hop.serverId).nonNulls,
           );
@@ -166,6 +176,7 @@ routeTargetLinks(
 
   return (
     named: named.map(lookup.parsed).nonNulls.toList(),
+    firstHops: firstHops.map(lookup.parsed).nonNulls.toList(),
     laterHops: laterHops.map(lookup.parsed).nonNulls.toList(),
     groupMembers: groupMembers.map(lookup.parsed).nonNulls.toList(),
   );
@@ -281,7 +292,7 @@ ResolvedRoutes resolveRoutes({
           return;
         }
         final carried =
-            engineCarries(engine, parsed.first, verdicts) &&
+            engineCarriesFirstHop(engine, parsed.first, verdicts) &&
             parsed
                 .skip(1)
                 .every((hop) => engineCarriesLaterHop(engine, hop, verdicts));
