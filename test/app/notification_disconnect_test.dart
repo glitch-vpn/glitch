@@ -1,0 +1,122 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/app_container.dart';
+import 'package:glitch_vpn/app/notification_disconnect.dart';
+import 'package:glitch_vpn/app/ui_launch.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:hand_disconnect/hand_disconnect.dart';
+
+import '../support/fake_vpn_service.dart';
+import '../support/fixtures.dart';
+import '../support/provider_container.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  var stored = false;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  setUp(() {
+    stored = false;
+    messenger.setMockMethodCallHandler(handDisconnectChannel, (call) async {
+      switch (call.method) {
+        case 'read':
+          return stored;
+        case 'write':
+          stored = call.arguments == true;
+          return null;
+        default:
+          return null;
+      }
+    });
+  });
+
+  tearDown(() {
+    adoptUiContainer(null);
+    GlitchVpnCore.registerDisconnectPressedHandler(null);
+    messenger.setMockMethodCallHandler(handDisconnectChannel, null);
+  });
+
+  test(
+    'the notification Disconnect clears the fact, and the next isolate does not connect',
+    () async {
+      final firstDb = AppDatabase.inMemory();
+      final first = makeContainer(
+        firstDb,
+        overrides: [vpnServiceProvider.overrideWithValue(FakeVpnService())],
+      );
+      final active = first.read(activeConnectionProvider);
+      await active.started(const [1]);
+      expect(
+        (await first.read(settingsRepositoryProvider).read()).tunnelLeftUp,
+        isTrue,
+      );
+
+      adoptUiContainer(first);
+      GlitchVpnCore.registerDisconnectPressedHandler(onNotificationDisconnect);
+      await GlitchVpnCore.debugOnNativeCall(
+        const MethodCall('onDisconnectPressed'),
+      );
+
+      expect(stored, isTrue);
+      expect(active.disconnectedByHand, isTrue);
+      expect(
+        (await first.read(settingsRepositoryProvider).read()).tunnelLeftUp,
+        isFalse,
+      );
+
+      final secondDb = AppDatabase.inMemory();
+      final second = makeContainer(
+        secondDb,
+        overrides: [vpnServiceProvider.overrideWithValue(FakeVpnService())],
+      );
+      final added = await second
+          .read(configRepositoryProvider)
+          .addConfigs(oneServerLink);
+      expect(added.added, isNotEmpty);
+      await second.read(settingsRepositoryProvider).setConnectOnLaunch(true);
+      var calls = 0;
+      await onUiLaunch(
+        second,
+        gate: UiLaunchGate(),
+        connect: (_) async => calls++,
+      );
+
+      expect(calls, 0);
+      expect(second.read(activeConnectionProvider).disconnectedByHand, isTrue);
+    },
+  );
+
+  test('a new isolate connects when the user has not disconnected', () async {
+    final db = AppDatabase.inMemory();
+    final container = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(FakeVpnService())],
+    );
+    final added = await container
+        .read(configRepositoryProvider)
+        .addConfigs(oneServerLink);
+    expect(added.added, isNotEmpty);
+    await container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
+    var calls = 0;
+
+    await onUiLaunch(
+      container,
+      gate: UiLaunchGate(),
+      connect: (_) async => calls++,
+    );
+
+    expect(calls, 1);
+    expect(
+      container.read(activeConnectionProvider).disconnectedByHand,
+      isFalse,
+    );
+  });
+}

@@ -640,9 +640,13 @@ connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `Activ
 that record and reads it back from the store at launch, once the core has replayed, and only if a
 tunnel is up; a refresh or a delete waits for that (`restored`), since asked earlier it would find
 no tunnel and drop the live row. The id list is that delete guard: a launch with no tunnel clears it.
-`app_settings.tunnel_left_up` is a different fact. `started` sets it, `stoppedByUser` and `stoppedByApp`
-clear it, and a drop (`ended`) or a process that ends leaves it set. `disconnectedByHand` is
-process-local, set only by `stoppedByUser`. The delete guard
+`app_settings.tunnel_left_up` is a different fact. `started` sets it when a connect is asked for.
+`stoppedByUser` (Disconnect in the app or the notification) and `stoppedByApp` (Quit) clear it. A
+connect that fails, a drop (`ended`), and Windows ending the session leave it set. Android ending the
+VPN is the same `onDisconnectPressed` as the notification, so that path clears it until the plugin
+names the source. `disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
+`stoppedByUser`; a new process starts clear, and a new activity in the same process reads it because
+`main` runs again on the new engine. The delete guard
 carries a row if its id is in the record or the core's reported pool names its host (without regard
 to case), port and protocol, folding `wireguard` into `awg`: the core names the protocol it carries a
 link as, not the scheme it was written with. The record names the rows handed over only, so a row a

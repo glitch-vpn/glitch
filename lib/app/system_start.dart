@@ -16,6 +16,7 @@ import '../data/repositories/store_failure.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
 import 'app_container.dart';
+import 'notification_disconnect.dart';
 import 'start_with_system.dart';
 
 /// The connect an automatic start runs once it has decided to. The home's
@@ -116,6 +117,7 @@ Future<void> _onVpnSystemStart(
   VpnSystemStart start, {
   AutomaticConnect? connect,
 }) {
+  GlitchVpnCore.registerDisconnectPressedHandler(onNotificationDisconnect);
   return withSystemStartContainer((container) async {
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);
@@ -124,9 +126,10 @@ Future<void> _onVpnSystemStart(
     final preferences = await container.read(settingsRepositoryProvider).read();
     await applyStoredLocale(preferences.localeCode);
     final hasServer = await anySavedServer(container);
+    final active = container.read(activeConnectionProvider);
+    await active.restored;
     final tunnelUp = tunnelAlreadyUp(container.read(vpnServiceProvider));
-    final disconnectedByHand =
-        container.read(activeConnectionProvider).disconnectedByHand;
+    final disconnectedByHand = active.disconnectedByHand;
     if (!systemStartConnects(
       reason: start,
       connectOnLaunch: preferences.connectOnLaunch,

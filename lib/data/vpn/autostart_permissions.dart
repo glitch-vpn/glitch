@@ -9,19 +9,16 @@ import 'package:flutter/widgets.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'system_consents.dart';
+
 part 'autostart_permissions.g.dart';
 
 /// MIUI and HyperOS Autostart, from the hidden app op. [unknown] is a read
-/// that did not answer. Off Xiaomi there is no value.
+/// that did not answer. Off MIUI and HyperOS there is no value.
 enum XiaomiAutostart { on, off, unknown }
 
 /// The same name is `AUTOSTART_CHANNEL` in `MainActivity`.
 const xiaomiAutostartChannel = MethodChannel('io.github.glitchvpn/autostart');
-
-/// The same name is `NOTIFICATIONS_CHANNEL` in `MainActivity`.
-const _notificationsChannel = MethodChannel(
-  'io.github.glitchvpn/notifications',
-);
 
 /// The permission reads under Start automatically. Each is read again when
 /// the app returns to the foreground.
@@ -60,16 +57,10 @@ class SystemPermissionReads {
     final injected = _notificationsAllowed;
     if (injected != null) return injected();
     if (!_isAndroid) return true;
-    try {
-      return await _notificationsChannel.invokeMethod<bool>('areAllowed');
-    } on PlatformException {
-      return null;
-    } on MissingPluginException {
-      return null;
-    }
+    return readNotificationsAllowed();
   }
 
-  /// Xiaomi's Autostart. Null off Xiaomi, where the row is not read.
+  /// MIUI or HyperOS Autostart. Null where the row is not read.
   Future<XiaomiAutostart?> xiaomiAutostart() async {
     final injected = _xiaomiAutostart;
     if (injected != null) return injected();
@@ -89,8 +80,8 @@ class SystemPermissionReads {
     }
   }
 
-  /// Opens MIUI's Autostart page. Off Xiaomi, and where the page is missing,
-  /// this does nothing.
+  /// Opens MIUI's Autostart page. Off MIUI and HyperOS, and where the page
+  /// is missing, this does nothing.
   Future<void> openXiaomiAutostart() async {
     final injected = _openXiaomiAutostart;
     if (injected != null) return injected();
@@ -155,7 +146,7 @@ Future<bool?> notificationPermission(Ref ref) {
   return ref.watch(systemPermissionReadsProvider).notificationsAllowed();
 }
 
-/// Xiaomi Autostart. Null off Xiaomi.
+/// MIUI or HyperOS Autostart. Null where it is not read.
 @Riverpod(keepAlive: true)
 Future<XiaomiAutostart?> xiaomiAutostart(Ref ref) {
   ref.watch(permissionRefreshProvider);

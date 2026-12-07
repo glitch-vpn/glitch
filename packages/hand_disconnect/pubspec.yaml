@@ -1,0 +1,19 @@
+name: hand_disconnect
+description: Process memory of a disconnect the user asked for.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.7.2
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.glitchvpn.hand_disconnect
+        pluginClass: HandDisconnectPlugin

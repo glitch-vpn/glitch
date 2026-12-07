@@ -2,9 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:io' show Platform;
-
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/result.dart';
@@ -13,13 +10,9 @@ import '../features/home/application/home_notifier.dart';
 import 'start_with_system.dart';
 import 'system_start.dart';
 
-/// The channel `MainActivity` uses when a new activity is created against an
-/// engine that is already running. The same name is `UI_LAUNCH_CHANNEL`.
-const uiLaunchChannel = MethodChannel('io.github.glitchvpn/ui_launch');
-
-/// Counts interface launches in this process. Each [note] is one launch — a
-/// cold start, or the activity created again — and [take] accepts one connect
-/// for it.
+/// Counts interface launches in one isolate. Each [note] is one launch of that
+/// isolate's engine, and [take] accepts one connect for it. A new activity
+/// starts a new engine, so `main` runs again and that launch is a new gate.
 class UiLaunchGate {
   var _seen = 0;
   var _acted = 0;
@@ -35,22 +28,6 @@ class UiLaunchGate {
 
 /// The gate for the running interface. A test passes its own.
 final uiLaunchGate = UiLaunchGate();
-
-/// A later activity in this process. The first launch is [onUiLaunch] from
-/// `main`, because this handler is not set until the engine is up.
-void listenForLaterUiLaunches(
-  ProviderContainer container, {
-  UiLaunchGate? gate,
-  bool? isAndroid,
-  AutomaticConnect? connect,
-}) {
-  if (!(isAndroid ?? Platform.isAndroid)) return;
-  uiLaunchChannel.setMethodCallHandler((call) async {
-    if (call.method == 'launched') {
-      await onUiLaunch(container, gate: gate, connect: connect);
-    }
-  });
-}
 
 /// One launch of the interface. Connects when Connect on launch is on, once
 /// for this launch.
@@ -77,11 +54,12 @@ Future<void> connectNotedLaunch(
     final initialized = await container.read(vpnInitializationProvider.future);
     if (initialized case Err()) return;
 
+    final active = container.read(activeConnectionProvider);
+    await active.restored;
     final preferences = await container.read(settingsRepositoryProvider).read();
     final hasServer = await anySavedServer(container);
     final tunnelUp = tunnelAlreadyUp(container.read(vpnServiceProvider));
-    final disconnectedByHand =
-        container.read(activeConnectionProvider).disconnectedByHand;
+    final disconnectedByHand = active.disconnectedByHand;
     if (!connectsOnLaunch(
       connectOnLaunch: preferences.connectOnLaunch,
       hasServer: hasServer,

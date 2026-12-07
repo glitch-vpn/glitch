@@ -240,12 +240,12 @@ final class NotificationPermissionProvider
 String _$notificationPermissionHash() =>
     r'1251e02206e3f9cde8d23377eff19761b2143914';
 
-/// Xiaomi Autostart. Null off Xiaomi.
+/// MIUI or HyperOS Autostart. Null where it is not read.
 
 @ProviderFor(xiaomiAutostart)
 final xiaomiAutostartProvider = XiaomiAutostartProvider._();
 
-/// Xiaomi Autostart. Null off Xiaomi.
+/// MIUI or HyperOS Autostart. Null where it is not read.
 
 final class XiaomiAutostartProvider
     extends
@@ -255,7 +255,7 @@ final class XiaomiAutostartProvider
           FutureOr<XiaomiAutostart?>
         >
     with $FutureModifier<XiaomiAutostart?>, $FutureProvider<XiaomiAutostart?> {
-  /// Xiaomi Autostart. Null off Xiaomi.
+  /// MIUI or HyperOS Autostart. Null where it is not read.
   XiaomiAutostartProvider._()
     : super(
         from: null,

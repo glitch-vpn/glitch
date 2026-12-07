@@ -233,6 +233,9 @@ class _WindowsTray {
         ),
   );
 
+  var _windowsSessionEnding = false;
+  Future<void>? _sessionStop;
+
   late final _close = WindowsCloseRequests(
     shouldHide: () async {
       if (!_hasIcon) return false;
@@ -261,6 +264,7 @@ class _WindowsTray {
         case 'quit':
           await _reportErrors(_close.quit);
         case 'endSession':
+          _windowsSessionEnding = true;
           await WidgetsBinding.instance.handleRequestAppExit();
         case 'connect':
           await _reportErrors(_connect);
@@ -270,7 +274,14 @@ class _WindowsTray {
     });
     _exitListener = AppLifecycleListener(
       onExitRequested: () async {
-        await _reportErrors(_close.prepareExit);
+        if (_windowsSessionEnding) {
+          _sessionStop ??= _ref
+              .read(vpnServiceProvider)
+              .stopForEndSession(_ref.read(vpnInitializationProvider.future));
+          await _reportErrors(() => _sessionStop!);
+        } else {
+          await _reportErrors(_close.prepareExit);
+        }
         return AppExitResponse.exit;
       },
     );

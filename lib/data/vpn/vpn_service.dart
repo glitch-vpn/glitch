@@ -254,9 +254,13 @@ class VpnService {
   bool _unavailable = false;
   bool _initialized = false;
   bool _quitting = false;
+  bool _endingWindowsSession = false;
 
-  /// A quit is stopping the session, which is distinct from the process dying.
+  /// A quit is stopping the session, which is distinct from the process dying
+  /// and from Windows ending the session.
   bool get stoppingForQuit => _quitting;
+
+  bool get _refusesConnect => _quitting || _endingWindowsSession;
 
   /// Bumped when the user disconnects, so a connect still waiting on verdicts
   /// does not start the tunnel after the stop has returned.
@@ -529,12 +533,13 @@ class VpnService {
     final generation = _connectGeneration;
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
-    if (_quitting) return const Err(TunnelSetupFailed());
+    if (_refusesConnect) return const Err(TunnelSetupFailed());
 
-    // A quit refuses the start. A disconnect while this call waited does not
-    // start the tunnel after the stop has returned.
+    // A quit, or Windows ending the session, refuses the start. A disconnect
+    // while this call waited does not start the tunnel after the stop has
+    // returned.
     Result<void, ConnectFailure>? abandoned() {
-      if (_quitting) return const Err(TunnelSetupFailed());
+      if (_refusesConnect) return const Err(TunnelSetupFailed());
       if (generation != _connectGeneration) return const Ok(null);
       return null;
     }
@@ -707,10 +712,21 @@ class VpnService {
     await _core.disconnect();
   }
 
-  /// Stops the VPN or proxy on Windows exit, including when Windows ends the
-  /// session. Waits for the stop report, within the runner's end-session budget.
-  Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) async {
+  /// Stops the tunnel because the user quit. The stored fact that a tunnel was
+  /// left up is cleared. Waits for the stop report, within the runner's
+  /// end-session budget.
+  Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) {
     _quitting = true;
+    return _stopForExit(ready);
+  }
+
+  /// Stops the tunnel because Windows is ending the session. The stored fact
+  /// stays, so the next sign-in finds a tunnel that was left up.
+  Future<void> stopForEndSession(Future<Result<void, ConnectFailure>> ready) =>
+      _stopForExit(ready);
+
+  Future<void> _stopForExit(Future<Result<void, ConnectFailure>> ready) async {
+    _endingWindowsSession = true;
     final stopped = Completer<void>();
     StreamSubscription<VpnStatusUpdate>? reports;
     var quitBudgetExpired = false;

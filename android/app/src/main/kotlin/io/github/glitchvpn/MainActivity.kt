@@ -101,14 +101,6 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleDevice)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUTOSTART_CHANNEL)
             .setMethodCallHandler(::handleAutostart)
-        if (boundEngine !== flutterEngine) {
-            boundEngine = flutterEngine
-            launchesOfBoundEngine = 0
-        }
-        uiLaunchChannel = MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            UI_LAUNCH_CHANNEL,
-        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -177,7 +169,6 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        noteUiLaunch()
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
         val params = flutterView.layoutParams
@@ -464,23 +455,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /**
-     * The first creation of an engine is the cold start, which Dart counts
-     * itself. A later creation of the activity against that same engine is
-     * another launch.
-     */
-    private fun noteUiLaunch() {
-        val engine = flutterEngine
-        if (engine != null && boundEngine !== engine) {
-            boundEngine = engine
-            launchesOfBoundEngine = 0
-        }
-        launchesOfBoundEngine += 1
-        if (launchesOfBoundEngine > 1) {
-            uiLaunchChannel?.invokeMethod("launched", null)
-        }
-    }
-
     private fun handleAutostart(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "read" -> result.success(readXiaomiAutostart())
@@ -489,9 +463,9 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /** On, off, unknown, or absent when this is not a Xiaomi device. */
+    /** On, off, unknown, or absent when this is not MIUI or HyperOS. */
     private fun readXiaomiAutostart(): String {
-        if (!isXiaomi()) return "absent"
+        if (!runsMiuiOrHyperOs()) return "absent"
         return try {
             val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
             val mode = appOps.javaClass.getMethod(
@@ -510,11 +484,10 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun isXiaomi(): Boolean {
-        if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) return true
-        return systemProperty("ro.miui.ui.version.name").isNotEmpty() ||
+    /** MIUI and HyperOS name themselves. The manufacturer alone does not. */
+    private fun runsMiuiOrHyperOs(): Boolean =
+        systemProperty("ro.miui.ui.version.name").isNotEmpty() ||
             systemProperty("ro.mi.os.version.name").isNotEmpty()
-    }
 
     private fun systemProperty(key: String): String =
         try {
@@ -584,13 +557,8 @@ class MainActivity : FlutterActivity() {
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
         // The same name is `xiaomiAutostartChannel` in `autostart_permissions.dart`.
         const val AUTOSTART_CHANNEL = "io.github.glitchvpn/autostart"
-        // The same name is `uiLaunchChannel` in `ui_launch.dart`.
-        const val UI_LAUNCH_CHANNEL = "io.github.glitchvpn/ui_launch"
         // MIUI and HyperOS Autostart, `appops` op 10008.
         const val XIAOMI_AUTOSTART_OP = 10008
-        private var uiLaunchChannel: MethodChannel? = null
-        private var boundEngine: FlutterEngine? = null
-        private var launchesOfBoundEngine = 0
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
         const val OPEN_DOCUMENT_REQUEST = 7411

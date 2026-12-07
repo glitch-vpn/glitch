@@ -187,6 +187,14 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   alone (`docs/qa/fake-provider.md`, *Walking automatic refresh*).
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
+- **A disconnect the user asked for is process memory** (`packages/hand_disconnect`, channel
+  `io.github.glitchvpn/hand_disconnect`). Every engine registers the plugin, including a headless one,
+  and a new process starts clear.
+- **Autostart is read on MIUI and HyperOS only**, told by `ro.miui.ui.version.name` or
+  `ro.mi.os.version.name`. Anywhere else the read answers `absent`.
+- **Whether notifications are allowed** is the one channel `io.github.glitchvpn/notifications`
+  (`notificationsChannel` in `lib/data/vpn/system_consents.dart`). Autostart reads it through that
+  declaration.
 - **Self-update lives in the `github` flavour only** (`android/app/src/github/AndroidManifest.xml`,
   `android/app/src/github/kotlin/io/github/glitchvpn/SelfUpdate.kt`, with a no-op stub in
   `android/app/src/play/`). The `github` flavour alone declares `REQUEST_INSTALL_PACKAGES`; the `play`
@@ -325,6 +333,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
+- `packages/hand_disconnect/` — process memory of a disconnect the user asked for.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.

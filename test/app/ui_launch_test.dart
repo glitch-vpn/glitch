@@ -11,7 +11,6 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
-import '../support/host_says.dart';
 import '../support/fixtures.dart';
 import '../support/provider_container.dart';
 
@@ -33,7 +32,6 @@ void main() {
       db,
       overrides: [vpnServiceProvider.overrideWithValue(vpn)],
     );
-    addTearDown(() => uiLaunchChannel.setMethodCallHandler(null));
   });
 
   AutomaticConnect countConnect() => (_) async => calls++;
@@ -75,23 +73,6 @@ void main() {
     expect(calls, 1);
   });
 
-  test('a later activity in the same process is another launch', () async {
-    await seedServer();
-    await enableConnectOnLaunch();
-    listenForLaterUiLaunches(
-      container,
-      gate: gate,
-      isAndroid: true,
-      connect: countConnect(),
-    );
-
-    await onUiLaunch(container, gate: gate, connect: countConnect());
-    expect(calls, 1);
-
-    await hostSays(uiLaunchChannel, 'launched');
-    expect(calls, 2);
-  });
-
   test(
     'does not connect when Connect on launch is off, and that launch is spent',
     () async {
@@ -125,7 +106,7 @@ void main() {
   });
 
   test(
-    'does not connect after the user disconnected in this process',
+    'does not connect after the user disconnected in this isolate',
     () async {
       await seedServer();
       await enableConnectOnLaunch();

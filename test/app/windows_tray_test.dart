@@ -51,10 +51,17 @@ class _TrayHome extends HomeController {
 class _TrayVpn extends FakeVpnService {
   final stopReported = Completer<void>();
   int quits = 0;
+  int sessionEnds = 0;
 
   @override
   Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) {
     quits++;
+    return stopReported.future;
+  }
+
+  @override
+  Future<void> stopForEndSession(Future<Result<void, ConnectFailure>> ready) {
+    sessionEnds++;
     return stopReported.future;
   }
 }
@@ -510,7 +517,8 @@ void main() {
         ).then((_) => acknowledged = true);
         await pumpEventQueue();
         expect(acknowledged, isFalse);
-        expect(vpn.quits, 1);
+        expect(vpn.sessionEnds, 1);
+        expect(vpn.quits, 0);
         expect(windowCalls, isEmpty);
         vpn.stopReported.complete();
         await pumpEventQueue();
@@ -519,7 +527,8 @@ void main() {
         otherCleanup.complete();
         await endSession;
         expect(await binding.handleRequestAppExit(), AppExitResponse.exit);
-        expect(vpn.quits, 1);
+        expect(vpn.sessionEnds, 1);
+        expect(vpn.quits, 0);
         expect(trayCalls, isNot(contains('finishQuit')));
       },
     );

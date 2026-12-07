@@ -114,12 +114,19 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   UI's container when the isolate has one (`adoptUiContainer`, so the home shows the connection and the
   database opens once), and on a container of its own in a fresh isolate when no UI is up. Always-on and
   a sticky restart connect. Boot and a replaced package connect when Connect on launch is on, or when a
-  tunnel was left up (`app_settings.tunnel_left_up`, set when a session starts and cleared only when the
-  user or the app stops it). None of them connects with no saved server, over a tunnel already up, or —
-  for boot, update and Connect on launch — after the user disconnected in this process. Start
+  tunnel was left up (`app_settings.tunnel_left_up`, set when a connect is asked for and cleared only by
+  Disconnect in the app or the notification, or by Quit). A connect that fails and Windows ending the
+  session leave it set. Android ending the VPN is the same `onDisconnectPressed` as the notification,
+  so that path clears it until the plugin names the source. None of them connects with no saved server, over a tunnel
+  already up, or — for boot, update and Connect on launch — after the user disconnected in this process
+  (`disconnectedByHand`, process memory in `packages/hand_disconnect`; a new activity in the same process
+  still sees it, and a new process starts clear). Start
   automatically gates the plugin's receivers, not this decision; every start applies the stored switch
   again (`lib/app/start_with_system.dart`). Connect on launch runs when the interface starts (`lib/app/ui_launch.dart`),
-  once per launch. Returning with no engine running declines the start (`lib/app/system_start.dart`).
+  once per launch: a new activity starts a new engine, so `main` runs again and that is the launch.
+  Returning with no engine running declines the start (`lib/app/system_start.dart`).
+  The notification's Disconnect is `onNotificationDisconnect` (`lib/app/notification_disconnect.dart`),
+  registered in the UI isolate and in the system-start isolate, and it runs the same stop as Home.
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`)

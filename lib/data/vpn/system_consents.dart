@@ -64,14 +64,26 @@ abstract interface class SystemConsents {
   Future<void> openChannelSettings(NoticeChannel channel);
 }
 
+/// The same name is `NOTIFICATIONS_CHANNEL` in `MainActivity.kt`.
+const notificationsChannel = MethodChannel('io.github.glitchvpn/notifications');
+
+/// Whether the app's notifications are allowed. Null when Android does not
+/// answer.
+Future<bool?> readNotificationsAllowed() async {
+  try {
+    return await notificationsChannel.invokeMethod<bool>('areAllowed');
+  } on PlatformException {
+    return null;
+  } on MissingPluginException {
+    return null;
+  }
+}
+
 /// Android's answers, from the activity's channel; every other platform asks
 /// for nothing.
 class PlatformSystemConsents implements SystemConsents {
   PlatformSystemConsents({bool? isAndroid})
     : _isAndroid = isAndroid ?? Platform.isAndroid;
-
-  // The same name is `NOTIFICATIONS_CHANNEL` in `MainActivity.kt`.
-  static const _channel = MethodChannel('io.github.glitchvpn/notifications');
 
   final bool _isAndroid;
 
@@ -84,7 +96,7 @@ class PlatformSystemConsents implements SystemConsents {
   @override
   Future<bool> notificationsAllowed() async {
     if (!_isAndroid) return true;
-    return await _invoke<bool>('areAllowed') ?? true;
+    return await readNotificationsAllowed() ?? true;
   }
 
   @override
@@ -150,7 +162,7 @@ class PlatformSystemConsents implements SystemConsents {
   Future<T?> _invoke<T>(
     String method, [
     Object? arguments,
-    MethodChannel channel = _channel,
+    MethodChannel channel = notificationsChannel,
   ]) async {
     try {
       return await channel.invokeMethod<T>(method, arguments);

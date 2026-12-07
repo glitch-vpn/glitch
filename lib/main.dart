@@ -7,8 +7,10 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import 'app/app_container.dart';
+import 'app/notification_disconnect.dart';
 // Android's background job starts `onBackgroundRefresh` by name, so the build
 // keeps it only while a library the app imports holds it.
 // ignore: unused_import
@@ -43,6 +45,7 @@ Future<void> main([List<String> arguments = const []]) async {
 
   final container = await appContainer();
   adoptUiContainer(container);
+  GlitchVpnCore.registerDisconnectPressedHandler(onNotificationDisconnect);
   if (Platform.isWindows) {
     container.read(windowSeenProvider.notifier).startHidden();
     var reveal = !startsInWindowsTray(arguments);
@@ -61,7 +64,6 @@ Future<void> main([List<String> arguments = const []]) async {
   await container.read(isWeakDeviceProvider.future);
   await container.read(systemAnimationsDisabledProvider.notifier).firstAnswer;
   unawaited(clearSharedCache());
-  listenForLaterUiLaunches(container);
   unawaited(onUiLaunch(container));
   unawaited(_registerSystemStart(container));
 

@@ -470,6 +470,28 @@ void main() {
     expect(container.read(homeControllerProvider).selectedServerId, isNull);
   });
 
+  test('a failed connect leaves a tunnel that was left up', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await settings().setTunnelLeftUp(true);
+    vpn.failure = const CoreUnavailable();
+    vpn.reportsSteps = true;
+
+    expect(await controller().connect(), isA<Err<void, ConnectFailure>>());
+    await pumpEventQueue();
+    expect((await settings().read()).tunnelLeftUp, isTrue);
+    expect(
+      container.read(activeConnectionProvider).disconnectedByHand,
+      isFalse,
+    );
+
+    expect(
+      await controller().connectStoredSelection(),
+      isA<Err<void, ConnectFailure>>(),
+    );
+    await pumpEventQueue();
+    expect((await settings().read()).tunnelLeftUp, isTrue);
+  });
+
   test('adding configs reports what happened to each entry', () async {
     final outcome = await controller().addConfigs(
       'vless://uuid@a.example.com:443#A\n'

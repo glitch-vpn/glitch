@@ -6,6 +6,7 @@ areas:
     what: The Android module — the manifest, MainActivity, resources, backup rules and Gradle — and the script that renders its television banners
     paths:
       - android/**
+      - packages/hand_disconnect/**
       - tool/android/**
       - lib/app/background_refresh.dart
       - lib/app/background_refresh_host.dart
