@@ -224,27 +224,34 @@ class PointerServerRowContent extends StatelessWidget {
                 ),
               ),
             ),
-            ClipRect(
-              clipper: _RingReachClipper(GlitchFocusRing.reach(metrics)),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: lit ? 1 : 0),
-                duration: pulseDuration,
-                curve: Curves.easeOut,
-                builder:
-                    (context, widthFactor, child) => Align(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: widthFactor,
-                      child: child,
+            // Reserve the pulse slot so revealing it cannot move the ping.
+            SizedBox(
+              width: metrics.spacingXs + metrics.iconButton,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ClipRect(
+                  clipper: _RingReachClipper(GlitchFocusRing.reach(metrics)),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: lit ? 1 : 0),
+                    duration: pulseDuration,
+                    curve: Curves.easeOut,
+                    builder:
+                        (context, widthFactor, child) => Align(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: widthFactor,
+                          child: child,
+                        ),
+                    child: Padding(
+                      padding: EdgeInsets.only(left: metrics.spacingXs),
+                      child: GlitchButton.icon(
+                        icon: tokens.icons.measurePing,
+                        semanticLabel:
+                            context.t.serverSelection.serverMenu.checkPing,
+                        mutedGlyph: true,
+                        loading: pinging,
+                        onPressed: onPing,
+                      ),
                     ),
-                child: Padding(
-                  padding: EdgeInsets.only(left: metrics.spacingXs),
-                  child: GlitchButton.icon(
-                    icon: tokens.icons.measurePing,
-                    semanticLabel:
-                        context.t.serverSelection.serverMenu.checkPing,
-                    mutedGlyph: true,
-                    loading: pinging,
-                    onPressed: onPing,
                   ),
                 ),
               ),

@@ -16,6 +16,7 @@ import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/layout/tablet_layout.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glyph_slot.dart';
@@ -594,7 +595,7 @@ void main() {
       );
     });
 
-    testWidgets('a row opens its pulse over time, with room for its ring', (
+    testWidgets('the pulse opens without shifting the ping column', (
       tester,
     ) async {
       await pumpDesktop(tester);
@@ -613,6 +614,22 @@ void main() {
       );
       expect(tester.getSize(clip.first).width, 0);
 
+      double pingEdge(String name) =>
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.ancestor(
+                    of: find.text(name),
+                    matching: find.byType(ServerChoiceRow),
+                  ),
+                  matching: find.byType(PingBadge),
+                ),
+              )
+              .right;
+
+      final pingColumn = pingEdge('Amsterdam 2');
+      expect(pingEdge('Amsterdam 3'), pingColumn);
+
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
@@ -621,10 +638,12 @@ void main() {
       await tester.pump(PointerServerRowContent.pulseDuration ~/ 3);
       final opening = tester.getSize(clip.first).width;
       expect(opening, greaterThan(0));
+      expect(pingEdge('Amsterdam 3'), pingColumn);
       await pumpFrames(tester, frames: 8);
       expect(tester.getSize(clip.first).width, greaterThan(opening));
+      expect(pingEdge('Amsterdam 3'), pingColumn);
 
-      // A lit pulse (hovered or focused) draws its ring outside its button; the clip lets it out.
+      // The clip leaves room for the pulse's keyboard focus ring.
       final metrics = tester.element(pulse.last).tokens.metrics;
       final ring = tester
           .getRect(pulse.last)
