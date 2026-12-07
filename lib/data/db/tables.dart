@@ -366,6 +366,21 @@ class AppSettings extends Table {
   /// The version whose window was shown, so each version opens it once.
   TextColumn get appUpdateShownVersion => text().nullable()();
 
+  /// Start automatically: the system's boot and package-replace receivers.
+  /// Off until the user turns it on.
+  BoolColumn get startWithSystem =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Connects when the interface starts, and when a boot or a replaced
+  /// package starts the tunnel.
+  BoolColumn get connectOnLaunch =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Set when a session starts and cleared when the user or the app stops it.
+  /// A process that ends leaves it set, so a later boot or update finds the
+  /// tunnel was still up.
+  BoolColumn get tunnelLeftUp => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 

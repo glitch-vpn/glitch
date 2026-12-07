@@ -473,6 +473,7 @@ class ActiveConnection implements CarriedServers {
   List<int>? _handedOver;
   bool _starting = false;
   bool _recordedThisProcess = false;
+  bool _disconnectedByHand = false;
   Future<void> _pending = Future.value();
 
   /// Completes once a record left by an earlier process is read back, or dropped
@@ -482,6 +483,9 @@ class ActiveConnection implements CarriedServers {
   late final Future<void> restored;
 
   List<int>? get handedOver => _handedOver;
+
+  /// The user disconnected in this process. A new process starts clear.
+  bool get disconnectedByHand => _disconnectedByHand;
 
   Stream<List<int>?> get changes => _changes.stream;
 
@@ -505,7 +509,9 @@ class ActiveConnection implements CarriedServers {
       if (_tunnelIsUp) {
         _record(stored);
       } else if (stored != null) {
-        await _store(null);
+        // The id list is a delete guard and dies with the tunnel. Whether a
+        // tunnel was left up is a separate fact and stays for the next start.
+        await _remember(serverIds: null);
       }
     } on StoreFailure {
       return;
@@ -532,7 +538,7 @@ class ActiveConnection implements CarriedServers {
     _recordedThisProcess = true;
     _record(serverIds);
     _starting = true;
-    return _store(serverIds);
+    return _remember(serverIds: serverIds, tunnelLeftUp: true);
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
@@ -543,7 +549,7 @@ class ActiveConnection implements CarriedServers {
     _starting = false;
     switch (_service.status.status) {
       case VpnStatus.error:
-        ended();
+        stoppedByApp();
       case VpnStatus.connecting ||
           VpnStatus.connected ||
           VpnStatus.disconnecting ||
@@ -552,11 +558,22 @@ class ActiveConnection implements CarriedServers {
     }
   }
 
+  /// The user asked to disconnect. The tunnel was not left up, and a later
+  /// start in this process does not connect over that choice.
+  void stoppedByUser() {
+    _disconnectedByHand = true;
+    _finish(clearTunnelLeftUp: true);
+  }
+
+  /// The app stopped the session: a connect that did not stay up, or a quit.
+  void stoppedByApp() {
+    _finish(clearTunnelLeftUp: true);
+  }
+
+  /// The record of handed-over servers is cleared. The tunnel-left-up fact is
+  /// not: this is a drop the user did not ask for, or the process ending.
   void ended() {
-    _recordedThisProcess = true;
-    _record(null);
-    _starting = false;
-    unawaited(_store(null));
+    _finish(clearTunnelLeftUp: false);
   }
 
   void dropped() {
@@ -564,11 +581,27 @@ class ActiveConnection implements CarriedServers {
     ended();
   }
 
+  void _finish({required bool clearTunnelLeftUp}) {
+    _recordedThisProcess = true;
+    _record(null);
+    _starting = false;
+    unawaited(
+      _remember(
+        serverIds: null,
+        tunnelLeftUp: clearTunnelLeftUp ? false : null,
+      ),
+    );
+  }
+
   /// Writes follow one another, so a clear never lands ahead of the record it
   /// meant to clear. A refused write loses only what a relaunch would read.
-  Future<void> _store(List<int>? serverIds) =>
+  /// [tunnelLeftUp] null leaves that fact as it stands.
+  Future<void> _remember({required List<int>? serverIds, bool? tunnelLeftUp}) =>
       _pending = _pending.then((_) async {
         await _settings.setConnectedServerIds(serverIds);
+        if (tunnelLeftUp != null) {
+          await _settings.setTunnelLeftUp(tunnelLeftUp);
+        }
       });
 
   @override

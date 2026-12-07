@@ -566,6 +566,8 @@ void main() {
 
         expect(relaunched.handedOver, isNull);
         expect(await settings.readConnectedServerIds(), isNull);
+        expect((await settings.read()).tunnelLeftUp, isTrue);
+        expect(relaunched.disconnectedByHand, isFalse);
         expect(
           relaunched.carries(connected.servers.first.saved),
           isFalse,
@@ -1046,6 +1048,63 @@ void main() {
             .having((l) => l.server.id, 'server', 2)
             .having((l) => l.provider.id, 'provider', 2),
       );
+    });
+  });
+
+  group('a tunnel left up', () {
+    late AppDatabase db;
+    late SettingsRepository settings;
+    late ActiveConnection connection;
+
+    setUp(() {
+      db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      settings = SettingsRepository(db);
+      connection = ActiveConnection(FakeVpnService(), settings);
+    });
+
+    test('is recorded when a session starts', () async {
+      await connection.started(const [1]);
+
+      expect((await settings.read()).tunnelLeftUp, isTrue);
+    });
+
+    test('stays recorded when the process ends with no tunnel', () async {
+      await connection.started(const [1]);
+
+      final relaunched = await relaunch(settings, FakeVpnService());
+
+      expect((await settings.read()).tunnelLeftUp, isTrue);
+      expect(relaunched.handedOver, isNull);
+      expect(relaunched.disconnectedByHand, isFalse);
+    });
+
+    test('is cleared when the user disconnects', () async {
+      await connection.started(const [1]);
+      connection.stoppedByUser();
+      await pumpEventQueue();
+
+      expect((await settings.read()).tunnelLeftUp, isFalse);
+      expect(connection.disconnectedByHand, isTrue);
+    });
+
+    test('is cleared when the app stops the session', () async {
+      await connection.started(const [1]);
+      connection.stoppedByApp();
+      await pumpEventQueue();
+
+      expect((await settings.read()).tunnelLeftUp, isFalse);
+      expect(connection.disconnectedByHand, isFalse);
+    });
+
+    test('stays recorded when the session drops', () async {
+      await connection.started(const [1]);
+      connection.settled();
+      connection.dropped();
+      await pumpEventQueue();
+
+      expect((await settings.read()).tunnelLeftUp, isTrue);
+      expect(connection.disconnectedByHand, isFalse);
     });
   });
 }

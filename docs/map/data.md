@@ -639,7 +639,10 @@ The live server is named by its position in the pool the connect passed, read ag
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
 that record and reads it back from the store at launch, once the core has replayed, and only if a
 tunnel is up; a refresh or a delete waits for that (`restored`), since asked earlier it would find
-no tunnel and drop the live row. The delete guard
+no tunnel and drop the live row. The id list is that delete guard: a launch with no tunnel clears it.
+`app_settings.tunnel_left_up` is a different fact. `started` sets it, `stoppedByUser` and `stoppedByApp`
+clear it, and a drop (`ended`) or a process that ends leaves it set. `disconnectedByHand` is
+process-local, set only by `stoppedByUser`. The delete guard
 carries a row if its id is in the record or the core's reported pool names its host (without regard
 to case), port and protocol, folding `wireguard` into `awg`: the core names the protocol it carries a
 link as, not the scheme it was written with. The record names the rows handed over only, so a row a
@@ -707,6 +710,11 @@ refresh added afterwards is not in the tunnel.
   it is off. With `announcements_enabled` off `watchVisible`, the listed count and `unpushed` treat every announcement
   as hidden, and a hidden notice is decided as not pushed; each provider's own `announce_enabled` is untouched, so on
   again the list is as the user left it.
+- Schema 47 adds `app_settings.start_with_system` and `connect_on_launch` (both default off) and
+  `tunnel_left_up` (default off). The first two are the Start automatically and Connect on launch
+  switches. The third is the fact that a session was left up, written by `ActiveConnection` and not by
+  those switches. `AppPreferences` and `SettingsRepository.setStartWithSystem`, `setConnectOnLaunch` and
+  `setTunnelLeftUp` hold them.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

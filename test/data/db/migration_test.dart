@@ -66,6 +66,7 @@ import 'schema/schema_v42.dart';
 import 'schema/schema_v43.dart';
 import 'schema/schema_v44.dart';
 import 'schema/schema_v45.dart';
+import 'schema/schema_v46.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3023,6 +3024,56 @@ void main() {
 
       expect(settings.endingNotices, isFalse);
       expect(settings.announcementsEnabled, isFalse);
+    });
+  });
+
+  group('v47 adds the start switches and the tunnel that was left up', () {
+    test('leaves both switches off and no tunnel left up', () async {
+      final schema = await verifier.schemaAt(46);
+      final old = DatabaseAtV46(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.startWithSystem, isFalse);
+      expect(settings.connectOnLaunch, isFalse);
+      expect(settings.tunnelLeftUp, isFalse);
+    });
+
+    test('opens a database a killed run left with the columns added', () async {
+      final schema = await verifier.schemaAt(46);
+      final old = DatabaseAtV46(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN start_with_system INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (start_with_system IN (0, 1))',
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN connect_on_launch INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (connect_on_launch IN (0, 1))',
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN tunnel_left_up INTEGER NOT NULL '
+        'DEFAULT 0 CHECK (tunnel_left_up IN (0, 1))',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings '
+        '(id, start_with_system, connect_on_launch, tunnel_left_up) '
+        'VALUES (0, 1, 0, 1)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.startWithSystem, isTrue);
+      expect(settings.connectOnLaunch, isFalse);
+      expect(settings.tunnelLeftUp, isTrue);
     });
   });
 }

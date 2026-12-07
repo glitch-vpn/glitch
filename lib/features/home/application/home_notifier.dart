@@ -277,7 +277,14 @@ class HomeController extends _$HomeController {
   void _releaseOnDrop(VpnStatusUpdate update) {
     switch (update.status) {
       case VpnStatus.disconnected || VpnStatus.error:
-        ref.read(activeConnectionProvider).dropped();
+        final active = ref.read(activeConnectionProvider);
+        // A quit asks the app to stop the session. A drop on its own, and the
+        // process dying, leave the stored fact that a tunnel was up.
+        if (ref.read(vpnServiceProvider).stoppingForQuit) {
+          active.stoppedByApp();
+        } else {
+          active.dropped();
+        }
       case VpnStatus.connecting ||
           VpnStatus.connected ||
           VpnStatus.disconnecting:
@@ -737,13 +744,13 @@ class HomeController extends _$HomeController {
       final result = await _connect(selection, active);
       switch (result) {
         case Err():
-          active.ended();
+          active.stoppedByApp();
         case Ok():
           active.settled();
       }
       return result;
     } catch (_) {
-      active.ended();
+      active.stoppedByApp();
       rethrow;
     }
   }
@@ -884,7 +891,7 @@ class HomeController extends _$HomeController {
   Future<void> disconnect() async {
     ref.read(sessionMoveProvider.notifier).cancel();
     await ref.read(vpnServiceProvider).disconnect();
-    ref.read(activeConnectionProvider).ended();
+    ref.read(activeConnectionProvider).stoppedByUser();
   }
 
   /// A store that will not answer leaves the selection standing: this runs

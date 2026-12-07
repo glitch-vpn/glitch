@@ -42,6 +42,9 @@ class AppPreferences {
     this.appUpdateChecks = true,
     this.endingNotices = true,
     this.announcementsEnabled = true,
+    this.startWithSystem = false,
+    this.connectOnLaunch = false,
+    this.tunnelLeftUp = false,
     this.lastAppUpdateCheckAt,
     this.appUpdateShownVersion,
     this.connectLook,
@@ -84,6 +87,15 @@ class AppPreferences {
 
   /// Settings › Notifications › Announcements › All providers.
   final bool announcementsEnabled;
+
+  /// Start automatically. Off until the user turns it on.
+  final bool startWithSystem;
+
+  /// Connect on launch. Off until the user turns it on.
+  final bool connectOnLaunch;
+
+  /// A session was started and neither the user nor the app has stopped it.
+  final bool tunnelLeftUp;
 
   /// When the release was last reached; null before the first time.
   final DateTime? lastAppUpdateCheckAt;
@@ -199,6 +211,15 @@ class SettingsRepository {
       ),
     ),
   );
+
+  Future<Result<void, RepositoryFailure>> setStartWithSystem(bool enabled) =>
+      _write(AppSettingsCompanion(startWithSystem: Value(enabled)));
+
+  Future<Result<void, RepositoryFailure>> setConnectOnLaunch(bool enabled) =>
+      _write(AppSettingsCompanion(connectOnLaunch: Value(enabled)));
+
+  Future<Result<void, RepositoryFailure>> setTunnelLeftUp(bool leftUp) =>
+      _write(AppSettingsCompanion(tunnelLeftUp: Value(leftUp)));
 
   Future<Result<void, RepositoryFailure>> setSelection(
     ServerSelection? selection,
@@ -499,6 +520,9 @@ class SettingsRepository {
       appUpdateChecks: row.appUpdateChecks,
       endingNotices: row.endingNotices,
       announcementsEnabled: row.announcementsEnabled,
+      startWithSystem: row.startWithSystem,
+      connectOnLaunch: row.connectOnLaunch,
+      tunnelLeftUp: row.tunnelLeftUp,
       lastAppUpdateCheckAt: row.lastAppUpdateCheckAt,
       appUpdateShownVersion: row.appUpdateShownVersion,
       connectLook: row.connectLook,

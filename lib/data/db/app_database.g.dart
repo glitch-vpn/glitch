@@ -2202,6 +2202,51 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _startWithSystemMeta = const VerificationMeta(
+    'startWithSystem',
+  );
+  @override
+  late final GeneratedColumn<bool> startWithSystem = GeneratedColumn<bool>(
+    'start_with_system',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("start_with_system" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _connectOnLaunchMeta = const VerificationMeta(
+    'connectOnLaunch',
+  );
+  @override
+  late final GeneratedColumn<bool> connectOnLaunch = GeneratedColumn<bool>(
+    'connect_on_launch',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("connect_on_launch" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _tunnelLeftUpMeta = const VerificationMeta(
+    'tunnelLeftUp',
+  );
+  @override
+  late final GeneratedColumn<bool> tunnelLeftUp = GeneratedColumn<bool>(
+    'tunnel_left_up',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("tunnel_left_up" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2255,6 +2300,9 @@ class $AppSettingsTable extends AppSettings
     announcementsEnabled,
     lastAppUpdateCheckAt,
     appUpdateShownVersion,
+    startWithSystem,
+    connectOnLaunch,
+    tunnelLeftUp,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2625,6 +2673,33 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('start_with_system')) {
+      context.handle(
+        _startWithSystemMeta,
+        startWithSystem.isAcceptableOrUnknown(
+          data['start_with_system']!,
+          _startWithSystemMeta,
+        ),
+      );
+    }
+    if (data.containsKey('connect_on_launch')) {
+      context.handle(
+        _connectOnLaunchMeta,
+        connectOnLaunch.isAcceptableOrUnknown(
+          data['connect_on_launch']!,
+          _connectOnLaunchMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tunnel_left_up')) {
+      context.handle(
+        _tunnelLeftUpMeta,
+        tunnelLeftUp.isAcceptableOrUnknown(
+          data['tunnel_left_up']!,
+          _tunnelLeftUpMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2877,6 +2952,21 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}app_update_shown_version'],
       ),
+      startWithSystem:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}start_with_system'],
+          )!,
+      connectOnLaunch:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}connect_on_launch'],
+          )!,
+      tunnelLeftUp:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}tunnel_left_up'],
+          )!,
     );
   }
 
@@ -3068,6 +3158,19 @@ class Settings extends DataClass implements Insertable<Settings> {
 
   /// The version whose window was shown, so each version opens it once.
   final String? appUpdateShownVersion;
+
+  /// Start automatically: the system's boot and package-replace receivers.
+  /// Off until the user turns it on.
+  final bool startWithSystem;
+
+  /// Connects when the interface starts, and when a boot or a replaced
+  /// package starts the tunnel.
+  final bool connectOnLaunch;
+
+  /// Set when a session starts and cleared when the user or the app stops it.
+  /// A process that ends leaves it set, so a later boot or update finds the
+  /// tunnel was still up.
+  final bool tunnelLeftUp;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -3120,6 +3223,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.announcementsEnabled,
     this.lastAppUpdateCheckAt,
     this.appUpdateShownVersion,
+    required this.startWithSystem,
+    required this.connectOnLaunch,
+    required this.tunnelLeftUp,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3271,6 +3377,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || appUpdateShownVersion != null) {
       map['app_update_shown_version'] = Variable<String>(appUpdateShownVersion);
     }
+    map['start_with_system'] = Variable<bool>(startWithSystem);
+    map['connect_on_launch'] = Variable<bool>(connectOnLaunch);
+    map['tunnel_left_up'] = Variable<bool>(tunnelLeftUp);
     return map;
   }
 
@@ -3390,6 +3499,9 @@ class Settings extends DataClass implements Insertable<Settings> {
           appUpdateShownVersion == null && nullToAbsent
               ? const Value.absent()
               : Value(appUpdateShownVersion),
+      startWithSystem: Value(startWithSystem),
+      connectOnLaunch: Value(connectOnLaunch),
+      tunnelLeftUp: Value(tunnelLeftUp),
     );
   }
 
@@ -3502,6 +3614,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       appUpdateShownVersion: serializer.fromJson<String?>(
         json['appUpdateShownVersion'],
       ),
+      startWithSystem: serializer.fromJson<bool>(json['startWithSystem']),
+      connectOnLaunch: serializer.fromJson<bool>(json['connectOnLaunch']),
+      tunnelLeftUp: serializer.fromJson<bool>(json['tunnelLeftUp']),
     );
   }
   @override
@@ -3599,6 +3714,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       'appUpdateShownVersion': serializer.toJson<String?>(
         appUpdateShownVersion,
       ),
+      'startWithSystem': serializer.toJson<bool>(startWithSystem),
+      'connectOnLaunch': serializer.toJson<bool>(connectOnLaunch),
+      'tunnelLeftUp': serializer.toJson<bool>(tunnelLeftUp),
     };
   }
 
@@ -3654,6 +3772,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? announcementsEnabled,
     Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
     Value<String?> appUpdateShownVersion = const Value.absent(),
+    bool? startWithSystem,
+    bool? connectOnLaunch,
+    bool? tunnelLeftUp,
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -3749,6 +3870,9 @@ class Settings extends DataClass implements Insertable<Settings> {
         appUpdateShownVersion.present
             ? appUpdateShownVersion.value
             : this.appUpdateShownVersion,
+    startWithSystem: startWithSystem ?? this.startWithSystem,
+    connectOnLaunch: connectOnLaunch ?? this.connectOnLaunch,
+    tunnelLeftUp: tunnelLeftUp ?? this.tunnelLeftUp,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -3915,6 +4039,18 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.appUpdateShownVersion.present
               ? data.appUpdateShownVersion.value
               : this.appUpdateShownVersion,
+      startWithSystem:
+          data.startWithSystem.present
+              ? data.startWithSystem.value
+              : this.startWithSystem,
+      connectOnLaunch:
+          data.connectOnLaunch.present
+              ? data.connectOnLaunch.value
+              : this.connectOnLaunch,
+      tunnelLeftUp:
+          data.tunnelLeftUp.present
+              ? data.tunnelLeftUp.value
+              : this.tunnelLeftUp,
     );
   }
 
@@ -3977,7 +4113,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('endingNotices: $endingNotices, ')
           ..write('announcementsEnabled: $announcementsEnabled, ')
           ..write('lastAppUpdateCheckAt: $lastAppUpdateCheckAt, ')
-          ..write('appUpdateShownVersion: $appUpdateShownVersion')
+          ..write('appUpdateShownVersion: $appUpdateShownVersion, ')
+          ..write('startWithSystem: $startWithSystem, ')
+          ..write('connectOnLaunch: $connectOnLaunch, ')
+          ..write('tunnelLeftUp: $tunnelLeftUp')
           ..write(')'))
         .toString();
   }
@@ -4035,6 +4174,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     announcementsEnabled,
     lastAppUpdateCheckAt,
     appUpdateShownVersion,
+    startWithSystem,
+    connectOnLaunch,
+    tunnelLeftUp,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4093,7 +4235,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.endingNotices == this.endingNotices &&
           other.announcementsEnabled == this.announcementsEnabled &&
           other.lastAppUpdateCheckAt == this.lastAppUpdateCheckAt &&
-          other.appUpdateShownVersion == this.appUpdateShownVersion);
+          other.appUpdateShownVersion == this.appUpdateShownVersion &&
+          other.startWithSystem == this.startWithSystem &&
+          other.connectOnLaunch == this.connectOnLaunch &&
+          other.tunnelLeftUp == this.tunnelLeftUp);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -4148,6 +4293,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> announcementsEnabled;
   final Value<DateTime?> lastAppUpdateCheckAt;
   final Value<String?> appUpdateShownVersion;
+  final Value<bool> startWithSystem;
+  final Value<bool> connectOnLaunch;
+  final Value<bool> tunnelLeftUp;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -4200,6 +4348,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.announcementsEnabled = const Value.absent(),
     this.lastAppUpdateCheckAt = const Value.absent(),
     this.appUpdateShownVersion = const Value.absent(),
+    this.startWithSystem = const Value.absent(),
+    this.connectOnLaunch = const Value.absent(),
+    this.tunnelLeftUp = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -4253,6 +4404,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.announcementsEnabled = const Value.absent(),
     this.lastAppUpdateCheckAt = const Value.absent(),
     this.appUpdateShownVersion = const Value.absent(),
+    this.startWithSystem = const Value.absent(),
+    this.connectOnLaunch = const Value.absent(),
+    this.tunnelLeftUp = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -4306,6 +4460,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? announcementsEnabled,
     Expression<DateTime>? lastAppUpdateCheckAt,
     Expression<String>? appUpdateShownVersion,
+    Expression<bool>? startWithSystem,
+    Expression<bool>? connectOnLaunch,
+    Expression<bool>? tunnelLeftUp,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4377,6 +4534,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'last_app_update_check_at': lastAppUpdateCheckAt,
       if (appUpdateShownVersion != null)
         'app_update_shown_version': appUpdateShownVersion,
+      if (startWithSystem != null) 'start_with_system': startWithSystem,
+      if (connectOnLaunch != null) 'connect_on_launch': connectOnLaunch,
+      if (tunnelLeftUp != null) 'tunnel_left_up': tunnelLeftUp,
     });
   }
 
@@ -4432,6 +4592,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? announcementsEnabled,
     Value<DateTime?>? lastAppUpdateCheckAt,
     Value<String?>? appUpdateShownVersion,
+    Value<bool>? startWithSystem,
+    Value<bool>? connectOnLaunch,
+    Value<bool>? tunnelLeftUp,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4497,6 +4660,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       lastAppUpdateCheckAt: lastAppUpdateCheckAt ?? this.lastAppUpdateCheckAt,
       appUpdateShownVersion:
           appUpdateShownVersion ?? this.appUpdateShownVersion,
+      startWithSystem: startWithSystem ?? this.startWithSystem,
+      connectOnLaunch: connectOnLaunch ?? this.connectOnLaunch,
+      tunnelLeftUp: tunnelLeftUp ?? this.tunnelLeftUp,
     );
   }
 
@@ -4700,6 +4866,15 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         appUpdateShownVersion.value,
       );
     }
+    if (startWithSystem.present) {
+      map['start_with_system'] = Variable<bool>(startWithSystem.value);
+    }
+    if (connectOnLaunch.present) {
+      map['connect_on_launch'] = Variable<bool>(connectOnLaunch.value);
+    }
+    if (tunnelLeftUp.present) {
+      map['tunnel_left_up'] = Variable<bool>(tunnelLeftUp.value);
+    }
     return map;
   }
 
@@ -4762,7 +4937,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('endingNotices: $endingNotices, ')
           ..write('announcementsEnabled: $announcementsEnabled, ')
           ..write('lastAppUpdateCheckAt: $lastAppUpdateCheckAt, ')
-          ..write('appUpdateShownVersion: $appUpdateShownVersion')
+          ..write('appUpdateShownVersion: $appUpdateShownVersion, ')
+          ..write('startWithSystem: $startWithSystem, ')
+          ..write('connectOnLaunch: $connectOnLaunch, ')
+          ..write('tunnelLeftUp: $tunnelLeftUp')
           ..write(')'))
         .toString();
   }
@@ -12897,6 +13075,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> announcementsEnabled,
       Value<DateTime?> lastAppUpdateCheckAt,
       Value<String?> appUpdateShownVersion,
+      Value<bool> startWithSystem,
+      Value<bool> connectOnLaunch,
+      Value<bool> tunnelLeftUp,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -12951,6 +13132,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> announcementsEnabled,
       Value<DateTime?> lastAppUpdateCheckAt,
       Value<String?> appUpdateShownVersion,
+      Value<bool> startWithSystem,
+      Value<bool> connectOnLaunch,
+      Value<bool> tunnelLeftUp,
     });
 
 final class $$AppSettingsTableReferences
@@ -13298,6 +13482,21 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get appUpdateShownVersion => $composableBuilder(
     column: $table.appUpdateShownVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get startWithSystem => $composableBuilder(
+    column: $table.startWithSystem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get connectOnLaunch => $composableBuilder(
+    column: $table.connectOnLaunch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get tunnelLeftUp => $composableBuilder(
+    column: $table.tunnelLeftUp,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13657,6 +13856,21 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get startWithSystem => $composableBuilder(
+    column: $table.startWithSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get connectOnLaunch => $composableBuilder(
+    column: $table.connectOnLaunch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get tunnelLeftUp => $composableBuilder(
+    column: $table.tunnelLeftUp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14005,6 +14219,21 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get startWithSystem => $composableBuilder(
+    column: $table.startWithSystem,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get connectOnLaunch => $composableBuilder(
+    column: $table.connectOnLaunch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get tunnelLeftUp => $composableBuilder(
+    column: $table.tunnelLeftUp,
+    builder: (column) => column,
+  );
+
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -14209,6 +14438,9 @@ class $$AppSettingsTableTableManager
                 Value<bool> announcementsEnabled = const Value.absent(),
                 Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
                 Value<String?> appUpdateShownVersion = const Value.absent(),
+                Value<bool> startWithSystem = const Value.absent(),
+                Value<bool> connectOnLaunch = const Value.absent(),
+                Value<bool> tunnelLeftUp = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -14262,6 +14494,9 @@ class $$AppSettingsTableTableManager
                 announcementsEnabled: announcementsEnabled,
                 lastAppUpdateCheckAt: lastAppUpdateCheckAt,
                 appUpdateShownVersion: appUpdateShownVersion,
+                startWithSystem: startWithSystem,
+                connectOnLaunch: connectOnLaunch,
+                tunnelLeftUp: tunnelLeftUp,
               ),
           createCompanionCallback:
               ({
@@ -14318,6 +14553,9 @@ class $$AppSettingsTableTableManager
                 Value<bool> announcementsEnabled = const Value.absent(),
                 Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
                 Value<String?> appUpdateShownVersion = const Value.absent(),
+                Value<bool> startWithSystem = const Value.absent(),
+                Value<bool> connectOnLaunch = const Value.absent(),
+                Value<bool> tunnelLeftUp = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -14371,6 +14609,9 @@ class $$AppSettingsTableTableManager
                 announcementsEnabled: announcementsEnabled,
                 lastAppUpdateCheckAt: lastAppUpdateCheckAt,
                 appUpdateShownVersion: appUpdateShownVersion,
+                startWithSystem: startWithSystem,
+                connectOnLaunch: connectOnLaunch,
+                tunnelLeftUp: tunnelLeftUp,
               ),
           withReferenceMapper:
               (p0) =>

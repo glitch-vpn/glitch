@@ -255,6 +255,9 @@ class VpnService {
   bool _initialized = false;
   bool _quitting = false;
 
+  /// A quit is stopping the session, which is distinct from the process dying.
+  bool get stoppingForQuit => _quitting;
+
   /// Bumped when the user disconnects, so a connect still waiting on verdicts
   /// does not start the tunnel after the stop has returned.
   int _connectGeneration = 0;
