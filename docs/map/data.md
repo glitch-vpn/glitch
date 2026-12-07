@@ -49,8 +49,9 @@ A provider is a source of servers, and every server came from one:
    line like a captive portal's page. A pasted `http(s)://` line is a server only with a login or a
    `#name`; otherwise it is a subscription address (`importedLinkFrom`). A Clash `socks5` or `http` proxy
    is read as the same link, and a Clash WireGuard proxy keeps its `reserved` bytes.
-   `ParsedServer.isUnencrypted` says whether a link sends its login and destinations in the clear (socks,
-   plain `http`).
+   `ParsedServer.security` names the TLS layer chosen by a VLESS, VMess or Trojan link (`tls`, `reality`,
+   or absent; Trojan defaults to `tls`). `ParsedServer.isUnencrypted` marks a plain SOCKS or HTTP proxy
+   and VLESS links with neither TLS nor VLESS encryption.
 4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
 

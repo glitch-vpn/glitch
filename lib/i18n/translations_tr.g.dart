@@ -1693,7 +1693,6 @@ class _Translations$linkConfirm$row$tr extends Translations$linkConfirm$row$en {
 
 	// Translations
 	@override String get name => 'Ad';
-	@override String get security => 'Güvenlik';
 	@override String get sni => 'SNI';
 	@override String get path => 'Yol';
 }
@@ -3062,7 +3061,6 @@ extension on TranslationsTr {
 			'subscriptionDetails.fromSettings' => 'Ayarlardan',
 			'linkConfirm.section.server' => 'Sunucu',
 			'linkConfirm.row.name' => 'Ad',
-			'linkConfirm.row.security' => 'Güvenlik',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Yol',
 			'subscriptionMove.title' => 'Yeni abonelik adresi',

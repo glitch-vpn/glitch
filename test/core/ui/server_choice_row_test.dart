@@ -14,6 +14,8 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('a pointer row opens its options by a right click', (
     tester,
   ) async {
@@ -50,11 +52,11 @@ void main() {
       tester,
       const Center(
         child: SizedBox(
-          width: 288,
+          width: 192,
           child: ProviderProtocolLine(
             provider: 'A provider with a very long display name indeed',
             protocol: ServerProtocol.vless,
-            rawLink: 'vless://alpha',
+            rawLink: 'vless://id@example.invalid:443?security=reality',
             transport: 'xhttp',
           ),
         ),

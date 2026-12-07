@@ -2914,9 +2914,6 @@ class Translations$linkConfirm$row$en {
 	/// en: 'Name'
 	String get name => 'Name';
 
-	/// en: 'Security'
-	String get security => 'Security';
-
 	/// en: 'SNI'
 	String get sni => 'SNI';
 
@@ -4738,7 +4735,6 @@ extension on Translations {
 			'subscriptionDetails.fromSettings' => 'From the settings',
 			'linkConfirm.section.server' => 'Server',
 			'linkConfirm.row.name' => 'Name',
-			'linkConfirm.row.security' => 'Security',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Path',
 			'subscriptionMove.title' => 'New subscription address',

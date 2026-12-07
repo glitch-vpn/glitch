@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -11,6 +12,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -31,6 +33,40 @@ const _select = LogicalKeyboardKey.select;
 const _longName = 'Office in Frankfurt behind the second router';
 
 final _labels = AppLocale.en.translations;
+
+List<ProviderWithServers> _groupsWithLinkSecurity() {
+  final groups = homeGroups();
+  final provider = groups.first;
+  return [
+    ProviderWithServers(
+      provider: provider.provider,
+      servers: [
+        for (final server in provider.servers)
+          switch (server.id) {
+            12 => server.copyWith(
+              rawLink: 'vless://id@nl.example.invalid:443?security=reality',
+            ),
+            13 || 15 => server.copyWith(
+              protocol: ServerProtocol.trojan,
+              transport: const Value('httpupgrade'),
+              rawLink: 'trojan://id@example.invalid:443?type=httpupgrade',
+            ),
+            14 || 16 => server.copyWith(
+              transport: const Value('tcp'),
+              rawLink: 'vless://id@example.invalid:443?type=tcp',
+            ),
+            _ => server,
+          },
+      ],
+    ),
+    ...groups.skip(1),
+  ];
+}
+
+void _expectLongestProtocolFits(WidgetTester tester) {
+  final line = find.text('trojan tls httpupgrade', findRichText: true).first;
+  expect(tester.renderObject<RenderParagraph>(line).didExceedMaxLines, isFalse);
+}
 
 void _frames(
   String name,
@@ -141,12 +177,14 @@ void main() {
   _frames('tv9', 'down in the list', (tester, variant) async {
     await pumpHomeOver(
       tester,
+      groups: _groupsWithLinkSecurity(),
       variant: variant,
       connected: true,
       liveServerId: 11,
     );
     await pressKeys(tester, [_right, _down, _down, _down]);
     await settleTv(tester);
+    _expectLongestProtocolFits(tester);
   });
 
   // TV12: the D-pad in the countries column, on Germany: the column has
@@ -155,12 +193,14 @@ void main() {
   _frames('tv12', 'on a country', (tester, variant) async {
     await pumpHomeOver(
       tester,
+      groups: _groupsWithLinkSecurity(),
       variant: variant,
       connected: true,
       liveServerId: 11,
     );
     await pressKeys(tester, [_right, _down, _down, _left, _down]);
     await settleTv(tester);
+    _expectLongestProtocolFits(tester);
   });
 
   // TV14: Favourites with the D-pad on its second server: its Auto pinned under
@@ -182,9 +222,7 @@ void main() {
     }
   });
 
-  // TV73: the D-pad went ← ← from Frankfurt 2 to the mascot: no row holds it,
-  // so the rows keep the star's slot alone and their pings stand at the list's
-  // right edge, under Auto's.
+  // TV73: the mascot holds the D-pad, so the rows keep only the star slot.
   // Design golden: TV73 goldens/tv_home_tv73
   _frames('tv73', 'the list without the D-pad', (tester, variant) async {
     await pumpHomeOver(
@@ -198,8 +236,7 @@ void main() {
     await settleTv(tester);
   });
 
-  // TV74: back in the list, ↓ ↓ from the mascot to the first row of the country
-  // in view: every row has opened its ping button's slot, the pings unmoved.
+  // TV74: the list holds the D-pad, so every row opens its ping button slot.
   // Design golden: TV74 goldens/tv_home_tv74
   _frames('tv74', 'back in the list', (tester, variant) async {
     await pumpHomeOver(

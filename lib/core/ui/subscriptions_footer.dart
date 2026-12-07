@@ -87,9 +87,11 @@ class SubscriptionsFooter extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _Heading(
-                    count:
-                        statuses.isEmpty ? labels.none : '${statuses.length}',
+                  Flexible(
+                    child: _Heading(
+                      count:
+                          statuses.isEmpty ? labels.none : '${statuses.length}',
+                    ),
                   ),
                   if (statuses.isNotEmpty)
                     ChevronTextButton(
@@ -162,9 +164,15 @@ class _Heading extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.all(metrics.spacingXs),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         spacing: metrics.spacingSm,
         children: [
-          GlitchSectionTitle(context.t.statusBar.subscriptions, color: color),
+          Flexible(
+            child: GlitchSectionTitle(
+              context.t.statusBar.subscriptions,
+              color: color,
+            ),
+          ),
           Text(count, style: typography.labelS.copyWith(color: color)),
         ],
       ),

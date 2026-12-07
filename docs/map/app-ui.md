@@ -28,10 +28,13 @@ components and the containers, and this file does not repeat them.
 ### A server's protocol
 
 - A server's protocol is drawn through `ProtocolLine` (`core/ui/badges/protocol_line.dart`), given the
-  server's `rawLink`: the link, not `ServerProtocol`, tells an `https://` proxy (reads `https`, TLS
-  colour, no mark) from a plain `http://` one. A socks or plain http proxy carries `UnencryptedMark`
-  after the line; the advanced table's Protocol column passes `compact` for the glyph with the word in
-  its tooltip. A line drawn from the core's report alone has no link and reads `http` with the mark.
+  server's `rawLink`: a selected TLS layer (`reality` or `tls`) follows the protocol in its colour,
+  before the muted transport. Plain socks and http proxies and VLESS links without either encryption
+  layer carry `UnencryptedMark`. An HTTPS proxy reads `https` without the mark. The advanced table's
+  Protocol column passes `compact` for the glyph with the word in its tooltip. A line from the core's
+  report alone has no link and reads `http` with the mark.
+- K11 and K33 put the ping at the end of the name line so K8 can use the full text block on the second
+  line. In a combined line the name or provider yields to K8.
 
 ### Where code lives
 
@@ -282,9 +285,9 @@ components and the containers, and this file does not repeat them.
   `TvFocusRoom`, at the foot of the box that clips the content, through `TvFocusRoom.fading`, never beside it; a card that
   clips its own content carries the fade inside the card (the licence text's `TvMoreBelow` over `surface2`), and Home has one
   fade over the page. The fade stands only while its `scroll` is short of the end and fades out at the end (a list
-  that fits has none); a server row on Home ends in its ping, with the ★ and ping-button slots before it, and the
+  that fits has none); a server row on Home ends in the ★ and ping-button slots, and the
   ping-button slot opens and shuts with the list's hold of the D-pad on the countries column's fold (`TvServerRow.listHeld`),
-  so the pings never move, and stays open while a row's options or a dialog from it are up; a server row draws its ring
+  moving the aligned pings with the text block. It stays open while a row's options or a dialog from it are up; a server row draws its ring
   with `GlitchFocusRing.above`, over a country's pinned head. `isWide` and `isDesktopScope` are both true for it, so a container (a drawer, a
   dialog) takes the desktop's form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
   pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
@@ -459,7 +462,7 @@ components and the containers, and this file does not repeat them.
   is `LinkConfirmBody` given the television's parameters: a
   subscription's masked address with no show or copy (`showAddressControls`), a server's Server block alone (`serverBlock`, no
   `showFingerprint`: the TLS fingerprint is a general setting on the TV) as one reading stop that scrolls inside itself on ↑ and ↓, and
-  Add in the band. With several servers (TV155, TV156), a pinned count stands over one lazy F19 group; each
+  Add in the band. With several servers (TV155–TV157), a pinned count stands over one lazy F19 group; each
   row shows only its name, K8 protocol and endpoint, and is a reading stop with no OK action. ↑ from the first row
   returns to Add; ← goes to Home. The fade clears at the end of the list. Add submits the whole batch as received,
   as it does a received server file. Leaving a transfer or a batch via Home or Back asks «Stop adding?» through
@@ -525,9 +528,10 @@ components and the containers, and this file does not repeat them.
   their widths: the design's, or the ones the user dragged in the head (`ResizableTable`; a handle at the
   left edge of each, a double click restores the default, `SettingsRepository` keeps them). A column holds its
   minimum and the server column keeps `TableColumns.serverMinimum`, so a width too wide for the table gives way
-  from the right and the table never scrolls sideways. The details column is `AdvancedHome.detailsWidth` wide at the frame and never
-  takes the table below `ServersTable.minimumWidth`, so at an interface scale above 1 it gives way and
-  nothing in the head or a line overflows; the server name ellipsises. The simple
+  from the right and the table never scrolls sideways. At the design frame the details column is
+  `AdvancedHome.detailsWidth` wide. At larger interface scales it gives way for the table's preferred
+  width down to the Connect slot and its padding, then the table's columns give way. The subscriptions
+  footer's heading can wrap within the width left by its count and action. The simple
   shell stays one centred column.
 - Three destinations — home, info, settings — on every shell; the desktop rail adds the
   Wi-Fi hotspot's while its switch is on (*The Wi-Fi hotspot*). Info is the desktop's in both shells.
@@ -1070,8 +1074,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   left, and the session's time stays with the window's status bar. At the left, 176 wide, the search across every server and the
   providers as a tree, the open one's countries nested under it (`CountryColumnItem` at the desktop's control height); at the
   right the provider's head with ⋮ (`PaneActions.aside`), Auto with Update and Ping all beside it as icon buttons, and
-  `ProviderListArea` with the servers at the pointer's density (`ServerChoiceRow.pointerList`, read off
-  `isDesktopScope`: the ★ and the pulse that pings this server come up under the cursor before the ping, which stands last; no ⋮,
+  `ProviderListArea` with the servers at the pointer's density (`ServerRowEnd.pointer`, read off
+  `isDesktopScope`: the ★ and the pulse that pings this server come up under the cursor; no ⋮,
   the options are on a right click). A search
   (`_allQuery`, held by `PlayHome`, apart from the phone's search inside a provider) replaces the right side with its results by
   country, a row naming its provider; a click on a result picks the server, opens its provider and clears the search, and so does a

@@ -958,7 +958,6 @@
     },
     "row": {
       "name": "名称",
-      "security": "安全",
       "sni": "SNI",
       "path": "路径"
     }

@@ -31,13 +31,12 @@ Color protocolAccent(
   ServerProtocol.http => colors.strongMuted,
 };
 
-/// K8's protocol line, `vless xhttp`: the protocol in its colour, one space,
-/// and the transport in `muted-fg`. No fill and no separator glyph.
+/// K8's protocol line, `vless reality xhttp`: the protocol and its link's TLS
+/// layer in the protocol's colour, the transport in `muted-fg`.
 ///
-/// A socks or plain http proxy carries the unencrypted mark in a slot of its
-/// own after the line (K8 `UnencryptedMark`); an `https://` proxy reads `https`
-/// and carries none. [rawLink] tells the two http schemes apart; a line drawn
-/// from the core's report alone has no link and reads `http` with the mark.
+/// A cleartext link carries the unencrypted mark after the line. An `https://`
+/// proxy reads `https` and carries no mark. A line from the core's report alone
+/// has no [rawLink] and reads `http` with the mark.
 /// [compact] is the advanced table's Protocol column, where the word does not
 /// fit in every locale: the glyph alone, the word in its tooltip.
 class ProtocolLine extends StatelessWidget {
@@ -47,6 +46,8 @@ class ProtocolLine extends StatelessWidget {
     this.transport,
     this.compact = false,
     this.muted = false,
+    this.leading,
+    this.alignEnd = false,
     this.style,
     super.key,
   });
@@ -55,6 +56,12 @@ class ProtocolLine extends StatelessWidget {
   final String? rawLink;
   final String? transport;
   final bool compact;
+
+  /// A name on the same line, which yields its width to the protocol.
+  final Widget? leading;
+
+  /// Pushes the protocol to the end of the line when it has a leading name.
+  final bool alignEnd;
 
   /// The protocol word in `muted-fg` instead of its colour: a session's last
   /// known values while the link is lost (K5).
@@ -69,11 +76,17 @@ class ProtocolLine extends StatelessWidget {
     final colors = tokens.colors;
     final link = rawLink;
     final isTlsProxy = link != null && isTlsProxyLink(protocol, link);
+    final protection =
+        link == null ? null : proxyLinkProtection(protocol, link);
+    final security = protection?.security;
+    final displayedTransport = switch ((link, transport)) {
+      (String(), 'splithttp') => 'xhttp',
+      (String(), 'raw') => 'tcp',
+      _ => transport,
+    };
     final isUnencrypted =
-        link == null
-            ? protocol == ServerProtocol.socks ||
-                protocol == ServerProtocol.http
-            : isUnencryptedProxyLink(protocol, link);
+        protection?.isUnencrypted ??
+        (protocol == ServerProtocol.socks || protocol == ServerProtocol.http);
 
     final line = Text.rich(
       maxLines: 1,
@@ -87,26 +100,53 @@ class ProtocolLine extends StatelessWidget {
         ),
         children: [
           TextSpan(text: isTlsProxy ? 'https' : protocol.label),
-          if (transport case final transport?)
+          if (security != null) TextSpan(text: ' $security'),
+          if (displayedTransport != null)
             TextSpan(
-              text: ' $transport',
+              text: ' $displayedTransport',
               style: TextStyle(color: colors.mutedFg),
             ),
         ],
       ),
     );
-    if (!isUnencrypted) return line;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: tokens.metrics.spacingXs,
-      children: [Flexible(child: line), UnencryptedMark(compact: compact)],
+    final gap = tokens.metrics.spacingXs;
+    final badge =
+        isUnencrypted
+            ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: gap,
+              children: [
+                Flexible(child: line),
+                UnencryptedMark(compact: compact),
+              ],
+            )
+            : line;
+    final name = leading;
+    if (name == null) return badge;
+    return LayoutBuilder(
+      builder:
+          (context, constraints) => Row(
+            mainAxisSize: alignEnd ? MainAxisSize.max : MainAxisSize.min,
+            spacing: gap,
+            children: [
+              if (alignEnd) Expanded(child: name) else Flexible(child: name),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (constraints.maxWidth - gap).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
+                ),
+                child: badge,
+              ),
+            ],
+          ),
     );
   }
 }
 
-/// K8's mark of a server that sends its login and every destination in the
-/// clear: `warning` 12 in `accent-yellow` and, 4 after it, the word in
+/// K8's mark of a server that sends traffic in the clear:
+/// `warning` 12 in `warning-mark` and, 4 after it, the word in
 /// `body-s` in `warning-fg`. It does not shrink. [compact] draws the glyph
 /// alone, with the word as its tooltip.
 class UnencryptedMark extends StatelessWidget {

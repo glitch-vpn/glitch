@@ -255,7 +255,7 @@ void main() {
           expect(tester.widget<AnimatedOpacity>(fade).opacity, 1);
           expect(focusedSpot(), _t.addConfig.submit);
           expect(find.byType(EditableText), findsNothing);
-          expect(find.text(_t.serverSelection.unencrypted), findsOneWidget);
+          expect(find.text(_t.serverSelection.unencrypted), findsNWidgets(3));
 
           for (final (name, address) in [
             ('Frankfurt 1', 'de1.example.net:443'),

@@ -77,15 +77,15 @@ void main() {
         reason: 'the name gives up one button and its gap to the slot',
       );
       expect(
-        _pingOf(tester, 0).left,
-        pingAtRest.left,
-        reason: 'the ping stays',
+        pingAtRest.right - _pingOf(tester, 0).right,
+        closeTo(starAtRest.left - starHeld.left, 0.5),
+        reason: 'the ping follows the right edge of the text block',
       );
 
       await pressKeys(tester, [_left]);
       await settleTv(tester);
       expect(_starOf(tester, 0).left, starAtRest.left);
-      expect(_pingOf(tester, 0).left, pingAtRest.left);
+      expect(_pingOf(tester, 0).right, pingAtRest.right);
     });
 
     testWidgets('every row changes at once and server pings stay in line', (
@@ -94,16 +94,21 @@ void main() {
       await _open(tester);
       final lefts = [for (var i = 0; i < 3; i++) _starOf(tester, i).left];
       final pingColumn = _pingOf(tester, 0).right;
+      for (var i = 1; i < 3; i++) {
+        expect(_pingOf(tester, i).right, pingColumn);
+      }
 
       await pressKeys(tester, [_right, _down, _down]);
       await settleTv(tester);
+      final heldPingColumn = _pingOf(tester, 0).right;
+      expect(heldPingColumn, lessThan(pingColumn));
 
       for (var i = 0; i < 3; i++) {
         expect(
           _starOf(tester, i).left,
           lessThan(lefts[i] - _listContext(tester).tokens.metrics.iconButton),
         );
-        expect(_pingOf(tester, i).right, pingColumn);
+        expect(_pingOf(tester, i).right, heldPingColumn);
       }
     });
   });

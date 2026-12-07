@@ -786,14 +786,16 @@ void main() {
     testWidgets('a Server block taller than the screen is read to its end '
         'with the arrows', (tester) async {
       await underAndroid(() async {
-        final path = '/${List.filled(24, 'segment').join('/')}';
+        final path = '/${List.filled(30, 'segment').join('/')}';
+        final serverName =
+            '${List.filled(26, 'segment').join('.')}.example.net';
         final blob =
             Uri.parse(tvAddedServer)
                 .replace(
                   queryParameters: {
                     'type': 'ws',
                     'security': 'tls',
-                    'sni': 'cdn.example.net',
+                    'sni': serverName,
                     'path': path,
                   },
                 )

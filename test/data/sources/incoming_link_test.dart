@@ -120,7 +120,7 @@ void main() {
       expect(server.server.rawLink, _vless);
       expect(server.details.name, 'Amsterdam 1');
       expect(server.details.address, 'ams1.example.invalid:443');
-      expect(server.details.security, 'reality');
+      expect(server.server.security, 'reality');
       expect(server.details.serverName, 'sni.example.invalid');
       expect(server.details.path, '/xhttp');
       expect(server.details.fingerprint, 'chrome');
@@ -134,7 +134,7 @@ void main() {
       final server =
           _read('glitchvpn://import/${base64Text(bare)}') as IncomingServer;
 
-      expect(server.details.security, isNull);
+      expect(server.server.security, isNull);
       expect(server.details.serverName, isNull);
       expect(server.details.path, isNull);
       expect(server.details.fingerprint, isNull);
@@ -241,7 +241,7 @@ void main() {
       final server =
           _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
 
-      expect(server.details.security, 'tls');
+      expect(server.server.security, 'tls');
       expect(server.details.path, '/ws');
       expect(server.details.fingerprint, 'firefox');
     });

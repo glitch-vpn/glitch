@@ -1764,7 +1764,6 @@ class _Translations$linkConfirm$row$ru extends Translations$linkConfirm$row$en {
 
 	// Translations
 	@override String get name => 'Название';
-	@override String get security => 'Защита';
 	@override String get sni => 'SNI';
 	@override String get path => 'Путь';
 }
@@ -3141,7 +3140,6 @@ extension on TranslationsRu {
 			'subscriptionDetails.fromSettings' => 'Из настроек',
 			'linkConfirm.section.server' => 'Сервер',
 			'linkConfirm.row.name' => 'Название',
-			'linkConfirm.row.security' => 'Защита',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Путь',
 			'subscriptionMove.title' => 'Новый адрес подписки',

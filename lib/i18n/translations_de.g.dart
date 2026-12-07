@@ -1710,7 +1710,6 @@ class _Translations$linkConfirm$row$de extends Translations$linkConfirm$row$en {
 
 	// Translations
 	@override String get name => 'Name';
-	@override String get security => 'Sicherheit';
 	@override String get sni => 'SNI';
 	@override String get path => 'Pfad';
 }
@@ -3081,7 +3080,6 @@ extension on TranslationsDe {
 			'subscriptionDetails.fromSettings' => 'Aus den Einstellungen',
 			'linkConfirm.section.server' => 'Server',
 			'linkConfirm.row.name' => 'Name',
-			'linkConfirm.row.security' => 'Sicherheit',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Pfad',
 			'subscriptionMove.title' => 'Neue Abonnementadresse',

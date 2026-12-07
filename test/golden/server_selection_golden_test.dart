@@ -34,6 +34,7 @@ SavedServer _server(
   int? ping, {
   ServerProtocol protocol = ServerProtocol.vless,
   String? transport = 'xhttp',
+  String? security = 'tls',
   int providerId = 2,
 }) => savedServer(
   id,
@@ -41,7 +42,13 @@ SavedServer _server(
   protocol: protocol,
   countryCode: country,
   providerId: providerId,
-).copyWith(lastPingMs: Value(ping), transport: Value(transport));
+).copyWith(
+  lastPingMs: Value(ping),
+  transport: Value(transport),
+  rawLink:
+      '${protocol.label}://id@server.example.invalid:443'
+      '?${Uri(queryParameters: {if (transport != null) 'type': transport, if (security != null) 'security': security}).query}',
+);
 
 final _groups = [
   ProviderWithServers(
@@ -54,9 +61,23 @@ final _groups = [
   ProviderWithServers(
     provider: _glitch,
     servers: [
-      _server(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87),
-      _server(41, 'Sindre Germany', 'de', 320),
-      _server(42, 'Ragadas Helsinki 4', 'fi', 720),
+      _server(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87, security: 'reality'),
+      _server(
+        41,
+        'Sindre Germany',
+        'de',
+        320,
+        protocol: ServerProtocol.trojan,
+        transport: 'httpupgrade',
+      ),
+      _server(
+        42,
+        'Ragadas Helsinki 4',
+        'fi',
+        720,
+        transport: 'tcp',
+        security: null,
+      ),
       _server(
         43,
         'Abred New York',

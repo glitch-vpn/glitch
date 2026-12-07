@@ -11,6 +11,7 @@ import 'import_link.dart';
 import 'link_syntax.dart';
 import 'parsed_server.dart';
 import 'payload_limit.dart';
+import 'share_link_server.dart';
 import 'vmess_link.dart';
 
 /// The longest link the OS may hand over. A server link is a few hundred
@@ -133,7 +134,6 @@ class IncomingServerDetails {
   const IncomingServerDetails({
     required this.name,
     required this.address,
-    this.security,
     this.serverName,
     this.path,
     this.transport,
@@ -145,7 +145,6 @@ class IncomingServerDetails {
 
   /// Host and port, whole; an IPv6 host in brackets.
   final String address;
-  final String? security;
 
   /// The TLS server name (`sni`).
   final String? serverName;
@@ -157,8 +156,7 @@ class IncomingServerDetails {
   /// Whether the link's protocol carries a fingerprint the user may change.
   final bool setsFingerprint;
 
-  /// The link's transport (`tcp`, `xhttp`), cut short: it shares a line with
-  /// the name.
+  /// The link's transport (`tcp`, `xhttp`), bounded for display.
   final String? transport;
 }
 
@@ -305,7 +303,9 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
   }
 
   final server = result.servers.single;
-  final params = _linkParameters(server) ?? const <String, String>{};
+  final params =
+      proxyLinkParameters(server.protocol, server.rawLink) ??
+      const <String, String>{};
   final fingerprint = params['fp'];
   final (:name, :address) = displayedIncomingServerNameAndAddress(server);
 
@@ -316,7 +316,6 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
     details: IncomingServerDetails(
       name: name,
       address: address,
-      security: _parameter(params, 'security'),
       serverName: _parameter(params, 'sni'),
       path: _parameter(params, 'path'),
       fingerprint:
@@ -333,17 +332,6 @@ String? _parameter(Map<String, String> params, String key) {
   final value = params[key];
   if (value == null || value.trim().isEmpty) return null;
   return displayedText(value);
-}
-
-/// The settings a link names, under the URI form's keys, for the protocols that
-/// carry any.
-Map<String, String>? _linkParameters(ParsedServer server) {
-  if (!_fingerprintProtocols.contains(server.protocol)) return null;
-  if (server.protocol == ServerProtocol.vmess) {
-    return readVmessLink(server.rawLink)?.params;
-  }
-
-  return firstQueryValues(rawLinkQuery(server.rawLink));
 }
 
 /// [rawLink] with its `fp` set to [fingerprint], or dropped when that is null,

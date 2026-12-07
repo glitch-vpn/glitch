@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/utils/picked_text_file.dart';
@@ -41,11 +42,21 @@ const _longLink =
     '&ech=AEn%2BDQBFSwAgACBeJAN3kSMu9Kz5xH7fK4gqQ1cT2wPzVnYbRlXoUhJmE0sAEAAEAAEAC3B1YmxpYy5leGFtcGxl'
     '#Example%20Frankfurt%201';
 
-/// A server whose Server block has the frame's five rows: name, address,
-/// security, SNI and path.
-const _serverWithFiveRows =
+/// A Server block with name and protocol, address, SNI and path.
+const _serverWithPath =
     'vless://11111111-2222-3333-4444-555555555555@a.example.net:443'
     '?type=ws&security=tls&sni=cdn.example.net&path=%2Fapi%2Fv2#Alpha';
+
+const _securedServers = '''
+vless://id@de1.example.net:443?type=xhttp&security=reality#Frankfurt%20Premium%20Reality%201
+trojan://id@de2.example.net:443?type=httpupgrade#Frankfurt%202
+vless://id@203.0.113.40:8080?type=tcp#Office
+vless://id@nl.example.net:443?type=ws&security=tls#Amsterdam
+socks://192.168.1.20:1080#Home%20proxy
+hysteria2://id@fi.example.net:8443#Helsinki
+vmess://id@pl.example.net:443?type=grpc&security=tls#Warsaw
+ss://aes-128-gcm:id@198.51.100.7:8388#Tokyo
+''';
 
 void _frames(
   String name,
@@ -175,7 +186,7 @@ void main() {
     'a server link from outside',
     (tester, receiver) async {},
     incoming: incomingImportFrom(
-      'glitchvpn://import/${base64Text(_serverWithFiveRows)}',
+      'glitchvpn://import/${base64Text(_serverWithPath)}',
     ),
   );
 
@@ -212,6 +223,27 @@ void main() {
   ) async {
     await _receive(tester, receiver, tvReceivedServers);
     await pressKeys(tester, List.filled(7, LogicalKeyboardKey.arrowDown));
+  });
+
+  // Design golden: TV157 goldens/tv_add_tv157
+  _frames('tv157', 'received server list with link security', (
+    tester,
+    receiver,
+  ) async {
+    await _receive(tester, receiver, _securedServers);
+    for (final text in [
+      'vless reality xhttp',
+      'trojan tls httpupgrade',
+      'vless tcp',
+    ]) {
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text(text, findRichText: true))
+            .didExceedMaxLines,
+        isFalse,
+        reason: text,
+      );
+    }
   });
 }
 

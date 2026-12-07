@@ -234,7 +234,11 @@ void main() {
       expect(find.text(_confirm.section.server.toUpperCase()), findsOneWidget);
       expect(find.text('Amsterdam 1'), findsOneWidget);
       expect(find.text('ams1.example.invalid:443'), findsOneWidget);
-      expect(find.text('reality'), findsOneWidget);
+      expect(
+        find.text('vless reality xhttp', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Security'), findsNothing);
       expect(find.text('sni.example.invalid'), findsOneWidget);
       expect(find.text('/xhttp'), findsOneWidget);
       expect(find.text('chrome'), findsOneWidget);

@@ -46,11 +46,10 @@ class TableColumns {
   ];
 
   static const ping = 56.0;
-  static const protocol = 120.0;
+  static const protocol = 160.0;
   static const updated = 80.0;
 
-  /// The least each column keeps so that its head label and its lines' content
-  /// stay whole.
+  /// The least each column keeps when the table narrows or a user resizes it.
   static const pingMinimum = 48.0;
   static const protocolMinimum = 96.0;
   static const updatedMinimum = 76.0;

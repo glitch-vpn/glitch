@@ -222,22 +222,34 @@ class ChoiceTwoLines extends StatelessWidget {
   const ChoiceTwoLines({
     required this.title,
     required this.subtitle,
+    this.titleEnd,
     super.key,
   });
 
   final String title;
   final Widget subtitle;
+  final Widget? titleEnd;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final titleEnd = this.titleEnd;
 
     return Expanded(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: tokens.metrics.spacing2xs,
-        children: [ChoiceTitle(title: title), subtitle],
+        children: [
+          if (titleEnd == null)
+            ChoiceTitle(title: title)
+          else
+            Row(
+              spacing: tokens.metrics.spacingSm,
+              children: [Expanded(child: ChoiceTitle(title: title)), titleEnd],
+            ),
+          subtitle,
+        ],
       ),
     );
   }
@@ -300,12 +312,11 @@ class ProviderProtocolLine extends StatelessWidget {
   final String? transport;
 
   @override
-  Widget build(BuildContext context) => Row(
-    spacing: context.tokens.metrics.spacingXs,
-    children: [
-      Flexible(child: ChoiceCaption(text: provider)),
-      ProtocolLine(protocol: protocol, rawLink: rawLink, transport: transport),
-    ],
+  Widget build(BuildContext context) => ProtocolLine(
+    protocol: protocol,
+    rawLink: rawLink,
+    transport: transport,
+    leading: ChoiceCaption(text: provider),
   );
 }
 
@@ -567,8 +578,8 @@ enum ServerRowEnd {
   /// the row is lit; the options also open by a right click.
   actions,
 
-  /// The row of a list under a pointer (K42's Home): `ServerRowPointerEnd`, the
-  /// star, the ping button and the ping, with no ⋮ and no long press; the
+  /// The row of a list under a pointer (K42's Home): `PointerServerRowContent`, the
+  /// star and the ping button, with no ⋮ and no long press; the
   /// options open by a right click. It takes `favourite` and `onPing`.
   pointer,
 }
@@ -613,7 +624,7 @@ class ServerChoiceRow extends StatefulWidget {
   final String? transport;
   final String? countryCode;
 
-  /// The provider's name in the protocol line's place, in Favourites.
+  /// The provider's name before the protocol line, in Favourites.
   final String? provider;
 
   /// The star's position and what a press does; null where the row has no star.
@@ -671,6 +682,25 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
     final desktop = widget.end != ServerRowEnd.touch;
 
     final onPing = widget.onPing;
+    Widget textBlock(Widget ping) => ChoiceTwoLines(
+      title: widget.name,
+      titleEnd: ping,
+      subtitle: switch (widget.provider) {
+        _ when widget.connected => const ConnectedMark(),
+        final provider? => ProviderProtocolLine(
+          provider: provider,
+          protocol: widget.protocol,
+          rawLink: widget.rawLink,
+          transport: widget.transport,
+        ),
+        null => ProtocolLine(
+          protocol: widget.protocol,
+          rawLink: widget.rawLink,
+          transport: widget.transport,
+        ),
+      },
+    );
+
     final row = ChoiceRow(
       selected: widget.selected,
       held: _menuOpen,
@@ -687,42 +717,27 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
             onCancelled: widget.onRenameCancelled ?? () {},
           )
         else ...[
-          ChoiceTwoLines(
-            title: widget.name,
-            subtitle: switch (widget.provider) {
-              _ when widget.connected => const ConnectedMark(),
-              final provider? => ProviderProtocolLine(
-                provider: provider,
-                protocol: widget.protocol,
-                rawLink: widget.rawLink,
-                transport: widget.transport,
-              ),
-              null => ProtocolLine(
-                protocol: widget.protocol,
-                rawLink: widget.rawLink,
-                transport: widget.transport,
-              ),
-            },
-          ),
           if (widget.end == ServerRowEnd.pointer)
-            ServerRowPointerEnd(
-              favourite: favourite!.on,
-              onToggleFavourite: favourite.onToggle,
-              onPing: onPing!,
-              pingMilliseconds: widget.pingMilliseconds,
-              pinging: widget.pinging,
-              pendingPing: widget.pendingPing,
+            Expanded(
+              child: PointerServerRowContent(
+                titleAndProtocol: textBlock,
+                favourite: favourite!.on,
+                onToggleFavourite: favourite.onToggle,
+                onPing: onPing!,
+                pingMilliseconds: widget.pingMilliseconds,
+                pinging: widget.pinging,
+                pendingPing: widget.pendingPing,
+              ),
             )
           else ...[
-            if (onPing != null
-                ? widget.pendingPing
-                : widget.pinging || widget.pendingPing)
-              GlitchLoader(
-                bars: 3,
-                height: PingBadge.loaderHeight * tokens.metrics.scale,
-              )
-            else
-              PingBadge(milliseconds: widget.pingMilliseconds),
+            textBlock(
+              widget.pendingPing || (widget.pinging && onPing == null)
+                  ? GlitchLoader(
+                    bars: 3,
+                    height: PingBadge.loaderHeight * tokens.metrics.scale,
+                  )
+                  : PingBadge(milliseconds: widget.pingMilliseconds),
+            ),
             if (favourite != null && desktop)
               ServerRowActions(
                 favourite: favourite.on,

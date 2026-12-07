@@ -2,7 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'share_link_server.dart' show isUnencryptedProxyLink;
+import 'share_link_server.dart'
+    show isUnencryptedProxyLink, proxyLinkProtection;
 
 enum ServerProtocol {
   vless('vless'),
@@ -45,6 +46,8 @@ class ParsedServer {
 
   /// ISO 3166-1 alpha-2, lowercase.
   final String? countryCode;
+
+  String? get security => proxyLinkProtection(protocol, rawLink).security;
 
   bool get isUnencrypted => isUnencryptedProxyLink(protocol, rawLink);
 

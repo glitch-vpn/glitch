@@ -63,14 +63,22 @@ import 'table_columns.dart';
 class ServersTable extends ConsumerStatefulWidget {
   const ServersTable({super.key});
 
-  /// The table's width at which its columns still fit; the advanced home hands
-  /// the details column no more than what this leaves.
+  /// The table's width at which its columns still fit.
   static double minimumWidth(GlitchMetrics metrics) =>
       TableColumns.reservedWidth(metrics) +
-      (TableColumns.serverMinimum +
-              TableColumns.ping +
-              TableColumns.protocol +
-              TableColumns.updated) *
+      TableColumns.columns.fold<double>(
+            0,
+            (total, column) => total + column.minimumWidth,
+          ) *
+          metrics.scale;
+
+  /// The width the table needs for its default columns.
+  static double preferredWidth(GlitchMetrics metrics) =>
+      TableColumns.reservedWidth(metrics) +
+      TableColumns.columns.fold<double>(
+            0,
+            (total, column) => total + column.defaultWidth,
+          ) *
           metrics.scale;
 
   /// The head ends where the ⋮ slot and the line's end padding begin.

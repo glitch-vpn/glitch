@@ -110,25 +110,16 @@ class ShareServerRows extends StatelessWidget {
       children: [
         GlitchSettingsValueRow(
           label: translations.serverSelection.shareRows.server,
-          child: Row(
-            spacing: tokens.metrics.spacingXs,
-            children: [
-              Flexible(
-                child: Text(
-                  serverDisplayName(server),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: tokens.colors.fg,
-                  ),
-                ),
-              ),
-              ProtocolLine(
-                protocol: server.protocol,
-                rawLink: server.rawLink,
-                transport: server.transport,
-              ),
-            ],
+          child: ProtocolLine(
+            protocol: server.protocol,
+            rawLink: server.rawLink,
+            transport: server.transport,
+            leading: Text(
+              serverDisplayName(server),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
+            ),
           ),
         ),
         GlitchSettingsValueRow(

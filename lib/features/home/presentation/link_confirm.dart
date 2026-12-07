@@ -139,8 +139,6 @@ class _ServerConfirm extends StatelessWidget {
 
     final settings = [
       (translations.subscriptionDetails.row.address, details.address),
-      if (details.security case final security?)
-        (labels.row.security, security),
       if (details.serverName case final serverName?)
         (labels.row.sni, serverName),
       if (details.path case final path?) (labels.row.path, path),
@@ -149,28 +147,16 @@ class _ServerConfirm extends StatelessWidget {
     final rows = [
       GlitchSettingsValueRow(
         label: labels.row.name,
-        child: Row(
-          spacing: tokens.metrics.spacingXs,
-          children: [
-            Flexible(
-              flex: 2,
-              child: Text(
-                details.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.bodyS.copyWith(
-                  color: tokens.colors.fg,
-                ),
-              ),
-            ),
-            Flexible(
-              child: ProtocolLine(
-                protocol: link.server.protocol,
-                rawLink: link.server.rawLink,
-                transport: details.transport,
-              ),
-            ),
-          ],
+        child: ProtocolLine(
+          protocol: link.server.protocol,
+          rawLink: link.server.rawLink,
+          transport: details.transport,
+          leading: Text(
+            details.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
+          ),
         ),
       ),
       for (final (label, value) in settings)

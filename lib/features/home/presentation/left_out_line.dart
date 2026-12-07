@@ -162,28 +162,18 @@ class _LeftOutServer extends StatelessWidget {
     final table = placement == LeftOutPlacement.table;
     final columns = table ? TableColumnLayoutScope.of(context) : null;
 
-    final name = Expanded(
+    final name = Text(
+      serverDisplayName(server),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.bodyS.copyWith(color: tokens.colors.strongMuted),
+    );
+    final tableName = Expanded(
       child: Row(
-        spacing: table ? metrics.spacingXs : metrics.spacingSm,
+        spacing: metrics.spacingXs,
         children: [
-          table
-              ? CountryFlag.row(countryCode: server.countryCode)
-              : SizedBox(
-                width: ChoiceRow.trailingSlot * scale,
-                child: Center(
-                  child: CountryFlag.row(countryCode: server.countryCode),
-                ),
-              ),
-          Expanded(
-            child: Text(
-              serverDisplayName(server),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.bodyS.copyWith(
-                color: tokens.colors.strongMuted,
-              ),
-            ),
-          ),
+          CountryFlag.row(countryCode: server.countryCode),
+          Expanded(child: name),
         ],
       ),
     );
@@ -192,6 +182,8 @@ class _LeftOutServer extends StatelessWidget {
       rawLink: server.rawLink,
       transport: server.transport,
       compact: table,
+      leading: table ? null : name,
+      alignEnd: !table,
     );
 
     return SizedBox(
@@ -206,7 +198,7 @@ class _LeftOutServer extends StatelessWidget {
           children:
               table
                   ? [
-                    name,
+                    tableName,
                     SizedBox(
                       width: columns!.widthOf(ServersTableColumn.ping.name),
                     ),
@@ -224,8 +216,13 @@ class _LeftOutServer extends StatelessWidget {
                     ),
                   ]
                   : [
-                    name,
-                    Flexible(child: protocol),
+                    SizedBox(
+                      width: ChoiceRow.trailingSlot * scale,
+                      child: Center(
+                        child: CountryFlag.row(countryCode: server.countryCode),
+                      ),
+                    ),
+                    Expanded(child: protocol),
                     SizedBox(width: ChoiceRow.trailingSlot * scale),
                   ],
         ),

@@ -976,7 +976,6 @@
     },
     "row": {
       "name": "Name",
-      "security": "Sicherheit",
       "sni": "SNI",
       "path": "Pfad"
     }

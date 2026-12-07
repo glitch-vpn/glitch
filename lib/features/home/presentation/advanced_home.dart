@@ -56,17 +56,24 @@ class AdvancedHome extends ConsumerWidget {
       padding: EdgeInsets.only(left: metrics.spacingXs),
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final tableMinimum = ServersTable.minimumWidth(metrics);
+          final detailsMinimum =
+              connectSlotWidth * metrics.scale + 2 * metrics.spacingMd;
+          final preferredDetailsWidth = math.min(
+            detailsWidth * metrics.scale,
+            constraints.maxWidth - ServersTable.preferredWidth(metrics),
+          );
           final detailsColumnWidth = math.max(
             0.0,
             math.min(
-              detailsWidth * metrics.scale,
-              constraints.maxWidth - ServersTable.minimumWidth(metrics),
+              math.max(detailsMinimum, preferredDetailsWidth),
+              constraints.maxWidth - tableMinimum,
             ),
           );
 
           final tableWidth = math.max(
             constraints.maxWidth - detailsColumnWidth,
-            ServersTable.minimumWidth(metrics),
+            tableMinimum,
           );
 
           return Row(

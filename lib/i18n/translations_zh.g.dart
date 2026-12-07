@@ -1692,7 +1692,6 @@ class _Translations$linkConfirm$row$zh extends Translations$linkConfirm$row$en {
 
 	// Translations
 	@override String get name => '名称';
-	@override String get security => '安全';
 	@override String get sni => 'SNI';
 	@override String get path => '路径';
 }
@@ -3061,7 +3060,6 @@ extension on TranslationsZh {
 			'subscriptionDetails.fromSettings' => '来自设置',
 			'linkConfirm.section.server' => '服务器',
 			'linkConfirm.row.name' => '名称',
-			'linkConfirm.row.security' => '安全',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => '路径',
 			'subscriptionMove.title' => '新的订阅地址',

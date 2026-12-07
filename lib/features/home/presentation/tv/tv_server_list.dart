@@ -62,8 +62,8 @@ class TvListActions {
 }
 
 /// A server row of K33, a K11 row at the desktop's 48: the flag, the name over
-/// its protocol line (or its provider, in Favourites), two ghost icon buttons,
-/// favourite and this server's own ping, and the ping at the row's end. A
+/// its protocol line, the ping beside the name, and two ghost icon buttons,
+/// favourite and this server's own ping. A
 /// resting row keeps their slots empty and shows only a favourite's filled star;
 /// the row the D-pad is on shows both.
 ///
@@ -116,8 +116,8 @@ class TvServerRow extends StatefulWidget {
   final bool lifted;
 
   /// The list holds the D-pad: every row keeps both button slots. Without it
-  /// the ping button's slot goes and the star's stays; the ping, at the row's
-  /// end, does not move.
+  /// the ping button's slot goes and the star's stays. The ping aligns to the
+  /// text block as the list and country column reflow together.
   final bool listHeld;
 
   @override
@@ -215,12 +215,40 @@ class _TvServerRowState extends State<TvServerRow> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: metrics.spacing2xs,
                     children: [
-                      TvRunningText(
-                        serverDisplayName(server),
-                        running: here && !widget.lifted,
-                        style: tokens.typography.rowTitle.copyWith(
-                          color: colors.fg,
-                        ),
+                      Row(
+                        spacing: metrics.spacingSm,
+                        children: [
+                          Expanded(
+                            child: TvRunningText(
+                              serverDisplayName(server),
+                              running: here && !widget.lifted,
+                              style: tokens.typography.rowTitle.copyWith(
+                                color: colors.fg,
+                              ),
+                            ),
+                          ),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: TvLayout.pingWidth * metrics.scale,
+                            ),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              widthFactor: 1,
+                              child:
+                                  widget.pendingPing ||
+                                          (widget.pinging && !widget.listHeld)
+                                      ? GlitchLoader(
+                                        bars: 3,
+                                        height:
+                                            PingBadge.loaderHeight *
+                                            metrics.scale,
+                                      )
+                                      : PingBadge(
+                                        milliseconds: server.lastPingMs,
+                                      ),
+                            ),
+                          ),
+                        ],
                       ),
                       subLine,
                     ],
@@ -263,28 +291,6 @@ class _TvServerRowState extends State<TvServerRow> {
             ),
           ),
         ),
-        SizedBox(width: metrics.spacingSm),
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: TvLayout.pingWidth * metrics.scale,
-          ),
-          child:
-              widget.pendingPing || (widget.pinging && !widget.listHeld)
-                  ? Align(
-                    alignment: Alignment.centerRight,
-                    child: SizedBox(
-                      height: PingBadge.loaderHeight * metrics.scale,
-                      child: GlitchLoader(
-                        bars: 3,
-                        height: PingBadge.loaderHeight * metrics.scale,
-                      ),
-                    ),
-                  )
-                  : Align(
-                    alignment: Alignment.centerRight,
-                    child: PingBadge(milliseconds: server.lastPingMs),
-                  ),
-        ),
         SizedBox(width: metrics.spacingSm - metrics.spacingXs),
       ],
     );
@@ -297,8 +303,6 @@ class _TvServerRowState extends State<TvServerRow> {
         radius: TvLayout.rowRadius * metrics.scale,
         child: Container(
           height: metrics.listRowTall,
-          // The options' panel stands on the content's end, 8 from the row's:
-          // the ping keeps its 12 through the gap after it.
           padding: EdgeInsets.only(
             left: metrics.spacingSm,
             right: metrics.spacingXs,
@@ -333,8 +337,7 @@ class _TvServerRowState extends State<TvServerRow> {
   }
 }
 
-/// A button's slot in a row: always as wide as the button, so the ping beside
-/// it stays where it is, with the button in it only while it is shown.
+/// A button's slot in a row, always as wide as the button.
 ///
 /// The button stays in the tree, hidden, while the row is at rest: the D-pad
 /// reaches it by node, and a node that is not built cannot take the focus.
@@ -357,8 +360,7 @@ class _RowButton extends StatelessWidget {
 }
 
 /// The ping button's slot, which opens and shuts with the list's hold of the
-/// D-pad on the column's fold curve: the name gives up the width it takes, and
-/// the ping, at the row's end, stays where it is.
+/// D-pad on the column's fold curve, moving the text block's right edge.
 ///
 /// The button stays in the tree while the slot is shut, as [_RowButton] says;
 /// its ring is cut only while the slot is moving.

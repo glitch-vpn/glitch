@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show MaterialApp;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
@@ -72,7 +73,7 @@ final _streamGuard = [
     2,
     1700,
     ServerProtocol.trojan,
-    'h2',
+    'httpupgrade',
     DateTime(2026, 6, 20),
   ),
   _server(
@@ -272,6 +273,11 @@ void main() {
         await precacheVisibleImages(tester, settle: false);
         await pumpFrames(tester);
 
+        final longest = find.text('trojan tls httpupgrade', findRichText: true);
+        expect(
+          tester.renderObject<RenderParagraph>(longest.first).didExceedMaxLines,
+          isFalse,
+        );
         await expectLater(
           find.byType(GlitchShell),
           matchesGoldenFile('goldens/advanced_home_${name}_${variant.key}.png'),

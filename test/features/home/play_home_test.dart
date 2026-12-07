@@ -618,7 +618,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(find.text('Amsterdam 3')));
       await tester.pump();
-      await tester.pump(ServerRowPointerEnd.pulseDuration ~/ 3);
+      await tester.pump(PointerServerRowContent.pulseDuration ~/ 3);
       final opening = tester.getSize(clip.first).width;
       expect(opening, greaterThan(0));
       await pumpFrames(tester, frames: 8);

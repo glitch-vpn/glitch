@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/badges/protocol_line.dart';
@@ -27,17 +28,26 @@ void main() {
     expect(find.textContaining('•', findRichText: true), findsNothing);
   });
 
-  testWidgets('colours the protocol and mutes the transport', (tester) async {
+  testWidgets('colours the protocol and its security, and mutes the transport', (
+    tester,
+  ) async {
     await pumpScreen(
       tester,
       const Center(
-        child: ProtocolLine(protocol: ServerProtocol.vless, transport: 'xhttp'),
+        child: ProtocolLine(
+          protocol: ServerProtocol.vless,
+          rawLink:
+              'vless://id@example.invalid:443?security=reality&type=splithttp',
+          transport: 'splithttp',
+        ),
       ),
     );
 
     final colors = tester.element(find.byType(ProtocolLine)).tokens.colors;
     final span = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
     expect(span.style!.color, colors.accentBlue);
+    expect(span.toPlainText(), 'vless reality xhttp');
+    expect((span.children![1] as TextSpan).style?.color, isNull);
     expect((span.children!.last as TextSpan).style!.color, colors.mutedFg);
   });
 
@@ -107,6 +117,54 @@ void main() {
 
       expect(find.text('http', findRichText: true), findsOneWidget);
       expect(find.text('unencrypted'), findsOneWidget);
+    });
+
+    testWidgets('marks a plain VLESS link but not a core-only VLESS line', (
+      tester,
+    ) async {
+      await pumpLine(tester, ServerProtocol.vless, 'vless://id@h:443');
+      expect(find.byType(UnencryptedMark), findsOneWidget);
+
+      await pumpScreen(
+        tester,
+        const Center(
+          child: ProtocolLine(
+            protocol: ServerProtocol.vless,
+            transport: 'splithttp',
+          ),
+        ),
+      );
+      expect(find.text('vless splithttp', findRichText: true), findsOneWidget);
+      expect(find.byType(UnencryptedMark), findsNothing);
+    });
+
+    testWidgets('a long plaintext transport yields to the warning', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const Center(
+          child: SizedBox(
+            width: 167,
+            child: ProtocolLine(
+              protocol: ServerProtocol.vless,
+              rawLink: 'vless://id@h:443?type=httpupgrade',
+              transport: 'httpupgrade',
+            ),
+          ),
+        ),
+      );
+      final transport = find.text('vless httpupgrade', findRichText: true);
+      final warning = find.text('unencrypted');
+      expect(
+        tester.renderObject<RenderParagraph>(transport).didExceedMaxLines,
+        isTrue,
+      );
+      expect(
+        tester.renderObject<RenderParagraph>(warning).didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('reads an https proxy as https, in the TLS colour, unmarked', (

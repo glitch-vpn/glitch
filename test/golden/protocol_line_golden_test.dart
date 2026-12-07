@@ -3,17 +3,23 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/badges/protocol_line.dart';
+import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
 import '../support/pump_screen.dart';
 
 void main() {
-  setUpAll(loadAppFonts);
+  setUpAll(() async {
+    await loadAppFonts();
+    await preloadFlags(['nl', 'de', 'fi']);
+  });
 
-  const frame = Size(300, 200);
+  const frame = Size(300, 224);
 
   for (final variant in goldenVariants.entries) {
     testWidgets('protocol line ${variant.key}', (tester) async {
@@ -32,8 +38,19 @@ void main() {
                       children: const [
                         ProtocolLine(
                           protocol: ServerProtocol.vless,
-                          rawLink: 'vless://id@example.com:443',
+                          rawLink:
+                              'vless://id@example.com:443?security=reality',
                           transport: 'xhttp',
+                        ),
+                        ProtocolLine(
+                          protocol: ServerProtocol.trojan,
+                          rawLink: 'trojan://id@example.com:443',
+                          transport: 'httpupgrade',
+                        ),
+                        ProtocolLine(
+                          protocol: ServerProtocol.vless,
+                          rawLink: 'vless://id@example.com:443',
+                          transport: 'tcp',
                         ),
                         ProtocolLine(
                           protocol: ServerProtocol.shadowsocks,
@@ -71,5 +88,112 @@ void main() {
         matchesGoldenFile('goldens/protocol_line_${variant.key}.png'),
       );
     });
+
+    for (final width in [320, ShellMode.mobile.frame.width.toInt()]) {
+      testWidgets('K11 protocol at $width ${variant.key}', (tester) async {
+        await pumpScreen(
+          tester,
+          framed(
+            Builder(
+              builder:
+                  (context) => Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.tokens.metrics.spacingMd,
+                    ),
+                    child: Column(
+                      children: [
+                        for (final (
+                              name,
+                              country,
+                              protocol,
+                              transport,
+                              link,
+                              ping,
+                              provider,
+                            )
+                            in [
+                              (
+                                'Amsterdam 1 Amsterdam Premium 2',
+                                'nl',
+                                ServerProtocol.vless,
+                                'xhttp',
+                                'vless://id@example.invalid:443?security=reality',
+                                87,
+                                null,
+                              ),
+                              (
+                                'Sindre Germany',
+                                'de',
+                                ServerProtocol.trojan,
+                                'httpupgrade',
+                                'trojan://id@example.invalid:443',
+                                320,
+                                null,
+                              ),
+                              (
+                                'Ragadas Helsinki 4',
+                                'fi',
+                                ServerProtocol.vless,
+                                'tcp',
+                                'vless://id@example.invalid:443',
+                                1200,
+                                null,
+                              ),
+                              (
+                                'Amsterdam 1 Amsterdam 2',
+                                'nl',
+                                ServerProtocol.vless,
+                                'tcp',
+                                'vless://id@example.invalid:443?security=reality',
+                                87,
+                                'Glitch VPN',
+                              ),
+                            ])
+                          ServerChoiceRow(
+                            name: name,
+                            countryCode: country,
+                            protocol: protocol,
+                            transport: transport,
+                            rawLink: link,
+                            pingMilliseconds: ping,
+                            provider: provider,
+                            favourite: (on: provider != null, onToggle: () {}),
+                            onTap: () {},
+                          ),
+                      ],
+                    ),
+                  ),
+            ),
+          ),
+          mode: ShellMode.mobile,
+          size: Size(width.toDouble(), 224),
+          variant: variant.value,
+        );
+        for (final text in [
+          'vless reality xhttp',
+          'trojan tls httpupgrade',
+          'vless tcp',
+          'vless reality tcp',
+          'Glitch VPN',
+          'unencrypted',
+        ]) {
+          expect(
+            tester
+                .renderObject<RenderParagraph>(
+                  find.text(text, findRichText: true),
+                )
+                .didExceedMaxLines,
+            isFalse,
+            reason: text,
+          );
+        }
+        await expectLater(
+          find.byKey(frameKey),
+          matchesGoldenFile(
+            'goldens/protocol_line_k11_${width}_${variant.key}.png',
+          ),
+        );
+      });
+    }
   }
 }

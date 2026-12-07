@@ -21,6 +21,7 @@ import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'share_link.dart';
+import 'vmess_link.dart';
 
 LinkParseResult _failed(ParseFailure failure) => LinkFailed(failure);
 
@@ -382,14 +383,47 @@ bool isTlsProxyLink(ServerProtocol protocol, String rawLink) =>
     protocol == ServerProtocol.http &&
     trimLikeGo(rawLink).toLowerCase().startsWith('https://');
 
-/// Whether a socks or http link sends its login and every destination in the
-/// clear: a socks proxy has no TLS, and an http one has it only as `https://`.
+/// The link's settings under the URI form's keys, for protocols that choose
+/// their TLS layer.
+Map<String, String>? proxyLinkParameters(
+  ServerProtocol protocol,
+  String rawLink,
+) => switch (protocol) {
+  ServerProtocol.vless ||
+  ServerProtocol.trojan => firstQueryValues(rawLinkQuery(rawLink)),
+  ServerProtocol.vmess => readVmessLink(rawLink)?.params,
+  _ => null,
+};
+
+/// The link's named TLS layer, if configurable, and whether it is cleartext.
+({String? security, bool isUnencrypted}) proxyLinkProtection(
+  ServerProtocol protocol,
+  String rawLink,
+) {
+  final parameters = proxyLinkParameters(protocol, rawLink);
+  final declaredSecurity = _linkOption(parameters?['security']);
+  final security = switch (declaredSecurity) {
+    'reality' || 'tls' => declaredSecurity,
+    _ when protocol == ServerProtocol.trojan => 'tls',
+    _ => null,
+  };
+  const noEncryption = {'', 'none'};
+  final isUnencrypted = switch (protocol) {
+    ServerProtocol.socks => true,
+    ServerProtocol.http => !isTlsProxyLink(protocol, rawLink),
+    ServerProtocol.vless =>
+      noEncryption.contains(declaredSecurity) &&
+          noEncryption.contains(_linkOption(parameters?['encryption'])),
+    _ => false,
+  };
+  return (security: security, isUnencrypted: isUnencrypted);
+}
+
+/// Whether the link sends traffic in the clear.
 bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
-    switch (protocol) {
-      ServerProtocol.socks => true,
-      ServerProtocol.http => !isTlsProxyLink(protocol, rawLink),
-      _ => false,
-    };
+    proxyLinkProtection(protocol, rawLink).isUnencrypted;
+
+String _linkOption(String? value) => trimLikeGo(value ?? '').toLowerCase();
 
 /// WireGuard's three reserved header bytes, written as `a,b,c` or as the base64
 /// of the three bytes; null when they are neither.

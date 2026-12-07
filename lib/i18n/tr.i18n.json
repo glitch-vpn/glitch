@@ -959,7 +959,6 @@
     },
     "row": {
       "name": "Ad",
-      "security": "Güvenlik",
       "sni": "SNI",
       "path": "Yol"
     }

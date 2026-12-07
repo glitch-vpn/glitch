@@ -140,15 +140,13 @@ class _ServerRowActionsState extends State<ServerRowActions> {
   }
 }
 
-/// The end of a server line in a list under a pointer (K42, LS2 and LS8), inside
-/// its surface: the favourite's star, the pulse that pings this server and the
-/// ping. The line is lit as [ServerRowActions] is. At rest the star's slot
-/// shows a favourite's filled star and the ping follows it; lit, the star
-/// comes up and the pulse opens beside it, in place of the name's width. The
+/// A pointer server row's text and actions (K42, LS2 and LS8). The ping is in
+/// the title line; the pulse opens beside the star when the row is lit. The
 /// pulse stays in the tree and focusable while closed, so Tab reaches it and
 /// opens it. Its options open by a right click on the row.
-class ServerRowPointerEnd extends StatelessWidget {
-  const ServerRowPointerEnd({
+class PointerServerRowContent extends StatelessWidget {
+  const PointerServerRowContent({
+    required this.titleAndProtocol,
     required this.favourite,
     required this.onToggleFavourite,
     required this.onPing,
@@ -165,6 +163,7 @@ class ServerRowPointerEnd extends StatelessWidget {
   /// §1.5).
   static const pulseDuration = Duration(milliseconds: 180);
 
+  final Widget Function(Widget ping) titleAndProtocol;
   final bool favourite;
   final VoidCallback onToggleFavourite;
   final VoidCallback onPing;
@@ -192,6 +191,25 @@ class ServerRowPointerEnd extends StatelessWidget {
 
         return Row(
           children: [
+            titleAndProtocol(
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: pingWidth * metrics.scale,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: 1,
+                  child:
+                      loading
+                          ? GlitchLoader(
+                            bars: 3,
+                            height: PingBadge.loaderHeight * metrics.scale,
+                          )
+                          : PingBadge(milliseconds: pingMilliseconds),
+                ),
+              ),
+            ),
+            SizedBox(width: metrics.spacingSm),
             SizedBox.square(
               dimension: metrics.iconButton,
               child: AnimatedOpacity(
@@ -229,21 +247,6 @@ class ServerRowPointerEnd extends StatelessWidget {
                     onPressed: onPing,
                   ),
                 ),
-              ),
-            ),
-            SizedBox(width: metrics.spacingSm),
-            ConstrainedBox(
-              constraints: BoxConstraints(minWidth: pingWidth * metrics.scale),
-              child: Align(
-                alignment: Alignment.centerRight,
-                widthFactor: 1,
-                child:
-                    loading
-                        ? GlitchLoader(
-                          bars: 3,
-                          height: PingBadge.loaderHeight * metrics.scale,
-                        )
-                        : PingBadge(milliseconds: pingMilliseconds),
               ),
             ),
           ],
