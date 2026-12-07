@@ -24,7 +24,7 @@ const autostartLabels = {
   TV161: 'TV — экран обновления, Install, туннель поднят, включён и всё дано: подключится сам',
 };
 
-const autostartFrame = (id) => ({ id, label: autostartLabels[id], status: 'proposal B-0672' });
+const autostartFrame = (id) => ({ id, label: autostartLabels[id], status: 'approved 2026-12-07 B-0672' });
 
 XP.flows.G = {
   id: 'G',

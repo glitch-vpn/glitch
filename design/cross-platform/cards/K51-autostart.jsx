@@ -175,7 +175,7 @@ const AUTOSTART_TV_COLUMN = 480;
 
 XP.specs.K51 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Переключатель — свой блок в CONNECTION, выключен по умолчанию; под ним, только когда включён, что ему нужно от системы · proposal B-0672</span>
+    <span style={SPEC_HEAD}>Переключатель — свой блок в CONNECTION, выключен по умолчанию; под ним, только когда включён, что ему нужно от системы · approved 2026-12-07 B-0672</span>
     <Specimen caption="телефон · Connect on launch первым, без строк под ним; Start automatically выключен / оба включены, всё разрешено / Xiaomi: батарея Optimized и Autostart MIUI не прочитать — строки ведут в систему ↗ / под курсором / найден (после ссылки из окна обновления)">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
@@ -209,7 +209,7 @@ XP.specs.K51 = () => (
         </div>
       </Stage>
     </Specimen>
-    <span style={SPEC_HEAD}>Два переключателя вместе — кто запустил приложение · proposal B-0672</span>
+    <span style={SPEC_HEAD}>Два переключателя вместе — кто запустил приложение · approved 2026-12-07 B-0672</span>
     <Stage width={920} padding={16}>
       <SpecGrid
         columns={['система: включение устройства, вход в Windows; обновление в приложении — тоже', 'пользователь открыл приложение']}
@@ -219,7 +219,7 @@ XP.specs.K51 = () => (
         rows={AUTOSTART_CASES.map((c) => ({ label: c.label, cells: [c.system, c.user].map((text) => <span style={{ ...T.bodyS, color: 'var(--fg)' }}>{text}</span>) }))}
       />
     </Stage>
-    <span style={SPEC_HEAD}>Окно обновления, шаг Install — строка по таблице · proposal B-0672</span>
+    <span style={SPEC_HEAD}>Окно обновления, шаг Install — строка по таблице · approved 2026-12-07 B-0672</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="включён и всё разрешено — строка K47: подключится сам">
         <Stage width={390} height={560}>
