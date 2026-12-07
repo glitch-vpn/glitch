@@ -421,7 +421,7 @@ void main() {
     expect(report.engines[1], VpnEngine.xray);
   });
 
-  test('a stored ping keeps a rule marked not carried', () async {
+  test('a stored ping does not put link verdicts back into loading', () async {
     final groups = StreamController<List<ProviderWithServers>>();
     addTearDown(groups.close);
     final container = ProviderContainer(
@@ -469,14 +469,10 @@ void main() {
     await container.read(availableEnginesProvider.future);
     await container.read(linkVerdictsProvider.future);
     await Future<void>.delayed(Duration.zero);
-    expect(
-      container.read(ruleSupportProvider).states[1],
-      RuleSupportState.notCarried,
-    );
 
-    final marks = <RuleSupportState?>[];
-    container.listen(ruleSupportProvider, (_, next) {
-      marks.add(next.states[1]);
+    final phases = <bool>[];
+    container.listen(linkVerdictsProvider, (_, next) {
+      phases.add(next.isLoading);
     });
     groups.add([
       ProviderWithServers(
@@ -489,14 +485,10 @@ void main() {
       ),
     ]);
     await Future<void>.delayed(Duration.zero);
-    await container.read(linkVerdictsProvider.future);
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
 
-    expect(marks, isNotEmpty);
-    expect(marks, everyElement(RuleSupportState.notCarried));
-    expect(
-      container.read(ruleSupportProvider).states[1],
-      RuleSupportState.notCarried,
-    );
+    expect(phases, isNot(contains(true)));
+    expect(container.read(linkVerdictsProvider).isLoading, isFalse);
+    expect(container.read(linkVerdictsProvider).hasError, isFalse);
   });
 }

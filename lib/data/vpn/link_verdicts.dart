@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../core/result.dart';
@@ -201,20 +202,19 @@ class LinkCheckBatches {
 
   final Map<String, Set<String>> byFingerprint;
 
+  /// [Set]'s own `==` is identity, so the batches compare by the links they hold.
+  static const _equality = MapEquality<String, Set<String>>(
+    values: SetEquality<String>(),
+  );
+
   bool get isEmpty => byFingerprint.isEmpty;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is LinkCheckBatches &&
-          other.byFingerprint.length == byFingerprint.length &&
-          byFingerprint.entries.every(
-            (entry) => other.byFingerprint[entry.key] == entry.value,
-          );
+          _equality.equals(byFingerprint, other.byFingerprint);
 
   @override
-  int get hashCode => Object.hashAllUnordered([
-    for (final MapEntry(:key, :value) in byFingerprint.entries)
-      Object.hash(key, Object.hashAllUnordered(value)),
-  ]);
+  int get hashCode => _equality.hash(byFingerprint);
 }
