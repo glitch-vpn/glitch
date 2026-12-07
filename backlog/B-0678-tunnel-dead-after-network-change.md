@@ -56,6 +56,9 @@ The person's log (rx frozen at 27160578 for every second, tx creeping, DoH throu
 xray's per-flow `grpc: creating connection` with no dial error); the investigation's report (session scratchpad
 `netswitch/`, with v2rayNG's and SFA's monitors in `ext/`).
 
+2026-12-07, the person's answers: reconnecting by hand brings it back at once; it breaks both when Wi-Fi drops and when
+it comes back; whether it recovers by itself, and after how long, is being tested.
+
 ## Notes
 «Connecting lags», the person's other symptom, needs a log of a connect: not explained here. Questions for the person:
 does toggling the VPN fix it at once; does it happen on entering Wi-Fi, on leaving it, or both; does it come back by
