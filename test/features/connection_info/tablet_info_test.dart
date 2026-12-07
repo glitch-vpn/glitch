@@ -11,6 +11,7 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/connection_summary_card.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/info_tabs.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
@@ -20,6 +21,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../../support/connection_info_fixtures.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
+import '../../support/overflow_collector.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tablet_harness.dart';
 
@@ -144,7 +146,6 @@ void main() {
     );
   });
 
-  // TB25: a large system font drops the tabs' words, not the record button's.
   // TB25: a large system font keeps the tabs' words while they fit beside the
   // record button, and drops them before it does.
   for (final (:text, :words) in [
@@ -165,10 +166,40 @@ void main() {
       );
       await pumpFrames(tester);
 
-      // The two-line rows are a phone's, which a large font overflows from
-      // below on their own: the tab line is held to the sides alone.
+      // The tab line is held to its sides: its words give way before the
+      // record button does.
       expect('${tester.takeException()}', isNot(contains('on the right')));
       expect(find.text(_labels.logs.title), words ? findsOne : findsNothing);
     });
   }
+
+  testWidgets('the connection card holds at text ×1.6 in Russian', (
+    tester,
+  ) async {
+    final collector = OverflowCollector();
+    await collector.collecting(() async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpTabletPage(
+        tester,
+        ThemeVariant.dark,
+        ShellDestination.info,
+        const TabletPage(
+          lead: TabletInfoLead(selection: ConnectionSelection.none),
+          main: TabletInfoMain(),
+        ),
+        locale: AppLocale.ru,
+        size: tabletCompact,
+      );
+    });
+
+    expect(collector.overflows, isEmpty);
+    final country = find.text(AppLocale.ru.translations.connectionInfo.country);
+    final row = find.ancestor(of: country, matching: find.byType(SizedBox));
+    expect(row, findsWidgets);
+    expect(
+      tester.getSize(row.first).height,
+      greaterThan(ConnectionSummaryCard.rowHeight),
+    );
+  });
 }
