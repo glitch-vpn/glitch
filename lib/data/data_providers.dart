@@ -460,22 +460,38 @@ Future<Set<VpnEngine>> availableEngines(Ref ref) =>
 String? _globalTlsFingerprint(Ref ref) =>
     ref.watch(preferencesProvider).value?.tlsFingerprint;
 
+/// The links and fingerprints [linkVerdicts] asks the core about. A stored
+/// ping, a name or a fold leaves this equal, so those do not read the verdicts
+/// again.
+@Riverpod(keepAlive: true)
+LinkCheckBatches? _storedLinkChecks(Ref ref) {
+  final groups = ref.watch(configGroupsProvider).value;
+  final globalFingerprint = ref.watch(_globalTlsFingerprintProvider);
+  if (groups == null) return null;
+  return LinkCheckBatches(
+    linkCheckBatchesFor(groups, globalFingerprint: globalFingerprint),
+  );
+}
+
 /// The core's per-engine verdicts for every stored server under the
 /// fingerprints in use, cached in memory by `(link, fingerprint)`.
 @Riverpod(keepAlive: true)
 Future<LinkVerdicts> linkVerdicts(Ref ref) async {
   final vpn = ref.watch(vpnServiceProvider);
-  final groups = ref.watch(configGroupsProvider).value;
-  final globalFingerprint = ref.watch(_globalTlsFingerprintProvider);
-  if (groups == null) return vpn.linkVerdicts;
-
-  final batches = linkCheckBatchesFor(
-    groups,
-    globalFingerprint: globalFingerprint,
-  );
+  final batches = ref.watch(_storedLinkChecksProvider);
+  if (batches == null) {
+    final stored = ref.watch(configGroupsProvider);
+    // Groups are still being read. Completing with the service's cache would
+    // leave that value visible once the check starts. Waiting on the groups
+    // keeps this read pending, and it restarts with the batches.
+    if (!stored.hasValue && !stored.hasError) {
+      await ref.watch(configGroupsProvider.future);
+    }
+    return vpn.linkVerdicts;
+  }
   if (batches.isEmpty) return vpn.linkVerdicts;
 
-  return switch (await vpn.ensureLinkVerdictBatches(batches)) {
+  return switch (await vpn.ensureLinkVerdictBatches(batches.byFingerprint)) {
     Ok(:final value) => value,
     Err(:final failure) => throw failure,
   };

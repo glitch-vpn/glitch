@@ -2361,6 +2361,64 @@ final class _GlobalTlsFingerprintProvider
 String _$_globalTlsFingerprintHash() =>
     r'4c7c5a57251b110d7cc6f514a9938e6728a4208e';
 
+/// The links and fingerprints [linkVerdicts] asks the core about. A stored
+/// ping, a name or a fold leaves this equal, so those do not read the verdicts
+/// again.
+
+@ProviderFor(_storedLinkChecks)
+final _storedLinkChecksProvider = _StoredLinkChecksProvider._();
+
+/// The links and fingerprints [linkVerdicts] asks the core about. A stored
+/// ping, a name or a fold leaves this equal, so those do not read the verdicts
+/// again.
+
+final class _StoredLinkChecksProvider
+    extends
+        $FunctionalProvider<
+          LinkCheckBatches?,
+          LinkCheckBatches?,
+          LinkCheckBatches?
+        >
+    with $Provider<LinkCheckBatches?> {
+  /// The links and fingerprints [linkVerdicts] asks the core about. A stored
+  /// ping, a name or a fold leaves this equal, so those do not read the verdicts
+  /// again.
+  _StoredLinkChecksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'_storedLinkChecksProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$_storedLinkChecksHash();
+
+  @$internal
+  @override
+  $ProviderElement<LinkCheckBatches?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  LinkCheckBatches? create(Ref ref) {
+    return _storedLinkChecks(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LinkCheckBatches? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LinkCheckBatches?>(value),
+    );
+  }
+}
+
+String _$_storedLinkChecksHash() => r'2242bdec53b1d15b150821d0cb493a769a94eef6';
+
 /// The core's per-engine verdicts for every stored server under the
 /// fingerprints in use, cached in memory by `(link, fingerprint)`.
 
@@ -2406,7 +2464,7 @@ final class LinkVerdictsProvider
   }
 }
 
-String _$linkVerdictsHash() => r'11b9b930bfdc9b2517db872d3e16e4f60e657d15';
+String _$linkVerdictsHash() => r'390a66fe470e12acbe69fafd338d915a76463943';
 
 @ProviderFor(themeVariant)
 final themeVariantProvider = ThemeVariantProvider._();

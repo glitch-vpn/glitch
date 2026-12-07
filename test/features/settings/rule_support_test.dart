@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
@@ -418,5 +419,84 @@ void main() {
 
     expect(report.states[1], RuleSupportState.supported);
     expect(report.engines[1], VpnEngine.xray);
+  });
+
+  test('a stored ping keeps a rule marked not carried', () async {
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    final container = ProviderContainer(
+      overrides: [
+        vpnServiceProvider.overrideWithValue(
+          FakeVpnService(engines: const {VpnEngine.xray, VpnEngine.mihomo}),
+        ),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(
+            RoutingState(
+              groups: [
+                group(1, 0, [
+                  route(
+                    1,
+                    'a.example',
+                    const RouteTarget.server(serverId: 4, name: 'hysteria'),
+                    1,
+                  ),
+                ]),
+              ],
+            ),
+          ),
+        ),
+        configGroupsProvider.overrideWith((ref) => groups.stream),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              engineMode: EngineMode.xray,
+              desktopAdvanced: true,
+              selection: const SelectedServer(1),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    groups.add(providers);
+    await container.read(routingControllerProvider.future);
+    await container.read(configGroupsProvider.future);
+    await container.read(preferencesProvider.future);
+    await container.read(availableEnginesProvider.future);
+    await container.read(linkVerdictsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      container.read(ruleSupportProvider).states[1],
+      RuleSupportState.notCarried,
+    );
+
+    final marks = <RuleSupportState?>[];
+    container.listen(ruleSupportProvider, (_, next) {
+      marks.add(next.states[1]);
+    });
+    groups.add([
+      ProviderWithServers(
+        provider: providers.first.provider,
+        servers: [carried.copyWith(lastPingMs: const Value(40))],
+      ),
+      ProviderWithServers(
+        provider: providers.last.provider,
+        servers: [mihomoOnly.copyWith(lastPingMs: const Value(55))],
+      ),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    await container.read(linkVerdictsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(marks, isNotEmpty);
+    expect(marks, everyElement(RuleSupportState.notCarried));
+    expect(
+      container.read(ruleSupportProvider).states[1],
+      RuleSupportState.notCarried,
+    );
   });
 }

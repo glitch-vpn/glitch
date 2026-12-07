@@ -200,3 +200,32 @@ class LinkVerdictCache {
     }
   }
 }
+
+/// The links to judge under each fingerprint, equal when those pairs match.
+/// [Map] equality is identity, and a provider notifies on that.
+class LinkCheckBatches {
+  LinkCheckBatches(Map<String, Set<String>> byFingerprint)
+    : byFingerprint = {
+        for (final MapEntry(:key, :value) in byFingerprint.entries)
+          key: Set.unmodifiable(value),
+      };
+
+  final Map<String, Set<String>> byFingerprint;
+
+  bool get isEmpty => byFingerprint.isEmpty;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkCheckBatches &&
+          other.byFingerprint.length == byFingerprint.length &&
+          byFingerprint.entries.every(
+            (entry) => other.byFingerprint[entry.key] == entry.value,
+          );
+
+  @override
+  int get hashCode => Object.hashAllUnordered([
+    for (final MapEntry(:key, :value) in byFingerprint.entries)
+      Object.hash(key, Object.hashAllUnordered(value)),
+  ]);
+}
