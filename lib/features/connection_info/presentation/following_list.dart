@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/list_row_extent.dart';
 
 /// A list of one-height rows, oldest at the top and newest at the bottom, built
 /// lazily. It opens at the end and follows new rows while the view is at the
@@ -20,6 +21,8 @@ class FollowingList<T> extends StatefulWidget {
     required this.items,
     required this.rowHeight,
     required this.rowBuilder,
+    this.textLines = 0,
+    this.lineStyle,
     this.bottomInset = 0,
     this.padding = EdgeInsets.zero,
     super.key,
@@ -27,8 +30,15 @@ class FollowingList<T> extends StatefulWidget {
 
   final List<T> items;
 
-  /// A row's height, in design pixels.
+  /// A row's height at text ×1.0, in design pixels.
   final double rowHeight;
+
+  /// How many lines of [lineStyle] the row draws. The extent grows by what
+  /// those lines grow under the text scale; zero keeps [rowHeight].
+  final int textLines;
+
+  /// The style of the row's text lines. Null while [textLines] is zero.
+  final TextStyle? lineStyle;
   final Widget Function(BuildContext context, int index, T item) rowBuilder;
   final double bottomInset;
   final EdgeInsets padding;
@@ -100,7 +110,7 @@ class _FollowingListState<T> extends State<FollowingList<T>> {
       // Corrected in this layout, so a drag or a fling that is under way
       // carries on: a jump would end it.
       final position = _scroll.position;
-      final extent = widget.rowHeight * context.tokens.metrics.scale;
+      final extent = _extent();
       position.correctBy(-math.min(dropped * extent, position.pixels));
     }
   }
@@ -123,6 +133,22 @@ class _FollowingListState<T> extends State<FollowingList<T>> {
     return index;
   }
 
+  /// The row's extent: [FollowingList.rowHeight] at the interface scale, plus
+  /// what its text lines grow by under the context's text scale.
+  double _extent() {
+    final designHeight = widget.rowHeight * context.tokens.metrics.scale;
+    final style = widget.lineStyle;
+    final lines = widget.textLines;
+    if (style == null || lines == 0) return designHeight;
+    return listRowExtent(
+      designHeight: designHeight,
+      textScaler: MediaQuery.textScalerOf(context),
+      style: style,
+      lines: lines,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = widget.items;
@@ -133,7 +159,7 @@ class _FollowingListState<T> extends State<FollowingList<T>> {
       onFocusChange: _trackFocus,
       child: ListView.builder(
         controller: _scroll,
-        itemExtent: widget.rowHeight * context.tokens.metrics.scale,
+        itemExtent: _extent(),
         itemCount: items.length,
         padding: widget.padding + EdgeInsets.only(bottom: widget.bottomInset),
         itemBuilder:

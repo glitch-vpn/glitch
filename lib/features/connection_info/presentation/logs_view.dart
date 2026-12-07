@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/list_row_extent.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
@@ -76,10 +77,12 @@ class LogsView extends ConsumerWidget {
         Expanded(
           child: FollowingList(
             items: lines,
-            rowHeight: _PhoneLogRow.height,
+            rowHeight: PhoneLogRow.height,
+            textLines: PhoneLogRow.textLines,
+            lineStyle: context.tokens.typography.codeS,
             bottomInset: bottomInset,
             rowBuilder:
-                (context, _, line) => _PhoneLogRow(
+                (context, _, line) => PhoneLogRow(
                   line: line,
                   selected: identical(line, selected),
                   onTap: onSelected == null ? null : () => onSelected!(line),
@@ -389,6 +392,8 @@ class _LogsTable extends StatelessWidget {
             child: FollowingList(
               items: lines,
               rowHeight: LogRow.height,
+              textLines: LogRow.textLines,
+              lineStyle: context.tokens.typography.codeS,
               rowBuilder:
                   (context, _, line) => LogRow(
                     line: line,
@@ -431,7 +436,13 @@ class LogsTableHead extends StatelessWidget {
         ),
       ),
       child: SizedBox(
-        height: headHeight * metrics.scale,
+        height: listRowExtent(
+          designHeight: headHeight * metrics.scale,
+          textScaler: MediaQuery.textScalerOf(context),
+          style: tokens.typography.overline,
+          lines: 1,
+          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
           child: Row(
@@ -468,6 +479,8 @@ BoxDecoration _rowFill(BuildContext context, Color fill) => BoxDecoration(
 /// [lifted] is the remote's focus, which takes the `surface2` fill.
 class LogRow extends StatelessWidget {
   static const height = 32.0;
+
+  static const textLines = 1;
 
   const LogRow({
     required this.line,
@@ -535,13 +548,16 @@ class LogRow extends StatelessWidget {
 }
 
 /// The phone's line: 48, padding 8 12, the time and the level over the message.
-class _PhoneLogRow extends StatelessWidget {
+class PhoneLogRow extends StatelessWidget {
   static const height = 48.0;
 
-  const _PhoneLogRow({
+  static const textLines = 2;
+
+  const PhoneLogRow({
     required this.line,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
   final VpnLog line;

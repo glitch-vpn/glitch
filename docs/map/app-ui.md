@@ -915,6 +915,9 @@ components and the containers, and this file does not repeat them.
 - **Design heights are minimums.** A Figma text frame has no leading and a Flutter line box needs
   about 1.3 em, so a fixed height from the design clips. Box a label to the design's line height so a
   busy and a calm state keep one height.
+- A lazy list's row keeps one extent, `listRowExtent`: the design height at text ×1.0, plus what
+  its text lines grow by under the context's `TextScaler`. The list stays lazy. At ×1.0 the extent
+  is the design height.
 - A row that can sit in a narrow column keeps its trailing content `Expanded`, so grids and two-column
   layouts do not overflow.
 - **A `Border` in a `BoxDecoration` insets its child**: a 42 minimum lays out at 44, and a border on a

@@ -11,6 +11,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_table_head.dart';
+import '../../../core/ui/list_row_extent.dart';
 import '../../../core/ui/route_target_line.dart';
 import '../../../core/ui/table_column_layout.dart';
 import '../../../core/utils/timestamp_format.dart';
@@ -196,6 +197,8 @@ class InspectorRow extends StatelessWidget {
 
   static const height = 32.0;
 
+  static const textLines = 1;
+
   final InspectorRecord record;
   final bool selected;
 
@@ -245,7 +248,13 @@ class InspectorRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: height * metrics.scale,
+        height: listRowExtent(
+          designHeight: height * metrics.scale,
+          textScaler: MediaQuery.textScalerOf(context),
+          style: tokens.typography.codeS,
+          lines: textLines,
+          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
           child: Row(
@@ -274,6 +283,8 @@ class TouchInspectorRow extends StatelessWidget {
 
   static const height = 48.0;
 
+  static const textLines = 2;
+
   final InspectorRecord record;
   final bool selected;
   final VoidCallback onTap;
@@ -285,6 +296,13 @@ class TouchInspectorRow extends StatelessWidget {
     final metrics = tokens.metrics;
     final event = record.event;
     final style = tokens.typography.codeS;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final lineHeight = textLineExtent(
+      textScaler: textScaler,
+      style: style,
+      devicePixelRatio: devicePixelRatio,
+    );
 
     return GlitchSurface(
       calm: colors.bg,
@@ -298,7 +316,13 @@ class TouchInspectorRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: height * metrics.scale,
+        height: listRowExtent(
+          designHeight: height * metrics.scale,
+          textScaler: textScaler,
+          style: style,
+          lines: textLines,
+          devicePixelRatio: devicePixelRatio,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: metrics.spacingSm,
@@ -309,7 +333,7 @@ class TouchInspectorRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: 16 * metrics.scale,
+                height: lineHeight,
                 child: Text(
                   hostAndPort(event),
                   maxLines: 1,
@@ -318,7 +342,7 @@ class TouchInspectorRow extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                height: 16 * metrics.scale,
+                height: lineHeight,
                 child: Row(
                   spacing: metrics.spacingXs,
                   children: [
