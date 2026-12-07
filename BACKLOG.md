@@ -16,6 +16,7 @@ Streams:
 
 ## Next
 
+- [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person)
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - B-0674 private
 - B-0677 private
