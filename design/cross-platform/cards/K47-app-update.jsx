@@ -151,14 +151,15 @@ function UpdateStatusLine({ release, source, step, connected, words }) {
 }
 
 // What the window carries under its title: the security fix's F5 warning, the installed version, the notes,
-// and last, over the buttons, the status line.
-function UpdateContent({ release, source, step = 'offer', connected = false, words }) {
+// and last, over the buttons, the status line — or `status` in its place (K51's line while the tunnel will not come
+// back by itself, B-0672, a proposal).
+function UpdateContent({ release, source, step = 'offer', connected = false, status, words }) {
   return (
     <>
       {release.security && <ContentWarning text={words.security} />}
       <InstalledLine words={words} />
       <UpdateNotes notes={release.notes} lang={release.notesLang || release.lang} />
-      <UpdateStatusLine release={release} source={source} step={step} connected={connected} words={words} />
+      {status || <UpdateStatusLine release={release} source={source} step={step} connected={connected} words={words} />}
     </>
   );
 }
@@ -167,7 +168,7 @@ function UpdateContent({ release, source, step = 'offer', connected = false, wor
 // the security fix takes the warning tone — shield_lock in warning-mark on accent-bg-yellow — and F5's warning. Later is
 // the way out at the left, Update at the right; the scrim, Esc and Back are Later too — Cancel while it downloads.
 // `form`: phone, tablet, desktop. `step`: the GitHub build's self-update (UPDATE_STEPS).
-function UpdateWindow({ release = RELEASES.plain, source = 'apk', form = 'phone', focus = null, step = 'offer', connected = false }) {
+function UpdateWindow({ release = RELEASES.plain, source = 'apk', form = 'phone', focus = null, step = 'offer', connected = false, status }) {
   const words = UPDATE_WORDS[release.lang || 'en'];
   const look = UPDATE_STEPS[step];
   return (
@@ -183,7 +184,7 @@ function UpdateWindow({ release = RELEASES.plain, source = 'apk', form = 'phone'
       tablet={form === 'tablet'}
       focus={focus}
     >
-      <UpdateContent release={release} source={source} step={step} connected={connected} words={words} />
+      <UpdateContent release={release} source={source} step={step} connected={connected} status={status} words={words} />
     </Dialog>
   );
 }
@@ -322,7 +323,7 @@ function TvUpdateMark({ security = false }) {
 // D-pad on Update. Installed from Play, Update opens Play, which Android TV has; the GitHub build downloads and installs
 // as on the phone, through the same steps. Where Android refused the APK, the release's QR stands
 // in the lead column in the mark's place, for a phone, and the one button is Close.
-function TvUpdateScreen({ release = RELEASES.plain, source = 'play', step = 'offer', focus = 'verb' }) {
+function TvUpdateScreen({ release = RELEASES.plain, source = 'play', step = 'offer', focus = 'verb', connected = false, status }) {
   const words = UPDATE_WORDS[release.lang || 'en'];
   const look = UPDATE_STEPS[step];
   const qr = step === 'refused';
@@ -330,7 +331,7 @@ function TvUpdateScreen({ release = RELEASES.plain, source = 'play', step = 'off
     <TvScreen back="Home" title={`Glitch VPN ${release.version}`}>
       {qr ? <TvReleaseQr words={words} /> : <TvUpdateMark security={release.security} />}
       <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <UpdateContent release={release} source={source} step={step} words={words} />
+        <UpdateContent release={release} source={source} step={step} connected={connected} status={status} words={words} />
         <div style={{ display: 'flex', gap: 12 }}>
           {qr ? (
             <BtnSecondary label={words.close} state="focus" />

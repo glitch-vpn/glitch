@@ -185,8 +185,8 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // Connection section: the status notification's row (K45). `notices` stands before Announcements: the app's own
 // notices' section (K46, approved 2026-12-04, B-0651), which holds the providers' announcements too: `announcements` false leaves out
 // the Announcements section. `appUpdate` stands first in About: K47's app update row. `ownTraffic`: K50's row, last in
-// CONNECTION (B-0460, a proposal).
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true, appUpdate, ownTraffic }) {
+// CONNECTION (B-0460, a proposal). `autostart`: K51's block, between the mode's and the connection's (B-0672, a proposal).
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true, appUpdate, ownTraffic, autostart }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -201,7 +201,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
             </Section>
             {notices}
             {announcements && <PhoneAnnouncementSwitches />}
-            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} lead={connectionLead} ownTraffic={ownTraffic} />
+            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} lead={connectionLead} ownTraffic={ownTraffic} autostart={autostart} />
             <Section title="About">
               <AboutPhone update={appUpdate} />
             </Section>

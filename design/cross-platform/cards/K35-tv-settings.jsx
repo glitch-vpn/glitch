@@ -278,8 +278,9 @@ function TvToastLayer({ children }) {
 // as the second line and ›, a choice opened in place, as Language's.
 const TV_NEW_PASSWORD = 'New password';
 
-// `ownTraffic`: K50's row, last (B-0460, a proposal); its focus is `focus` ownTraffic.
-function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = null, ownTraffic }) {
+// `ownTraffic`: K50's row, last (B-0460, a proposal); its focus is `focus` ownTraffic. `autostart`: K51's rows after the
+// mode's (B-0672, a proposal), which carry their own focus.
+function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = null, ownTraffic, autostart }) {
   return (
     <TvList>
       <TvListRow on={focus === 'mode'}>{tvRow({ icon: CONNECTION_MODE.icon, label: CONNECTION_MODE.label, value: connectionModeWord(mode), trail: 'link' })}</TvListRow>
@@ -288,6 +289,7 @@ function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = n
           <ProxyRow density="desktop" />
         </TvListRow>
       )}
+      {autostart}
       <TvListRow on={focus === 'fingerprint'}>
         <FingerprintRow density="desktop" value={fingerprint} />
       </TvListRow>
