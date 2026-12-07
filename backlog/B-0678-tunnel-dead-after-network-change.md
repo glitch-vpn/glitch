@@ -122,3 +122,10 @@ frozen-relay test, which shows a silent stall recovering after the reset, and a 
 not depend on the trigger: the person's log already read `linkUp:false`, so the liveness-driven reset alone would have
 brought the tunnel back.
 
+2026-12-07, the core's build: on mihomo the card's socket hook could not be used — mihomo v1.19.34's hook gets a
+borrowed descriptor before the Go connection that owns it exists, and closing it there would bypass Go's poller. The
+coordinator chose mihomo's own config path instead, which the core already uses: parse the session's config again, close
+the old adapters (their pooled gRPC, HTTP/2 and QUIC transports go with them) and the server flows mihomo tracks, and
+apply it with `force` false, which keeps the TUN listener and the session. Recovery is proven on gRPC on both engines;
+QUIC transports (hysteria2, TUIC, xhttp over h3) have no test of their own.
+
