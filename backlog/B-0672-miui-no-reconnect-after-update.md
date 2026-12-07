@@ -61,4 +61,9 @@ Base: oss at 0de7e5003
 2026-12-07, the person: the same block also holds B-0474's «Connect on launch» switch, so what the app does by itself
 is in one place. The design card grows by that switch (off by default, no permission rows of its own, B-0474's rules
 for when it does nothing); B-0474's code goes with this card's.
+The person, on how the two switches combine: with both on, the user expects the VPN to come up by itself at every
+start, the system's included. So «Start automatically» alone brings back the tunnel that was up before an update or
+reboot (on Windows it opens the app in the tray); «Connect on launch» alone connects when the user opens the app; both
+connect at every start, even when the VPN was off before — except with no server chosen, or after the user
+disconnected by hand during the session.
 
