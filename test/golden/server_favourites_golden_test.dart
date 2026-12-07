@@ -18,12 +18,14 @@ import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show LinkCheckCode;
 
 import '../support/advanced_home_harness.dart' show storeWithGroups;
 import '../support/fake_vpn_service.dart';
 import '../support/favourites_harness.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
+import '../support/link_verdicts.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
@@ -186,6 +188,7 @@ void main() {
         Future<void> Function()? act,
         LiveGroups? live,
         AppDatabase? db,
+        FakeVpnService? vpn,
       }) async {
         await pumpPanelHost(
           tester,
@@ -193,7 +196,7 @@ void main() {
           variant: variant.value,
           overrides: [
             ...homeOverrides(
-              vpn: FakeVpnService(),
+              vpn: vpn ?? FakeVpnService(),
               db: db,
               groups: _groups(
                 favourites: favourites,
@@ -266,6 +269,20 @@ void main() {
               () => SelectedHomeController(
                 const SelectedBalancer(GroupKey.favourites),
               ),
+          // The core refuses Ragadas Helsinki 4 on both engines, so Auto leaves
+          // it out.
+          vpn:
+              FakeVpnService()
+                ..verdictAnswer =
+                    (link, _) =>
+                        link.contains('server-42.')
+                            ? linkVerdictResult(
+                              xray: false,
+                              mihomo: false,
+                              xrayCode: LinkCheckCode.invalid,
+                              mihomoCode: LinkCheckCode.invalid,
+                            )
+                            : defaultStubVerdict(link),
           body: (_) => _favourites(),
         );
       });
