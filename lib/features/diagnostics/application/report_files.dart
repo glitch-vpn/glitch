@@ -16,7 +16,18 @@ import '../../../core/utils/platform_channels.dart';
 part 'report_files.g.dart';
 
 const _jsonMimeType = 'application/json';
-const _sharedReportsFolder = 'diagnostics';
+
+/// A log or a route list handed to the share sheet.
+const textPlainMimeType = 'text/plain';
+
+/// Diagnostics reports, under the app's cache.
+const diagnosticsShareFolder = 'diagnostics';
+
+/// Logs and route lists, under the app's cache, apart from diagnostics so one
+/// share does not remove a file the other kind's target is still reading.
+const recordsShareFolder = 'records';
+
+const shareCacheFolders = <String>[diagnosticsShareFolder, recordsShareFolder];
 
 typedef CacheDirectory = Future<Directory> Function();
 typedef ShareSheet = Future<ShareResult> Function(ShareParams params);
@@ -24,26 +35,66 @@ typedef ShareSheet = Future<ShareResult> Function(ShareParams params);
 Future<ShareResult> _shareThroughSystem(ShareParams params) =>
     SharePlus.instance.share(params);
 
-/// The folder a shared report is written to: inside the app's own cache, never
-/// the system's shared temp, which another program may own.
-Future<Directory> _sharedReportsDirectory(
+/// A share folder under the app's own cache, never the system's shared temp,
+/// which another program may own.
+Future<Directory> _shareDirectory(
   CacheDirectory cacheDirectory,
-) async =>
-    Directory(p.join((await cacheDirectory()).path, _sharedReportsFolder));
+  String folderName,
+) async => Directory(p.join((await cacheDirectory()).path, folderName));
 
-/// Empties the folder a shared report is written to. A share target may read
-/// the file after the sheet has returned, so this runs before the next share
-/// and once at app start, never right after one. A folder that cannot be
-/// emptied, a file held open by another program, is left for the next run.
-Future<void> clearSharedReports({
+/// Empties [folderName] under the app cache. A share target may read the file
+/// after the sheet has returned, so a share clears its own folder before it
+/// writes, and [clearSharedCache] clears every share folder at launch. A
+/// folder that cannot be emptied, a file held open by another program, is
+/// left for the next run.
+Future<void> clearCachedShareFolder({
+  required String folderName,
   CacheDirectory cacheDirectory = getApplicationCacheDirectory,
 }) async {
   try {
-    final folder = await _sharedReportsDirectory(cacheDirectory);
+    final folder = await _shareDirectory(cacheDirectory, folderName);
     if (await folder.exists()) await folder.delete(recursive: true);
   } on Exception {
     return;
   }
+}
+
+/// Empties every folder a share writes. Launch calls this; a share itself
+/// clears only the folder it is about to write.
+Future<void> clearSharedCache({
+  CacheDirectory cacheDirectory = getApplicationCacheDirectory,
+}) async {
+  for (final folderName in shareCacheFolders) {
+    await clearCachedShareFolder(
+      folderName: folderName,
+      cacheDirectory: cacheDirectory,
+    );
+  }
+}
+
+/// Writes [bytes] into [folderName] under the app cache, clearing that folder
+/// first, and hands the file to the share sheet. True when the system says a
+/// target took it, or cannot say.
+Future<bool> shareCachedFile({
+  required String folderName,
+  required String name,
+  required Uint8List bytes,
+  required String mimeType,
+  CacheDirectory cacheDirectory = getApplicationCacheDirectory,
+  ShareSheet? shareSheet,
+}) async {
+  await clearCachedShareFolder(
+    folderName: folderName,
+    cacheDirectory: cacheDirectory,
+  );
+  final folder = await _shareDirectory(cacheDirectory, folderName);
+  await folder.create(recursive: true);
+  final file = File(p.join(folder.path, name));
+  await file.writeAsBytes(bytes, flush: true);
+  final result = await (shareSheet ?? _shareThroughSystem)(
+    ShareParams(files: [XFile(file.path, mimeType: mimeType)]),
+  );
+  return result.status != ShareResultStatus.dismissed;
 }
 
 /// Where a diagnostics report leaves the app: a file the user picks or the
@@ -100,17 +151,14 @@ class SystemReportFiles implements ReportFiles {
   }
 
   @override
-  Future<bool> share(String name, Uint8List bytes) async {
-    await clearSharedReports(cacheDirectory: _cacheDirectory);
-    final folder = await _sharedReportsDirectory(_cacheDirectory);
-    await folder.create(recursive: true);
-    final file = File(p.join(folder.path, name));
-    await file.writeAsBytes(bytes, flush: true);
-    final result = await _shareSheet(
-      ShareParams(files: [XFile(file.path, mimeType: _jsonMimeType)]),
-    );
-    return result.status != ShareResultStatus.dismissed;
-  }
+  Future<bool> share(String name, Uint8List bytes) => shareCachedFile(
+    folderName: diagnosticsShareFolder,
+    name: name,
+    bytes: bytes,
+    mimeType: _jsonMimeType,
+    cacheDirectory: _cacheDirectory,
+    shareSheet: _shareSheet,
+  );
 }
 
 @Riverpod(keepAlive: true)

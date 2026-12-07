@@ -135,18 +135,32 @@ class LogsController extends _$LogsController {
     );
   }
 
-  /// What Share would hand the system: the lines on screen, each through the
-  /// redactor, so a raw line never becomes share text.
+  /// The lines on screen, each through the redactor, so a raw line never
+  /// becomes share text. One string per line: the joined text is built when
+  /// it leaves.
+  List<String> shareLines({required bool hideAppNames}) =>
+      _redactedLines(state.visible, hideAppNames: hideAppNames);
+
+  /// [shareLines] as one string.
   String textToShare({required bool hideAppNames}) =>
-      shareSnapshot()(hideAppNames: hideAppNames);
+      shareLines(hideAppNames: hideAppNames).join('\n');
 
   /// [textToShare] over the lines on screen now: lines that arrive or leave
   /// afterwards do not change what it writes.
   String Function({required bool hideAppNames}) shareSnapshot() {
-    final redactor = ref.read(vpnServiceProvider).recordRedactor;
     final lines = List.of(state.visible);
-    return ({required hideAppNames}) => shareText([
-      for (final line in lines) redactor.log(line, hideAppNames: hideAppNames),
-    ]);
+    return ({required hideAppNames}) =>
+        _redactedLines(lines, hideAppNames: hideAppNames).join('\n');
+  }
+
+  List<String> _redactedLines(
+    List<VpnLog> lines, {
+    required bool hideAppNames,
+  }) {
+    final redactor = ref.read(vpnServiceProvider).recordRedactor;
+    return [
+      for (final line in lines)
+        shareText([redactor.log(line, hideAppNames: hideAppNames)]),
+    ];
   }
 }

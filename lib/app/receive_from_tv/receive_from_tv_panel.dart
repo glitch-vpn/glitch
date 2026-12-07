@@ -14,6 +14,7 @@ import '../../core/ui/glitch_button_loader.dart';
 import '../../core/ui/link_form.dart';
 import '../../data/net/device_link/link_invitation.dart';
 import '../../data/vpn/received_document.dart';
+import '../../features/connection_info/application/record_share_file.dart';
 import '../../features/connection_info/presentation/record_share.dart';
 import '../../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../../features/diagnostics/presentation/diagnostics_result.dart';
@@ -136,12 +137,14 @@ GlitchPanelContent receiveFromTvContent(
         icon: tokens.icons.logs,
         peer: flow.peer,
         text: text,
+        filePrefix: logsShareFilePrefix,
       ),
       ReceivedConnections(:final text) => receivedRecordsContent(
         title: t.inspector.routes,
         icon: tokens.icons.inspector,
         peer: flow.peer,
         text: text,
+        filePrefix: routesShareFilePrefix,
       ),
     },
   };

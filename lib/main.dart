@@ -62,7 +62,7 @@ Future<void> main([List<String> arguments = const []]) async {
   await container.read(isTelevisionProvider.future);
   await container.read(isWeakDeviceProvider.future);
   await container.read(systemAnimationsDisabledProvider.notifier).firstAnswer;
-  unawaited(clearSharedReports());
+  unawaited(clearSharedCache());
   unawaited(_registerSystemStart(container));
 
   runApp(

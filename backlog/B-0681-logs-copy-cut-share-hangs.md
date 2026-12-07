@@ -31,8 +31,10 @@ and 2000 lines are several hundred KB of UTF-16. The sheet also lays out the who
 (`GlitchRecordPreview(text: text)`, `record_share.dart`). Copy calls `Clipboard.setData` with the same string.
 
 ## Notes
-Where the cut to about 115 lines happens — the app, Android's clipboard, or the keyboard or app the text is pasted
-into — is not known; find it before choosing Copy's limit. Weighed (the person's proposal, Share as a file): right —
+A widget test handed `Clipboard.setData` every line of a 2000-line buffer of about 200 characters each. The app does
+not cut at about 115 lines. The pastes ended mid-line after 115–150 lines, so the cut is downstream: Android's binder
+transaction is about 1 MB and the clipboard string is UTF-16, and a paste target may keep less. Copy's limit is
+`clipboardCopyByteLimit`, 64 KB of UTF-8, whole lines only, newest kept. Weighed (the person's proposal, Share as a file): right —
 it is how clients of this kind export logs (v2rayNG, sing-box), it removes the binder limit and keeps the whole log,
 and the targets people send logs to (a messenger, mail) take a file; the redaction must stay on the way to the file.
 

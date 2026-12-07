@@ -21,6 +21,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/logs_controller.dart';
 import 'following_list.dart';
 import 'info_toolbar.dart';
+import '../application/record_share_file.dart';
 import 'record_share.dart';
 
 /// The core's level word, as it writes it, in its colour (K23).
@@ -151,7 +152,11 @@ class LogsStreamActions extends ConsumerWidget {
           icon: tokens.icons.share,
           semanticLabel: translations.accessibility.share,
           onPressed:
-              () => showRecordShare(context, textFor: controller.textToShare),
+              () => showRecordShare(
+                context,
+                linesFor: controller.shareLines,
+                filePrefix: logsShareFilePrefix,
+              ),
         ),
       ],
     );
@@ -240,8 +245,11 @@ class LogsToolbar extends ConsumerWidget {
               icon: tokens.icons.share,
               semanticLabel: translations.accessibility.share,
               onPressed:
-                  () =>
-                      showRecordShare(context, textFor: controller.textToShare),
+                  () => showRecordShare(
+                    context,
+                    linesFor: controller.shareLines,
+                    filePrefix: logsShareFilePrefix,
+                  ),
             ),
           ),
         ),

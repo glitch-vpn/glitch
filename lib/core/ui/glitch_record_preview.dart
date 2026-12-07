@@ -20,9 +20,14 @@ import 'glitch_field_box.dart';
 /// under a `BudgetedColumn` to have it give way to what stands beside it.
 /// Under an unbounded height every line is laid out.
 class GlitchRecordPreview extends StatefulWidget {
-  const GlitchRecordPreview({required this.text, super.key});
+  const GlitchRecordPreview({required this.lines, super.key});
 
-  final String text;
+  /// One entry per line, oldest first. Empty draws one blank line, as splitting
+  /// an empty string does, so the field keeps its height.
+  final List<String> lines;
+
+  /// The lines joined. The preview itself never joins them to lay out.
+  String get text => lines.join('\n');
 
   @override
   State<GlitchRecordPreview> createState() => _GlitchRecordPreviewState();
@@ -30,13 +35,6 @@ class GlitchRecordPreview extends StatefulWidget {
 
 class _GlitchRecordPreviewState extends State<GlitchRecordPreview> {
   final _scroll = ScrollController();
-  late List<String> _lines = widget.text.split('\n');
-
-  @override
-  void didUpdateWidget(GlitchRecordPreview oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text) _lines = widget.text.split('\n');
-  }
 
   @override
   void dispose() {
@@ -46,20 +44,17 @@ class _GlitchRecordPreviewState extends State<GlitchRecordPreview> {
 
   @override
   Widget build(BuildContext context) {
+    final lines = widget.lines.isEmpty ? const [''] : widget.lines;
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final textStyle = tokens.typography.code.copyWith(color: colors.fg);
     final numberStyle = tokens.typography.codeS.copyWith(color: colors.mutedFg);
     final textScaler = MediaQuery.textScalerOf(context);
-    final numbered = _lines.length > 1;
+    final numbered = lines.length > 1;
     final numberWidth =
         numbered
-            ? lineNumberWidth(
-              '${_lines.length}'.length,
-              numberStyle,
-              textScaler,
-            )
+            ? lineNumberWidth('${lines.length}'.length, numberStyle, textScaler)
             : 0.0;
 
     return GlitchFieldBox(
@@ -79,10 +74,10 @@ class _GlitchRecordPreviewState extends State<GlitchRecordPreview> {
             horizontal: metrics.spacingSm,
             vertical: GlitchField.textVerticalPadding * metrics.scale,
           ),
-          itemCount: _lines.length,
+          itemCount: lines.length,
           itemBuilder:
               (context, index) => _RecordLine(
-                text: _lines[index],
+                text: lines[index],
                 number: numbered ? index + 1 : null,
                 numberWidth: numberWidth,
                 textStyle: textStyle,

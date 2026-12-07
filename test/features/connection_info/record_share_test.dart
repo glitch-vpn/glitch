@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,8 +15,12 @@ import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
+import 'package:glitch_vpn/features/connection_info/application/record_share_file.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
+import 'package:path/path.dart' as p;
+import 'package:share_plus/share_plus.dart';
 
 import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
@@ -28,12 +35,20 @@ void main() {
   late FakeVpnService vpn;
   late List<String> shared;
   late List<String> copied;
+  late Directory cache;
+  late List<XFile> handed;
 
   setUp(() {
     vpn = FakeVpnService();
     shared = [];
     copied = [];
+    handed = [];
+    cache = Directory.systemTemp.createTempSync('record_share_test');
     captureClipboard((text) => copied.add(text!));
+  });
+
+  tearDown(() {
+    if (cache.existsSync()) cache.deleteSync(recursive: true);
   });
 
   Future<void> pumpPage(WidgetTester tester, ShellMode mode) => pumpScreen(
@@ -43,6 +58,19 @@ void main() {
     overrides: [
       ...inspectorOverrides(vpn),
       textSharerProvider.overrideWithValue((text) async => shared.add(text)),
+      recordShareTargetProvider.overrideWithValue(
+        RecordShareTarget(
+          cacheDirectory: () async => cache,
+          shareSheet: (params) async {
+            handed.addAll(params.files ?? const []);
+            return const ShareResult('', ShareResultStatus.success);
+          },
+          clock: () => DateTime.utc(2026, 12, 7, 17, 11),
+          offUiThread:
+              <T>(FutureOr<T> Function() computation) async =>
+                  await computation(),
+        ),
+      ),
       connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
         const ConnectionInfo(
           phase: ConnectionPhase.disconnected,
@@ -129,16 +157,32 @@ void main() {
         expect(shared, isEmpty);
       });
 
-      testWidgets('Share hands over exactly the preview', (tester) async {
-        await openFromLogs(tester, mode);
+      testWidgets(
+        'Share writes the preview to a text file and hands that over',
+        (tester) async {
+          await openFromLogs(tester, mode);
 
-        await tester.tap(find.widgetWithText(GlitchButton, 'Share'));
-        await pumpFrames(tester);
+          final share = tester.widget<GlitchButton>(
+            find.widgetWithText(GlitchButton, 'Share'),
+          );
+          await tester.runAsync(() async {
+            share.onPressed!();
+            await Future<void>.delayed(const Duration(milliseconds: 300));
+          });
+          await pumpFrames(tester);
 
-        expect(shared, [preview(tester)]);
-        expect(shared.single, contains('ProcessName(chrome.exe)'));
-        expect(copied, isEmpty);
-      });
+          expect(shared, isEmpty);
+          expect(copied, isEmpty);
+          final file = handed.single;
+          expect(file.mimeType, textPlainMimeType);
+          expect(p.basename(file.path), 'glitch-logs-20261207T171100Z.txt');
+          expect(File(file.path).readAsStringSync(), preview(tester));
+          expect(
+            File(file.path).readAsStringSync(),
+            contains('ProcessName(chrome.exe)'),
+          );
+        },
+      );
 
       testWidgets('reopening starts off again', (tester) async {
         await openFromLogs(tester, mode);

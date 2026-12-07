@@ -101,20 +101,34 @@ class InspectorController extends _$InspectorController {
     state = _viewOf(state.recording);
   }
 
-  /// What Share would hand the system: the rows the tab and the search show,
-  /// through the redactor.
+  /// The rows the tab and the search show, through the redactor, one string
+  /// per row. The joined text is built when it leaves.
+  List<String> shareLines({required bool hideAppNames}) =>
+      _redactedLines(state.visible, hideAppNames: hideAppNames);
+
+  /// [shareLines] as one string.
   String textToShare({required bool hideAppNames}) =>
-      shareSnapshot()(hideAppNames: hideAppNames);
+      shareLines(hideAppNames: hideAppNames).join('\n');
 
   /// [textToShare] over the rows shown now: rows that arrive or leave
   /// afterwards do not change what it writes.
   String Function({required bool hideAppNames}) shareSnapshot() {
-    final redactor = ref.read(vpnServiceProvider).recordRedactor;
     final records = List.of(state.visible);
-    return ({required hideAppNames}) => routesShareText([
+    return ({required hideAppNames}) =>
+        _redactedLines(records, hideAppNames: hideAppNames).join('\n');
+  }
+
+  List<String> _redactedLines(
+    List<InspectorRecord> records, {
+    required bool hideAppNames,
+  }) {
+    final redactor = ref.read(vpnServiceProvider).recordRedactor;
+    return [
       for (final record in records)
-        redactor.connection(record.event, hideAppNames: hideAppNames),
-    ]);
+        routesShareText([
+          redactor.connection(record.event, hideAppNames: hideAppNames),
+        ]),
+    ];
   }
 }
 

@@ -22,7 +22,7 @@ void main() {
       child: SizedBox(
         width: 358,
         height: 300,
-        child: GlitchRecordPreview(text: text),
+        child: GlitchRecordPreview(lines: text.split('\n')),
       ),
     ),
   );
@@ -47,7 +47,7 @@ void main() {
         alignment: Alignment.topLeft,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 358, maxHeight: 300),
-          child: GlitchRecordPreview(text: text),
+          child: GlitchRecordPreview(lines: text.split('\n')),
         ),
       ),
     );

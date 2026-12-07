@@ -19,6 +19,7 @@ import '../application/inspector_recording.dart';
 import 'following_list.dart';
 import 'info_toolbar.dart';
 import 'inspector_rows.dart';
+import '../application/record_share_file.dart';
 import 'record_share.dart';
 import 'recording_status.dart';
 
@@ -39,7 +40,11 @@ class InspectorShareButton extends ConsumerWidget {
       onPressed:
           idle
               ? null
-              : () => showRecordShare(context, textFor: controller.textToShare),
+              : () => showRecordShare(
+                context,
+                linesFor: controller.shareLines,
+                filePrefix: routesShareFilePrefix,
+              ),
     );
   }
 }
