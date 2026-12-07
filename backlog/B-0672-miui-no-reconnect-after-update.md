@@ -82,3 +82,20 @@ Always-on VPN starts the app at boot as well and can block traffic until the tun
 bring up one tunnel. The VPN service's foreground type is `specialUse`, which Android 15's limits on starts from
 `BOOT_COMPLETED` do not cover.
 
+## Decision, 2026-12-07 (q128, the copy)
+The person left the English and Russian to the coordinator. Chosen (en / ru): «Start automatically» / «Запускать
+автоматически», description «Starts with the device» / «Запускается вместе с устройством»; «Connect on launch» /
+«Подключать при запуске», no description; permission rows «VPN access» / «Доступ к VPN» (Allowed / Not allowed —
+Разрешён / Не разрешён), «Battery usage» / «Использование батареи» (Unrestricted / Optimized / Restricted — Без
+ограничений / Оптимизировано / Ограничено), «Notifications» / «Уведомления» (the existing On / Off keys), «Autostart» /
+«Автозапуск» on Xiaomi (On / Off), «Can't be checked» / «Не удаётся проверить»; the update window's «The VPN stops during
+the install. Open the app to reconnect.» / «VPN отключится на время установки. Чтобы подключиться, откройте
+приложение.» and «The VPN connects by itself after the install.» / «VPN подключится сам после установки.», the existing
+«reconnects by itself» line reused; the TV path «Settings › Connection › Start automatically», its section names taken
+from the existing keys. The other four locales say the same; the copywriter writes all six at the start of the code
+step.
+Weighed: «Autostart» is MIUI's name for its own row, so the switch must not take it; «VPN connection: Allowed» reads as
+«VPN connections are allowed», so «VPN access», which matches the Russian; Android 12 and later has three battery
+states, and the draft named two; «Connect on launch» explains itself, and its link with autostart shows from the row
+beside it (AGENTS.md: a description only where a control is not self-explanatory).
+
