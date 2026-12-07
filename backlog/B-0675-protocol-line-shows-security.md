@@ -72,3 +72,17 @@ trojan default and reality; a protocol with no word); goldens for K11 at 320 and
 open and collapsed, F19, each looked at; `flutter analyze` clean; areas `--check` and the named tests pass;
 `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
 Base: oss at dac971a39
+
+## Done
+Merged into oss at 97c8e9dd7 (2026-12-07): `294eedbd1`, `b79ccc121`, `b2232b42c`, `b26e93895`, `08b041107`,
+`d8a384c16`, `97c8e9dd7`. The line reads «protocol security transport» on every surface the card lists, the ping sits in
+the name row on K11, K36, K42 and K33 and stays in its column in every row state, the advanced table's Protocol column
+is 160, plain VLESS (no TLS or REALITY, no VLESS encryption) carries the mark, `reality` is read for VLESS and Trojan
+only, and K7's Security row is gone. The mark reads «не защищено» in Russian and «ungesichert» in German. The
+first round's report counted only part of the golden folder; the coordinator ran it whole (1887 passed) before the
+merge, and the merge ran every other suite.
+
+## Cost
+fullstack (GPT-6.2 Sol in Cursor), two rounds, the second stopped once its commits were in when Cursor's third-party
+allowance ran out; copywriter (Claude Sonnet), about 155k tokens over two steps; domain-reviewer and style-reviewer
+(Gemini 4 Neon in agy), a review each and one recheck.
