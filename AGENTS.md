@@ -43,6 +43,16 @@ that place points to it. Not into a private memory: what is not written down doe
 next session or for anybody else. A rule specifies the code as it is meant to be built; the code it
 replaces gets a sentence at most.
 
+## Weigh what the person decides
+
+The person builds this alone, so a session is the only check on their decisions. Whenever they decide, propose,
+correct or answer a question — in the chat or on a questions page — the reply weighs it before anything is recorded or
+launched: «you are right, because…» or «you are not right, because…», against what clients of this kind usually do,
+with the better way where there is one, and what the decision changes in what gets built (a limit of the platform, a
+second path it would open, a promise the interface could not keep). Agreement is worth something only when it is earned
+(the person, 2026-12-03; skipped and pointed out, 2026-12-07). The weighing is written down with the decision: a
+decision recorded on a card carries a `Weighed:` line (the `backlog` skill).
+
 ## How work runs
 
 Every task — a feature, a fix, a change — goes through the `task` skill, and its roles are the agent
@@ -90,10 +100,6 @@ codebase just read, and ask before inventing a format or a schema for them.
 
 What is written to the person, and every brief for an agent, is short and plain too: cut to the
 instruction, drop the mechanism unless a reader would do the wrong thing without it.
-
-Short is not the aim; judgment is. When the person decides or proposes something, weigh it against what
-is usually done and say so — «you are right, because…» or «you are not right, because…», with the better
-way — before acting on it. Agreement is worth something only when it is earned (the person, 2026-12-03).
 
 ## Every string is in six locales
 

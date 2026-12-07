@@ -56,6 +56,10 @@ Related: <B-NNNN, …, or none>
 When it is taken into work the coordinator adds the `## Card` (the `task` skill) and, when done,
 `## Done` with the commits and `## Cost`.
 
+A decision of the person's goes on the card in a section of its own, `## Decision, <date> (<question id>)`: what they
+decided, in English, then a `Weighed:` line — right or not and why, against what is usually done, and what it changes
+in the build (AGENTS.md, *Weigh what the person decides*). A decision section without it is not finished.
+
 ## A security defect is private until fixed
 
 The repository is public. A card about a way traffic leaves outside the tunnel, a leak of key material
