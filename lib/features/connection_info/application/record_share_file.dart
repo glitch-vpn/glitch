@@ -56,16 +56,21 @@ String newestWholeLines(List<String> lines, {required int byteLimit}) {
 /// True when Copy has a newest non-empty line that fits
 /// [clipboardCopyByteLimit]. Older lines are not a reason to enable it:
 /// Copy keeps a trailing run, and a newest line past the limit leaves that
-/// run empty. Three bytes is the most one code unit encodes, and one byte
-/// is the least, so those two comparisons skip encoding the line.
+/// run empty. Each empty line after it still costs its separator, as in
+/// [newestWholeLines]. Three bytes is the most one code unit encodes, and one
+/// byte is the least, so those two comparisons skip encoding the line.
 bool newestLineFitsClipboard(List<String> lines) {
+  var budget = clipboardCopyByteLimit;
   for (var index = lines.length - 1; index >= 0; index--) {
     final line = lines[index];
-    if (line.isEmpty) continue;
+    if (line.isEmpty) {
+      budget--;
+      continue;
+    }
     final units = line.length;
-    if (units * 3 <= clipboardCopyByteLimit) return true;
-    if (units > clipboardCopyByteLimit) return false;
-    return utf8.encode(line).length <= clipboardCopyByteLimit;
+    if (units * 3 <= budget) return true;
+    if (units > budget) return false;
+    return utf8.encode(line).length <= budget;
   }
   return false;
 }

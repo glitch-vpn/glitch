@@ -56,6 +56,14 @@ void main() {
     expect(newestLineFitsClipboard(['short', tooLong]), isFalse);
     expect(newestLineFitsClipboard([tooLong, 'short']), isTrue);
     expect(newestLineFitsClipboard(const ['', '']), isFalse);
+    // A trailing empty line's separator leaves the line one byte short.
+    final atLimit = 'a' * clipboardCopyByteLimit;
+    expect(newestLineFitsClipboard([atLimit]), isTrue);
+    expect(newestLineFitsClipboard([atLimit, '']), isFalse);
+    expect(
+      newestWholeLines([atLimit, ''], byteLimit: clipboardCopyByteLimit),
+      isEmpty,
+    );
     // 30000 code units sits between one and three bytes each.
     expect(newestLineFitsClipboard(['a' * 30000]), isTrue);
     expect(newestLineFitsClipboard(['文' * 30000]), isFalse);
