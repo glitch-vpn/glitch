@@ -40,12 +40,25 @@ SavedServer _server(
   int? ping,
   int providerId, {
   bool favourite = false,
-}) => savedServer(
-  id,
-  name,
-  countryCode: country,
-  providerId: providerId,
-).copyWith(lastPingMs: Value(ping), favourite: favourite);
+  String security = 'tls',
+  String transport = 'tcp',
+}) {
+  final host = 'server-$id.example.net';
+  return savedServer(
+    id,
+    name,
+    countryCode: country,
+    providerId: providerId,
+  ).copyWith(
+    rawLink:
+        'vless://uuid@$host:443?security=$security&type=$transport'
+        '#${Uri.encodeComponent(name)}',
+    host: host,
+    transport: Value(transport),
+    lastPingMs: Value(ping),
+    favourite: favourite,
+  );
+}
 
 final _glitch = subscriptionProvider(2, 'Glitch VPN');
 
@@ -58,16 +71,41 @@ List<ProviderWithServers> _groups({
   ProviderWithServers(
     provider: manualProvider,
     servers: [
-      _server(10, 'Home lab', 'nl', 24, 1, favourite: favourites),
+      _server(
+        10,
+        'Home lab',
+        'nl',
+        24,
+        1,
+        favourite: favourites,
+        security: 'none',
+      ),
       _server(11, 'Office', 'de', 112, 1),
     ],
   ),
   ProviderWithServers(
     provider: _glitch,
     servers: [
-      _server(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87, 2, favourite: favourites),
+      _server(
+        40,
+        'Amsterdam 1 Amsterdam 2',
+        'nl',
+        87,
+        2,
+        favourite: favourites,
+        security: 'reality',
+      ),
       _server(41, 'Sindre Germany', 'de', 320, 2),
-      _server(42, 'Ragadas Helsinki 4', 'fi', 720, 2, favourite: favourites),
+      _server(
+        42,
+        'Ragadas Helsinki 4',
+        'fi',
+        720,
+        2,
+        favourite: favourites,
+        security: 'reality',
+        transport: 'xhttp',
+      ),
     ],
   ),
   if (moreProviders)
