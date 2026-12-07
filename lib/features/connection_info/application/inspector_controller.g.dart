@@ -48,7 +48,7 @@ final class InspectorControllerProvider
 }
 
 String _$inspectorControllerHash() =>
-    r'1411bda15f20da7455d6895b359f1010808071d8';
+    r'b3d35731ea1266d7645032dafbb4aea1cd228389';
 
 /// K24's list of routes: the session's [InspectorRecording] under the tab and
 /// the search of the screen showing it.

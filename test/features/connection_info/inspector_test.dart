@@ -194,6 +194,32 @@ void main() {
         }
       },
     );
+
+    test('a share snapshot redacts after the inspector is closed', () async {
+      final local = ProviderContainer(
+        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      );
+      local.listen(inspectorControllerProvider, (_, _) {});
+      await local.read(inspectorRecordingProvider.notifier).start();
+      await _flush();
+      for (final event in connectionSamples.take(4)) {
+        vpn.emitConnection(event);
+      }
+      await _flush();
+      final shown = local.read(inspectorControllerProvider).visible;
+      final snapshot =
+          local.read(inspectorControllerProvider.notifier).shareSnapshot();
+      final expected = routesShareText([
+        for (final record in shown) vpn.recordRedactor.connection(record.event),
+      ]);
+
+      local.dispose();
+
+      expect(snapshot(hideAppNames: true), expected);
+      for (final record in shown) {
+        expect(snapshot(hideAppNames: true), isNot(contains(record.event.src)));
+      }
+    });
   });
 
   group('the screen', () {

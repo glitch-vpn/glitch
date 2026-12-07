@@ -103,33 +103,39 @@ class InspectorController extends _$InspectorController {
 
   /// The rows the tab and the search show, through the redactor, one string
   /// per row. The joined text is built when it leaves.
-  List<String> shareLines({required bool hideAppNames}) =>
-      _redactedLines(state.visible, hideAppNames: hideAppNames);
+  List<String> shareLines({required bool hideAppNames}) => _redactedLines(
+    state.visible,
+    hideAppNames: hideAppNames,
+    redactor: ref.read(vpnServiceProvider).recordRedactor,
+  );
 
   /// [shareLines] as one string.
   String textToShare({required bool hideAppNames}) =>
       shareLines(hideAppNames: hideAppNames).join('\n');
 
-  /// [textToShare] over the rows shown now: rows that arrive or leave
-  /// afterwards do not change what it writes.
+  /// [textToShare] over the rows shown now. The rows and the redactor are
+  /// the ones from this call: a television send runs the closure later,
+  /// after this controller can be gone.
   String Function({required bool hideAppNames}) shareSnapshot() {
     final records = List.of(state.visible);
-    return ({required hideAppNames}) =>
-        _redactedLines(records, hideAppNames: hideAppNames).join('\n');
+    final redactor = ref.read(vpnServiceProvider).recordRedactor;
+    return ({required hideAppNames}) => _redactedLines(
+      records,
+      hideAppNames: hideAppNames,
+      redactor: redactor,
+    ).join('\n');
   }
 
   List<String> _redactedLines(
     List<InspectorRecord> records, {
     required bool hideAppNames,
-  }) {
-    final redactor = ref.read(vpnServiceProvider).recordRedactor;
-    return [
-      for (final record in records)
-        routesShareText([
-          redactor.connection(record.event, hideAppNames: hideAppNames),
-        ]),
-    ];
-  }
+    required RecordRedactor redactor,
+  }) => [
+    for (final record in records)
+      routesShareText([
+        redactor.connection(record.event, hideAppNames: hideAppNames),
+      ]),
+  ];
 }
 
 /// What the stored servers and rules say a core id (`s12`, `g3`, `n7`, `c9`) is,

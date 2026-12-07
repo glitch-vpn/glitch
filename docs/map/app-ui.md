@@ -1487,7 +1487,7 @@ screen as TV19, given an `OutgoingItem` card and an `extra` row; it answers `Del
 hands `LinkListener.send` an `outgoing` callback. That callback runs only when a peer that proved the code
 asks writes what the phone's own Save or Share writes, in the link's envelope (`docs/map/data.md`, *The
 device link*): the report's `bytes`, or `shareSnapshot()` of the logs and of the Inspector, which holds the
-rows shown when Send was pressed, so the card's count is what goes, with «Hide app names» as the row has it at
+rows and the redactor from when Send was pressed, so the card's count is what goes, with «Hide app names» as the row has it at
 that moment (off each time the screen opens; OK on the row toggles it and the code stays). Send is off while
 no row is shown. A peer that took it ends the screen in TV30 (`Delivered`:
 «Sent to» the isolated name, the ring on the way back); the way back, Back and the app going to the

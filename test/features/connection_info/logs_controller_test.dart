@@ -160,4 +160,28 @@ void main() {
     expect(text, expected);
     expect(text, isNot(contains('sub.provider.example')));
   });
+
+  test('a share snapshot redacts after Logs is closed', () async {
+    service.rememberStored(
+      providers: const [],
+      subscriptionHosts: {'sub.provider.example'},
+    );
+    final raw = _line('fetch https://sub.provider.example/list failed');
+    service.loggedLines.add(raw);
+    final local = ProviderContainer(
+      overrides: [vpnServiceProvider.overrideWithValue(service)],
+    );
+    local.listen(logsControllerProvider, (_, _) {});
+    final snapshot =
+        local.read(logsControllerProvider.notifier).shareSnapshot();
+    final expected = shareText([service.recordRedactor.log(raw)]);
+
+    local.dispose();
+
+    expect(snapshot(hideAppNames: true), expected);
+    expect(
+      snapshot(hideAppNames: true),
+      isNot(contains('sub.provider.example')),
+    );
+  });
 }
