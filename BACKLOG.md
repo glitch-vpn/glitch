@@ -12,7 +12,6 @@ Streams:
   Android's network callback), then B-0179 with B-0458. The phone and the emulator.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
-- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -171,6 +170,7 @@ Streams:
 
 ## Done
 
+- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person) — 97c8e9dd
 - [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers — 88a8f45e
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
