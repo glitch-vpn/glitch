@@ -19,7 +19,6 @@ final class LinkCheckRefused implements Exception {
 /// from the in-flight set, so a later check can ask again.
 const linkCheckTimeout = Duration(seconds: 15);
 
-/// One batch call to the core's link check.
 typedef LinkCheckBatch =
     Future<Result<List<LinkCheckResult>, LinkCheckRefused>> Function(
       List<String> links, {

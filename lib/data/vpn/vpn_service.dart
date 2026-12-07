@@ -263,10 +263,8 @@ class VpnService {
   /// True after [initialize] failed, for the rest of the process.
   bool get coreUnavailable => _unavailable;
 
-  /// The verdicts this service has cached in memory so far.
   LinkVerdicts get linkVerdicts => _verdictCache.snapshot;
 
-  /// Fires when a link check has been stored, including one a connect asked for.
   Stream<void> get onLinkVerdicts => _verdictCache.onCached;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
@@ -493,7 +491,7 @@ class VpnService {
   }
 
   /// The whole group goes to the core in one call: it splits links per line and
-  /// balances across them, so the engine has to accept every protocol present.
+  /// balances across them, so the engine has to accept every link present.
   ///
   /// [xrayBalancerStrategy] and [mihomoBalancerStrategy] are the choice of each
   /// engine, and the engine the connect starts runs its own. The core reports a

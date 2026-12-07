@@ -1729,7 +1729,7 @@ void main() {
   });
 
   group('verdicts from the core before connecting', () {
-    test('waits for checkLinks before starting the tunnel', () async {
+    test('waits for the link check before starting the tunnel', () async {
       final gate = Completer<void>();
       GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
         await gate.future;
@@ -1775,7 +1775,7 @@ void main() {
     });
 
     test(
-      'returns LinkCheckFailed without falling back when checkLinks fails',
+      'refuses to connect without falling back when the link check fails',
       () async {
         GlitchVpnCore.debugCheckLinksJsonProvider =
             (_) async => jsonEncode({'error': 'core check failed'});

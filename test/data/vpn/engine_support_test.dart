@@ -19,6 +19,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/link_verdicts.dart';
+import '../../support/results.dart';
 
 const _all = {VpnEngine.xray, VpnEngine.mihomo};
 
@@ -360,7 +361,7 @@ void main() {
 
       final initial = await service.ensureLinkVerdicts([first, second]);
       expect(initial, isA<Ok<LinkVerdicts, LinkCheckRefused>>());
-      final verdicts = (initial as Ok<LinkVerdicts, LinkCheckRefused>).value;
+      final verdicts = valueOf(initial);
       expect(verdicts.carries(VpnEngine.xray, first), isTrue);
       expect(verdicts.carries(VpnEngine.xray, second), isFalse);
       expect(requests, hasLength(1));
@@ -377,11 +378,9 @@ void main() {
         fingerprints: const ['safari'],
       );
       expect(
-        (withFingerprint as Ok<LinkVerdicts, LinkCheckRefused>).value.carries(
-          VpnEngine.xray,
-          first,
-          fingerprint: 'safari',
-        ),
+        valueOf(
+          withFingerprint,
+        ).carries(VpnEngine.xray, first, fingerprint: 'safari'),
         isFalse,
       );
       expect(requests, hasLength(2));
@@ -432,13 +431,7 @@ void main() {
 
       final retry = await service.ensureLinkVerdicts([link]);
       expect(retry, isA<Ok<LinkVerdicts, LinkCheckRefused>>());
-      expect(
-        (retry as Ok<LinkVerdicts, LinkCheckRefused>).value.carries(
-          VpnEngine.xray,
-          link,
-        ),
-        isTrue,
-      );
+      expect(valueOf(retry).carries(VpnEngine.xray, link), isTrue);
       expect(calls, 2);
     });
 
@@ -474,74 +467,67 @@ void main() {
       expect(result, isA<Err<LinkVerdicts, LinkCheckRefused>>());
     });
 
-    test(
-      'linkVerdictsProvider checks stored groups under active fingerprints',
-      () async {
-        final gate = Completer<void>();
-        final checked = <String, Set<String>>{};
-        GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
-          await gate.future;
-          final decoded = jsonDecode(requestJson) as Map<String, Object?>;
-          final links = (decoded['links'] as List).cast<String>();
-          final fingerprint = (decoded['fingerprint'] as String?) ?? '';
-          checked.putIfAbsent(fingerprint, () => <String>{}).addAll(links);
-          return stubCheckLinksJson((link, _) => defaultStubVerdict(link))(
-            requestJson,
-          );
-        };
-
-        final service = VpnService();
-        final server = savedServer(1, 'A', providerId: 2);
-        final container = ProviderContainer(
-          overrides: [
-            vpnServiceProvider.overrideWithValue(service),
-            configGroupsProvider.overrideWith(
-              (ref) => Stream.value([
-                ProviderWithServers(
-                  provider: subscriptionProvider(
-                    2,
-                    'Remote',
-                  ).copyWith(fingerprint: const Value('firefox')),
-                  servers: [server],
-                ),
-              ]),
-            ),
-            preferencesProvider.overrideWith(
-              (ref) => Stream.value(preferences(tlsFingerprint: 'chrome')),
-            ),
-          ],
+    test('checks stored groups under active fingerprints', () async {
+      final gate = Completer<void>();
+      final checked = <String, Set<String>>{};
+      GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
+        await gate.future;
+        final decoded = jsonDecode(requestJson) as Map<String, Object?>;
+        final links = (decoded['links'] as List).cast<String>();
+        final fingerprint = (decoded['fingerprint'] as String?) ?? '';
+        checked.putIfAbsent(fingerprint, () => <String>{}).addAll(links);
+        return stubCheckLinksJson((link, _) => defaultStubVerdict(link))(
+          requestJson,
         );
-        addTearDown(container.dispose);
+      };
 
-        container.listen(linkVerdictsProvider, (_, _) {});
-        await container.read(configGroupsProvider.future);
-        await container.read(preferencesProvider.future);
-
-        // Before the core answers, no verdict is claimed.
-        expect(container.read(linkVerdictsProvider).value, isNull);
-
-        gate.complete();
-        final verdicts = await container.read(linkVerdictsProvider.future);
-        expect(verdicts.carries(VpnEngine.xray, server.rawLink), isTrue);
-        expect(
-          verdicts.carries(
-            VpnEngine.xray,
-            server.rawLink,
-            fingerprint: 'firefox',
+      final service = VpnService();
+      final server = savedServer(1, 'A', providerId: 2);
+      final container = ProviderContainer(
+        overrides: [
+          vpnServiceProvider.overrideWithValue(service),
+          configGroupsProvider.overrideWith(
+            (ref) => Stream.value([
+              ProviderWithServers(
+                provider: subscriptionProvider(
+                  2,
+                  'Remote',
+                ).copyWith(fingerprint: const Value('firefox')),
+                servers: [server],
+              ),
+            ]),
           ),
-          isTrue,
-        );
-        expect(
-          verdicts.carries(
-            VpnEngine.xray,
-            server.rawLink,
-            fingerprint: 'chrome',
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences(tlsFingerprint: 'chrome')),
           ),
-          isTrue,
-        );
-        expect(checked.keys, containsAll(['', 'firefox', 'chrome']));
-      },
-    );
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.listen(linkVerdictsProvider, (_, _) {});
+      await container.read(configGroupsProvider.future);
+      await container.read(preferencesProvider.future);
+
+      // Before the core answers, no verdict is claimed.
+      expect(container.read(linkVerdictsProvider).value, isNull);
+
+      gate.complete();
+      final verdicts = await container.read(linkVerdictsProvider.future);
+      expect(verdicts.carries(VpnEngine.xray, server.rawLink), isTrue);
+      expect(
+        verdicts.carries(
+          VpnEngine.xray,
+          server.rawLink,
+          fingerprint: 'firefox',
+        ),
+        isTrue,
+      );
+      expect(
+        verdicts.carries(VpnEngine.xray, server.rawLink, fingerprint: 'chrome'),
+        isTrue,
+      );
+      expect(checked.keys, containsAll(['', 'firefox', 'chrome']));
+    });
   });
 
   test('balancer strategies are ones the core actually accepts', () {
