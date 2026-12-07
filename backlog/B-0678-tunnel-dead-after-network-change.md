@@ -111,3 +111,14 @@ is Android's own logic, not the radio's. Walking out of Wi-Fi probably does not:
 removes the interface's address and its sockets fail at once, while in the field Wi-Fi degrades first, the default
 moves to cellular, and the socket on the still-connected, dead Wi-Fi dies silently. That direction is checked on the
 person's phone. The emulator is first walked on the current build, without the fix, before the walk counts as a check.
+
+2026-12-07, walked on the emulator (`Pixel_8_API_33`, oss 71287cff5, no fix; xray VLESS gRPC server on the host):
+neither direction reproduced. Mobile data → Wi-Fi: cellular stayed up as a background network, and the old gRPC
+socket failed loudly on its first write (`connection reset by peer`), then xray redialled within about 2 s; idle, the
+core's own liveness probe hit the same reset 15 s after the switch and traffic was back about 3 s later. Wi-Fi →
+mobile data: redialled in about 0.1 s. The emulator's two networks are one NAT and nothing degrades, so it resets where
+the person's phone went silent (rx frozen, no dial error): it cannot check this card. The fix's proof is the core's
+frozen-relay test, which shows a silent stall recovering after the reset, and a walk on a phone with a SIM. What does
+not depend on the trigger: the person's log already read `linkUp:false`, so the liveness-driven reset alone would have
+brought the tunnel back.
+
