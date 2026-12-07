@@ -135,3 +135,16 @@ a fall back to down within those 60 s continues the schedule where it was. The m
 outbound is a server (anything but Direct, Reject, Pass, Compatible or DNS), so direct and LAN traffic stays up while a
 server is down; teardown still closes every flow.
 
+
+2026-12-07, the plugin and the pin: plugin v0.2.44 (`dc79f83`) follows the default network; built in Cursor (Grok),
+reviewed by Claude and Gemini, who found the revoke racing the main thread (Android calls `onRevoke` on a binder
+thread), a stale report reaching the next tunnel, and a pending reset surviving a second start; fixed in `616bffc` and
+`dc79f83`, both rechecked APPROVE. The app pins it at `39a954e0f`, the domain notes at `603a0c875`.
+
+2026-12-07, the person's walk on a Pixel 9 (Android 17, debug build of `603a0c875`): the tunnel came back by itself
+on both transports. XHTTP: rx stood still for about 3 s, the old connection ended with `connection reset by peer`,
+new dials followed and rx moved again about 3–4 s after the break; `linkUp` stayed true throughout. gRPC: «slower»
+by the person's account; the pasted log ends at the break (`software caused connection abort` on every stream at
+16:53:33), so the recovery time is not measured yet. Suspected: xray keeps one gRPC `ClientConn` per server and
+reconnects it with its own backoff (0.5 s × 1.5 up to 19 s, `transport/internet/grpc/dial.go`), which the dials that
+fail during the switch grow and the core's reset does not clear; to be confirmed from the log after the break.
