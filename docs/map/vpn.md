@@ -27,6 +27,10 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 `libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: AGENTS.md,
 *A build does not run what it did not generate*.
 
+A push to the core's `main` starts more than one workflow (`CI`, `Wiki`, at times `Build toolchain image`), so the
+green run a tag waits for is the `CI` workflow's on that commit, picked by name and head SHA: the newest run on `main`
+may be `Wiki`, which passes in seconds (2026-12-07).
+
 ### What «connected» means
 
 «Connected» says the core is up and the device's traffic goes through it. It does not say the server
