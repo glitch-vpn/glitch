@@ -618,10 +618,4 @@ class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   @override
   Future<ApkInstallOutcome> installApk(String filePath) async =>
       ApkInstallOutcome.installed;
-
-  @override
-  Future<void> setWasConnected(bool wasConnected) async {}
-
-  @override
-  Future<void> markReconnectDone({required bool succeeded}) async {}
 }

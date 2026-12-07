@@ -37,6 +37,5 @@ const backgroundChannel = MethodChannel('io.github.glitchvpn/background');
 
 /// `SelfUpdate.CHANNEL`: the GitHub flavour's self-update bridge on Android.
 /// Reports `supportedAbis`, checks and opens unknown-sources settings, installs
-/// a verified APK through `PackageInstaller`, and stores whether the VPN was on
-/// before the install so `PackageReplacedReceiver` reconnects it.
+/// a verified APK through `PackageInstaller`.
 const selfUpdateChannel = MethodChannel('io.github.glitchvpn/self_update');

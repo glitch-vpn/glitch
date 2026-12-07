@@ -7,13 +7,11 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/post_update_reconnect.dart';
 import 'package:glitch_vpn/app/self_update_flow.dart';
 import 'package:glitch_vpn/data/updates/app_update.dart';
 import 'package:glitch_vpn/data/updates/app_update_downloader.dart';
 import 'package:glitch_vpn/data/updates/release_manifest.dart';
 import 'package:glitch_vpn/data/updates/self_update_platform.dart';
-import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 
 class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   List<String> abis = const ['arm64-v8a'];
@@ -22,9 +20,6 @@ class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   ApkInstallOutcome installOutcome = ApkInstallOutcome.installed;
   Completer<ApkInstallOutcome>? pendingInstall;
   final List<String> installedPaths = [];
-  bool _wasConnected = false;
-
-  bool get storedWasConnected => _wasConnected;
 
   @override
   Future<List<String>> supportedAbis() async => abis;
@@ -44,14 +39,6 @@ class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
     if (pendingInstall case final pending?) return pending.future;
     return installOutcome;
   }
-
-  @override
-  Future<void> setWasConnected(bool wasConnected) async {
-    _wasConnected = wasConnected;
-  }
-
-  @override
-  Future<void> markReconnectDone({required bool succeeded}) async {}
 }
 
 ReleaseManifest _releaseWithApk() => ReleaseManifest(
@@ -126,79 +113,9 @@ void main() {
     });
   });
 
-  group('post-update reconnect', () {
-    test('counts connected and connecting as on', () {
-      expect(vpnWasOnForUpdate(VpnStatus.connected), isTrue);
-      expect(vpnWasOnForUpdate(VpnStatus.connecting), isTrue);
-      expect(vpnWasOnForUpdate(VpnStatus.disconnected), isFalse);
-      expect(vpnWasOnForUpdate(VpnStatus.disconnecting), isFalse);
-      expect(vpnWasOnForUpdate(VpnStatus.error), isFalse);
-    });
-
-    test(
-      'reconnects when input says VPN was on and reports connect outcome',
-      () async {
-        var connectCalls = 0;
-
-        final succeeded = await runPostUpdateReconnect(
-          wasConnected: true,
-          connect: () async {
-            connectCalls++;
-            return true;
-          },
-        );
-        final failed = await runPostUpdateReconnect(
-          wasConnected: true,
-          connect: () async {
-            connectCalls++;
-            return false;
-          },
-        );
-
-        expect(succeeded, isTrue);
-        expect(failed, isFalse);
-        expect(connectCalls, 2);
-      },
-    );
-
-    test(
-      'does nothing and needs no retry when input says VPN was off',
-      () async {
-        var connectCalls = 0;
-
-        final succeeded = await runPostUpdateReconnect(
-          wasConnected: false,
-          connect: () async {
-            connectCalls++;
-            return true;
-          },
-        );
-
-        expect(succeeded, isTrue);
-        expect(connectCalls, 0);
-      },
-    );
-
-    test('skips connect when tunnel is already up (always-on VPN)', () async {
-      var connectCalls = 0;
-
-      final succeeded = await runPostUpdateReconnect(
-        wasConnected: true,
-        isAlreadyOn: () async => true,
-        connect: () async {
-          connectCalls++;
-          return true;
-        },
-      );
-
-      expect(succeeded, isTrue);
-      expect(connectCalls, 0);
-    });
-  });
-
   group('SelfUpdateController', () {
     test(
-      'walks allow-installs step, resumes into download, and stores was-on before install',
+      'walks allow-installs step, resumes into download, and installs',
       () async {
         final platform = _FakeSelfUpdatePlatform()..canInstall = false;
         final controller = SelfUpdateController(
@@ -237,13 +154,12 @@ void main() {
 
         expect(controller.state.step, SelfUpdateStep.install);
         expect(controller.state.vpnConnected, isTrue);
-        expect(platform.storedWasConnected, isTrue);
         expect(platform.installedPaths, ['/tmp/update.apk']);
       },
     );
 
     test(
-      'clears was-on if user dismisses installer and stays on install step',
+      'stays on the install step when the user dismisses the installer',
       () async {
         final platform =
             _FakeSelfUpdatePlatform()
@@ -267,7 +183,6 @@ void main() {
         await controller.start();
 
         expect(controller.state.step, SelfUpdateStep.install);
-        expect(platform.storedWasConnected, isFalse);
       },
     );
 
@@ -293,11 +208,10 @@ void main() {
       await controller.start();
 
       expect(controller.state.step, SelfUpdateStep.refused);
-      expect(platform.storedWasConnected, isFalse);
     });
 
     test(
-      'treats busy as a no-op without clearing was-on, deleting the APK, or refusing',
+      'treats busy as a no-op without deleting the APK or refusing',
       () async {
         expect(parseApkInstallOutcome('busy'), ApkInstallOutcome.busy);
         expect(
@@ -333,7 +247,6 @@ void main() {
         expect(controller.state.installing, isFalse);
         expect(controller.state.apkPath, apk.path);
         expect(apk.existsSync(), isTrue);
-        expect(platform.storedWasConnected, isTrue);
       },
     );
 
@@ -385,7 +298,6 @@ void main() {
         expect(controller.state.step, SelfUpdateStep.refused);
         expect(downloaded, isFalse);
         expect(platform.installedPaths, isEmpty);
-        expect(platform.storedWasConnected, isFalse);
       },
     );
 
@@ -416,43 +328,36 @@ void main() {
       expect(controller.state.step, SelfUpdateStep.network);
     });
 
-    test(
-      'ignores a second install call while one is pending and keeps was-on true',
-      () async {
-        final tempDir = Directory.systemTemp.createTempSync('self_update_1_');
-        addTearDown(() => tempDir.deleteSync(recursive: true));
-        final apk = File('${tempDir.path}/update.apk')
-          ..writeAsBytesSync([1, 2]);
+    test('ignores a second install call while one is pending', () async {
+      final tempDir = Directory.systemTemp.createTempSync('self_update_1_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final apk = File('${tempDir.path}/update.apk')..writeAsBytesSync([1, 2]);
 
-        final pending = Completer<ApkInstallOutcome>();
-        final platform = _FakeSelfUpdatePlatform()..pendingInstall = pending;
-        final controller = SelfUpdateController(
-          release: _releaseWithApk(),
-          platform: platform,
-          isVpnConnected: () => true,
-          initialState: SelfUpdateState(
-            step: SelfUpdateStep.install,
-            apkPath: apk.path,
-          ),
-        );
-        addTearDown(controller.dispose);
+      final pending = Completer<ApkInstallOutcome>();
+      final platform = _FakeSelfUpdatePlatform()..pendingInstall = pending;
+      final controller = SelfUpdateController(
+        release: _releaseWithApk(),
+        platform: platform,
+        isVpnConnected: () => true,
+        initialState: SelfUpdateState(
+          step: SelfUpdateStep.install,
+          apkPath: apk.path,
+        ),
+      );
+      addTearDown(controller.dispose);
 
-        final first = controller.installDownloaded();
-        final second = controller.installDownloaded();
-        await second;
+      final first = controller.installDownloaded();
+      final second = controller.installDownloaded();
+      await second;
 
-        expect(controller.state.installing, isTrue);
-        expect(platform.installedPaths, [apk.path]);
-        expect(platform.storedWasConnected, isTrue);
+      expect(controller.state.installing, isTrue);
+      expect(platform.installedPaths, [apk.path]);
+      pending.complete(ApkInstallOutcome.installed);
+      await first;
 
-        pending.complete(ApkInstallOutcome.installed);
-        await first;
-
-        expect(controller.state.installing, isFalse);
-        expect(apk.existsSync(), isFalse);
-        expect(platform.storedWasConnected, isTrue);
-      },
-    );
+      expect(controller.state.installing, isFalse);
+      expect(apk.existsSync(), isFalse);
+    });
 
     test('deletes APK after dismissed installer followed by Later', () async {
       final tempDir = Directory.systemTemp.createTempSync('self_update_2_');
@@ -473,15 +378,13 @@ void main() {
 
       await controller.installDownloaded();
       expect(apk.existsSync(), isTrue);
-      expect(platform.storedWasConnected, isFalse);
-
       // User taps Later, which cancels and disposes the controller.
       controller.dispose();
       expect(apk.existsSync(), isFalse);
     });
 
     test(
-      'clears was-on and deletes APK if aborted or refused arrives after dispose',
+      'deletes the APK if aborted or refused arrives after dispose',
       () async {
         for (final outcome in [
           ApkInstallOutcome.aborted,
@@ -506,14 +409,11 @@ void main() {
 
           final call = controller.installDownloaded();
           await Future<void>.delayed(Duration.zero);
-          expect(platform.storedWasConnected, isTrue);
-
           // Window closes before Android's installer returns.
           controller.dispose();
           pending.complete(outcome);
           await call;
 
-          expect(platform.storedWasConnected, isFalse);
           expect(apk.existsSync(), isFalse);
         }
       },

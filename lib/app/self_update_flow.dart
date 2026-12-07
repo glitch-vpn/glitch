@@ -245,8 +245,8 @@ class SelfUpdateController extends ChangeNotifier {
     }
   }
 
-  /// Persists whether the VPN is currently on and hands the verified APK to
-  /// Android's installer. Allows at most one install session in flight.
+  /// Hands the verified APK to Android's installer. Allows at most one install
+  /// session in flight.
   Future<void> installDownloaded() async {
     if (_disposed || _installing) return;
     final path = _state.apkPath;
@@ -258,10 +258,8 @@ class SelfUpdateController extends ChangeNotifier {
     _installing = true;
     final wasOn = _isVpnConnected();
     _emit(_state.copyWith(vpnConnected: wasOn, installing: true));
-    await _platform.setWasConnected(wasOn);
     if (_disposed) {
       _installing = false;
-      await _platform.setWasConnected(false);
       await _deleteApk(path);
       return;
     }
@@ -269,8 +267,6 @@ class SelfUpdateController extends ChangeNotifier {
     final outcome = await _platform.installApk(path);
     _installing = false;
 
-    // Clear the reconnect flag and delete the APK on settled outcomes even if
-    // the window was closed while Android's installer was open.
     switch (outcome) {
       case ApkInstallOutcome.installed:
         await _deleteApk(path);
@@ -278,7 +274,6 @@ class SelfUpdateController extends ChangeNotifier {
           _emit(_state.copyWith(installing: false, apkPath: null));
         }
       case ApkInstallOutcome.aborted:
-        await _platform.setWasConnected(false);
         if (_disposed) {
           await _deleteApk(path);
         } else {
@@ -289,7 +284,6 @@ class SelfUpdateController extends ChangeNotifier {
           _emit(_state.copyWith(installing: false));
         }
       case ApkInstallOutcome.refused:
-        await _platform.setWasConnected(false);
         await _deleteApk(path);
         if (!_disposed) {
           _emit(

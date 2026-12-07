@@ -28,20 +28,12 @@ enum ApkInstallOutcome {
   busy,
 }
 
-/// Persists whether the VPN was on before an in-app update so the package
-/// replacement broadcast can reconnect it.
-abstract interface class PostUpdateReconnectStore {
-  Future<void> setWasConnected(bool wasConnected);
-}
-
 /// Platform capabilities for the GitHub flavour's Android self-update.
-abstract interface class SelfUpdatePlatform
-    implements PostUpdateReconnectStore {
+abstract interface class SelfUpdatePlatform {
   Future<List<String>> supportedAbis();
   Future<bool> canRequestPackageInstalls();
   Future<bool> openInstallSettings();
   Future<ApkInstallOutcome> installApk(String filePath);
-  Future<void> markReconnectDone({required bool succeeded});
 }
 
 /// Maps `SelfUpdate.kt`'s `installApk` result string to [ApkInstallOutcome].
@@ -110,32 +102,6 @@ class MethodChannelSelfUpdatePlatform implements SelfUpdatePlatform {
       return ApkInstallOutcome.refused;
     } on MissingPluginException {
       return ApkInstallOutcome.refused;
-    }
-  }
-
-  @override
-  Future<void> setWasConnected(bool wasConnected) async {
-    if (!Platform.isAndroid) return;
-    try {
-      await _channel.invokeMethod<void>('setReconnectAfterUpdate', {
-        'reconnect': wasConnected,
-      });
-    } on PlatformException {
-      // Best-effort persistence.
-    } on MissingPluginException {
-      // Channel absent on non-github builds.
-    }
-  }
-
-  @override
-  Future<void> markReconnectDone({required bool succeeded}) async {
-    if (!Platform.isAndroid) return;
-    try {
-      await _channel.invokeMethod<void>('done', {'succeeded': succeeded});
-    } on PlatformException {
-      // Best-effort completion signal.
-    } on MissingPluginException {
-      // No headless worker listening.
     }
   }
 }

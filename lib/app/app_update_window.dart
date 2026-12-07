@@ -4,6 +4,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 
 import '../core/format/units.dart';
 import '../core/layout/shell_mode.dart';
@@ -20,9 +21,12 @@ import '../data/updates/app_update_checker.dart';
 import '../data/updates/release_manifest.dart';
 import '../data/updates/self_update_platform.dart';
 import '../i18n/translations.g.dart';
-import 'post_update_reconnect.dart';
 import 'self_update_flow.dart';
 import 'tv_app_update.dart';
+
+/// Whether [status] counts as the tunnel being up for the install step's line.
+bool vpnWasOnForUpdate(VpnStatus status) =>
+    status == VpnStatus.connected || status == VpnStatus.connecting;
 
 /// Opens K47's update window for a version notice, reusing the live manifest
 /// in memory when it is for the same version (carrying its APK list and size)

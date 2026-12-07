@@ -26,14 +26,11 @@ import kotlin.concurrent.thread
 /**
  * The GitHub flavour's self-update bridge over `io.github.glitchvpn/self_update`: reports the
  * device's ABIs, checks and opens Android's «Install unknown apps» setting, streams a verified APK
- * into `PackageInstaller`, and persists whether the VPN was on before the install so
- * [PackageReplacedReceiver] reconnects it after the package is replaced.
+ * into `PackageInstaller`.
  */
 object SelfUpdate {
     // The same name is `selfUpdateChannel` in `platform_channels.dart`.
     const val CHANNEL = "io.github.glitchvpn/self_update"
-    private const val PREFS_NAME = "self_update"
-    private const val KEY_RECONNECT = "reconnect_after_update"
     private const val INSTALL_RESULT_SUFFIX = ".SELF_UPDATE_INSTALL_RESULT"
     private const val INSTALL_REQUEST_CODE = 7420
 
@@ -42,36 +39,6 @@ object SelfUpdate {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(bridge::handle)
         return AutoCloseable { bridge.dispose() }
     }
-
-    fun registerHeadless(messenger: BinaryMessenger, onDone: (Boolean) -> Unit) {
-        MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
-            when (call.method) {
-                "done" -> {
-                    val succeeded = call.argument<Boolean>("succeeded") ?: false
-                    onDone(succeeded)
-                    result.success(null)
-                }
-                else -> result.notImplemented()
-            }
-        }
-    }
-
-    fun setReconnectAfterUpdate(context: Context, reconnect: Boolean) {
-        // Synchronous commit so the flag reaches disk before Android stops the process to install.
-        prefs(context).edit().putBoolean(KEY_RECONNECT, reconnect).commit()
-    }
-
-    fun takeReconnectAfterUpdate(context: Context): Boolean {
-        val shared = prefs(context)
-        val wasOn = shared.getBoolean(KEY_RECONNECT, false)
-        if (wasOn) {
-            shared.edit().putBoolean(KEY_RECONNECT, false).commit()
-        }
-        return wasOn
-    }
-
-    private fun prefs(context: Context) =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private class ActivityBridge(private val activity: Activity) {
         private val action = activity.packageName + INSTALL_RESULT_SUFFIX
@@ -124,11 +91,6 @@ object SelfUpdate {
                         return
                     }
                     installApk(path, result)
-                }
-                "setReconnectAfterUpdate" -> {
-                    val reconnect = call.argument<Boolean>("reconnect") ?: false
-                    setReconnectAfterUpdate(activity, reconnect)
-                    result.success(null)
                 }
                 else -> result.notImplemented()
             }

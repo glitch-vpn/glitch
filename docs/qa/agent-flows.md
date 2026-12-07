@@ -250,8 +250,7 @@ an older version and a newer version (bumped `versionCode` and `versionName`).
 
 **Passed when** in both runs Android replaces the package, the tunnel reconnects to the same server on its
 own (`dumpsys connectivity` reads «VPN CONNECTED» or `type: VPN[], state: CONNECTED` without launching the
-UI), and under always-on VPN the system start and `PackageReplacedReceiver` do not tear down each other's
-tunnel or leave an exception in logcat.
+UI), and under always-on VPN the system start does not tear the tunnel down or leave an exception in logcat.
 
 ## AF-03 The geo databases on a live connect
 
